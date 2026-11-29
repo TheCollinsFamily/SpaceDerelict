@@ -18,6 +18,14 @@ Useful URLs:
 - `http://localhost:5199/?directive=royal` — force a directive (hold / royal / harvest)
 - `http://localhost:5199/?auto=1&speed=8&seed=42` — demo mode: the autoplayer pilots the asset
 
+## Playtest zips
+
+`node tools/pack-playtest.mjs` makes one zip for each system in `dist-release/` (Windows, macOS Apple silicon, macOS
+Intel, about 1.5 GB each, about 4 minutes). A tester unpacks the zip and starts the game: no Node, no install. Each zip
+has a `HOW TO PLAY.txt`. The zips have no signature, so Windows shows a SmartScreen warning one time and a Mac tester
+runs one Terminal command first. Checked on Nov 29 2026: the same packed layout on Linux played the opening film,
+loaded the town and took a tower. The Windows and macOS zips were not started on their own systems.
+
 ## Surface inventory (per PLAYTEST_PROTOCOL.md — kept honest)
 
 | Surface | Status |

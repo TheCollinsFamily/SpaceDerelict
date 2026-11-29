@@ -7,10 +7,11 @@
  *
  * Run from the game folder (the desktop shortcut: node_modules\electron\dist\electron.exe <this folder>),
  * it builds the game first whenever src/, content/, public/, index.html or vite.config.ts changed since
- * its last build (dist-desktop/, about 5 s, no window of its own). A packaged game ships its build.
+ * its last build (dist-desktop/, about 5 s, no window of its own). A shipped game (a playtest zip,
+ * tools/pack-playtest.mjs) has its build in the `game` folder beside this app's own folder, and builds nothing.
  *
  * Keys: F11 or Alt+Enter full screen on/off (remembered), Alt+F4 quits; Ctrl+Shift+I the inspector
- * (only when run from the game folder).
+ * (only when run from the game folder). On macOS a short menu gives Cmd+Q and copy and paste.
  */
 const { app, BrowserWindow, ipcMain, shell, Menu } = require('electron');
 const fs = require('fs');
@@ -22,13 +23,18 @@ const GAME = path.join(__dirname, '..');
 const PORT = 5197;
 const OUT = 'dist-desktop';
 const WATCHED = ['src', 'content', 'public', 'index.html', 'vite.config.ts'];
+// The shipped build. The folder is the test, not only app.isPackaged: on macOS the playtest zip keeps
+// Electron's own program name (a new name there needs a new signature), so isPackaged stays false.
+const SHIPPED_GAME = path.join(process.resourcesPath, 'game');
+const SHIPPED = app.isPackaged || fs.existsSync(path.join(SHIPPED_GAME, 'index.html'));
 
 app.setName('Broodfall');
 // A check's own saves (tools/shot-desktop.mjs): a first launch, without touching the player's.
 if (process.env.BROODFALL_USER_DATA) app.setPath('userData', process.env.BROODFALL_USER_DATA);
 app.setAppUserModelId('com.technopuritan.broodfall');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
-Menu.setApplicationMenu(null);
+// macOS has no Cmd+Q and no copy or paste in a text field without their menu entries.
+Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]) : null);
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -67,7 +73,7 @@ function build() {
 
 /** The folder to serve: the shipped build, or a fresh one of the game folder. */
 async function gameRoot(win) {
-  if (app.isPackaged) return path.join(process.resourcesPath, 'game');
+  if (SHIPPED) return SHIPPED_GAME;
   const root = path.join(GAME, OUT);
   const stampFile = path.join(root, '.source-stamp');
   const want = sourceStamp();
@@ -102,7 +108,7 @@ async function open() {
   win.webContents.on('before-input-event', (e, i) => {
     if (i.type !== 'keyDown') return;
     if (i.key === 'F11' || (i.key === 'Enter' && i.alt)) { e.preventDefault(); setFull(!win.isFullScreen()); }
-    else if (!app.isPackaged && i.control && i.shift && i.key.toLowerCase() === 'i') win.webContents.toggleDevTools();
+    else if (!SHIPPED && i.control && i.shift && i.key.toLowerCase() === 'i') win.webContents.toggleDevTools();
   });
   // Links out of the game (rfab.ai, the store) open in the player's own browser, never in this window.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) void shell.openExternal(url); return { action: 'deny' }; });
