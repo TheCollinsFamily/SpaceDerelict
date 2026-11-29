@@ -1793,6 +1793,14 @@ RFAB_API_BASE=http://localhost:3011 RFAB_CONNECT_JWT=<tester jwt> node tools/sho
      was the owner's `RFAB_API_KEY` (key id `2fd9f1b0`, named "dddd"), with full owner admin
      powers. Revoked Nov 24 2026 (23:10 US Eastern) in rfab.ai Settings, API Keys; production answers 401
      for it since. A new key "Desktop agents" (SHA-256 `583309f2`) replaced it in `RFAB_API_KEY` on the desktop.
+   - Re-checked Nov 29 2026: both keys answer 401 on production (`AUTH_REQUIRED`, the same answer as a
+     made-up key) and on the local backend (`INVALID_API_KEY`); the account holds only "dddd" (inactive)
+     and "Desktop agents". Key B's last request STARTED 04:08:24 UTC Nov 25, before "Desktop agents"
+     was made (04:08:37), so it never saw the new key; and since the Nov 19 backend fix an API key gets
+     403 `API_KEY_CANNOT_MANAGE_KEYS` on list/create/revoke (Key B's one try on Nov 25 was refused).
+     Per-key log (`/api/admin/api-usage`, kept from Oct 5): Key B listed the keys once, Oct 5-11, when it
+     was the only key on the account; it minted two keys through `/api/admin/api-keys`, both ours ("Grok"
+     Oct 5, "e2e low balance" Nov 6); every other endpoint it called is our own tooling. Nothing to replace.
 
 ## Working with Collins (hard-won)
 
