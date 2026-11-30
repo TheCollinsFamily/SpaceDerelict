@@ -466,6 +466,20 @@ try {
   await big.addInitScript(() => { try { localStorage.setItem('broodfall-settings', JSON.stringify({ textScale: 1.3 })); } catch { /* */ } });
   await big.goto('http://localhost:' + PORT + '/?seed=7&autostart=1', { waitUntil: 'load' });
   await big.waitForSelector('#stage canvas', { timeout: BOOT_MS });
+  // 8a. The pause menu at the largest text size (Bruno, Nov 30 2026: "on LARGER font, the pause menu's uppermost
+  //     section goes out of bounds"): the whole card is in the window, RESUME and the SETTINGS title with it.
+  // The gear of the view controls opens it: Esc does nothing before the run is started, and the gear waits for that.
+  await big.locator('#view-settings').click({ timeout: BOOT_MS });
+  await big.waitForSelector('#settings:not(.hidden) .st-card', { timeout: 15000 });
+  const menu = await big.evaluate(() => {
+    const box = (sel) => { const r = document.querySelector(sel)?.getBoundingClientRect(); return r ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right } : null; };
+    return { card: box('#settings .st-card'), title: box('#settings .st-title'), resume: box('#settings .st-exit [data-act="resume"]'), vw: innerWidth, vh: innerHeight };
+  });
+  const inWindow = (b) => !!b && b.top >= 0 && b.left >= 0 && b.bottom <= menu.vh && b.right <= menu.vw;
+  if (inWindow(menu.card) && inWindow(menu.title) && inWindow(menu.resume)) pass('the pause menu is whole in the window at the largest text size');
+  else fail('pause menu at large text', JSON.stringify(menu));
+  await big.keyboard.press('Escape');
+  await big.waitForFunction(() => !document.querySelector('#settings:not(.hidden)'), null, { timeout: 5000 });
   await big.evaluate(() => { window.broodfall.sim.chyme = 500; });
   await big.locator('#open-under').click();
   await big.waitForSelector('#under:not(.hidden)', { timeout: 15000 });

@@ -5,8 +5,10 @@
   font-family: Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif; color: #e9eef0;
 }
 #settings.hidden { display: none; }
+/* zoom multiplies vw and vh too: the limits are divided by the scale, or the card at LARGER is 120% of the screen
+   high and its top (RESUME, SAVE AND EXIT) is off the screen (Nov 30 2026, Bruno). */
 #settings .st-card {
-  width: min(1180px, 94vw); max-height: 92vh; overflow: auto; zoom: var(--ui-scale, 1);
+  width: min(1180px, calc(94vw / var(--ui-scale, 1))); max-height: calc(92vh / var(--ui-scale, 1)); overflow: auto; zoom: var(--ui-scale, 1);
   background: rgba(7, 9, 11, 0.94); border: 1px solid rgba(235, 245, 248, 0.34); padding: 18px 22px 14px;
 }
 #settings .st-head { display: flex; justify-content: space-between; align-items: flex-start; }
