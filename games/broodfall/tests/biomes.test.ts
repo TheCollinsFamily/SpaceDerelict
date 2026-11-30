@@ -206,3 +206,30 @@ describe('guest districts (Sep 29 2026: a wetland board came out mostly in its g
     expect(planGuests({ slotsX: 5, slotsY: 4, start: 7, seed: 1 }, []).size).toBe(0);
   });
 });
+
+describe('landmarks by an entrance gate (Nov 30 2026: an orient moon gate by the entrance gateway read as one gate, two times)', () => {
+  it('give a district with an entrance gate no gateway, and every other district the landmark it always had', async () => {
+    const { GATEWAY_LANDMARKS, pickLandmark, pickVariant } = await import('../src/render/biome');
+    const sets = (hasArt ? Object.entries(JSON.parse(readFileSync(MANIFEST, 'utf8')).biomes) : []) as Array<[string, { landmarks?: string[] }]>;
+    const lists: Array<[string, string[]]> = sets.length
+      ? sets.map(([name, set]) => [name, set.landmarks ?? []])
+      : [['orient', ['lm-lanterntower', 'lm-moongate', 'lm-kitetower']]];
+    let moved = 0;
+    for (const [name, list] of lists) {
+      if (!list.length) continue;
+      for (let slot = 0; slot < 64; slot++) {
+        const plain = pickLandmark(list, slot, false);
+        const gated = pickLandmark(list, slot, true)!;
+        expect(plain, `${name} slot ${slot}`).toBe(list[pickVariant(list.length, slot * 13 + 5)]);
+        expect(list).toContain(gated);
+        expect(GATEWAY_LANDMARKS.has(gated), `${name} slot ${slot}: ${gated} by an entrance gate`).toBe(false);
+        if (!GATEWAY_LANDMARKS.has(plain!)) expect(gated).toBe(plain);
+        else moved++;
+      }
+    }
+    expect(moved).toBeGreaterThan(0);
+    // A set of gateways only keeps its first choice, and a set with no landmarks has none.
+    expect(pickLandmark(['lm-arch'], 3, true)).toBe('lm-arch');
+    expect(pickLandmark([], 3, true)).toBeUndefined();
+  });
+});

@@ -34,6 +34,28 @@ export function pickVariant(n: number, id: number): number {
 }
 
 /**
+ * The landmarks that are gateways. Bruno, Nov 30 2026, of an orient board: its moon gate stood by the entrance
+ * gateway of the same district, and the two read as one gate drawn two times ("the rotation duplication issue").
+ * A new set's landmark that is a gate, an arch or a lock gets its name here.
+ */
+export const GATEWAY_LANDMARKS: ReadonlySet<string> = new Set(['lm-moongate', 'lm-arch', 'lm-lockgate']);
+
+/**
+ * The landmark of a district: by the district, the same every time. A district with an entrance gate takes no
+ * gateway: it takes the next landmark of its set that is not one (all gateways: the first choice stays).
+ */
+export function pickLandmark(list: readonly string[], slot: number, hasGate: boolean): string | undefined {
+  if (!list.length) return undefined;
+  const first = pickVariant(list.length, slot * 13 + 5);
+  if (!hasGate) return list[first];
+  for (let i = 0; i < list.length; i++) {
+    const id = list[(first + i) % list.length];
+    if (!GATEWAY_LANDMARKS.has(id)) return id;
+  }
+  return list[first];
+}
+
+/**
  * Which BUILDING every cell of the board belongs to. A building is the block cells of one
  * height that touch each other inside one district: it has one facade and one roof, so that
  * a street of four buildings is four buildings and not one texture four times. Cells that

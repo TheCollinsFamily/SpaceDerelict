@@ -22,7 +22,7 @@ import {
   viewCell, viewOf, viewSize, wallIndex,
   type Facing, type Heading, type IsoGeo, type Pt, type Turn,
 } from './iso';
-import { LOT_GUTTER, buildingsOf, lotShade, pickVariant, planGuests, variantName } from './biome';
+import { LOT_GUTTER, buildingsOf, lotShade, pickLandmark, pickVariant, planGuests, variantName } from './biome';
 import { SEEDLING_FLIGHT } from '../../content/underground';
 import { BALANCE } from '../../content/data';
 import { CASTE_COLORS, ENEMY_SIZE, FAMILY_COLORS, Renderer, mouthCellsOf, type DistrictGhost, type PlacementPreview } from './render';
@@ -236,6 +236,12 @@ export class IsoRenderer extends Renderer {
   private props = new Map<number, Sprite>();
   /** The landmark of each district (placeLandmarks), by every cell of the lot it stands on. */
   private landmarkAt = new Map<number, { sprite: Sprite | null; cells: number[]; z: number }>();
+  /**
+   * Which landmark each district has, once chosen (pickLandmark), for as long as this board is drawn. The choice
+   * looks at the district's entrance gate, and a gate closes when a district is built against it: without this the
+   * landmark of the district would change at that moment.
+   */
+  private landmarkOf = new Map<number, string>();
   private creepState = new Uint16Array(0);
   private creepSprites = new Map<number, Sprite[]>();
   /** The street creep's coat on walls looking down onto a creeped street (src/render/streetCreep.ts), by cell; and how strongly it shows now. */
@@ -891,6 +897,7 @@ export class IsoRenderer extends Renderer {
     this.blockSprites = [];
     this.props.clear();
     this.landmarkAt.clear();
+    this.landmarkOf.clear();
     this.creepSprites.clear();
     this.washes.clear();
     this.creepState = new Uint16Array(sim.map.cells.length);
@@ -1241,7 +1248,13 @@ export class IsoRenderer extends Renderer {
       const slot = Math.floor(Math.floor(c0 / W) / PLATE) * sim.map.slotsX + Math.floor((c0 % W) / PLATE);
       const set = this.setOfSlot(sim, slot);
       const list = this.art.biomeArt(set)?.landmarks ?? [];
-      const id = list[pickVariant(list.length, slot * 13 + 5)];
+      let id = this.landmarkOf.get(slot);
+      if (id === undefined || !list.includes(id)) {
+        // A district with an entrance gate takes no landmark that is a gateway: the two read as one gate, two times.
+        const gated = sim.gates.some((g) => Math.floor(Math.floor(g / W) / PLATE) * sim.map.slotsX + Math.floor((g % W) / PLATE) === slot);
+        id = pickLandmark(list, slot, gated);
+        if (id) this.landmarkOf.set(slot, id);
+      }
       const s = id ? this.landmarkSprite(id, set) : null;
       if (!s) continue;
       const xs = entry.cells.map((c) => c % W);
