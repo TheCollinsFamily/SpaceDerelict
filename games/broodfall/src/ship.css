@@ -19,6 +19,11 @@
   padding: 16px 20px; backdrop-filter: blur(2px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 0, 0, 0.5);
 }
 #campaign.ship-art[data-in="desk"] .cp-card { width: min(1200px, 82%); }
+/* While YOKE's intercom is open the card keeps to the right of it (Nov 30 2026: at the LARGER text size on a 1920
+   screen, and at NORMAL in a window under about 1800 px wide, the intercom lay over the left of the card, up to
+   400 px of the notebook). 530px = the intercom's right edge (18 + 470), the card's right margin (18) and a gap.
+   Not under 860px: in a narrow window the card keeps its width and the intercom floats over it, as before. */
+#campaign.ship-art:has(.cp-icom) .cp-card { max-width: max(860px, calc(100% - 530px)); }
 #campaign.ship-art .screen-kicker { letter-spacing: 3px; color: var(--dim); }
 #campaign.ship-art .screen-kicker::before { content: '⚙  '; color: var(--ink-s); }
 #campaign.ship-art .cp-title, #campaign.ship-art .cp-sub {
