@@ -37,6 +37,19 @@ stored. Then `BROODFALL_BROWSER=chrome node tools/shot-onboarding.mjs D` did the
   or the start no longer agree), the parts go by their share of the letters, and `tests/subtitles.test.ts` fails
   until the tool runs. PASS (by test, not by play).
 
+## Closed captions (the second pass of the same day)
+
+Bruno asked for the sound captions under an option of their own, "closed captioning".
+
+- Newcomer: the card now has three answers. The pointer over WITH SOUNDS shows "[A siren wails]" over the sample
+  line, so the difference from ON is clear without a click. PASS.
+- Genre veteran: checklist items 40 and 41. The opening film names its music over the narrator's first line. PASS.
+  Item 40 is PARTLY: a sound inside a shot with speech has no caption.
+- Breaker: closed captions on and subtitles off in Settings: the words still show (closed captions carry the words).
+  PASS (by test).
+- Not verified: no caption was checked by ear. Each caption says what the sound was asked to be when the film was
+  made. A person must listen one time with closed captions on.
+
 ## Not verified
 
 - The desktop start (`Play Broodfall.bat`, the Electron window): not run in this pass.

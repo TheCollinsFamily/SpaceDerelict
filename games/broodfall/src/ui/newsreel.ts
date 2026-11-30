@@ -22,7 +22,8 @@ import { duckFor, routeMedia } from '../audio/engine';
 import { gain, loadSettings } from '../meta/storage';
 import { setSub, subEl, subHtml } from './subtitle';
 import { timedParts } from '../meta/subtitles';
-import { ENDING_FILMS, MEDIA, NARRATION, type Clipping, type EndingFilm, type MediaPiece, type Reel } from '../../content/media';
+import { captionOf, soundsOn, wordsOn } from '../meta/settings';
+import { ENDING_FILMS, FIELD_CAPTION, MEDIA, MUSIC_BACK_CAPTION, MUSIC_CAPTIONS, NARRATION, REPLAY_CAPTION, type Clipping, type EndingFilm, type MediaPiece, type Reel } from '../../content/media';
 import { emptyLog, logShown, momentsOf, pickMedia, type MediaLog, type Pick } from '../meta/media';
 import type { CampaignState, Debrief } from '../meta/campaign';
 
@@ -146,17 +147,35 @@ function film(opts: { id: string; look: Look; series?: string; issue?: string; c
     // not his words ("GOOD NEWS FROM SECTOR 9" over "Good news from Sector Nine! A brand-new world ..."), so a
     // player who cannot hear him gets the line itself. The title moves up to make room.
     const sub = el.querySelector<HTMLElement>('.nr-sub')!;
-    const subtitles = loadSettings().subtitles;
-    el.classList.toggle('subs', subtitles);
+    const subtitles = wordsOn(loadSettings());
+    // Closed captions (Settings): the music and the break's field named in type too, on a line over his words.
+    const captions = soundsOn(loadSettings());
+    el.classList.toggle('subs', subtitles || captions);
     let said = 0;
+    let words = '';
+    let heard = '';
+    let sounded = 0;
+    const draw = () => {
+      setSub(sub, subHtml(words, undefined, heard));
+      if (words) el.dataset.sub = words; else delete el.dataset.sub;
+      if (heard) el.dataset.cc = heard; else delete el.dataset.cc;
+    };
     /** A line of the announcer, from now for as long as he takes to say it (in parts when it is long). */
     const caption = (line: string | undefined, seconds: number) => {
       if (!subtitles || !line) return;
       const mine = ++said;
-      for (const p of timedParts(line, 0, seconds)) later(p.t0 * 1000, () => { if (mine === said) { setSub(sub, subHtml(p.text)); el.dataset.sub = p.text; } });
+      for (const p of timedParts(line, 0, seconds)) later(p.t0 * 1000, () => { if (mine === said) { words = p.text; draw(); } });
       later(seconds * 1000 + 350, () => { if (mine === said) uncaption(); });
     };
-    const uncaption = () => { said++; setSub(sub, ''); delete el.dataset.sub; };
+    const uncaption = () => { said++; words = ''; draw(); };
+    /** A sound named in type for `seconds` (the last one named wins; nothing when closed captions are off). */
+    const sounds = (what: string | undefined, seconds: number) => {
+      if (!captions || !what) return;
+      const mine = ++sounded;
+      heard = captionOf(what);
+      draw();
+      later(seconds * 1000, () => { if (mine === sounded) { heard = ''; draw(); } });
+    };
     const music = opts.music && art?.music[opts.music] ? sound(art.music[opts.music].file, 'music') : null;
     if (music) audio.add(music);
     let top = 0;
@@ -210,7 +229,7 @@ function film(opts: { id: string; look: Look; series?: string; issue?: string; c
       }
     };
     /** The break: the music cut, the field for as long as the shot lasts. */
-    const field = () => { const f = art?.field ? sound(art.field.file, 'music') : null; if (f) { audio.add(f); playSafe(f); } return f; };
+    const field = (what: string, seconds: number) => { const f = art?.field ? sound(art.field.file, 'music') : null; if (f) { audio.add(f); playSafe(f); sounds(what, seconds); } return f; };
     const cuts = opts.cuts;
     let i = -1;
     const next = () => {
@@ -219,8 +238,8 @@ function film(opts: { id: string; look: Look; series?: string; issue?: string; c
       const c = cuts[i];
       if (c.raw) {
         if (music) music.pause();
-        const f = field();
-        show(c, true, () => { if (f) fadeOut(f, 300); playSafe(music); next(); }, false, cuts[i + 1]);
+        const f = field(FIELD_CAPTION, 7.5);
+        show(c, true, () => { if (f) fadeOut(f, 300); playSafe(music); if (music) sounds(MUSIC_BACK_CAPTION, 2.5); next(); }, false, cuts[i + 1]);
       } else show(c, false, next, false, cuts[i + 1]);
     };
     const lastCard = () => {
@@ -237,7 +256,7 @@ function film(opts: { id: string; look: Look; series?: string; issue?: string; c
         last.classList.remove('on');
         el.classList.add('replay');
         if (playing) playing.replay = true;
-        const f = field();
+        const f = field(REPLAY_CAPTION, 5);
         let k = -1;
         const again = () => {
           k++;
@@ -249,6 +268,7 @@ function film(opts: { id: string; look: Look; series?: string; issue?: string; c
     };
     load(cuts[0], layers[1]);
     playSafe(music);
+    if (music) sounds(MUSIC_CAPTIONS[opts.music!], 4);
     open.classList.add('on');
     later(opts.series ? 2300 : 300, () => { open.classList.remove('on'); next(); });
   });

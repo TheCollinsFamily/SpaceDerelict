@@ -7,10 +7,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SUB_LEAD, SUB_MAX, alignWords, partAt, splitLine, timedParts } from '../src/meta/subtitles';
-import { lineAt, type Bmovie } from '../src/ui/bmovie';
+import { lineAt, soundAt, type Bmovie } from '../src/ui/bmovie';
 // @ts-expect-error: a .mjs of the tools, no types
-import { SUBTITLES } from '../tools/art/bmovie.mjs';
-import { NARRATION } from '../content/media';
+import { CAPTIONS, SUBTITLES } from '../tools/art/bmovie.mjs';
+import { MUSIC_CAPTIONS, NARRATION } from '../content/media';
+import { FILMS } from '../content/cutscenes';
+import { DEFAULT_SETTINGS, captionOf, settingsFrom, shortSound, soundsOn, wordsOn } from '../src/meta/settings';
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const read = <T>(f: string): T | null => (fs.existsSync(path.join(PUBLIC, f)) ? (JSON.parse(fs.readFileSync(path.join(PUBLIC, f), 'utf8')) as T) : null);
@@ -158,5 +160,71 @@ describe('the newsreels\' announcer (public/media/media.json)', () => {
       expect(line, id).toBeTruthy();
       for (const p of timedParts(line!, 0, n.seconds)) expect(p.t1 - p.t0, id).toBeGreaterThanOrEqual(1);
     }
+  });
+});
+
+describe('closed captions (Bruno, Nov 30 2026: the sounds named in type, by their own setting)', () => {
+  it('is its own setting, off until the player says so', () => {
+    expect(DEFAULT_SETTINGS.captions).toBe(false);
+    expect(settingsFrom({}).captions).toBe(false);
+    expect(settingsFrom({ captions: true }).captions).toBe(true);
+    expect(settingsFrom({ captions: 'yes' }).captions).toBe(false);
+  });
+  it('names the sounds only when it is on, and carries the words too', () => {
+    expect(soundsOn({ captions: false })).toBe(false);
+    expect(soundsOn({ captions: true })).toBe(true);
+    expect(wordsOn({ subtitles: false, captions: false })).toBe(false);
+    expect(wordsOn({ subtitles: true, captions: false })).toBe(true);
+    expect(wordsOn({ subtitles: false, captions: true })).toBe(true);
+  });
+  it('sets a sound in square brackets, its first letter a capital, and never twice', () => {
+    expect(captionOf('a siren wails')).toBe('[A siren wails]');
+    expect(captionOf('[A siren wails]')).toBe('[A siren wails]');
+    expect(captionOf('  ')).toBe('');
+  });
+  it('cuts a long list of sounds to the whole items that fit', () => {
+    const long = 'a hard click on the console, the call cut off mid-word, then only the low hum of the ship';
+    expect(shortSound(long)).toBe('a hard click on the console, the call cut off mid-word');
+    expect(shortSound('a chair spinning, a whoop')).toBe('a chair spinning, a whoop');
+  });
+
+  const b = read<Bmovie & { shots: Record<string, number> }>('art/intro/bmovie.json');
+  it.runIf(!!b)('the opening film: its sounds are the tool\'s, one at a time, in order, each up a second at least', () => {
+    expect(b!.sounds).toEqual(CAPTIONS(b!.shots, b!.cardAt));
+    expect(b!.sounds!.length).toBeGreaterThan(5);
+    let prev = 0;
+    for (const c of b!.sounds!) {
+      expect(c.text).toMatch(/^\[.+\]$/);
+      expect(c.text.length).toBeLessThanOrEqual(SUB_MAX);
+      expect(c.from).toBeGreaterThanOrEqual(prev);
+      expect(c.to - c.from).toBeGreaterThanOrEqual(1);
+      expect(c.to).toBeLessThanOrEqual(b!.cardAt);
+      prev = c.to;
+    }
+    expect(soundAt(b!, b!.sounds![0].from)?.text).toBe(b!.sounds![0].text);
+    expect(soundAt({}, 3)).toBeNull();
+  });
+
+  interface Cue { shot: string; text?: string; t0: number; t1: number }
+  const man = read<{ films: Record<string, { cues: Cue[] }> }>('media/scenes/scenes.json');
+  const subs = read<{ sounds?: Record<string, Record<string, { text: string; t0: number }>> }>('media/scenes/subs.json');
+  // A film baked again has new cues: run `npx vite-node tools/media/subtitles.ts -- <film>` after every bake.
+  it.runIf(!!man)('the cut scenes: every shot where nobody speaks has its sound, made from the cues as they are now', () => {
+    const stale: string[] = [];
+    let n = 0;
+    for (const [id, f] of Object.entries(man!.films)) for (const c of f.cues) {
+      const sound = c.text ? undefined : FILMS.find((x) => x.id === id)?.shots.find((s) => s.id === c.shot)?.sound;
+      if (!sound) continue;
+      n++;
+      const h = subs?.sounds?.[id]?.[c.shot];
+      if (!h || h.text !== captionOf(shortSound(sound)) || Math.abs(h.t0 - c.t0) > 0.02 || h.text.length > SUB_MAX) stale.push(`${id} ${c.shot}`);
+    }
+    expect(stale).toEqual([]);
+    expect(n).toBeGreaterThan(0);
+  });
+
+  const media = read<{ music: Record<string, unknown> }>('media/media.json');
+  it.runIf(!!media)('the newsreels: every piece of music has its caption', () => {
+    for (const id of Object.keys(media!.music)) expect(MUSIC_CAPTIONS[id], id).toBeTruthy();
   });
 });

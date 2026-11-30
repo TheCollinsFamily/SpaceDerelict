@@ -14,6 +14,7 @@
 import { showLoader, watchBuffering, type LoaderHandle } from './loader';
 import { audioUnlocked, resumeAudio, routeMedia, sting } from '../audio/engine';
 import { loadSettings } from '../meta/storage';
+import { soundsOn, wordsOn } from '../meta/settings';
 import { GAME_NAME } from './screens';
 import { setSub, subEl, subHtml } from './subtitle';
 
@@ -21,11 +22,15 @@ import { setSub, subEl, subHtml } from './subtitle';
 export interface BmovieTitle { text: string; small?: string; from: number; to: number }
 /** A line said in the film (the narrator: no name; the Watch's radio: `who`), from `from` to `to` on the film's clock. */
 export interface BmovieLine { text: string; who?: string; from: number; to: number }
+/** A sound of the film named in type, from `from` to `to` on the film's clock. */
+export interface BmovieSound { text: string; from: number; to: number }
 /** public/art/intro/bmovie.json, its paths made whole. */
 export interface Bmovie {
   video: string; poster?: string; seconds: number; cardAt: number; titles: BmovieTitle[];
   /** What is said, for the subtitles (Settings; tools/art/bmovie.mjs SUBTITLES). A film baked before Nov 30 2026 has none. */
   lines?: BmovieLine[];
+  /** What is heard that is not speech, for the closed captions (Settings; tools/art/bmovie.mjs CAPTIONS): "[A siren wails]". */
+  sounds?: BmovieSound[];
   /** After mission 1: the landing films' release shot, cut short (the ship, seen for the first time). */
   reveal?: { video: string; poster?: string };
 }
@@ -39,6 +44,11 @@ export function titleAt(film: Pick<Bmovie, 'titles' | 'cardAt'>, t: number): Bmo
 /** The line being said at `t` seconds into the film, or null. */
 export function lineAt(film: Pick<Bmovie, 'lines'>, t: number): BmovieLine | null {
   return film.lines?.find((x) => t >= x.from && t < x.to) ?? null;
+}
+
+/** The sound named at `t` seconds into the film, or null. */
+export function soundAt(film: Pick<Bmovie, 'sounds'>, t: number): BmovieSound | null {
+  return film.sounds?.find((x) => t >= x.from && t < x.to) ?? null;
 }
 
 /** The end card's words (the same as the eight-shot opening's). */
@@ -79,7 +89,9 @@ export function playBmovie(film: Bmovie): FilmHandle {
   const sub = el.querySelector<HTMLElement>('.bm-sub')!;
   // Read when the film starts, not here: the first start's question (src/ui/subtitleAsk.ts) is answered before it.
   let subtitles = false;
+  let captions = false;
   let line: BmovieLine | null = null;
+  let heard: BmovieSound | null = null;
   const title = el.querySelector<HTMLElement>('.intro-title')!;
   const big = el.querySelector<HTMLElement>('.intro-big')!;
   const small = el.querySelector<HTMLElement>('.intro-small')!;
@@ -123,7 +135,8 @@ export function playBmovie(film: Bmovie): FilmHandle {
     }
     // What is said, in type under the picture (Settings → Subtitles on films).
     const spoken = subtitles ? lineAt(film, t) : null;
-    if (spoken !== line) { line = spoken; setSub(sub, spoken ? subHtml(spoken.text, spoken.who) : ''); }
+    const sound = captions ? soundAt(film, t) : null;
+    if (spoken !== line || sound !== heard) { line = spoken; heard = sound; setSub(sub, subHtml(spoken?.text ?? '', spoken?.who, sound?.text)); }
     last.classList.toggle('on', t >= film.cardAt);
     el.dataset.t = t.toFixed(1);
   };
@@ -132,7 +145,8 @@ export function playBmovie(film: Bmovie): FilmHandle {
   v.addEventListener('timeupdate', sync);
 
   const start = () => {
-    subtitles = loadSettings().subtitles;
+    subtitles = wordsOn(loadSettings());
+    captions = soundsOn(loadSettings());
     say('__bfIntroFilm', 'playing');
     // Heard through the music channel (its volume and the master's); with no sound running, the element's own volume.
     if (!routeMedia(v, 'music')) {

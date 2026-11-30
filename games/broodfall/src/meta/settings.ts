@@ -49,6 +49,13 @@ export interface Settings {
    */
   subtitles: boolean;
   /**
+   * CLOSED CAPTIONS (Bruno, Nov 30 2026: sound captions "should be triggered by a new option, closed captioning"):
+   * the sounds of a film named in type, in square brackets ("[A siren wails]"), for a player who cannot hear them.
+   * As on television, closed captions carry the words too: with this on, a film's words show whatever `subtitles`
+   * says (wordsOn). OFF by default; the first start's card offers it beside ON and OFF.
+   */
+  captions: boolean;
+  /**
    * YOKE's talk when he comes aboard (Collins, Oct 26 2026: "we should have an option to turn off the YOKE bits if the
    * user wants to"). OFF: she says nothing on a return but the story (src/meta/onboarding.ts quietSkips); what she would
    * have said stays unsaid, so it is still there if he turns her back on.
@@ -82,6 +89,7 @@ export const DEFAULT_SETTINGS: Settings = {
   muteUnfocused: true,
   landingFilms: 'always',
   subtitles: false,
+  captions: false,
   yokeTalk: true,
   content: 'sfw',
 };
@@ -132,9 +140,28 @@ export function settingsFrom(raw: unknown): Settings {
     muteUnfocused: r.muteUnfocused !== false,
     landingFilms: r.landingFilms === 'first' || r.landingFilms === 'never' ? r.landingFilms : 'always',
     subtitles: r.subtitles === true,
+    captions: r.captions === true,
     yokeTalk: r.yokeTalk !== false,
     content: r.content === 'unrestricted' ? 'unrestricted' : 'sfw',
   };
+}
+
+/** A film's words are set in type: subtitles are on, or closed captions are (they carry the words too). */
+export const wordsOn = (s: Pick<Settings, 'subtitles' | 'captions'>): boolean => s.subtitles || s.captions;
+/** A film's sounds are named in type: closed captions are on. */
+export const soundsOn = (s: Pick<Settings, 'captions'>): boolean => s.captions;
+/** A sound as a caption sets it: in square brackets, its first letter a capital ("a siren wails" → "[A siren wails]"). */
+export const captionOf = (sound: string): string => { const t = sound.trim().replace(/^\[|\]$/g, ''); return t ? `[${t[0].toUpperCase()}${t.slice(1)}]` : ''; };
+
+/**
+ * A sound list cut to what a caption holds (`max` letters, two lines of 42 by default): whole items of the list, from
+ * the first, as many as fit ("a hard click, the call cut off, then only the hum of the ship" loses its last items).
+ */
+export function shortSound(sound: string, max = 82): string {
+  const items = sound.trim().split(/,\s+/);
+  let out = items[0] ?? '';
+  for (const it of items.slice(1)) { if (`${out}, ${it}`.length > max) break; out = `${out}, ${it}`; }
+  return out;
 }
 
 /** What a sound on this channel plays at (0..1). */

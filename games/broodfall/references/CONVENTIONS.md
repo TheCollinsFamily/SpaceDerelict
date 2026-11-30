@@ -94,4 +94,5 @@ and `tests/subtitles.test.ts`. Persona notes: `notes/PERSONA-SUBTITLES-2026-11-3
 | 37 | A subtitle is two lines of 42 letters at most | YES (75 long lines show in 150 parts, the longest 84 letters) | `tests/subtitles.test.ts` |
 | 38 | A subtitle comes on with its words and stays a second at least | YES (each part starts 0.12 s before its first word, by the word's heard time; the shortest part is up 1.2 s) | `public/media/scenes/subs.json` |
 | 39 | A subtitle names its speaker when the speaker changes or is not seen | YES for the cut scenes and the radio in the opening film. The narrator and the announcer have no name: each film has one such voice | `onboard-23-film-subtitle-radio` |
-| 40 | Sounds that carry the story have captions (a scream, a siren) | NO: not built | |
+| 40 | Sounds that carry the story have captions (a scream, a siren) | PARTLY (Settings → Closed captions: 13 in the opening film, the newsreels' music and break, 14 silent shots of the cut scenes). Not checked by ear. No caption for a sound inside a shot with speech | `tests/subtitles.test.ts`, `onboard-25-film-closed-caption` |
+| 41 | Closed captions are a choice apart from subtitles, and they carry the words too | YES (`Settings.captions`; the first start's third answer, WITH SOUNDS) | `onboard-24-subtitles-ask-sounds` |

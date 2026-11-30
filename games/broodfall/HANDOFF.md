@@ -429,7 +429,18 @@ is the story as played.
   - The newsreels show the announcer's line (`media.json` `narration.line`); the title moves up to make room.
   - The opening film's lines and times are `SUBTITLES` in `tools/art/bmovie.mjs`, baked to `bmovie.json` `lines`.
     The times are the words' own, heard in the film of Nov 25. A new take of a line needs new times.
-  - Not done: captions for sounds (a scream, the siren).
+  - **Closed captions are a setting of their own** (Bruno, Nov 30 2026: sound captions "should be triggered by a new
+    option, closed captioning"): Settings → SOUND → "Closed captions" (`Settings.captions`, off by default). It names
+    the sounds in square brackets on a line over the words, and it shows the words too (`wordsOn`, `soundsOn` in
+    `src/meta/settings.ts`). The first start's card has a third answer for it, WITH SOUNDS.
+    - The opening film: `CAPTIONS` in `tools/art/bmovie.mjs`, at the times of the mix (`cues`), baked to
+      `bmovie.json` `sounds`.
+    - The newsreels: the music, the break and the replay (`MUSIC_CAPTIONS`, `FIELD_CAPTION` in `content/media.ts`).
+    - The cut scenes: the shots where nobody speaks, from the shot list's `sound` (`content/cutscenes.ts`), written
+      to `subs.json` `sounds` by `tools/media/subtitles.ts`. A caption stays 2.5 s at least.
+    - An agent cannot hear. Each caption says what the sound was ASKED to be. A person must listen to each film one
+      time with closed captions on and correct the lines that are wrong.
+    - Not done: sounds inside a shot that has speech, the Roach King's addresses, YOKE's scenes, the clippings.
 - **Made (the take in the game, Oct 4 2026 evening; its dead air out and joined by the editor: 87.5 s):**
   `delegation-understand` as four acted exchanges on Seedance 2.5 at 720p: 95.1 s as generated, he is seen from behind in every frame, no specks, the picture steady (numbers above). Every line was
   heard (the lowest 83%: an "Um" the transcriber did not write); his pitch 113 to 139 Hz; hers 157 to 262 Hz (the high

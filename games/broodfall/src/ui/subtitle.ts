@@ -10,8 +10,12 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** The element's HTML (put it inside the film's own box). `cls`: a class the film's own checks look for. */
 export const subEl = (cls = ''): string => `<div class="film-sub${cls ? ` ${cls}` : ''}"></div>`;
 
-/** A line as it is set: the speaker's name over the words (no name: the film's one voice). */
-export const subHtml = (text: string, who?: string): string => (text ? `${who ? `<b>${esc(who)}</b>` : ''}${esc(text)}` : '');
+/**
+ * A line as it is set: the speaker's name over the words (no name: the film's one voice). `sound`: a closed caption
+ * ("[A siren wails]", Settings → Closed captions) on its own line over them, or alone when nobody speaks.
+ */
+export const subHtml = (text: string, who?: string, sound?: string): string =>
+  `${sound ? `<i>${esc(sound)}</i>` : ''}${text ? `${who ? `<b>${esc(who)}</b>` : ''}${esc(text)}` : ''}`;
 
 /** Show these words (an empty string takes them off). */
 export function setSub(el: HTMLElement, html: string): void {

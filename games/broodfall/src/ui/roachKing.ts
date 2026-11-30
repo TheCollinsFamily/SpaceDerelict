@@ -19,6 +19,7 @@
 import './roachKing.css';
 import { routeMedia, translateIn, SIGNAL_LEAD_MS } from '../audio/engine';
 import { gain, loadSettings } from '../meta/storage';
+import { wordsOn } from '../meta/settings';
 import { showLoader, watchBuffering } from './loader';
 import { mediaAllowed, mediaUrl } from './newsreel';
 import { decode, lineHtml } from './translation';
@@ -135,7 +136,7 @@ export function playAddress(a: RoachAddress): RoachHandle {
     const go = () => {
       v.classList.add('on'); layers[top].classList.remove('on'); layers[top].pause(); top = 1 - top;
       // His words in type under the picture: only when Settings ask for subtitles (off by default, Oct 4 2026).
-      if (s.line && loadSettings().subtitles) {
+      if (s.line && wordsOn(loadSettings())) {
         sub.innerHTML = lineHtml(`${SPEAKER}: ${s.line}`);
         sub.classList.add('on');
         decode(sub, 520);

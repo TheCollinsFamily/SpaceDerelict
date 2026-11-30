@@ -380,7 +380,7 @@ const lead = 'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=
   ffmpeg(['-i', graded, '-i', mixed, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p',
     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', String(total), film], 'film');
   ffmpeg(['-ss', String(at.lookup + 2), '-i', film, '-frames:v', '1', '-vf', 'scale=720:-2', '-c:v', 'libwebp', '-quality', '80', path.join(OUT, 'bmovie.webp')], 'poster');
-  const meta = { video: 'intro/bmovie.mp4', poster: 'intro/bmovie.webp', seconds: total, cardAt: end, shots: at, titles: TITLES(at, end), lines: SUBTITLES(at),
+  const meta = { video: 'intro/bmovie.mp4', poster: 'intro/bmovie.webp', seconds: total, cardAt: end, shots: at, titles: TITLES(at, end), lines: SUBTITLES(at), sounds: CAPTIONS(at, end),
     ...(fs.existsSync(path.join(OUT, 'reveal.mp4')) ? { reveal: { video: 'intro/reveal.mp4', poster: 'intro/reveal.webp' } } : {}) };
   fs.writeFileSync(path.join(OUT, 'bmovie.json'), JSON.stringify(meta, null, 1));
   sheet(film, at);
@@ -409,6 +409,38 @@ export const SUBTITLES = (at) => [
   { who: 'Civil Watch · radio', text: 'Civil Watch to base. We are at the crater now.', from: at.watch + 3.55, to: at.watch + 6.55 },
   { who: 'Civil Watch · radio', text: 'There is something in it. It is moving.', from: at.watch + 6.55, to: at.watch + 9 },
 ].map((l) => ({ ...l, from: +l.from.toFixed(3), to: +l.to.toFixed(3) }));
+
+/**
+ * What each sound of the mix is, for the closed captions (src/ui/bmovie.ts; Settings, Closed captions), and how long
+ * its caption stays (seconds). The words are what the sound was asked to be (SOUNDS, the score's brief), set short.
+ */
+const HEARD = {
+  plate: ['Plates rattle. A plate smashes. A woman gasps', 3],
+  scream: ['The crowd gasps. A woman screams', 3.2],
+  steps: ['Footsteps on rubble. A dog barks, far away', 3],
+  radio: ['Radio static', 1.5],
+  throb: ['A slow, wet heartbeat under the ground', 4.5],
+  cutoff: ['A scream, cut short. A flashlight clatters', 3.4],
+  crowd: ['A crowd screams and runs', 3.8],
+  siren: ['A siren wails', 4],
+  stir: ['The heartbeat swells to a roar', 6],
+};
+/**
+ * The closed captions: every sound of the mix at its own time (the same times as `cues`, so a new cut moves both),
+ * the roar and the strike, and the score where it changes. One caption at a time: a caption ends when the next
+ * starts. A caption that would stay less than a second is left out.
+ */
+export const CAPTIONS = (at, end) => {
+  const list = [
+    { text: 'Music: soft strings, a harp and a celesta', from: at.town + 0.1, hold: 4 },
+    { text: 'Music: a theremin wails', from: at.star, hold: 3.5 },
+    { text: 'A roar across the sky', from: at.fall + 0.2, hold: 3.5 },
+    { text: 'A great crash', from: at.impact + 0.1, hold: 3 },
+    ...cues(at).filter((c) => HEARD[c.f]).map((c) => ({ text: HEARD[c.f][0], from: c.t, hold: HEARD[c.f][1] })),
+  ].sort((a, b) => a.from - b.from);
+  return list.map((c, i) => ({ text: `[${c.text}]`, from: +c.from.toFixed(3), to: +Math.min(c.from + c.hold, list[i + 1]?.from ?? end, end).toFixed(3) }))
+    .filter((c) => c.to - c.from >= 1);
+};
 
 /** The contact sheet: three frames of every shot, in film order, one row a shot. */
 function sheet(film, at) {

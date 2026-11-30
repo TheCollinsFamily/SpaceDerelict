@@ -36,7 +36,7 @@ import { GLOBE, Globe, heldGrowth, projectSite, type Zone } from './globe';
 import { briefBanner, debriefLines, defenceFacts, deskLine, pushSvg, siteClasses, siteTag } from './defenceUi';
 import { Globe3D } from './globe3d';
 import { loadSettings } from '../meta/storage';
-import { contentNote } from '../meta/settings';
+import { contentNote, wordsOn } from '../meta/settings';
 import { loadIntroArt, type IntroArt } from './intro';
 import { PARTNER } from '../../content/partner';
 import { artUrl } from '../render/art';
@@ -1364,7 +1364,7 @@ ${contentNote(loadSettings().content)}`, lore }, talk.turns, said);
     await scene.run();
     // The film is pictures only (docs/VIDEO-CONVENTIONS.md 9): her words go over it only with Settings → Subtitles on, or
     // with her voice off, when there would be nothing to hear.
-    const words = loadSettings().subtitles || loadYoke().muted;
+    const words = wordsOn(loadSettings()) || loadYoke().muted;
     await say(PRINT_BODY.line, CUES.disgust, (t) => { push(t); if (words) scene.subtitle(t); });
     await new Promise((r) => setTimeout(r, 900));
     scene.close();

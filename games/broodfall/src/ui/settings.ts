@@ -148,6 +148,7 @@ function render(): void {
         ${toggle('yoke-talk', s.yokeTalk, 'YOKE\'s talk', 'off: she stays quiet when you come aboard, except for the story')}
         ${toggle('unfocused', s.muteUnfocused, 'Mute when away', 'silent while another window is in front')}
         ${toggle('subtitles', s.subtitles, 'Subtitles on films', 'the words set in type over a film as they are said')}
+        ${toggle('captions', s.captions, 'Closed captions', 'the sounds of a film named in type too, as [A siren wails]; shows the words as well')}
       </section>
       <section><h3>THE SCREEN</h3>
         <div class="st-row col"><span>HUD style<small>how a deployment's screen is drawn</small></span>
@@ -253,6 +254,7 @@ function onClick(ev: MouseEvent): void {
     if (d.toggle === 'edge') s.edgeScroll = !s.edgeScroll;
     if (d.toggle === 'unfocused') s.muteUnfocused = !s.muteUnfocused;
     if (d.toggle === 'subtitles') s.subtitles = !s.subtitles;
+    if (d.toggle === 'captions') s.captions = !s.captions;
     if (d.toggle === 'yoke-talk') s.yokeTalk = !s.yokeTalk;
     change(s);
     return;

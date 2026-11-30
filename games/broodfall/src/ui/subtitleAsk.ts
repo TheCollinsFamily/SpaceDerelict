@@ -1,11 +1,11 @@
 /**
  * THE FIRST START'S QUESTION (Bruno, Nov 30 2026: "subtitle question on first start"). Before the opening film plays
- * for the first time, one card asks: subtitles ON or OFF? The answer is Settings → Subtitles on films, where it can be
- * changed at any time. It is asked once (storage `broodfall-subtitles-asked`); a player from before this card keeps
+ * for the first time, one card asks: subtitles ON, WITH SOUNDS, or OFF? The answer is Settings → Subtitles on films
+ * (and, for WITH SOUNDS, Closed captions: the sounds named too, "[A siren wails]"), where it can be changed at any time. It is asked once (storage `broodfall-subtitles-asked`); a player from before this card keeps
  * the setting he has and is not asked.
  *
- * No mode to arm: the pointer over ON shows a line set as a subtitle is set, the pointer over OFF takes it away, and
- * the click is the answer. The click is also the page's first, so the film that follows can be heard at once (in a
+ * No mode to arm: the pointer over ON shows a line set as a subtitle is set (over WITH SOUNDS, a sound over it), the
+ * pointer over OFF takes it away, and the click is the answer. The click is also the page's first, so the film that follows can be heard at once (in a
  * browser the BEGIN card is then not needed). Esc leaves the setting as it is (off) and goes on. Tab and Enter work
  * as they do on any two buttons.
  */
@@ -25,30 +25,33 @@ export function askAllowed(): boolean {
 
 /** The line the pointer over ON shows, in the subtitles' own type. */
 export const ASK_SAMPLE = 'The words of every film show here as they are said.';
+/** The sound the pointer over WITH SOUNDS shows over it. */
+export const ASK_SOUND = '[A siren wails]';
+export type AskAnswer = 'on' | 'cc' | 'off' | 'left';
 
 const say = (v: string) => { (window as unknown as Record<string, string>).__bfSubsAsk = v; };
 
 /** Ask, and resolve when it is answered (or left with Esc). */
-export function askSubtitles(): Promise<'on' | 'off' | 'left'> {
+export function askSubtitles(): Promise<AskAnswer> {
   return new Promise((resolve) => {
     const el = document.createElement('div');
     el.id = 'subs-ask';
     el.innerHTML = `<div class="sa-kicker">Before the picture starts</div>
       <div class="sa-big">SUBTITLES?</div>
       <div class="sa-what">The words of each film, set in type as they are said.</div>
-      <div class="sa-btns"><button type="button" data-subs="on">ON</button><button type="button" data-subs="off">OFF</button></div>
-      <div class="sa-small">You can change this at any time in Settings<br>Esc leaves them off</div>
+      <div class="sa-btns"><button type="button" data-subs="on">ON</button><button type="button" data-subs="cc">WITH SOUNDS</button><button type="button" data-subs="off">OFF</button></div>
+      <div class="sa-small">With sounds: closed captions, the sounds of a film named too<br>You can change this at any time in Settings · Esc leaves them off</div>
       ${subEl('sa-sample')}`;
     document.body.appendChild(el);
     say('asking');
     const sample = el.querySelector<HTMLElement>('.sa-sample')!;
-    const preview = (on: boolean) => setSub(sample, on ? subHtml(ASK_SAMPLE) : '');
+    const preview = (a: AskAnswer | '') => setSub(sample, a === 'on' || a === 'cc' ? subHtml(ASK_SAMPLE, undefined, a === 'cc' ? ASK_SOUND : undefined) : '');
     let over = false;
-    const close = (how: 'on' | 'off' | 'left') => {
+    const close = (how: AskAnswer) => {
       if (over) return;
       over = true;
       window.removeEventListener('keydown', onKey, true);
-      if (how !== 'left') saveSettings({ ...loadSettings(), subtitles: how === 'on' });
+      if (how !== 'left') saveSettings({ ...loadSettings(), subtitles: how !== 'off', captions: how === 'cc' });
       markSubtitlesAsked();
       el.classList.add('leaving');
       window.setTimeout(() => el.remove(), 380);
@@ -62,15 +65,15 @@ export function askSubtitles(): Promise<'on' | 'off' | 'left'> {
     };
     window.addEventListener('keydown', onKey, true);
     for (const b of el.querySelectorAll<HTMLButtonElement>('button[data-subs]')) {
-      const on = b.dataset.subs === 'on';
-      b.addEventListener('pointerenter', () => preview(on));
-      b.addEventListener('focus', () => preview(on));
-      b.addEventListener('pointerleave', () => preview(false));
-      b.addEventListener('blur', () => preview(false));
+      const a = b.dataset.subs as 'on' | 'cc' | 'off';
+      b.addEventListener('pointerenter', () => preview(a));
+      b.addEventListener('focus', () => preview(a));
+      b.addEventListener('pointerleave', () => preview(''));
+      b.addEventListener('blur', () => preview(''));
       b.addEventListener('click', (ev) => {
         ev.stopPropagation();
         // This click lets the page play sound: the film starts heard, with no second card to click.
-        void resumeAudio().then(() => close(on ? 'on' : 'off'));
+        void resumeAudio().then(() => close(a));
       });
     }
   });

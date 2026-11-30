@@ -62,6 +62,73 @@
    "to": 47
   }
  ],
+ "sounds": [
+  {
+   "text": "[Music: soft strings, a harp and a celesta]",
+   "from": 0.1,
+   "to": 4.1
+  },
+  {
+   "text": "[Music: a theremin wails]",
+   "from": 14,
+   "to": 17.5
+  },
+  {
+   "text": "[Plates rattle. A plate smashes. A woman gasps]",
+   "from": 19.6,
+   "to": 22.2
+  },
+  {
+   "text": "[The crowd gasps. A woman screams]",
+   "from": 22.2,
+   "to": 25.4
+  },
+  {
+   "text": "[A roar across the sky]",
+   "from": 26.7,
+   "to": 30.2
+  },
+  {
+   "text": "[A great crash]",
+   "from": 34.1,
+   "to": 37.1
+  },
+  {
+   "text": "[Footsteps on rubble. A dog barks, far away]",
+   "from": 37.8,
+   "to": 40.4
+  },
+  {
+   "text": "[Radio static]",
+   "from": 40.4,
+   "to": 41.9
+  },
+  {
+   "text": "[A slow, wet heartbeat under the ground]",
+   "from": 43.1,
+   "to": 47.6
+  },
+  {
+   "text": "[A scream, cut short. A flashlight clatters]",
+   "from": 47.6,
+   "to": 50.8
+  },
+  {
+   "text": "[A crowd screams and runs]",
+   "from": 50.8,
+   "to": 54.4
+  },
+  {
+   "text": "[A siren wails]",
+   "from": 54.4,
+   "to": 58.1
+  },
+  {
+   "text": "[The heartbeat swells to a roar]",
+   "from": 58.1,
+   "to": 63.5
+  }
+ ],
  "reveal": {
   "video": "intro/reveal.mp4",
   "poster": "intro/reveal.webp"

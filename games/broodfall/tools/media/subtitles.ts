@@ -9,6 +9,9 @@
  * RUN IT AFTER EVERY BAKE of a film (tools/media/cutscenes.ts bake, talkbake): tests/subtitles.test.ts fails while a
  * film's times are older than its cues.
  *
+ * It also writes the CLOSED CAPTIONS of the shots where nobody speaks (Settings → Closed captions): the sound each
+ * such shot was asked to have (content/cutscenes.ts `sound`), in square brackets, by film and shot.
+ *
  * It hears the BAKED film (Deepgram through RFab, POST /api/audio/transcribe: about 1,000 tokens a minute of film,
  * $0.40 for all nineteen on Nov 30 2026), and keeps what it heard in art-src-new/subs/ (git-ignored), so a second
  * run of the same film costs nothing. Needs RFAB_API_KEY only for a film it has not heard.
@@ -17,13 +20,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, api, ff } from './lib.mjs';
 import { alignWords, splitStarts } from '../../src/meta/subtitles';
+import { captionOf, shortSound } from '../../src/meta/settings';
+import { FILMS } from '../../content/cutscenes';
 
 const OUT = path.join(ROOT, 'public', 'media', 'scenes');
 const RAW = path.join(ROOT, 'art-src-new', 'subs');
 
 interface Cue { shot: string; line?: number; who?: string; text?: string; t0: number; t1: number }
 interface Heard { size: number; words: Array<{ w: string; start: number; end: number }> }
-export interface SubsFile { films: Record<string, Record<string, { text: string; t0: number; w: number[] }>> }
+export interface SubsFile {
+  films: Record<string, Record<string, { text: string; t0: number; w: number[] }>>;
+  /** The closed captions of the silent shots: by film, then shot. */
+  sounds?: Record<string, Record<string, { text: string; t0: number }>>;
+}
 
 /** Every word of a baked film with its times. Kept by the film's size: a new bake is heard again. */
 async function hear(id: string): Promise<Heard> {
@@ -67,10 +76,18 @@ async function main() {
       if (a.matched < 0.6 && splitStarts(c.text).length > 1) { console.warn(`[subs] ${id} ${c.shot}: only ${Math.round(a.matched * 100)}% of its words heard: "${c.text}"`); bad++; }
     }
     subs.films[id] = lines;
+    // The shots where nobody speaks: what is heard, from the shot list.
+    const shots = FILMS.find((x) => x.id === id)?.shots ?? [];
+    const sounds: Record<string, { text: string; t0: number }> = {};
+    for (const c of f.cues) {
+      const sound = c.text ? '' : shots.find((s) => s.id === c.shot)?.sound ?? '';
+      if (sound) sounds[c.shot] = { text: captionOf(shortSound(sound)), t0: c.t0 };
+    }
+    (subs.sounds ??= {})[id] = sounds;
     console.log(`[subs] ${id}: ${Object.keys(lines).length} lines, ${heard.words.length} words heard, the worst line ${Math.round(low * 100)}% heard`);
   }
   // A film that is no longer baked leaves the file.
-  for (const id of Object.keys(subs.films)) if (!man.films[id]) delete subs.films[id];
+  for (const id of Object.keys(subs.films)) if (!man.films[id]) { delete subs.films[id]; delete subs.sounds?.[id]; }
   fs.writeFileSync(file, JSON.stringify(subs));
   console.log(`[subs] ${file}: ${Object.keys(subs.films).length} films`);
   if (bad) process.exitCode = 1;

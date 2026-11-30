@@ -93,6 +93,25 @@ export const ANNOUNCERS: Record<Side, string> = {
 };
 
 /** Every narrator line: id → who reads it and what she says. */
+/**
+ * What each piece of music is, and the field of the break, for the closed captions (Bruno, Nov 30 2026; Settings →
+ * Closed captions; src/ui/newsreel.ts). Each is what the sound was asked to be (tools/media/prompts.mjs MUSIC, FIELD),
+ * set short. A new piece of music gets its line here (tests/subtitles.test.ts).
+ */
+export const MUSIC_CAPTIONS: Record<string, string> = {
+  'm-empire': 'Music: a jaunty brass march',
+  'm-colony': 'Music: a brave march for brass and strings, with bells',
+  'm-end-delegation': 'Music: a slow, sad elegy for strings and an oboe',
+  'm-end-faithful': 'Music: a grand hymn for orchestra and choir, with bells',
+  'm-end-institute': 'Music: a pompous brass anthem',
+};
+/** The break: the music cut, the raw field for as long as the shot lasts. */
+export const FIELD_CAPTION = 'The music stops. Wind, a far bell, distant crying';
+/** The reel played again with the filter off: no announcer, no music, only the field. */
+export const REPLAY_CAPTION = 'No music. Wind, a far bell, distant crying';
+/** The music comes back after the break. */
+export const MUSIC_BACK_CAPTION = 'The music comes back';
+
 export const NARRATION: Record<string, { side: Side; line: string }> = {
   'n-e-sector9': { side: 'empire', line: 'Good news from Sector Nine! A brand-new world, and a brand-new asset hard at work!' },
   'n-e-spirited': { side: 'empire', line: 'The local fauna put up a spirited little fight. Aren\'t they something!' },

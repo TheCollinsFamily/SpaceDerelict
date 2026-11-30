@@ -62,6 +62,11 @@ A new player is asked one time, before the first film: subtitles on or off (Brun
 speaks must have its words and their times in a file the game reads, so that the answer "on" is true for every film.
 A subtitle holds two lines of 42 letters at most. A longer line shows in parts, each part on with its first word.
 
+Closed captions are a second setting (Bruno, Nov 30 2026). They name the sounds in square brackets, for example
+"[A siren wails]", on a line over the words. When you make a film, write down each sound that carries the story and
+its time, so that the game can caption it. A person must listen to the film and correct the captions: an agent
+cannot hear.
+
 ## 10. Where films go
 
 Into the game (Broodfall: `games/broodfall/public/media/scenes/`, listed in `scenes.json`), never onto his Desktop.

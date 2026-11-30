@@ -15,6 +15,7 @@
  *   D  the first start's question (Nov 30 2026, src/ui/subtitleAsk.ts): SUBTITLES? ON / OFF before the film; the
  *      pointer over ON shows a line as a subtitle is set; ON → Settings say so and the film's first line is in type
  *      under it; it is not asked a second time; a second new player leaves it with Esc → no words over the film.
+ *      A third new player answers WITH SOUNDS (closed captions): the sounds of the film are named in type too.
  *      (Under automation the card is put only when asked for: localStorage['broodfall-subs-ask'] = 'on'.)
  *
  * Wins and losses are forced as tools/shot-campaign.mjs does (the runs themselves are the other
@@ -457,7 +458,7 @@ try {
       await page.goto(URL0, { waitUntil: 'load', timeout: 180000 });
       await page.waitForSelector('#subs-ask', { timeout: 15000 });
       check(await page.locator('#intro').count() === 0, 'the question comes before the film (the film is not up yet)');
-      check(await page.locator('#subs-ask button[data-subs]').count() === 2, 'two answers: ON and OFF');
+      check(await page.locator('#subs-ask button[data-subs]').count() === 3, 'three answers: ON, WITH SOUNDS and OFF');
       check(await page.locator('#subs-ask .film-sub.on').count() === 0, 'no sample line until the pointer is over ON');
       await page.locator('#subs-ask button[data-subs="on"]').hover();
       await page.waitForSelector('#subs-ask .film-sub.on', { timeout: 3000 });
@@ -470,11 +471,12 @@ try {
       await page.waitForSelector('#intro.bmovie', { timeout: 15000 });
       const saved = await page.evaluate(() => ({ subs: JSON.parse(localStorage.getItem('broodfall-settings') ?? '{}').subtitles, asked: localStorage.getItem('broodfall-subtitles-asked'), begin: document.getElementById('intro').classList.contains('begin') }));
       check(saved.subs === true && saved.asked === '1', 'ON is saved as Settings → Subtitles on films, and the question as asked');
+      check(await page.evaluate(() => JSON.parse(localStorage.getItem('broodfall-settings') ?? '{}').captions === false), 'ON does not turn closed captions on');
       await page.waitForFunction(() => window.__bfIntroFilm === 'playing', null, { timeout: 30000 });
       check(!saved.begin, 'the answer was the page\'s first click: the film starts with no BEGIN card');
       const l0 = film.lines[0];
       await seek(page, l0.from + 1);
-      check(await subOf(page) === l0.text, `the narrator's first line is in type under the film: "${await subOf(page)}"`);
+      check(await subOf(page) === l0.text, `the narrator's first line is in type under the film, with no sound named: "${await subOf(page)}"`);
       await shot(page, '22-film-subtitle');
       const radio = film.lines.find((l) => l.who);
       if (await seek(page, radio.from + 0.8)) {
@@ -509,6 +511,32 @@ try {
       check(errors.length === 0, errors.length ? `PAGE ERRORS: ${errors.slice(0, 4).join(' | ')}` : 'no page errors');
       await ctx.close();
     }
+  }
+  // ---- D, the third player: WITH SOUNDS (closed captions)
+  if (want('D')) {
+    const film = JSON.parse(readFileSync(join(root, 'public', 'art', 'intro', 'bmovie.json'), 'utf8'));
+    const { ctx, page, errors } = await newPlayer(browser);
+    await page.addInitScript(() => localStorage.setItem('broodfall-subs-ask', 'on'));
+    await page.goto(URL0, { waitUntil: 'load', timeout: 180000 });
+    await page.waitForSelector('#subs-ask', { timeout: 15000 });
+    await page.locator('#subs-ask button[data-subs="cc"]').hover();
+    await page.waitForSelector('#subs-ask .film-sub.on i', { timeout: 3000 });
+    await page.waitForTimeout(400);
+    check((await page.locator('#subs-ask .film-sub i').innerText()).startsWith('['), 'the pointer over WITH SOUNDS shows a sound in square brackets over the sample line');
+    await shot(page, '24-subtitles-ask-sounds');
+    await page.locator('#subs-ask button[data-subs="cc"]').click();
+    await page.waitForSelector('#intro.bmovie', { timeout: 15000 });
+    const saved = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('broodfall-settings') ?? '{}'); return { subs: s.subtitles, cc: s.captions }; });
+    check(saved.subs === true && saved.cc === true, 'WITH SOUNDS is saved as Subtitles on films and Closed captions, both on');
+    await page.waitForFunction(() => window.__bfIntroFilm === 'playing', null, { timeout: 30000 });
+    // The film's first seconds, with no seek: the music is named over the narrator's first line.
+    const first = film.sounds[0];
+    const both = await page.waitForFunction(([sound, line]) => { const s = document.querySelector('#intro .bm-sub'); return s?.classList.contains('on') && s.querySelector('i')?.textContent === sound && s.innerText.includes(line) ? s.innerText : null; },
+      [first.text, film.lines[0].text], { timeout: 15000 }).then((h) => h.jsonValue(), () => '');
+    check(!!both, `the music is named over the narrator's first line: "${String(both).replace(/\n/g, ' / ')}"`);
+    await shot(page, '25-film-closed-caption');
+    check(errors.length === 0, errors.length ? `PAGE ERRORS: ${errors.slice(0, 4).join(' | ')}` : 'no page errors');
+    await ctx.close();
   }
   console.log(failed ? `ONBOARDING BEAT: ${failed} failed` : 'ONBOARDING BEAT: all verified.');
 } finally {

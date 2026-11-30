@@ -13,6 +13,7 @@
 import './cutscene.css';
 import { routeMedia } from '../audio/engine';
 import { gain, loadSettings } from '../meta/storage';
+import { soundsOn, wordsOn } from '../meta/settings';
 import { showLoader, watchBuffering } from './loader';
 import { mediaUrl } from './newsreel';
 import { subHtml, setSub } from './subtitle';
@@ -25,19 +26,24 @@ export interface FilmArt { video: string; poster: string; seconds: number; cues:
 interface ScenesArt { films: Record<string, FilmArt> }
 /** public/media/scenes/subs.json (tools/media/subtitles.ts): when each word of a line starts, by film and shot. */
 type SubsArt = Record<string, Record<string, { text: string; t0: number; w: number[] }>>;
+/** The same file's closed captions: what is heard in a shot where nobody speaks ("[A crowd cheering]"), by film and shot. */
+type SoundsArt = Record<string, Record<string, { text: string; t0: number }>>;
+/** A closed caption stays this long at least, however short its shot (a call cut off lasts half a second). */
+export const CAPTION_MIN = 2.5;
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 let loading: Promise<ScenesArt | null> | null = null;
 let art: ScenesArt | null = null;
 let subs: SubsArt = {};
+let sounds: SoundsArt = {};
 /** The baked films (none when no film has been baked: every scene is then its card), and their words' times when there are any. */
 export function loadScenes(): Promise<ScenesArt | null> {
   loading ??= Promise.all([
     fetch(mediaUrl('media/scenes/scenes.json'), { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)),
     fetch(mediaUrl('media/scenes/subs.json'), { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ])
-    .then(([j, w]: [ScenesArt | null, { films?: SubsArt } | null]) => { subs = w?.films ?? {}; return (art = j && j.films ? j : null); })
+    .then(([j, w]: [ScenesArt | null, { films?: SubsArt; sounds?: SoundsArt } | null]) => { subs = w?.films ?? {}; sounds = w?.sounds ?? {}; return (art = j && j.films ? j : null); })
     .catch(() => null);
   return loading;
 }
@@ -68,6 +74,18 @@ export function cueParts(filmId: string, words: string, c: FilmCue): SubPart[] {
   const heard = subs[filmId]?.[c.shot];
   const fits = !!heard && heard.text === words && Math.abs(heard.t0 - c.t0) < 0.02;
   return timedParts(words, c.t0, c.t1, fits ? heard!.w : null);
+}
+
+/**
+ * The closed captions of a film: each silent shot's sound, from the shot's start to its end (CAPTION_MIN at least).
+ * A caption is used only while it is this cue's (the same start): after a new bake it is stale until the tool has run.
+ */
+export function filmCaptions(filmId: string, cues: FilmCue[]): Array<{ text: string; t0: number; t1: number }> {
+  const of = sounds[filmId] ?? {};
+  return cues.flatMap((c) => {
+    const s = c.line === undefined ? of[c.shot] : undefined;
+    return s && Math.abs(s.t0 - c.t0) < 0.02 ? [{ text: s.text, t0: c.t0, t1: Math.max(c.t1, c.t0 + CAPTION_MIN) }] : [];
+  });
 }
 
 let playing: { id: string; cue: string; t: number } | null = null;
@@ -117,7 +135,9 @@ export function playCutscene(id: string, scene: Scene, opts: { kicker?: string }
 
   // The line being said, by the film's own clock: set in type over the picture only when Settings ask for it (off by
   // default: Collins, Oct 4 2026, "the words over the screen look dumb"). The scene's card has its words either way.
-  const subtitles = loadSettings().subtitles;
+  const subtitles = wordsOn(loadSettings());
+  // Closed captions (Settings): what is heard in the shots where nobody speaks, in square brackets.
+  const heard = soundsOn(loadSettings()) ? filmCaptions(id, f.cues) : [];
   el.classList.toggle('cs-nosub', !subtitles);
   let shown = '';
   let raf = 0;
@@ -132,11 +152,12 @@ export function playCutscene(id: string, scene: Scene, opts: { kicker?: string }
     const c = f.cues.find((x) => x.line !== undefined && t >= x.t0 && t < x.t1);
     const line = c && subtitles ? partsOf(c) : null;
     const k = line && line.parts.length ? partAt(line.parts, t) : -1;
-    const key = c && k >= 0 ? `${c.shot}#${k}` : '';
+    const sound = heard.find((x) => t >= x.t0 && t < x.t1)?.text ?? '';
+    const key = `${c && k >= 0 ? `${c.shot}#${k}` : ''}|${sound}`;
     if (playing) { playing.t = t; playing.cue = f.cues.find((x) => t >= x.t0 && t < x.t1)?.shot ?? ''; }
     if (key === shown) return;
     shown = key;
-    setSub(sub, line && k >= 0 ? subHtml(line.parts[k].text, line.who) : '');
+    setSub(sub, line && k >= 0 ? subHtml(line.parts[k].text, line.who, sound) : subHtml('', undefined, sound));
   };
   // By the film's own clock, read every frame (`timeupdate` comes only four times a second: late for a part of a line).
   const frame = () => { if (over) return; tick(); raf = requestAnimationFrame(frame); };
