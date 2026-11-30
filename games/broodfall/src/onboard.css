@@ -98,8 +98,15 @@ body:has(#menu.console-menu:not(.hidden)) #topbar, body:has(#menu.console-menu:n
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 60px rgba(0, 0, 0, 0.55); backdrop-filter: blur(3px);
 }
 /* At LARGER in a low window (1280x720) the console is higher than the window, and it is centred, so its top line went
-   off the screen. It now keeps to the window and scrolls inside (the limit divided by the scale: zoom multiplies vh). */
-#menu .menu-console { max-height: calc((100vh - 16px) / var(--ui-scale, 1)); overflow-y: auto; }
+   off the screen. It now keeps to the window and its LIST scrolls (the limit divided by the scale: zoom multiplies vh).
+   The console itself does not scroll: a box that scrolls cuts all that is wider than it, and the name is wider than
+   the console in a high window (Nov 30 2026: the name stopped at "BROOD", with a scroll bar below the list). */
+#menu .menu-console { max-height: calc((100vh - 16px) / var(--ui-scale, 1)); display: flex; flex-direction: column; }
+#menu .menu-console > * { flex: 0 0 auto; }
+#menu .menu-console > .menu-list { flex: 0 1 auto; overflow-y: auto; }
+#menu .menu-console > .menu-list > * { flex-shrink: 0; }
+/* The margins of a flex column do not collapse: without this the status line is 2 px lower than before. */
+#menu .menu-console > #menu-campaign-note { margin-top: 0; }
 .menu-console::before { content: ''; position: absolute; left: -1px; top: 18px; bottom: 18px; width: 3px; background: #e9eef0; }
 .menu-console .screen-kicker { letter-spacing: 3px; color: rgba(233, 238, 240, 0.62); }
 .menu-console .screen-kicker::before { content: '⚙  '; color: #e9eef0; }

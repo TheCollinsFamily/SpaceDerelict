@@ -351,6 +351,18 @@ try {
     check(/menu\.mp4/.test(vid.src) && vid.loop && vid.playing, `the menu's background is the viewport's loop, playing (${vid.t.toFixed(1)}s)`);
     const items = await page.locator('.menu-list').innerText();
     check(/CONTINUE/.test(items) && /NEW CAMPAIGN/.test(items) && /SKIRMISH/.test(items) && /REPLAY THE OPENING/.test(items) && /SETTINGS/.test(items), 'continue, new campaign, skirmish, replay the opening, settings');
+    // The name is wider than the console in a high window. A console that scrolls cuts it (Nov 30 2026: the name
+    // stopped at "BROOD", with a scroll bar below the list), so no box round the name clips it at its sides.
+    const cut = await page.evaluate(() => {
+      const word = document.querySelector('#menu .logo-word');
+      const w = word.getBoundingClientRect();
+      for (let e = word.parentElement; e && e.id !== 'menu'; e = e.parentElement) {
+        const r = e.getBoundingClientRect();
+        if (getComputedStyle(e).overflowX !== 'visible' && (w.right > r.right + 1 || w.left < r.left - 1)) return Math.round(Math.max(w.right - r.right, r.left - w.left));
+      }
+      return 0;
+    });
+    check(cut === 0, `the menu's name is whole: its console does not cut it (${cut} px cut)`);
     await shot(page, '15-menu-console');
     await page.locator('#menu-settings').click();
     await page.waitForTimeout(400);
