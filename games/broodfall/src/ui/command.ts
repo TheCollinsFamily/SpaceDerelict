@@ -20,7 +20,7 @@ import type { IsoRenderer } from '../render/isoRender';
 import type { Sim } from '../sim/sim';
 import { BALANCE } from '../../content/data';
 import type { Broodling, Broodmother, Harrier, Infestor, Shelter, SporeMule, UnitOrder } from '../sim/types';
-import { actionOf, isKey } from '../meta/keys';
+import { actionOf, isKey, typing } from '../meta/keys';
 import { loadSettings } from '../meta/storage';
 import { kbd, keyFor } from './keyText';
 
@@ -283,8 +283,7 @@ export function installCommand(canvas: HTMLCanvasElement, hooks: CommandHooks): 
 
   // ---- keys ----
   window.addEventListener('keydown', (ev) => {
-    const tag = (ev.target as HTMLElement | null)?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || !hooks.renderer()) return;
+    if (typing(ev.target) || !hooks.renderer()) return;
     const keys = loadSettings().keys; // every key here is the player's to change (src/meta/keys.ts)
     // The brood key with a Brood Pit or Den's panel open: select its brood (and its Broodmothers).
     if (isKey(keys, 'selectBrood', ev.key) && selected.size === 0 && hooks.idle()) {

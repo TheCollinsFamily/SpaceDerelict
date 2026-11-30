@@ -18,7 +18,7 @@ import type { IsoRenderer } from '../render/isoRender';
 import type { Sim } from '../sim/sim';
 import { STANCES, STANCE_KINDS, UNIT_KINDS, type UnitKind, type Who } from '../sim/groups';
 import { artUrl } from '../render/art';
-import { actionOf, type KeyAction } from '../meta/keys';
+import { actionOf, typing, type KeyAction } from '../meta/keys';
 import { loadSettings } from '../meta/storage';
 import { kbd, keyFor } from './keyText';
 
@@ -143,8 +143,7 @@ export function installRoster(hooks: RosterHooks): Roster {
 
   // ---- keys ----
   window.addEventListener('keydown', (ev) => {
-    const tag = (ev.target as HTMLElement | null)?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || !hooks.renderer()) return;
+    if (typing(ev.target) || !hooks.renderer()) return;
     if (ev.key === 'Escape' && armed) { arm(null); ev.preventDefault(); ev.stopImmediatePropagation(); return; }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const present = kindsPresent();

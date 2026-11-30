@@ -32,7 +32,7 @@ import { ConsoleMenu } from './ui/menu';
 import { addRunButton, installEdgeScroll, markSpeed, openSettings, settingsOpen } from './ui/settings';
 import { addCodexRunButton, codexOpen, openCodex } from './ui/codex';
 import { SpaceLatch, spaceStep, speedKey } from './ui/phaseKeys';
-import { actionOf, isKey, keyLabel } from './meta/keys';
+import { actionOf, isKey, keyLabel, typing } from './meta/keys';
 import { keyFor } from './ui/keyText';
 import { loadSettings, markSacrificeExplained, sacrificeExplained } from './meta/storage';
 import { explainerOpen, openSacrificeExplainer, shouldExplainSacrifice } from './ui/sacrificeExplainer';
@@ -1637,7 +1637,7 @@ async function boot(): Promise<void> {
   });
   window.addEventListener('pointerup', () => { dragFrom = null; });
   window.addEventListener('keydown', (ev) => {
-    if (!(renderer instanceof IsoRenderer) || (ev.target as HTMLElement).tagName === 'INPUT') return;
+    if (!(renderer instanceof IsoRenderer) || typing(ev.target)) return;
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const step = 90;
     // Every key here is the player's to change (src/meta/keys.ts; Settings > Keys).
@@ -1814,7 +1814,7 @@ async function boot(): Promise<void> {
   window.addEventListener('keyup', (ev) => { if (isKey(loadSettings().keys, 'step', ev.key)) spaceLatch.release(); });
   window.addEventListener('keydown', (ev) => {
     if (!isKey(loadSettings().keys, 'step', ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    if ((ev.target as HTMLElement).tagName === 'INPUT' || (ev.target as HTMLElement).tagName === 'TEXTAREA') return;
+    if (typing(ev.target)) return;
     const step = spaceStep({ started, auto: AUTO, blocked: debriefShown || settingsOpen() || codexOpen(), underOpen: under.open, phase: sim.phase, outcome: sim.outcome });
     if (!step) return;
     // Space is ours here: a focused card or button must not take it as its own click as well.
@@ -1828,8 +1828,7 @@ async function boot(): Promise<void> {
   // step listener above takes it first, and marks it taken). All of them are the player's to change (src/meta/keys.ts).
   window.addEventListener('keydown', (ev) => {
     if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || ev.defaultPrevented) return;
-    const tag = (ev.target as HTMLElement).tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (typing(ev.target)) return;
     if (!started || AUTO || debriefShown || settingsOpen() || codexOpen() || under.open || sim.outcome !== 'playing') return;
     const next = speedKey(loadSettings().keys, ev.key, speed, speedBeforePause);
     if (next === null) return;

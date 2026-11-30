@@ -16,6 +16,7 @@ import { idleFrames, phaseOf } from '../render/idleClock';
 import { CLASS_INFO, LOOK_CLASSES, SUPERS, type LookClass, type SuperKey } from '../../content/upgradeLooks';
 import { ROLES, ROLE_INFO, codexEntries, type CodexEntry, type Role } from './codexData';
 import type { TowerFamily } from '../sim/types';
+import { typing } from '../meta/keys';
 
 export type CodexPlace = 'menu' | 'ship' | 'run';
 export interface CodexOpen { where: CodexPlace; focus?: TowerFamily; onClose?: () => void }
@@ -285,7 +286,7 @@ function onInput(ev: Event): void {
 function onKey(ev: KeyboardEvent): void {
   if (!current) return;
   if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeCodex(); return; }
-  if ((ev.target as HTMLElement).tagName === 'INPUT') return;
+  if (typing(ev.target)) return;
   // Arrows walk the limbs on show; nothing else reaches the board under it.
   if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
     const list = shown();

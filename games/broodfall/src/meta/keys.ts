@@ -98,6 +98,16 @@ export const normKey = (k: string): string => k.toLowerCase();
 /** A key a player may give to an action. */
 export const bindable = (k: string): boolean => !!k && !RESERVED_KEYS.includes(normKey(k)) && k !== 'Dead' && k !== 'Unidentified';
 
+/**
+ * Whether the key event goes to a field the player types in: an input, a text area, a list, or editable text. A
+ * listener that reads the key table asks this first and leaves such a key alone, or the letters that are also
+ * commands cannot be typed (a playtester, Nov 30 2026: Q and E turned the view and did not go into a letter).
+ */
+export function typing(target: unknown): boolean {
+  const t = target as { tagName?: string; isContentEditable?: boolean } | null;
+  return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable === true);
+}
+
 /** Whether this pressed key is the action's key. */
 export const isKey = (keys: KeyMap, id: KeyAction, pressed: string): boolean => !!keys[id] && keys[id] === normKey(pressed);
 

@@ -22,6 +22,7 @@
  */
 import * as THREE from 'three';
 import { infestGrowth, pushArc, type Zone } from './globe';
+import { typing } from '../meta/keys';
 
 const RAD = Math.PI / 180;
 /** How far from its site a zone reaches (src/ui/globe.ts REACH). */
@@ -681,8 +682,7 @@ export class Globe3D {
     });
     window.addEventListener('keydown', (e) => {
       if (!this.canvas.isConnected || !this.canvas.offsetParent) return;
-      const t = e.target as HTMLElement;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (typing(e.target)) return;
       if (e.key === 'ArrowLeft') { this.turn(-30); e.preventDefault(); }
       else if (e.key === 'ArrowRight') { this.turn(30); e.preventDefault(); }
       else if (e.key === 'ArrowUp') { this.touch(); this.target = { spin: this.spin, tilt: Math.min(70, this.tilt + 15) }; this.start(); e.preventDefault(); }

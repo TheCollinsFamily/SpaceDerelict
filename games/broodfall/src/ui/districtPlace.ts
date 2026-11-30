@@ -14,7 +14,7 @@ import { PLATE_FEATURES, checkPlacement, draftHeights, slotOfCell, turnedPattern
 import type { Sim } from '../sim/sim';
 import type { Renderer } from '../render/render';
 import './districtPlace.css';
-import { isKey } from '../meta/keys';
+import { isKey, typing } from '../meta/keys';
 import { loadSettings } from '../meta/storage';
 import { keyFor, withTurnKey } from './keyText';
 
@@ -228,8 +228,7 @@ export function installDistrictPlacer(deps: PlacerDeps): DistrictPlacer {
   }, true);
   window.addEventListener('keydown', (ev) => {
     if (!live()) return;
-    const tag = (ev.target as HTMLElement)?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (typing(ev.target)) return;
     if (isKey(loadSettings().keys, 'turnPiece', ev.key) && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
       ev.preventDefault();
       ev.stopPropagation();
