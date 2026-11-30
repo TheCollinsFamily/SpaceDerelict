@@ -927,7 +927,7 @@ body.in-ship #topbar, body.in-ship #botbar { visibility: hidden; }
 
 /* ---------- limb stat card on hover (src/ui/limbCard.ts; words from src/ui/limbStats.ts) ---------- */
 #limb-card {
-  position: fixed; z-index: 45; pointer-events: none; width: 264px; max-height: calc(100vh - 16px); overflow: hidden;
+  position: fixed; z-index: 45; pointer-events: none; width: 264px; max-height: calc((100vh - 16px) / var(--ui-scale, 1)); overflow: hidden; /* zoom multiplies vh */
   background: var(--panel); border: 3px double var(--panel-edge); padding: 7px 9px 8px;
   font-size: 11px; line-height: 1.25; color: var(--ink); box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
 }

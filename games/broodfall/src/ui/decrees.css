@@ -1,6 +1,6 @@
 /* The ROYAL DECREES box (src/ui/decrees.ts): over the board, above the bar, in the HUD's own panel look. */
 #decrees {
-  position: fixed; left: 12px; bottom: 150px; width: 430px; max-height: 70vh; overflow-y: auto; z-index: 6;
+  position: fixed; left: 12px; bottom: 150px; width: 430px; max-height: calc(70vh / var(--ui-scale, 1)); overflow-y: auto; z-index: 6; /* zoom multiplies vh */
   background: var(--panel); border: 3px double var(--royal, #d4a72c); padding: 8px 10px; color: var(--ink);
   font-size: 11px; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
 }
