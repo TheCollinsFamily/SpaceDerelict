@@ -16,6 +16,7 @@ import { footprintOf } from '../sim/footprint';
 import type { Broodling, Broodmother, Caste, CreepSource, Enemy, EnemyKind, RootDir, SimEvent, Tower, TowerFamily, UnitOrder } from '../sim/types';
 import { HitMarks, heavyHit, hitRing, hitStrength, type HitMark } from './hitFx';
 import { BoardArtSet, artUrl, type Clip, type LimbArt, type LimbSide, type LoadedUnit, type UnitArt } from './art';
+import { artNeeds } from './lazyArt';
 import { BOSS_SCALE, choose, newFx, observe, playFor, skinOf, type UnitFx } from './unitAnim';
 import {
   FACING_STEP, boardCell, creepRunsOn, depth, facingOf, headingOf, isoGeo, limbView, openSides, pick, project, unproject,
@@ -292,6 +293,8 @@ export class IsoRenderer extends Renderer {
   /** A soft dark pool: what stands on the ground darkens it where it stands. */
   private shadeTex: Texture | null = null;
   private frameNo = 0;
+  /** A deployment is on: the board asks ahead for the pictures it needs soon. Off behind the main menu and in the ship. */
+  live = true;
   private lastSimTime = 0;
   private simClock = 0;
   /** The idles' clock (src/render/idleClock.ts): real time, frozen by a pause, at most 1.5x at speed. */
@@ -688,6 +691,12 @@ export class IsoRenderer extends Renderer {
     this.simRef = sim;
     this.pulse += dtReal * 3;
     this.frameNo += 1;
+    // The pictures of the hand's limbs and of the next wave's units are asked for ahead of their need (src/render/lazyArt.ts).
+    if (this.live && this.frameNo % 15 === 1) {
+      const needs = artNeeds(sim);
+      void this.art.limbs.wantAll(needs.limbs);
+      void this.art.units.wantAll(needs.units);
+    }
     // Everything that moves follows the sim's clock: a paused game stands still.
     const dt = Math.max(0, Math.min(1, sim.time - this.lastSimTime));
     this.lastSimTime = sim.time;

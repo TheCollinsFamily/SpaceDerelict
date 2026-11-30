@@ -1748,8 +1748,14 @@ RFAB_API_BASE=http://localhost:3011 RFAB_CONNECT_JWT=<tester jwt> node tools/sho
   starts it (`npm start` or `Play Broodfall.bat`) and played in the page.
 - **The AI-play API** is `window.broodfall`: `step(n)`, `play(cmd)`, `summary()`,
   `buildableCells()`, `camera()`, `worldToScreen(x,y)`, `cellAtClient(x,y)`, `view()`,
-  `biome()`, `turn()`, `turnBy(n)`, `artMissing()`. URL params: `?seed= &auto=1 &autostart=1 &speed= &directive=
-  &entrances= &campaign=run|ship &view=top &biome=<tile set>`.
+  `biome()`, `turn()`, `turnBy(n)`, `artMissing()`, `artReady()`, `artAsked()`. URL params: `?seed= &auto=1 &autostart=1
+  &speed= &directive= &entrances= &campaign=run|ship &view=top &biome=<tile set> &art=all`.
+- **The atlas of a limb or a unit loads on its first need** (`src/render/lazyArt.ts`, Nov 30 2026). Before, the page
+  held every atlas decoded from its start: 3.3 GB after 16 s on the main menu. Now the main menu page stops at 2.0 GB,
+  and a deployment starts at 2.1 GB. The board draws a plain mark for a limb or unit while its atlas loads. The
+  board asks ahead for the limbs in the hand and the units of the next wave, so a mark is rare. In a script, call
+  `await window.broodfall.artReady()` before a screenshot, because `step(n)` does not wait for a picture.
+  `?art=all` loads every limb and unit at the start, as before.
 - Browser beats that start in the campaign should set
   `localStorage['broodfall-yoke'] = {"mode":"scripted"}`, so they neither spend tokens
   nor depend on the network.

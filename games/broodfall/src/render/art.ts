@@ -6,6 +6,7 @@
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import type { BiomeArt } from './biome';
 import { lightRange, recolour } from './streetCreep';
+import { LazyArt } from './lazyArt';
 
 export { pickBiome, type BiomeArt } from './biome';
 
@@ -207,12 +208,16 @@ export class PagedAtlas extends Atlas {
   }
 }
 
-/** Everything the board draws with, loaded. A file that fails to load is left out. */
+/**
+ * Everything the board draws with. A file that fails to load is left out. The board itself, the allies and the
+ * effects are loaded at the start. The units and the limbs are loaded when a deployment needs them
+ * (src/render/lazyArt.ts): all of them at the start were 2.7 GB of decoded pictures in the page.
+ */
 export class BoardArtSet {
-  units = new Map<string, LoadedUnit>();
+  units = new LazyArt<UnitArt, LoadedUnit>();
   /** The broodling and the puppet queens, by id (broodling, puppet-royal, puppet-consort, puppet-matron). */
   allies = new Map<string, LoadedUnit>();
-  limbs = new Map<string, { art: LimbArt; atlas: Atlas }>();
+  limbs = new LazyArt<LimbArt, { art: LimbArt; atlas: Atlas }>();
   sheets = new Map<string, { atlas: Atlas; sprites: Record<string, Rect> }>();
   /** The sheets of every tile set on this board (its own set and that set's guests): looked in first. */
   sets = new Map<string, { art: BiomeArt; sheets: Map<string, { atlas: Atlas; sprites: Record<string, Rect> }> }>();
@@ -237,7 +242,7 @@ export class BoardArtSet {
 
   /** An upgrade look, when loaded; the first ask starts loading it (the limb keeps the look it has meanwhile). */
   limbVariant(name: string): { art: LimbArt; atlas: Atlas } | undefined {
-    const done = this.limbs.get(name);
+    const done = this.limbs.loaded(name);
     if (done || this.variantAsked.has(name)) return done;
     const art = this.variantArt.get(name);
     if (!art) return undefined;
@@ -250,14 +255,21 @@ export class BoardArtSet {
   /** The effects and the donor parts (named sprites), when they loaded. */
   fx = new Map<'effects' | 'parts' | 'tongue', { atlas: Atlas; sprites: FxSheet['sprites'] }>();
 
-  /** `onProgress`: how many files have arrived of how many asked for so far (the loading screen's bar). */
-  static async load(m: Manifest, biome: string | null = null, onProgress?: (done: number, total: number) => void): Promise<BoardArtSet> {
+  /**
+   * `onProgress`: how many files have arrived of how many asked for so far (the loading screen's bar).
+   * `first`: the units and the limbs that the deployment needs at its first moment (artNeeds), loaded with the board.
+   */
+  static async load(m: Manifest, biome: string | null = null, onProgress?: (done: number, total: number) => void,
+    first: { limbs?: string[]; units?: string[] } = {}): Promise<BoardArtSet> {
     const set = new BoardArtSet();
     let asked = 0;
     let done = 0;
+    // The loading screen's bar counts the files of the start only, not a limb that is loaded in the middle of a wave.
+    let starting = true;
+    const report = (): void => { if (starting) onProgress?.(done, asked); };
     const get = async (file: string): Promise<Atlas | null> => {
       asked++;
-      onProgress?.(done, asked);
+      report();
       try {
         return new Atlas(await Assets.load<Texture>(artUrl(file)));
       } catch {
@@ -265,20 +277,22 @@ export class BoardArtSet {
         return null;
       } finally {
         done++;
-        onProgress?.(done, asked);
+        report();
       }
     };
     const jobs: Array<Promise<void>> = [];
     // A unit is drawn only when every page of it loaded: a clip on a missing page would draw nothing.
-    for (const [into, list] of [[set.units, m.units], [set.allies, m.allies]] as const) {
-      for (const [id, art] of Object.entries(list ?? {})) {
-        jobs.push(Promise.all([art.atlas, ...(art.pages ?? [])].map(get)).then(([atlas, ...pages]) => {
-          if (atlas && pages.every(Boolean)) into.set(id, { art, atlas, pages: [atlas, ...(pages as Atlas[])] });
-        }));
-      }
+    const unit = async (art: UnitArt): Promise<LoadedUnit | null> => {
+      const [atlas, ...pages] = await Promise.all([art.atlas, ...(art.pages ?? [])].map(get));
+      return atlas && pages.every(Boolean) ? { art, atlas, pages: [atlas, ...(pages as Atlas[])] } : null;
+    };
+    set.units = new LazyArt(m.units ?? {}, (_id, art) => unit(art));
+    set.limbs = new LazyArt(m.limbs ?? {}, async (_id, art) => { const atlas = await get(art.atlas); return atlas ? { art, atlas } : null; });
+    jobs.push(set.units.wantAll(first.units ?? []), set.limbs.wantAll(first.limbs ?? []));
+    for (const [id, art] of Object.entries(m.allies ?? {})) {
+      jobs.push(unit(art).then((u) => { if (u) set.allies.set(id, u); }));
     }
     for (const [id, art] of Object.entries(m.limbs ?? {})) {
-      jobs.push(get(art.atlas).then((atlas) => { if (atlas) set.limbs.set(id, { art, atlas }); }));
       // Its upgrade looks, each drawn like a limb of its own: `<family>@<key>`, loaded the first time a limb earns it (limbVariant).
       for (const [key, v] of Object.entries(art.variants ?? {})) {
         set.variantArt.set(`${id}@${key}`, { ...v, on: art.on, ...(art.flat ? { flat: true } : {}), ...(art.facing ? { facing: true } : {}), ...(art.plate ? { plate: art.plate } : {}) });
@@ -350,6 +364,7 @@ export class BoardArtSet {
       })());
     }
     await Promise.all(jobs);
+    starting = false;
     // A tile set with a piece missing would be a city of two styles: a guest like that is left out,
     // and a board whose own set is like that is drawn as the first set instead.
     for (const [id, s] of [...set.sets]) {

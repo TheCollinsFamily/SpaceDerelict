@@ -14,6 +14,7 @@ import { hideLimbCard, limbCardShowing, showLimbCard } from './ui/limbCard';
 import { IsoRenderer } from './render/isoRender';
 import { CoreBar } from './ui/coreBar';
 import { BoardArtSet, artUrl, loadManifest, pickBiome } from './render/art';
+import { artNeeds } from './render/lazyArt';
 import { Hud, PIP_DESC, sideWords } from './ui/hud';
 import { DecreeBox } from './ui/decrees';
 import { UndergroundScreen } from './ui/underground';
@@ -1541,8 +1542,13 @@ async function boot(): Promise<void> {
       await passable('public/art/manifest.json could not be read: the list of every picture the board is drawn with.');
     } else {
       // ?biome=megacity names a tile set; a campaign deployment is drawn with its territory's; a skirmish with one chosen by its seed.
+      // A deployment that starts with the page gets the limbs and units of its first moment with the board. Behind the
+      // main menu and in the ship, none is loaded: all of them were 2.7 GB of the page's RAM (src/render/lazyArt.ts).
+      // ?art=all loads every limb and unit at the start, as before (a tool that pictures many kinds at one moment).
+      const first = params.get('art') === 'all' ? { limbs: Object.keys(manifest.limbs ?? {}), units: Object.keys(manifest.units ?? {}) }
+        : AUTOSTART && CAMPAIGN !== 'ship' ? artNeeds(sim) : {};
       const art = await BoardArtSet.load(manifest, pickBiome(manifest, { biome: params.get('biome'), territory, seed: SEED }),
-        (done, total) => loading.progress(done, total));
+        (done, total) => loading.progress(done, total), first);
       if (art.terrain) {
         renderer = new IsoRenderer(art);
         boardArt = art;
@@ -1892,6 +1898,7 @@ async function boot(): Promise<void> {
     } else {
       callEarlyBtn.classList.add('hidden');
     }
+    if (renderer instanceof IsoRenderer) renderer.live = started;
     renderer.draw(sim, dtReal);
     requestAnimationFrame(frame);
   };
@@ -1909,6 +1916,17 @@ async function boot(): Promise<void> {
     selectedUnits(): number[] { return [...(command?.selected ?? [])]; },
     /** The drafted district in hand (src/ui/districtPlace.ts): pick(i), hoverSlot(s), turn(n), place(), cancel(), state(). */
     placer: () => placer,
+    /**
+     * Ends when the pictures that the board needs now are in (scripted play: wait for this before a screenshot).
+     * A limb's or a unit's atlas is loaded on its first need (src/render/lazyArt.ts), and `step` does not wait for it.
+     */
+    async artReady(): Promise<void> {
+      if (!boardArt) return;
+      const needs = artNeeds(sim);
+      await Promise.all([boardArt.limbs.wantAll(needs.limbs), boardArt.units.wantAll(needs.units)]);
+    },
+    /** The limbs and units whose pictures were asked for so far (the proof that not all of them are loaded). */
+    artAsked: () => ({ limbs: boardArt?.limbs.askedFor ?? [], units: boardArt?.units.askedFor ?? [] }),
     /** Close the between-waves organ screen (scripted play). */
     surface(): void {
       if (under.open) under.hide();
