@@ -8,8 +8,10 @@
 }
 #codex.hidden { display: none; }
 #codex button { font-family: inherit; cursor: pointer; color: inherit; }
+/* zoom multiplies vw and vh too: the limits are divided by the scale, or the card at LARGER is taller than the
+   screen and its top is off it (Nov 30 2026, the same fault as the Settings card). */
 #codex .cx-card {
-  width: min(1480px, 96vw); height: min(940px, 94vh); display: flex; flex-direction: column; zoom: var(--ui-scale, 1);
+  width: min(1480px, calc(96vw / var(--ui-scale, 1))); height: min(940px, calc(94vh / var(--ui-scale, 1))); display: flex; flex-direction: column; zoom: var(--ui-scale, 1);
   background: rgba(7, 9, 11, 0.95); border: 1px solid var(--cx-line); padding: 16px 20px 10px;
 }
 #codex .cx-head { display: flex; justify-content: space-between; align-items: flex-start; }
