@@ -259,8 +259,11 @@ body.first-mission.m1-surge #royal-surge, body.first-mission.m1-cannibal #pendin
 /* ---- the boss's transmission (src/ui/bossCall.ts): his face on the comms screen ---- */
 #boss-call { position: fixed; inset: 0; z-index: 57; background: rgba(3, 4, 5, 0.78); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity 0.4s; animation: ys-in 0.4s ease-out; }
 #boss-call.leaving { opacity: 0; pointer-events: none; }
+/* The picture is 16:9, so the panel's height follows its width. The third limit keeps the whole panel in a low window:
+   the window's height (divided by the text scale: the panel has its zoom, and zoom multiplies vh), less 140px for the
+   channel line and a caption of three lines. At LARGER in a 1280x720 window the panel was 778 px high (Nov 30 2026). */
 .bc-screen {
-  position: relative; width: min(900px, calc(100% - 40px)); background: #07090b; border: 1px solid rgba(235, 245, 248, 0.45);
+  position: relative; width: min(900px, calc(100% - 40px), calc(((100vh - 40px) / var(--ui-scale, 1) - 140px) * 16 / 9)); background: #07090b; border: 1px solid rgba(235, 245, 248, 0.45);
   box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.7), 0 0 60px rgba(160, 230, 245, 0.12); font-family: Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif; color: #e9eef0;
 }
 .bc-channel { padding: 7px 12px; font-size: 11px; letter-spacing: 3px; color: rgba(233, 238, 240, 0.7); border-bottom: 1px solid rgba(235, 245, 248, 0.2); }
