@@ -167,6 +167,18 @@ export function shortSound(sound: string, max = 82): string {
 /** What a sound on this channel plays at (0..1). */
 export const gainOf = (s: Settings, ch: Exclude<Channel, 'master'>): number => s.volume.master * s.volume[ch];
 
+/** The text sizes a player picks from (Settings, and the tip on the first deployment: src/ui/textTip.ts). */
+export const TEXT_SIZES: Array<{ scale: number; name: string }> = [
+  { scale: 0.9, name: 'SMALL' }, { scale: 1, name: 'NORMAL' }, { scale: 1.15, name: 'LARGE' }, { scale: 1.3, name: 'LARGER' },
+];
+
+/**
+ * The tip that shows the text sizes is due: on the first deployment, until it is closed once, and only while the text
+ * is still the size the game starts with (a player who changed it found the setting).
+ */
+export const textTipDue = (o: { first: boolean; seen: boolean; textScale: number }): boolean =>
+  o.first && !o.seen && o.textScale === DEFAULT_SETTINGS.textScale;
+
 /** A key pressed on the board: -1 turn left, 1 turn right, 0 not a turn key. */
 export function turnOf(s: Settings, pressed: string): -1 | 0 | 1 {
   return isKey(s.keys, 'turnLeft', pressed) ? -1 : isKey(s.keys, 'turnRight', pressed) ? 1 : 0;

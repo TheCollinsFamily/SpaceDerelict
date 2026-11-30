@@ -3,6 +3,7 @@
  * launch, mission 1, the dark Directive Desk, the three factions at its opening, YOKE's greetings.
  */
 import { describe, expect, it } from 'vitest';
+import { TEXT_SIZES, settingsFrom, textTipDue } from '../src/meta/settings';
 import { readFileSync } from 'node:fs';
 import { finish, newCampaign, plan, targets, type CampaignState } from '../src/meta/campaign';
 import {
@@ -200,5 +201,23 @@ describe('YOKE\'s greetings', () => {
   it('"print yourself a body": his words ask for it; other talk does not', () => {
     for (const yes of ['Can you print yourself a body?', 'print a body', 'Why not get a real body?', 'I want to meet you in person', 'show yourself in the flesh']) expect(PRINT_BODY.asks.test(yes), yes).toBe(true);
     for (const no of ['How was the deployment?', 'Somebody help', 'the body count is high', 'print the report']) expect(PRINT_BODY.asks.test(no), no).toBe(false);
+  });
+});
+
+// A playtester, Nov 30 2026: the first screens are dense with small text, and Settings were found only on the ship.
+describe('the text size tip of the first deployment', () => {
+  it('is due on the first deployment, until it is closed once', () => {
+    expect(textTipDue({ first: true, seen: false, textScale: 1 })).toBe(true);
+    expect(textTipDue({ first: true, seen: true, textScale: 1 })).toBe(false);
+  });
+  it('is not due on a later deployment, nor for a player who changed the text size', () => {
+    expect(textTipDue({ first: false, seen: false, textScale: 1 })).toBe(false);
+    for (const t of TEXT_SIZES.filter((x) => x.scale !== 1)) expect(textTipDue({ first: true, seen: false, textScale: t.scale }), t.name).toBe(false);
+  });
+  it('offers the sizes that Settings offers, and the size the game starts with is one of them', () => {
+    expect(TEXT_SIZES.map((t) => t.name)).toEqual(['SMALL', 'NORMAL', 'LARGE', 'LARGER']);
+    expect(TEXT_SIZES.some((t) => t.scale === settingsFrom(null).textScale)).toBe(true);
+    for (const t of TEXT_SIZES) expect(settingsFrom({ textScale: t.scale }).textScale, t.name).toBe(t.scale);
+    expect(readFileSync('src/ui/settings.ts', 'utf8')).toContain("choice('text', TEXT_SIZES.map(");
   });
 });

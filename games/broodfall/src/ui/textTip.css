@@ -1,0 +1,20 @@
+/* The text size tip of the first deployment (src/ui/textTip.ts). Its own px sizes: it does not grow with the text it sets. */
+#text-tip {
+  position: fixed; right: 8px; z-index: 4; width: 178px; box-sizing: border-box; padding: 10px 10px 10px;
+  background: rgba(10, 12, 14, 0.94); color: #e9eef0; border: 1px solid rgba(235, 245, 248, 0.55);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6); font: 400 14px/1.35 Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif;
+  animation: tt-in 0.3s ease-out;
+}
+#text-tip .tt-head { font-size: 12px; font-weight: 700; letter-spacing: 3px; color: #9fd8e6; margin-bottom: 3px; }
+#text-tip .tt-what { font-size: 14px; margin-bottom: 8px; }
+#text-tip .tt-sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; }
+#text-tip button {
+  font: 700 12px/1 Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif; letter-spacing: 1px; padding: 9px 2px; cursor: pointer;
+  background: transparent; color: #e9eef0; border: 1px solid rgba(235, 245, 248, 0.5);
+}
+#text-tip button:hover, #text-tip button:focus-visible { border-color: #fff; background: rgba(235, 245, 248, 0.14); outline: none; }
+#text-tip button.on { background: #e9eef0; color: #07090b; border-color: #fff; }
+#text-tip .tt-foot { font-size: 12px; color: rgba(233, 238, 240, 0.72); margin-bottom: 8px; }
+#text-tip .tt-close { display: block; width: 100%; }
+@keyframes tt-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+html.reduce-motion #text-tip { animation: none; }

@@ -17,7 +17,7 @@
  *                  never: src/ui/landing.ts), forget everything (twice, to be sure)
  */
 import './settings.css';
-import { CALM, CASTE_TINTS, type Channel, type Settings } from '../meta/settings';
+import { CALM, CASTE_TINTS, TEXT_SIZES, type Channel, type Settings } from '../meta/settings';
 import { DEFAULT_KEYS, KEY_SECTIONS, keyLabel, rebind, type KeyAction } from '../meta/keys';
 import { refreshKbds } from './keyText';
 import { DEFAULT_YOKE, forgetEverything, loadSettings, loadYoke, saveSettings, saveYoke } from '../meta/storage';
@@ -153,7 +153,7 @@ function render(): void {
       <section><h3>THE SCREEN</h3>
         <div class="st-row col"><span>HUD style<small>how a deployment's screen is drawn</small></span>
           ${choice('hud', HUD_THEMES.map((t) => [t.id, t.name] as [string, string]), hud)}</div>
-        <div class="st-row col"><span>Text size</span>${choice('text', [['0.9', 'SMALL'], ['1', 'NORMAL'], ['1.15', 'LARGE'], ['1.3', 'LARGER']], String(s.textScale))}</div>
+        <div class="st-row col"><span>Text size</span>${choice('text', TEXT_SIZES.map((t) => [String(t.scale), t.name] as [string, string]), String(s.textScale))}</div>
         ${toggle('motion', s.reduceMotion, 'Reduce motion', 'panels and banners do not slide or pulse')}
         ${toggle('flashes', s.reduceFlashes, 'Reduce flashes', 'no bright flash when something is hit')}
         <div class="st-row col"><span>Content<small>${s.content === 'unrestricted' ? 'YOKE and the letters hold nothing back, and nothing in a film is blurred' : 'YOKE and the letters keep it clean, and anything explicit in a film is blurred'}</small></span>

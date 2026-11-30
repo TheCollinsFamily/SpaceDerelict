@@ -158,6 +158,17 @@ export function markSubtitlesAsked(): void {
   try { localStorage.setItem(SUBS_ASKED, '1'); } catch { /* ok */ }
 }
 
+const TEXT_TIP = 'broodfall-text-tip-seen';
+
+/** The text size tip of the first deployment (src/ui/textTip.ts) was closed once. Private mode: as seen. */
+export function textTipSeen(): boolean {
+  try { return localStorage.getItem(TEXT_TIP) === '1'; } catch { return true; }
+}
+
+export function markTextTipSeen(): void {
+  try { localStorage.setItem(TEXT_TIP, '1'); } catch { /* ok */ }
+}
+
 const REVEAL = 'broodfall-reveal-seen';
 
 /** The reveal after mission 1 (src/ui/bmovie.ts playReveal) has played once. Private mode: as seen (never twice). */

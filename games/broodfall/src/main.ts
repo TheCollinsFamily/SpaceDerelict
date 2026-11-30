@@ -25,6 +25,7 @@ import { clearCampaign, clearPending, forgetEverything, introSeen, loadCampaign,
 import { FIRST_MISSION, isFirstMission, launchKind, revealDue, type Launch } from './meta/onboarding';
 import { loadIntroArt, playIntro } from './ui/intro';
 import { askAllowed, askSubtitles } from './ui/subtitleAsk';
+import { showTextTip } from './ui/textTip';
 import { playReveal, TOWN_LINES } from './ui/bmovie';
 import { loadLandingArt, playLanding, type LandingBoard } from './ui/landing';
 import { canLandOnBoard, endingFor, landingBoardSeed, landingDecision, landingSeen, markLandingSeen, type LandingArt, type LandingFilm } from './meta/landing';
@@ -1481,7 +1482,7 @@ async function landThenStart(afterOpening = false): Promise<void> {
   landing = false;
   started = true;
   if (!bootDone) loading.show('THE DEPLOYMENT');
-  else showArtNotice(artFailed);
+  else { showArtNotice(artFailed); showTextTip(FIRST); }
 }
 
 async function boot(): Promise<void> {
@@ -1569,6 +1570,8 @@ async function boot(): Promise<void> {
   if (started) showArtNotice(artFailed);
   (window as unknown as { __bfBooted?: boolean }).__bfBooted = true;
   loading.hide();
+  // The first deployment: the text sizes, offered once over the board (src/ui/textTip.ts).
+  if (started) showTextTip(FIRST);
   // The organ stage's stills, fetched while the first wave is being set up (src/main.ts openUnder).
   window.setTimeout(() => void underArt(), 1500);
 
