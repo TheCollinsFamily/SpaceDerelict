@@ -111,6 +111,13 @@ body:has(#menu.console-menu:not(.hidden)) #topbar, body:has(#menu.console-menu:n
 .menu-console .screen-kicker { letter-spacing: 3px; color: rgba(233, 238, 240, 0.62); }
 .menu-console .screen-kicker::before { content: '⚙  '; color: #e9eef0; }
 #menu.console-menu .logo-title { --emblem-size: clamp(110px, 16vh, 170px); --word-size: clamp(52px, 8vh, 92px); margin: 8px 0 4px -10px; }
+/* The name stays IN the console (Bruno, Nov 30 2026: "it's out of the menu box, it is still incorrect"). The sizes go
+   by the window's height, the console's width does not, so in a window of 1080 px and higher the name was wider than
+   the console. The limit goes by the console's own width (cqw). The emblem and the name are 0.76 x emblem + 4.45 x
+   word wide (Anton, with the name's letter spacing): 33 and 16.5 make that 98% of the console's inner width, and the
+   name's box starts 10 px to the left of it. */
+#menu .menu-console { container-type: inline-size; }
+#menu.console-menu .logo-title { --emblem-size: min(clamp(110px, 16vh, 170px), 33cqw); --word-size: min(clamp(52px, 8vh, 92px), 16.5cqw); }
 .menu-status { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; letter-spacing: 2px; color: rgba(233, 238, 240, 0.62); margin: 2px 0 14px; min-height: 14px; }
 .menu-status b { color: #fff; font-weight: 600; }
 .menu-status.small { margin: 10px 0 0; font-size: 10px; }

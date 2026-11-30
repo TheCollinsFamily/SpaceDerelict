@@ -351,18 +351,23 @@ try {
     check(/menu\.mp4/.test(vid.src) && vid.loop && vid.playing, `the menu's background is the viewport's loop, playing (${vid.t.toFixed(1)}s)`);
     const items = await page.locator('.menu-list').innerText();
     check(/CONTINUE/.test(items) && /NEW CAMPAIGN/.test(items) && /SKIRMISH/.test(items) && /REPLAY THE OPENING/.test(items) && /SETTINGS/.test(items), 'continue, new campaign, skirmish, replay the opening, settings');
-    // The name is wider than the console in a high window. A console that scrolls cuts it (Nov 30 2026: the name
-    // stopped at "BROOD", with a scroll bar below the list), so no box round the name clips it at its sides.
-    const cut = await page.evaluate(() => {
-      const word = document.querySelector('#menu .logo-word');
-      const w = word.getBoundingClientRect();
-      for (let e = word.parentElement; e && e.id !== 'menu'; e = e.parentElement) {
-        const r = e.getBoundingClientRect();
-        if (getComputedStyle(e).overflowX !== 'visible' && (w.right > r.right + 1 || w.left < r.left - 1)) return Math.round(Math.max(w.right - r.right, r.left - w.left));
-      }
-      return 0;
-    });
-    check(cut === 0, `the menu's name is whole: its console does not cut it (${cut} px cut)`);
+    // The name stays IN the console, in its own font (Nov 30 2026: on a PC with no Impact the name was 82 px out of
+    // the console, and a console that scrolled cut it at "BROOD"). Measured in this window and in a high one, where
+    // the limit by the console's width (src/onboard.css, cqw) is the one that holds it.
+    for (const [w, h] of [[1600, 900], [1920, 1080]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(300);
+      const name = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const c = document.querySelector('#menu .menu-console');
+        const word = c.querySelector('.logo-word').getBoundingClientRect();
+        const emblem = c.querySelector('.logo-emblem').getBoundingClientRect();
+        const list = c.querySelector('.menu-list').getBoundingClientRect();
+        return { out: Math.round(Math.max(word.right - list.right, c.getBoundingClientRect().left - emblem.left, 0)), font: document.fonts.check('40px Anton'), side: c.scrollWidth > c.clientWidth };
+      });
+      check(name.font && name.out === 0 && !name.side, `${w}x${h}: the menu's name is in its own font and in the console (${name.out} px out)`);
+    }
+    await page.setViewportSize({ width: 1600, height: 900 });
     await shot(page, '15-menu-console');
     await page.locator('#menu-settings').click();
     await page.waitForTimeout(400);

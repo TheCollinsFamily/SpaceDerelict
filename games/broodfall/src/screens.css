@@ -11,8 +11,12 @@
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.65));
 }
 .logo.has-emblem .logo-emblem { display: block; }
+/* The name's own font, in the game (Bruno, Nov 30 2026): Impact is a Windows font, and a PC without it set the name in
+   a wide font that went 82 px out of the menu's console. Anton (SIL OFL 1.1, src/fonts/ANTON-LICENSE.txt) is first on
+   every PC, so the name has one width everywhere. `block`: the name is not shown in another font while this one loads. */
+@font-face { font-family: "Anton"; src: url('./fonts/anton-latin-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
 .logo-word {
-  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif; font-weight: normal;
+  font-family: "Anton", Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif; font-weight: normal;
   font-size: var(--word-size, 104px); line-height: 0.92; letter-spacing: 0.04em; white-space: nowrap;
   color: #e8391f;
   background: linear-gradient(180deg, #ffb347 0%, #ff6a2a 30%, #d22a18 62%, #8e1410 100%);
