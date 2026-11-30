@@ -57,6 +57,19 @@ export function clearRunSave(): void {
   try { localStorage.removeItem(KEY); } catch { /* ok */ }
 }
 
+/**
+ * The address the menu's RESUME DEPLOYMENT goes to: the address the run was played at, with the order to start at
+ * once (autostart=1) and to resume (resume=1). A skirmish started by a click on SKIRMISH is played at the menu's own
+ * address, which has no autostart=1. The page showed the menu again at that address and the run did not come back
+ * (Nov 30 2026). A campaign run's address already starts at once (campaign=run): the order changes nothing there.
+ */
+export function resumeSearch(run: Pick<RunSave, 'search'>): string {
+  const q = new URLSearchParams(run.search);
+  q.set('autostart', '1');
+  q.set('resume', '1');
+  return `?${q.toString()}`;
+}
+
 /** Something that plays orders into a sim and ticks it (a Sim; an interface so the tests can hold it to this). */
 export interface Replayable {
   tickCount: number;

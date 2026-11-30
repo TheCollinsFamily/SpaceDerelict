@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { DT, Sim } from '../src/sim/sim';
 import { Autoplayer } from '../src/sim/autoplayer';
-import { replayRun, type RunSave } from '../src/meta/runSave';
+import { replayRun, resumeSearch, type RunSave } from '../src/meta/runSave';
 import type { Command, SimConfig } from '../src/sim/types';
 
 const state = (s: Sim) => JSON.stringify({
@@ -41,4 +41,27 @@ describe('a saved run', () => {
       expect(state(again)).toBe(state(live));
     });
   }
+});
+
+/**
+ * RESUME DEPLOYMENT (Nov 30 2026): a skirmish started by a click on SKIRMISH was saved with the menu's own address,
+ * which does not start a run. The page (src/main.ts) resumes only at an address that starts at once (autostart=1 or
+ * campaign=run) and asks for it (resume=1); at any other address it shows the menu again.
+ */
+describe('the address RESUME DEPLOYMENT goes to', () => {
+  const at = (search: string) => new URLSearchParams(resumeSearch({ search }));
+  for (const search of ['?seed=7', '?landing=0&seed=416939241', '?menu=1&seed=9', '?seed=7&autostart=1&entrances=2&directive=siege']) {
+    it(`a skirmish saved at ${search} starts at once and resumes, and keeps what its address said`, () => {
+      const q = at(search);
+      expect(q.get('autostart')).toBe('1');
+      expect(q.get('resume')).toBe('1');
+      for (const [k, v] of new URLSearchParams(search)) expect(q.getAll(k)).toEqual([v]);
+    });
+  }
+  it('a campaign run keeps campaign=run and its seed', () => {
+    const q = at('?campaign=run&seed=965856151');
+    expect(q.get('campaign')).toBe('run');
+    expect(q.get('seed')).toBe('965856151');
+    expect(q.get('resume')).toBe('1');
+  });
 });

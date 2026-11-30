@@ -14,7 +14,7 @@ import { YOKE_AVATAR, type YokeMode } from '../meta/yokeAvatar';
 import { loadIntroArt } from './intro';
 import { openSettings } from './settings';
 import { openCodex } from './codex';
-import { loadRunSave } from '../meta/runSave';
+import { loadRunSave, resumeSearch } from '../meta/runSave';
 
 export interface MenuHooks {
   /** CONTINUE: to the ship (or back into mission 1, if it never finished). */
@@ -113,7 +113,7 @@ export class ConsoleMenu {
       case 'menu-campaign': this.hooks.continueCampaign(); return;
       case 'menu-resume': {
         const run = loadRunSave();
-        if (run) location.href = `${location.pathname}${run.search}${run.search.includes('?') ? '&' : '?'}resume=1`;
+        if (run) location.href = `${location.pathname}${resumeSearch(run)}`;
         return;
       }
       case 'menu-new':
