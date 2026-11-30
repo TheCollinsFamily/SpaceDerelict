@@ -20,7 +20,7 @@
 }
 .intro-title.on { opacity: 1; transform: none; }
 .intro-big {
-  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif;
+  font-family: "Anton", Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif;
   font-size: clamp(34px, 6.2vw, 92px); letter-spacing: 0.05em; line-height: 1; color: #ffe9a8;
   text-shadow: 0 0 2px #2a0b00, 3px 4px 0 #3a0e04, 0 0 30px rgba(255, 120, 40, 0.55);
   transform: skewY(-3deg);

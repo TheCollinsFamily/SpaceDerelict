@@ -6,7 +6,7 @@
 }
 #decrees.hidden { display: none; }
 .decree-head { display: flex; align-items: center; gap: 10px; }
-.decree-head b { font-family: Impact, "Arial Black", sans-serif; font-size: 16px; letter-spacing: 1px; flex: 1; }
+.decree-head b { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 16px; letter-spacing: 1px; flex: 1; }
 .decree-head span { font-weight: bold; color: #8a6400; }
 .decree-head button { background: none; border: none; cursor: pointer; font-size: 14px; color: var(--ink); }
 .decree-note { font-size: 10px; opacity: 0.8; margin: 3px 0 6px; }

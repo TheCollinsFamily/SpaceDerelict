@@ -185,7 +185,7 @@ body.in-ship #campaign { position: fixed; inset: 0; }
 #campaign.ship-art .cp-scene-card { background: #efe4c4; color: #26200f; font-family: Georgia, "Times New Roman", serif; border: 4px double #6e6140; }
 #campaign.ship-art .cp-scene-card .screen-kicker { color: #26200f; }
 #campaign.ship-art .cp-scene-card .screen-kicker::before { content: ''; }
-#campaign.ship-art .cp-scene-card .cp-sub { font-family: Impact, "Arial Black", sans-serif; letter-spacing: 2px; font-weight: normal; }
+#campaign.ship-art .cp-scene-card .cp-sub { font-family: "Anton", Impact, "Arial Black", sans-serif; letter-spacing: 2px; font-weight: normal; }
 #campaign.ship-art .cp-scene-card .cp-pick, #campaign.ship-art .cp-scene-card .cp-room { background: #c7b788; border: 2px solid #6e6140; color: #26200f; }
 #campaign.ship-art .cp-scene-card .screen-btn { background: #26200f; color: #efe4c4; }
 #campaign.ship-art .cp-scene-card .cp-label { color: #26200f; border: none; }

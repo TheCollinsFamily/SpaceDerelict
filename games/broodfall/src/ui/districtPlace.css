@@ -5,7 +5,7 @@
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45); color: var(--ink, #26200f); min-width: 440px; max-width: 560px;
 }
 #place-district.hidden { display: none; }
-#place-district .pd-head { font-family: Impact, "Arial Black", sans-serif; letter-spacing: 2px; font-size: 15px; }
+#place-district .pd-head { font-family: "Anton", Impact, "Arial Black", sans-serif; letter-spacing: 2px; font-size: 15px; }
 #place-district .pd-kicker { opacity: 0.7; font-size: 11px; letter-spacing: 3px; margin-right: 6px; }
 #place-district .pd-body { display: flex; gap: 12px; align-items: center; margin-top: 4px; }
 #place-district .pd-pic { width: 150px; height: 98px; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }
@@ -22,7 +22,7 @@ html.reduce-motion #place-district .pd-why.shake { animation: none; }
 #place-district .pd-green { color: #2c6a10; }
 #place-district .pd-btns { display: flex; gap: 6px; }
 #place-district button {
-  font-family: Impact, "Arial Black", sans-serif; letter-spacing: 1px; font-size: 12px;
+  font-family: "Anton", Impact, "Arial Black", sans-serif; letter-spacing: 1px; font-size: 12px;
   background: var(--ink, #26200f); color: var(--panel, #b8a878); border: none; padding: 5px 10px; cursor: pointer;
 }
 #place-district button:hover { background: #3a3118; color: #fff; }

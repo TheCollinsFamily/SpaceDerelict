@@ -11,10 +11,7 @@
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.65));
 }
 .logo.has-emblem .logo-emblem { display: block; }
-/* The name's own font, in the game (Bruno, Nov 30 2026): Impact is a Windows font, and a PC without it set the name in
-   a wide font that went 82 px out of the menu's console. Anton (SIL OFL 1.1, src/fonts/ANTON-LICENSE.txt) is first on
-   every PC, so the name has one width everywhere. `block`: the name is not shown in another font while this one loads. */
-@font-face { font-family: "Anton"; src: url('./fonts/anton-latin-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+/* The name is set in Anton, the game's own font (the @font-face is at the top of src/style.css). */
 .logo-word {
   font-family: "Anton", Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif; font-weight: normal;
   font-size: var(--word-size, 104px); line-height: 0.92; letter-spacing: 0.04em; white-space: nowrap;
@@ -76,7 +73,7 @@
 }
 .fault-card .logo-small { --emblem-size: 72px; --word-size: 34px; margin: -4px 0 14px -6px; }
 .fault-card .logo-small .logo-emblem { filter: grayscale(0.7) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)); }
-.fault-title { font-family: Impact, "Arial Black", sans-serif; font-size: 28px; letter-spacing: 2px; margin: 6px 0 10px; color: #7a1a10; }
+.fault-title { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 28px; letter-spacing: 2px; margin: 6px 0 10px; color: #7a1a10; }
 .fault-card p { font-size: 13px; line-height: 1.5; margin-bottom: 8px; }
 .fault-fix { font-weight: bold; }
 .fault-detail {
@@ -104,7 +101,7 @@
 }
 .dbf-lead:not(.has-pic) { height: auto; background: #26200f; box-shadow: none; }
 .dbf-verdict {
-  font-family: Impact, "Arial Black", sans-serif; font-size: 46px; letter-spacing: 4px; line-height: 1;
+  font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 46px; letter-spacing: 4px; line-height: 1;
   color: #f4e8c8; text-shadow: 3px 3px 0 #1a0604, 0 0 18px rgba(0, 0, 0, 0.8);
 }
 .dbf-won .dbf-verdict, .dbf-held .dbf-verdict { color: #ffcf6a; }
@@ -117,7 +114,7 @@
 .dbf-side { flex: 1; min-width: 0; }
 .dbf-figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .dbf-figures div { border-left: 3px solid currentColor; padding: 0 8px; opacity: 0.95; }
-.dbf-figures b { display: block; font-family: Impact, "Arial Black", sans-serif; font-size: 24px; letter-spacing: 1px; font-weight: normal; }
+.dbf-figures b { display: block; font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 24px; letter-spacing: 1px; font-weight: normal; }
 .dbf-figures span { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.8; }
 .dbf-label { font-size: 10px; letter-spacing: 3px; margin: 12px 0 5px; opacity: 0.8; }
 .dbf-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -125,7 +122,7 @@
 .dbf-tile.gone { opacity: 0.55; }
 .dbf-tile .dbf-pic { width: 64px; height: 64px; margin: 0 auto; background-repeat: no-repeat; }
 .dbf-tile.unit .dbf-pic { background-color: rgba(0, 0, 0, 0.06); border-radius: 50%; }
-.dbf-name { font-family: Impact, "Arial Black", sans-serif; font-size: 12px; letter-spacing: 1px; margin-top: 2px; }
+.dbf-name { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 12px; letter-spacing: 1px; margin-top: 2px; }
 .dbf-num { font-size: 10px; opacity: 0.85; }
 @media (max-width: 1100px) { .dbf-row { flex-direction: column; } .dbf-photo img { max-width: 80vw; } }
 /* on the ship's glass */

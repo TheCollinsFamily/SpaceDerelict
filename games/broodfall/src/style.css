@@ -1,5 +1,16 @@
 /* Broodfall — diegetic empire operator console. Khaki bureaucracy over a dark field. */
 
+/* The game's own display font (Bruno, Nov 30 2026). The titles asked for Impact, a Windows font: a PC without it set
+   them in a wide font, and the name went 82 px out of the menu's console. Anton (SIL OFL 1.1,
+   src/fonts/ANTON-LICENSE.txt) is first in each of those font lists, so a title has one width on every PC.
+   The three overrides are Impact's own line metrics (ascent 2066, descent 432 of 2048): a row with no line height of
+   its own keeps the height it has with Impact, 1.22 em, and not Anton's 1.5 em.
+   `block`: a title is not shown in another font while this one loads. */
+@font-face {
+  font-family: "Anton"; src: url('./fonts/anton-latin-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block;
+  ascent-override: 100.88%; descent-override: 21.09%; line-gap-override: 0%;
+}
+
 :root {
   --panel: #b8a878;
   --panel-dark: #8f7f55;
@@ -34,7 +45,7 @@ body {
   padding: 6px 12px; flex: 0 0 64px;
 }
 
-#brand-title { font-family: Impact, "Arial Black", sans-serif; font-size: 20px; letter-spacing: 2px; }
+#brand-title { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 20px; letter-spacing: 2px; }
 #brand-sub { font-size: 9px; letter-spacing: 1px; opacity: 0.75; text-transform: uppercase; }
 
 .meat {
@@ -72,7 +83,7 @@ body.organ-meat #meat-chyme { display: none; }
 }
 
 #phase-box { text-align: center; min-width: 110px; }
-#phase-name { font-family: Impact, "Arial Black", sans-serif; font-size: 18px; letter-spacing: 2px; }
+#phase-name { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 18px; letter-spacing: 2px; }
 #phase-name.siege { color: var(--accent); }
 #wave-info { font-size: 10px; letter-spacing: 1px; }
 
@@ -182,7 +193,7 @@ html.reduce-flashes #core-hp-wrap.hit #core-hp-bar, html.reduce-flashes #core-hp
 }
 #inspect.hidden { display: none; }
 #inspect-head { display: flex; justify-content: space-between; align-items: center; }
-#inspect-name { font-family: Impact, "Arial Black", sans-serif; font-size: 16px; letter-spacing: 1px; }
+#inspect-name { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 16px; letter-spacing: 1px; }
 #inspect-close { background: none; border: none; cursor: pointer; font-size: 14px; color: var(--ink); }
 #inspect-hp { position: relative; height: 14px; margin: 6px 0; background: var(--field-bg); border: 2px solid var(--panel-edge); }
 #inspect-hp-fill { height: 100%; width: 100%; background: #7fae52; }
@@ -230,10 +241,10 @@ html.reduce-flashes #core-hp-wrap.hit #core-hp-bar, html.reduce-flashes #core-hp
 #overlay { position: absolute; inset: 0; background: rgba(8, 5, 3, 0.82); display: flex; align-items: center; justify-content: center; z-index: 5; }
 #overlay.hidden { display: none; }
 #overlay-card { background: var(--panel); border: 4px double var(--panel-edge); padding: 28px 40px; text-align: center; max-width: 520px; }
-#overlay-title { font-family: Impact, "Arial Black", sans-serif; font-size: 30px; letter-spacing: 3px; margin-bottom: 10px; }
+#overlay-title { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 30px; letter-spacing: 3px; margin-bottom: 10px; }
 #overlay-body { font-size: 13px; margin-bottom: 18px; line-height: 1.5; }
 #overlay-restart {
-  font-family: Impact, "Arial Black", sans-serif; letter-spacing: 2px; font-size: 15px;
+  font-family: "Anton", Impact, "Arial Black", sans-serif; letter-spacing: 2px; font-size: 15px;
   background: var(--ink); color: var(--panel); border: none; padding: 10px 26px; cursor: pointer;
 }
 
@@ -274,7 +285,7 @@ html.reduce-flashes #core-hp-wrap.hit #core-hp-bar, html.reduce-flashes #core-hp
 .card.selected { outline: 3px solid var(--accent); transform: translateY(-5px); }
 .card.unaffordable { opacity: 0.45; }
 .card .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
-.card .card-name { font-family: Impact, "Arial Black", sans-serif; font-size: 14px; letter-spacing: 1px; }
+.card .card-name { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 14px; letter-spacing: 1px; }
 .card .card-discard {
   border: none; background: none; color: #7a2c1c; font-size: 11px; cursor: pointer;
   padding: 0 0 0 4px; line-height: 1;
@@ -296,7 +307,7 @@ html.reduce-flashes #core-hp-wrap.hit #core-hp-bar, html.reduce-flashes #core-hp
 /* ---------- wave banner ---------- */
 #banner {
   position: absolute; top: 34%; left: 50%; transform: translateX(-50%);
-  font-family: Impact, "Arial Black", sans-serif; font-size: 34px; letter-spacing: 4px;
+  font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 34px; letter-spacing: 4px;
   color: #f0e2c8; text-shadow: 0 2px 0 #26200f, 0 0 18px rgba(179, 64, 42, 0.8);
   pointer-events: none; z-index: 4; text-transform: uppercase;
   /* A long banner wraps onto a second line, balanced: it never runs off the sides (it stands longer too: main.ts banner). */
@@ -320,12 +331,12 @@ html.reduce-flashes #core-hp-wrap.hit #core-hp-bar, html.reduce-flashes #core-hp
 #draft { position: absolute; inset: 0; background: rgba(8, 5, 3, 0.78); display: flex; align-items: center; justify-content: center; z-index: 6; }
 #draft.hidden { display: none; }
 #draft-card-wrap { background: var(--panel); border: 4px double var(--panel-edge); padding: 20px 26px; text-align: center; }
-#draft-title { font-family: Impact, "Arial Black", sans-serif; font-size: 24px; letter-spacing: 3px; }
+#draft-title { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 24px; letter-spacing: 3px; }
 #draft-sub { font-size: 11px; margin: 6px 0 14px; opacity: 0.85; }
 #draft-options { display: flex; gap: 14px; }
 .draft-option { background: #efe3bd; border: 2px solid var(--panel-edge); border-radius: 4px; padding: 10px; cursor: pointer; width: 170px; }
 .draft-option:hover { transform: translateY(-4px); outline: 3px solid var(--accent); }
-.draft-option .df-name { font-family: Impact, "Arial Black", sans-serif; font-size: 13px; letter-spacing: 1px; }
+.draft-option .df-name { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 13px; letter-spacing: 1px; }
 .draft-option .df-desc { font-size: 9px; opacity: 0.8; min-height: 24px; margin: 4px 0; }
 .draft-option .df-grid { display: grid; grid-template-columns: repeat(10, 9px); gap: 0; justify-content: center; margin-top: 6px; }
 .draft-option .df-cell { width: 9px; height: 9px; }
@@ -341,18 +352,18 @@ html.reduce-flashes #core-hp-wrap.hit #core-hp-bar, html.reduce-flashes #core-hp
 .screen.hidden { display: none; }
 .screen-card { background: var(--panel); border: 4px double var(--panel-edge); padding: 34px 44px; max-width: 620px; text-align: center; }
 .screen-kicker { font-size: 10px; letter-spacing: 3px; opacity: 0.75; }
-.screen-title { font-family: Impact, "Arial Black", sans-serif; font-size: 44px; letter-spacing: 6px; margin: 8px 0 12px; }
+.screen-title { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 44px; letter-spacing: 6px; margin: 8px 0 12px; }
 .screen-body { font-size: 13px; line-height: 1.55; margin-bottom: 16px; text-align: left; }
 .screen-note { font-size: 11px; margin-bottom: 14px; opacity: 0.85; }
 .screen-btn {
-  font-family: Impact, "Arial Black", sans-serif; letter-spacing: 2px; font-size: 16px;
+  font-family: "Anton", Impact, "Arial Black", sans-serif; letter-spacing: 2px; font-size: 16px;
   background: var(--ink); color: var(--panel); border: none; padding: 12px 30px; cursor: pointer;
 }
 .screen-btn:hover { background: #3a3118; }
 #ship-genes { display: flex; gap: 12px; justify-content: center; margin-bottom: 16px; }
 .gene-card { background: #cfe0dc; border: 2px solid #4a6a64; border-radius: 4px; padding: 10px; width: 150px; cursor: pointer; }
 .gene-card:hover, .gene-card.picked { outline: 3px solid #2b6c68; transform: translateY(-3px); }
-.gene-card .g-name { font-family: Impact, "Arial Black", sans-serif; font-size: 12px; letter-spacing: 1px; }
+.gene-card .g-name { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 12px; letter-spacing: 1px; }
 .gene-card .g-desc { font-size: 9px; opacity: 0.85; margin-top: 4px; }
 
 .ent-picker { display: flex; gap: 6px; align-items: center; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
@@ -398,7 +409,7 @@ body:has(#under:not(.hidden)) #topbar, body:has(#under:not(.hidden)) #botbar { v
 }
 #under-status { flex: 0 0 auto; }
 #under-give { flex: 1 1 auto; min-height: 0; overflow: hidden auto; }
-#under-title { font-family: Impact, "Arial Black", sans-serif; font-size: 26px; letter-spacing: 2px; margin: 2px 0 0; white-space: nowrap; }
+#under-title { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 26px; letter-spacing: 2px; margin: 2px 0 0; white-space: nowrap; }
 #under-note { flex: 1 1 auto; min-width: 0; max-width: 60ch; font-size: 10px; font-weight: bold; color: var(--accent); text-transform: uppercase; }
 #under-done { flex: 0 0 auto; margin-left: auto; }
 #under-done kbd { font: inherit; font-size: .8em; opacity: .75; border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; margin-left: 4px; }
@@ -567,7 +578,7 @@ body.science-closed #under-meat .um-sci, body.first-mission:not(.m1-science) #un
 #campaign.hidden { display: none; }
 .cp-card { width: min(1280px, calc(100% - 32px)); max-height: calc(100% - 24px); overflow: auto; background: var(--panel); border: 4px double var(--panel-edge); padding: 14px 18px; color: var(--ink); position: relative; }
 .cp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-.cp-title { font-family: Impact, "Arial Black", sans-serif; font-size: 30px; letter-spacing: 3px; }
+.cp-title { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 30px; letter-spacing: 3px; }
 .cp-wallet { display: flex; gap: 8px; flex-wrap: wrap; }
 .cp-cur { font-size: 10px; letter-spacing: 1px; background: #c7b788; border: 2px solid var(--panel-edge); padding: 4px 8px; }
 .cp-cur b { font-size: 13px; }
@@ -599,7 +610,7 @@ body.science-closed #under-meat .um-sci, body.first-mission:not(.m1-science) #un
 .lg::before { content: '●'; margin-right: 3px; }
 .lg.held::before { color: #b8352a; } .lg.open::before { color: #e8d8a0; } .lg.attack::before { color: #ff7a30; } .lg.locked::before { color: #5a5448; }
 .cp-brief p, .cp-story { font-size: 12px; line-height: 1.45; }
-.cp-sub { font-family: Impact, "Arial Black", sans-serif; font-size: 20px; letter-spacing: 2px; margin-bottom: 4px; }
+.cp-sub { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 20px; letter-spacing: 2px; margin-bottom: 4px; }
 .cp-facts { font-size: 11px; margin: 4px 0; }
 /* The last mission's own rules on its briefing (src/ui/campaignUi.ts lastMissionHtml): said before he deploys. */
 .cp-last { margin: 8px 0; padding: 8px 10px; border-left: 3px solid #d4a72c; background: rgba(212, 167, 44, 0.08); }
@@ -873,7 +884,7 @@ body.in-ship #topbar, body.in-ship #botbar { visibility: hidden; }
   font-size: 11px; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45); color: var(--ink);
 }
 #unit-cmd.hidden { display: none; }
-#unit-cmd-what { font-family: Impact, "Arial Black", sans-serif; letter-spacing: 1px; font-size: 12px; margin-bottom: 4px; }
+#unit-cmd-what { font-family: "Anton", Impact, "Arial Black", sans-serif; letter-spacing: 1px; font-size: 12px; margin-bottom: 4px; }
 #unit-cmd .unit-cmd-row { display: flex; gap: 4px; margin-top: 3px; }
 #unit-cmd .unit-cmd-row button {
   flex: 1; font: inherit; font-size: 10px; letter-spacing: 1px; padding: 4px 3px; cursor: pointer;
@@ -896,10 +907,10 @@ body.in-ship #topbar, body.in-ship #botbar { visibility: hidden; }
 #unit-roster .ur-btn:hover { border-color: #9ae8f0; }
 #unit-roster .ur-btn.on { border-color: #ffd36a; box-shadow: 0 0 0 2px rgba(255, 211, 106, 0.35), inset 0 0 12px rgba(255, 211, 106, 0.3); }
 #unit-roster .ur-face { position: absolute; left: 4px; top: 3px; width: 44px; height: 44px; background-repeat: no-repeat; }
-#unit-roster .ur-n { position: absolute; right: 3px; bottom: 1px; font: 700 13px/1 Impact, "Arial Black", sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+#unit-roster .ur-n { position: absolute; right: 3px; bottom: 1px; font: 700 13px/1 "Anton", Impact, "Arial Black", sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 #unit-roster kbd { position: absolute; left: 3px; bottom: 1px; font-size: 8px; color: #9ab; opacity: 0.8; }
 #unit-roster .ur-all { height: 30px; }
-#unit-roster .ur-all-txt { font: 700 12px/26px Impact, "Arial Black", sans-serif; letter-spacing: 2px; }
+#unit-roster .ur-all-txt { font: 700 12px/26px "Anton", Impact, "Arial Black", sans-serif; letter-spacing: 2px; }
 #unit-roster .ur-all-txt b { color: #ffd36a; margin-left: 2px; }
 #unit-roster .ur-auto { width: 54px; font: 9px/1 sans-serif; letter-spacing: 1px; padding: 2px 0; cursor: pointer; color: #789; background: #0d1416; border: 1px solid #2c3e41; border-radius: 3px; }
 #unit-roster .ur-auto.on { color: #0d1416; background: #9ae8f0; border-color: #9ae8f0; }
@@ -914,7 +925,7 @@ body.in-ship #topbar, body.in-ship #botbar { visibility: hidden; }
 .unit-alert .ua-send:disabled { opacity: 0.4; cursor: default; }
 .unit-alert .ua-x { padding: 2px 4px; cursor: pointer; color: #789; background: none; border: 0; }
 @keyframes ua-in { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
-.unit-roster-mark { position: fixed; z-index: 30; pointer-events: none; transform: translate(-50%, -150%); padding: 2px 6px; font: 700 11px/1 Impact, "Arial Black", sans-serif; letter-spacing: 1px; color: #0d1416; background: #ffd36a; border-radius: 3px; box-shadow: 0 2px 0 rgba(0,0,0,0.4); }
+.unit-roster-mark { position: fixed; z-index: 30; pointer-events: none; transform: translate(-50%, -150%); padding: 2px 6px; font: 700 11px/1 "Anton", Impact, "Arial Black", sans-serif; letter-spacing: 1px; color: #0d1416; background: #ffd36a; border-radius: 3px; box-shadow: 0 2px 0 rgba(0,0,0,0.4); }
 .unit-roster-mark::after { content: ""; position: absolute; left: 50%; top: 100%; width: 10px; height: 10px; margin-left: -5px; border: 2px solid #ffd36a; border-radius: 50%; transform: translateY(14px) scaleY(0.5); }
 
 /* A card the bank cannot pay for but eating one of your limbs can (Nov 22 2026): its own colour, not the grey of "cannot".
@@ -934,7 +945,7 @@ body.in-ship #topbar, body.in-ship #botbar { visibility: hidden; }
 #limb-card.hidden { display: none; }
 #limb-card .lc-banner { font-size: 9px; font-weight: bold; letter-spacing: 1px; color: var(--accent); margin-bottom: 3px; text-transform: uppercase; }
 #limb-card .lc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
-#limb-card .lc-name { font-family: Impact, "Arial Black", sans-serif; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+#limb-card .lc-name { font-family: "Anton", Impact, "Arial Black", sans-serif; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
 #limb-card .lc-tag { font-size: 8px; font-weight: bold; letter-spacing: 1px; opacity: 0.75; white-space: nowrap; }
 #limb-card .lc-role { font-size: 10px; opacity: 0.8; margin: 1px 0 5px; }
 #limb-card .lc-row { padding: 2px 0 3px; border-top: 1px solid rgba(38, 32, 15, 0.18); }

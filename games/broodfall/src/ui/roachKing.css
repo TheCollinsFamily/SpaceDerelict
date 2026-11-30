@@ -46,7 +46,7 @@
 .rk-card-in { position: relative; text-align: center; color: #fff; max-width: min(90vw, 1000px); }
 .rk-stamp { display: inline-block; padding: 4px 14px; border: 2px solid #e0a64b; color: #e0a64b; font: 700 14px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.5em; transform: rotate(-2deg); }
 .rk-channel { margin-top: 18px; color: #c9ccd2; font: 600 clamp(11px, 1vw, 14px)/1.3 Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 0.25em; }
-.rk-title { margin-top: 18px; font: 900 clamp(30px, 5vw, 76px)/1 Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; letter-spacing: 0.04em;
+.rk-title { margin-top: 18px; font: 900 clamp(30px, 5vw, 76px)/1 "Anton", Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; letter-spacing: 0.04em;
   text-shadow: 3px 3px 0 #c8102e, 6px 6px 0 #12307a; }
 .rk-small { margin-top: 12px; font: italic clamp(15px, 1.7vw, 24px)/1.3 Georgia, serif; color: #e6e6e6; }
 .rk-card .tl-band { justify-content: center; margin: 22px auto 0; width: max-content; max-width: 100%; }
