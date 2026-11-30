@@ -12,6 +12,10 @@
  *      menu over its looping video → CONTINUE → aboard, greeted again.
  *   B  mission 1 WON: the duck lines; the desk still dark; the next win clears it.
  *   C  the menu's REPLAY THE OPENING plays the film again; a click skips it.
+ *   D  the first start's question (Nov 30 2026, src/ui/subtitleAsk.ts): SUBTITLES? ON / OFF before the film; the
+ *      pointer over ON shows a line as a subtitle is set; ON → Settings say so and the film's first line is in type
+ *      under it; it is not asked a second time; a second new player leaves it with Esc → no words over the film.
+ *      (Under automation the card is put only when asked for: localStorage['broodfall-subs-ask'] = 'on'.)
  *
  * Wins and losses are forced as tools/shot-campaign.mjs does (the runs themselves are the other
  * beats' business). rfab.ai is MOCKED (her voice is a quarter second of silence): nothing is spent.
@@ -124,7 +128,11 @@ const greeted = (page) => page.waitForSelector('.cp-icom:not(.greeting)', { time
 const icomText = (page) => page.locator('.cp-icom .cp-talk').innerText();
 
 const server = await startDev();
-const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+// BROODFALL_BROWSER=chrome: the Chrome that is installed, on a computer without Playwright's own browser (and not Windows: no d3d11).
+const browser = await chromium.launch({
+  ...(process.env.BROODFALL_BROWSER ? { channel: process.env.BROODFALL_BROWSER } : {}),
+  args: [...(process.platform === 'win32' ? ['--use-angle=d3d11'] : []), '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
+});
 try {
   // ================================================================ A: the whole unfolding
   if (want('A')) {
@@ -429,9 +437,82 @@ try {
     check(errors.length === 0, errors.length ? `PAGE ERRORS: ${errors.slice(0, 4).join(' | ')}` : 'no page errors');
     await ctx.close();
   }
+  // ================================================================ D: the first start's question, subtitles on or off
+  if (want('D')) {
+    console.log('D: the first start asks SUBTITLES? before the film');
+    const film = JSON.parse(readFileSync(join(root, 'public', 'art', 'intro', 'bmovie.json'), 'utf8'));
+    const subOf = (page) => page.evaluate(() => { const s = document.querySelector('#intro .bm-sub'); return s?.classList.contains('on') ? s.innerText.trim() : ''; });
+    // True when the film is at `t`. A browser that draws without a graphics card (headless Chrome on Linux, Nov 30 2026)
+    // does not finish a far seek inside the game: the checks that need one are then reported as NOT CHECKED, not passed.
+    const seek = async (page, t) => {
+      await page.evaluate((t) => { document.querySelector('#intro video').currentTime = t; }, t);
+      const there = await page.waitForFunction((t) => { const v = document.querySelector('#intro video'); return !v.seeking && Math.abs(v.currentTime - t) < 1.5; }, t, { timeout: 20000 }).then(() => true, () => false);
+      await page.waitForTimeout(600);
+      return there;
+    };
+    const unchecked = (what) => console.log(`  NOT CHECKED  ${what} (the film did not seek in this browser)`);
+    {
+      const { ctx, page, errors } = await newPlayer(browser);
+      await page.addInitScript(() => localStorage.setItem('broodfall-subs-ask', 'on'));
+      await page.goto(URL0, { waitUntil: 'load', timeout: 180000 });
+      await page.waitForSelector('#subs-ask', { timeout: 15000 });
+      check(await page.locator('#intro').count() === 0, 'the question comes before the film (the film is not up yet)');
+      check(await page.locator('#subs-ask button[data-subs]').count() === 2, 'two answers: ON and OFF');
+      check(await page.locator('#subs-ask .film-sub.on').count() === 0, 'no sample line until the pointer is over ON');
+      await page.locator('#subs-ask button[data-subs="on"]').hover();
+      await page.waitForSelector('#subs-ask .film-sub.on', { timeout: 3000 });
+      await page.waitForTimeout(400);
+      await shot(page, '21-subtitles-ask-on');
+      await page.locator('#subs-ask button[data-subs="off"]').hover();
+      await page.waitForTimeout(400);
+      check(await page.locator('#subs-ask .film-sub.on').count() === 0, 'the pointer over OFF takes the sample line away');
+      await page.locator('#subs-ask button[data-subs="on"]').click();
+      await page.waitForSelector('#intro.bmovie', { timeout: 15000 });
+      const saved = await page.evaluate(() => ({ subs: JSON.parse(localStorage.getItem('broodfall-settings') ?? '{}').subtitles, asked: localStorage.getItem('broodfall-subtitles-asked'), begin: document.getElementById('intro').classList.contains('begin') }));
+      check(saved.subs === true && saved.asked === '1', 'ON is saved as Settings → Subtitles on films, and the question as asked');
+      await page.waitForFunction(() => window.__bfIntroFilm === 'playing', null, { timeout: 30000 });
+      check(!saved.begin, 'the answer was the page\'s first click: the film starts with no BEGIN card');
+      const l0 = film.lines[0];
+      await seek(page, l0.from + 1);
+      check(await subOf(page) === l0.text, `the narrator's first line is in type under the film: "${await subOf(page)}"`);
+      await shot(page, '22-film-subtitle');
+      const radio = film.lines.find((l) => l.who);
+      if (await seek(page, radio.from + 0.8)) {
+        const r = await subOf(page);
+        check(r.includes(radio.text) && r.toUpperCase().includes(radio.who.toUpperCase()), `the Watch's radio has its name over its words: "${r.replace(/\n/g, ' / ')}"`);
+        await shot(page, '23-film-subtitle-radio');
+        if (await seek(page, film.lines[2].to + 2)) check(await subOf(page) === '', 'no words in type while nobody speaks');
+        else unchecked('no words in type while nobody speaks');
+      } else unchecked('the Watch\'s radio has its name over its words');
+      // Left before its end and opened again: the film plays again (it was not seen), the question is not put again.
+      await page.goto(URL0, { waitUntil: 'load', timeout: 180000 });
+      await page.waitForSelector('#intro.bmovie', { timeout: 15000 });
+      check(await page.locator('#subs-ask').count() === 0, 'it is asked once: the second start goes to the film');
+      check(errors.length === 0, errors.length ? `PAGE ERRORS: ${errors.slice(0, 4).join(' | ')}` : 'no page errors');
+      await ctx.close();
+    }
+    {
+      const { ctx, page, errors } = await newPlayer(browser);
+      await page.addInitScript(() => localStorage.setItem('broodfall-subs-ask', 'on'));
+      await page.goto(URL0, { waitUntil: 'load', timeout: 180000 });
+      await page.waitForSelector('#subs-ask', { timeout: 15000 });
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#intro.bmovie', { timeout: 15000 });
+      const saved = await page.evaluate(() => ({ subs: JSON.parse(localStorage.getItem('broodfall-settings') ?? '{}').subtitles ?? false, asked: localStorage.getItem('broodfall-subtitles-asked') }));
+      check(saved.subs === false && saved.asked === '1', 'Esc leaves subtitles off and goes on to the film');
+      await page.waitForFunction(() => window.__bfIntroFilm === 'playing' || window.__bfIntroFilm === 'begin', null, { timeout: 30000 });
+      // (Esc is not a click: a browser may still hold the sound back, and the BEGIN card then shows as before.)
+      if (await page.evaluate(() => window.__bfIntroFilm === 'begin')) await page.locator('#intro .intro-begin button').click();
+      await page.waitForFunction(() => window.__bfIntroFilm === 'playing', null, { timeout: 30000 });
+      await seek(page, film.lines[0].from + 1);
+      check(await subOf(page) === '', 'with subtitles off no words are set over the film');
+      check(errors.length === 0, errors.length ? `PAGE ERRORS: ${errors.slice(0, 4).join(' | ')}` : 'no page errors');
+      await ctx.close();
+    }
+  }
   console.log(failed ? `ONBOARDING BEAT: ${failed} failed` : 'ONBOARDING BEAT: all verified.');
 } finally {
   await browser.close();
-  try { execSync(`taskkill /PID ${server.pid} /T /F`, { stdio: 'ignore' }); } catch {}
+  try { execSync(`taskkill /PID ${server.pid} /T /F`, { stdio: 'ignore' }); } catch { try { server.kill(); } catch {} }
 }
 process.exit(failed ? 1 : 0);

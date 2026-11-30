@@ -415,6 +415,21 @@ is the story as played.
   least make the default no and have it an option in settings"): Settings → SOUND → "Subtitles on films"
   (`Settings.subtitles`, `src/ui/cutscene.ts`, and the Roach King's addresses in `src/ui/roachKing.ts`). A scene's words
   are on its card either way. `tools/shot-cutscenes.mjs` checks both states.
+- **Every film that speaks has subtitles, and a new player is asked** (Bruno, Nov 30 2026). The first start puts one
+  card before the opening film: SUBTITLES? ON / OFF (`src/ui/subtitleAsk.ts`; asked once; the pointer over ON shows a
+  sample line; Esc leaves them off). The answer is the same setting. A player with a save is not asked. Under
+  automation the card shows only with `localStorage['broodfall-subs-ask'] = 'on'` (`tools/shot-onboarding.mjs D`).
+  - One look and one element for all films: `src/ui/subtitle.ts`, `.film-sub` in `src/ui/subtitle.css`.
+  - A subtitle holds two lines of 42 letters. A longer line shows in parts (`src/meta/subtitles.ts`): divided at a
+    sentence end, else a comma, never after "the", "of", "you". Each part comes on with its first word.
+  - **After every bake of a cut scene, run `npx vite-node tools/media/subtitles.ts -- <film>`.** It hears the baked
+    film (about 1,000 tokens a minute) and writes the words' times to `public/media/scenes/subs.json`.
+    `tests/subtitles.test.ts` fails while a film's times are older than its cues. Without fresh times the parts
+    still show, timed by their share of the letters (0.6 s off on average, 1.9 s at worst, measured Nov 30).
+  - The newsreels show the announcer's line (`media.json` `narration.line`); the title moves up to make room.
+  - The opening film's lines and times are `SUBTITLES` in `tools/art/bmovie.mjs`, baked to `bmovie.json` `lines`.
+    The times are the words' own, heard in the film of Nov 25. A new take of a line needs new times.
+  - Not done: captions for sounds (a scream, the siren).
 - **Made (the take in the game, Oct 4 2026 evening; its dead air out and joined by the editor: 87.5 s):**
   `delegation-understand` as four acted exchanges on Seedance 2.5 at 720p: 95.1 s as generated, he is seen from behind in every frame, no specks, the picture steady (numbers above). Every line was
   heard (the lowest 83%: an "Um" the transcriber did not write); his pitch 113 to 139 Hz; hers 157 to 262 Hz (the high

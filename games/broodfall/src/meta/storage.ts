@@ -147,6 +147,17 @@ export function markIntroSeen(): void {
   try { localStorage.setItem(INTRO, '1'); } catch { /* private mode: it plays again next time */ }
 }
 
+const SUBS_ASKED = 'broodfall-subtitles-asked';
+
+/** The first start's question, subtitles on or off (src/ui/subtitleAsk.ts), has been put once. Private mode: as asked. */
+export function subtitlesAsked(): boolean {
+  try { return localStorage.getItem(SUBS_ASKED) === '1'; } catch { return true; }
+}
+
+export function markSubtitlesAsked(): void {
+  try { localStorage.setItem(SUBS_ASKED, '1'); } catch { /* ok */ }
+}
+
 const REVEAL = 'broodfall-reveal-seen';
 
 /** The reveal after mission 1 (src/ui/bmovie.ts playReveal) has played once. Private mode: as seen (never twice). */

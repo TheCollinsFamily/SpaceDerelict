@@ -15,12 +15,17 @@ import { showLoader, watchBuffering, type LoaderHandle } from './loader';
 import { audioUnlocked, resumeAudio, routeMedia, sting } from '../audio/engine';
 import { loadSettings } from '../meta/storage';
 import { GAME_NAME } from './screens';
+import { setSub, subEl, subHtml } from './subtitle';
 
 /** A title the game sets over the film, from `from` to `to` seconds on the film's own clock. */
 export interface BmovieTitle { text: string; small?: string; from: number; to: number }
+/** A line said in the film (the narrator: no name; the Watch's radio: `who`), from `from` to `to` on the film's clock. */
+export interface BmovieLine { text: string; who?: string; from: number; to: number }
 /** public/art/intro/bmovie.json, its paths made whole. */
 export interface Bmovie {
   video: string; poster?: string; seconds: number; cardAt: number; titles: BmovieTitle[];
+  /** What is said, for the subtitles (Settings; tools/art/bmovie.mjs SUBTITLES). A film baked before Nov 30 2026 has none. */
+  lines?: BmovieLine[];
   /** After mission 1: the landing films' release shot, cut short (the ship, seen for the first time). */
   reveal?: { video: string; poster?: string };
 }
@@ -29,6 +34,11 @@ export interface Bmovie {
 export function titleAt(film: Pick<Bmovie, 'titles' | 'cardAt'>, t: number): BmovieTitle | null {
   if (t >= film.cardAt) return null;
   return film.titles.find((x) => t >= x.from && t < x.to) ?? null;
+}
+
+/** The line being said at `t` seconds into the film, or null. */
+export function lineAt(film: Pick<Bmovie, 'lines'>, t: number): BmovieLine | null {
+  return film.lines?.find((x) => t >= x.from && t < x.to) ?? null;
 }
 
 /** The end card's words (the same as the eight-shot opening's). */
@@ -58,6 +68,7 @@ export function playBmovie(film: Bmovie): FilmHandle {
   el.innerHTML = `<div class="intro-film bm-film">
       <video class="bm-v" playsinline preload="auto"></video>
       <div class="intro-title"><div class="intro-big"></div><div class="intro-small"></div></div>
+      ${subEl('bm-sub')}
       <div class="intro-last"><div class="logo-word intro-word">${GAME_NAME.toUpperCase()}</div><div class="intro-tag">${FILM_LAST}</div></div>
       <div class="intro-grain"></div>
     </div>
@@ -65,6 +76,10 @@ export function playBmovie(film: Bmovie): FilmHandle {
     <div class="intro-begin"><button type="button">▸ BEGIN</button><small>sound on · click or press any key · Esc skips</small></div>`;
   document.body.appendChild(el);
   const v = el.querySelector<HTMLVideoElement>('video')!;
+  const sub = el.querySelector<HTMLElement>('.bm-sub')!;
+  // Read when the film starts, not here: the first start's question (src/ui/subtitleAsk.ts) is answered before it.
+  let subtitles = false;
+  let line: BmovieLine | null = null;
   const title = el.querySelector<HTMLElement>('.intro-title')!;
   const big = el.querySelector<HTMLElement>('.intro-big')!;
   const small = el.querySelector<HTMLElement>('.intro-small')!;
@@ -96,8 +111,8 @@ export function playBmovie(film: Bmovie): FilmHandle {
     finish(how);
   };
 
-  /** The titles and the end card, on the film's own clock (a stalled reel holds its title). */
-  const tick = () => {
+  /** The titles, the words and the end card, on the film's own clock (a stalled reel holds its title). */
+  const sync = () => {
     if (over) return;
     const t = v.currentTime;
     const want = titleAt(film, t);
@@ -106,12 +121,18 @@ export function playBmovie(film: Bmovie): FilmHandle {
       if (want) { big.textContent = want.text; small.textContent = want.small ?? ''; title.classList.add('on'); }
       else title.classList.remove('on');
     }
+    // What is said, in type under the picture (Settings → Subtitles on films).
+    const spoken = subtitles ? lineAt(film, t) : null;
+    if (spoken !== line) { line = spoken; setSub(sub, spoken ? subHtml(spoken.text, spoken.who) : ''); }
     last.classList.toggle('on', t >= film.cardAt);
     el.dataset.t = t.toFixed(1);
-    raf = requestAnimationFrame(tick);
   };
+  const tick = () => { sync(); if (!over) raf = requestAnimationFrame(tick); };
+  // A window that is not in front draws few frames, but the film still plays and is heard: its own clock moves the words too.
+  v.addEventListener('timeupdate', sync);
 
   const start = () => {
+    subtitles = loadSettings().subtitles;
     say('__bfIntroFilm', 'playing');
     // Heard through the music channel (its volume and the master's); with no sound running, the element's own volume.
     if (!routeMedia(v, 'music')) {

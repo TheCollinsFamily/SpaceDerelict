@@ -33,6 +33,35 @@
    "to": 31.7
   }
  ],
+ "lines": [
+  {
+   "text": "Luckwell Gardens. A quiet little town, on a quiet summer night.",
+   "from": 0.45,
+   "to": 6.35
+  },
+  {
+   "text": "Where the porch lights glow, the neighbours wave, and nothing ever happens.",
+   "from": 6.35,
+   "to": 11.6
+  },
+  {
+   "text": "Until something came down, out of the sky!",
+   "from": 23.2,
+   "to": 27
+  },
+  {
+   "who": "Civil Watch · radio",
+   "text": "Civil Watch to base. We are at the crater now.",
+   "from": 41.55,
+   "to": 44.55
+  },
+  {
+   "who": "Civil Watch · radio",
+   "text": "There is something in it. It is moving.",
+   "from": 44.55,
+   "to": 47
+  }
+ ],
  "reveal": {
   "video": "intro/reveal.mp4",
   "poster": "intro/reveal.webp"

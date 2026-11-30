@@ -21,9 +21,10 @@ import { CampaignUi } from './ui/campaignUi';
 import { finish, newCampaign, plan, territory as territoryDef, type CampaignState, type DeploymentPlan } from './meta/campaign';
 import { goalText, measure, type RunReport } from './meta/goals';
 import { clearRunSave, loadRunSave, replayRun, saveRunSave, type RunSave } from './meta/runSave';
-import { clearCampaign, clearPending, forgetEverything, introSeen, loadCampaign, loadPending, markIntroSeen, markRevealSeen, revealSeen, saveCampaign, savePending, veteran } from './meta/storage';
+import { clearCampaign, clearPending, forgetEverything, introSeen, loadCampaign, loadPending, markIntroSeen, markRevealSeen, revealSeen, saveCampaign, savePending, subtitlesAsked, veteran } from './meta/storage';
 import { FIRST_MISSION, isFirstMission, launchKind, revealDue, type Launch } from './meta/onboarding';
 import { loadIntroArt, playIntro } from './ui/intro';
+import { askAllowed, askSubtitles } from './ui/subtitleAsk';
 import { playReveal, TOWN_LINES } from './ui/bmovie';
 import { loadLandingArt, playLanding, type LandingBoard } from './ui/landing';
 import { canLandOnBoard, endingFor, landingBoardSeed, landingDecision, landingSeen, markLandingSeen, type LandingArt, type LandingFilm } from './meta/landing';
@@ -91,6 +92,8 @@ if (BARE) {
 const CAMPAIGN = params.get('campaign') ?? (launch === 'first' || launch === 'mission1' ? 'run' : launch === 'reveal' ? 'ship' : null);
 /** The opening cinematic plays in front of this page: on the first launch (until it has been seen once), or asked for (?intro=1). */
 const PLAY_INTRO = params.get('intro') === '1' || ((launch === 'first' || launch === 'mission1') && !introSeen());
+/** The first start's question, subtitles on or off (src/ui/subtitleAsk.ts): once, before the opening film plays for the first time. */
+const ASK_SUBTITLES = (launch === 'first' || launch === 'mission1') && !introSeen() && !subtitlesAsked() && askAllowed();
 const AUTOSTART = AUTO || params.get('autostart') === '1' || CAMPAIGN === 'run';
 const START_SPEED = Number(params.get('speed') ?? 1);
 /** 'top' = the old top-down board drawn as shapes; anything else = the isometric board, when its art is there. */
@@ -1509,7 +1512,9 @@ async function boot(): Promise<void> {
   }
   // The opening cinematic, in front of everything; the board loads behind it.
   if (PLAY_INTRO) {
-    void loadIntroArt().then((art) => playIntro(art).done).then(() => {
+    // On the very first start the subtitle question comes first (the film has words); the film's files load behind it.
+    const asked = ASK_SUBTITLES ? askSubtitles() : Promise.resolve();
+    void Promise.all([loadIntroArt(), asked]).then(([art]) => playIntro(art).done).then(() => {
       markIntroSeen();
       if (!AUTOSTART) return;
       // Mission 1 after the opening film: the film ended at the crash site, it is this run's landing.

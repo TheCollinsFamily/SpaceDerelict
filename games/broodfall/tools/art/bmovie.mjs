@@ -380,7 +380,7 @@ const lead = 'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=
   ffmpeg(['-i', graded, '-i', mixed, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p',
     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', String(total), film], 'film');
   ffmpeg(['-ss', String(at.lookup + 2), '-i', film, '-frames:v', '1', '-vf', 'scale=720:-2', '-c:v', 'libwebp', '-quality', '80', path.join(OUT, 'bmovie.webp')], 'poster');
-  const meta = { video: 'intro/bmovie.mp4', poster: 'intro/bmovie.webp', seconds: total, cardAt: end, shots: at, titles: TITLES(at, end),
+  const meta = { video: 'intro/bmovie.mp4', poster: 'intro/bmovie.webp', seconds: total, cardAt: end, shots: at, titles: TITLES(at, end), lines: SUBTITLES(at),
     ...(fs.existsSync(path.join(OUT, 'reveal.mp4')) ? { reveal: { video: 'intro/reveal.mp4', poster: 'intro/reveal.webp' } } : {}) };
   fs.writeFileSync(path.join(OUT, 'bmovie.json'), JSON.stringify(meta, null, 1));
   sheet(film, at);
@@ -393,6 +393,22 @@ export const TITLES = (at, end) => [
   { text: 'UNTIL TONIGHT!', from: at.fall + 0.3, to: at.duck + 1.2 },
   // After the impact no card tells the audience what it can see (Collins, Oct 1 2026); only the closing title is left.
 ];
+
+/**
+ * What is said in the film, for the subtitles (src/ui/bmovie.ts; Settings, Subtitles on films): the narrator's three
+ * lines and the Watch's radio, the radio in two parts (two lines of 42 letters is the most a subtitle holds).
+ * The times are the words' own, HEARD in the baked film of Nov 25 2026 (rfab transcribe, Nov 30 2026): the narrator
+ * says "Luckwell" at 0.56 s, "where" at 6.40, "Until" at 23.29; the radio says "Civil" at 41.66 and "There" at 44.61.
+ * A new take of a line can start earlier or later in its file: hear the new film and set its times again.
+ * `text` is the line as it is read, not as it is prompted (n2's comma after "nothing" is for the voice model only).
+ */
+export const SUBTITLES = (at) => [
+  { text: 'Luckwell Gardens. A quiet little town, on a quiet summer night.', from: at.town + 0.45, to: at.porch + 1.35 },
+  { text: 'Where the porch lights glow, the neighbours wave, and nothing ever happens.', from: at.porch + 1.35, to: at.porch + 6.6 },
+  { text: 'Until something came down, out of the sky!', from: at.lookup + 1.2, to: at.lookup + 5 },
+  { who: 'Civil Watch · radio', text: 'Civil Watch to base. We are at the crater now.', from: at.watch + 3.55, to: at.watch + 6.55 },
+  { who: 'Civil Watch · radio', text: 'There is something in it. It is moving.', from: at.watch + 6.55, to: at.watch + 9 },
+].map((l) => ({ ...l, from: +l.from.toFixed(3), to: +l.to.toFixed(3) }));
 
 /** The contact sheet: three frames of every shot, in film order, one row a shot. */
 function sheet(film, at) {

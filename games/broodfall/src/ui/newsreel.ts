@@ -20,6 +20,8 @@ import { artUrl } from '../render/art';
 import { shipLoop, showLoader, watchBuffering, withLoader, type LoaderHandle } from './loader';
 import { duckFor, routeMedia } from '../audio/engine';
 import { gain, loadSettings } from '../meta/storage';
+import { setSub, subEl, subHtml } from './subtitle';
+import { timedParts } from '../meta/subtitles';
 import { ENDING_FILMS, MEDIA, NARRATION, type Clipping, type EndingFilm, type MediaPiece, type Reel } from '../../content/media';
 import { emptyLog, logShown, momentsOf, pickMedia, type MediaLog, type Pick } from '../meta/media';
 import type { CampaignState, Debrief } from '../meta/campaign';
@@ -126,6 +128,7 @@ function film(opts: { id: string; look: Look; series?: string; issue?: string; c
     el.innerHTML = `<div class="nr-film">
         <video class="nr-v" muted playsinline preload="auto"></video><video class="nr-v" muted playsinline preload="auto"></video>
         <div class="nr-title"><div class="nr-big"></div><div class="nr-small"></div></div>
+        ${subEl('nr-sub')}
         <div class="nr-card nr-open">${opts.series ? `<div class="nr-series">${esc(opts.series)}</div><div class="nr-rule"></div><div class="nr-issue">${esc(opts.issue ?? '')}</div>` : ''}</div>
         <div class="nr-card nr-end"><div class="nr-endline">${esc(opts.end)}</div></div>
         <div class="nr-grain"></div><div class="nr-vignette"></div><div class="nr-scratch"></div>
@@ -139,6 +142,21 @@ function film(opts: { id: string; look: Look; series?: string; issue?: string; c
     const small = el.querySelector<HTMLElement>('.nr-small')!;
     const open = el.querySelector<HTMLElement>('.nr-open')!;
     const last = el.querySelector<HTMLElement>('.nr-end')!;
+    // The announcer's words in type under the picture, when Settings ask for subtitles (Nov 30 2026). The titles are
+    // not his words ("GOOD NEWS FROM SECTOR 9" over "Good news from Sector Nine! A brand-new world ..."), so a
+    // player who cannot hear him gets the line itself. The title moves up to make room.
+    const sub = el.querySelector<HTMLElement>('.nr-sub')!;
+    const subtitles = loadSettings().subtitles;
+    el.classList.toggle('subs', subtitles);
+    let said = 0;
+    /** A line of the announcer, from now for as long as he takes to say it (in parts when it is long). */
+    const caption = (line: string | undefined, seconds: number) => {
+      if (!subtitles || !line) return;
+      const mine = ++said;
+      for (const p of timedParts(line, 0, seconds)) later(p.t0 * 1000, () => { if (mine === said) { setSub(sub, subHtml(p.text)); el.dataset.sub = p.text; } });
+      later(seconds * 1000 + 350, () => { if (mine === said) uncaption(); });
+    };
+    const uncaption = () => { said++; setSub(sub, ''); delete el.dataset.sub; };
     const music = opts.music && art?.music[opts.music] ? sound(art.music[opts.music].file, 'music') : null;
     if (music) audio.add(music);
     let top = 0;
@@ -155,6 +173,7 @@ function film(opts: { id: string; look: Look; series?: string; issue?: string; c
       el.dataset.shot = c.id;
       if (playing) playing.shot = c.id;
       title.classList.remove('on');
+      uncaption();
       // The cut waits for its picture (the shot before holds its last frame meanwhile, never black), at most 2.5 s;
       // its title, its line and its length are counted from the moment it is up.
       let started = false;
@@ -173,7 +192,7 @@ function film(opts: { id: string; look: Look; series?: string; issue?: string; c
         if (!raw && !ungraded && c.title) {
           later(450, () => {
             big.textContent = c.title!; small.textContent = c.small ?? ''; title.classList.add('on');
-            if (narr) { const a = sound(narr.file, 'voice'); audio.add(a); duckFor(a, 'newsreel'); playSafe(a); }
+            if (narr) { const a = sound(narr.file, 'voice'); audio.add(a); duckFor(a, 'newsreel'); playSafe(a); caption(narr.line ?? NARRATION[c.say!]?.line, narr.seconds); }
           });
           later(Math.max(1200, (secs - 0.4) * 1000), () => title.classList.remove('on'));
         }
@@ -206,6 +225,7 @@ function film(opts: { id: string; look: Look; series?: string; issue?: string; c
     };
     const lastCard = () => {
       title.classList.remove('on');
+      uncaption();
       // The last frame stays under the card (the replay dissolves from it, never from black).
       el.classList.remove('raw');
       last.classList.add('on');

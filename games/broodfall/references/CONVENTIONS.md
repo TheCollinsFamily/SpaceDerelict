@@ -76,3 +76,22 @@ until it is reached). Assessed against live play (`node tools/shot-lastmission.m
 | 32 | A thing the opening text names is pointed at on the board | YES for the last mission's shelter (a ring and a chevron until the first wave) | `tests/lastMission.test.ts`, `b7c-shelter-marked` |
 | 33 | Every destination has its picture | YES (17 of 17 landings, each with its loop) | `tests/territoryPictures.test.ts` |
 
+
+## Subtitles on films, and the question at the first start (Nov 30 2026)
+
+References (named, no pictures collected for this pass): the Netflix timed text style guide (two lines of 42 letters
+at most, a subtitle up for 5/6 of a second at least), the Game Accessibility Guidelines ("provide subtitles for all
+important speech", "offer them before any sound is played"), The Last of Us Part II and Assassin's Creed Valhalla (a
+subtitle question on the first start, before the first film). Assessed against the real page
+(`BROODFALL_BROWSER=chrome node tools/shot-onboarding.mjs D`, `notes/screens/2026-09-30/onboard-21*.jpg` to `23*.jpg`)
+and `tests/subtitles.test.ts`. Persona notes: `notes/PERSONA-SUBTITLES-2026-11-30.md`.
+
+| # | Convention | Status Nov 30 2026 | Evidence |
+|---|---|---|---|
+| 34 | The player is asked about subtitles before the first film with speech | YES (one card before the opening film, asked once) | `src/ui/subtitleAsk.ts`, `onboard-21-subtitles-ask-on` |
+| 35 | The question shows what the answer does before it is given | YES (the pointer over ON sets a sample line as a subtitle is set) | `onboard-21-subtitles-ask-on` |
+| 36 | Every film that speaks has its words | YES for the 19 cut scenes, the Roach King's addresses, the newsreels and the opening film | `tests/subtitles.test.ts` |
+| 37 | A subtitle is two lines of 42 letters at most | YES (75 long lines show in 150 parts, the longest 84 letters) | `tests/subtitles.test.ts` |
+| 38 | A subtitle comes on with its words and stays a second at least | YES (each part starts 0.12 s before its first word, by the word's heard time; the shortest part is up 1.2 s) | `public/media/scenes/subs.json` |
+| 39 | A subtitle names its speaker when the speaker changes or is not seen | YES for the cut scenes and the radio in the opening film. The narrator and the announcer have no name: each film has one such voice | `onboard-23-film-subtitle-radio` |
+| 40 | Sounds that carry the story have captions (a scream, a siren) | NO: not built | |
