@@ -11,11 +11,16 @@
 
 /* The grades: the Office's lurid Technicolor; the Commonwealth's black and white; the finale's colour. */
 .nr-empire .nr-v { filter: saturate(1.45) contrast(1.12) brightness(1.04) sepia(0.1); }
-.nr-colony .nr-v { filter: grayscale(1) contrast(1.28) brightness(1.06); animation: nr-flicker 0.18s steps(2) infinite; }
+/* The flicker dims the whole film, never a video layer: on a layer it lifted the hidden one (opacity 0) up to 0.94,
+   and the last shot's frozen frame flashed over the next shot (a playtester, Dec 2 2026: "flashing in and out
+   between two sets of footage"). */
+.nr-colony .nr-v { filter: grayscale(1) contrast(1.28) brightness(1.06); }
+.nr-colony .nr-film { animation: nr-flicker 0.18s steps(2) infinite; }
 .nr-finale .nr-v { filter: saturate(1.15) contrast(1.05); }
 @keyframes nr-flicker { 50% { opacity: 0.94; } }
 /* The break: the filter off. No grade, no grain, no scratches, no vignette; the colour drained, as it was. */
 #newsreel.raw .nr-v, #newsreel.replay .nr-v { filter: saturate(0.6) contrast(0.96) brightness(0.93) !important; animation: none !important; }
+#newsreel.raw .nr-film, #newsreel.replay .nr-film { animation: none !important; }
 #newsreel.raw .nr-grain, #newsreel.raw .nr-scratch, #newsreel.replay .nr-grain, #newsreel.replay .nr-scratch { display: none; }
 #newsreel.raw .nr-film, #newsreel.replay .nr-film { box-shadow: none; }
 
