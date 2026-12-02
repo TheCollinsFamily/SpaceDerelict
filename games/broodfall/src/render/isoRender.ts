@@ -1611,6 +1611,10 @@ export class IsoRenderer extends Renderer {
     this.core.position.set(p.x, p.y);
     this.core.scale.set(width / ((c.art.body ?? 0.86) * c.art.frame));
     this.core.zIndex = depth(this.geo, sq.x, sq.y) * 100 + 40;
+    // With a card in hand (placing a limb, or a limb of yours to eat under the pointer) the core goes see-through, so
+    // the limbs behind the grown citadel can be seen (a playtester, Dec 2 2026: it "becomes obstructive").
+    const fade = this.preview || this.donorHighlightId !== null ? 0.4 : 1;
+    this.core.alpha = fade;
     if (evo) {
       this.core.texture = evo.atlas.frame(evo.frame, evo.clip.frame, evo.clip.cols);
       this.core.anchor.set(evo.clip.anchor[0], evo.clip.anchor[1]);
@@ -1620,7 +1624,7 @@ export class IsoRenderer extends Renderer {
         this.coreOver.visible = evo.next !== null;
         if (evo.next !== null) {
           this.coreOver.texture = evo.atlas.frame(evo.next, evo.clip.frame, evo.clip.cols);
-          this.coreOver.alpha = evo.blend;
+          this.coreOver.alpha = evo.blend * fade;
           this.coreOver.anchor.copyFrom(this.core.anchor);
           this.coreOver.scale.copyFrom(this.core.scale);
           this.coreOver.position.copyFrom(this.core.position);
