@@ -678,8 +678,49 @@ export class IsoRenderer extends Renderer {
     }
     const vc = viewCell(this.geo, under % sim.cfg.gridW, Math.floor(under / sim.cfg.gridW));
     const hitZ = (vc.x + vc.y + 1) * 100;
+    // The core is drawn too, and grows to a citadel several cells tall: a click on its picture is a click on the core,
+    // not on a limb or a roof behind it (a playtester, Dec 2 2026: the grown core hid his limbs, and a click on it
+    // picked, or ate, a limb he could not see). Only what is drawn in front of the core still takes the click.
+    if (this.core && this.core.zIndex > Math.max(bestZ, hitZ) && this.coreDrawnAt(s.x, s.y)) {
+      const sq = this.square ?? { x: sim.core.x, y: sim.core.y };
+      return { x: sq.x, y: sq.y };
+    }
     if (best && bestZ > hitZ) return { x: best.pos.x, y: best.pos.y };
     return { x: hit.x, y: hit.y };
+  }
+
+  /** A one-pixel canvas: the core's own picture is read there, one pixel at a time (coreDrawnAt). */
+  private pickPixel: CanvasRenderingContext2D | null = null;
+
+  /**
+   * Whether the core's picture is solid at this board point: its own pixels, not the empty corners of its frame. Read
+   * from the atlas one pixel at a time. Where the atlas cannot be read, the frame's middle half above its foot counts.
+   */
+  private coreDrawnAt(bx: number, by: number): boolean {
+    const c = this.core;
+    if (!c || !c.visible) return false;
+    const f = c.texture.frame;
+    const lx = (bx - c.position.x) / c.scale.x + c.anchor.x * f.width;
+    const ly = (by - c.position.y) / c.scale.y + c.anchor.y * f.height;
+    if (lx < 0 || ly < 0 || lx >= f.width || ly >= f.height) return false;
+    const box = Math.abs(lx / f.width - 0.5) < 0.25 && ly < c.anchor.y * f.height;
+    const src = c.texture.source.resource as CanvasImageSource | undefined;
+    if (!src) return box;
+    try {
+      if (!this.pickPixel) {
+        const cv = document.createElement('canvas');
+        cv.width = 1;
+        cv.height = 1;
+        this.pickPixel = cv.getContext('2d', { willReadFrequently: true });
+      }
+      const g = this.pickPixel;
+      if (!g) return box;
+      g.clearRect(0, 0, 1, 1);
+      g.drawImage(src, f.x + Math.floor(lx), f.y + Math.floor(ly), 1, 1, 0, 0, 1, 1);
+      return g.getImageData(0, 0, 1, 1).data[3] > 96;
+    } catch {
+      return box;
+    }
   }
 
   worldToScreen(x: number, y: number): { x: number; y: number; vw: number; vh: number } {
