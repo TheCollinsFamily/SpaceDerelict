@@ -1035,7 +1035,7 @@ ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, history
         ${contacted && !s.faction && !s.ended ? ((s.met ?? []).includes(f.id) ? `<button data-meet="${f.id}">PLAY THE FIRST CONTACT AGAIN</button><button data-ally="${f.id}">SIDE WITH THEM, PUBLICLY</button>` : `<button data-meet="${f.id}">ANSWER THEM</button>`) : ''}
         ${offering ? `<button data-switch="${f.id}">GO OVER TO THEM</button>` : ''}
         ${mine && s.midpoint?.status === 'offered' ? '<button data-act="stay">STAY WITH THEM</button>' : ''}
-        ${mine || former ? `<button data-replay="${f.id}">REPLAY SCENES</button>` : ''}</div>`;
+        ${mine || former ? this.replayHtml(f.id) : ''}</div>`;
     });
     const inbox = (s.comms ?? []).slice(-8).reverse();
     const head = s.midpoint?.status === 'offered'
@@ -1167,6 +1167,20 @@ ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, history
   }
 
   /** The scene that waits has a baked film and it has not played yet: it plays now, full screen, over its card. */
+  /** The scenes of this faction the player has seen, in order, and its ending once reached. */
+  private seenScenes(id: FactionId) {
+    const s = this.state;
+    const f = faction(id);
+    return [...f.beats.filter((b) => s.beatsSeen.includes(b.id)).map((b) => b.scene), ...(s.ended === f.id || s.finale === f.id ? [f.ending] : [])];
+  }
+
+  /** One REPLAY button for each scene seen, by its title: the player picks the one to watch again. */
+  private replayHtml(id: FactionId): string {
+    const scenes = this.seenScenes(id);
+    if (!scenes.length) return '';
+    return `<div class="cp-replays"><span>REPLAY A SCENE</span>${scenes.map((sc, i) => `<button data-replay="${id}|${i}">${esc(sc.title.toUpperCase())}</button>`).join('')}</div>`;
+  }
+
   private playSceneFilm(replay = false): void {
     const next = this.state.pendingScenes[0];
     if (!next || this.greeting || this.debriefing || this.el.classList.contains('hidden')) return;
@@ -1251,10 +1265,13 @@ ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, history
     if (d.switch) { this.setState(switchAlly(s, d.switch as FactionId)); return; }
     if (d.choice) { const [beat, opt] = d.choice.split('|'); this.setState(choose(s, beat, opt)); return; }
     if (d.replay) {
-      const f = faction(d.replay as FactionId);
-      const scenes = [...f.beats.filter((b) => s.beatsSeen.includes(b.id)).map((b) => b.scene), ...(s.ended === f.id || s.finale === f.id ? [f.ending] : [])];
-      for (const scene of scenes) this.filmsPlayed.delete(`${f.id}|${scene.title}`);
-      s = { ...s, pendingScenes: [...scenes.map((scene) => ({ faction: f.id, scene })), ...s.pendingScenes] };
+      // One scene, the one picked (a playtester, Dec 2 2026: one REPLAY SCENES button queued every scene, with no list
+      // and no way out but to watch or skip each one).
+      const [id, at] = d.replay.split('|');
+      const scene = this.seenScenes(id as FactionId)[Number(at)];
+      if (!scene) return;
+      this.filmsPlayed.delete(`${id}|${scene.title}`);
+      s = { ...s, pendingScenes: [{ faction: id as FactionId, scene }, ...s.pendingScenes] };
       this.state = s;
       this.render(); return;
     }
