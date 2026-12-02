@@ -375,7 +375,9 @@ const hud = new Hud({
     sim.issue({ kind: 'set-priority', towerId, mode, caste });
   },
   onSetFacing(towerId, dir) {
-    sim.issue({ kind: 'set-facing', towerId, dir });
+    // A way the limb has no room to lie is refused: say why, not nothing (Dec 2 2026).
+    const res = sim.issue({ kind: 'set-facing', towerId, dir });
+    if (!res.ok && res.err) hud.setHint(res.err.toUpperCase());
   },
   onEvolve(towerId, choice) {
     const r = sim.issue({ kind: 'evolve', towerId, choice });
@@ -459,7 +461,7 @@ function updateHint(): void {
     // "Feed it in" only when a limb stands to eat, and in mission 1 only once eating is revealed (Nov 26 2026 polish).
     const canEat = sim.towers.some((t) => t.family !== 'tap') && (!FIRST || document.body.classList.contains('m1-cannibal'));
     hud.setHint(selectedIsDirectional()
-      ? `place it — it faces ${placeFacing ?? (fam && towerSpec(fam).directional ? 'the nearest gate' : 'the way it fits')}${turn}`
+      ? `place it — it faces ${placeFacing ?? (fam && towerSpec(fam).directional ? 'the nearest gate' : 'the way it fits')}${span ? ` · it needs ${footprintName(span)} of one flat creeped roof` : ''}${turn}`
       : span
         ? `a BIG limb: it needs ${footprintName(span)} of one flat creeped roof${placeFacing ? ` · faces ${placeFacing}` : ''}${turn} · ${keyLabel(loadSettings().keys.turnLeft)} and ${keyLabel(loadSettings().keys.turnRight)} turn the view`
       : fam === 'spine' || fam === 'swamp'
@@ -582,7 +584,7 @@ function handleEvents(events: SimEvent[]): void {
     if (e.kind === 'royal-incoming') banner('THE ROYAL TAKES THE FIELD');
     // THE WORLD UNFOLDS (Nov 23 2026): each new layer of a skirmish is told when it opens. New organs on the shelf are told
     // in the organ stage itself, which opens over the board's banners (src/ui/underground.ts: its head row and NEW cards).
-    if (e.kind === 'researchers-arrive' && e.first) banner('THE SCIENCE CASTE COMES — RESEARCHERS STEAL LIMBS\nEAT THEM FOR SCIENCE MEAT: IT EVOLVES YOUR LIMBS');
+    if (e.kind === 'researchers-arrive' && e.first) banner('THE SCIENCE CASTE COMES — RESEARCHERS STEAL LIMBS\nEAT THEM FOR SCIENCE MEAT — CLICK A LIMB TO EVOLVE IT');
     if (e.kind === 'court-opened') banner('THE COURT TAKES THE FIELD — A CONSORT MARCHES WITH THE WAVE\nEAT THE COURT FOR ROYAL MEAT: IT BUYS ROYAL DECREES (THE CROWN ON THE BAR)');
     if (e.kind === 'plate-drafted') banner(`DISTRICT CONSUMED: ${e.name.toUpperCase()}`);
     if (e.kind === 'sealed-in' && !AUTO) banner('WALLED IN — BURROW THROUGH A WALL INTO THE SMOKE TO GROW');
@@ -1156,6 +1158,9 @@ function handleCanvasClick(clientX: number, clientY: number): void {
       kind: 'build', cardIndex: selectedCard, cell,
       facing: buildFacing(cell),
     });
+    // A refused spot says why (the ground a long or shaped limb needs, a roof not creeped...), not nothing (a
+    // playtester, Dec 2 2026: the Skipping Mortar's "awkward placement").
+    if (!res.ok && res.err) hud.setHint(res.err.toUpperCase());
     if (res.ok) {
       hideReachTip();
       selectedCard = null;
@@ -1327,10 +1332,20 @@ function towerNearWorld(x: number, y: number): { id: number } | null {
   for (const t of sim.towers) {
     if (t.cells?.includes(under)) return t;
   }
+  // Then the limb on the cell under the pointer, and only then the NEAREST one within half a cell. The first limb in
+  // the list within 22 px (a cell is 26) took clicks meant for its neighbour, or for the empty cell beside it, and a
+  // card in hand then ate the wrong limb (a playtester, Dec 2 2026: "tried selecting one limb and end up
+  // cannibalizing another").
+  const on = sim.towers.find((t) => !t.cells && t.cell === under);
+  if (on) return on;
+  let best: Tower | null = null;
+  let bestD = sim.cfg.cellPx / 2;
   for (const t of sim.towers) {
-    if (Math.hypot(t.pos.x - x, t.pos.y - y) < 22) return t;
+    if (t.cells) continue;
+    const d = Math.hypot(t.pos.x - x, t.pos.y - y);
+    if (d < bestD) { best = t; bestD = d; }
   }
-  return null;
+  return best;
 }
 
 // ---------- the body below (between waves) ----------
@@ -1692,7 +1707,8 @@ async function boot(): Promise<void> {
   renderer.app.canvas.addEventListener('contextmenu', (ev) => {
     ev.preventDefault();
     const w = renderer.toWorld(ev.clientX, ev.clientY);
-    if (selectedCard !== null && armedOrgan === null && hoverDonorId === null) {
+    // With a card in hand, right-click turns it even over one of your limbs: it dropped the card there before (Dec 2 2026).
+    if (selectedCard !== null && armedOrgan === null) {
       // The ground a long or shaped limb takes turns with it: placed again, and checked again.
       turnInHand(sim.cellAt(w.x, w.y));
       return;
@@ -1705,7 +1721,16 @@ async function boot(): Promise<void> {
         const [sw, sh] = sim.spanOf(t.family, t.facing);
         const long = !towerSpec(t.family).directional && !towerSpec(t.family).shape && sw !== sh;
         const from = t.facing ?? (towerSpec(t.family).directional ? 'N' : 'S');
-        sim.issue({ kind: 'set-facing', towerId: t.id, dir: long ? nextFacing(nextFacing(from)) : nextFacing(from) });
+        // A shaped limb turns only where its new ground fits: try the next way, then the ones after it, and say why when
+        // none fits. Asking for the one next way every time stuck on it (a playtester, Dec 2 2026: the Quill Fan
+        // "struggling ... to adjust angle to match the terrain").
+        let dir: RootDir = from;
+        let res: { ok: boolean; err?: string } = { ok: false };
+        for (let i = 0; i < (long ? 1 : 3) && !res.ok; i++) {
+          dir = long ? nextFacing(nextFacing(dir)) : nextFacing(dir);
+          res = sim.issue({ kind: 'set-facing', towerId: t.id, dir });
+        }
+        if (!res.ok && res.err) hud.setHint(res.err.toUpperCase());
         hud.inspectedId = t.id;
         renderer.selectedTowerId = t.id;
         return;
