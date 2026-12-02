@@ -1034,8 +1034,10 @@ export class IsoRenderer extends Renderer {
    * two faces of a block that are seen are the ones toward the camera, whichever those are.
    */
   private syncMap(sim: Sim): void {
-    // A shelter raised carves its apron into the district (Sim.raiseShelter): the board is built again.
-    const sig = `${this.turned}:${sim.plinthsPlaced}:${sim.map.slots.map((s) => (s ? '1' : '0')).join('')}:${sim.shelters.length}`;
+    // A shelter raised carves its apron into the district (Sim.raiseShelter): the board is built again. So does a burrow
+    // (Sim.digBurrow): without it the dug wall stayed drawn, and enemies and creep walked inside it (a playtester, Dec 2
+    // 2026: "artifacting ... when doing wall burrow").
+    const sig = `${this.turned}:${sim.plinthsPlaced}:${sim.map.slots.map((s) => (s ? '1' : '0')).join('')}:${sim.shelters.length}:${sim.burrows}`;
     if (sig === this.mapSig) return;
     this.mapSig = sig;
     // A plinth just placed: that cell rises out of its block (src/render/boardArt.ts).
