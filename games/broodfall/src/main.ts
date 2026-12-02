@@ -1771,12 +1771,15 @@ async function boot(): Promise<void> {
       const site = !hovered && sim.map.cells[hc] === CellType.Void ? sim.burrowSiteAt(hc) : null;
       if (site) {
         const can = sim.phase !== 'siege' && !site.blocked && sim.meat.war >= B.burrowCost;
+        const reach = sim.burrowGateReach(site);
         renderer.preview = { cell: site.mouth[0], cells: site.carve, kind: 'burrow', valid: can };
         hud.setHint(sim.phase === 'siege' ? 'BURROW: the body digs between waves'
           : site.blocked ? 'BURROW: something of yours stands in the way'
             : `BURROW THROUGH THIS WALL — ${B.burrowCost} war: the district beyond can be drafted again, and the hive gets a new way in${can ? ' · click' : ' (not enough war meat)'}`
               // The dig can take the meat every limb in the hand needs (a playtester, Dec 2 2026): say so before the click.
-              + (can && sim.burrowStrandsHand() ? ` · WARNING: it leaves ${sim.meat.war - B.burrowCost} war, too little for any limb in your hand until kills pay` : ''));
+              + (can && sim.burrowStrandsHand() ? ` · WARNING: it leaves ${sim.meat.war - B.burrowCost} war, too little for any limb in your hand until kills pay` : '')
+              // A gate far nearer the core than every gate now: the next wave can come through it, past your limbs (Dec 2 2026).
+              + (can && reach.warn ? ` · WARNING: the hive can come in here, ${reach.gate} cells from the core (the nearest gate now: ${reach.nearest})` : ''));
         hoverBurrow = true;
       } else if (hoverBurrow) {
         hoverBurrow = false;

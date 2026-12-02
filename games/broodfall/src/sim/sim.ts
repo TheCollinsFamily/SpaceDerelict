@@ -2732,6 +2732,20 @@ export class Sim {
   }
 
   /**
+   * How near the core the gate a burrow here opens is, and how near the nearest gate is now, in cells. A burrow in the
+   * core's own district opens a gate about 6 cells from it, past the connector district every run starts with, and
+   * the next wave may take it (a playtester, Dec 2 2026: wave 2 came through his burrow and he died at once). `warn`:
+   * the new gate is under half as far from the core as the nearest gate now. A wall one district out opens a gate about
+   * as far as the gates there are (14 cells against 15), and that is no warning.
+   */
+  burrowGateReach(site: BurrowSite): { gate: number; nearest: number; warn: boolean } {
+    const near = (cells: number[]): number => Math.min(Infinity, ...cells.map((c) => this.creepDist[c]).filter((d) => d >= 0));
+    const gate = near(site.mouth);
+    const nearest = near(this.gates);
+    return { gate, nearest, warn: gate * 2 < nearest };
+  }
+
+  /**
    * A wall of yours that faces unclaimed city, near this cell: the two mouth cells of a claimed
    * district's closed edge, and the blocks to dig to reach its streets. `cell` may be the unclaimed
    * city in front of the wall (the smoke) or the wall itself. Null when no such wall is near.
