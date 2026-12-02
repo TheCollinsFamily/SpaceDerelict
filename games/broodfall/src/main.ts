@@ -1774,7 +1774,9 @@ async function boot(): Promise<void> {
         renderer.preview = { cell: site.mouth[0], cells: site.carve, kind: 'burrow', valid: can };
         hud.setHint(sim.phase === 'siege' ? 'BURROW: the body digs between waves'
           : site.blocked ? 'BURROW: something of yours stands in the way'
-            : `BURROW THROUGH THIS WALL — ${B.burrowCost} war: the district beyond can be drafted again, and the hive gets a new way in${can ? ' · click' : ' (not enough war meat)'}`);
+            : `BURROW THROUGH THIS WALL — ${B.burrowCost} war: the district beyond can be drafted again, and the hive gets a new way in${can ? ' · click' : ' (not enough war meat)'}`
+              // The dig can take the meat every limb in the hand needs (a playtester, Dec 2 2026): say so before the click.
+              + (can && sim.burrowStrandsHand() ? ` · WARNING: it leaves ${sim.meat.war - B.burrowCost} war, too little for any limb in your hand until kills pay` : ''));
         hoverBurrow = true;
       } else if (hoverBurrow) {
         hoverBurrow = false;

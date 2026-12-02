@@ -2718,6 +2718,20 @@ export class Sim {
   // ---------- burrowing (the interior can seal itself: DESIGN "Plate connection ALGEBRA") ----------
 
   /**
+   * Whether a burrow now takes away every limb card you can buy: some card in the hand is affordable before the dig and
+   * none after it (a Spine Wall at its narrowest price). The hover warns of it (a playtester, Dec 2 2026: he burrowed
+   * in mission 1, could not buy a limb for the first wave and barely lived).
+   */
+  burrowStrandsHand(): boolean {
+    const buyable = (war: number): boolean => this.hand.some((c) => {
+      if (c.free) return true;
+      const price = c.family === 'spine' ? this.wallCost(2) : towerSpec(c.family).cost;
+      return war >= (price.war ?? 0) && this.meat.science >= (price.science ?? 0) && this.meat.royal >= (price.royal ?? 0);
+    });
+    return buyable(this.meat.war) && !buyable(this.meat.war - B.burrowCost);
+  }
+
+  /**
    * A wall of yours that faces unclaimed city, near this cell: the two mouth cells of a claimed
    * district's closed edge, and the blocks to dig to reach its streets. `cell` may be the unclaimed
    * city in front of the wall (the smoke) or the wall itself. Null when no such wall is near.
