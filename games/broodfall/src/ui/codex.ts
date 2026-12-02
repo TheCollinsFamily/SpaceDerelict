@@ -111,14 +111,18 @@ function spriteStyle(s: Sprite, size: number, f = s.clip.start): string {
   return `background-image:url('${url}');background-size:${s.cols * size}px auto;background-position:-${(f % s.cols) * size}px -${Math.floor(f / s.cols) * size}px`;
 }
 
-/** Every picture on the screen steps through its own clip on one timer, at the clip's own speed (12 a second). */
+/**
+ * The big picture of the limb on show steps through its clip on one timer, at the clip's own speed (12 a second). The
+ * tiles and the look chips hold their first frame: all of them moving at once (about 45 sprites, each a whole atlas)
+ * made the game slow (a playtester, Dec 2 2026: "runs through all limb animations at once ... tanks performance").
+ */
 function startTimer(): void {
   if (timer) return;
   const t0 = performance.now();
   timer = window.setInterval(() => {
     if (!root || !current || document.hidden || document.documentElement.classList.contains('reduce-motion')) return;
     const t = (performance.now() - t0) / 1000;
-    for (const el of root.querySelectorAll<HTMLElement>('[data-sprite]')) {
+    for (const el of root.querySelectorAll<HTMLElement>('.cx-big[data-sprite]')) {
       const [family, v, lk] = el.dataset.sprite!.split('|');
       const s = spriteOf(family, v as View, lk || null);
       if (!s || s.clip.count < 2) continue;
