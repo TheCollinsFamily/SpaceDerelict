@@ -1,0 +1,618 @@
+{
+ "amp": {
+  "looks": {},
+  "file": "codex/amp.webp",
+  "atlas": "limbs/amp.webp",
+  "bytes": 1183674,
+  "f": 0
+ },
+ "blighter": {
+  "looks": {},
+  "file": "codex/blighter.webp",
+  "atlas": "limbs/blighter.webp",
+  "bytes": 1835776,
+  "f": 0
+ },
+ "bombard": {
+  "looks": {},
+  "file": "codex/bombard.webp",
+  "atlas": "limbs/bombard.webp",
+  "bytes": 1732890,
+  "f": 0
+ },
+ "boomerang": {
+  "looks": {
+   "bone": {
+    "file": "codex/boomerang--bone.webp",
+    "atlas": "limbs/boomerang--bone.webp",
+    "bytes": 673804,
+    "f": 0
+   },
+   "bone+reach": {
+    "file": "codex/boomerang--bone+reach.webp",
+    "atlas": "limbs/boomerang--bone-reach.webp",
+    "bytes": 604410,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/boomerang--swarm.webp",
+    "atlas": "limbs/boomerang--swarm.webp",
+    "bytes": 692812,
+    "f": 0
+   },
+   "swarm+reach": {
+    "file": "codex/boomerang--swarm+reach.webp",
+    "atlas": "limbs/boomerang--swarm-reach.webp",
+    "bytes": 1568672,
+    "f": 0
+   }
+  },
+  "file": "codex/boomerang.webp",
+  "atlas": "limbs/boomerang.webp",
+  "bytes": 710564,
+  "f": 0
+ },
+ "brood": {
+  "looks": {
+   "bone": {
+    "file": "codex/brood--bone.webp",
+    "atlas": "limbs/brood--bone.webp",
+    "bytes": 2070680,
+    "f": 0
+   }
+  },
+  "file": "codex/brood.webp",
+  "atlas": "limbs/brood.webp",
+  "bytes": 2238102,
+  "f": 0
+ },
+ "burster": {
+  "looks": {
+   "bone+reach": {
+    "file": "codex/burster--bone+reach.webp",
+    "atlas": "limbs/burster--bone-reach.webp",
+    "bytes": 962690,
+    "f": 0
+   },
+   "bone+swarm": {
+    "file": "codex/burster--bone+swarm.webp",
+    "atlas": "limbs/burster--bone-swarm.webp",
+    "bytes": 1504156,
+    "f": 0
+   },
+   "reach": {
+    "file": "codex/burster--reach.webp",
+    "atlas": "limbs/burster--reach.webp",
+    "bytes": 470314,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/burster--swarm.webp",
+    "atlas": "limbs/burster--swarm.webp",
+    "bytes": 540822,
+    "f": 0
+   }
+  },
+  "file": "codex/burster.webp",
+  "atlas": "limbs/burster.webp",
+  "bytes": 454510,
+  "f": 0
+ },
+ "cage": {
+  "looks": {
+   "bone": {
+    "file": "codex/cage--bone.webp",
+    "atlas": "limbs/cage--bone.webp",
+    "bytes": 1328594,
+    "f": 0
+   },
+   "bone+swarm": {
+    "file": "codex/cage--bone+swarm.webp",
+    "atlas": "limbs/cage--bone-swarm.webp",
+    "bytes": 1509262,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/cage--swarm.webp",
+    "atlas": "limbs/cage--swarm.webp",
+    "bytes": 1330778,
+    "f": 0
+   }
+  },
+  "file": "codex/cage.webp",
+  "atlas": "limbs/cage.webp",
+  "bytes": 1433338,
+  "f": 0
+ },
+ "capacitor": {
+  "looks": {
+   "swarm": {
+    "file": "codex/capacitor--swarm.webp",
+    "atlas": "limbs/capacitor--swarm.webp",
+    "bytes": 594912,
+    "f": 0
+   }
+  },
+  "file": "codex/capacitor.webp",
+  "atlas": "limbs/capacitor.webp",
+  "bytes": 623790,
+  "f": 0
+ },
+ "choir": {
+  "looks": {},
+  "file": "codex/choir.webp",
+  "atlas": "limbs/choir.webp",
+  "bytes": 1858640,
+  "f": 0
+ },
+ "conduit": {
+  "looks": {},
+  "file": "codex/conduit.webp",
+  "atlas": "limbs/conduit.webp",
+  "bytes": 2678778,
+  "f": 0
+ },
+ "ember": {
+  "looks": {},
+  "file": "codex/ember.webp",
+  "atlas": "limbs/ember.webp",
+  "bytes": 1472794,
+  "f": 0
+ },
+ "frond": {
+  "looks": {},
+  "file": "codex/frond.webp",
+  "atlas": "limbs/frond.webp",
+  "bytes": 1819482,
+  "f": 0
+ },
+ "hatch": {
+  "looks": {},
+  "file": "codex/hatch.webp",
+  "atlas": "limbs/hatch.webp",
+  "bytes": 619338,
+  "f": 0
+ },
+ "impaler": {
+  "looks": {},
+  "file": "codex/impaler.webp",
+  "atlas": "limbs/impaler.webp",
+  "bytes": 1028040,
+  "f": 0
+ },
+ "lance": {
+  "looks": {},
+  "file": "codex/lance.webp",
+  "atlas": "limbs/lance.webp",
+  "bytes": 859642,
+  "f": 0
+ },
+ "lasher": {
+  "looks": {
+   "bone": {
+    "file": "codex/lasher--bone.webp",
+    "atlas": "limbs/lasher--bone.webp",
+    "bytes": 516770,
+    "f": 0
+   },
+   "bone+venom": {
+    "file": "codex/lasher--bone+venom.webp",
+    "atlas": "limbs/lasher--bone-venom.webp",
+    "bytes": 578458,
+    "f": 0
+   },
+   "reach": {
+    "file": "codex/lasher--reach.webp",
+    "atlas": "limbs/lasher--reach.webp",
+    "bytes": 419196,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/lasher--swarm.webp",
+    "atlas": "limbs/lasher--swarm.webp",
+    "bytes": 407896,
+    "f": 0
+   },
+   "venom": {
+    "file": "codex/lasher--venom.webp",
+    "atlas": "limbs/lasher--venom.webp",
+    "bytes": 434406,
+    "f": 0
+   }
+  },
+  "file": "codex/lasher.webp",
+  "atlas": "limbs/lasher.webp",
+  "bytes": 432834,
+  "f": 0
+ },
+ "lobber": {
+  "looks": {},
+  "file": "codex/lobber.webp",
+  "atlas": "limbs/lobber.webp",
+  "bytes": 926286,
+  "f": 0
+ },
+ "lure": {
+  "looks": {},
+  "file": "codex/lure.webp",
+  "atlas": "limbs/lure.webp",
+  "bytes": 949322,
+  "f": 0
+ },
+ "maw": {
+  "looks": {
+   "bone": {
+    "file": "codex/maw--bone.webp",
+    "atlas": "limbs/maw--bone.webp",
+    "bytes": 2282212,
+    "f": 0
+   },
+   "bone+swarm": {
+    "file": "codex/maw--bone+swarm.webp",
+    "atlas": "limbs/maw--bone-swarm.webp",
+    "bytes": 2231140,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/maw--swarm.webp",
+    "atlas": "limbs/maw--swarm.webp",
+    "bytes": 1998676,
+    "f": 0
+   }
+  },
+  "file": "codex/maw.webp",
+  "atlas": "limbs/maw.webp",
+  "bytes": 1953244,
+  "f": 0
+ },
+ "mister": {
+  "looks": {
+   "venom": {
+    "file": "codex/mister--venom.webp",
+    "atlas": "limbs/mister--venom.webp",
+    "bytes": 1186840,
+    "f": 0
+   }
+  },
+  "file": "codex/mister.webp",
+  "atlas": "limbs/mister.webp",
+  "bytes": 949976,
+  "f": 0
+ },
+ "mitosis": {
+  "looks": {
+   "swarm": {
+    "file": "codex/mitosis--swarm.webp",
+    "atlas": "limbs/mitosis--swarm.webp",
+    "bytes": 623072,
+    "f": 0
+   }
+  },
+  "file": "codex/mitosis.webp",
+  "atlas": "limbs/mitosis.webp",
+  "bytes": 482730,
+  "f": 0
+ },
+ "mosaic": {
+  "looks": {
+   "reach": {
+    "file": "codex/mosaic--reach.webp",
+    "atlas": "limbs/mosaic--reach.webp",
+    "bytes": 533990,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/mosaic--swarm.webp",
+    "atlas": "limbs/mosaic--swarm.webp",
+    "bytes": 603188,
+    "f": 0
+   }
+  },
+  "file": "codex/mosaic.webp",
+  "atlas": "limbs/mosaic.webp",
+  "bytes": 678650,
+  "f": 0
+ },
+ "net": {
+  "looks": {
+   "bone": {
+    "file": "codex/net--bone.webp",
+    "atlas": "limbs/net--bone.webp",
+    "bytes": 694274,
+    "f": 0
+   },
+   "bone+reach": {
+    "file": "codex/net--bone+reach.webp",
+    "atlas": "limbs/net--bone-reach.webp",
+    "bytes": 1472640,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/net--swarm.webp",
+    "atlas": "limbs/net--swarm.webp",
+    "bytes": 752894,
+    "f": 0
+   },
+   "swarm+reach": {
+    "file": "codex/net--swarm+reach.webp",
+    "atlas": "limbs/net--swarm-reach.webp",
+    "bytes": 1621210,
+    "f": 0
+   }
+  },
+  "file": "codex/net.webp",
+  "atlas": "limbs/net.webp",
+  "bytes": 639346,
+  "f": 0
+ },
+ "ocular": {
+  "looks": {},
+  "file": "codex/ocular.webp",
+  "atlas": "limbs/ocular.webp",
+  "bytes": 842684,
+  "f": 0
+ },
+ "press": {
+  "looks": {},
+  "file": "codex/press.webp",
+  "atlas": "limbs/press.webp",
+  "bytes": 2883504,
+  "f": 0
+ },
+ "prism": {
+  "looks": {
+   "bone": {
+    "file": "codex/prism--bone.webp",
+    "atlas": "limbs/prism--bone.webp",
+    "bytes": 613748,
+    "f": 0
+   },
+   "bone+swarm": {
+    "file": "codex/prism--bone+swarm.webp",
+    "atlas": "limbs/prism--bone-swarm.webp",
+    "bytes": 1408318,
+    "f": 0
+   },
+   "reach": {
+    "file": "codex/prism--reach.webp",
+    "atlas": "limbs/prism--reach.webp",
+    "bytes": 590200,
+    "f": 0
+   },
+   "swarm+reach": {
+    "file": "codex/prism--swarm+reach.webp",
+    "atlas": "limbs/prism--swarm-reach.webp",
+    "bytes": 1117944,
+    "f": 0
+   }
+  },
+  "file": "codex/prism.webp",
+  "atlas": "limbs/prism.webp",
+  "bytes": 476278,
+  "f": 0
+ },
+ "quill": {
+  "looks": {},
+  "file": "codex/quill.webp",
+  "atlas": "limbs/quill.webp",
+  "bytes": 2809868,
+  "f": 0
+ },
+ "reliquary": {
+  "looks": {},
+  "file": "codex/reliquary.webp",
+  "atlas": "limbs/reliquary.webp",
+  "bytes": 893174,
+  "f": 0
+ },
+ "skipper": {
+  "looks": {
+   "swarm": {
+    "file": "codex/skipper--swarm.webp",
+    "atlas": "limbs/skipper--swarm.webp",
+    "bytes": 631092,
+    "f": 0
+   }
+  },
+  "file": "codex/skipper.webp",
+  "atlas": "limbs/skipper.webp",
+  "bytes": 661950,
+  "f": 0
+ },
+ "sling": {
+  "looks": {
+   "bone": {
+    "file": "codex/sling--bone.webp",
+    "atlas": "limbs/sling--bone.webp",
+    "bytes": 1071266,
+    "f": 0
+   },
+   "bone+reach": {
+    "file": "codex/sling--bone+reach.webp",
+    "atlas": "limbs/sling--bone-reach.webp",
+    "bytes": 1834864,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/sling--swarm.webp",
+    "atlas": "limbs/sling--swarm.webp",
+    "bytes": 1110702,
+    "f": 0
+   },
+   "swarm+reach": {
+    "file": "codex/sling--swarm+reach.webp",
+    "atlas": "limbs/sling--swarm-reach.webp",
+    "bytes": 2383976,
+    "f": 0
+   }
+  },
+  "file": "codex/sling.webp",
+  "atlas": "limbs/sling.webp",
+  "bytes": 846684,
+  "f": 0
+ },
+ "spine": {
+  "looks": {},
+  "file": "codex/spine.webp",
+  "atlas": "limbs/spine.webp",
+  "bytes": 461586,
+  "f": 0
+ },
+ "spitter": {
+  "looks": {
+   "bone": {
+    "file": "codex/spitter--bone.webp",
+    "atlas": "limbs/spitter--bone.webp",
+    "bytes": 728214,
+    "f": 0
+   },
+   "reach": {
+    "file": "codex/spitter--reach.webp",
+    "atlas": "limbs/spitter--reach.webp",
+    "bytes": 717600,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/spitter--swarm.webp",
+    "atlas": "limbs/spitter--swarm.webp",
+    "bytes": 648506,
+    "f": 0
+   },
+   "swarm+venom": {
+    "file": "codex/spitter--swarm+venom.webp",
+    "atlas": "limbs/spitter--swarm-venom.webp",
+    "bytes": 1008040,
+    "f": 0
+   },
+   "venom": {
+    "file": "codex/spitter--venom.webp",
+    "atlas": "limbs/spitter--venom.webp",
+    "bytes": 834686,
+    "f": 0
+   }
+  },
+  "file": "codex/spitter.webp",
+  "atlas": "limbs/spitter.webp",
+  "bytes": 621114,
+  "f": 0
+ },
+ "sprout": {
+  "looks": {
+   "bone": {
+    "file": "codex/sprout--bone.webp",
+    "atlas": "limbs/sprout--bone.webp",
+    "bytes": 358262,
+    "f": 0
+   },
+   "bone+swarm": {
+    "file": "codex/sprout--bone+swarm.webp",
+    "atlas": "limbs/sprout--bone-swarm.webp",
+    "bytes": 1004368,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/sprout--swarm.webp",
+    "atlas": "limbs/sprout--swarm.webp",
+    "bytes": 299002,
+    "f": 0
+   }
+  },
+  "file": "codex/sprout.webp",
+  "atlas": "limbs/sprout.webp",
+  "bytes": 300362,
+  "f": 0
+ },
+ "swamp": {
+  "looks": {
+   "venom": {
+    "file": "codex/swamp--venom.webp",
+    "atlas": "limbs/swamp--venom.webp",
+    "bytes": 461026,
+    "f": 0
+   },
+   "venom+reach": {
+    "file": "codex/swamp--venom+reach.webp",
+    "atlas": "limbs/swamp--venom-reach.webp",
+    "bytes": 1016420,
+    "f": 0
+   }
+  },
+  "file": "codex/swamp.webp",
+  "atlas": "limbs/swamp.webp",
+  "bytes": 219372,
+  "f": 0
+ },
+ "tangler": {
+  "looks": {},
+  "file": "codex/tangler.webp",
+  "atlas": "limbs/tangler.webp",
+  "bytes": 2324482,
+  "f": 0
+ },
+ "tap": {
+  "looks": {
+   "bone": {
+    "file": "codex/tap--bone.webp",
+    "atlas": "limbs/tap--bone.webp",
+    "bytes": 1049374,
+    "f": 0
+   },
+   "bone+swarm": {
+    "file": "codex/tap--bone+swarm.webp",
+    "atlas": "limbs/tap--bone-swarm.webp",
+    "bytes": 2285438,
+    "f": 0
+   },
+   "swarm": {
+    "file": "codex/tap--swarm.webp",
+    "atlas": "limbs/tap--swarm.webp",
+    "bytes": 999566,
+    "f": 0
+   }
+  },
+  "file": "codex/tap.webp",
+  "atlas": "limbs/tap.webp",
+  "bytes": 1013510,
+  "f": 0
+ },
+ "twin": {
+  "looks": {
+   "swarm": {
+    "file": "codex/twin--swarm.webp",
+    "atlas": "limbs/twin--swarm.webp",
+    "bytes": 518848,
+    "f": 0
+   }
+  },
+  "file": "codex/twin.webp",
+  "atlas": "limbs/twin.webp",
+  "bytes": 589660,
+  "f": 0
+ },
+ "ward": {
+  "looks": {
+   "bone": {
+    "file": "codex/ward--bone.webp",
+    "atlas": "limbs/ward--bone.webp",
+    "bytes": 627508,
+    "f": 0
+   },
+   "bone+reach": {
+    "file": "codex/ward--bone+reach.webp",
+    "atlas": "limbs/ward--bone-reach.webp",
+    "bytes": 1156486,
+    "f": 0
+   },
+   "reach": {
+    "file": "codex/ward--reach.webp",
+    "atlas": "limbs/ward--reach.webp",
+    "bytes": 684828,
+    "f": 0
+   }
+  },
+  "file": "codex/ward.webp",
+  "atlas": "limbs/ward.webp",
+  "bytes": 708306,
+  "f": 0
+ }
+}

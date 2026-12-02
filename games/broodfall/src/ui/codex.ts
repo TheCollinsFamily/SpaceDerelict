@@ -28,6 +28,9 @@ let root: HTMLElement | null = null;
 let current: CodexOpen | null = null;
 let entries: CodexEntry[] = [];
 let limbs: Record<string, LimbArt> | null = null;
+/** The small pictures of the tiles and look chips (tools/codex/bake-thumbs.mjs), by limb and look. */
+interface Thumbs { [family: string]: { file: string; looks: Record<string, { file: string }> } }
+let thumbs: Thumbs | null = null;
 let selected: TowerFamily = 'spitter';
 let view: View = 'front';
 /** The upgrade look shown in the big picture: null is the limb's own. */
@@ -56,6 +59,11 @@ export function openCodex(o: CodexOpen): void {
   root.classList.remove('hidden');
   render();
   if (!limbs) void loadManifest().then((m) => { limbs = m?.limbs ?? null; if (current) render(); });
+  if (!thumbs) {
+    void fetch(artUrl('codex/thumbs.json'), { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((t: Thumbs | null) => { thumbs = t ?? {}; if (current) render(); });
+  }
   startTimer();
 }
 
@@ -138,6 +146,20 @@ function startTimer(): void {
   }, 1000 / 12);
 }
 
+/**
+ * A tile's or a look chip's picture: its small baked file, still. A whole atlas (up to 37 megapixels) for each of
+ * 38 tiles made the codex slow (a playtester, Dec 2 2026). Without a baked file, the atlas's first frame.
+ */
+function thumbHtml(family: string, lk: string | null, size: number, k: number, cls: string): string {
+  // Until the list of files is in, the tile waits blank: the atlas in its place would load all 38 again.
+  if (!thumbs) return `<div class="${cls}" style="width:${size}px;height:${size}px"></div>`;
+  const t = thumbs[family];
+  const file = lk ? t?.looks[lk]?.file : t?.file;
+  if (!file) return spriteHtml(family, 'front', lk, size, k, cls);
+  const url = new URL(artUrl(file), document.baseURI).href;
+  return `<div class="${cls}" style="width:${size}px;height:${size}px;background:url('${url}') center / contain no-repeat"></div>`;
+}
+
 function spriteHtml(family: string, v: View, lk: string | null, size: number, k: number, cls: string): string {
   const s = spriteOf(family, v, lk);
   if (!s) return `<div class="${cls} cx-noart" style="width:${size}px;height:${size}px">no picture</div>`;
@@ -185,7 +207,7 @@ function render(): void {
 function tileHtml(e: CodexEntry, i: number): string {
   const variants = Object.keys(limbs?.[e.family]?.variants ?? {}).length;
   return `<button class="cx-tile${e.family === selected ? ' on' : ''}" data-pick="${e.family}" title="${esc(e.desc)}">
-    ${spriteHtml(e.family, 'front', null, 76, i, 'cx-tart')}
+    ${thumbHtml(e.family, null, 76, i, 'cx-tart')}
     <span class="cx-tname">${esc(e.name)}</span>
     <span class="cx-tmeta"><span class="cx-dot ${e.pipClass}"></span>${ROLE_INFO[e.role].name}${e.size !== 'one' ? ` · ${e.size.toUpperCase()}` : ''}${variants ? ' · <b class="cx-proto">LOOKS</b>' : ''}${e.drawn ? '' : ' · <b class="cx-gift">GIVEN</b>'}</span>
   </button>`;
@@ -232,8 +254,8 @@ function detailHtml(e: CodexEntry): string {
     </div>
     <div class="cx-section"><h4>UPGRADE LOOKS</h4>
       <div class="cx-looks">
-        <button class="cx-look${look === null ? ' on' : ''}" data-look="">${spriteHtml(e.family, 'front', null, 64, 1, 'cx-lart')}<span>OWN</span></button>
-        ${variants.map((k, i) => `<button class="cx-look${look === k ? ' on' : ''}" data-look="${k}">${spriteHtml(e.family, 'front', k, 64, i + 2, 'cx-lart')}<span>${esc(lookName(k).toUpperCase())}</span></button>`).join('')}
+        <button class="cx-look${look === null ? ' on' : ''}" data-look="">${thumbHtml(e.family, null, 64, 1, 'cx-lart')}<span>OWN</span></button>
+        ${variants.map((k, i) => `<button class="cx-look${look === k ? ' on' : ''}" data-look="${k}">${thumbHtml(e.family, k, 64, i + 2, 'cx-lart')}<span>${esc(lookName(k).toUpperCase())}</span></button>`).join('')}
         ${variants.length ? '' : `<div class="cx-nolooks">Not drawn yet. What its evolutions lean toward: ${LOOK_CLASSES.filter((c) => e.treeClassCount[c]).map((c) => `${clsTag(c)} ×${e.treeClassCount[c]}`).join(' ')}</div>`}
       </div></div>
     <div class="cx-cols">
