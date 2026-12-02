@@ -508,6 +508,13 @@ export class IsoRenderer extends Renderer {
       this.pan = { x: p.x - this.mid.x, y: p.y - this.mid.y };
       this.keep = null;
     }
+    // The middle of the view stays over the framed city. With edge scroll on by default (Dec 2 2026), a pointer left at
+    // the window's edge slid the board away for good; this holds every way to pan (edge, drag, keys).
+    const lx = this.framed.w / 2;
+    const ly = this.framed.h / 2;
+    if (Math.abs(this.pan.x) > lx || Math.abs(this.pan.y) > ly) {
+      this.pan = { x: Math.max(-lx, Math.min(lx, this.pan.x)), y: Math.max(-ly, Math.min(ly, this.pan.y)) };
+    }
     const scale = this.fit * this.zoom;
     const tx = vw / 2 - (this.mid.x + this.pan.x) * scale;
     const ty = vh / 2 - (this.mid.y + this.pan.y) * scale;

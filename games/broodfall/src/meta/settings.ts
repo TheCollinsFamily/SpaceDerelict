@@ -17,7 +17,8 @@ export type Channel = 'master' | 'music' | 'sfx' | 'voice';
 export type CasteTints = 'standard' | 'safe';
 
 export interface Settings {
-  v: 1;
+  /** 2 since Dec 2 2026: edge scroll is on by default (settingsFrom turns it on once for a save of version 1). */
+  v: 2;
   /** 0..1 each; what is heard is master × channel. */
   volume: Record<Channel, number>;
   /** Every key the game reads, by action (src/meta/keys.ts). */
@@ -76,10 +77,12 @@ export type ContentMode = 'sfw' | 'unrestricted';
 export type LandingFilms = 'always' | 'first' | 'never';
 
 export const DEFAULT_SETTINGS: Settings = {
-  v: 1,
+  v: 2,
   volume: { master: 0.8, music: 0.7, sfx: 0.8, voice: 1 },
   keys: { ...DEFAULT_KEYS },
-  edgeScroll: false,
+  // On by default since Dec 2 2026: a playtester could hardly move the board in a siege. The other ways to pan
+  // (Shift-drag, middle-drag, the pan keys) were all he had, and he did not find them.
+  edgeScroll: true,
   zoomStep: 1.15,
   speed: 1,
   textScale: 1,
@@ -124,13 +127,15 @@ export function settingsFrom(raw: unknown): Settings {
   const r = raw as Record<string, any>;
   const vol = (r.volume && typeof r.volume === 'object' ? r.volume : {}) as Record<string, unknown>;
   return {
-    v: 1,
+    v: 2,
     volume: {
       master: clamp(vol.master, 0, 1, d.volume.master), music: clamp(vol.music, 0, 1, d.volume.music),
       sfx: clamp(vol.sfx, 0, 1, d.volume.sfx), voice: clamp(vol.voice, 0, 1, d.volume.voice),
     },
     keys: keysFrom(r.keys),
-    edgeScroll: r.edgeScroll === true,
+    // A save of version 1 has edge scroll off as the old default, not as a choice: it goes on once. From version 2 on,
+    // the player's own choice stays.
+    edgeScroll: r.v === 2 ? r.edgeScroll !== false : true,
     zoomStep: clamp(r.zoomStep, 1.05, 1.35, d.zoomStep),
     speed: r.speed === 3 || r.speed === 8 ? r.speed : 1,
     textScale: clamp(r.textScale, 0.9, 1.3, d.textScale),

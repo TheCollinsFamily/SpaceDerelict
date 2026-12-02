@@ -420,7 +420,6 @@
   [data-hud="ship"] .dial span { font-size: 7.5px; }
   [data-hud="ship"] .card .card-desc { font-size: 8.5px; }
   [data-hud="ship"] .card { width: 96px; }
-  [data-hud="ship"] #view-help { display: none; }
   [data-hud="ship"] .organ-btn { overflow: hidden; padding: 6px 6px; }
   [data-hud="ship"] .organ-btn b { font-size: 10px; letter-spacing: 1.5px; }
 }
