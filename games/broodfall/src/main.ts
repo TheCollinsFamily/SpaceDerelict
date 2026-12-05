@@ -691,7 +691,7 @@ function wireEntrancePicker(containerId: string): void {
 }
 
 /**
- * The skirmish ORDER beside the deploy button (Collins, Nov 23 2026): HOLD, KILL THE ROYAL, BANK SCIENCE or RANDOM,
+ * The skirmish ORDER beside the deploy button (Collins, Nov 23 2026): HOLD, NEUTRALIZE THE ROYAL, BANK SCIENCE or RANDOM,
  * each with its one line and rough length (read from BALANCE: src/meta/skirmishOrder.ts). The last one picked is kept.
  */
 function wireOrderPicker(containerId: string): void {
