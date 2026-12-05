@@ -10,7 +10,7 @@ import { directiveStatus } from './defenceUi';
 import { ORDERS, ORDERS_FOOT, ORDERS_HEAD } from '../../content/directives';
 import { TERRITORIES } from '../../content/campaign';
 import { ORGAN_BY_ID } from '../../content/underground';
-import { orderDef, ordersOf, type OrdersReport } from '../meta/directives';
+import { equipIssued, orderDef, ordersOf, type OrdersReport } from '../meta/directives';
 import { hobbyOf } from '../meta/hobby';
 import { targets, type CampaignState } from '../meta/campaign';
 
@@ -24,7 +24,7 @@ export function directivesHtml(s: CampaignState): string {
     const def = orderDef(x.id);
     const pct = Math.min(100, (x.progress / def.target) * 100);
     const extra = [
-      def.equip?.trapCage ? 'ISSUED: one trap cage per deployment while open.' : '',
+      def.equip?.trapCage ? (equipIssued(x) ? 'ISSUED: one trap cage per deployment while open.' : 'A trap cage is issued once you have killed a royal.') : '',
       x.trial ? `ISSUED FOR TRIAL: the ${esc(ORGAN_BY_ID[x.trial]?.name ?? x.trial)} lineage, in every deployment's organ pool while open; kept on fulfilment.` : '',
     ].filter(Boolean).map((t) => `<div class="dr-issued">${t}</div>`).join('');
     return `<div class="dr-order" data-order="${x.id}">

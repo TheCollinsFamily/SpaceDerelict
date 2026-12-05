@@ -37,6 +37,12 @@ export interface OrderDef {
   pays: number;
   /** Issued with the order and carried by every deployment while it is open (Command's equipment). */
   equip?: Partial<SimConfig>;
+  /**
+   * The equipment comes only once a deployment has met this measure (goals.ts measure), the order open or not. Live
+   * Royal Retrieval's cage waits for the first royal KILLED (Dec 5 2026, a playtester: a free cage from the first run
+   * made the first royal an anti-climax, "capture your first royal at 70% health").
+   */
+  equipAfter?: string;
   /** A sanctioned lineage put on trial: in the deployments' organ pool while open, the technician's for good when fulfilled. */
   trial?: OrganId[];
   /** The Office's line for expected contribution. */
@@ -66,8 +72,8 @@ export const ORDERS: OrderDef[] = [
   },
   {
     id: 'live-royal', form: 'SO 22-R', title: 'Live Royal Retrieval',
-    text: 'Capture {n} royal specimen alive. A trap cage is issued with every deployment until this order is filled.',
-    measure: 'stat:royalsCaptured', target: 1, pays: 5, equip: { trapCage: true },
+    text: 'Capture {n} royal specimen alive. Once you have killed a royal, a trap cage is issued with every deployment until this order is filled.',
+    measure: 'stat:royalsCaptured', target: 1, pays: 5, equip: { trapCage: true }, equipAfter: 'kills:royal',
     contribution: 'A breeding royal for the Index\'s study of eusocial succession.',
     ack: 'Royal specimen logged as retrieved. The Office regrets it was then used as a weapon. The Office has no form for this and has filed it under "retrieved".',
   },

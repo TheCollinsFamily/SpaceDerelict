@@ -19,6 +19,8 @@ export interface OpenOrder {
   since: number;
   /** The lineage put on trial with it (SO 31-F). */
   trial?: OrganId;
+  /** Its equipment is issued now: a deployment met the order's equipAfter (content/directives.ts). */
+  equipped?: boolean;
 }
 
 export interface OrdersState {
@@ -27,6 +29,8 @@ export interface OrdersState {
   done: string[];
   /** Every deployment's own directive, and whether it was fulfilled (the screen's record). */
   record: Array<{ territory: string; kind: 'hold' | 'royal' | 'harvest'; won: boolean }>;
+  /** The equipAfter measures some deployment has met (so an order issued later is equipped at once). */
+  met?: string[];
 }
 
 /** What one deployment did to the standing orders (for the report). */
@@ -53,6 +57,7 @@ function issue(o: OrdersState, s: CampaignState): { orders: OrdersState; issued:
     if (orders.open.length >= ORDERS_OPEN) break;
     if (orders.done.includes(def.id) || orders.open.some((x) => x.id === def.id)) continue;
     const open: OpenOrder = { id: def.id, progress: 0, since: s.deployments };
+    if (def.equipAfter && orders.met?.includes(def.equipAfter)) open.equipped = true;
     if (def.trial) {
       // The first lineage of the trial list he does not have yet; none left, no trial (the order is skipped).
       const t = def.trial.find((l) => !s.lineages.includes(l));
@@ -71,10 +76,15 @@ export function ordersSetup(s: CampaignState): { config: Partial<SimConfig>; tri
   const config: Partial<SimConfig> = {};
   const trial: OrganId[] = [];
   for (const o of s.orders.open) {
-    Object.assign(config, orderDef(o.id).equip ?? {});
+    if (equipIssued(o)) Object.assign(config, orderDef(o.id).equip ?? {});
     if (o.trial) trial.push(o.trial);
   }
   return { config, trial };
+}
+
+/** Is an open order's equipment issued (no equipAfter, or a deployment met it)? */
+export function equipIssued(o: OpenOrder): boolean {
+  return !orderDef(o.id).equipAfter || !!o.equipped;
 }
 
 /** How much one deployment adds to an order. */
@@ -104,6 +114,12 @@ export function applyOrders(prev: CampaignState, r: RunReport, what: {
   const report: OrdersReport = { moved: [], fulfilled: [], standing: 0, issued: [], lineages: [] };
   let orders: OrdersState = s.orders ?? { open: [], done: [], record: [] };
   if (what.directive) orders.record.push({ territory: what.territory, kind: what.directive.kind, won: r.won });
+  // Equipment that waits for a deed (equipAfter): any deployment that does it issues it, from the next one on.
+  for (const def of ORDERS) {
+    if (!def.equipAfter || measure(def.equipAfter, r) <= 0) continue;
+    if (!orders.met?.includes(def.equipAfter)) orders.met = [...(orders.met ?? []), def.equipAfter];
+    for (const o of orders.open) if (o.id === def.id) o.equipped = true;
+  }
   if (what.countable && s.orders) {
     for (const o of orders.open) {
       const def = orderDef(o.id);

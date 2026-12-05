@@ -54,12 +54,28 @@ describe('Empire Directives: standing orders', () => {
     expect(ordersOf(s).open.find((o) => o.id === 'aggregate')!.progress).toBe(300);
   });
 
-  it('the Live Royal Retrieval order issues a trap cage to every deployment while it is open', () => {
+  it('the Live Royal Retrieval order issues a trap cage to every deployment, once a royal is killed', () => {
     let s = cleared();
     s = { ...s, orders: { open: [{ id: 'live-royal', progress: 0, since: 0 }], done: [], record: [] } };
+    // Dec 5 2026, a playtester: a cage from the start makes the first royal an anti-climax. The first is killed.
+    expect(plan(s, targets(s)[0].id).config.trapCage).toBeFalsy();
+    s = win(s, rep(true, { kills: { militia: 40 } })).state;
+    expect(plan(s, targets(s)[0].id).config.trapCage).toBeFalsy();
+    s = win(s, rep(true, { kills: { royal: 1 } })).state;
     expect(plan(s, targets(s)[0].id).config.trapCage).toBe(true);
     s = win(s, rep(true, { royalsCaptured: 1 })).state;
     expect(s.orders!.done).toContain('live-royal');
+  });
+
+  it('a royal killed before the order is issued equips it at once', () => {
+    let s = cleared();
+    s = { ...s, orders: { open: [{ id: 'acquisition', progress: 0, since: 0 }], done: [], record: [] } };
+    s = win(s, rep(true, { kills: { royal: 1 } })).state;
+    expect(ordersOf(s).met).toContain('kills:royal');
+    s = { ...s, orders: { ...s.orders!, open: [], done: ['acquisition', 'aggregate', 'tithe'] } };
+    s = win(s).state; // the next orders are issued, Live Royal Retrieval among them
+    expect(ordersOf(s).open.some((o) => o.id === 'live-royal')).toBe(true);
+    expect(plan(s, targets(s)[0].id).config.trapCage).toBe(true);
   });
 
   it('the field trial puts a lineage in the pool while open and keeps it when fulfilled', () => {
