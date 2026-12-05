@@ -441,6 +441,11 @@ body:has(#under:not(.hidden)) #topbar, body:has(#under:not(.hidden)) #botbar { v
 body.science-closed #under-meat .um-sci, body.first-mission:not(.m1-science) #under-meat .um-sci { display: none; }
 .pal-title { font-size: 0.82em; letter-spacing: 2px; margin: 8px 0 4px; opacity: 0.8; }
 #under-palette > .pal-title:first-child { margin-top: 0; }
+/* Only what can be grown now, or every organ (src/ui/underground.ts, data-organ-filter). */
+.pal-filter { display: flex; justify-content: flex-end; margin: 0 0 4px; }
+.pal-filter button { font: inherit; font-size: 0.74em; letter-spacing: 1.5px; padding: 3px 8px; background: rgba(255, 255, 255, 0.06); color: inherit; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 3px; cursor: pointer; opacity: 0.85; }
+.pal-filter button:hover { opacity: 1; background: rgba(255, 255, 255, 0.12); }
+#under-palette > .pal-filter + .pal-title { margin-top: 0; }
 .pal-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 @media (max-width: 1100px) { .pal-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .under-organ {

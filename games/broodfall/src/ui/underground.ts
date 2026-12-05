@@ -25,7 +25,7 @@ import { UnderAlive } from './underAlive';
 import { skylineLife } from './skylineLife';
 import type { Organ, OrganId, OrganPrice, TowerFamily } from '../sim/types';
 import { isKey, typing } from '../meta/keys';
-import { loadSettings } from '../meta/storage';
+import { loadSettings, organsShowAll, setOrgansShowAll } from '../meta/storage';
 
 const COLOR: Record<OrganId, string> = {
   forge: '#d8cfb0', venom: '#6aa84f', gut: '#b5654a', nerve: '#e0c040', lattice: '#8fc7c0',
@@ -235,6 +235,13 @@ export class UndergroundScreen {
     });
     document.getElementById('under-done')!.addEventListener('click', () => this.hide());
     this.palette.addEventListener('click', (ev) => {
+      // Only what can be grown now, or every organ (src/meta/storage.ts organsShowAll).
+      if ((ev.target as HTMLElement).closest('[data-organ-filter]')) {
+        setOrgansShowAll(!organsShowAll());
+        this.lastKey = '';
+        this.render();
+        return;
+      }
       const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-organ]');
       if (!b || b.classList.contains('locked')) return;
       // A grown theme organ's card (or the meteor's) levels it, as clicking it on the board does (Collins, Nov 22
@@ -499,7 +506,17 @@ export class UndergroundScreen {
         <i class="next">▲ LV ${lvl + 1} · ${this.priceText(cost)} · +${Math.round(ORGAN_LEVEL_POTENCY * 100)}% power &amp; speed</i>
       </button>`;
     };
-    const section = (title: string, ids: OrganId[], lead = '') => `<div class="pal-title">${title}</div><div class="pal-row">${lead}${ids.map((id) => {
+    // Locked: not in this run's pool, or not on the shelf until a later wave. Hidden unless he asks for every organ.
+    const lockedOf = (id: OrganId) => (!!sim.cfg.organPool && !sim.cfg.organPool.includes(id) && !(sim.cfg.startOrgans ?? []).includes(id))
+      || sim.organOpensAfter(id) !== null;
+    const showAll = organsShowAll();
+    let hidden = 0;
+    const shown = (ids: OrganId[]) => ids.filter((id) => {
+      const off = !(ORGAN_BY_ID[id].kind === 'theme' && sim.organs.some((o) => o.organ === id)) && lockedOf(id);
+      if (off && !showAll) hidden++;
+      return !off || showAll;
+    });
+    const section = (title: string, all: OrganId[], lead = '') => { const ids = shown(all); return !ids.length && !lead ? '' : `<div class="pal-title">${title}</div><div class="pal-row">${lead}${ids.map((id) => {
       const d = ORGAN_BY_ID[id];
       const mine = sim.organs.filter((o) => o.organ === id);
       const glow = GLOW[id] ?? COLOR[id];
@@ -520,13 +537,19 @@ export class UndergroundScreen {
         <span>${what}</span>
         ${fresh ? '<em class="new">NEW</em>' : ''}<i>${opens !== null && !pooled ? `OPENS AFTER WAVE ${opens}` : locked ? (this.plain ? 'LOCKED' : 'LOCKED — get it in the Gene Bay on the ship') : this.priceText(price)}${d.signature ? ` · shares ${VERB[d.signature] ?? d.signature}` : ''}</i>
       </button>`;
-    }).join('')}</div>`;
+    }).join('')}</div>`; };
     const core = levelCard('core', METEOR_THEME.name, '☄', '#ff6a50', '#ff6a50', this.scan?.meteor ?? undefined, sim.coreLevel, sim.organUpgradeCost(null), METEOR_THEME.unlocks, VERB[METEOR_THEME.signature]);
     this.palette.innerHTML = section('THEMES — unlock limbs, power them by level', ORGAN_DEFS.filter((d) => d.kind === 'theme').map((d) => d.id), core)
       + section('ZONES, TISSUE & THE RUMEN', ORGAN_DEFS.filter((d) => d.kind === 'zone' || d.kind === 'root' || d.kind === 'chyme').map((d) => d.id))
       + section('CREEP — organs that make FREE creep nodes', ORGAN_DEFS.filter((d) => d.kind === 'creep').map((d) => d.id))
       // Three small kinds share one block, so the whole tray fits the window (each card says what it is; the readout says the rest).
       + section('MORE — free plinths, free seedlings, units you command', ORGAN_DEFS.filter((d) => d.kind === 'scaffold' || d.kind === 'seeder' || d.kind === 'unit').map((d) => d.id));
+    const lockedCount = ORGAN_DEFS.filter((d) => !(d.kind === 'theme' && sim.organs.some((o) => o.organ === d.id)) && lockedOf(d.id)).length;
+    if (lockedCount) {
+      this.palette.insertAdjacentHTML('afterbegin', `<div class="pal-filter"><button type="button" data-organ-filter>${showAll
+        ? 'SHOW ONLY WHAT YOU CAN GROW NOW'
+        : `SHOW ALL ORGANS · ${hidden} LOCKED OR LATER`}</button></div>`);
+    }
 
     const cells: string[] = [];
     for (let i = 0; i < u.cells.length; i++) {

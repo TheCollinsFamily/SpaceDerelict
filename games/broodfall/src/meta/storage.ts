@@ -191,6 +191,20 @@ export function markSacrificeExplained(): void {
   try { localStorage.setItem(EXPLAIN_SACRIFICE, '1'); } catch { /* ok */ }
 }
 
+const ORGANS_ALL = 'broodfall-organs-show-all';
+
+/**
+ * The organ stage shows every organ, the locked ones and the ones that open after a later wave too. Off by default:
+ * only what can be grown now (a playtester, Dec 5 2026: "the organ stage menu throws a lot at you instantly").
+ */
+export function organsShowAll(): boolean {
+  try { return localStorage.getItem(ORGANS_ALL) === '1'; } catch { return false; }
+}
+
+export function setOrgansShowAll(on: boolean): void {
+  try { localStorage.setItem(ORGANS_ALL, on ? '1' : '0'); } catch { /* ok */ }
+}
+
 // ------------------------------------------------------------------ the comics he keeps (src/meta/comics.ts)
 
 const COMICS = 'broodfall-comics';
