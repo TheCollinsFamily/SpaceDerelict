@@ -22,7 +22,7 @@ export interface Writer {
   name: string;
   /** Who they are, for the model: everything it needs to write as them (plain words; the lore book goes with it). */
   who: string;
-  /** Scripted replies, one per letter of his, in turn; the last repeats. Each a letter of a few lines. */
+  /** Scripted replies, one per letter of his, in turn; none repeats (when they run out, only the live mind answers). Each a letter of a few lines. */
   scripted: string[][];
   /**
    * A letter kept for when he asks about something (`when` tests his last letter): played once, in place of the next in
@@ -106,8 +106,12 @@ export const CORRESPONDENTS: Correspondent[] = [
         'You talk about your work, managing a team of the dead who design simulations for other dead, with sudden warmth. The simulations are also where the dead are proven: the most moral of them are sanctified and become the minds of cities and great ships, and your team has sent up two, which you mention only if asked what the work is for. You ask him one small question per letter. You write short letters, three to eight lines. ' +
         'Your regard for him rises when he is gentle and interested; it falls when he is loud or crude.',
       scripted: [
-        ['I will admit it has been some time since I interacted with the living, so please have patience with me.', 'My companion says you are kind. She is not usually wrong about people, only about me.', 'May I ask what the ship is like? Mine is a simulation; it is very quiet. I am sorry, that was two questions.'],
+        ['I will admit it has been some time since I interacted with the living, so please have patience with me.', 'My companion says you are kind. She is not usually wrong about people, only about me.', 'May I ask what the ship is like? Is it loud? Mine is a simulation; it is very quiet. I am sorry, that was two questions.'],
         ['Thank you for answering. I read it at work, which I should not have, and the team noticed, and they were kind about it, which is worse.', 'I would like to keep writing, if the Board allows it. I think it does. I checked.', 'What do you do when a deployment goes badly? I have never had one. Mine are all simulated.'],
+        // Three more (Dec 5 2026): a playtester with no live mind got her second letter twice. A written letter never repeats now.
+        ['I read your letter twice, the second time slowly. I think I do the same thing at work, so thank you for that.', 'My team sent me a simulation today with a garden in it. Nobody asked for a garden. I kept it.', 'Is there anything on your ship that nobody asked for? You may say no.'],
+        ['I am blushing, which you cannot see, so I am telling you. My companion says that is cheating.', 'The Board sent its quarterly note. It says our letters are "within parameters". I did not know there were parameters. I have now read them.', 'What would you want a child of yours to be good at? I am asking for the form. That is not true. I am asking for me.'],
+        ['I have run out of ways to begin a letter, so I will just begin.', 'One of my team asked me today whether the living ever write back for long. I said I would find out.', 'Will you keep writing after the Board decides, whatever it decides?'],
       ],
     },
   },

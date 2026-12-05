@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { newCampaign } from '../src/meta/campaign';
-import { awaiting, dueThreads, historyFor, lettersUnlocked, markRead, mergeLetters, openLetters, personaFor, receiveLetter, scriptedReply, sendLetter, standing, thread, unlockedCorrespondents, unreadLetters } from '../src/meta/letters';
+import { awaiting, dueThreads, historyFor, lettersUnlocked, markRead, mergeLetters, openLetters, personaFor, receiveLetter, scriptedLeft, scriptedReply, sendLetter, standing, thread, unlockedCorrespondents, unreadLetters } from '../src/meta/letters';
 import { CORRESPONDENTS, correspondent } from '../content/letters';
 import { RfabShipAi, reasonFor, ShipAiError } from '../src/meta/shipAi';
 
@@ -83,12 +83,12 @@ describe('the companion keeps Atlas until her regard opens the gate', () => {
 });
 
 describe('the scripted letters', () => {
-  it('come in turn, the last repeating, from whoever writes now, and read as a letter', () => {
+  it('come in turn, from whoever writes now, and read as a letter', () => {
     let s = openLetters(past(['mate-review', 'catgirl']));
     const c = correspondent('atlas');
-    expect(scriptedReply(thread(s, 'atlas')!).lines).toEqual(c.via.scripted[0]);
-    s = sendLetter(s, 'atlas', 'a'); s = { ...s, deployments: 4 }; s = receiveLetter(s, 'atlas', scriptedReply(thread(s, 'atlas')!).lines, 1);
-    expect(scriptedReply(thread(s, 'atlas')!).lines).toEqual(c.via.scripted[1]);
+    expect(scriptedReply(thread(s, 'atlas')!)!.lines).toEqual(c.via.scripted[0]);
+    s = sendLetter(s, 'atlas', 'a'); s = { ...s, deployments: 4 }; s = receiveLetter(s, 'atlas', scriptedReply(thread(s, 'atlas')!)!.lines, 1);
+    expect(scriptedReply(thread(s, 'atlas')!)!.lines).toEqual(c.via.scripted[1]);
     for (const x of CORRESPONDENTS) {
       for (const w of [x.via, ...(x.direct ? [x.direct] : [])]) {
         expect(w.scripted.length).toBeGreaterThan(1);
@@ -125,15 +125,37 @@ describe('rfab.ai writes as the correspondent', () => {
 
 describe('Rook tells of the orca only when asked, and YOKE answers it once, before a briefing (Collins, Oct 14 2026)', () => {
   const base = () => openLetters({ ...past(['mate-review']), greetingsSaid: ['intro-board'] });
+  it('never come twice: when the writer has none left, there is no scripted reply and the room says so (Dec 5 2026)', () => {
+    const c = correspondent('atlas');
+    const t = { id: 'atlas' as const, regard: 3, direct: true, unread: 0, turns: [] as Array<{ who: 'you' | 'them'; from?: string; text: string[]; at: number }> };
+    const seen = new Set<string>();
+    for (let i = 0; i < c.direct!.scripted.length; i++) {
+      t.turns.push({ who: 'you', text: ['hello'], at: i });
+      expect(scriptedLeft(t)).toBe(true);
+      const r = scriptedReply(t)!;
+      expect(seen.has(r.lines.join())).toBe(false);
+      seen.add(r.lines.join());
+      t.turns.push({ who: 'them', from: c.direct!.name, text: r.lines, at: i + 1 });
+    }
+    t.turns.push({ who: 'you', text: ['hello'], at: 99 });
+    expect(scriptedLeft(t)).toBe(false);
+    expect(scriptedReply(t)).toBeNull();
+  });
+  it('a letter that says it asked two questions asks two (a playtester, Dec 5 2026)', () => {
+    for (const x of CORRESPONDENTS) for (const w of [x.via, ...(x.direct ? [x.direct] : [])]) for (const letter of w.scripted) {
+      const text = letter.join(' ');
+      if (/two questions/.test(text)) expect((text.match(/\?/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    }
+  });
   it('her persona and her letters never say orca unprompted; asked about her skin, the ask letter comes and marks it revealed', () => {
     const c = correspondent('rook');
     for (const l of [...c.opening, ...c.via.scripted.flat()]) expect(l).not.toMatch(/orca/i);
     let s = sendLetter(base(), 'rook', 'Hello. Tell me about the rings.');
     s = { ...s, deployments: 4 };
-    expect(scriptedReply(thread(s, 'rook')!).reveal).toBeUndefined();
+    expect(scriptedReply(thread(s, 'rook')!)!.reveal).toBeUndefined();
     s = sendLetter({ ...s, letters: { threads: { ...s.letters!.threads, rook: { ...thread(s, 'rook')!, turns: [...thread(s, 'rook')!.turns, { who: 'them', from: 'Rook Halloran', text: ['x'], at: 4 }] } } } }, 'rook', 'What is with the black and white skin?');
     s = { ...s, deployments: 5 };
-    const r = scriptedReply(thread(s, 'rook')!);
+    const r = scriptedReply(thread(s, 'rook')!)!;
     expect(r.reveal).toBe('orca');
     s = receiveLetter(s, 'rook', r.lines, r.regard);
     expect(thread(s, 'rook')!.revealed).toEqual(['orca']);

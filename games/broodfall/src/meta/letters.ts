@@ -100,14 +100,23 @@ export function historyFor(t: LetterThread): Array<{ speaker: 'YOKE' | 'You'; te
   return t.turns.map((turn) => ({ speaker: turn.who === 'them' ? 'YOKE' as const : 'You' as const, text: turn.text.join('\n') }));
 }
 
-/** The scripted reply for a thread, in turn, when there is no live mind (regard +1 each, so the gate opens in time). */
-export function scriptedReply(t: LetterThread): { lines: string[]; regard: number; reveal?: string } {
+/** How many of the writer's scripted letters the thread holds already. */
+const scriptedUsed = (t: LetterThread): number =>
+  Math.max(0, t.turns.filter((x) => x.who === 'them' && x.from === writerFor(t).name).length - (t.direct ? 0 : 1));
+
+/**
+ * The writer has a scripted letter left. When none is left, only the live mind answers: a written letter never comes
+ * twice (a playtester, Dec 5 2026, got Atlas's second letter twice in a row: "back to back duplicate message").
+ */
+export const scriptedLeft = (t: LetterThread): boolean => scriptedUsed(t) < writerFor(t).scripted.length;
+
+/** The scripted reply for a thread, in turn, when there is no live mind (regard +1 each, so the gate opens in time); null when none is left. */
+export function scriptedReply(t: LetterThread): { lines: string[]; regard: number; reveal?: string } | null {
   const w = writerFor(t);
   const last = t.turns[t.turns.length - 1];
   if (w.ask && !(t.revealed ?? []).includes(w.ask.id) && last?.who === 'you' && w.ask.when.test(last.text.join(' '))) return { lines: [...w.ask.lines], regard: 1, reveal: w.ask.id };
-  const n = t.turns.filter((x) => x.who === 'them' && x.from === w.name).length - (t.direct ? 0 : 1);
-  const lines = w.scripted[Math.max(0, Math.min(w.scripted.length - 1, n))];
-  return { lines: [...lines], regard: 1 };
+  const lines = w.scripted[scriptedUsed(t)];
+  return lines ? { lines: [...lines], regard: 1 } : null;
 }
 
 /**

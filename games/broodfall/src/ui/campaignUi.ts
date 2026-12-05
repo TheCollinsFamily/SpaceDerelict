@@ -41,7 +41,7 @@ import { loadIntroArt, type IntroArt } from './intro';
 import { PARTNER } from '../../content/partner';
 import { artUrl } from '../render/art';
 import { correspondent, type CorrespondentId } from '../../content/letters';
-import { awaiting, dueThreads, historyFor, lettersUnlocked, markRead, mergeLetters, openLetters, personaFor, receiveLetter, scriptedReply, sendLetter, standing as letterStanding, thread as letterThread, unlockedCorrespondents, unreadLetters } from '../meta/letters';
+import { awaiting, dueThreads, historyFor, lettersUnlocked, markRead, mergeLetters, openLetters, personaFor, receiveLetter, scriptedLeft, scriptedReply, sendLetter, standing as letterStanding, thread as letterThread, unlockedCorrespondents, unreadLetters, writerFor } from '../meta/letters';
 import { PRINT_BODY } from '../../content/yokeScenes';
 import { YokeSceneOverlay, sceneMedia } from './yokeScene';
 import { directivesHtml, ordersDebriefHtml } from './directives';
@@ -906,8 +906,11 @@ export class CampaignUi {
     const aliveKey = c?.picture === 'partner' ? 'partner:partner' : c ? `letters:${c.id}` : '';
     const pic = picSrc ? `<img class="cp-letter-pic" data-alive="${aliveKey}" src="${picSrc}" alt="${esc(c!.name)}">` : '';
     const turns = t ? t.turns.map((turn, i) => `<div class="cp-letter ${turn.who}"><div class="cp-letter-from">${turn.who === 'you' ? 'YOU' : esc((turn.from ?? '').toUpperCase())}</div>${turn.text.map((l) => `<p>${esc(l)}</p>`).join('')}${i === 0 && c?.note ? `<p class="cp-note">${esc(c.note)}</p>` : ''}</div>`).join('') : '';
+    // With no live mind and no written letter left, he is told so before he writes, not after (src/meta/letters.ts scriptedLeft).
+    const spent = !!t && !awaiting(t) && !this.letterMind() && !scriptedLeft(t);
     const compose = !t ? '' : awaiting(t)
       ? `<p class="cp-note cp-letter-wait">Sent. The reply comes with your next report.</p>`
+      : spent ? `<p class="cp-note cp-letter-wait">That is every written letter. More replies need YOKE's live mind: turn it on in Settings.</p>`
       : `<div class="cp-compose"><textarea id="letter-text" maxlength="600" rows="4" placeholder="Write to ${esc(t.direct && c?.direct ? c.direct.name : c?.via.name ?? '')}. It goes when you deploy; the answer comes with the report." aria-label="Your letter"></textarea><button class="screen-btn" data-act="letter-send">SEND</button></div>`;
     const note = this.letterNote ? `<p class="cp-note">${esc(this.letterNote)}</p>` : '';
     return `<div class="cp-cols cp-letters"><div><div class="cp-label">LETTERS</div>${list}<p class="cp-note">Between deployments only: a letter of yours is answered when you come back from the next one.</p></div>
@@ -955,7 +958,12 @@ ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, history
             if (kind) { this.account.setCut(kind); this.showMoney(kind, true); }
           }
         }
-        if (!lines) { const r = scriptedReply(t); lines = r.lines; regard = r.regard; }
+        if (!lines) {
+          const r = scriptedReply(t);
+          // No written letter left and no live mind: the letter waits for the live mind, it is never answered twice alike.
+          if (!r) { this.letterNote = `${writerFor(t).name} has sent every written letter. Her next reply needs YOKE's live mind (Settings).`; continue; }
+          lines = r.lines; regard = r.regard;
+        }
         const s = receiveLetter(this.state, id, lines, regard);
         this.state = s; saveCampaign(s);
         this.letterNote = `Last reply: ${how}.`;
