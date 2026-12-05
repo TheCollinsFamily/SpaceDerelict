@@ -49,7 +49,7 @@ function animateCards(hand: HTMLElement, size: number): void {
 import type { Caste, CasteFocus, OrganId, RootDir, SimEvent, TargetMode, Tower, TowerFamily, UpgradeChoice } from '../sim/types';
 
 import { CARD_DESC, layerTag } from '../../content/limbText';
-import { handCard, limbCard, traitsLine } from './limbStats';
+import { evolutionDelta, handCard, limbCard, traitsLine } from './limbStats';
 import { hideLimbCard, showHandCard } from './limbCard';
 export { PIP_DESC, layerTag } from '../../content/limbText';
 
@@ -513,7 +513,7 @@ export class Hud {
       } else if (i === stage) {
         const price = priceText(UPGRADE_COST[i]);
         const opt = (o: typeof a, c: 'A' | 'B') => `<button class="evo-opt${affordable ? '' : ' off'}" data-choice="${c}"
-          title="${o.text}"><b>${c} · ${o.name}</b><span>${o.text}</span><i>${price}</i></button>`;
+          title="${o.text}"><b>${c} · ${o.name}</b><span>${o.text}</span>${evolutionDelta(sim, t, c).map((d) => `<em class="evo-delta"${d.more ? ` title="${d.more}"` : ''}>${d.text}</em>`).join('')}<i>${price}</i></button>`;
         rows.push(`<div class="evo-stage">${opt(a, 'A')}${opt(b, 'B')}</div>`);
       } else {
         rows.push(`<div class="evo-later">${i + 1}: ${a.name} / ${b.name}${i >= cap ? ` — LOCKED${this.plain ? '' : ' on the globe'}` : i === 2 ? ' (needs a royal point)' : ''}</div>`);

@@ -409,6 +409,39 @@ export function handCard(sim: Sim, family: TowerFamily, pips: ModPip[] = sim.pen
   return cardFrom(sim, ghost, s, l, liftOf(sim, ghost, false), false);
 }
 
+/**
+ * What an evolution choice changes, in numbers, for its button (Dec 5 2026, a playtester: "I have no idea how to decide
+ * between different limb evolutions- does longer poison or stronger poison do more damage overall?"). The limb as it
+ * is and the limb with the choice taken, both from sim.statsOf on a copy, so the two are measured the same way. Only
+ * what moves is told, the harm first. Poison and burn are told as the harm ONE hit does over its clock: a hit adds its
+ * harm a second to what is still running and starts the clock again (sim.ts payloadHit), so a longer clock also keeps
+ * the stack going between hits. One short line each ("POISON/HIT 25 → 46"); the clock is in its tooltip (`more`).
+ */
+export function evolutionDelta(sim: Sim, t: Tower, choice: 'A' | 'B'): Array<{ text: string; more?: string }> {
+  const path = t.upgrades ?? [];
+  const now = sim.statsOf({ ...t, upgrades: [...path] });
+  const next = sim.statsOf({ ...t, upgrades: [...path, choice] });
+  const out: Array<{ text: string; more?: string }> = [];
+  const moved = (a: number, b: number) => Math.abs(a - b) > 1e-6;
+  const dps = (s: TowerStats) => s.damage * s.rate * s.volley;
+  if (moved(dps(now), dps(next))) out.push({ text: `DAMAGE/S ${num(dps(now), 1)} → ${num(dps(next), 1)}` });
+  const dot = (label: string, d0: number, t0: number, d1: number, t1: number) => {
+    if (!moved(d0 * t0, d1 * t1) && !moved(t0, t1)) return;
+    out.push({
+      text: `${label}/HIT ${num(d0 * t0)} → ${num(d1 * t1)}`,
+      more: `${label.toLowerCase()} ${num(d0, 1)}/s for ${num(t0, 1)}s → ${num(d1, 1)}/s for ${num(t1, 1)}s. `
+        + 'Each hit adds its harm a second to what still runs and starts the clock again: a longer clock keeps the stack going.',
+    });
+  };
+  dot('POISON', now.poisonDps, now.poisonDur, next.poisonDps, next.poisonDur);
+  dot('BURN', now.burnDps, now.burnDur, next.burnDps, next.burnDur);
+  if (moved(now.range, next.range)) out.push({ text: `RANGE ${num(now.range)} → ${num(next.range)}` });
+  if (moved(now.aoe, next.aoe)) out.push({ text: `SPLASH ${num(now.aoe)} → ${num(next.aoe)}` });
+  if (moved(now.maxHp, next.maxHp)) out.push({ text: `HP ${num(now.maxHp)} → ${num(next.maxHp)}` });
+  if (now.hitsAir !== next.hitsAir) out.push({ text: next.hitsAir ? 'NOW HITS AIR' : 'NO LONGER HITS AIR' });
+  return out.slice(0, 3);
+}
+
 /** A cheap change key: the card re-renders only when this changes. */
 export function cardKey(c: StatCard): string {
   return JSON.stringify(c);

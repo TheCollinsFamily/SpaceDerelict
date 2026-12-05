@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { Sim, towerSpec } from '../src/sim/sim';
 import { BALANCE as B } from '../content/data';
-import { handCard, inspectLine, limbCard, teaches, traitsLine } from '../src/ui/limbStats';
+import { evolutionDelta, handCard, inspectLine, limbCard, teaches, traitsLine } from '../src/ui/limbStats';
 import type { SimConfig, TowerFamily } from '../src/sim/types';
 
 const CFG: SimConfig = { gridW: 50, gridH: 40, cellPx: 26, seed: 1234, organStage: true };
@@ -141,5 +141,29 @@ describe('GORGED (Nov 23 2026): a fed limb says why it is a monster', () => {
     expect(row(c, 'damage').sources.join('|')).toMatch(/GORGED on 4 meals: \+148%/);
     expect(row(c, 'rate').sources.join('|')).toMatch(/GORGED on 4 meals: \+40%/);
     expect(row(c, 'hp').sources.join('|')).toMatch(/GORGED on 4 meals: \+100%/);
+  });
+});
+
+describe('an evolution choice says what it changes, in numbers', () => {
+  // Dec 5 2026, a playtester: "does longer poison or stronger poison do more damage overall? What's the trade-off?"
+  const vent = (s: Sim) => {
+    const t = { id: 777, family: 'blighter' as TowerFamily, pos: { x: 300, y: 300 }, cell: s.cellAt(300, 300), hp: 60, maxHp: 60, pips: [], cooldown: 9, kills: 0 };
+    return t;
+  };
+  it('Virulent and Lingering: the harm of one hit, before and after, and the clock', () => {
+    const s = new Sim(CFG);
+    const t = vent(s);
+    const st = s.statsOf(t);
+    const hit = st.poisonDps * st.poisonDur;
+    const a = evolutionDelta(s, t, 'A').map((d) => `${d.text} ${d.more ?? ''}`).join(' | ');
+    const b = evolutionDelta(s, t, 'B').map((d) => `${d.text} ${d.more ?? ''}`).join(' | ');
+    expect(a).toContain(`POISON/HIT ${Math.round(hit)} → ${Math.round((st.poisonDps + 5) * st.poisonDur)}`);
+    expect(b).toContain(`POISON/HIT ${Math.round(hit)} → ${Math.round(st.poisonDps * (st.poisonDur + 3))}`);
+    expect(b).toContain(`/s for ${st.poisonDur + 3}s. Each hit adds`);
+  });
+  it('a choice that only reaches the air says so, and nothing else moves', () => {
+    const s = new Sim(CFG);
+    const t = { ...vent(s), upgrades: ['A' as const] };
+    expect(evolutionDelta(s, t, 'A').map((d) => d.text)).toEqual(['SPLASH ' + s.statsOf(t).aoe + ' → ' + (s.statsOf(t).aoe + 10), 'NOW HITS AIR']);
   });
 });

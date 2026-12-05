@@ -222,6 +222,9 @@
 [data-hud="ship"] .evo-opt:hover { background: var(--sc-ink); color: #2a3034; border-color: #fff; }
 [data-hud="ship"] .evo-opt:hover b { color: #07090b; }
 [data-hud="ship"] .evo-opt:hover i { color: #0a5a52; }
+/* What the choice changes, in numbers (limbStats.ts evolutionDelta): the console's ink, one line each. */
+[data-hud="ship"] .evo-opt em.evo-delta { color: var(--sc-ink); font-size: 9px; letter-spacing: 0.4px; }
+[data-hud="ship"] .evo-opt:hover em.evo-delta { color: #07090b; }
 [data-hud="ship"] .evo-opt.off:hover { background: rgba(255, 255, 255, 0.03); color: var(--sc-dim); border-color: var(--sc-line); }
 [data-hud="ship"] .evo-opt.off:hover b { color: var(--sc-ink); }
 [data-hud="ship"] .evo-opt.off:hover i { color: var(--sc-sci); }

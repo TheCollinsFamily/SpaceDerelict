@@ -224,6 +224,9 @@ html.reduce-flashes #core-hp-wrap.hit #core-hp-bar, html.reduce-flashes #core-hp
 .evo-opt b { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
 .evo-opt span { line-height: 1.25; }
 .evo-opt i { font-style: normal; font-weight: bold; color: #1d5c58; }
+/* What the choice changes, in numbers (src/ui/limbStats.ts evolutionDelta). */
+.evo-opt em.evo-delta { font-style: normal; font-size: 8.5px; letter-spacing: 0.3px; color: #5a3d1c; }
+.evo-opt:hover em.evo-delta { color: #e8d9a8; }
 .evo-opt:hover { background: var(--ink); color: var(--panel); }
 .evo-opt:hover i { color: #9fe0da; }
 .evo-opt.off { opacity: 0.5; cursor: not-allowed; }
