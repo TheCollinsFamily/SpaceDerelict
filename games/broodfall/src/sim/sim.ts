@@ -1459,13 +1459,19 @@ export class Sim {
    * and one height; of several that would do, the first from the north-west.
    */
   footprintAt(cell: number, family: TowerFamily, facing: RootDir | undefined, ok: (cell: number) => boolean): number[] | null {
+    return this.footprintsAt(cell, family, facing, ok, true)[0] ?? null;
+  }
+
+  /** Every footprint footprintAt could choose, from the north-west (or only the first, with `first`). */
+  footprintsAt(cell: number, family: TowerFamily, facing: RootDir | undefined, ok: (cell: number) => boolean, first = false): number[][] {
     const fp = footprintOf(towerSpec(family), facing);
     const sw = fp.w;
     const sh = fp.h;
-    if (fp.cells.length === 1) return ok(cell) ? [cell] : null;
+    if (fp.cells.length === 1) return ok(cell) ? [[cell]] : [];
     const w = this.cfg.gridW;
     const px = cell % w;
     const py = Math.floor(cell / w);
+    const out: number[][] = [];
     // Every placement of the shape (its bounding box from the north-west) that HOLDS the cell pointed at.
     for (let y0 = py - sh + 1; y0 <= py; y0++) {
       for (let x0 = px - sw + 1; x0 <= px; x0++) {
@@ -1474,10 +1480,13 @@ export class Sim {
         const cells = fp.cells.map(([x, y]) => (y0 + y) * w + x0 + x);
         const kind = this.map.cells[cells[0]];
         const high = this.map.heights[cells[0]];
-        if (cells.every((c) => ok(c) && this.map.cells[c] === kind && this.map.heights[c] === high)) return cells;
+        if (cells.every((c) => ok(c) && this.map.cells[c] === kind && this.map.heights[c] === high)) {
+          out.push(cells);
+          if (first) return out;
+        }
       }
     }
-    return null;
+    return out;
   }
 
   /** Every cell a limb stands on. */
@@ -2531,10 +2540,18 @@ export class Sim {
           const high = this.map.heights[t.cell];
           const ok = (c: number) => own.has(c) || (this.map.cells[c] === kind && this.map.heights[c] === high
             && !this.isOccupied(c) && c !== this.map.coreCell && this.isCreeped(c));
+          // It turns about its own middle: of the ground that holds one of its cells, the one whose hub is nearest
+          // its hub now (then the one that keeps most of its cells). The first from the north-west walked it off
+          // its roof a cell a turn (a playtester, Dec 5 2026: the Impaler "seems to have completely moved off").
           let cells: number[] | null = null;
+          let best = Infinity;
           for (const pivot of this.cellsOf(t)) {
-            cells = this.footprintAt(pivot, t.family, cmd.dir, ok);
-            if (cells) break;
+            for (const option of this.footprintsAt(pivot, t.family, cmd.dir, ok)) {
+              const hub = this.hubPos(t.family, cmd.dir, option);
+              const kept = option.filter((c) => own.has(c)).length;
+              const score = Math.hypot(hub.x - t.pos.x, hub.y - t.pos.y) - kept * 0.01;
+              if (score < best) { best = score; cells = option; }
+            }
           }
           if (!cells) return { ok: false, err: spec.shape ? `no room to turn it that way here: ${footprintName(spec)} needs new ground to turn` : 'no room to turn it that way here: a long limb lies along its aim' };
           for (const c of own) this.occupied.delete(c);
