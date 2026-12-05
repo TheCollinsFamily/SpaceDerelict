@@ -474,7 +474,11 @@ export const COURT_WAVES: readonly Partial<Record<string, number>>[] = [
 ];
 
 export const BALANCE = {
-  startMeat: { war: 30, science: 0, royal: 0 },
+  /**
+   * 35 war (was 30; Dec 5 2026, a playtester: "not having enough meat for a two limbs"). Mission 1 deals a Spitter and
+   * a Lasher, 32 war together. Measured on 300 first hands: two limbs that shoot fit in 211 at 30, 282 at 35, 297 at 40.
+   */
+  startMeat: { war: 35, science: 0, royal: 0 },
   coreHp: 1500,
   /** Directive targets (the win is a deployment order, never a biomass bar). */
   holdWaves: 12,

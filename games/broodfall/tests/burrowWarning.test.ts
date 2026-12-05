@@ -20,7 +20,7 @@ function sim(war: number, cards: CardInstance[]): Sim {
 }
 
 describe('the burrow warns when it strands the hand', () => {
-  it("mission 1's start: 30 war, a spitter and a lasher; a burrow leaves 10, too little for either", () => {
+  it('30 war, a spitter and a lasher: a burrow leaves 10, too little for either', () => {
     expect(towerSpec('spitter').cost.war).toBeGreaterThan(30 - B.burrowCost);
     expect(sim(30, hand('spitter', 'lasher')).burrowStrandsHand()).toBe(true);
   });
