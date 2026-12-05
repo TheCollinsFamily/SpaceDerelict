@@ -416,6 +416,33 @@ export class IsoRenderer extends Renderer {
     this.camInit = false;
   }
 
+  /**
+   * The street a swamp lies in, across its narrower way: how many cells wide it is there (up to `most`), and how far
+   * (in cells, x and y) the middle of that width is from the swamp's own cell. Its picture is drawn on that middle and
+   * no wider: drawn on its own cell as wide as the ground it slows, at the side of a street it ran under the blocks
+   * there and looked like a hole under them (a playtester, Dec 5 2026: "the digestive swamp just doesn't look great").
+   */
+  private streetAcross(sim: Sim, cell: number, most: number): { cells: number; dx: number; dy: number } {
+    const w = sim.cfg.gridW;
+    const h = this.heightOf(sim, cell);
+    const street = (x: number, y: number) => {
+      if (x < 0 || y < 0 || x >= w || y >= sim.cfg.gridH) return false;
+      const c = y * w + x;
+      return (sim.map.cells[c] === CellType.Road || sim.map.cells[c] === CellType.Plaza) && this.heightOf(sim, c) === h;
+    };
+    const x0 = cell % w, y0 = Math.floor(cell / w);
+    const run = (dx: number, dy: number) => {
+      let lo = 0, hi = 0;
+      while (hi - lo + 1 < most && street(x0 + dx * (hi + 1), y0 + dy * (hi + 1))) hi++;
+      while (hi - lo + 1 < most && street(x0 + dx * (lo - 1), y0 + dy * (lo - 1))) lo--;
+      return { n: hi - lo + 1, mid: (lo + hi) / 2 };
+    };
+    const ax = run(1, 0);
+    const ay = run(0, 1);
+    if (ax.n >= most && ay.n >= most) return { cells: most, dx: 0, dy: 0 };
+    return ax.n <= ay.n ? { cells: ax.n, dx: ax.mid, dy: 0 } : { cells: ay.n, dx: 0, dy: ay.mid };
+  }
+
   private heightOf(sim: Sim, cell: number): number {
     return sim.map.cells[cell] === CellType.Block ? (sim.map.heights[cell] || 1) : 0;
   }
@@ -1064,6 +1091,11 @@ export class IsoRenderer extends Renderer {
    * from its hub, t.pos; for a T or an L that is a corner of its ground, not the middle of its picture.)
    */
   private artPos(sim: Sim, t: Tower): { x: number; y: number } {
+    // A swamp is drawn on the middle of its street (streetAcross); 4 cells covers any swamp's picture.
+    if (towerSpec(t.family).swamp) {
+      const at = this.streetAcross(sim, t.cell, 4);
+      return { x: t.pos.x + at.dx * this.geo.cell, y: t.pos.y + at.dy * this.geo.cell };
+    }
     if (!towerSpec(t.family).shape) return t.pos;
     const cells = sim.cellsOf(t);
     let x = 0;
@@ -1939,7 +1971,11 @@ export class IsoRenderer extends Renderer {
       // Drawn over its ground plate: its plate on the picture of its cells (plateOnBoard).
       const plated = art.plate && !art.flat && art.on !== 'street' ? this.plateOnBoard(sim, sim.cellsOf(t), h) : null;
       if (plated) width = plated.width;
-      if (art.flat) width = 2 * ((towerSpec(t.family).swamp?.radius ?? 30) + (stats.aoe - towerSpec(t.family).aoe)) * Math.SQRT2 * (g.a / g.cell);
+      if (art.flat) {
+        width = 2 * ((towerSpec(t.family).swamp?.radius ?? 30) + (stats.aoe - towerSpec(t.family).aoe)) * Math.SQRT2 * (g.a / g.cell);
+        // No wider than its street (a cell of the board is 2a wide on the screen): streetAcross, as artPos.
+        width = Math.min(width, 2 * g.a * this.streetAcross(sim, t.cell, 4).cells);
+      }
       // A wall's body (its measured band of muscle) is about half of all of it: the band is drawn so that the
       // whole wall spans its lane and no more.
       else if (art.on === 'street') width = g.a * WALL_ONE; // one segment per cell, chained (chainWall), never one wall stretched
