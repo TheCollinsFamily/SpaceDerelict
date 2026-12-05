@@ -1470,6 +1470,9 @@ function landingAsked(): { off: boolean; forced: boolean; automated: boolean; ma
 /** The board as the landing film hands over to it: the canvas on the screen, the live meteor on it; null until drawn. */
 function landingBoard(): LandingBoard | null {
   if (!bootDone || !renderer.app?.canvas) return null;
+  // Not before the first frame has laid out the board: worldToScreen threw there, and the landing film held its last
+  // frame for good (Dec 5 2026, found skipping the film while the files still loaded).
+  if (renderer instanceof IsoRenderer && !renderer.geoReady) return null;
   const c = renderer.app.canvas.getBoundingClientRect();
   if (c.width < 2) return null;
   const p = renderer instanceof IsoRenderer ? renderer.worldToScreen(sim.core.x, sim.core.y) : null;

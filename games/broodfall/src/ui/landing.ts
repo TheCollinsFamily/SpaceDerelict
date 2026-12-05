@@ -145,7 +145,9 @@ export function playLanding(film: LandingFilm, land: LandingArt, o: LandingOpts)
     el.classList.add('held');
     holdStart.t = performance.now();
     const poll = () => {
-      const b = o.board();
+      // A board that throws is a board not ready yet: the poll goes on (one throw used to end it, and the film held).
+      let b: ReturnType<typeof o.board> = null;
+      try { b = o.board(); } catch { b = null; }
       if (b) { state.heldMs = Math.round(performance.now() - holdStart.t); handoff(b); return; }
       // The board still loading: a small loop over the held frame (shown only after 400 ms).
       corner ??= showLoader('creep', { host: el, corner: true });

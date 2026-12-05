@@ -723,6 +723,11 @@ export class IsoRenderer extends Renderer {
     }
   }
 
+  /** Has the first frame laid out the board (setGeo)? Before it, nothing on the board has a place on the screen. */
+  get geoReady(): boolean {
+    return this.geo !== undefined;
+  }
+
   worldToScreen(x: number, y: number): { x: number; y: number; vw: number; vh: number } {
     const p = this.simRef ? this.onGround(this.simRef, x, y) : project(this.geo, x, y);
     return {
