@@ -17,6 +17,13 @@
 #settings .st-close { background: none; border: 1px solid rgba(235, 245, 248, 0.34); color: #e9eef0; font-size: 16px; width: 34px; height: 34px; cursor: pointer; }
 #settings .st-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
 #settings section { min-width: 0; }
+/* One page at a time (src/ui/settings.ts TABS). */
+#settings .st-tabs { display: flex; gap: 4px; margin-top: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+#settings .st-tab { background: none; border: 1px solid transparent; border-bottom: none; color: rgba(233, 238, 240, 0.62); font-size: 12px; letter-spacing: 2.5px; padding: 8px 14px; margin-bottom: -1px; }
+#settings .st-tab:hover { color: #e9eef0; }
+#settings .st-tab.on { color: #e9eef0; border-color: rgba(235, 245, 248, 0.34); background: rgba(7, 9, 11, 0.94); }
+#settings .st-cols.st-one { grid-template-columns: minmax(0, 720px); }
+#settings .st-one > section > h3:first-child { display: none; }
 #settings h3 { font-size: 12px; font-weight: 400; letter-spacing: 3px; color: rgba(233, 238, 240, 0.62); border-bottom: 1px solid rgba(255, 255, 255, 0.14); padding-bottom: 4px; margin: 8px 0 6px; }
 #settings .st-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 14px; }
 #settings .st-row.col { flex-direction: column; align-items: stretch; }
@@ -70,7 +77,7 @@
 /* Every key, the player's to change (Nov 27 2026, Bruno: "all keyboard commands should be remappable"; src/meta/keys.ts). */
 #settings .st-keymap { margin-top: 14px; }
 #settings .st-keymap h3 small { display: inline; margin-left: 10px; letter-spacing: 0.5px; font-size: 11px; color: rgba(233, 238, 240, 0.5); }
-#settings .st-kcols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; align-items: start; }
+#settings .st-kcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start; } /* two at most (a playtester, Dec 5 2026) */
 @media (max-width: 1000px) { #settings .st-kcols { grid-template-columns: 1fr 1fr; } }
 #settings .st-ksec h4 { margin: 6px 0 2px; font-size: 11px; font-weight: 400; letter-spacing: 2px; color: rgba(233, 238, 240, 0.75); }
 #settings .st-knote { margin: 0 0 4px; font-size: 11px; color: rgba(233, 238, 240, 0.5); }

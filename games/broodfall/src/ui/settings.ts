@@ -52,6 +52,13 @@ let confirmReset = false;
 let listening: KeyAction | null = null;
 /** Why the last key pressed for a binding was not taken (shown under the keys until the next change). */
 let keyNote = '';
+/**
+ * The page of the screen shown: one at a time (a playtester, Dec 5 2026: "the options menu is a bit busy, most games
+ * split it into different tabs"). It opens on SOUND, or on YOKE when it is opened for her account.
+ */
+type SettingsTab = 'sound' | 'screen' | 'board' | 'yoke' | 'keys';
+const TABS: Array<[SettingsTab, string]> = [['sound', 'SOUND'], ['screen', 'THE SCREEN'], ['board', 'THE BOARD'], ['yoke', 'YOKE & THE GAME'], ['keys', 'KEYS']];
+let tab: SettingsTab = 'sound';
 
 export const settingsOpen = (): boolean => !!current;
 
@@ -85,6 +92,7 @@ export function openSettings(o: SettingsOpen): void {
   current = o;
   confirmReset = false;
   listening = null;
+  tab = o.focus === 'yoke-link' ? 'yoke' : 'sound';
   if (!root) {
     root = document.createElement('div');
     root.id = 'settings';
@@ -130,16 +138,8 @@ function render(): void {
   const mind = `${toggle('yoke-mind', live, 'YOKE\'s live mind', live ? 'on: she answers what you say (free up to $3, then your RFab account)' : 'off: her written lines only; free, nothing sent to rfab.ai')}
         ${live ? `<div class="st-row col"><span>Your own RFab key<small>optional: rfab.ai → Settings → API keys. Kept on this PC only.</small></span>
           <span class="st-keyrow"><input id="st-yoke-key" type="password" placeholder="${y.key ? 'Key saved — paste to replace' : 'RFab API key'}" autocomplete="off"><button class="st-btn" data-act="yoke-key">SAVE</button>${y.key ? '<button class="st-btn" data-act="yoke-forget">FORGET</button>' : ''}</span></div>` : ''}`;
-  root.innerHTML = `<div class="st-card">
-    <div class="st-head"><div><div class="st-kicker">ORBITAL TENDER "MERCIFUL YOKE" — ${PLACE[current.where]}</div><div class="st-title">SETTINGS</div></div>
-      <button class="st-close" data-act="close" title="Close (Esc)">✕</button></div>
-    ${current.where === 'run' && current.onSaveExit ? `<div class="st-exit">
-      <button class="st-btn" data-act="resume">RESUME</button>
-      <button class="st-btn" data-act="exit-menu">SAVE AND EXIT TO MAIN MENU</button>
-      ${'broodfallDesktop' in window ? '<button class="st-btn" data-act="exit-desktop">SAVE AND QUIT TO DESKTOP</button>' : ''}
-      <small>Your deployment is kept as it stands: RESUME DEPLOYMENT on the main menu goes back into it.</small></div>` : ''}
-    <div class="st-cols">
-      <section><h3>SOUND</h3>
+  const pages: Record<Exclude<SettingsTab, 'keys'>, string> = {
+    sound: `<h3>SOUND</h3>
         ${slider('master', 'Master', 'everything')}
         ${slider('voice', 'Voices', 'YOKE, the boss\'s message')}
         ${slider('music', 'Music', 'the ship, the siege, the organ stage, the fanfares')}
@@ -148,9 +148,8 @@ function render(): void {
         ${toggle('yoke-talk', s.yokeTalk, 'YOKE\'s talk', 'off: she stays quiet when you come aboard, except for the story')}
         ${toggle('unfocused', s.muteUnfocused, 'Mute when away', 'silent while another window is in front')}
         ${toggle('subtitles', s.subtitles, 'Subtitles on films', 'the words set in type over a film as they are said')}
-        ${toggle('captions', s.captions, 'Closed captions', 'the sounds of a film named in type too, as [A siren wails]; shows the words as well')}
-      </section>
-      <section><h3>THE SCREEN</h3>
+        ${toggle('captions', s.captions, 'Closed captions', 'the sounds of a film named in type too, as [A siren wails]; shows the words as well')}`,
+    screen: `<h3>THE SCREEN</h3>
         <div class="st-row col"><span>HUD style<small>how a deployment's screen is drawn</small></span>
           ${choice('hud', HUD_THEMES.map((t) => [t.id, t.name] as [string, string]), hud)}</div>
         <div class="st-row col"><span>Text size</span>${choice('text', TEXT_SIZES.map((t) => [String(t.scale), t.name] as [string, string]), String(s.textScale))}</div>
@@ -160,29 +159,36 @@ function render(): void {
           ${choice('content', [['sfw', 'SFW'], ['unrestricted', 'UNRESTRICTED (NSFW)']], s.content)}</div>
         <div class="st-row col"><span>Caste colours<small>war · science · royal</small></span>
           ${choice('tints', [['standard', 'THE GAME\'S'], ['safe', 'COLOUR-BLIND SAFE']], s.casteTints)}
-          <div class="st-swatches">${sw(tint.war, 'WAR')}${sw(tint.science, 'SCIENCE')}${sw(tint.royal, 'ROYAL')}</div></div>
-      </section>
-      <section><h3>THE BOARD</h3>
+          <div class="st-swatches">${sw(tint.war, 'WAR')}${sw(tint.science, 'SCIENCE')}${sw(tint.royal, 'ROYAL')}</div></div>`,
+    board: `<h3>THE BOARD</h3>
         ${toggle('edge', s.edgeScroll, 'Edge scroll', 'the pointer at the window\'s edge slides the board')}
         <label class="st-row"><span>Zoom speed<small>the wheel, per notch</small></span>
           <input type="range" min="105" max="135" step="5" value="${Math.round(s.zoomStep * 100)}" data-range="zoom" aria-label="Zoom speed"><b>${Math.round((s.zoomStep - 1) * 100)}%</b></label>
         <div class="st-row col"><span>A deployment starts at<small>the ❚❚ 1× 3× 8× buttons and their keys still change it in play</small></span>
-          ${choice('speed', [['1', '1×'], ['3', '3×'], ['8', '8×']], String(s.speed))}</div>
-      </section>
-      <section><h3>YOKE — ACCOUNT &amp; MIND</h3>${mind}${live ? yokeSlot : ''}
+          ${choice('speed', [['1', '1×'], ['3', '3×'], ['8', '8×']], String(s.speed))}</div>`,
+    yoke: `<h3>YOKE — ACCOUNT &amp; MIND</h3>${mind}${live ? yokeSlot : ''}
         <h3>THE GAME</h3>
         <div class="st-row"><span>The opening film</span><button class="st-btn" data-act="intro">REPLAY THE OPENING</button></div>
         <div class="st-row col"><span>Play landing films<small>the asset falling on the city, before a deployment</small></span>
           ${choice('landing', [['always', 'ALWAYS'], ['first', 'FIRST TIME PER TILE SET'], ['never', 'NEVER']], s.landingFilms)}</div>
         <div class="st-row"><span>Reset progress<small>the campaign, the skirmish genes, every setting: the next start is a first launch</small></span>
-          <button class="st-btn danger" data-act="reset">${confirmReset ? 'AGAIN TO CONFIRM — EVERYTHING IS LOST' : 'FORGET EVERYTHING'}</button></div>
-      </section>
-    </div>
-    <div class="st-keymap"><h3>KEYS <small>click a key, then press the new one · a key another command has swaps with it · Esc stays the way back</small></h3>
+          <button class="st-btn danger" data-act="reset">${confirmReset ? 'AGAIN TO CONFIRM — EVERYTHING IS LOST' : 'FORGET EVERYTHING'}</button></div>`,
+  };
+  const keymap = `    <div class="st-keymap"><h3>KEYS <small>click a key, then press the new one · a key another command has swaps with it · Esc stays the way back</small></h3>
       <div class="st-kcols">${KEY_SECTIONS.map((sec) => `<div class="st-ksec"><h4>${sec.title}</h4>${sec.note ? `<p class="st-knote">${sec.note}</p>` : ''}${sec.rows.map((r) => `
         <div class="st-row st-krow"><span>${r.label}</span><button class="st-key${listening === r.id ? ' listen' : ''}${s.keys[r.id] ? '' : ' unset'}" data-key="${r.id}">${listening === r.id ? 'PRESS…' : keyLabel(s.keys[r.id])}</button></div>`).join('')}</div>`).join('')}</div>
       <div class="st-row"><span class="st-kwarn">${keyNote}</span><button class="st-btn" data-act="keys-default">DEFAULT KEYS</button></div>
-    </div>
+    </div>`;
+  root.innerHTML = `<div class="st-card">
+    <div class="st-head"><div><div class="st-kicker">ORBITAL TENDER "MERCIFUL YOKE" — ${PLACE[current.where]}</div><div class="st-title">SETTINGS</div></div>
+      <button class="st-close" data-act="close" title="Close (Esc)">✕</button></div>
+    ${current.where === 'run' && current.onSaveExit ? `<div class="st-exit">
+      <button class="st-btn" data-act="resume">RESUME</button>
+      <button class="st-btn" data-act="exit-menu">SAVE AND EXIT TO MAIN MENU</button>
+      ${'broodfallDesktop' in window ? '<button class="st-btn" data-act="exit-desktop">SAVE AND QUIT TO DESKTOP</button>' : ''}
+      <small>Your deployment is kept as it stands: RESUME DEPLOYMENT on the main menu goes back into it.</small></div>` : ''}
+    <div class="st-tabs" role="tablist">${TABS.map(([id, name]) => `<button class="st-tab${id === tab ? ' on' : ''}" role="tab" aria-selected="${id === tab}" data-tab="${id}">${name}</button>`).join('')}</div>
+    ${tab === 'keys' ? keymap : `<div class="st-cols st-one"><section>${pages[tab]}</section></div>`}
     <div class="st-foot">Esc closes${current.where === 'run' ? ' and the deployment goes on' : ''}.</div></div>`;
   const slot = root.querySelector<HTMLElement>('.st-slot[data-slot="yoke-account"]:not(.empty)');
   if (slot) sections.get('yoke-account')!(slot, current.focus);
@@ -219,6 +225,7 @@ function onClick(ev: MouseEvent): void {
   const d = el.dataset;
   const s = structuredClone(loadSettings());
   if (d.act !== 'reset') confirmReset = false;
+  if (d.tab) { tab = d.tab as SettingsTab; listening = null; keyNote = ''; render(); return; }
   if (d.act === 'close' || d.act === 'resume') { closeSettings(); return; }
   if (d.act === 'exit-menu' || d.act === 'exit-desktop') {
     const go = current?.onSaveExit;
