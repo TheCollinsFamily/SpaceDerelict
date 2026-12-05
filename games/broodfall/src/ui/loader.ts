@@ -286,6 +286,21 @@ export function watchBuffering(v: HTMLVideoElement, host: HTMLElement, kind: Loa
   return off;
 }
 
+/**
+ * A film ends early only when it stops moving: `quit` runs once its clock has not moved for `graceMs`. A slow film
+ * that keeps moving plays to its end. A cap from the moment it opened cut the first contacts short when they
+ * buffered (a playtester, Dec 5 2026: they "bufferd quite a bit and got cut off near the end"). Returns a stop.
+ */
+export function whenStalled(v: HTMLVideoElement, quit: () => void, graceMs: number): () => void {
+  let last = v.currentTime;
+  let at = performance.now();
+  const id = window.setInterval(() => {
+    if (v.currentTime !== last) { last = v.currentTime; at = performance.now(); return; }
+    if (performance.now() - at > graceMs) { window.clearInterval(id); quit(); }
+  }, 250);
+  return () => window.clearInterval(id);
+}
+
 /** For the beats: the waits on the screen now, and whether each has a loop that moves. */
 export function visibleWaits(): Array<{ what: string; playing: boolean }> {
   const out: Array<{ what: string; playing: boolean }> = [];

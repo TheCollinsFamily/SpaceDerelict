@@ -14,7 +14,7 @@ import './cutscene.css';
 import { routeMedia } from '../audio/engine';
 import { gain, loadSettings } from '../meta/storage';
 import { soundsOn, wordsOn } from '../meta/settings';
-import { showLoader, watchBuffering } from './loader';
+import { showLoader, watchBuffering, whenStalled } from './loader';
 import { mediaUrl } from './newsreel';
 import { subHtml, setSub } from './subtitle';
 import { partAt, timedParts, type SubPart } from '../meta/subtitles';
@@ -116,11 +116,13 @@ export function playCutscene(id: string, scene: Scene, opts: { kicker?: string }
   let over = false;
   const timers: number[] = [];
   const later = (ms: number, fn: () => void) => { timers.push(window.setTimeout(() => { if (!over) fn(); }, ms)); };
+  let stopGuard: () => void = () => {};
 
   const close = (how: 'ended' | 'skipped') => {
     if (over) return;
     over = true;
     for (const t of timers) clearTimeout(t);
+    stopGuard();
     cancelAnimationFrame(raf);
     window.removeEventListener('keydown', onKey, true);
     unwatch();
@@ -180,8 +182,8 @@ export function playCutscene(id: string, scene: Scene, opts: { kicker?: string }
     v.addEventListener('canplay', once, { once: true });
     later(3000, once);
   }
-  // It cannot run for ever: a film that never ends (a stalled network) closes a while after its length.
-  later((f.seconds + 20) * 1000, () => close('ended'));
+  // It cannot run for ever: a film whose clock stops (a stalled network) closes 20 s after it stopped moving.
+  stopGuard = whenStalled(v, () => close('ended'), 20000);
   return { skip: () => close('skipped'), done };
 }
 

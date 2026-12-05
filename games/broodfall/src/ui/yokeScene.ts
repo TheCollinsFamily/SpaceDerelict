@@ -5,6 +5,7 @@
  */
 import { artUrl, loadManifest } from '../render/art';
 import { loadSettings } from '../meta/storage';
+import { whenStalled } from './loader';
 
 export interface SceneStage { id: string; card: string; ms: number }
 
@@ -111,7 +112,10 @@ export class YokeSceneOverlay {
       this.stageEl.replaceChildren(v);
       if (piece.blur && loadSettings().content !== 'unrestricted') this.blur(v, piece.blur);
       void v.play().catch(end);
-      setTimeout(end, last ? 1600 : Math.max(2000, ((piece.seconds ?? 6) + 2) * 1000));
+      // The last clip holds for a moment under her voice. Any other ends at its end, or when it stops moving for 4 s
+      // (a fixed cap from its start cut a clip that buffered).
+      if (last) setTimeout(end, 1600);
+      else { const stop = whenStalled(v, end, 4000); v.addEventListener('ended', stop); v.addEventListener('error', stop); }
     });
   }
 
