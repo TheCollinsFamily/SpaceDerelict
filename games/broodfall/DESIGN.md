@@ -1300,7 +1300,7 @@ would get a 'doom effect'" if towers had one picture.
 ### Win condition: deployment directives
 **Collins (Sep 26 2026): the win is a wave count or a specific quest objective — never a biomass bar.** Each deployment carries a directive from command, seeded per run (or chosen by the mission structure later):
 - **hold** — survive the local response for N waves (the default order)
-- **royal** — destroy the royal (guaranteed to take the field by a set wave)
+- **royal** — neutralize the royal: kill her or catch her in a trap cage (guaranteed to take the field by a set wave)
 - **harvest** — bank a science-sample quota (900 in a skirmish since Nov 23 2026, was 80: it ended in wave 5 while hold-12 ran 20 minutes; now it ends about wave 8, as a royal hunt does. "The world unfolds")
 Biomass stays as the growth economy (body size, royal surge), not the goal. Lose = core dead. The earlier "sporulation mass" win was an AI suggestion and is rejected.
 

@@ -851,6 +851,7 @@ export type SimEvent =
   | { kind: 'node-spread'; cell: number }
   | { kind: 'node-lost'; cell: number }
   | { kind: 'royal-captured'; enemy: EnemyKind }
+  | { kind: 'royal-escaped' }
   | { kind: 'martyr'; hits: number }
   | { kind: 'mated'; count: number }
   | { kind: 'cannibalized'; donor: TowerFamily; into: TowerFamily }
@@ -980,7 +981,7 @@ export type Command =
 /** The deployment order: the win condition, issued by command. */
 export type Directive =
   | { kind: 'hold'; waves: number }        // survive the local response for N waves
-  | { kind: 'royal'; count: number }       // destroy the royal(s)
+  | { kind: 'royal'; count: number }       // neutralize the royal(s): kill her or cage her
   | { kind: 'harvest'; science: number };  // bank a science-meat sample quota
 
 export interface SimConfig {

@@ -112,6 +112,66 @@ describe('campaign config: the run obeys the campaign', () => {
   });
 });
 
+describe('the royal hunt can always be met', () => {
+  // Dec 4 2026, a playtester: "my directive says destroy the royal, but I was given a free royal cage card and used
+  // that to capture the royal, and now I'm several waves later and no more royals have shown up ... wave 14".
+  it('a royal caught in the trap cage meets the directive when her wave is cleared', () => {
+    const s = new Sim({ ...CFG, trapCage: true, directive: { kind: 'royal', count: 1 } });
+    const card = s.hand.findIndex((c) => c.family === 'cage');
+    let cell = -1;
+    for (let c = 0; c < s.map.cells.length && cell < 0; c++) if (s.canBuildTower(c, 'cage')) cell = c;
+    expect(s.issue({ kind: 'build', cardIndex: card, cell }).ok).toBe(true);
+    const cage = s.towers.find((t) => t.family === 'cage')!;
+    const p = s as unknown as Priv;
+    const royal = p.spawnEnemy('royal', s.gates[0]);
+    royal.pos = { x: cage.pos.x + 20, y: cage.pos.y };
+    royal.hp = royal.maxHp * 0.2;
+    s.tick();
+    expect(s.enemies.includes(royal)).toBe(false);
+    expect(s.directiveProgress()).toEqual({ done: 1, goal: 1 });
+    expect(s.outcome).toBe('playing'); // the puppet fights out her wave first
+    clearWave(s);
+    expect(s.outcome).toBe('won');
+  });
+
+  it('a caged consort is not the royal: the hunt goes on', () => {
+    const s = new Sim({ ...CFG, trapCage: true, directive: { kind: 'royal', count: 1 } });
+    const card = s.hand.findIndex((c) => c.family === 'cage');
+    let cell = -1;
+    for (let c = 0; c < s.map.cells.length && cell < 0; c++) if (s.canBuildTower(c, 'cage')) cell = c;
+    s.issue({ kind: 'build', cardIndex: card, cell });
+    const cage = s.towers.find((t) => t.family === 'cage')!;
+    const consort = (s as unknown as Priv).spawnEnemy('consort', s.gates[0]);
+    consort.pos = { x: cage.pos.x + 20, y: cage.pos.y };
+    consort.hp = consort.maxHp * 0.2;
+    s.tick();
+    expect(s.stats.royalsCaptured).toBe(1);
+    expect(s.directiveProgress().done).toBe(0);
+  });
+
+  it('a royal that gets off the board alive comes again in a later wave', () => {
+    const s = new Sim({ ...CFG, directive: { kind: 'royal', count: 1 } });
+    const p = s as unknown as Priv & { escape(e: Enemy): void };
+    const comes: number[] = [];
+    for (let i = 0; i < 40000 && comes.length < 2 && s.outcome === 'playing'; i++) {
+      if (s.phase === 'draft') s.issue({ kind: 'choose-plate', index: 0 });
+      if (s.phase !== 'siege') s.issue({ kind: 'call-early' });
+      s.tick();
+      if (s.takeEvents().some((e) => e.kind === 'royal-incoming')) comes.push(s.waveNumber);
+      // Every other body is gone at once (the wave clears fast); the royal walks off the board alive.
+      for (const e of [...p.enemies]) {
+        if (e.kind === 'royal') p.escape(e);
+        else p.enemies.splice(p.enemies.indexOf(e), 1);
+      }
+      p.spawnQueue.length = 0;
+      s.coreHp = s.coreMaxHp;
+    }
+    expect(comes.length).toBe(2);
+    expect(comes[1]).toBeGreaterThan(comes[0]);
+    expect(s.outcome).toBe('playing');
+  });
+});
+
 describe('RunStats: what happened this run', () => {
   it('counts kills by kind, cause and family; limbs grown; waves; pacifist waves; heals', () => {
     const s = new Sim({ ...CFG });

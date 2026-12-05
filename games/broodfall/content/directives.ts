@@ -4,7 +4,7 @@
  * off comfort builds like Balatro boss blinds (capture royals alive, field-test an unstable organ
  * lineage, clear under time)"). The screen is src/ui/directives.ts; the rules src/meta/directives.ts.
  *
- * A deployment's own directive (hold N waves / destroy the royal / bank science) is the landing
+ * A deployment's own directive (hold N waves / neutralize the royal / bank science) is the landing
  * site's (content/campaign.ts TERRITORIES) and wins the run. A STANDING ORDER runs across
  * deployments: three are open at once, issued in this list's order as the ones before are
  * fulfilled, from the day Command clears the Directive Desk. Progress is what each deployment

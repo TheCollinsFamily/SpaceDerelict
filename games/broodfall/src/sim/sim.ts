@@ -354,6 +354,13 @@ export class Sim {
   wavesCleared = 0;
   scienceBanked = 0;
   royalsKilled = 0;
+  /**
+   * Royals taken off the field in a TRAP CAGE (the royal herself, not a consort or a matron). A caged royal meets a
+   * royal hunt as a killed one does (Dec 4 2026, a playtester: the directive said destroy the royal, he caged her with
+   * the free cage, and no royal came again: he was still playing at wave 14). She counts at the end of her wave, so
+   * the puppet fights the rest of it (the Puppet Queen goal is her kills).
+   */
+  royalsCaged = 0;
   /** Total risk of the current/last wave (telegraphed danger number). */
   waveRisk = 0;
 
@@ -388,6 +395,8 @@ export class Sim {
   private engineerTimer = 12;
   private baseRng: Rng;
   private royalSpawned = false;
+  /** The wave the royal event last came in (a royal that got away may come again only in a later wave). */
+  private royalWave = 0;
   /** The caste gate (castesOpen above): whether the science caste / the court can come this deployment. */
   readonly scienceOpen: boolean;
   readonly royalOpen: boolean;
@@ -1204,7 +1213,7 @@ export class Sim {
   directiveProgress(): { done: number; goal: number } {
     const d = this.directive;
     if (d.kind === 'hold') return { done: this.wavesCleared, goal: d.waves };
-    if (d.kind === 'royal') return { done: this.royalsKilled, goal: d.count };
+    if (d.kind === 'royal') return { done: this.royalsKilled + this.royalsCaged, goal: d.count };
     return { done: Math.min(this.scienceBanked, d.science), goal: d.science };
   }
 
@@ -3511,8 +3520,9 @@ export class Sim {
     // The court comes only once a royal point could be spent here (royalOpen), and never in wave 1 (castesMayCome).
     const royalDue = this.royalOpen && this.castesMayCome && (this.threat >= B.royalThreat
       || (this.directive.kind === 'royal' && this.waveNumber >= B.royalGuaranteeWave));
-    if (this.phase === 'siege' && !this.royalSpawned && royalDue && !this.courtWaveAt(this.waveNumber)) {
+    if (this.phase === 'siege' && (!this.royalSpawned || this.royalHuntOpen()) && royalDue && !this.courtWaveAt(this.waveNumber)) {
       this.royalSpawned = true;
+      this.royalWave = this.waveNumber;
       const lane = this.incomingGates[0] ?? this.gates[0];
       this.spawnEnemy('royal', lane);
       this.spawnEnemy('consort', lane); // promotes the ranks around it
@@ -4094,6 +4104,17 @@ export class Sim {
     if (i >= 0) this.enemies.splice(i, 1);
   }
 
+  /**
+   * A royal hunt with no royal to hunt: the directive is not met, no royal walks the field, and her wave is past (she
+   * got off the board alive, at the map's edge or when a wave was called off). Then the royal event comes again: a
+   * directive the run can no longer meet must never keep the player playing.
+   */
+  private royalHuntOpen(): boolean {
+    if (this.directive.kind !== 'royal' || this.waveNumber <= this.royalWave) return false;
+    const p = this.directiveProgress();
+    return p.done < p.goal && !this.enemies.some((e) => e.kind === 'royal');
+  }
+
   /** Living royal-presence sources this tick (royal, consort). */
   private auraSources: Enemy[] = [];
   /** Route fields toward specific cells (collectors walking to a limb), keyed by cell. */
@@ -4641,6 +4662,7 @@ export class Sim {
   private escape(e: Enemy): void {
     const i = this.enemies.indexOf(e);
     if (i >= 0) this.enemies.splice(i, 1);
+    if (e.kind === 'royal' && this.directive.kind === 'royal') this.events.push({ kind: 'royal-escaped' });
     if (!e.carrying) return;
     this.stats.limbsCarriedOff += 1; // a courier got away with one of yours
     // Homing Tissue (a hobby gene): what it cost comes home anyway.
@@ -6423,6 +6445,8 @@ export class Sim {
           this.enemies.splice(this.enemies.indexOf(royal), 1);
           t.captures = (t.captures ?? 0) + 1;
           this.stats.royalsCaptured += 1;
+          // The royal herself meets a royal hunt; checkDirective runs when her wave is cleared.
+          if (royal.kind === 'royal') this.royalsCaged += 1;
           this.broodlings.push({
             id: this.nextId++, motherId: t.id, pos: { ...royal.pos }, hp: royal.maxHp * 0.6, maxHp: royal.maxHp * 0.6,
             cooldown: 0, puppet: { bite: rs.damage * B.puppetBite, rate: rs.rate, speed: rs.speed * 1.4, kind: royal.kind, until: this.time + B.puppetGrace },

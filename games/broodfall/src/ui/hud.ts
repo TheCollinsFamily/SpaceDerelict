@@ -110,6 +110,7 @@ const FEED_LINES: Partial<Record<SimEvent['kind'], (e: SimEvent) => { text: stri
     ? { text: `local response promoted: ${e.from} → ${e.to}`, cls: 'royal' }
     : { text: '', cls: '' },
   'royal-incoming': () => ({ text: 'priority asset detected: ROYAL', cls: 'royal' }),
+  'royal-escaped': () => ({ text: 'the royal got away: another will come in a later wave', cls: 'royal' }),
   evolved: (e) => e.kind === 'evolved'
     ? { text: `${e.family} evolved — stage ${e.stage}${e.choice}: ${e.name}`, cls: e.stage === 3 ? 'royal' : 'sci' }
     : { text: '', cls: '' },
@@ -661,7 +662,7 @@ export class Hud {
     label.textContent = hostIn !== null && sim.directive.kind === 'hold' ? `HOLD ${sim.directive.waves} WAVES${host}` : (sim.directive.kind === 'hold'
       ? (sim.directive.waves === 1 ? 'DIRECTIVE: HOLD THE SIEGE' : `DIRECTIVE: HOLD FOR ${sim.directive.waves} WAVES`)
       : sim.directive.kind === 'royal'
-        ? 'DIRECTIVE: DESTROY THE ROYAL'
+        ? 'DIRECTIVE: NEUTRALIZE THE ROYAL' // killed or caged: both tick it (Bruno, Dec 4 2026)
         : `DIRECTIVE: BANK ${sim.directive.science} SCIENCE SAMPLES`) + host;
     label.title = hostIn === null ? '' : hostIn > 0 ? `The Host arrives in ${hostIn} turn${hostIn === 1 ? '' : 's'}. Until then only the science caste and the court come.` : 'The Host has arrived.';
     label.parentElement?.classList.toggle('host', hostIn !== null);

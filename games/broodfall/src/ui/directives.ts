@@ -16,7 +16,7 @@ import { targets, type CampaignState } from '../meta/campaign';
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const fill = (t: string, n: number) => t.replace('{n}', n.toLocaleString('en-GB'));
-const KIND: Record<string, string> = { hold: 'HOLD', royal: 'DESTROY THE ROYAL', harvest: 'SAMPLE QUOTA' };
+const KIND: Record<string, string> = { hold: 'HOLD', royal: 'NEUTRALIZE THE ROYAL', harvest: 'SAMPLE QUOTA' };
 
 export function directivesHtml(s: CampaignState): string {
   const o = ordersOf(s);
@@ -47,7 +47,7 @@ export function directivesHtml(s: CampaignState): string {
   const onFile = TERRITORIES.filter((t) => (!t.hidden || s.revealed.includes(t.id)) && (s.held.includes(t.id) || open2.has(t.id)));
   const rows = onFile.map((t) => {
     const d = t.directive;
-    const what = !d ? '' : d.kind === 'hold' ? `Hold ${d.waves} waves` : d.kind === 'royal' ? 'Destroy the royal' : `Bank ${d.science} science`;
+    const what = !d ? '' : d.kind === 'hold' ? `Hold ${d.waves} waves` : d.kind === 'royal' ? 'Neutralize the royal' : `Bank ${d.science} science`;
     const st = directiveStatus(s, t.id) ?? (s.underAttack === t.id ? 'UNDER ATTACK — DEFEND' : s.held.includes(t.id) ? 'FULFILLED · HELD' : 'OPEN');
     return `<tr class="${s.held.includes(t.id) ? 'held' : ''}${s.underAttack === t.id ? ' attack' : ''}"><td>${esc(t.name)}</td><td>${t.tier}</td><td>${d ? KIND[d.kind] : ''}</td><td>${esc(what)}</td><td>${st}</td></tr>`;
   }).join('');

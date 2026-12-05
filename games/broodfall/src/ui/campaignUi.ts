@@ -810,7 +810,7 @@ export class CampaignUi {
     const t = pick ? territory(pick) : null;
     const p = t ? plan(s, t.id) : null;
     const dir = p?.config.directive;
-    const dirText = !dir ? 'hold' : dir.kind === 'hold' ? (dir.waves === 1 ? 'Hold the siege' : `Hold for ${dir.waves} waves`) : dir.kind === 'royal' ? 'Destroy the royal' : `Bank ${dir.science} science`;
+    const dirText = !dir ? 'hold' : dir.kind === 'hold' ? (dir.waves === 1 ? 'Hold the siege' : `Hold for ${dir.waves} waves`) : dir.kind === 'royal' ? 'Neutralize the royal' : `Bank ${dir.science} science`;
     return `<div class="cp-desk cp-desk-dark">
       <div class="cp-globe"><div class="cp-dark-globe"><div class="cp-dark-ring"></div>
         <div class="cp-dark-word">AWAITING CLEARANCE</div>
@@ -840,7 +840,7 @@ export class CampaignUi {
     const held = s.held.includes(t.id);
     const p = plan(s, t.id, { dares: this.dares, experiment: this.experiment, objectors: this.objectors });
     const dir = p.config.directive;
-    const dirText = !dir ? 'hold' : dir.kind === 'hold' ? (dir.waves === 1 ? 'Hold the siege' : `Hold for ${dir.waves} waves`) : dir.kind === 'royal' ? 'Destroy the royal' : `Bank ${dir.science} science`;
+    const dirText = !dir ? 'hold' : dir.kind === 'hold' ? (dir.waves === 1 ? 'Hold the siege' : `Hold for ${dir.waves} waves`) : dir.kind === 'royal' ? 'Neutralize the royal' : `Bank ${dir.science} science`;
     const unlocks = t.unlocks.map((u) => `${THEME_NAME[u.theme] ?? u.theme} evolution stage ${u.stage}`).join(', ');
     const perks = perksOf(s);
     const objAllowed = objectorsAllowed(perks);
