@@ -31,6 +31,18 @@ export function spaceStep(c: SpaceContext): SpaceStep {
   return c.underOpen ? 'surface' : 'wave';
 }
 
+/**
+ * The step into the wave clears the war and science not spent (Sim.meatLostAtWaveStart). A playtester (Dec 7 2026)
+ * pressed Space to pause and lost the meat: "very frustrating when you are learning the game". So when meat would be
+ * lost, the first press only asks (the start button says what is lost), and a second press within `CONFIRM_MS` starts.
+ */
+export const CONFIRM_MS = 4000;
+
+export function waveStep(lost: { war: number; science: number }, now: number, askedUntil: number): 'ask' | 'go' {
+  if (lost.war + lost.science <= 0) return 'go';
+  return now < askedUntil ? 'go' : 'ask';
+}
+
 /** One step a press: armed again only when Space comes up. */
 export class SpaceLatch {
   private down = false;

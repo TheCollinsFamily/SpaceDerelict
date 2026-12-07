@@ -108,12 +108,12 @@ export const ORGAN_DEFS: readonly OrganDef[] = [
   { id: 'heart', name: 'Auxiliary Heart', kind: 'zone', zone: 'level', shape: D2, cost: { chyme: 30 },
     blurb: 'every organ touching its zone is one LEVEL higher' },
   { id: 'brain', name: 'Brain Node', kind: 'zone', zone: 'draw', shape: D2, cost: { chyme: 35 },
-    blurb: 'limbs of every organ touching its zone are drawn twice as often' },
+    blurb: 'the limbs of every organ touching its zone come into your hand twice as often' },
   { id: 'gland', name: 'Pheromone Gland', kind: 'zone', zone: 'share', shape: M1, cost: { chyme: 25 },
     blurb: 'organs touching its zone share their signature verb TWICE' },
   // Collins, Sep 28 2026: "one that reduces probability to nothing (used to disable basic organs later in the game)".
   { id: 'atrophy', name: 'Atrophy Gland', kind: 'zone', zone: 'suppress', shape: M1, cost: { chyme: 20 },
-    blurb: 'limbs of every organ touching its zone are NEVER drawn — starve the basics out of your hand' },
+    blurb: 'the limbs of every organ touching its zone NEVER come into your hand — starve the basics out of it' },
   { id: 'root', name: 'Tendril Root', kind: 'root', shape: M1, cost: { chyme: 8 },
     blurb: 'cheap tissue: reach further, and it CARRIES adjacency between organs at either end' },
   // CREEP (Collins, Sep 28 2026): creep nodes are FREE — these organs make them.

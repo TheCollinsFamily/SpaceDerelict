@@ -25,6 +25,6 @@ html.reduce-motion .film-sub { transition: opacity 0.18s; transform: translate(-
 .sa-what { font: italic clamp(15px, 1.5vw, 22px)/1.35 Georgia, "Times New Roman", serif; color: #f2dcc0; }
 .sa-btns { display: flex; gap: 3vw; margin-top: 1vh; }
 .sa-btns button { min-width: 6em; font-family: "Rockwell Extra Bold", "Rockwell", Georgia, serif; font-size: clamp(22px, 3vw, 44px); letter-spacing: 0.08em;
-  color: #ffe9b8; background: transparent; border: 2px solid rgba(255, 233, 184, 0.6); padding: 0.35em 1em; cursor: pointer; }
+  color: #ffe9b8; background: transparent; border: 2px solid rgba(255, 233, 184, 0.6); padding: 0.35em 1em; cursor: var(--cur-hand); }
 .sa-btns button:hover, .sa-btns button:focus-visible { border-color: #fff; color: #fff; background: rgba(255, 233, 184, 0.1); outline: none; }
 .sa-small { font: 12px/1.5 Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 2.5px; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; text-align: center; }

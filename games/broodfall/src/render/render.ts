@@ -227,7 +227,7 @@ export class Renderer {
   }
 
   /** Client (CSS) coords -> world coords, through canvas scaling AND the camera. */
-  toWorld(clientX: number, clientY: number): { x: number; y: number } {
+  toWorld(clientX: number, clientY: number, _ground = false): { x: number; y: number } {
     const rect = this.app.canvas.getBoundingClientRect();
     const px = ((clientX - rect.left) / rect.width) * this.app.renderer.width;
     const py = ((clientY - rect.top) / rect.height) * this.app.renderer.height;

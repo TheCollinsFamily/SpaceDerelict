@@ -685,7 +685,10 @@ export class IsoRenderer extends Renderer {
     return { x: (px - this.camX) / this.camScale, y: (py - this.camY) / this.camScale };
   }
 
-  toWorld(clientX: number, clientY: number): { x: number; y: number } {
+  /** The world point under the pointer. `ground`: a limb's body does not take the point, only the ground or roof the
+   *  view ray meets. A limb, an organ or a node in hand is placed with it, so a tall limb in front does not hide the
+   *  cell behind it (a playtester, Dec 7 2026: "one cannot normally plant a limb behind another limb"). */
+  toWorld(clientX: number, clientY: number, ground = false): { x: number; y: number } {
     const sim = this.simRef;
     const s = this.toBoard(clientX, clientY);
     if (!sim) return unproject(this.geo, s.x, s.y);
@@ -705,7 +708,7 @@ export class IsoRenderer extends Renderer {
     // hides it (Sep 30 2026 fix pass: the ray alone gave a roof or a limb behind the limb that was clicked).
     let best: Tower | null = null;
     let bestZ = -Infinity;
-    for (const t of sim.towers) {
+    for (const t of ground ? [] : sim.towers) {
       const v = this.limbs.get(t.id);
       if (!v || v.art.flat || !v.sprite.visible) continue;
       // Where it is drawn now: its foot as placed (a long limb set back, a plinth rising).

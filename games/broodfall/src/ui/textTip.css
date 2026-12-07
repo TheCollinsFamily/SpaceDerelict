@@ -9,7 +9,7 @@
 #text-tip .tt-what { font-size: 14px; margin-bottom: 8px; }
 #text-tip .tt-sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; }
 #text-tip button {
-  font: 700 12px/1 Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif; letter-spacing: 1px; padding: 9px 2px; cursor: pointer;
+  font: 700 12px/1 Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif; letter-spacing: 1px; padding: 9px 2px; cursor: var(--cur-hand);
   background: transparent; color: #e9eef0; border: 1px solid rgba(235, 245, 248, 0.5);
 }
 #text-tip button:hover, #text-tip button:focus-visible { border-color: #fff; background: rgba(235, 245, 248, 0.14); outline: none; }

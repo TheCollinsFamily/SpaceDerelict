@@ -77,7 +77,7 @@ const FEED_LINES: Partial<Record<SimEvent['kind'], (e: SimEvent) => { text: stri
     ? { text: e.pips > 0 ? `limb cultivated (+${e.pips} traits)` : 'limb cultivated', cls: '' }
     : { text: '', cls: '' },
   cannibalized: (e) => e.kind === 'cannibalized'
-    ? { text: `biomass reallocated: ${e.donor} → ${e.into}`, cls: 'hot' }
+    ? { text: `limb eaten: ${e.donor} → ${e.into}`, cls: 'hot' }
     : { text: '', cls: '' },
   butchered: (e) => e.kind === 'butchered'
     ? { text: `limb reclaimed: ${e.family} (+${e.refund} meat salvage)`, cls: 'hot' }
@@ -107,7 +107,7 @@ const FEED_LINES: Partial<Record<SimEvent['kind'], (e: SimEvent) => { text: stri
   'courier-tagged': () => ({ text: 'COURIER TAGGED — your limbs hold fire on it: let it run home with a limb', cls: 'sci' }),
   'royal-captured': (e) => e.kind === 'royal-captured' ? { text: `ROYAL CAGED: the ${e.enemy} is grafted and walks for you now`, cls: 'royal' } : { text: '', cls: '' },
   'tower-recovered': (e) => e.kind === 'tower-recovered'
-    ? { text: e.refunded ? `${e.family} recovered — ground taken, biomass refunded` : `${e.family} recovered and re-rooted`, cls: 'sci' }
+    ? { text: e.refunded ? `${e.family} recovered — ground taken, meat refunded` : `${e.family} recovered and re-rooted`, cls: 'sci' }
     : { text: '', cls: '' },
   'cannon-deployed': (e) => e.kind === 'cannon-deployed'
     ? { text: e.enemy === 'dartgun' ? 'sedation battery emplaced — shield your limbs' : 'siege cannon emplaced — silence it', cls: 'hot' }
@@ -606,7 +606,7 @@ export class Hud {
         return `SHIELDING ${links.targets.length} limb${links.targets.length === 1 ? '' : 's'} · +${Math.round((towerSpec('ward').wardShield ?? 0) * sim.auraOf(t).strength)} shield each`
           + (t.pips.length ? ' · sharing its hit bonuses' : '');
       case 'bombard':
-        return t.marker === undefined ? 'NO MARKER — click it, then click the map' : 'shelling its marker (gold crosshair)';
+        return t.marker === undefined ? 'NO MARKER — click it, then right-click the map' : 'shelling its marker (gold crosshair)';
       case 'skipper':
         return `firing ${t.facing ?? 'N'} only — right-click to rotate`;
       case 'brood': {

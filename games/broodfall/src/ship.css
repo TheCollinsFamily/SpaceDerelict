@@ -225,7 +225,7 @@ body:has(#menu.ship-art:not(.hidden)) #topbar, body:has(#menu.ship-art:not(.hidd
 
 
 /* ---------- the globe as a planet (src/ui/globe3d.ts) ---------- */
-.globe-box.g3d { width: 440px; cursor: default; }
+.globe-box.g3d { width: 440px; cursor: var(--cur); }
 .globe-box.g3d canvas.globe-3d { cursor: grab; touch-action: none; filter: drop-shadow(0 0 18px rgba(120, 220, 245, 0.28)); }
 .globe-box.g3d canvas.globe-3d.grabbing { cursor: grabbing; }
 .globe-box.g3d svg { pointer-events: none; }

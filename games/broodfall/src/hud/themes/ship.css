@@ -122,6 +122,8 @@
 }
 [data-hud="ship"] #call-early:hover { background: var(--sc-holo); color: #07090b; }
 [data-hud="ship"] #call-early.hidden { display: none; }
+/* The step key asks before a wave that loses unspent meat (main.ts waveStep). */
+[data-hud="ship"] #call-early.asking { background: #e0b040; color: #07090b; border-color: #e0b040; }
 
 [data-hud="ship"] #speed-box { gap: 0; border: 1px solid var(--sc-line); padding: 2px; background: #030405; }
 [data-hud="ship"] #speed-box button {

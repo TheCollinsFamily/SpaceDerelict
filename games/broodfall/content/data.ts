@@ -80,7 +80,7 @@ export const TOWERS: readonly TowerSpec[] = [
   },
   {
     // Logistics: hurls a creep clot to a chosen distant spot — forward ground
-    // to build on before the body arrives. Click the built sling to arm a throw.
+    // to build on before the body arrives. Click the built sling, then right-click ground to throw.
     family: 'sling', name: 'Spore Sling', weight: 8,
     // damage/aoe: the clot lands with a thud (12 in a 36px splash) — the payload
     // its eaten verbs ride on.

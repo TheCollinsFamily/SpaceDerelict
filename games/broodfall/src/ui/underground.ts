@@ -724,7 +724,7 @@ export class UndergroundScreen {
       const lift = e.level > e.base ? ` <span class="lift">(LV${e.base} bought, ${liftText(e.why)})</span>` : '';
       rows.push(`<div><b>${name} LV${e.level}</b>${lift} → ${fams.map(famName).join(', ')}`
         + `${e.level > 1 ? ` · +${Math.round(ORGAN_LEVEL_POTENCY * (e.level - 1) * 100)}% power` : ''}`
-        + `${shared ? ` · ${shared}` : ''}${e.draw > 1.01 ? ` · drawn ×${e.draw.toFixed(1)}` : ''}${e.draw === 0 ? ' · ATROPHIED: never drawn' : ''}</div>`);
+        + `${shared ? ` · ${shared}` : ''}${e.draw > 1.01 ? ` · in your hand ×${e.draw.toFixed(1)} as often` : ''}${e.draw === 0 ? ' · ATROPHIED: never in your hand' : ''}</div>`);
     }
     const bl = sim.organs.filter((o) => o.organ === 'bladder');
     if (bl.length || sim.creepNodes > 0 || sim.organs.some((o) => ORGAN_BY_ID[o.organ].kind === 'creep')) {
@@ -813,11 +813,14 @@ export class UndergroundScreen {
       if (organ) { this.status.textContent = `${organSpec(organ.organ).name}: ${ORGAN_BY_ID[organ.organ].blurb}`; return; }
       if (c.kind === 'feature' && c.feature) {
         const f = FEATURES[c.feature];
-        this.status.textContent = `${f.name}: fixed. Organs touching it are +${FEATURE_LEVEL} level, a ${organSpec(f.favors).name} +${FEATURE_FAVORED_LEVEL}.`;
+        // TOUCH, not cover: a feature is never grown over. A root next to it carries nothing from it (a playtester, Dec 7
+        // 2026: a root from the gut to the sewers did not raise the gut).
+        this.status.textContent = `${f.name}: fixed. An organ that TOUCHES it is +${FEATURE_LEVEL} level, a ${organSpec(f.favors).name} +${FEATURE_FAVORED_LEVEL}. The organ itself must touch it: a root does not carry the level.`;
         return;
       }
       if (c.kind === 'deposit' && c.deposit && !sim.isUncovered(i)) { this.status.textContent = 'Something is buried here. Grow within 2 cells to find out what — the deeper, the richer.'; return; }
-      if (c.kind === 'deposit' && c.deposit) { this.status.textContent = this.depositText(c.deposit, c.pips?.map((p) => p.family), c.pay); return; }
+      // COVER, not touch: a deposit pays when an organ is grown over its cell (a playtester, Dec 7 2026, did not know which).
+      if (c.kind === 'deposit' && c.deposit) { this.status.textContent = `${this.depositText(c.deposit, c.pips?.map((p) => p.family), c.pay)}. Grow an organ OVER this cell to take it: paid once.`; return; }
       if (c.kind === 'rock') { this.status.textContent = 'Bedrock: nothing grows here.'; return; }
       this.status.textContent = 'Open ground.';
       return;
@@ -846,10 +849,12 @@ export class UndergroundScreen {
         const o = sim.organAt(n);
         if (o && ORGAN_BY_ID[o.organ].kind === 'theme') touched.add(organSpec(o.organ).name);
         if (o && o.organ === 'root') touched.add('a root (carries adjacency)');
-        if (nc.kind === 'feature' && nc.feature) {
+        // Only an organ with a level takes one from a feature (Sim.organEffects): a root, a zone or a creep organ beside
+        // the Sewer Main showed "+1 level" and got none.
+        if (nc.kind === 'feature' && nc.feature && d.kind === 'theme') {
           const f = FEATURES[nc.feature];
           touched.add(`${f.name} (+${f.favors === sel ? FEATURE_FAVORED_LEVEL : FEATURE_LEVEL} level)`);
-        }
+        } else if (nc.kind === 'feature' && nc.feature && sel === 'root') touched.add(`${FEATURES[nc.feature].name} (no level: a root carries sharing, not levels)`);
       }
     }
     if (d.kind === 'theme' && touched.size) parts.push(`touches ${[...touched].join(', ')} — sharing ${VERB[d.signature!] ?? d.signature}`);
@@ -902,7 +907,7 @@ export class UndergroundScreen {
     const p = Math.round(ORGAN_LEVEL_POTENCY * 100), t = Math.round(ORGAN_LEVEL_TEMPO * 100);
     const now = lv > 1 ? ` (now +${p * (lv - 1)}% power, +${t * (lv - 1)}% speed)` : '';
     const pay = sim.canAffordOrgan(cost) ? 'CLICK TO LEVEL IT' : `NOT ENOUGH ${sim.meatOrgans ? 'MEAT' : 'CHYME'} YET (you have ${this.walletText()})`;
-    return `${name.toUpperCase()} LV ${lv}${now} → LV ${lv + 1} for ${this.priceText(cost)}: ${fams} +${p}% power, +${t}% speed, drawn more often. ${pay}.`;
+    return `${name.toUpperCase()} LV ${lv}${now} → LV ${lv + 1} for ${this.priceText(cost)}: ${fams} +${p}% power, +${t}% speed, in your hand more often. ${pay}.`;
   }
 
   /** The whole of a card in the tray, for the readout while the pointer is on it. */

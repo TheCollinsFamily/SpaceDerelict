@@ -7,7 +7,7 @@
   font-family: Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif; color: #e9eef0;
 }
 #comics.hidden { display: none; }
-#comics button { font-family: inherit; cursor: pointer; color: inherit; }
+#comics button { font-family: inherit; cursor: var(--cur-hand); color: inherit; }
 /* zoom multiplies vw and vh too: the limits of the card (the shelf and the reading page) are divided by the scale, or
    at LARGER the card is taller than the screen and its top is off it (Nov 30 2026, the same fault as the Settings card). */
 #comics .cm-card {
@@ -35,7 +35,7 @@
 #comics .cm-about { font-size: 12px; line-height: 1.4; color: var(--cm-dim); min-height: 2.8em; }
 #comics .cm-pages { font-size: 10px; letter-spacing: 2px; color: var(--cm-dim); }
 /* one he has not earned: no picture, no title, only how it is earned */
-#comics .cm-tile.locked { cursor: default; border-style: dashed; }
+#comics .cm-tile.locked { cursor: var(--cur); border-style: dashed; }
 #comics .cm-tile.locked .cm-cover span { font-size: 11px; letter-spacing: 4px; color: rgba(233, 238, 240, 0.34); }
 #comics .cm-tile.locked .cm-name { color: rgba(233, 238, 240, 0.34); }
 #comics .cm-tile.locked .cm-about { font-style: italic; }
@@ -48,9 +48,9 @@
 #comics .cm-count { font-size: 11px; letter-spacing: 2px; color: var(--cm-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
 #comics .cm-turn { display: flex; align-items: center; gap: 6px; }
 #comics .cm-btn { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--cm-line); font-size: 11px; letter-spacing: 2px; padding: 0 12px; height: 34px; white-space: nowrap; }
-#comics .cm-btn:disabled { opacity: 0.3; cursor: default; }
+#comics .cm-btn:disabled { opacity: 0.3; cursor: var(--cur); }
 #comics .cm-scroll { flex: 1; min-height: 0; overflow: auto; margin-top: 10px; text-align: center; outline: none; }
-#comics .cm-page { display: block; width: 100%; height: auto; margin: 0 auto; cursor: pointer; }
+#comics .cm-page { display: block; width: 100%; height: auto; margin: 0 auto; cursor: var(--cur-hand); }
 
 @media (max-width: 760px) {
   #comics .cm-card { padding: 12px 12px 14px; }
@@ -66,7 +66,7 @@
 #comics-note {
   /* bottom right: the top right of the ship is its wallet and its room bar */
   position: fixed; bottom: 16px; right: 16px; z-index: 8800; display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
-  max-width: min(420px, 92vw); padding: 10px 14px 11px; text-align: left; cursor: pointer;
+  max-width: min(420px, 92vw); padding: 10px 14px 11px; text-align: left; cursor: var(--cur-hand);
   font-family: Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif; color: #e9eef0;
   background: rgba(7, 9, 11, 0.96); border: 1px solid #e9eef0;
 }

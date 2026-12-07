@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SpaceLatch, spaceStep, speedKey, type SpaceContext } from '../src/ui/phaseKeys';
+import { CONFIRM_MS, SpaceLatch, spaceStep, speedKey, waveStep, type SpaceContext } from '../src/ui/phaseKeys';
+import { Sim } from '../src/sim/sim';
 import { DEFAULT_KEYS, rebind } from '../src/meta/keys';
 
 // Collins, Nov 22 2026: "space should go from the organ menu to the phase set up" — one step a press.
@@ -47,5 +48,25 @@ describe('speed keys (Bruno, Nov 27 2026)', () => {
     const p = rebind(k, 'pause', 'p')!;
     expect(speedKey(p, 'p', 1, 1)).toBe(0);
     expect(speedKey(p, ' ', 1, 1)).toBeNull();
+  });
+});
+
+// A playtester, Dec 7 2026: Space started the wave and the unspent war and science were lost.
+describe('the step into a wave that loses meat', () => {
+  it('asks first, and a second press in time starts it', () => {
+    const lost = { war: 12, science: 3 };
+    expect(waveStep(lost, 1000, 0)).toBe('ask');
+    expect(waveStep(lost, 1000 + CONFIRM_MS - 1, 1000 + CONFIRM_MS)).toBe('go');
+    expect(waveStep(lost, 1000 + CONFIRM_MS + 1, 1000 + CONFIRM_MS)).toBe('ask');
+  });
+  it('starts at once when nothing is lost', () => {
+    expect(waveStep({ war: 0, science: 0 }, 1000, 0)).toBe('go');
+  });
+  it('the sim says what the next wave start clears: nothing before wave 1, the meat after', () => {
+    const s = new Sim({ gridW: 50, gridH: 40, cellPx: 26, seed: 7, organStage: true });
+    s.meat.war = 20; s.meat.science = 5;
+    expect(s.meatLostAtWaveStart()).toEqual({ war: 0, science: 0 });
+    s.waveNumber = 1;
+    expect(s.meatLostAtWaveStart()).toEqual({ war: 20, science: 5 });
   });
 });

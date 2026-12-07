@@ -42,6 +42,27 @@ speed work. Only one of them (`75d64bfe`) touches a reported item (item 15). Bru
 | 17 | The premise is not real enough: why does an advanced civilization not use a probe, a virus or asteroids? Why does the planet not use nukes? | For the writers. The tester is halfway through the campaign. Check whether the lore answers this later, and whether it comes too late. |
 | 18 | The characters think at the level of Kimi K2.6 | Kimi K2.6 is the default live mind of the ship AI (`HANDOFF.md:1297`). The tester asks for a reason in the story for her limits. |
 
+## What was done (Dec 7, the batch Bruno chose)
+
+Bruno chose items 1, 2, 3, 4, 10 to 15. Each change was played in the dev page (`npm run dev`), and the desktop game
+passed `node tools/shot-desktop.mjs`. The screens are in `notes/screens/2026-12-07/`.
+
+| # | Change | Proof |
+|---|---|---|
+| 1 | With a limb card, a creep node or a spread in hand, the pointer picks the ground cell. A limb body does not take it (`IsoRenderer.toWorld(x, y, ground)`). A limb is eaten from its own cell. | In the page: 15 points on cell 524 picked the spitter on 525 before. A click there now grows a spitter on 524, and the front spitter stays. The eat prompt still shows on the spitter's own cell. |
+| 2 | A sling, lobber or bombard aims with the RIGHT button. A left click shows the limb clicked, or closes the panel. The bombard stays selected after its marker is set. The limb texts say "right-click". | In the page: a left click on a spitter with the bombard selected shows the spitter, and the marker does not move. A right click sets the marker. |
+| 3 | The step key asks before a wave that loses war or science. The start button turns yellow and says what is lost. A second press within 4 s starts the wave. Wave 1 and a wave with nothing to lose start at once. | `tests/phaseKeys.test.ts`. In the page: one press asked, the second press started wave 2. Screen: `space-asks-before-wave.jpg`. |
+| 4 | A bone claw cursor (a red one over what can be clicked) on every screen, and scroll bars in the game colours. 81 cursor rules use it. | In the page: both cursor pictures load at 32 by 32. The organ list shows the red scroll bar. |
+| 10 | MASS has a hover text on the wave line. Two messages say "meat" or "limb eaten", not "biomass". | Read in the page. |
+| 11 | A deposit says "Grow an organ OVER this cell to take it: paid once." A feature says the organ itself must TOUCH it. | In the page, on the Research Lab and the Sewer Main. |
+| 12 | Only an organ with a level shows "+1 level" beside a feature. A root says "no level: a root carries sharing, not levels". | In the page. Screen: `root-next-to-sewer-text.jpg`. |
+| 13 | The Brain Node and the Atrophy Gland say "come into your hand", not "drawn". So do the organ summary, the level card and the codex. | Read in the page. |
+| 14 | The summary stays at the foot of the column. The hover text takes the room between the board and the summary. | In the page, over all 30 organ cards: the summary title stayed at one height. At 1920 by 1080 every text fits. At 1024 by 768, 10 long texts scroll. Screen: `organ-stage-summary-at-foot.jpg`. |
+| 15 | The ✕ sends a `dismiss-alert` command, and the sim finds the live alert by its id. | `tests/groups.test.ts`. In the page: the ✕ closed an engineer alert, and it stayed closed. |
+
+The tests of the changed files pass: 69 of 69, with the placement guardrail. The other items wait for art or for the
+writers.
+
 ## What the tester liked
 
 - The social world: groups come in naturally, shown and not told.

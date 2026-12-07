@@ -60,14 +60,14 @@
 .hb-tally i { display: inline-block; width: 2px; height: 14px; background: var(--hb-ink); transform: rotate(8deg); }
 .hb-tally i:nth-child(5n) { width: 22px; height: 2px; margin-left: -22px; margin-top: 6px; transform: rotate(-20deg); }
 .hb-pin {
-  margin-top: 8px; width: 100%; font-family: var(--hb-hand); font-size: 16px; color: #051118; cursor: pointer;
+  margin-top: 8px; width: 100%; font-family: var(--hb-hand); font-size: 16px; color: #051118; cursor: var(--cur-hand);
   background: var(--hb-ink); border: none; border-radius: 3px; padding: 5px 8px; box-shadow: 0 0 10px rgba(120, 220, 255, 0.6);
 }
 .hb-page.pinned .hb-pin { background: transparent; color: var(--hb-ink); border: 1.5px dashed var(--hb-ink); box-shadow: none; }
 .hb-pin:hover { background: #fff; color: #051118; }
 .hb-jar { display: flex; flex-direction: column; gap: 6px; clear: both; }
 .hb-gene-chip {
-  display: grid; grid-template-columns: 18px 1fr; column-gap: 8px; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: 18px 1fr; column-gap: 8px; text-align: left; cursor: var(--cur-hand);
   font-family: var(--hb-hand); font-size: 15px; color: var(--hb-ink); background: transparent;
   border: 1px solid rgba(169, 236, 251, 0.35); padding: 4px 6px;
 }

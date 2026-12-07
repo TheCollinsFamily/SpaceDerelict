@@ -1,5 +1,5 @@
 /* THE NEWS BETWEEN RUNS AND THE ENDING FILMS (src/ui/newsreel.ts). Every word here is set in type. */
-#newsreel { position: fixed; inset: 0; z-index: 70; background: #000; cursor: pointer; transition: opacity 0.45s; animation: nr-in 0.4s ease-out; }
+#newsreel { position: fixed; inset: 0; z-index: 70; background: #000; cursor: var(--cur-hand); transition: opacity 0.45s; animation: nr-in 0.4s ease-out; }
 #newsreel.leaving { opacity: 0; pointer-events: none; }
 @keyframes nr-in { from { opacity: 0; } }
 .nr-film { position: absolute; inset: 0; overflow: hidden; box-shadow: inset 0 0 18vh rgba(0, 0, 0, 0.85); }
@@ -65,7 +65,7 @@
 .nr-endline { font: italic clamp(15px, 1.9vw, 28px) Georgia, "Times New Roman", serif; color: #f2dcc0; letter-spacing: 0.08em; text-align: center; padding: 0 8vw; }
 .nr-finale .nr-endline { font-size: clamp(18px, 2.6vw, 40px); }
 .nr-skip { position: absolute; right: 22px; bottom: calc(6vh + 14px); z-index: 9; font: 12px/1 Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 3px;
-  background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255, 255, 255, 0.35); padding: 8px 12px; cursor: pointer; }
+  background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255, 255, 255, 0.35); padding: 8px 12px; cursor: var(--cur-hand); }
 .nr-skip span { opacity: 0.6; margin-left: 6px; }
 
 /* Their paper: it spins in, as papers do in the pictures. */
@@ -101,7 +101,7 @@
 
 /* A leader's loose line (an aside) that can be heard (src/ui/lineVoice.ts): a small play button, the line lit while said. */
 [data-say] .say-btn { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 0 8px 0 0; padding: 0; vertical-align: -4px;
-  border: 1px solid rgba(255, 220, 150, 0.55); border-radius: 50%; background: rgba(0, 0, 0, 0.35); color: #ffdc96; font: 10px/1 "Segoe UI Symbol", sans-serif; cursor: pointer; }
+  border: 1px solid rgba(255, 220, 150, 0.55); border-radius: 50%; background: rgba(0, 0, 0, 0.35); color: #ffdc96; font: 10px/1 "Segoe UI Symbol", sans-serif; cursor: var(--cur-hand); }
 [data-say] .say-btn:hover { background: rgba(255, 220, 150, 0.18); }
 [data-say].said-now { text-shadow: 0 0 12px rgba(255, 220, 150, 0.35); color: #fff3d6; }
 [data-say].said-now .say-btn { background: rgba(255, 220, 150, 0.3); }

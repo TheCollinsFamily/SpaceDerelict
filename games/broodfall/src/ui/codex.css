@@ -7,7 +7,7 @@
   font-family: Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif; color: #e9eef0;
 }
 #codex.hidden { display: none; }
-#codex button { font-family: inherit; cursor: pointer; color: inherit; }
+#codex button { font-family: inherit; cursor: var(--cur-hand); color: inherit; }
 /* zoom multiplies vw and vh too: the limits are divided by the scale, or the card at LARGER is taller than the
    screen and its top is off it (Nov 30 2026, the same fault as the Settings card). */
 #codex .cx-card {
@@ -80,7 +80,7 @@
 #codex .cx-section { margin-top: 12px; }
 #codex .cx-section h4 { font-size: 11px; font-weight: 400; letter-spacing: 3px; color: var(--cx-dim); border-bottom: 1px solid var(--cx-faint); padding-bottom: 3px; margin: 0 0 6px; }
 #codex .cx-section p { margin: 0 0 5px; font-size: 13px; line-height: 1.4; }
-#codex .cx-section a { color: #9fe8f5; cursor: pointer; text-decoration: underline dotted; }
+#codex .cx-section a { color: #9fe8f5; cursor: var(--cur-hand); text-decoration: underline dotted; }
 #codex .cx-small { font-size: 12px !important; color: rgba(233, 238, 240, 0.75); }
 #codex .cx-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 #codex .cx-looks { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -106,5 +106,5 @@
 @media (max-width: 1100px) { #codex .cx-main { grid-template-columns: 1fr; } #codex .cx-detail { border-left: 0; padding-left: 0; } }
 #view-codex { font-size: 15px; }
 /* CODEX on a built limb's panel (index.html #inspect-head): opens the codex at that limb. */
-#inspect-codex { margin-left: auto; margin-right: 6px; background: none; border: 1px solid currentColor; cursor: pointer; font: inherit; font-size: 10px; letter-spacing: 1.5px; padding: 1px 6px; color: inherit; opacity: 0.7; }
+#inspect-codex { margin-left: auto; margin-right: 6px; background: none; border: 1px solid currentColor; cursor: var(--cur-hand); font: inherit; font-size: 10px; letter-spacing: 1.5px; padding: 1px 6px; color: inherit; opacity: 0.7; }
 #inspect-codex:hover { opacity: 1; }

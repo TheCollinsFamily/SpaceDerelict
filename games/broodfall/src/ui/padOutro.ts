@@ -258,7 +258,7 @@ export async function playPadOutro(outcome: PadOutcome, opts: { part2?: boolean 
   // Over everything, outside <body> (so it is not warped with it): the clip, and a catcher for the skip.
   const over = document.createElement('div');
   over.id = 'pad-outro';
-  over.style.cssText = 'position:fixed;inset:0;z-index:2147483600;overflow:hidden;cursor:pointer;background:transparent;';
+  over.style.cssText = 'position:fixed;inset:0;z-index:2147483600;overflow:hidden;cursor:var(--cur-hand);background:transparent;';
   const stage = document.createElement('div');
   stage.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;will-change:transform;';
   const video = document.createElement('video');

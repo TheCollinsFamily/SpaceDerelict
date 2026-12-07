@@ -2346,6 +2346,8 @@ export class Sim {
         const n = this.groups.order(cmd.who, this.groups.targetAt(cmd.at));
         return n > 0 ? { ok: true } : { ok: false, err: 'none of those units on the board' };
       }
+      case 'dismiss-alert':
+        return this.groups.dismiss(cmd.alertId) ? { ok: true } : { ok: false, err: 'that alert is gone' };
       case 'answer-alert': {
         const n = this.groups.answer(cmd.alertId);
         return n > 0 ? { ok: true } : { ok: false, err: 'no unit free to send' };
@@ -3364,6 +3366,20 @@ export class Sim {
     return !(e.kind === 'engineer' && (e.engState === 'build' || e.engState === 'tend'));
   }
 
+  /** A ROYAL LARDER keeps half of what would be lost (each copy half of the rest). */
+  private larderKeep(): number {
+    return 1 - Math.pow(1 - ROYAL.larderKeep, this.decrees.larder ?? 0);
+  }
+
+  /** The war and science that the next wave start clears (startSiege). Space asks before it starts a wave that loses
+   *  some (src/ui/phaseKeys.ts waveStep). `starting`: called from startSiege, where waveNumber already counts the wave. */
+  meatLostAtWaveStart(starting = false): { war: number; science: number } {
+    const wave = starting ? this.waveNumber : this.waveNumber + 1;
+    if (!this.cfg.organStage || wave <= 1) return { war: 0, science: 0 };
+    const keep = this.larderKeep();
+    return { war: Math.floor(this.meat.war * (1 - keep)), science: Math.floor(this.meat.science * (1 - keep)) };
+  }
+
   private startSiege(): void {
     this.phase = 'siege';
     this.phaseElapsed = 0;
@@ -3378,10 +3394,8 @@ export class Sim {
     // points are kept, and so is CHYME (the organs' currency, banked: DESIGN.md "Chyme").
     this.growCreepNodes('waveStart');
     if (this.cfg.organStage && this.waveNumber > 1) {
-      // A ROYAL LARDER keeps half of what would be lost (each copy half of the rest).
-      const keep = 1 - Math.pow(1 - ROYAL.larderKeep, this.decrees.larder ?? 0);
-      const war = Math.floor(this.meat.war * (1 - keep));
-      const science = Math.floor(this.meat.science * (1 - keep));
+      const keep = this.larderKeep();
+      const { war, science } = this.meatLostAtWaveStart(true);
       // SCIENCE LEFT UNSPENT IS RENDERED INTO CHYME (Nov 23 2026): late in a run the evolutions are bought and most of the
       // researchers' meat used to spoil here (60-86% of it in waves 9-11). Now the body renders it, scienceChymeRate
       // science to 1 chyme: a researcher eaten late still feeds the organs. War still spoils (it is the generic currency).

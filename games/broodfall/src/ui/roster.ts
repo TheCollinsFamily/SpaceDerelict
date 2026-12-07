@@ -229,7 +229,7 @@ export function installRoster(hooks: RosterHooks): Roster {
           const res = hooks.sim().issue({ kind: 'answer-alert', alertId: a.id });
           hooks.hint(res.ok ? `SENT: ${a.who.filter((k) => UNIT_KINDS.find((x) => x.kind === k)!.list(hooks.sim()).length).map((k) => KIND_WORD[k]).join(' + ')}` : String(res.err).toUpperCase());
         });
-        t.querySelector('.ua-x')!.addEventListener('click', (ev) => { ev.stopPropagation(); a.answered = true; });
+        t.querySelector('.ua-x')!.addEventListener('click', (ev) => { ev.stopPropagation(); hooks.sim().issue({ kind: 'dismiss-alert', alertId: a.id }); });
         toasts.appendChild(t);
         shownAlerts.set(a.id, t);
       }

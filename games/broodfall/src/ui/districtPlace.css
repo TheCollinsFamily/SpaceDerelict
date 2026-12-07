@@ -23,7 +23,7 @@ html.reduce-motion #place-district .pd-why.shake { animation: none; }
 #place-district .pd-btns { display: flex; gap: 6px; }
 #place-district button {
   font-family: "Anton", Impact, "Arial Black", sans-serif; letter-spacing: 1px; font-size: 12px;
-  background: var(--ink, #26200f); color: var(--panel, #b8a878); border: none; padding: 5px 10px; cursor: pointer;
+  background: var(--ink, #26200f); color: var(--panel, #b8a878); border: none; padding: 5px 10px; cursor: var(--cur-hand);
 }
 #place-district button:hover { background: #3a3118; color: #fff; }
 

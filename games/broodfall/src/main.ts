@@ -36,9 +36,9 @@ import { canLandOnBoard, endingFor, landingBoardSeed, landingDecision, landingSe
 import { ConsoleMenu } from './ui/menu';
 import { addRunButton, installEdgeScroll, markSpeed, openSettings, settingsOpen } from './ui/settings';
 import { addCodexRunButton, codexOpen, openCodex } from './ui/codex';
-import { SpaceLatch, spaceStep, speedKey } from './ui/phaseKeys';
+import { CONFIRM_MS, SpaceLatch, spaceStep, speedKey, waveStep } from './ui/phaseKeys';
 import { actionOf, isKey, keyLabel, typing } from './meta/keys';
-import { keyFor } from './ui/keyText';
+import { kbd, keyFor, refreshKbds } from './ui/keyText';
 import { loadSettings, markSacrificeExplained, sacrificeExplained } from './meta/storage';
 import { explainerOpen, openSacrificeExplainer, shouldExplainSacrifice } from './ui/sacrificeExplainer';
 import { ORDER_CHOICES, choiceFrom, directiveFor, loadOrderChoice, orderText, saveOrderChoice, type OrderChoice } from './meta/skirmishOrder';
@@ -423,10 +423,10 @@ function updateHint(): void {
     hud.setHint('SPREAD: click claimed ground within this node\'s reach — its child carries the same strain · Esc cancels');
   } else if (armedThrower !== null) {
     hud.setHint(armedThrower.family === 'sling'
-      ? 'SPORE SLING ARMED: click any claimed ground in range — the clot seeds new skin to build on (right-click cancels)'
+      ? 'SPORE SLING: RIGHT-CLICK any claimed ground in range — the clot seeds new skin to build on · left-click elsewhere or Esc closes'
       : armedThrower.family === 'lobber'
-        ? 'BILE LOBBER ARMED: click ground in range — the volley detonates on whatever stands there (right-click cancels)'
-        : 'BOMBARD: click ground in range to set its MARKER — it shells that spot whenever the hive is there (right-click cancels)');
+        ? 'BILE LOBBER: RIGHT-CLICK ground in range — the volley detonates on whatever stands there · left-click elsewhere or Esc closes'
+        : 'BOMBARD: RIGHT-CLICK ground in range to set its MARKER — it shells that spot whenever the hive is there · left-click elsewhere or Esc closes');
   } else if (selectedCard !== null && hoverDonorId !== null) {
     const donor = sim.towers.find((t) => t.id === hoverDonorId);
     if (donor && donor.family === 'tap') {
@@ -1050,8 +1050,33 @@ function showShip(): void {
 
 // ---------- input on the board ----------
 
+/** Something in hand that goes onto a cell (a limb card, a creep node, a spread): the cell is picked on the ground, and a
+ *  limb's body in front of it does not take the click (IsoRenderer.toWorld). A limb is then eaten from its own cell. */
+function placingOnGround(): boolean {
+  return (selectedCard !== null && armedOrgan === null) || armedNode !== null || armedSpread !== null;
+}
+
+/** A right click with a sling, lobber or bombard selected: throw at, or set the marker on, the ground under the pointer.
+ *  A limb standing there does not take the click. A thrower that has thrown waits for its recharge. The bombard stays
+ *  selected, so its marker can be moved again. */
+function aimThrower(clientX: number, clientY: number): void {
+  if (armedThrower === null) return;
+  const w = renderer.toWorld(clientX, clientY, true);
+  const cell = sim.cellAt(w.x, w.y);
+  const res = sim.issue(armedThrower.family === 'sling'
+    ? { kind: 'sling-throw', towerId: armedThrower.id, cell }
+    : armedThrower.family === 'lobber'
+      ? { kind: 'bile-throw', towerId: armedThrower.id, cell }
+      : { kind: 'set-marker', towerId: armedThrower.id, cell });
+  if (!res.ok) { hud.setHint(String(res.err).toUpperCase()); return; }
+  if (armedThrower.family === 'bombard') { hud.setHint('MARKER SET — right-click again to move it'); return; }
+  armedThrower = null;
+  renderer.slingArm = null;
+  updateHint();
+}
+
 function handleCanvasClick(clientX: number, clientY: number): void {
-  const w = renderer.toWorld(clientX, clientY);
+  const w = renderer.toWorld(clientX, clientY, placingOnGround());
   const cell = sim.cellAt(w.x, w.y);
 
   // A picked plinth raises what is clicked.
@@ -1094,24 +1119,18 @@ function handleCanvasClick(clientX: number, clientY: number): void {
     }
   }
 
-  // An armed sling/lobber throws at whatever claimed ground is clicked.
+  // A selected sling, lobber or bombard aims with the RIGHT button (aimThrower). A left click does what it does with
+  // nothing selected: it shows the limb clicked, or closes the panel. A left click aimed the bombard before, so a click
+  // on a limb to look at it moved the marker (a playtester, Dec 7 2026).
   if (armedThrower !== null) {
-    const res = sim.issue(armedThrower.family === 'sling'
-      ? { kind: 'sling-throw', towerId: armedThrower.id, cell }
-      : armedThrower.family === 'lobber'
-        ? { kind: 'bile-throw', towerId: armedThrower.id, cell }
-        : { kind: 'set-marker', towerId: armedThrower.id, cell });
-    if (res.ok) {
-      armedThrower = null;
-      renderer.slingArm = null;
-      updateHint();
-    }
-    return;
+    armedThrower = null;
+    renderer.slingArm = null;
+    updateHint();
   }
 
   if (selectedCard === null && armedOrgan === null) {
     // Clicking one of your limbs opens its panel (hp, traits, targeting).
-    // A sling or lobber ALSO arms its throw — object-initiated, no mode button.
+    // A sling, lobber or bombard is also selected to aim: a right click on the ground then throws or sets the marker.
     const clicked = towerNearWorld(w.x, w.y);
     if (clicked) {
       const t = sim.towers.find((x) => x.id === clicked.id)!;
@@ -1717,7 +1736,8 @@ async function boot(): Promise<void> {
   // cursor; otherwise it cancels. (Esc always cancels.)
   renderer.app.canvas.addEventListener('contextmenu', (ev) => {
     ev.preventDefault();
-    const w = renderer.toWorld(ev.clientX, ev.clientY);
+    if (armedThrower !== null) { aimThrower(ev.clientX, ev.clientY); return; }
+    const w = renderer.toWorld(ev.clientX, ev.clientY, placingOnGround());
     // With a card in hand, right-click turns it even over one of your limbs: it dropped the card there before (Dec 2 2026).
     if (selectedCard !== null && armedOrgan === null) {
       // The ground a long or shaped limb takes turns with it: placed again, and checked again.
@@ -1776,14 +1796,14 @@ async function boot(): Promise<void> {
       return;
     }
     if (armedNode !== null && sim.nodeStock[armedNode]) {
-      const wn = renderer.toWorld(ev.clientX, ev.clientY);
+      const wn = renderer.toWorld(ev.clientX, ev.clientY, true);
       const cn = sim.cellAt(wn.x, wn.y);
       const st = sim.nodeStock[armedNode];
       renderer.preview = { cell: cn, kind: 'node', valid: sim.canPlaceNode(cn, st.reach), radius: st.radius };
       return;
     }
     if (armedSpread !== null) {
-      const wn = renderer.toWorld(ev.clientX, ev.clientY);
+      const wn = renderer.toWorld(ev.clientX, ev.clientY, true);
       const cn = sim.cellAt(wn.x, wn.y);
       const p = sim.creepSources.find((s) => s.id === armedSpread);
       if (p) renderer.preview = { cell: cn, kind: 'node', valid: sim.canSpreadTo(p, cn), radius: p.strain?.radius ?? 3, from: p.cell };
@@ -1826,11 +1846,11 @@ async function boot(): Promise<void> {
         renderer.donorHighlightId = null;
       }
       // One of your limbs under the pointer, nothing armed: its stat card beside it.
-      const lt = !hovered && !site && armedThrower === null ? towerNearWorld(wh.x, wh.y) : null;
+      const lt = !hovered && !site ? towerNearWorld(wh.x, wh.y) : null;
       if (lt) hoverLimbStats(lt.id, ev.clientX, ev.clientY);
       return;
     }
-    const w = renderer.toWorld(ev.clientX, ev.clientY);
+    const w = renderer.toWorld(ev.clientX, ev.clientY, placingOnGround());
     const cell = sim.cellAt(w.x, w.y);
     // Hovering one of your limbs with a card armed shows the cannibalize
     // affordance instead of a placement preview.
@@ -1857,7 +1877,19 @@ async function boot(): Promise<void> {
   });
 
   const callEarlyBtn = document.getElementById('call-early')! as HTMLButtonElement;
-  callEarlyBtn.addEventListener('click', () => sim.issue({ kind: 'call-early' }));
+  const callEarlyHtml = callEarlyBtn.innerHTML;
+  // The step key asks once before a wave that clears unspent meat (src/ui/phaseKeys.ts waveStep): the button says what
+  // is lost until the second press, or until CONFIRM_MS passes.
+  let waveAskedUntil = 0;
+  let waveAskTimer = 0;
+  const endWaveAsk = (): void => {
+    waveAskedUntil = 0;
+    clearTimeout(waveAskTimer);
+    callEarlyBtn.classList.remove('asking');
+    callEarlyBtn.innerHTML = callEarlyHtml;
+    refreshKbds(callEarlyBtn);
+  };
+  callEarlyBtn.addEventListener('click', () => { endWaveAsk(); sim.issue({ kind: 'call-early' }); });
   // Space is ONE step forward between waves (src/ui/phaseKeys.ts): the organ stage -> the surface (place limbs) ->
   // the wave. One press one step: it must come up before it can step again.
   const spaceLatch = new SpaceLatch();
@@ -1871,8 +1903,18 @@ async function boot(): Promise<void> {
     ev.preventDefault();
     if (!spaceLatch.press(ev.repeat)) return;
     (document.activeElement as HTMLElement | null)?.blur?.();
-    if (step === 'surface') document.getElementById('under-done')!.click();
-    else callEarlyBtn.click();
+    if (step === 'surface') { document.getElementById('under-done')!.click(); return; }
+    const lost = sim.meatLostAtWaveStart();
+    if (waveStep(lost, performance.now(), waveAskedUntil) === 'ask') {
+      waveAskedUntil = performance.now() + CONFIRM_MS;
+      callEarlyBtn.classList.add('asking');
+      const what = [lost.war > 0 ? `${lost.war} WAR` : '', lost.science > 0 ? `${lost.science} SCI` : ''].filter(Boolean).join(' + ');
+      callEarlyBtn.innerHTML = `${kbd('step')} AGAIN: START THE WAVE, LOSE ${what}`;
+      clearTimeout(waveAskTimer);
+      waveAskTimer = window.setTimeout(endWaveAsk, CONFIRM_MS);
+      return;
+    }
+    callEarlyBtn.click();
   });
   // The speed keys: Z X V are the 1× 3× 8× buttons, and Space pauses and plays again when it has no step to take (the
   // step listener above takes it first, and marks it taken). All of them are the player's to change (src/meta/keys.ts).

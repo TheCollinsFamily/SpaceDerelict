@@ -87,7 +87,7 @@
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
 }
 #art-notice.hidden { display: none; }
-#art-notice button { font: inherit; font-size: 10px; margin-left: 8px; background: #f0e2c8; color: #3a1208; border: none; padding: 2px 8px; cursor: pointer; }
+#art-notice button { font: inherit; font-size: 10px; margin-left: 8px; background: #f0e2c8; color: #3a1208; border: none; padding: 2px 8px; cursor: var(--cur-hand); }
 
 /* ---- the report's pictures ---- */
 .debrief-card { max-width: min(1000px, calc(100% - 32px)) !important; max-height: calc(100% - 24px); overflow: auto; padding: 22px 28px !important; }

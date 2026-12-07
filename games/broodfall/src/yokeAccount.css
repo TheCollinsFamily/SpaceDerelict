@@ -5,7 +5,7 @@
 .cp-acct-note.bad { border-left-color: #e0846a; background: rgba(224, 132, 106, 0.1); }
 .cp-acct-k { font-size: 9px; letter-spacing: 2px; opacity: 0.75; white-space: nowrap; }
 .cp-acct-v { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cp-acct button { font: inherit; cursor: pointer; }
+.cp-acct button { font: inherit; cursor: var(--cur-hand); }
 .cp-acct-small, .cp-acct-btns button:not(.screen-btn) {
   font-size: 10px !important; letter-spacing: 1px; padding: 3px 8px; background: none;
   border: 1px solid var(--line, currentColor); color: inherit; opacity: 0.9;

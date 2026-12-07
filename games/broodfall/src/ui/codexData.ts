@@ -153,7 +153,7 @@ export function codexEntries(): CodexEntry[] {
       size: !s.span ? 'one' : s.span[0] === s.span[1] ? 'big' : 'long', cells,
       directional: !!s.directional, drawn: s.weight > 0, weight: s.weight,
       traits: traitsOf(s), donor: PIP_DESC[s.family], pipClass: PIP_CLASS[s.family],
-      unlockedBy: s.weight === 0 ? (s.family === 'cage' ? 'never drawn: the Puppet Queen experiment hands it out' : 'never drawn: the Seeding Gland grows it')
+      unlockedBy: s.weight === 0 ? (s.family === 'cage' ? 'never in your hand by chance: the Puppet Queen experiment hands it out' : 'never in your hand by chance: the Seeding Gland grows it')
         : theme?.name ?? 'not unlocked by any organ',
       signatureOf,
       themeMates: (theme?.unlocks ?? []).filter((f) => f !== s.family),

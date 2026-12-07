@@ -190,6 +190,25 @@ describe('alerts, SEND and AUTO', () => {
     expect(s.groups.alerts.find((a) => a.id === al!.id)?.answered).toBe(true);
   });
 
+  it('the ✕ closes an alert for good, seconds after it came, and sends no one (Dec 7 2026)', () => {
+    const s = withWarriors();
+    s.groups.stance.warrior = 'off';
+    s.groups.stance.harrier = 'off';
+    const e = (s as unknown as Spawner).spawnEnemy('engineer');
+    e.pos = streetAway(s, s.bodyPoint(), 200);
+    for (let i = 0; i < 15; i++) { s.tick(); s.takeEvents(); }
+    const shown = s.groups.alerts.find((a) => a.kind === 'engineer')!;
+    expect(shown).toBeTruthy();
+    // Three seconds on: the list holds a new copy, and the toast's own copy is stale.
+    for (let i = 0; i < 31; i++) { s.tick(); s.takeEvents(); }
+    expect(s.groups.alerts.includes(shown)).toBe(false);
+    expect(s.issue({ kind: 'dismiss-alert', alertId: shown.id }).ok).toBe(true);
+    for (let i = 0; i < 31; i++) { s.tick(); s.takeEvents(); }
+    const live = s.groups.alerts.find((a) => a.id === shown.id);
+    expect(live?.answered).toBe(true);
+    expect(s.groups.sorties.size).toBe(0);
+  });
+
   it('the old AUTO switch still works: off is the OFF stance, on gives the kind its usual stance', () => {
     const s = withWarriors();
     expect(s.groups.auto.warrior).toBe(true); // warriors answer by default (DEFEND)

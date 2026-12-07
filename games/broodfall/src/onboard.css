@@ -3,7 +3,7 @@
    the ship: YOKE's intercom, the dark Directive Desk, the room she points at, his quarters. */
 
 /* ---- the opening cinematic: a 1950s monster film's trailer, titles set in type ---- */
-#intro { position: fixed; inset: 0; z-index: 60; background: #000; cursor: pointer; transition: opacity 0.45s; }
+#intro { position: fixed; inset: 0; z-index: 60; background: #000; cursor: var(--cur-hand); transition: opacity 0.45s; }
 #intro.leaving { opacity: 0; pointer-events: none; }
 .intro-film { position: absolute; inset: 0; overflow: hidden; }
 .intro-film::before, .intro-film::after {
@@ -42,7 +42,7 @@
 .intro-film { box-shadow: inset 0 0 18vh rgba(0, 0, 0, 0.8); }
 .intro-skip {
   position: absolute; right: 22px; bottom: calc(7vh + 14px); z-index: 6; font: 12px/1 Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 3px;
-  background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255, 255, 255, 0.35); padding: 8px 12px; cursor: pointer;
+  background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.8); border: 1px solid rgba(255, 255, 255, 0.35); padding: 8px 12px; cursor: var(--cur-hand);
 }
 .intro-skip span { opacity: 0.6; margin-left: 6px; }
 .intro-skip:hover { color: #fff; border-color: #fff; }
@@ -58,7 +58,7 @@ html.reduce-motion #intro .intro-title { transition: opacity 0.3s; transform: no
 html.reduce-motion #intro .intro-grain { animation: none; }
 
 /* ---- the reveal after mission 1: the ship, lifelike, and the second half of the line ---- */
-#reveal { position: fixed; inset: 0; z-index: 61; background: #000; cursor: pointer; transition: opacity 0.6s; }
+#reveal { position: fixed; inset: 0; z-index: 61; background: #000; cursor: var(--cur-hand); transition: opacity 0.6s; }
 #reveal.leaving { opacity: 0; pointer-events: none; }
 .rv-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.2s, filter 1.2s; }
 #reveal.gentle .rv-v { animation: none; }
@@ -124,7 +124,7 @@ body:has(#menu.console-menu:not(.hidden)) #topbar, body:has(#menu.console-menu:n
 .menu-list { display: flex; flex-direction: column; gap: 6px; }
 .menu-item {
   display: block; width: 100%; text-align: left; font: 300 18px/1 inherit; font-family: inherit; letter-spacing: 5px; text-transform: uppercase;
-  padding: 11px 14px; color: #e9eef0; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(235, 245, 248, 0.22); cursor: pointer;
+  padding: 11px 14px; color: #e9eef0; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(235, 245, 248, 0.22); cursor: var(--cur-hand);
   transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
 .menu-item:hover, .menu-item:focus-visible { background: #e9eef0; color: #07090b; border-color: #fff; outline: none; }
@@ -135,13 +135,13 @@ body:has(#menu.console-menu:not(.hidden)) #topbar, body:has(#menu.console-menu:n
 .menu-row { display: flex; gap: 6px; align-items: stretch; }
 .menu-row .menu-item { flex: 1; }
 #menu.console-menu .ent-picker { margin: 0; flex-wrap: nowrap; gap: 4px; }
-#menu.console-menu .ent-opt { background: none; color: #e9eef0; border: 1px solid rgba(235, 245, 248, 0.3); font: 11px Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 1px; padding: 0 8px; cursor: pointer; }
+#menu.console-menu .ent-opt { background: none; color: #e9eef0; border: 1px solid rgba(235, 245, 248, 0.3); font: 11px Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 1px; padding: 0 8px; cursor: var(--cur-hand); }
 #menu.console-menu .ent-opt.on { background: #e9eef0; color: #07090b; }
 /* The skirmish's ORDER (src/main.ts wireOrderPicker): four plain buttons under SKIRMISH, the picked one's line and length below. */
 .order-picker { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; margin: 0 0 4px; }
 .order-label { font: 400 9px/1 Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 2.5px; color: rgba(233, 238, 240, 0.6); }
 .order-opts { display: flex; gap: 4px; flex-wrap: wrap; }
-.order-opt { background: none; color: #e9eef0; border: 1px solid rgba(235, 245, 248, 0.3); font: 11px/1 Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 1px; padding: 6px 8px; cursor: pointer; text-transform: uppercase; }
+.order-opt { background: none; color: #e9eef0; border: 1px solid rgba(235, 245, 248, 0.3); font: 11px/1 Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 1px; padding: 6px 8px; cursor: var(--cur-hand); text-transform: uppercase; }
 .order-opt:hover, .order-opt:focus-visible { border-color: #fff; outline: none; }
 .order-opt.on { background: #e9eef0; color: #07090b; border-color: #fff; }
 .order-line { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 10px; font: 12px/1.35 Bahnschrift, "Segoe UI", sans-serif; letter-spacing: 0.5px; color: rgba(233, 238, 240, 0.78); min-height: 16px; }
@@ -149,7 +149,7 @@ body:has(#menu.console-menu:not(.hidden)) #topbar, body:has(#menu.console-menu:n
 #ship .order-picker { margin: 0 auto 14px; max-width: 560px; }
 
 /* ---- the EAT A LIMB explainer (src/ui/sacrificeExplainer.ts): once, the first time a card is picked up with a limb to eat ---- */
-#explain-sacrifice { position: fixed; inset: 0; z-index: 58; background: rgba(3, 4, 5, 0.72); display: flex; align-items: center; justify-content: center; cursor: pointer; animation: ys-in 0.3s ease-out; transition: opacity 0.25s; padding: 16px; }
+#explain-sacrifice { position: fixed; inset: 0; z-index: 58; background: rgba(3, 4, 5, 0.72); display: flex; align-items: center; justify-content: center; cursor: var(--cur-hand); animation: ys-in 0.3s ease-out; transition: opacity 0.25s; padding: 16px; }
 #explain-sacrifice.leaving { opacity: 0; pointer-events: none; }
 #explain-sacrifice .xs-card {
   position: relative; width: min(560px, 100%); padding: 18px 22px 16px; color: #e9eef0; font-family: Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif;
@@ -167,7 +167,7 @@ body:has(#menu.console-menu:not(.hidden)) #topbar, body:has(#menu.console-menu:n
 #explain-sacrifice .xs-lines li { padding-left: 14px; position: relative; }
 #explain-sacrifice .xs-lines li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 5px; height: 5px; background: #ff6a55; }
 #explain-sacrifice .xs-lines b { color: #fff; font-weight: 600; }
-#explain-sacrifice .xs-ok { display: block; margin-left: auto; min-width: 120px; font: 400 15px/1 inherit; font-family: inherit; letter-spacing: 5px; padding: 10px 18px; color: #07090b; background: #e9eef0; border: 1px solid #fff; cursor: pointer; }
+#explain-sacrifice .xs-ok { display: block; margin-left: auto; min-width: 120px; font: 400 15px/1 inherit; font-family: inherit; letter-spacing: 5px; padding: 10px 18px; color: #07090b; background: #e9eef0; border: 1px solid #fff; cursor: var(--cur-hand); }
 #explain-sacrifice .xs-ok:hover, #explain-sacrifice .xs-ok:focus-visible { background: #fff; outline: 2px solid #ff6a55; outline-offset: 2px; }
 .menu-settings { display: none; flex-direction: column; gap: 4px; padding-left: 18px; border-left: 1px solid rgba(235, 245, 248, 0.2); }
 #menu.settings-open .menu-settings { display: flex; }
@@ -191,9 +191,9 @@ body:has(#menu.console-menu:not(.hidden)) #topbar, body:has(#menu.console-menu:n
 .cp-icom-panel { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .cp-icom-head { display: flex; align-items: center; justify-content: space-between; }
 .cp-icom-head .screen-kicker { color: var(--holo, #9fe8f5); letter-spacing: 3px; }
-.cp-icom-x { background: none; border: 1px solid rgba(235, 245, 248, 0.3); color: #e9eef0; cursor: pointer; font-size: 12px; padding: 3px 8px; }
+.cp-icom-x { background: none; border: 1px solid rgba(235, 245, 248, 0.3); color: #e9eef0; cursor: var(--cur-hand); font-size: 12px; padding: 3px 8px; }
 .cp-icom .cp-talk { max-height: 150px; min-height: 58px; overflow: auto; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(235, 245, 248, 0.22); color: #dff6fb; font-family: inherit; font-size: 13px; padding: 8px 10px; }
-.cp-icom.greeting .cp-talk { cursor: pointer; }
+.cp-icom.greeting .cp-talk { cursor: var(--cur-hand); }
 .cp-icom .cp-talk .yoke b { color: var(--holo, #9fe8f5); }
 .cp-icom .cp-talk .you { color: #fff; }
 .cp-icom-hint { font-size: 10px; letter-spacing: 2px; color: rgba(233, 238, 240, 0.5); text-transform: uppercase; }
@@ -271,7 +271,7 @@ body.first-mission.m1-surge #royal-surge, body.first-mission.m1-cannibal #pendin
 .ys-sub::before { content: 'YOKE (ship speakers): '; color: var(--holo, #9fe8f5); }
 
 /* ---- the boss's transmission (src/ui/bossCall.ts): his face on the comms screen ---- */
-#boss-call { position: fixed; inset: 0; z-index: 57; background: rgba(3, 4, 5, 0.78); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity 0.4s; animation: ys-in 0.4s ease-out; }
+#boss-call { position: fixed; inset: 0; z-index: 57; background: rgba(3, 4, 5, 0.78); display: flex; align-items: center; justify-content: center; cursor: var(--cur-hand); transition: opacity 0.4s; animation: ys-in 0.4s ease-out; }
 #boss-call.leaving { opacity: 0; pointer-events: none; }
 /* The picture is 16:9, so the panel's height follows its width. The third limit keeps the whole panel in a low window:
    the window's height (divided by the text scale: the panel has its zoom, and zoom multiplies vh), less 140px for the
@@ -302,7 +302,7 @@ body.first-mission.m1-surge #royal-surge, body.first-mission.m1-cannibal #pendin
 }
 #intro.begin .intro-begin button {
   font-family: "Rockwell Extra Bold", "Rockwell", Georgia, serif; font-size: clamp(28px, 4.4vw, 64px); letter-spacing: 0.08em;
-  color: #ffe9b8; background: transparent; border: 2px solid rgba(255, 233, 184, 0.75); padding: 0.35em 1.1em; cursor: pointer;
+  color: #ffe9b8; background: transparent; border: 2px solid rgba(255, 233, 184, 0.75); padding: 0.35em 1.1em; cursor: var(--cur-hand);
   text-shadow: 0 0 2px #2a0b00, 3px 4px 0 #3a0e04, 0 0 30px rgba(255, 120, 40, 0.55);
 }
 #intro.begin .intro-begin button:hover { border-color: #fff; color: #fff; }

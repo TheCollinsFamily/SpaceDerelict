@@ -963,6 +963,7 @@ export type Command =
   | { kind: 'group-order'; who: 'warrior' | 'mother' | 'mule' | 'infestor' | 'harrier' | 'all'; at: Vec }
   /** SEND: answer an alert with its responders. */
   | { kind: 'answer-alert'; alertId: number }
+  | { kind: 'dismiss-alert'; alertId: number }
   /** A unit kind answers alerts by itself (AUTO), or not. */
   | { kind: 'set-auto'; who: 'warrior' | 'mother' | 'mule' | 'infestor' | 'harrier'; on: boolean }
   /** What a unit kind does by itself (src/sim/groups.ts STANCES): off, defend, hunt (science, from cover), raid (bases). */

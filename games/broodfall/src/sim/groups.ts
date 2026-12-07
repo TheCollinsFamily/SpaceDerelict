@@ -254,6 +254,15 @@ export class Groups {
     return this.orderSome(units, target, false);
   }
 
+  /** Close an alert and send no one (its ✕). The alert is found by its id: raiseAlerts puts a new copy of each alert in
+   *  the list every second, so a toast's own copy goes stale (a playtester, Dec 7 2026: the ✕ did not close it). */
+  dismiss(alertId: number): boolean {
+    const al = this.alerts.find((x) => x.id === alertId);
+    if (!al) return false;
+    al.answered = true;
+    return true;
+  }
+
   /** Answer an alert with its responders (SEND). */
   answer(alertId: number): number {
     const al = this.alerts.find((x) => x.id === alertId);
