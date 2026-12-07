@@ -1802,6 +1802,20 @@ RFAB_API_BASE=http://localhost:3011 RFAB_CONNECT_JWT=<tester jwt> node tools/sho
     Measured in a siege: 16.5 ms of draw a frame before, 4.6 ms after. The pixels are the same, except after a
     camera pan: about 8 pixels on sprite edges differ by float rounding (at most 13 of 255). If you add a big layer
     that does not change often, make it a render group too.
+  - Dec 7: a picture with more than 4 million pixels goes to the graphics card in strips of 4 MB, one strip a frame
+    (`settleGpuOnly`, `src/render/gpuOnly.ts`). Before, the next stage of the core (up to 8547 x 8547, 290 MB) went
+    in one call, and the page stopped for 474 to 796 ms. The texture is identical: 0 bytes of 54 MB differ from a
+    whole send. `?strips=0` sends whole, as before.
+  - Dec 7: the hand cards and the roster portraits show a small copy of each atlas (`src/ui/smallArt.ts`). The copy
+    is made one time, at the size that the HUD shows it. Before, Chrome decoded the whole atlas (up to 32 MB) again
+    for many repaints, and the frame waited 90 to 550 ms. The copy uses the 'low' scale quality. It gives the same
+    picture as before, at most 3 of 255 apart. `?smallart=0` shows the atlas itself.
+  - The two changes above, on the desktop game, 30 s of a siege, 3 runs each: frames over 150 ms 8 → 1, blocked
+    time 2,027 → 403 ms, p99 frame 50 → 33 ms.
+  - Not fixed, because it is a look decision: a hand card with 3 lines of text or more makes the bottom bar taller.
+    Then the board canvas resizes and the camera zooms about 1.5%. The resize waits for the graphics card, up to
+    755 ms.
+  - Known: in a siege the game holds about 1,740 MB of textures on the graphics card. The GTX 1050 of Bruno has 2 GB.
 - Browser beats that start in the campaign should set
   `localStorage['broodfall-yoke'] = {"mode":"scripted"}`, so they neither spend tokens
   nor depend on the network.

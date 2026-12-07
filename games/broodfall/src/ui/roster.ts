@@ -18,6 +18,7 @@ import type { IsoRenderer } from '../render/isoRender';
 import type { Sim } from '../sim/sim';
 import { STANCES, STANCE_KINDS, UNIT_KINDS, type UnitKind, type Who } from '../sim/groups';
 import { artUrl } from '../render/art';
+import { onSmallArt, smallArt, swapSmallArt } from './smallArt';
 import { actionOf, typing, type KeyAction } from '../meta/keys';
 import { loadSettings } from '../meta/storage';
 import { kbd, keyFor } from './keyText';
@@ -75,6 +76,8 @@ export function installRoster(hooks: RosterHooks): Roster {
     for (const [k, v] of Object.entries(m.allies ?? {})) art.set(k, v);
     built = '';
   }).catch(() => { /* no art: the portraits stay lettered */ });
+  // A small copy of a unit's atlas is ready (src/ui/smallArt.ts): the portraits that show that atlas show the copy.
+  onSmallArt((atlas, copy) => swapSmallArt(el.querySelectorAll<HTMLElement>('[style*="background-image"]'), atlas, copy));
 
   const marks: Array<{ el: HTMLDivElement; x: number; y: number; until: number }> = [];
   const mark = (wx: number, wy: number, text: string): void => {
@@ -107,7 +110,7 @@ export function installRoster(hooks: RosterHooks): Roster {
     const sheet = a.cols * a.frame * scale;
     const x = (start % a.cols) * a.frame * scale + (a.frame * scale - size) / 2;
     const y = Math.floor(start / a.cols) * a.frame * scale + (a.frame * scale - size) * 0.62;
-    return `background-image:url(${artUrl(a.atlas)});background-size:${sheet}px auto;background-position:-${x}px -${y}px;${p.filter ? `filter:${p.filter};` : ''}`;
+    return `background-image:url(${smallArt(new URL(artUrl(a.atlas), document.baseURI).href, sheet)});background-size:${sheet}px auto;background-position:-${x}px -${y}px;${p.filter ? `filter:${p.filter};` : ''}`;
   };
 
   const rebuild = (present: Array<{ kind: UnitKind; n: number }>): void => {

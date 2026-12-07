@@ -10,6 +10,7 @@ import { artUrl, loadManifest, type LimbArt } from '../render/art';
 import { idleFrames, phaseOf } from '../render/idleClock';
 import { aliveSwitchedOn } from './alive';
 import { setStyle, setText } from './dom';
+import { onSmallArt, smallArt, swapSmallArt } from './smallArt';
 
 /** The limbs' baked pictures, once the manifest has loaded: a card shows its limb (null: text only). */
 let limbArt: Record<string, LimbArt> | null = null;
@@ -20,8 +21,9 @@ function cardArt(family: string, size: number): string {
   if (!a) return '';
   const i = a.anims.idle.start;
   const k = size / a.frame;
-  const url = new URL(artUrl(a.atlas), document.baseURI).href;
-  return `background-image:url("${url}");background-size:${a.cols * a.frame * k}px auto;background-position:-${(i % a.cols) * size}px -${Math.floor(i / a.cols) * size}px`;
+  const sheet = a.cols * a.frame * k;
+  const url = smallArt(new URL(artUrl(a.atlas), document.baseURI).href, sheet);
+  return `background-image:url("${url}");background-size:${sheet}px auto;background-position:-${(i % a.cols) * size}px -${Math.floor(i / a.cols) * size}px`;
 }
 
 /**
@@ -271,6 +273,8 @@ export class Hud {
 
   constructor(cb: HudCallbacks) {
     void loadManifest().then((m) => { limbArt = m?.limbs ?? null; this.lastHandKey = ''; });
+    // A small copy of a limb's atlas is ready (src/ui/smallArt.ts): the cards that show that atlas show the copy.
+    onSmallArt((atlas, copy) => swapSmallArt(this.el.hand.querySelectorAll<HTMLElement>('.card-art'), atlas, copy));
     this.cb = cb;
     for (const btn of document.querySelectorAll<HTMLElement>('.organ-btn[data-organ]')) {
       btn.addEventListener('click', () => {
@@ -713,6 +717,9 @@ export class Hud {
       + `|${this.selectedCard}`;
     if (handKey !== this.lastHandKey) {
       this.lastHandKey = handKey;
+      // The small copies of every limb this hand can draw are made ahead, so a new card shows its copy at once.
+      const odds = sim.drawWeights();
+      for (const f of Object.keys(odds) as TowerFamily[]) if (odds[f] > 0) cardArt(f, 64);
       this.el.hand.innerHTML = '';
       sim.hand.forEach((card, i) => {
         const spec = towerSpec(card.family);
