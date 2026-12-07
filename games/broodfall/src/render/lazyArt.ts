@@ -54,6 +54,22 @@ export class LazyArt<A, V> implements Iterable<[string, V]> {
     return Promise.all([...ids].map((id) => this.want(id))).then(() => undefined);
   }
 
+  /**
+   * Takes a piece of art out (to free its files: BoardArtSet.dropUnit, dropLimb). The next `get` loads it again.
+   * A load still going is left to finish: its art comes in as usual.
+   */
+  drop(id: string): V | undefined {
+    const v = this.done.get(id);
+    if (v === undefined) return undefined;
+    this.done.delete(id);
+    this.asked.delete(id);
+    this.dropped++;
+    return v;
+  }
+
+  /** How many pieces of art were taken out so far (the beats). */
+  dropped = 0;
+
   /** The ids asked for so far, in or not. */
   get askedFor(): string[] { return [...this.asked.keys()]; }
 

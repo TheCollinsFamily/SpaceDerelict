@@ -83,3 +83,33 @@ describe('what a deployment needs soon', () => {
     expect(src).not.toMatch(/set\.limbs\.set\(id/);
   });
 });
+
+describe('art that left the board is freed (LazyArt.drop, IsoRenderer.freeUnusedArt)', () => {
+  it('a dropped piece is out, and the next ask loads it again', async () => {
+    let loads = 0;
+    const art = new LazyArt<number, { n: number }>({ a: 1 }, async () => ({ n: ++loads }));
+    await art.want('a');
+    expect(art.get('a')).toEqual({ n: 1 });
+    expect(art.drop('a')).toEqual({ n: 1 });
+    expect(art.has('a')).toBe(false);
+    expect(art.dropped).toBe(1);
+    expect(art.get('a')).toBeUndefined(); // starts the load again
+    await art.want('a');
+    expect(art.get('a')).toEqual({ n: 2 });
+  });
+
+  it('dropping a piece that is not in does nothing', () => {
+    const art = new LazyArt<number, number>({ a: 1 }, async () => 1);
+    expect(art.drop('a')).toBeUndefined();
+    expect(art.dropped).toBe(0);
+  });
+
+  it('the board never frees what the hand, the board or the next wave needs, nor what a sprite on the stage draws', () => {
+    const src = readFileSync(join(__dirname, '..', 'src', 'render', 'isoRender.ts'), 'utf8');
+    const body = src.slice(src.indexOf('private freeUnusedArt('), src.indexOf('private freeUnusedArt(') + 1600);
+    expect(body).toMatch(/walk\(this\.app\.stage\)/);
+    expect(body).toMatch(/needs\.units\.includes/);
+    expect(body).toMatch(/needs\.limbs\.includes/);
+    expect(body).toMatch(/FREE_AFTER_MS/);
+  });
+});

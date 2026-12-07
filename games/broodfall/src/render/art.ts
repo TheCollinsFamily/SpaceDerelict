@@ -281,6 +281,22 @@ export class BoardArtSet {
       .catch(() => { this.failed.push(art.atlas); });
     return undefined;
   }
+  /**
+   * Frees a unit's atlas, every page of it (IsoRenderer.freeUnusedArt: nothing on the board draws from it). Nothing may
+   * draw from it after this. The next `units.get` loads it again.
+   */
+  dropUnit(id: string): void {
+    const u = this.units.drop(id);
+    if (u) for (const file of [u.art.atlas, ...(u.art.pages ?? [])]) unloadArt(file);
+  }
+
+  /** Frees a limb's atlas, or that of an upgrade look (`<family>@<key>`), as dropUnit. */
+  dropLimb(name: string): void {
+    const l = this.limbs.drop(name);
+    if (l) unloadArt(l.art.atlas);
+    this.variantAsked.delete(name);
+  }
+
   /** The effects and the donor parts (named sprites), when they loaded. */
   fx = new Map<'effects' | 'parts' | 'tongue', { atlas: Atlas; sprites: FxSheet['sprites'] }>();
 

@@ -1768,6 +1768,16 @@ RFAB_API_BASE=http://localhost:3011 RFAB_CONNECT_JWT=<tester jwt> node tools/sho
   - Measured with `node tools/measure/ram.mjs` (the whole headless browser): main menu 2.1 → 1.3 GB, ship
     2.3 → 1.6 GB, a run at wave 5 5.2 → 3.3 GB, at wave 6 3.7 GB (5.2 GB with both copies kept, `?copies=keep`). The
     graphics card holds equal pixels with one copy and with both (`window.broodfall.artHeld(8)`).
+  - PixiJS never collects a picture held on the graphics card only (`autoGarbageCollect = false`). PixiJS frees a
+    picture not drawn for a minute, and sends it again from the copy in the page. That copy is closed, so the picture
+    came back empty (a prop back on the screen after a minute was not drawn). The game frees these pictures itself.
+  - The board frees the art of a unit or a limb that is gone (`IsoRenderer.freeUnusedArt`): not on the board, not in
+    the hand, not in the next wave, and not drawn for 30 s. The board loads it again if it comes back. `?free=0` keeps
+    all art.
+  - `?art=aegis,carapace` loads extra units and limbs on top of the art of the deployment. The `run-extra` scenario
+    of the measure tool uses it to prove that the freeing works. `window.broodfall.artHeld().freed` gives what was
+    freed, and the count of plain marks (a unit or a limb drawn before its art was in). In a 3-wave run the plain
+    marks were the same with and without the freeing.
 - Browser beats that start in the campaign should set
   `localStorage['broodfall-yoke'] = {"mode":"scripted"}`, so they neither spend tokens
   nor depend on the network.

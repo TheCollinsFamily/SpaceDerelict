@@ -10,8 +10,11 @@
  * A guard reads the PC's free RAM each 0.3 s and closes the browser below 2.7 GB available (other sessions share the PC).
  *
  *   node tools/measure/ram.mjs [menu ship run run-keep]     (own dev server on BROODFALL_PORT, default 5293)
+ * `run-all`: the run with every limb and unit loaded at its start (?art=all): freeing must take the unused ones out.
+ * `run-extra`: the run with 3 units and 2 limbs it never draws loaded at its start: all 5 must be freed.
+ * `run-nofree`: the run with no unit or limb atlas freed (?free=0), to compare RAM and plain marks.
  * `run-keep`: the run with both copies of each picture kept (?copies=keep, src/render/gpuOnly.ts off), to compare.
- * BROODFALL_RAM_WAVES=<n>: the run stops at wave n (6). At its end the run checks the pixels of 8 pictures held on the
+ * BROODFALL_RAM_WAVES=<n>: the run stops at wave n (6). BROODFALL_RAM_IDLE=<s>: the page runs on s seconds first. At its end the run checks the pixels of 8 pictures held on the
  * graphics card only against their files (window.broodfall.artHeld).
  * Out: one line per sample, and a summary at the end. BROODFALL_RAM_JSON=<file> writes the summary as JSON too.
  */
@@ -132,10 +135,20 @@ async function run(page, sample) {
   }
   await page.waitForTimeout(5000);
   sample('end');
+  // BROODFALL_RAM_IDLE=<s>: the page runs on for that long before the check, so that PixiJS's collector (60 s unused,
+  // run every 30 s) has its turn: a picture held on the graphics card only must come back whole after it.
+  const idleS = Number(process.env.BROODFALL_RAM_IDLE || 0);
+  for (let s = 0; s < idleS; s += 15) {
+    await page.waitForTimeout(15000);
+    const f = await page.evaluate(async () => (await window.broodfall.artHeld?.())?.freed).catch(() => null);
+    sample(f ? `idle, freed ${f.freedUnits} units ${f.freedLimbs} limbs, unused ${f.unused.length}, loaded ${f.loaded.length}` : 'idle');
+  }
   // The art held on the graphics card only, and its pixels there against the files (src/render/gpuOnly.ts).
   const held = await page.evaluate(() => window.broodfall.artHeld?.(8)).catch((e) => ({ error: String(e) }));
   if (held) {
     console.log(`  held on the graphics card only: ${held.held}, waiting: ${held.waiting}, core stages: ${JSON.stringify(held.core)}`);
+    if (held.freed) console.log(`  freed atlases: ${held.freed.freedUnits} units, ${held.freed.freedLimbs} limbs. Plain marks drawn (things x frames): ${held.freed.plainUnits} units, ${held.freed.plainLimbs} limbs`);
+    if (held.freed) console.log(`  loaded: ${held.freed.loaded.join(' ')}\n  unused now: ${held.freed.unused.join(' ') || '-'}`);
     for (const c of held.checked ?? []) console.log(`    ${c.url.split('/art/')[1]}: ${c.same}/${c.pixels} pixels equal, worst difference ${c.worst} opaque, ${c.worstAny} any`);
     if (held.error) console.log(`  artHeld: ${held.error}`);
   }
@@ -170,6 +183,13 @@ try {
   if (want('ship')) out.push(await measure('ship', '?campaign=ship&open=1', idle(40)));
   if (want('run')) out.push(await measure('run', '?auto=1&seed=7&landing=0', run));
   // The same run with both copies of each picture kept (src/render/gpuOnly.ts off): what that change alone saves.
+  // Every limb and unit loaded at the start (?art=all), most of them never drawn: freeing must take them out after
+  // 30 s, without a plain mark on the board.
+  if (only.includes('run-all')) out.push(await measure('run-all', '?auto=1&seed=7&landing=0&art=all', run));
+  // Lighter: five limbs and units this run never draws, loaded at its start. All five must be freed.
+  if (only.includes('run-extra')) out.push(await measure('run-extra', '?auto=1&seed=7&landing=0&art=aegis,carapace,flametrooper,amp,choir', run));
+  // The same run with no atlas freed (?free=0, IsoRenderer.freeUnusedArt off): what freeing saves, and its plain marks.
+  if (only.includes('run-nofree')) out.push(await measure('run-nofree', '?auto=1&seed=7&landing=0&free=0', run));
   if (only.includes('run-keep')) out.push(await measure('run-keep', '?auto=1&seed=7&landing=0&copies=keep', run));
 } finally {
   // The whole group: npx, and the vite under it.

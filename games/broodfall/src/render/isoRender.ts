@@ -9,7 +9,7 @@
  * Anything without art is drawn as its old shape, so the game plays the same with any part
  * of the art missing.
  */
-import { Application, Container, Graphics, Matrix, Rectangle, Sprite, Texture, UPDATE_PRIORITY } from 'pixi.js';
+import { Application, Container, Graphics, Matrix, Rectangle, Sprite, Texture, UPDATE_PRIORITY, type TextureSource } from 'pixi.js';
 import { CellType, PLATE } from '../sim/citymap';
 import { Sim, enemySpec, towerSpec, towerStats } from '../sim/sim';
 import { footprintOf } from '../sim/footprint';
@@ -46,6 +46,10 @@ import { coatAlpha, wallCoat } from './streetCreep';
 
 /** The old marks were drawn for a 26 px cell; on this board they are drawn this much bigger. */
 const K = 1.9;
+/** Real time a unit's or a limb's atlas stays loaded after the board stops drawing it and nothing needs it soon. */
+const FREE_AFTER_MS = 30_000;
+/** `?free=0`: no atlas is freed, as before (tools/measure/ram.mjs compares the two). */
+const KEEP_ART = typeof location !== 'undefined' && new URLSearchParams(location.search).get('free') === '0';
 /** A Broodmother's radius on the board (px at a 26 px cell): a big body, about a royal's size. */
 const MOTHER_R = 12;
 /** A Spore Mule is drawn a little bigger than a warrior (it carries a node). */
@@ -640,7 +644,7 @@ export class IsoRenderer extends Renderer {
    */
   private limbArtOf(t: Tower): { art: LimbArt; atlas: import('./art').Atlas; look: string | null } | undefined {
     const base = this.art.limbs.get(t.family);
-    if (!base) return undefined;
+    if (!base) { this.plain.limbs++; return undefined; }
     if (LOOKS) {
       const l = lookOf(t);
       for (const key of [l.key, l.top]) {
@@ -784,6 +788,9 @@ export class IsoRenderer extends Renderer {
       void this.art.limbs.wantAll(needs.limbs);
       void this.art.units.wantAll(needs.units);
     }
+    // Every 2 s of real time (not a count of frames: a slow PC draws few): the atlas of a unit or a limb that nothing
+    // draws any more, and nothing needs soon, is freed.
+    if (this.live && performance.now() - this.freeCheckedAt >= 2000) { this.freeCheckedAt = performance.now(); this.freeUnusedArt(sim); }
     // Everything that moves follows the sim's clock: a paused game stands still.
     const dt = Math.max(0, Math.min(1, sim.time - this.lastSimTime));
     this.lastSimTime = sim.time;
@@ -1738,6 +1745,51 @@ export class IsoRenderer extends Renderer {
     return { atlas: idle, clip: s.idle, frame: at.a, next: at.f > 0.02 && at.b !== at.a ? at.b : null, blend: at.f, growing: false, t: 0, collar: s.collar };
   }
 
+  /**
+   * ART THAT LEFT THE BOARD IS FREED (Dec 6 2026; Bruno: "yes, free it", of the art of units and limbs that left the
+   * board). A unit's or a limb's atlas is freed when, for FREE_AFTER_MS of real time, no sprite on the board draws from
+   * it (a walking unit, a body lying on the ground, a withering limb, the tongue's prey, the placement ghost: all are
+   * sprites on the stage) and nothing needs it soon (artNeeds: the hand, the limbs on the board, the next wave, the
+   * units that come at any moment). Art that comes back is loaded again ahead of its need, like the first time
+   * (src/render/lazyArt.ts). A run grew by about 0.5 GB a wave, with art of waves long over.
+   */
+  private artUnused = new Map<string, number>();
+  private freeCheckedAt = 0;
+  /** Frames × things drawn as a plain mark because their picture was not in (the beats: tools/measure/ram.mjs). */
+  private plain = { units: 0, limbs: 0 };
+  /** For the beats: the plain marks drawn so far, and how many atlases were freed. */
+  artFreedNow(): { plainUnits: number; plainLimbs: number; freedUnits: number; freedLimbs: number; unused: string[]; loaded: string[] } {
+    return {
+      plainUnits: this.plain.units, plainLimbs: this.plain.limbs, freedUnits: this.art.units.dropped, freedLimbs: this.art.limbs.dropped,
+      unused: [...this.artUnused.keys()], loaded: [...[...this.art.units.keys()].map((k) => `u:${k}`), ...[...this.art.limbs.keys()].map((k) => `l:${k}`)],
+    };
+  }
+  private freeUnusedArt(sim: Sim): void {
+    if (KEEP_ART) return;
+    const used = new Set<TextureSource>();
+    const walk = (c: Container): void => {
+      const tex = (c as unknown as { texture?: Texture }).texture;
+      if (tex) used.add(tex.source);
+      for (const k of c.children) walk(k as Container);
+    };
+    walk(this.app.stage);
+    const needs = artNeeds(sim);
+    const now = performance.now();
+    const check = (key: string, inUse: boolean, drop: () => void): void => {
+      if (inUse) { this.artUnused.delete(key); return; }
+      const since = this.artUnused.get(key);
+      if (since === undefined) this.artUnused.set(key, now);
+      else if (now - since >= FREE_AFTER_MS) { this.artUnused.delete(key); drop(); }
+    };
+    for (const [id, u] of [...this.art.units]) {
+      check(`u:${id}`, needs.units.includes(id as EnemyKind) || u.pages.some((p) => used.has(p.texture.source)), () => this.art.dropUnit(id));
+    }
+    for (const [name, l] of [...this.art.limbs]) {
+      const family = name.split('@')[0];
+      check(`l:${name}`, needs.limbs.includes(family) || used.has(l.atlas.texture.source), () => this.art.dropLimb(name));
+    }
+  }
+
   /** The stage whose art the core holds (CoreStages.hold), 0 before the first frame. */
   private coreHeld = 0;
 
@@ -2464,6 +2516,7 @@ export class IsoRenderer extends Renderer {
         this.groundG.circle(e.pos.x - 2, e.pos.y - 2, r).fill({ color: 0x6b573a, alpha: 0.9 });
       }
       if (!found) {
+        this.plain.units++;
         const col = CASTE_COLORS[spec.caste];
         this.marksG.circle(p.x / K, p.y / K - r, r + 1.5).fill({ color: 0x0d0805, alpha: 0.85 });
         this.marksG.circle(p.x / K, p.y / K - r, r).fill(col);

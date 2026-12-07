@@ -1564,8 +1564,13 @@ async function boot(): Promise<void> {
       // A deployment that starts with the page gets the limbs and units of its first moment with the board. Behind the
       // main menu and in the ship, none is loaded: all of them were 2.7 GB of the page's RAM (src/render/lazyArt.ts).
       // ?art=all loads every limb and unit at the start, as before (a tool that pictures many kinds at one moment).
+      // ?art=aegis,amp: the deployment's own, and these limbs and units too (tools/measure/ram.mjs: art loaded and
+      // never drawn, which the board must free: IsoRenderer.freeUnusedArt).
+      const named = (params.get('art') ?? '').split(',').filter((id) => id && id !== 'all');
+      const own: { limbs?: string[]; units?: string[]; coreStage?: number } = AUTOSTART && CAMPAIGN !== 'ship' ? artNeeds(sim) : {};
       const first = params.get('art') === 'all' ? { limbs: Object.keys(manifest.limbs ?? {}), units: Object.keys(manifest.units ?? {}) }
-        : AUTOSTART && CAMPAIGN !== 'ship' ? artNeeds(sim) : {};
+        : named.length ? { ...own, limbs: [...(own.limbs ?? []), ...named.filter((id) => manifest.limbs?.[id])], units: [...(own.units ?? []), ...named.filter((id) => manifest.units?.[id])] }
+        : own;
       const art = await BoardArtSet.load(manifest, pickBiome(manifest, { biome: params.get('biome'), territory, seed: SEED }),
         (done, total) => loading.progress(done, total), first);
       if (art.terrain) {
@@ -1969,6 +1974,7 @@ async function boot(): Promise<void> {
       return {
         ...gpuOnlyCount(),
         core: boardArt?.coreEvo?.held() ?? null,
+        freed: renderer instanceof IsoRenderer ? renderer.artFreedNow() : null,
         checked: check && renderer instanceof IsoRenderer ? await checkHeld(renderer.app.renderer, check) : [],
       };
     },
