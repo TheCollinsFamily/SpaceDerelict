@@ -50,6 +50,12 @@ export function gpuOnly(source: TextureSource, url: string, mask = false): void 
  * and is settled at once. Of the others, at most one is sent a frame (Dec 6 2026): an atlas is up to 64 MB, and several
  * that came in together (a wave's units) made one long frame, a hitch. A picture drawn before its turn is sent by that
  * draw, as before.
+ *
+ * A big picture is sent in strips, one strip a frame (Dec 7 2026). The core's next stages are up to 8547 x 8547
+ * pixels (290 MB): sent in one call, the page stopped for 474 to 796 ms in a siege. In strips of 4 MB it stops for
+ * about 5 to 10 ms a frame, and once for about 130 ms (the graphics card gets the memory for the whole picture). The
+ * texture on the card is the same, pixel for pixel. PixiJS gets it only when the last strip is in, so it never draws
+ * half a picture. If the board draws the picture before that, PixiJS sends it whole, as before, and the strips stop.
  */
 export function settleGpuOnly(renderer: Renderer): void {
   if (!waiting.size || (renderer as { context?: { isLost?: boolean } }).context?.isLost) return;
@@ -57,19 +63,125 @@ export function settleGpuOnly(renderer: Renderer): void {
   let sent = 0;
   for (const [source, w] of waiting) {
     const onCard = !!(source as unknown as { _gpuData?: Record<number, unknown> })._gpuData?.[uid];
-    if (!onCard && sent >= 1) continue;
-    if (!onCard) sent++;
+    if (!onCard) {
+      if (staging?.source === source || staging || sent >= 1) continue;
+      sent++;
+      if (!source.destroyed && canStage(renderer, source)) { staging = startStaging(renderer, source); continue; }
+    }
+    if (staging?.source === source) dropStaging(); // drawn before its strips were in: PixiJS sent it whole
     waiting.delete(source);
     if (source.destroyed) continue;
-    const bmp = source.resource;
-    if (!(bmp instanceof ImageBitmap) || !bmp.width) continue;
-    if (w.mask) masks.set(source, alphaMap(bmp));
-    // Never collected by PixiJS: it could not be sent again from a closed copy (see the top of this file).
-    source.autoGarbageCollect = false;
-    renderer.texture.initSource(source);
-    bmp.close();
-    held.set(source, w);
-    source.once('destroy', () => held.delete(source));
+    settle(renderer, source, w);
+  }
+  if (staging) stepStaging(renderer);
+}
+
+function settle(renderer: Renderer, source: TextureSource, w: { url: string; mask: boolean }): void {
+  const bmp = source.resource;
+  if (!(bmp instanceof ImageBitmap) || !bmp.width) return;
+  if (w.mask) masks.set(source, alphaMap(bmp));
+  // Never collected by PixiJS: it could not be sent again from a closed copy (see the top of this file).
+  source.autoGarbageCollect = false;
+  renderer.texture.initSource(source);
+  bmp.close();
+  held.set(source, w);
+  source.once('destroy', () => held.delete(source));
+}
+
+/** A picture with more pixels than this is sent in strips (`?strips=0`: never, to compare). */
+const STAGE_PIXELS = typeof location !== 'undefined' && new URLSearchParams(location.search).get('strips') === '0' ? Infinity : 4 * 1024 * 1024;
+/** About this many bytes are sent a frame. */
+const STRIP_BYTES = 4 * 1024 * 1024;
+
+/** PixiJS's WebGL texture system: the parts of it that a picture sent in strips uses. */
+interface GlTextures {
+  _gl: WebGL2RenderingContext;
+  _premultiplyAlpha: boolean;
+  _activeTextureLocation: number;
+  _boundTextures: Array<TextureSource | null>;
+  _uploads: Record<string, { id: string; upload(source: TextureSource, glTexture: { texture: WebGLTexture; target: number; width: number; height: number }, gl: WebGL2RenderingContext, version: number): void }>;
+  _mapFormatToInternalFormat: Record<string, number>;
+  _mapFormatToFormat: Record<string, number>;
+  _mapFormatToType: Record<string, number>;
+  getGlSource(source: TextureSource): { texture: WebGLTexture };
+}
+let staging: { source: TextureSource; gl: WebGL2RenderingContext; tex: WebGLTexture; y: number; rows: number } | null = null;
+
+function glTextures(renderer: Renderer): GlTextures | null {
+  const t = renderer.texture as unknown as Partial<GlTextures>;
+  const version = (renderer as unknown as { context?: { webGLVersion?: number } }).context?.webGLVersion;
+  return version === 2 && t._gl && t._uploads && t._mapFormatToInternalFormat && t._boundTextures ? t as GlTextures : null;
+}
+
+function canStage(renderer: Renderer, source: TextureSource): boolean {
+  const bmp = source.resource;
+  return !!glTextures(renderer) && bmp instanceof ImageBitmap && bmp.width * bmp.height > STAGE_PIXELS
+    && bmp.width === source.pixelWidth && bmp.height === source.pixelHeight && source.viewDimension === '2d'
+    && source.uploadMethodId === 'image' && !source.autoGenerateMipmaps;
+}
+
+function startStaging(renderer: Renderer, source: TextureSource): NonNullable<typeof staging> {
+  const sys = glTextures(renderer)!;
+  const gl = sys._gl;
+  const tex = gl.createTexture()!;
+  withTexture(sys, tex, () => {
+    gl.texImage2D(gl.TEXTURE_2D, 0, sys._mapFormatToInternalFormat[source.format], source.pixelWidth, source.pixelHeight, 0,
+      sys._mapFormatToFormat[source.format], sys._mapFormatToType[source.format], null);
+  });
+  return { source, gl, tex, y: 0, rows: Math.max(1, Math.floor(STRIP_BYTES / (source.pixelWidth * 4))) };
+}
+
+/** Sends the next strip. After the last, hands the texture to PixiJS and settles the picture. */
+function stepStaging(renderer: Renderer): void {
+  const s = staging!;
+  const sys = glTextures(renderer);
+  const bmp = s.source.resource;
+  if (!sys || sys._gl !== s.gl || s.source.destroyed || !(bmp instanceof ImageBitmap) || !bmp.width) { dropStaging(); return; }
+  const gl = s.gl;
+  const h = Math.min(s.rows, s.source.pixelHeight - s.y);
+  withTexture(sys, s.tex, () => {
+    const premultiply = s.source.alphaMode === 'premultiply-alpha-on-upload';
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
+    sys._premultiplyAlpha = premultiply;
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, s.y);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, s.y, s.source.pixelWidth, h, sys._mapFormatToFormat[s.source.format],
+      sys._mapFormatToType[s.source.format], bmp);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+  });
+  s.y += h;
+  if (s.y < s.source.pixelHeight) return;
+  // All in: PixiJS makes its texture for the picture as it does on a first draw, but takes this one in place of sending.
+  staging = null;
+  const id = s.source.uploadMethodId;
+  const real = sys._uploads[id];
+  sys._uploads[id] = {
+    id,
+    upload(source, glTexture, g, version) {
+      if (source !== s.source) { real.upload(source, glTexture, g, version); return; }
+      g.deleteTexture(glTexture.texture);
+      glTexture.texture = s.tex;
+      g.bindTexture(glTexture.target, s.tex);
+      glTexture.width = source.pixelWidth;
+      glTexture.height = source.pixelHeight;
+    },
+  };
+  const w = waiting.get(s.source);
+  waiting.delete(s.source);
+  try { if (w) settle(renderer, s.source, w); else gl.deleteTexture(s.tex); } finally { sys._uploads[id] = real; }
+}
+
+function dropStaging(): void {
+  if (staging && !staging.gl.isContextLost()) staging.gl.deleteTexture(staging.tex);
+  staging = null;
+}
+
+/** Runs `f` with `tex` bound, then binds again what PixiJS thinks is bound there. */
+function withTexture(sys: GlTextures, tex: WebGLTexture, f: () => void): void {
+  const gl = sys._gl;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  try { f(); } finally {
+    const was = sys._boundTextures[sys._activeTextureLocation];
+    gl.bindTexture(gl.TEXTURE_2D, was ? sys.getGlSource(was).texture : null);
   }
 }
 
@@ -106,6 +218,7 @@ function alphaMap(bmp: ImageBitmap): Mask {
  */
 export function watchContextLoss(canvas: HTMLCanvasElement): void {
   canvas.addEventListener('webglcontextlost', () => {
+    staging = null; // its texture went with the context
     for (const source of held.keys()) {
       const blank = document.createElement('canvas');
       blank.width = 1;
