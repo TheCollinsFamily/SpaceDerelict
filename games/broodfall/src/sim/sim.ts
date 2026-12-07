@@ -1075,7 +1075,47 @@ export class Sim {
     return { targets: [], sources: [] };
   }
 
-  statsOf(t: Tower) {
+  /**
+   * A limb's stats, kept until what they come from changes (Dec 6 2026; Bruno: "anything that makes the game run
+   * smoother, less hiccups"). They were calculated again at each request, each time over every other limb (auras,
+   * engines, amps, crowns): a quarter of the sim's time, and most of its slow ticks. Each request first compares
+   * everything the stats read (`statsInputsSame`). When one thing changed, every kept answer is forgotten. So an answer
+   * is never out of date, and the game runs as before: tests/stats-kept.test.ts compares each answer with a fresh one.
+   * Do not change the object this gives: it is shared.
+   */
+  statsOf(t: Tower): ReturnType<Sim['statsFresh']> {
+    if (!this.statsInputsSame()) this.statsKept.clear();
+    let s = this.statsKept.get(t);
+    if (!s) { s = this.statsFresh(t); this.statsKept.set(t, s); }
+    return s;
+  }
+
+  /** The stats of each limb asked for since the last change of what stats read (`statsOf`). */
+  private statsKept = new Map<Tower, ReturnType<Sim['statsFresh']>>();
+  /** What the stats read, at the last `statsInputsSame`, in a fixed order. */
+  private statsSeen: unknown[] = [];
+
+  /**
+   * True when nothing the stats of any limb read changed since the last call: the limbs, in their order, and for each
+   * its family, its bonuses, its evolutions, its grown body, its crowns, its place, its facing and the height under
+   * it; the organs' effects (a new object when an organ changes, `organEffects`); the genes. Records them for the next.
+   */
+  private statsInputsSame(): boolean {
+    const seen = this.statsSeen;
+    const heights = this.map.heights;
+    let i = 0;
+    let same = true;
+    const put = (v: unknown): void => { if (seen[i] !== v) { seen[i] = v; same = false; } i++; };
+    put(this.towers.length); put(this.organEffects()); put(this.geneMods); put(heights);
+    for (const t of this.towers) {
+      put(t); put(t.family); put(t.pips); put(t.pips.length); put(t.upgrades); put(t.upgrades?.length); put(t.grownHp);
+      put(t.crowns); put(t.cell); put(t.pos.x); put(t.pos.y); put(t.facing); put(heights[t.cell]);
+    }
+    if (seen.length !== i) { seen.length = i; same = false; }
+    return same;
+  }
+
+  private statsFresh(t: Tower) {
     const shared: ModPip[] = [];
     let choirBonus = 0;
     let crowns = 0;
