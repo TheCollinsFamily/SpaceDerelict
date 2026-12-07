@@ -96,11 +96,14 @@ export function campaign(seed: number, withFaction: FactionId, log: (r: MissionR
   const results: MissionResult[] = [];
   for (let n = 1; n <= MAX_MISSIONS && !s.ended; n++) {
     const open = targets(s);
-    if (!open.length) break;
+    // A territory under attack is held, so targets() leaves it out: the globe adds it (src/ui/campaignUi.ts). It is
+    // defended, as a player would: a defence lost or left loses the ground.
+    const attack = s.underAttack ? TERRITORIES.find((t) => t.id === s.underAttack) : undefined;
+    if (!open.length && !attack) break;
     // The defence when one is called, the last mission when it is open, else an ordinary landing, the finale last.
     const shipId = deskOpen(s) ? null : shipPick(s, open);
     const pick = (shipId ? open.find((t) => t.id === shipId) ?? TERRITORIES.find((t) => t.id === shipId) : undefined)
-      ?? (s.underAttack ? open.find((t) => t.id === s.underAttack) : undefined)
+      ?? attack
       ?? open.find((t) => t.id === LAST) ?? open.find((t) => !t.finaleOf) ?? open.find((t) => t.finaleOf === s.faction) ?? open[0];
     const p = plan(s, pick.id);
     const missionSeed = seed * 1000 + n;
