@@ -1766,6 +1766,12 @@ export class IsoRenderer extends Renderer {
   }
   private freeUnusedArt(sim: Sim): void {
     if (KEEP_ART) return;
+    const needs = artNeeds(sim);
+    // The walk over every sprite on the board costs a few ms (4 ms measured on a busy PC, Dec 6 2026): it is made only
+    // when a loaded atlas is not needed soon, the only case where it can free one.
+    const maybe = [...this.art.units.keys()].some((id) => !needs.units.includes(id as EnemyKind))
+      || [...this.art.limbs.keys()].some((name) => !needs.limbs.includes(name.split('@')[0]));
+    if (!maybe) { this.artUnused.clear(); return; }
     const used = new Set<TextureSource>();
     const walk = (c: Container): void => {
       const tex = (c as unknown as { texture?: Texture }).texture;
@@ -1773,7 +1779,6 @@ export class IsoRenderer extends Renderer {
       for (const k of c.children) walk(k as Container);
     };
     walk(this.app.stage);
-    const needs = artNeeds(sim);
     const now = performance.now();
     const check = (key: string, inUse: boolean, drop: () => void): void => {
       if (inUse) { this.artUnused.delete(key); return; }

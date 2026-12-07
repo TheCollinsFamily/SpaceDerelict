@@ -1778,6 +1778,19 @@ RFAB_API_BASE=http://localhost:3011 RFAB_CONNECT_JWT=<tester jwt> node tools/sho
     of the measure tool uses it to prove that the freeing works. `window.broodfall.artHeld().freed` gives what was
     freed, and the count of plain marks (a unit or a limb drawn before its art was in). In a 3-wave run the plain
     marks were the same with and without the freeing.
+- **Fewer hitches, the same game** (Dec 6 2026; Bruno: "anything that makes the game run smoother, less hiccups etc
+  while not interfering with gameplay feel and/or graphics, sound etc quality". No big refactors.)
+  - `Sim.statsOf` keeps each limb's stats until a thing they read changes (`statsInputsSame`). Before, the stats were
+    calculated again at each request, over every other limb. Measured over 22,738 ticks: 41% less sim CPU, and 88%
+    fewer ticks over 16 ms. The state after every tick is the same as before on 6 seeds to wave 10. If you give the
+    stats a new input, add it to `statsInputsSame`: `tests/stats-kept.test.ts` fails if you forget it.
+  - Things that move are drawn between two ticks (`src/render/tickBlend.ts`). The sim ticks 10 times a second, so
+    a unit at 1× stood still for 6 frames and then jumped. The sim keeps its own positions. The picture is at most
+    one tick behind.
+  - The HUD and the alert toasts write a text or a style only when the value changes (`src/ui/dom.ts`). A write of
+    the same value makes the browser lay out the page again in that frame.
+  - `settleGpuOnly` sends at most one new atlas to the graphics card in a frame. Several at once made a long frame.
+  - `freeUnusedArt` walks the sprites only when a loaded atlas is not needed soon. The walk took 4 ms each 2 s.
 - Browser beats that start in the campaign should set
   `localStorage['broodfall-yoke'] = {"mode":"scripted"}`, so they neither spend tokens
   nor depend on the network.

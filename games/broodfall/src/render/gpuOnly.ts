@@ -45,12 +45,20 @@ export function gpuOnly(source: TextureSource, url: string, mask = false): void 
 }
 
 /**
- * Sends every waiting picture to the graphics card and closes its decoded copy. Call it after a frame is drawn: each
- * picture is sent at most once, as the first draw of it would have sent it.
+ * Sends waiting pictures to the graphics card and closes their decoded copies. Call it after a frame is drawn: each
+ * picture is sent at most once, as the first draw of it would have sent it. A picture already drawn is on the card,
+ * and is settled at once. Of the others, at most one is sent a frame (Dec 6 2026): an atlas is up to 64 MB, and several
+ * that came in together (a wave's units) made one long frame, a hitch. A picture drawn before its turn is sent by that
+ * draw, as before.
  */
 export function settleGpuOnly(renderer: Renderer): void {
   if (!waiting.size || (renderer as { context?: { isLost?: boolean } }).context?.isLost) return;
+  const uid = (renderer as unknown as { uid: number }).uid;
+  let sent = 0;
   for (const [source, w] of waiting) {
+    const onCard = !!(source as unknown as { _gpuData?: Record<number, unknown> })._gpuData?.[uid];
+    if (!onCard && sent >= 1) continue;
+    if (!onCard) sent++;
     waiting.delete(source);
     if (source.destroyed) continue;
     const bmp = source.resource;

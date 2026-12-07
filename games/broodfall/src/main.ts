@@ -12,11 +12,13 @@ import { hideReachTip, reachText, showReachTip } from './ui/reachTip';
 import { limbCard as limbStatCard } from './ui/limbStats';
 import { hideLimbCard, limbCardShowing, showLimbCard } from './ui/limbCard';
 import { IsoRenderer } from './render/isoRender';
+import { TickBlend } from './render/tickBlend';
 import { CoreBar } from './ui/coreBar';
 import { BoardArtSet, artUrl, loadManifest, pickBiome } from './render/art';
 import { artNeeds } from './render/lazyArt';
 import { checkHeld, gpuOnlyCount } from './render/gpuOnly';
 import { Hud, PIP_DESC, sideWords } from './ui/hud';
+import { setText } from './ui/dom';
 import { DecreeBox } from './ui/decrees';
 import { UndergroundScreen } from './ui/underground';
 import { CampaignUi } from './ui/campaignUi';
@@ -1375,11 +1377,11 @@ plinthBtn.addEventListener('click', () => {
   updateHint();
 });
 function updatePlinthButton(): void {
-  document.getElementById('plinth-count')!.textContent = String(sim.plinths);
+  setText(document.getElementById('plinth-count')!, String(sim.plinths));
   const glands = sim.organs.filter((o) => o.organ === 'scaffold');
   const soonest = glands.length ? Math.min(...glands.map((o) => sim.scaffoldTurnsLeft(o))) : 0;
-  document.getElementById('plinth-next')!.textContent = !glands.length ? 'grow a Scaffold Gland in the organ stage'
-    : sim.plinthsNextTurn() > 0 ? `+${sim.plinthsNextTurn()} next turn` : `next in ${soonest} turns`;
+  setText(document.getElementById('plinth-next')!, !glands.length ? 'grow a Scaffold Gland in the organ stage'
+    : sim.plinthsNextTurn() > 0 ? `+${sim.plinthsNextTurn()} next turn` : `next in ${soonest} turns`);
   plinthBtn.classList.toggle('disabled', sim.plinths < 1);
   plinthBtn.classList.toggle('on', armedPlinth);
 }
@@ -1387,12 +1389,12 @@ function updatePlinthButton(): void {
 let lastTrayKey = '';
 function updateNodeButton(): void {
   updatePlinthButton();
-  document.getElementById('node-count')!.textContent = String(sim.creepNodes);
+  setText(document.getElementById('node-count')!, String(sim.creepNodes));
   const next = sim.nodesNextTurn();
   const bladders = sim.organs.filter((o) => o.organ === 'bladder');
   const soonest = bladders.length ? Math.min(...bladders.map((o) => sim.bladderTurnsLeft(o))) : 0;
-  document.getElementById('node-next')!.textContent = !bladders.length ? 'grow a Spore Bladder in the organ stage'
-    : next > 0 ? `+${next} next turn` : `next in ${soonest} turns`;
+  setText(document.getElementById('node-next')!, !bladders.length ? 'grow a Spore Bladder in the organ stage'
+    : next > 0 ? `+${next} next turn` : `next in ${soonest} turns`);
   nodeBtn.classList.toggle('disabled', sim.creepNodes < 1);
   // One chip per strain in stock.
   const groups = new Map<string, { n: number; label: string; icons: string; mire: boolean; burn: boolean }>();
@@ -1893,6 +1895,7 @@ async function boot(): Promise<void> {
 
   let last = performance.now();
   let acc = 0;
+  const blend = new TickBlend();
   let hintPhase = sim.phase;
   const frame = (now: number) => {
     const dtReal = Math.min(0.1, (now - last) / 1000);
@@ -1904,7 +1907,9 @@ async function boot(): Promise<void> {
       let steps = 0;
       while (acc >= DT && steps < 64) {
         if (auto) auto.act(sim, DT);
+        blend.before(sim);
         sim.tick();
+        blend.after(sim);
         acc -= DT;
         steps++;
       }
@@ -1938,7 +1943,8 @@ async function boot(): Promise<void> {
       callEarlyBtn.classList.add('hidden');
     }
     if (renderer instanceof IsoRenderer) renderer.live = started;
-    renderer.draw(sim, dtReal);
+    // What moves is drawn between the last tick and the next (src/render/tickBlend.ts); the sim keeps its positions.
+    blend.draw(sim, acc / DT, () => renderer.draw(sim, dtReal));
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

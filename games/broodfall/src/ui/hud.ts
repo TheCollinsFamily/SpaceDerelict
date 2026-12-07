@@ -9,6 +9,7 @@ import { BALANCE as B } from '../../content/data';
 import { artUrl, loadManifest, type LimbArt } from '../render/art';
 import { idleFrames, phaseOf } from '../render/idleClock';
 import { aliveSwitchedOn } from './alive';
+import { setStyle, setText } from './dom';
 
 /** The limbs' baked pictures, once the manifest has loaded: a card shows its limb (null: text only). */
 let limbArt: Record<string, LimbArt> | null = null;
@@ -436,13 +437,13 @@ export class Hud {
     panel.classList.remove('hidden');
     const spec = towerSpec(t.family);
     const st = sim.statsOf(t);
-    document.getElementById('inspect-name')!.textContent = spec.name.toUpperCase();
+    setText(document.getElementById('inspect-name')!, spec.name.toUpperCase());
     const frac = Math.max(0, t.hp / t.maxHp);
     const fill = document.getElementById('inspect-hp-fill')!;
-    fill.style.width = `${(frac * 100).toFixed(0)}%`;
-    fill.style.background = frac > 0.4 ? '#7fae52' : 'var(--accent)';
-    document.getElementById('inspect-hp-text')!.textContent = `${Math.ceil(t.hp)} / ${Math.ceil(t.maxHp)} HP`
-      + ((t.shieldMax ?? 0) > 0 ? ` · SHIELD ${Math.ceil(t.shield ?? 0)}/${Math.ceil(t.shieldMax ?? 0)}` : '');
+    setStyle(fill, 'width', `${(frac * 100).toFixed(0)}%`);
+    setStyle(fill, 'background', frac > 0.4 ? '#7fae52' : 'var(--accent)');
+    setText(document.getElementById('inspect-hp-text')!, `${Math.ceil(t.hp)} / ${Math.ceil(t.maxHp)} HP`
+      + ((t.shieldMax ?? 0) > 0 ? ` · SHIELD ${Math.ceil(t.shield ?? 0)}/${Math.ceil(t.shieldMax ?? 0)}` : ''));
     // The numbers in the stat card's own words (src/ui/limbStats.ts), compact; each explains itself under the pointer,
     // and hovering the limb on the board shows what each means and where it comes from.
     const card = limbCard(sim, t);
@@ -453,7 +454,7 @@ export class Hud {
     const statsEl = document.getElementById('inspect-stats')!;
     if (statsEl.dataset.k !== statsHtml) { statsEl.dataset.k = statsHtml; statsEl.innerHTML = statsHtml; }
     // What it is affecting, in words (the board draws the links).
-    document.getElementById('inspect-effect')!.textContent = this.effectText(sim, t);
+    setText(document.getElementById('inspect-effect')!, this.effectText(sim, t));
     const facingRow = document.getElementById('inspect-facing-wrap')!;
     facingRow.classList.toggle('hidden', !spec.directional);
     for (const b of document.querySelectorAll<HTMLElement>('#inspect-facing button')) {
@@ -463,9 +464,9 @@ export class Hud {
       ? ` · GRAFTING ${(t.graftUntil - sim.time).toFixed(1)}s: holds fire, bleeds double` : '';
     const crowned = t.crowns ? ` · CROWNED${t.crowns > 1 ? ` ×${t.crowns}` : ''}` : '';
     const sheltered = sim.crownsOver(t);
-    document.getElementById('inspect-traits')!.textContent = traitsLine(t)
+    setText(document.getElementById('inspect-traits')!, traitsLine(t)
       + (t.promotions ? ` · promoted ×${t.promotions}` : '') + crowned
-      + (sheltered ? ` · under ${sheltered} crown${sheltered > 1 ? 's' : ''}` : '') + grafting;
+      + (sheltered ? ` · under ${sheltered} crown${sheltered > 1 ? 's' : ''}` : '') + grafting);
     this.renderEvolve(sim, t);
     const armed = st.rate > 0;
     document.getElementById('inspect-modes')!.classList.toggle('muted', !armed);
@@ -638,19 +639,19 @@ export class Hud {
   }
 
   update(sim: Sim): void {
-    this.el.meat.war.textContent = String(Math.floor(sim.meat.war));
-    this.el.meat.science.textContent = String(Math.floor(sim.meat.science));
-    this.el.meat.royal.textContent = String(Math.floor(sim.meat.royal));
+    setText(this.el.meat.war, String(Math.floor(sim.meat.war)));
+    setText(this.el.meat.science, String(Math.floor(sim.meat.science)));
+    setText(this.el.meat.royal, String(Math.floor(sim.meat.royal)));
     // CHYME accrues as the creep digests (DESIGN.md "Chyme"): the bank, a tick when it grows, and this wave's share so far.
     document.body.classList.toggle('organ-meat', sim.meatOrgans);
     const ch = Math.floor(sim.chyme);
     if (this.el.meat.chyme.textContent !== String(ch)) {
       const grew = ch > Number(this.el.meat.chyme.textContent || 0);
-      this.el.meat.chyme.textContent = String(ch);
+      setText(this.el.meat.chyme, String(ch));
       if (grew) { this.el.meat.chymeBox.classList.remove('tick'); void this.el.meat.chymeBox.offsetWidth; this.el.meat.chymeBox.classList.add('tick'); }
     }
     const wave = Math.floor(sim.waveChyme);
-    this.el.meat.chymeGain.textContent = sim.phase === 'siege' && wave > 0 ? `+${wave} this wave` : '';
+    setText(this.el.meat.chymeGain, sim.phase === 'siege' && wave > 0 ? `+${wave} this wave` : '');
 
     // Directive bar: the deployment order is the win condition.
     this.lastDirective = sim.directive.kind;
@@ -659,49 +660,50 @@ export class Hud {
     const hostIn = sim.hostTurnsLeft;
     const host = hostIn === null ? '' : hostIn > 0 ? ` · THE HOST IN ${hostIn} TURN${hostIn === 1 ? '' : 'S'}` : ' · THE HOST IS HERE';
     // Short enough to be read whole beside the widest phase line (it was cut off at "THE HOST ARRIVE…" on a 1280 screen).
-    label.textContent = hostIn !== null && sim.directive.kind === 'hold' ? `HOLD ${sim.directive.waves} WAVES${host}` : (sim.directive.kind === 'hold'
+    setText(label, hostIn !== null && sim.directive.kind === 'hold' ? `HOLD ${sim.directive.waves} WAVES${host}` : (sim.directive.kind === 'hold'
       ? (sim.directive.waves === 1 ? 'DIRECTIVE: HOLD THE SIEGE' : `DIRECTIVE: HOLD FOR ${sim.directive.waves} WAVES`)
       : sim.directive.kind === 'royal'
         ? 'DIRECTIVE: NEUTRALIZE THE ROYAL' // killed or caged: both tick it (Bruno, Dec 4 2026)
-        : `DIRECTIVE: BANK ${sim.directive.science} SCIENCE SAMPLES`) + host;
-    label.title = hostIn === null ? '' : hostIn > 0 ? `The Host arrives in ${hostIn} turn${hostIn === 1 ? '' : 's'}. Until then only the science caste and the court come.` : 'The Host has arrived.';
+        : `DIRECTIVE: BANK ${sim.directive.science} SCIENCE SAMPLES`) + host);
+    const labelTip = hostIn === null ? '' : hostIn > 0 ? `The Host arrives in ${hostIn} turn${hostIn === 1 ? '' : 's'}. Until then only the science caste and the court come.` : 'The Host has arrived.';
+    if (label.title !== labelTip) label.title = labelTip;
     label.parentElement?.classList.toggle('host', hostIn !== null);
     label.classList.toggle('host-late', hostIn !== null && hostIn > 0);
     label.classList.toggle('host-here', hostIn === 0);
     const prog = sim.directiveProgress();
     const frac = Math.min(1, prog.done / prog.goal);
-    this.el.biomassFill.style.width = `${(frac * 100).toFixed(1)}%`;
-    this.el.biomassText.textContent = `${Math.floor(prog.done)} / ${prog.goal}`;
+    setStyle(this.el.biomassFill, 'width', `${(frac * 100).toFixed(1)}%`);
+    setText(this.el.biomassText, `${Math.floor(prog.done)} / ${prog.goal}`);
 
     const sides = sim.waveIntelHidden ? '?' : [...new Set(sim.incomingGates.map((g) => sim.gateSide(g)))].join('+') || '?';
-    this.el.phaseName.textContent = sim.phase === 'draft'
+    setText(this.el.phaseName, sim.phase === 'draft'
       ? 'CHOOSE A DISTRICT'
       : sim.phase === 'growth'
         ? `ASSAULT FORMING: ${sides === '?' ? '?' : sideWords(sides)}`
-        : 'SIEGE';
+        : 'SIEGE');
     this.el.phaseName.classList.toggle('siege', sim.phase === 'siege');
     const next = sim.phase === 'growth' && !sim.waveIntelHidden
       ? Object.entries(sim.previewNextWave()).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).slice(0, 4).map(([k, n]) => `${n} ${k}`).join(', ')
       : '';
-    this.el.waveInfo.textContent = waveLine({
+    setText(this.el.waveInfo, waveLine({
       siege: sim.phase === 'siege', wave: sim.waveNumber, tierOf: (n) => sim.tierFor(n),
       holdWaves: sim.directive.kind === 'hold' ? sim.directive.waves : null, risk: sim.waveRisk, mass: Math.floor(sim.biomass),
       next, intelHidden: sim.waveIntelHidden && sim.phase === 'growth',
-    });
-    this.el.threat.textContent = String(Math.floor(sim.threat));
-    this.el.interest.textContent = String(Math.floor(sim.interest));
+    }));
+    setText(this.el.threat, String(Math.floor(sim.threat)));
+    setText(this.el.interest, String(Math.floor(sim.interest)));
     // A closed caste (Sim.scienceOpen / royalOpen, Oct 30 2026): its dial, its meat and its button say nothing this deployment.
     document.body.classList.toggle('science-closed', !sim.scienceOpen && sim.meat.science <= 0);
     // An unfolding skirmish shows the court's meat and decrees once the court has come (Sim.courtShown, Nov 23 2026).
     document.body.classList.toggle('royal-closed', !sim.courtShown && sim.meat.royal <= 0);
 
     const coreFrac = Math.max(0, sim.coreHp / sim.coreMaxHp);
-    this.el.coreFill.style.width = `${(coreFrac * 100).toFixed(1)}%`;
+    setStyle(this.el.coreFill, 'width', `${(coreFrac * 100).toFixed(1)}%`);
     const lag = document.getElementById('core-hp-lag');
-    if (lag) lag.style.width = `${(coreFrac * 100).toFixed(1)}%`;
-    this.el.coreFill.style.background = coreFrac > 0.4 ? 'var(--ok)' : 'var(--accent)';
+    setStyle(lag, 'width', `${(coreFrac * 100).toFixed(1)}%`);
+    setStyle(this.el.coreFill, 'background', coreFrac > 0.4 ? 'var(--ok)' : 'var(--accent)');
     const coreNum = document.getElementById('core-hp-num');
-    if (coreNum) coreNum.textContent = `${Math.max(0, Math.ceil(sim.coreHp))} / ${Math.round(sim.coreMaxHp)}`;
+    setText(coreNum, `${Math.max(0, Math.ceil(sim.coreHp))} / ${Math.round(sim.coreMaxHp)}`);
 
     // Cards: re-render only when the hand or affordability changes.
     // Mission 1 shows EAT A LIMB on a card only once it teaches eating (the explainer's own rule: revealed, or wave 1 cleared). Nov 26 2026.
@@ -787,9 +789,9 @@ export class Hud {
     const traits = document.getElementById('pending-traits');
     if (traits) {
       traits.classList.toggle('armed', sim.pendingPips.length > 0);
-      (traits.querySelector('.cost') as HTMLElement).textContent = sim.pendingPips.length > 0
+      setText(traits.querySelector<HTMLElement>('.cost'), sim.pendingPips.length > 0
         ? `${sim.pendingPips.length} trait${sim.pendingPips.length > 1 ? 's' : ''} banked — next build inherits`
-        : 'click a limb while a card is armed: salvage + traits';
+        : 'click a limb while a card is armed: salvage + traits');
     }
     for (const btn of document.querySelectorAll<HTMLElement>('.organ-btn[data-organ]')) {
       btn.classList.toggle('armed', this.armedOrgan === btn.dataset.organ);

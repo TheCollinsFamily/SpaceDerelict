@@ -6,6 +6,7 @@
  * picture (IsoRenderer.coreTop), so its words are the HUD's and follow the text size.
  */
 import type { Sim } from '../sim/sim';
+import { setStyle } from './dom';
 
 export interface CoreTop { x: number; y: number; w: number }
 
@@ -35,13 +36,13 @@ export class CoreBar {
     const hp = Math.max(0, Math.ceil(sim.coreHp));
     const max = Math.round(sim.coreMaxHp);
     const frac = max > 0 ? Math.min(1, hp / max) : 0;
-    this.el.style.left = `${Math.round(at.x)}px`;
-    this.el.style.top = `${Math.round(at.y)}px`;
-    this.el.style.width = `${Math.round(Math.max(96, Math.min(180, at.w * 0.75)))}px`;
+    setStyle(this.el, 'left', `${Math.round(at.x)}px`);
+    setStyle(this.el, 'top', `${Math.round(at.y)}px`);
+    setStyle(this.el, 'width', `${Math.round(Math.max(96, Math.min(180, at.w * 0.75)))}px`);
     if (hp !== this.lastHp || max !== this.lastMax) {
       const w = `${(frac * 100).toFixed(1)}%`;
-      this.fill.style.width = w;
-      this.lag.style.width = w;
+      setStyle(this.fill, 'width', w);
+      setStyle(this.lag, 'width', w);
       this.fill.classList.toggle('low', frac <= 0.4);
       this.num.textContent = `${hp} / ${max}`;
       if (this.lastHp >= 0 && hp > this.lastHp) this.gain(hp - this.lastHp);

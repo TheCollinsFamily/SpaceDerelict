@@ -21,6 +21,7 @@ import { artUrl } from '../render/art';
 import { actionOf, typing, type KeyAction } from '../meta/keys';
 import { loadSettings } from '../meta/storage';
 import { kbd, keyFor } from './keyText';
+import { setText } from './dom';
 
 export interface RosterHooks {
   renderer: () => IsoRenderer | null;
@@ -229,10 +230,11 @@ export function installRoster(hooks: RosterHooks): Roster {
         toasts.appendChild(t);
         shownAlerts.set(a.id, t);
       }
-      (t.querySelector('.ua-text') as HTMLElement).textContent = label;
+      // Each frame: written only when it changes (src/ui/dom.ts).
+      setText(t.querySelector<HTMLElement>('.ua-text'), label);
       const send = t.querySelector('.ua-send') as HTMLButtonElement;
-      send.disabled = who.length === 0;
-      send.textContent = who.length ? `SEND ${who.map((k) => KIND_WORD[k]).join(' + ')}` : 'NO UNITS';
+      if (send.disabled !== (who.length === 0)) send.disabled = who.length === 0;
+      setText(send, who.length ? `SEND ${who.map((k) => KIND_WORD[k]).join(' + ')}` : 'NO UNITS');
     }
     toasts.classList.toggle('hidden', open.length === 0 || !r);
   };
