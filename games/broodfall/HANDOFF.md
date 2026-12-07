@@ -1812,9 +1812,12 @@ RFAB_API_BASE=http://localhost:3011 RFAB_CONNECT_JWT=<tester jwt> node tools/sho
     picture as before, at most 3 of 255 apart. `?smallart=0` shows the atlas itself.
   - The two changes above, on the desktop game, 30 s of a siege, 3 runs each: frames over 150 ms 8 → 1, blocked
     time 2,027 → 403 ms, p99 frame 50 → 33 ms.
-  - Not fixed, because it is a look decision: a hand card with 3 lines of text or more makes the bottom bar taller.
-    Then the board canvas resizes and the camera zooms about 1.5%. The resize waits for the graphics card, up to
-    755 ms.
+  - Dec 7, Bruno chose a fixed bar height: the text of a hand card is always 3 lines high (`src/style.css`,
+    `.card .card-desc`). Before, a card with a longer text made the bottom bar taller. Then the board canvas resized,
+    the camera zoomed about 1.5%, and the resize waited for the graphics card, up to 755 ms. 35 of the 38 texts fit
+    in 3 lines. Sprout, hatch and brood end in "…", and the hover card gives all of the text. In the classic style,
+    a card name keeps room for 2 lines (13 names take 2 lines there). Measured with every name and every text: one
+    bar height for each window size and style (ship style at 1920 px: 213 px, the usual height before).
   - Known: in a siege the game holds about 1,740 MB of textures on the graphics card. The GTX 1050 of Bruno has 2 GB.
 - Browser beats that start in the campaign should set
   `localStorage['broodfall-yoke'] = {"mode":"scripted"}`, so they neither spend tokens
