@@ -66,6 +66,8 @@ export interface LimbArt extends LimbSide {
   on: 'roof' | 'street'; flat?: boolean; facing?: boolean;
   /** An upgrade look drawn bigger than its ground calls for (LimbVariantArt.size). */
   size?: number;
+  /** An upgrade look drawn bigger so that it is never shorter than its base look (LimbVariantArt.lift). */
+  lift?: number;
   /** The view from behind, of a limb that is not the same all the way round. */
   back?: LimbSide;
   /**
@@ -91,6 +93,8 @@ export interface LimbVariantArt extends LimbSide {
   atlas: string; frame: number; cols: number;
   /** Drawn this much bigger than its ground calls for (a superstructure towers over its block). */
   size?: number;
+  /** Drawn this much bigger again, so that it stands at least 5% taller than its base look (tools/art/lib/lookHeight.mjs). */
+  lift?: number;
   back?: LimbSide;
   /** An elbow's or an L's other two views (LimbArt.side, LimbArt.backSide). */
   side?: LimbSide;

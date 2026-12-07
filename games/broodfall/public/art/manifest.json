@@ -6601,7 +6601,8 @@
        0.267,
        0.254
       ]
-     ]
+     ],
+     "lift": 1.063
     },
     "swarm+reach": {
      "atlas": "limbs/boomerang--swarm-reach.webp",
@@ -7143,7 +7144,8 @@
        0.5115,
        0.3223
       ]
-     ]
+     ],
+     "lift": 1.058
     }
    }
   },
@@ -7435,7 +7437,8 @@
        0.364,
        0.297
       ]
-     ]
+     ],
+     "lift": 1.012
     }
    }
   },
@@ -8433,7 +8436,8 @@
        0.403,
        0.258
       ]
-     ]
+     ],
+     "lift": 1.312
     },
     "bone+venom": {
      "atlas": "limbs/lasher--bone-venom.webp",
@@ -8524,7 +8528,8 @@
        0.294,
        0.266
       ]
-     ]
+     ],
+     "lift": 1.049
     },
     "swarm": {
      "atlas": "limbs/lasher--swarm.webp",
@@ -8568,7 +8573,8 @@
        0.47,
        0.297
       ]
-     ]
+     ],
+     "lift": 1.18
     },
     "venom": {
      "atlas": "limbs/lasher--venom.webp",
@@ -8613,7 +8619,8 @@
        0.415,
        0.262
       ]
-     ]
+     ],
+     "lift": 1.161
     }
    }
   },
@@ -9869,7 +9876,8 @@
        0.4687,
        0.3876
       ]
-     ]
+     ],
+     "lift": 1.03
     },
     "swarm+reach": {
      "atlas": "limbs/net--swarm-reach.webp",
@@ -10407,7 +10415,8 @@
        0.5002,
        0.276
       ]
-     ]
+     ],
+     "lift": 1.004
     },
     "bone+swarm": {
      "atlas": "limbs/prism--bone-swarm.webp",
@@ -11918,7 +11927,8 @@
         0.2914
        ]
       ]
-     }
+     },
+     "lift": 1.164
     },
     "reach": {
      "atlas": "limbs/spitter--reach.webp",
@@ -13425,7 +13435,8 @@
        0.329,
        0.316
       ]
-     ]
+     ],
+     "lift": 1.054
     }
    }
   },

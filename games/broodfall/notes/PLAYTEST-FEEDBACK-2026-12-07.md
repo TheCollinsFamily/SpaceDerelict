@@ -63,6 +63,13 @@ passed `node tools/shot-desktop.mjs`. The screens are in `notes/screens/2026-12-
 The tests of the changed files pass: 69 of 69, with the placement guardrail. The other items wait for art or for the
 writers.
 
+## The second batch (Dec 7): items 6 and 14b
+
+| # | Change | Proof |
+|---|---|---|
+| 6 | Each upgrade look draws at least 5% taller than its base look. `tools/art/lib/lookHeight.mjs` measures the height from the foot to the top of the first idle frame. A look that is too short gets a `lift` in the manifest, and the board multiplies its scale by the lift. `putVariant` writes the lift at each bake. `node tools/art/look-lift.mjs` writes all lifts again. The swamp pool lies flat and gets no lift. | 11 looks got a lift. Lasher BONE was 80% of its base look and now has a lift of 1.312. `tests/lookHeights.test.ts` measures all 55 looks on the real atlases. In the page: five lashers, each in a different look, drew with the scale that their lifts give. |
+| 14b | A theme organ's card shows its level in effect, not only the level bought: "LV 4 · 1 bought". The board label shows the same level. The hover text says where each level comes from and what a level gives. An organ with no free level says how to get one. | In the page: a Bone Forge next to the Geothermal Vent and the Sewer Main showed "LV 4 · 1 bought". Its hover said "+1 from the Geothermal Vent and +2 from the Sewer Main". A click took it to "LV 5 · 2 bought". Screen: `organ-level-in-list.jpg`. |
+
 ## What the tester liked
 
 - The social world: groups come in naturally, shown and not told.

@@ -2067,8 +2067,9 @@ export class IsoRenderer extends Renderer {
       // A wall's body (its measured band of muscle) is about half of all of it: the band is drawn so that the
       // whole wall spans its lane and no more.
       else if (art.on === 'street') width = g.a * WALL_ONE; // one segment per cell, chained (chainWall), never one wall stretched
-      // An upgrade look may be drawn bigger than its ground (a superstructure towers over its block).
-      const scale = (width / (side.body * art.frame)) * (art.size ?? 1);
+      // An upgrade look may be drawn bigger than its ground (a superstructure towers over its block), and never
+      // shorter than its base look: its lift (tools/art/lib/lookHeight.mjs, playtest Dec 7 2026).
+      const scale = (width / (side.body * art.frame)) * (art.size ?? 1) * (art.lift ?? 1);
 
       // A limb that has just fired plays its firing clip, fitted into the time before it fires again.
       const held = sim.isTapped(t) || (t.stunnedUntil !== undefined && t.stunnedUntil > sim.time);
@@ -2330,7 +2331,7 @@ export class IsoRenderer extends Renderer {
       ? sorted[1] - sorted[0] === 1
       : (sim.placementFor(sorted[0], 'spine')?.facing ?? 'S') === 'E';
     const mirror = !alongX !== (g.turn % 2 === 1);
-    const scale = ((g.a * WALL_ONE) / (side.body * art.frame)) * (art.size ?? 1);
+    const scale = ((g.a * WALL_ONE) / (side.body * art.frame)) * (art.size ?? 1) * (art.lift ?? 1);
     const order = sorted.map((c) => { const cc = sim.cellCenter(c); return project(g, cc.x, cc.y, this.heightOf(sim, c)); }).sort((a, b) => a.y - b.y);
     order.forEach((q, i) => {
       const sp = this.wallGhosts[i];

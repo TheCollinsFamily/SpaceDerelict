@@ -497,11 +497,15 @@ export class UndergroundScreen {
     // with the next level's price and what it gives, and a click on it levels it (Collins, Nov 22 2026: "the change when
     // something that can only have one of it has been placed is not super obvious ... the cost for upgrading it is not
     // obvious the benefits of upgrading it are not obvious").
-    const levelCard = (key: string, name: string, glyph: string, color: string, glow: string, tile: string | undefined, lvl: number, cost: OrganPrice, unlocks: readonly TowerFamily[], verb: string | undefined): string => {
+    // Its LEVEL IN EFFECT, not only the level bought (a playtester, Dec 7 2026: show each organ's level in the list, and
+    // explain it): a feature it touches and a heart zone over it add levels. The hover text says where each comes from.
+    const fx = sim.organEffects();
+    const levelCard = (key: string, name: string, glyph: string, color: string, glow: string, tile: string | undefined, bought: number, cost: OrganPrice, unlocks: readonly TowerFamily[], verb: string | undefined): string => {
       const afford = sim.canAffordOrgan(cost);
+      const lvl = Math.max(bought, fx.get(key as OrganId | 'core')?.level ?? bought);
       return `<button class="under-organ built${afford ? '' : ' poor'}" data-organ="${key}" style="--acc:${glow}" title="Click to level it: ${this.priceText(cost)}">
         <b><span class="og" style="color:${color}">${glyph}</span> ${name}</b>
-        <em class="own">✓ LV ${lvl}</em>${tile ? `<img class="pal-tile" alt="" src="${tile}" style="--acc:${glow}">` : ''}
+        <em class="own">✓ LV ${lvl}${lvl > bought ? `<small> · ${bought} bought</small>` : ''}</em>${tile ? `<img class="pal-tile" alt="" src="${tile}" style="--acc:${glow}">` : ''}
         <span>${unlocks.map(famName).join(', ')}${verb ? ` · shares ${verb}` : ''}</span>
         <i class="next">▲ LV ${lvl + 1} · ${this.priceText(cost)} · +${Math.round(ORGAN_LEVEL_POTENCY * 100)}% power &amp; speed</i>
       </button>`;
@@ -573,7 +577,7 @@ export class UndergroundScreen {
         inner = `<span class="glyph">${d.glyph}</span><span class="tag">${d.name}</span>`;
         cls += ` d-${c.deposit}`;
       } else if (c.kind === 'meteor' && i === u.cells.findIndex((x) => x.kind === 'meteor')) {
-        inner = `<span class="tag core">METEOR CORE · LV ${sim.coreLevel} <em class="up">▲ ${this.priceText(sim.organUpgradeCost(null))}</em></span>`;
+        inner = `<span class="tag core">METEOR CORE · LV ${Math.max(sim.coreLevel, fx.get('core')?.level ?? 0)} <em class="up">▲ ${this.priceText(sim.organUpgradeCost(null))}</em></span>`;
       }
       const scan = this.scan;
       if (scan) {
@@ -669,7 +673,7 @@ export class UndergroundScreen {
         ].filter(Boolean).join(' ');
         cls += ` ${edge}`;
         if (i === organ.cells[0]) {
-          const lv = ORGAN_BY_ID[organ.organ].kind === 'theme' ? `<span class="pow">LV${organ.level} <em class="up">▲ ${this.priceText(sim.organUpgradeCost(organ))}</em></span>` : '';
+          const lv = ORGAN_BY_ID[organ.organ].kind === 'theme' ? `<span class="pow">LV${Math.max(organ.level, fx.get(organ.organ)?.level ?? 0)} <em class="up">▲ ${this.priceText(sim.organUpgradeCost(organ))}</em></span>` : '';
           inner += `<span class="organ">${GLYPH[organ.organ]}</span>${lv}`;
         } else if (organ.organ === 'bladder' && i === organ.cells[1]) {
           // The bladder's RECIPE, in the same marks as its nodes on the map and in the tray.
@@ -901,13 +905,18 @@ export class UndergroundScreen {
   private levelText(organ: Organ | null): string {
     const sim = this.getSim();
     const cost = sim.organUpgradeCost(organ);
-    const lv = organ ? organ.level : sim.coreLevel;
+    const bought = organ ? organ.level : sim.coreLevel;
+    // The level in effect: the level bought, and what the organ touches and lies in (organEffects).
+    const e = sim.organEffects().get(organ ? organ.organ : 'core');
+    const lv = Math.max(bought, e?.level ?? bought);
     const name = organ ? organSpec(organ.organ).name : METEOR_THEME.name;
     const fams = (organ ? ORGAN_BY_ID[organ.organ].unlocks ?? [] : METEOR_THEME.unlocks).map(famName).join(', ');
     const p = Math.round(ORGAN_LEVEL_POTENCY * 100), t = Math.round(ORGAN_LEVEL_TEMPO * 100);
-    const now = lv > 1 ? ` (now +${p * (lv - 1)}% power, +${t * (lv - 1)}% speed)` : '';
+    const now = lv > 1 ? ` (its limbs now +${p * (lv - 1)}% power, +${t * (lv - 1)}% speed)` : '';
+    const from = lv > bought && e ? ` = ${bought} bought ${liftText(e.why)}` : '';
+    const free = lv > bought ? '' : ' A feature it touches, or a heart zone over it, adds a level for free.';
     const pay = sim.canAffordOrgan(cost) ? 'CLICK TO LEVEL IT' : `NOT ENOUGH ${sim.meatOrgans ? 'MEAT' : 'CHYME'} YET (you have ${this.walletText()})`;
-    return `${name.toUpperCase()} LV ${lv}${now} → LV ${lv + 1} for ${this.priceText(cost)}: ${fams} +${p}% power, +${t}% speed, in your hand more often. ${pay}.`;
+    return `${name.toUpperCase()} LV ${lv}${from}${now}. Each level: ${fams} +${p}% power, +${t}% speed, in your hand more often.${free} → LV ${lv + 1} for ${this.priceText(cost)}. ${pay}.`;
   }
 
   /** The whole of a card in the tray, for the readout while the pointer is on it. */

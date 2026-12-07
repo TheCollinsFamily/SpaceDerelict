@@ -505,6 +505,7 @@ body.science-closed #under-meat .um-sci, body.first-mission:not(.m1-science) #un
   grid-area: shape; font-style: normal; font-weight: bold; font-size: 0.95em; letter-spacing: 1px; white-space: nowrap;
   padding: 1px 6px; border-radius: 2px; background: var(--acc, #444); color: #07090b;
 }
+.under-organ .own small { font-size: 0.8em; font-weight: normal; opacity: 0.8; letter-spacing: 0; }
 .under-organ .own.count { background: transparent; color: var(--acc, inherit); border: 1px solid var(--acc, currentColor); }
 .under-organ.has { border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
 /* On the board: a theme organ's level tag carries the next level's price. */

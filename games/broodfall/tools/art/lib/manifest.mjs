@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { liftFor } from './lookHeight.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 /** Baked assets the game loads (committed). */
@@ -71,7 +72,12 @@ export function putVariant(family, key, entry) {
     const base = m.limbs?.[family];
     if (!base) throw new Error(`${family}: no limb entry to hang a variant on; bake the limb first`);
     const variants = { ...(base.variants ?? {}) };
-    if (entry) variants[key] = entry; else delete variants[key];
+    // Its lift (lookHeight.mjs): an upgrade look never draws shorter than its base look. A pool lies flat: no lift.
+    if (entry) {
+      const { lift: _old, ...rest } = entry;
+      const lift = base.flat ? 1 : liftFor(ART, base, rest);
+      variants[key] = lift > 1 ? { ...rest, lift } : rest;
+    } else delete variants[key];
     const sorted = Object.fromEntries(Object.entries(variants).sort(([a], [b]) => a.localeCompare(b)));
     return putEntryNow('limbs', family, { ...base, variants: sorted });
   });
