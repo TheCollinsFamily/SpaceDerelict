@@ -7,7 +7,12 @@
  * once more. So each atlas was held twice. Here, once the graphics card holds a picture, the page's copy is closed.
  * What the screen shows does not change: the board was always drawn from the graphics card's copy, pixel for pixel.
  *
- * The page's copy is needed again in two cases, and both are handled:
+ * The page's copy is needed again in three cases, and all are handled:
+ *   - PixiJS frees the graphics card's copy of a picture not drawn for a minute (its garbage collector: ImageSource
+ *     sets autoGarbageCollect), and sends it again from the page's copy when it is drawn again. With that copy closed,
+ *     the picture came back EMPTY: a prop or a limb back on the screen after a minute was not drawn (found Dec 6 2026,
+ *     tools/measure/ram.mjs at wave 8). So a picture held here is never collected: it stays on the graphics card
+ *     until the game frees it (unloadArt). Before, its page copy stayed for good, which cost as much RAM.
  *   - The graphics card loses its memory (a lost WebGL context: a driver reset, a laptop's sleep). Each picture is
  *     decoded again from its file and sent again; until it is back it is drawn transparent.
  *   - The board reads the core's pixels to know if the pointer is on it (IsoRenderer.coreDrawnAt). For those atlases a
@@ -51,6 +56,8 @@ export function settleGpuOnly(renderer: Renderer): void {
     const bmp = source.resource;
     if (!(bmp instanceof ImageBitmap) || !bmp.width) continue;
     if (w.mask) masks.set(source, alphaMap(bmp));
+    // Never collected by PixiJS: it could not be sent again from a closed copy (see the top of this file).
+    source.autoGarbageCollect = false;
     renderer.texture.initSource(source);
     bmp.close();
     held.set(source, w);
