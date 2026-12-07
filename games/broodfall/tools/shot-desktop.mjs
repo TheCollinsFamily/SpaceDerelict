@@ -3,6 +3,8 @@
  * opens, the game is built if it needs to be, and the opening film plays with sound at once, no BEGIN
  * card. Then Esc, and the game behind it. Screens in notes/screens/<date>/desktop-*.png.
  *   node tools/shot-desktop.mjs
+ * A playtest zip, unpacked, as its tester starts it (tools/pack-playtest.mjs): its own program, no game folder.
+ *   BROODFALL_EXE=/path/to/Broodfall/broodfall node tools/shot-desktop.mjs
  */
 import { _electron as electron } from 'playwright';
 import fs from 'fs';
@@ -19,7 +21,11 @@ const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'broodfall-desktop-'));
 if (!process.env.BROODFALL_SHOT_FULL) fs.writeFileSync(path.join(userData, 'window.json'), JSON.stringify({ fullscreen: false }));
 
 const t0 = Date.now();
-const app = await electron.launch({ args: [GAME], cwd: GAME, env: { ...process.env, BROODFALL_USER_DATA: userData } });
+const exe = process.env.BROODFALL_EXE;
+const app = await electron.launch(exe
+  ? { executablePath: exe, args: [], cwd: path.dirname(exe), env: { ...process.env, BROODFALL_USER_DATA: userData } }
+  : { args: [GAME], cwd: GAME, env: { ...process.env, BROODFALL_USER_DATA: userData } });
+if (exe) console.log(`program: ${exe}`);
 const fail = [];
 try {
   const win = await app.firstWindow();

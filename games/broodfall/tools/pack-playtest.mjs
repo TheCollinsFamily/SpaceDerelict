@@ -107,6 +107,8 @@ const HOW_LINUX = `BROODFALL - playtest build {BUILD}
 HOW TO START (Linux, 64-bit)
 1. Unpack the zip.
 2. Run the file "broodfall" in the unpacked folder.
+3. If it does not start and a message names the "sandbox", start it from a terminal in that folder:
+   ./broodfall --no-sandbox
 
 KEYS
 - F11 or Alt+Enter: full screen on or off.
