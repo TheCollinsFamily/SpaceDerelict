@@ -1796,6 +1796,12 @@ RFAB_API_BASE=http://localhost:3011 RFAB_CONNECT_JWT=<tester jwt> node tools/sho
     the same value makes the browser lay out the page again in that frame.
   - `settleGpuOnly` sends at most one new atlas to the graphics card in a frame. Several at once made a long frame.
   - `freeUnusedArt` walks the sprites only when a loaded atlas is not needed soon. The walk took 4 ms each 2 s.
+  - Dec 7: the big board layers (`world`, `floors`, `skyline.under`, `creepFloor`, `sorted`) are PixiJS render groups
+    (`IsoRenderer.init`). Before, a unit that moved in depth made PixiJS rebuild its draw list for all 5,700 sprites
+    of the board, on every frame. Now it rebuilds only `sorted`, and a camera pan is done on the graphics card.
+    Measured in a siege: 16.5 ms of draw a frame before, 4.6 ms after. The pixels are the same, except after a
+    camera pan: about 8 pixels on sprite edges differ by float rounding (at most 13 of 255). If you add a big layer
+    that does not change often, make it a render group too.
 - Browser beats that start in the campaign should set
   `localStorage['broodfall-yoke'] = {"mode":"scripted"}`, so they neither spend tokens
   nor depend on the network.

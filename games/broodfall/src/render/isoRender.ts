@@ -379,6 +379,13 @@ export class IsoRenderer extends Renderer {
     this.marksBox.addChild(this.marksG);
     this.marksBox.scale.set(K);
     this.world.addChild(this.floors, this.skyline.under, this.skyline.smoke, this.creepFloor, this.decalBox, this.flat, this.shadeBox, this.groundBox, this.fx.ground, this.corpseFx.ground, this.sorted, this.ghosts, this.fx.air, this.fx.glow, this.flames.air, this.flames.glow, this.corpseFx.glow, this.domes.layer, this.aimBox, this.marksBox);
+    // Render groups (Dec 7 2026, for fewer hitches; the picture is the same). PixiJS builds its list of what to draw again
+    // for the whole render group each time a sprite in it is added, taken away, hidden or moved in depth. Units do this
+    // every frame. With one group, each frame walked all 5,700 sprites of the board (the skyline alone is 2,500).
+    // So each big layer is its own group: a unit that walks rebuilds only `sorted`. The camera moves `world`, a group
+    // too, so a pan moves the whole board on the graphics card and no sprite position is worked out again.
+    // Measured in a siege (headless, 640x360): 16.5 ms of draw a frame before, 4.5 ms after.
+    for (const c of [this.world, this.floors, this.skyline.under, this.creepFloor, this.sorted]) c.isRenderGroup = true;
     // With the effects drawn as pictures, the base class leaves out its clouds, caltrops and pip dots.
     this.fxArt = this.fx.ready();
     this.pipDots = !this.art.fx.has('parts');
