@@ -28,6 +28,7 @@ const OFF = query?.get('smallart') === '0';
  * 'medium' and 'high' are sharper than before (up to 48 apart), so they would change the look.
  */
 const QUALITY: ResizeQuality = (['low', 'medium', 'high'] as const).find((q) => q === query?.get('smallq')) ?? 'low';
+const GPU = query?.get('smallgpu') === '1';
 
 /**
  * The URL to show `url` (an absolute URL) from, drawn `cssW` CSS pixels wide in all (its background-size, height
@@ -65,7 +66,10 @@ async function make(url: string, w: number): Promise<string | null> {
     // Only the width is given: the height keeps the atlas's shape.
     const bmp = await createImageBitmap(blob, { resizeWidth: w, resizeQuality: QUALITY });
     const c = new OffscreenCanvas(bmp.width, bmp.height);
-    const g = c.getContext('2d');
+    // A canvas in main memory, not on the graphics card: convertToBlob then reads no pixels back from the card. On
+    // the card, it waited for the card's queue, up to 741 ms at the end of a wave (a trace on the desktop game).
+    // `?smallgpu=1` uses a canvas on the card, as before (to compare).
+    const g = c.getContext('2d', { willReadFrequently: !GPU });
     if (!g) { bmp.close(); return null; }
     g.drawImage(bmp, 0, 0);
     bmp.close();

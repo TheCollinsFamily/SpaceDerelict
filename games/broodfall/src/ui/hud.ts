@@ -15,6 +15,9 @@ import { onSmallArt, smallArt, swapSmallArt } from './smallArt';
 /** The limbs' baked pictures, once the manifest has loaded: a card shows its limb (null: text only). */
 let limbArt: Record<string, LimbArt> | null = null;
 
+/** `?smallahead=0`: the hand makes copies only of the limbs that it can draw now (see the hand's rebuild). */
+const AHEAD = typeof location === 'undefined' || new URLSearchParams(location.search).get('smallahead') !== '0';
+
 /** The first idle frame of a limb, as a CSS background `size` px square, cut from its atlas. */
 function cardArt(family: string, size: number): string {
   const a = limbArt?.[family];
@@ -720,6 +723,12 @@ export class Hud {
       // The small copies of every limb this hand can draw are made ahead, so a new card shows its copy at once.
       const odds = sim.drawWeights();
       for (const f of Object.keys(odds) as TowerFamily[]) if (odds[f] > 0) cardArt(f, 64);
+      // Then the copies of all other limbs, one at a time behind those: the organ stage unlocks limbs between waves,
+      // and a new limb goes into the hand at once. Before, its card showed the whole atlas until smallArt finished
+      // its copy, and the first frames of that card waited for Chrome to decode the atlas: 486 and 887 ms at the end
+      // of wave 1 (the desktop game). smallArt makes each copy one time only, so the next hands cost nothing.
+      // `?smallahead=0`: only the limbs that the hand can draw now, as before (to compare).
+      if (AHEAD) for (const f of Object.keys(limbArt ?? {})) cardArt(f, 64);
       this.el.hand.innerHTML = '';
       sim.hand.forEach((card, i) => {
         const spec = towerSpec(card.family);
