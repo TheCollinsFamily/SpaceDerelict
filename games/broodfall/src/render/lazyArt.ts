@@ -13,6 +13,7 @@
  */
 import type { Sim } from '../sim/sim';
 import type { EnemyKind } from '../sim/types';
+import { coreStageOf } from './coreStage';
 
 export class LazyArt<A, V> implements Iterable<[string, V]> {
   private readonly done = new Map<string, V>();
@@ -73,12 +74,13 @@ export const UNITS_AT_ANY_MOMENT: EnemyKind[] = ['researcher', 'thief', 'infiltr
  * wave, and the units that come at any moment. A unit that is made in the middle of a wave by another unit is not
  * here: the board asks for it when it is first drawn.
  */
-export function artNeeds(sim: Sim): { limbs: string[]; units: string[] } {
+export function artNeeds(sim: Sim): { limbs: string[]; units: string[]; coreStage: number } {
   const limbs = new Set<string>();
   for (const c of sim.hand) limbs.add(c.family);
   for (const t of sim.towers) limbs.add(t.family);
   const units = new Set<string>(UNITS_AT_ANY_MOMENT);
   for (const e of sim.enemies) units.add(e.kind);
   for (const k of Object.keys(sim.previewNextWave())) units.add(k);
-  return { limbs: [...limbs], units: [...units] };
+  // The core's stage now (a resumed run, a defence deployment): the board loads that stage first (src/render/coreStages.ts).
+  return { limbs: [...limbs], units: [...units], coreStage: coreStageOf(sim.stats.limbsGrown, sim.cfg.coreStage) };
 }

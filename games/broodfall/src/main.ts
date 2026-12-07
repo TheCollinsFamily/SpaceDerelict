@@ -15,6 +15,7 @@ import { IsoRenderer } from './render/isoRender';
 import { CoreBar } from './ui/coreBar';
 import { BoardArtSet, artUrl, loadManifest, pickBiome } from './render/art';
 import { artNeeds } from './render/lazyArt';
+import { checkHeld, gpuOnlyCount } from './render/gpuOnly';
 import { Hud, PIP_DESC, sideWords } from './ui/hud';
 import { DecreeBox } from './ui/decrees';
 import { UndergroundScreen } from './ui/underground';
@@ -1956,10 +1957,21 @@ async function boot(): Promise<void> {
     async artReady(): Promise<void> {
       if (!boardArt) return;
       const needs = artNeeds(sim);
-      await Promise.all([boardArt.limbs.wantAll(needs.limbs), boardArt.units.wantAll(needs.units)]);
+      await Promise.all([boardArt.limbs.wantAll(needs.limbs), boardArt.units.wantAll(needs.units), boardArt.coreEvo?.want(needs.coreStage, false)]);
     },
     /** The limbs and units whose pictures were asked for so far (the proof that not all of them are loaded). */
     artAsked: () => ({ limbs: boardArt?.limbs.askedFor ?? [], units: boardArt?.units.askedFor ?? [] }),
+    /**
+     * The pictures held on the graphics card only (src/render/gpuOnly.ts), the core's stages held now, and with
+     * `check`, the pixels of a few of them on the graphics card against their files (tools/measure/ram.mjs).
+     */
+    async artHeld(check = 0) {
+      return {
+        ...gpuOnlyCount(),
+        core: boardArt?.coreEvo?.held() ?? null,
+        checked: check && renderer instanceof IsoRenderer ? await checkHeld(renderer.app.renderer, check) : [],
+      };
+    },
     /** Close the between-waves organ screen (scripted play). */
     surface(): void {
       if (under.open) under.hide();

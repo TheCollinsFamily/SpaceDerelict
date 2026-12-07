@@ -9,14 +9,15 @@
  * Anything without art is drawn as its old shape, so the game plays the same with any part
  * of the art missing.
  */
-import { Application, Assets, Container, Graphics, Matrix, Rectangle, Sprite, Texture } from 'pixi.js';
+import { Application, Container, Graphics, Matrix, Rectangle, Sprite, Texture, UPDATE_PRIORITY } from 'pixi.js';
 import { CellType, PLATE } from '../sim/citymap';
 import { Sim, enemySpec, towerSpec, towerStats } from '../sim/sim';
 import { footprintOf } from '../sim/footprint';
 import type { Broodling, Broodmother, Caste, CreepSource, Enemy, EnemyKind, RootDir, SimEvent, Tower, TowerFamily, UnitOrder } from '../sim/types';
 import { HitMarks, heavyHit, hitRing, hitStrength, type HitMark } from './hitFx';
-import { BoardArtSet, artUrl, type Clip, type LimbArt, type LimbSide, type LoadedUnit, type UnitArt } from './art';
+import { BoardArtSet, loadArt, type Clip, type LimbArt, type LimbSide, type LoadedUnit, type UnitArt } from './art';
 import { artNeeds } from './lazyArt';
+import { alphaAt, settleGpuOnly, watchContextLoss } from './gpuOnly';
 import { BOSS_SCALE, choose, newFx, observe, playFor, skinOf, type UnitFx } from './unitAnim';
 import {
   FACING_STEP, boardCell, creepRunsOn, depth, facingOf, headingOf, isoGeo, limbView, openSides, pick, project, unproject,
@@ -361,6 +362,9 @@ export class IsoRenderer extends Renderer {
     this.app = new Application();
     await this.app.init({ width: 1360, height: 1000, background: 0x0a0806, antialias: true });
     mount.appendChild(this.app.canvas);
+    // After each frame is drawn: the pictures the graphics card now holds let go of their copy in the page (gpuOnly.ts).
+    this.app.ticker.add(() => settleGpuOnly(this.app.renderer), undefined, UPDATE_PRIORITY.UTILITY);
+    watchContextLoss(this.app.canvas);
     this.app.stage.addChild(this.world);
     this.sorted.sortableChildren = true;
     this.flat.sortableChildren = true;
@@ -731,6 +735,9 @@ export class IsoRenderer extends Renderer {
     const ly = (by - c.position.y) / c.scale.y + c.anchor.y * f.height;
     if (lx < 0 || ly < 0 || lx >= f.width || ly >= f.height) return false;
     const box = Math.abs(lx / f.width - 0.5) < 0.25 && ly < c.anchor.y * f.height;
+    // Its copy in the page is closed (src/render/gpuOnly.ts): the map of its alpha that was kept.
+    const kept = alphaAt(c.texture.source, f.x + lx, f.y + ly);
+    if (kept !== undefined) return kept > 96;
     const src = c.texture.source.resource as CanvasImageSource | undefined;
     if (!src) return box;
     try {
@@ -1698,9 +1705,16 @@ export class IsoRenderer extends Renderer {
     if (!evo) return null;
     const stages = evo.art.stages;
     const want = Math.min(stages.length, coreStageOf(sim.stats.limbsGrown, sim.cfg.coreStage));
-    if (this.coreShown === 0) this.coreShown = want;
-    if (!this.coreInto && want > this.coreShown && stages[this.coreShown].grow) { this.coreInto = this.coreShown + 1; this.coreGrowT = 0; }
-    if (!this.coreInto && want > this.coreShown) this.coreShown = want;
+    // The stage it starts at is in (BoardArtSet.load); a later stage is drawn only once its own pictures are in: until
+    // then the core stays at the stage it shows (src/render/coreStages.ts loads the next one while this one is shown).
+    if (this.coreShown === 0) this.coreShown = evo.ready(want, false) ? want : evo.held().idle[0] ?? 1;
+    if (!this.coreInto && want > this.coreShown) {
+      const next = this.coreShown + 1;
+      if (stages[next - 1].grow) { if (evo.ready(next, true)) { this.coreInto = next; this.coreGrowT = 0; } }
+      // No clip of it growing: straight to the stage it is due, when that stage is in.
+      else if (evo.ready(want, false)) this.coreShown = want;
+      else void evo.want(want, false);
+    }
     if (this.coreInto) {
       const s = stages[this.coreInto - 1];
       const clip = s.grow!;
@@ -1709,16 +1723,23 @@ export class IsoRenderer extends Renderer {
       const t = Math.min(1, this.coreGrowT / len);
       if (t < 1) {
         const from = stages[this.coreInto - 2].collar;
-        return { atlas: evo.grow[this.coreInto - 1]!, clip, frame: Math.min(clip.count - 1, Math.floor(this.coreGrowT * clip.fps)), next: null as number | null, blend: 0, growing: true, t, collar: from + (s.collar - from) * t };
+        return { atlas: evo.growInto(this.coreInto)!, clip, frame: Math.min(clip.count - 1, Math.floor(this.coreGrowT * clip.fps)), next: null as number | null, blend: 0, growing: true, t, collar: from + (s.collar - from) * t };
       }
       this.coreShown = this.coreInto;
       this.coreInto = 0;
     }
+    // Hold this stage and the next; free the ones behind (the core sprite takes this stage's frame below, this frame).
+    if (this.coreHeld !== this.coreShown) { this.coreHeld = this.coreShown; evo.hold(this.coreShown); }
     const s = stages[this.coreShown - 1];
+    const idle = evo.idleOf(this.coreShown);
+    if (!idle) return null;
     // On the idles' clock, cross-faded frame to frame (src/render/idleClock.ts).
     const at = idleFrames({ ...s.idle, start: 0 }, this.idleClock);
-    return { atlas: evo.idle[this.coreShown - 1], clip: s.idle, frame: at.a, next: at.f > 0.02 && at.b !== at.a ? at.b : null, blend: at.f, growing: false, t: 0, collar: s.collar };
+    return { atlas: idle, clip: s.idle, frame: at.a, next: at.f > 0.02 && at.b !== at.a ? at.b : null, blend: at.f, growing: false, t: 0, collar: s.collar };
   }
+
+  /** The stage whose art the core holds (CoreStages.hold), 0 before the first frame. */
+  private coreHeld = 0;
 
   /** While the core grows: rings of the body's colour run out over the ground from it. */
   private coreSurge(sim: Sim, sq: { x: number; y: number }, t: number): void {
@@ -2919,7 +2940,7 @@ export class IsoRenderer extends Renderer {
     const t = this.stationTex.get(key);
     if (t === undefined) {
       this.stationTex.set(key, 'loading');
-      Assets.load<Texture>(artUrl(`station/${key}.webp`)).then((tex) => this.stationTex.set(key, tex ?? null), () => this.stationTex.set(key, null));
+      loadArt(`station/${key}.webp`).then((tex) => this.stationTex.set(key, tex ?? null), () => this.stationTex.set(key, null));
       return null;
     }
     return t === 'loading' ? null : t;
@@ -2958,7 +2979,7 @@ export class IsoRenderer extends Renderer {
     const t = this.cladTex.get(id);
     if (t === undefined) {
       this.cladTex.set(id, 'loading');
-      Assets.load<Texture>(artUrl(`installation/${id}.webp`)).then((tex) => this.cladTex.set(id, tex ?? null), () => this.cladTex.set(id, null));
+      loadArt(`installation/${id}.webp`).then((tex) => this.cladTex.set(id, tex ?? null), () => this.cladTex.set(id, null));
       return null;
     }
     return t === 'loading' ? null : t;
@@ -3227,7 +3248,7 @@ export class IsoRenderer extends Renderer {
     const t = this.shelterTex.get(key);
     if (t === undefined) {
       this.shelterTex.set(key, 'loading');
-      Assets.load<Texture>(artUrl(`shelter/${key}.webp`)).then((tex) => this.shelterTex.set(key, tex ?? null), () => this.shelterTex.set(key, null));
+      loadArt(`shelter/${key}.webp`).then((tex) => this.shelterTex.set(key, tex ?? null), () => this.shelterTex.set(key, null));
       return null;
     }
     return t === 'loading' ? null : t;

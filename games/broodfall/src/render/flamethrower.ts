@@ -16,8 +16,8 @@
  *
  * It only reads the sim. Pooled sprites: cheap at four or more troopers.
  */
-import { Assets, Container, Rectangle, Sprite, Texture } from 'pixi.js';
-import { artUrl } from './art';
+import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
+import { loadArt } from './art';
 import { CALM } from '../meta/settings';
 import { NOZZLES } from './nozzles';
 
@@ -98,7 +98,7 @@ export class Flamethrowers {
   constructor(sorted: Container) {
     this.behindPool = new Pool(sorted);
     this.air.sortableChildren = false;
-    void Assets.load<Texture>(artUrl('fx/flamejet.webp')).then((t) => {
+    void loadArt('fx/flamejet.webp').then((t) => {
       for (let i = 0; i < JET_FRAMES; i++) this.frames.push(new Texture({ source: t.source, frame: new Rectangle(i * JET_W, 0, JET_W, JET_H) }));
     }).catch(() => { /* no jet strip: particles only */ });
   }

@@ -7,6 +7,8 @@ import { Assets, Rectangle, Texture } from 'pixi.js';
 import type { BiomeArt } from './biome';
 import { lightRange, recolour } from './streetCreep';
 import { LazyArt } from './lazyArt';
+import { CoreStages } from './coreStages';
+import { gpuOnly } from './gpuOnly';
 
 export { pickBiome, type BiomeArt } from './biome';
 
@@ -159,6 +161,30 @@ export interface FxSheet { atlas: string; sprites: Record<string, Rect & { glow?
 const BASE = './art/';
 export const artUrl = (file: string): string => BASE + file;
 
+/**
+ * Loads a picture of the board (PixiJS Assets). Its decoded copy in the page is closed once the graphics card holds it
+ * (src/render/gpuOnly.ts), unless `keep` says the page reads its pixels: 'pixels' keeps the copy, 'alpha' keeps a map
+ * of its alpha.
+ */
+export async function loadArt(file: string, keep?: 'pixels' | 'alpha'): Promise<Texture> {
+  const url = artUrl(file);
+  const tex = await Assets.load<Texture>(url);
+  if (keep !== 'pixels') gpuOnly(tex.source, url, keep === 'alpha');
+  return tex;
+}
+
+/**
+ * Lets go of a picture loaded with Assets.load: its decoded copy in the page and its copy on the graphics card.
+ * Every texture cut from it is dead after this: call it only for art nothing draws any more.
+ */
+export function unloadArt(file: string): void {
+  const url = artUrl(file);
+  if (!Assets.cache.has(url)) return;
+  const res = (Assets.get<Texture>(url)?.source as { resource?: unknown } | undefined)?.resource;
+  if (typeof ImageBitmap !== 'undefined' && res instanceof ImageBitmap) res.close();
+  void Assets.unload(url).catch(() => {});
+}
+
 let manifest: Manifest | null | undefined;
 
 /** The manifest, or null when there is no art (then everything is drawn as shapes). */
@@ -226,8 +252,11 @@ export class BoardArtSet {
   /** The crater and roots of the landing site, painted from straight above. */
   coreGround: Texture | null = null;
   core: { art: NonNullable<BoardArt['core']>; atlas: Atlas } | null = null;
-  /** The core's stages, when every one of their clips loaded (else the one core above is drawn). */
-  coreEvo: { art: CoreEvoArt; idle: Atlas[]; grow: Array<Atlas | null> } | null = null;
+  /**
+   * The core's stages, when the stage it starts at loaded (else the one core above is drawn). Only the stage on the
+   * screen and the next one are held (src/render/coreStages.ts).
+   */
+  coreEvo: CoreStages<Atlas> | null = null;
   /** The creep nodes, when they are drawn. */
   pods: { art: PodsArt; atlas: Atlas } | null = null;
   terrain: BoardArt | null = null;
@@ -247,7 +276,7 @@ export class BoardArtSet {
     const art = this.variantArt.get(name);
     if (!art) return undefined;
     this.variantAsked.add(name);
-    Assets.load<Texture>(artUrl(art.atlas))
+    loadArt(art.atlas)
       .then((tex) => { this.limbs.set(name, { art, atlas: new Atlas(tex) }); })
       .catch(() => { this.failed.push(art.atlas); });
     return undefined;
@@ -260,18 +289,18 @@ export class BoardArtSet {
    * `first`: the units and the limbs that the deployment needs at its first moment (artNeeds), loaded with the board.
    */
   static async load(m: Manifest, biome: string | null = null, onProgress?: (done: number, total: number) => void,
-    first: { limbs?: string[]; units?: string[] } = {}): Promise<BoardArtSet> {
+    first: { limbs?: string[]; units?: string[]; coreStage?: number } = {}): Promise<BoardArtSet> {
     const set = new BoardArtSet();
     let asked = 0;
     let done = 0;
     // The loading screen's bar counts the files of the start only, not a limb that is loaded in the middle of a wave.
     let starting = true;
     const report = (): void => { if (starting) onProgress?.(done, asked); };
-    const get = async (file: string): Promise<Atlas | null> => {
+    const get = async (file: string, keep?: 'pixels' | 'alpha'): Promise<Atlas | null> => {
       asked++;
       report();
       try {
-        return new Atlas(await Assets.load<Texture>(artUrl(file)));
+        return new Atlas(await loadArt(file, keep));
       } catch {
         set.failed.push(file);
         return null;
@@ -283,7 +312,7 @@ export class BoardArtSet {
     const jobs: Array<Promise<void>> = [];
     // A unit is drawn only when every page of it loaded: a clip on a missing page would draw nothing.
     const unit = async (art: UnitArt): Promise<LoadedUnit | null> => {
-      const [atlas, ...pages] = await Promise.all([art.atlas, ...(art.pages ?? [])].map(get));
+      const [atlas, ...pages] = await Promise.all([art.atlas, ...(art.pages ?? [])].map((f) => get(f)));
       return atlas && pages.every(Boolean) ? { art, atlas, pages: [atlas, ...(pages as Atlas[])] } : null;
     };
     set.units = new LazyArt(m.units ?? {}, (_id, art) => unit(art));
@@ -306,24 +335,30 @@ export class BoardArtSet {
     if (t) {
       for (const [name, sheet] of Object.entries(t.sheets)) {
         if (!sheet) continue;
-        jobs.push(get(sheet.atlas).then((atlas) => { if (atlas) set.sheets.set(name, { atlas, sprites: sheet.sprites }); }));
+        // The creep sheet is read whole, to recolour it for the streets (streetAtlas): it keeps its decoded copy.
+        jobs.push(get(sheet.atlas, name === 'creep' ? 'pixels' : undefined).then((atlas) => { if (atlas) set.sheets.set(name, { atlas, sprites: sheet.sprites }); }));
       }
       if (t.core) {
         const core = t.core;
-        jobs.push(get(core.atlas).then((atlas) => { if (atlas) set.core = { art: core, atlas }; }));
+        jobs.push(get(core.atlas, 'alpha').then((atlas) => { if (atlas) set.core = { art: core, atlas }; }));
       }
     }
     const evo = m.board?.coreEvo;
     if (evo?.stages?.length) {
-      jobs.push((async () => {
-        const idle = await Promise.all(evo.stages.map(async (s) => {
-          const pages = await Promise.all([s.idle.atlas, ...(s.idle.pages ?? [])].map(get));
-          if (!pages.every(Boolean)) return null;
-          return pages.length > 1 ? new PagedAtlas(pages as Atlas[], s.idle.perPage ?? s.idle.count) : pages[0];
-        }));
-        const grow = await Promise.all(evo.stages.map((s) => (s.grow ? get(s.grow.atlas) : Promise.resolve(null))));
-        if (idle.every(Boolean) && evo.stages.every((s, i) => !s.grow || grow[i])) set.coreEvo = { art: evo, idle: idle as Atlas[], grow };
-      })());
+      const stages = new CoreStages<Atlas>(evo, async (i, part) => {
+        const s = evo.stages[i];
+        // The board reads the core's pixels to pick it (IsoRenderer.coreDrawnAt): a map of their alpha is kept.
+        if (part === 'grow') return s.grow ? get(s.grow.atlas, 'alpha') : null;
+        const pages = await Promise.all([s.idle.atlas, ...(s.idle.pages ?? [])].map((f) => get(f, 'alpha')));
+        if (!pages.every(Boolean)) return null;
+        return pages.length > 1 ? new PagedAtlas(pages as Atlas[], s.idle.perPage ?? s.idle.count) : pages[0];
+      }, (i, part) => {
+        const s = evo.stages[i];
+        for (const file of part === 'grow' ? [s.grow?.atlas] : [s.idle.atlas, ...(s.idle.pages ?? [])]) if (file) unloadArt(file);
+      });
+      const start = Math.max(1, Math.min(evo.stages.length, first.coreStage ?? 1));
+      // The stage the core starts at, before the board shows; the next one loads behind it (CoreStages.hold).
+      jobs.push(stages.want(start, false).then(() => { if (stages.ready(start, false)) { set.coreEvo = stages; stages.hold(start); } }));
     }
     const pods = m.board?.pods;
     if (pods) jobs.push(get(pods.atlas).then((atlas) => { if (atlas) set.pods = { art: pods, atlas }; }));
@@ -331,7 +366,7 @@ export class BoardArtSet {
       const file = t.core.ground.file;
       jobs.push((async () => {
         try {
-          set.coreGround = await Assets.load<Texture>(artUrl(file));
+          set.coreGround = await loadArt(file);
           // It is drawn smaller than it is painted, and its roots are thin: smaller copies of it keep them whole.
           set.coreGround.source.autoGenerateMipmaps = true;
           set.coreGround.source.updateMipmaps();

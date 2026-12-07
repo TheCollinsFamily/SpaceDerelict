@@ -1756,6 +1756,18 @@ RFAB_API_BASE=http://localhost:3011 RFAB_CONNECT_JWT=<tester jwt> node tools/sho
   board asks ahead for the limbs in the hand and the units of the next wave, so a mark is rare. In a script, call
   `await window.broodfall.artReady()` before a screenshot, because `step(n)` does not wait for a picture.
   `?art=all` loads every limb and unit at the start, as before.
+- **Less RAM, the same pixels** (Dec 6 2026; Bruno: "make the loading of the game itself more efficient to save up on
+  RAM and allow it to be played on low-power PCs". Malcolm approves no change that loses picture quality, so the art
+  stays at full size and uncompressed). Two changes:
+  - The core holds only the stage on the screen and the next one (`src/render/coreStages.ts`). Before, the page held
+    all seven core clips (961 MB) from the first second, on the menu and in the ship too.
+  - Each board picture keeps one copy, on the graphics card (`src/render/gpuOnly.ts`). PixiJS kept the decoded copy
+    in the page as well. Load a board picture with `loadArt(file)` (`src/render/art.ts`), never `Assets.load`, or it
+    keeps both copies. A picture whose pixels the code reads must say so: `loadArt(file, 'pixels')` (the creep sheet)
+    or `'alpha'` (the core, picked by its alpha).
+  - Measured with `node tools/measure/ram.mjs` (the whole headless browser): main menu 2.1 → 1.3 GB, ship
+    2.3 → 1.6 GB, a run at wave 5 5.2 → 3.3 GB, at wave 6 3.7 GB (5.2 GB with both copies kept, `?copies=keep`). The
+    graphics card holds equal pixels with one copy and with both (`window.broodfall.artHeld(8)`).
 - Browser beats that start in the campaign should set
   `localStorage['broodfall-yoke'] = {"mode":"scripted"}`, so they neither spend tokens
   nor depend on the network.
