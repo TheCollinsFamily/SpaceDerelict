@@ -56,14 +56,23 @@ function dist(a: Vec, b: Vec): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+/**
+ * The specs by name, made at the first lookup (Dec 7 2026): the sim looks a spec up many times a tick, and a search of
+ * the list each time was a large part of its time. The same objects as in TOWERS and ENEMIES, the first of a name.
+ */
+let towerBy: Map<TowerFamily, TowerSpec> | null = null;
+let enemyBy: Map<EnemyKind, EnemySpec> | null = null;
+
 export function towerSpec(family: TowerFamily): TowerSpec {
-  const s = TOWERS.find((t) => t.family === family);
+  if (!towerBy) { towerBy = new Map(); for (const t of TOWERS) if (!towerBy.has(t.family)) towerBy.set(t.family, t); }
+  const s = towerBy.get(family);
   if (!s) throw new Error(`no tower spec: ${family}`);
   return s;
 }
 
 export function enemySpec(kind: EnemyKind): EnemySpec {
-  const s = ENEMIES.find((e) => e.kind === kind);
+  if (!enemyBy) { enemyBy = new Map(); for (const e of ENEMIES) if (!enemyBy.has(e.kind)) enemyBy.set(e.kind, e); }
+  const s = enemyBy.get(kind);
   if (!s) throw new Error(`no enemy spec: ${kind}`);
   return s;
 }
@@ -170,7 +179,25 @@ export function upgradePips(t: Tower): ModPip[] {
  * @param pipsResolved true when t.pips already includes evolution pips (statsOf
  *   folds them in before amplification); false for a bare limb.
  */
-export function towerStats(t: Tower, pipsResolved = false) {
+export function towerStats(t: Tower, pipsResolved = false): ReturnType<typeof towerStatsFresh> {
+  if (pipsResolved) return towerStatsFresh(t, true);
+  // Kept for a limb until its family, bonuses, evolutions or grown body change (Dec 7 2026): the sim asks for the same
+  // limb's base stats many times in a tick (auras, engines, capacitors, taps). Do not change the object this gives.
+  const k = towerStatsKept.get(t);
+  if (k && k.family === t.family && k.pips === t.pips && k.n === t.pips.length && k.up === t.upgrades
+    && k.upn === t.upgrades?.length && k.grown === t.grownHp) return k.s;
+  const s = towerStatsFresh(t, false);
+  towerStatsKept.set(t, { family: t.family, pips: t.pips, n: t.pips.length, up: t.upgrades, upn: t.upgrades?.length, grown: t.grownHp, s });
+  return s;
+}
+
+/** `towerStats` of a bare limb, and what they were calculated from. */
+const towerStatsKept = new WeakMap<Tower, {
+  family: TowerFamily; pips: ModPip[]; n: number; up: UpgradeChoice[] | undefined; upn: number | undefined; grown: number | undefined;
+  s: ReturnType<typeof towerStatsFresh>;
+}>();
+
+function towerStatsFresh(t: Tower, pipsResolved: boolean) {
   const spec = towerSpec(t.family);
   const ups = upgradeOptions(t);
   const all = pipsResolved || ups.length === 0 ? t.pips : [...t.pips, ...upgradePips(t)];
@@ -1102,17 +1129,27 @@ export class Sim {
    */
   private statsInputsSame(): boolean {
     const seen = this.statsSeen;
+    const towers = this.towers;
     const heights = this.map.heights;
-    let i = 0;
-    let same = true;
-    const put = (v: unknown): void => { if (seen[i] !== v) { seen[i] = v; same = false; } i++; };
-    put(this.towers.length); put(this.organEffects()); put(this.geneMods); put(heights);
-    for (const t of this.towers) {
-      put(t); put(t.family); put(t.pips); put(t.pips.length); put(t.upgrades); put(t.upgrades?.length); put(t.grownHp);
-      put(t.crowns); put(t.cell); put(t.pos.x); put(t.pos.y); put(t.facing); put(heights[t.cell]);
+    const organs = this.organEffects();
+    // The common case first, with no writes: everything as it was (each request of each tick asks this).
+    let same = seen.length === 4 + towers.length * 13 && seen[0] === towers.length && seen[1] === organs
+      && seen[2] === this.geneMods && seen[3] === heights;
+    for (let k = 0, i = 4; same && k < towers.length; k++, i += 13) {
+      const t = towers[k];
+      same = seen[i] === t && seen[i + 1] === t.family && seen[i + 2] === t.pips && seen[i + 3] === t.pips.length
+        && seen[i + 4] === t.upgrades && seen[i + 5] === t.upgrades?.length && seen[i + 6] === t.grownHp
+        && seen[i + 7] === t.crowns && seen[i + 8] === t.cell && seen[i + 9] === t.pos.x && seen[i + 10] === t.pos.y
+        && seen[i + 11] === t.facing && seen[i + 12] === heights[t.cell];
     }
-    if (seen.length !== i) { seen.length = i; same = false; }
-    return same;
+    if (same) return true;
+    seen.length = 0;
+    seen.push(towers.length, organs, this.geneMods, heights);
+    for (const t of towers) {
+      seen.push(t, t.family, t.pips, t.pips.length, t.upgrades, t.upgrades?.length, t.grownHp, t.crowns, t.cell, t.pos.x,
+        t.pos.y, t.facing, heights[t.cell]);
+    }
+    return false;
   }
 
   private statsFresh(t: Tower) {

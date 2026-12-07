@@ -1784,6 +1784,11 @@ RFAB_API_BASE=http://localhost:3011 RFAB_CONNECT_JWT=<tester jwt> node tools/sho
     calculated again at each request, over every other limb. Measured over 22,738 ticks: 41% less sim CPU, and 88%
     fewer ticks over 16 ms. The state after every tick is the same as before on 6 seeds to wave 10. If you give the
     stats a new input, add it to `statsInputsSame`: `tests/stats-kept.test.ts` fails if you forget it.
+  - Dec 7: `towerSpec` and `enemySpec` look a spec up in a map, not a search of the list. `towerStats` keeps a bare
+    limb's stats until its family, bonuses, evolutions or grown body change. `statsInputsSame` compares with no
+    function call per field. Together: another 24% less sim CPU, and 2.8 → 1.4 ms a tick with V8 inlining off. The
+    state after every tick is the same as at 707a2ddd on 6 seeds to wave 10. The tests that play the sim run in half
+    the time.
   - Things that move are drawn between two ticks (`src/render/tickBlend.ts`). The sim ticks 10 times a second, so
     a unit at 1× stood still for 6 frames and then jumped. The sim keeps its own positions. The picture is at most
     one tick behind.
