@@ -115,6 +115,13 @@ async function open() {
   win.webContents.on('will-navigate', (e, url) => {
     if (!url.startsWith(`http://127.0.0.1:`) && !url.startsWith('data:')) { e.preventDefault(); void shell.openExternal(url); }
   });
+  // The game has no Back. A mouse's back button stepped this window's history back to the black splash (a playtester,
+  // Dec 8 2026: "takes me to a black screen"), or to a screen the game had left. Every page the game loads clears the
+  // history, so nothing is ever behind it, and the page itself swallows the back and forward buttons (preload.cjs).
+  win.webContents.on('did-finish-load', () => {
+    if (win.webContents.getURL().startsWith('http://127.0.0.1:')) win.webContents.navigationHistory.clear();
+  });
+  win.on('app-command', (e, cmd) => { if (cmd === 'browser-backward' || cmd === 'browser-forward') e.preventDefault(); });
   ipcMain.on('bf-quit', () => app.quit());
   ipcMain.on('bf-fullscreen', () => setFull(!win.isFullScreen()));
   app.on('second-instance', () => { if (win.isMinimized()) win.restore(); win.focus(); });

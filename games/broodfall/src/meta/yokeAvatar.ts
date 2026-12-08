@@ -70,6 +70,25 @@ export function stripContext(text: string): string {
 }
 
 /**
+ * Her mind is an agent on rfab.ai, and now and then it writes its tool syntax into what it says: a stage cue with the
+ * wrong name ("[MOTOR:look_left]"), or an action opened with one bracket and never closed ("[ASK_USER prompt: ... *|*").
+ * rfab.ai removes the forms it knows. A playtester saw these two on screen (Dec 8 2026), so the game removes them too:
+ * a tag whose value is one word (a cue) goes whole; a tag that holds words keeps the words, which are hers to say.
+ * A [[TAG]] for the game itself ([[PRINT_BODY]]) is left for its reader.
+ */
+const TAG_CLOSED = /\[{1,2}\s*[A-Z][A-Z_]{2,}(?:\s+[a-z_]+)?\s*:\s*([^[\]]*?)\s*(?:\*\|\*\s*)?\]{1,2}/g;
+const TAG_HEAD = /\[{1,2}\s*[A-Z][A-Z_]{2,}(?:\s+[a-z_]+)?\s*:\s*/g;
+export function stripToolTags(text: string): string {
+  return String(text ?? '')
+    .replace(TAG_CLOSED, (_m, said: string) => (/^[\w-]*$/.test(said) ? ' ' : ` ${said} `))
+    .replace(TAG_HEAD, ' ')
+    .replace(/\*\|\*/g, ' ')
+    .replace(/\s+([,.!?;:…])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
  * What of her words may be shown. She is told never to quote the log; a model does what it
  * is told most of the time. Her reply comes a sentence at a time, so a quoted log arrives
  * in pieces: from the sentence that opens one to the sentence that closes it, nothing is
@@ -84,12 +103,12 @@ export class Shown {
     for (;;) {
       if (this.inside) {
         const end = rest.indexOf(LOG_CLOSES);
-        if (end < 0) return out.trim();
+        if (end < 0) return stripToolTags(out);
         this.inside = false;
         rest = rest.slice(end + LOG_CLOSES.length);
       } else {
         const start = rest.search(/<<\s*SHIP LOG/i);
-        if (start < 0) return (out + rest).replace(/\s+/g, ' ').trim();
+        if (start < 0) return stripToolTags(out + rest);
         out += rest.slice(0, start);
         this.inside = true;
         rest = rest.slice(start + 2);

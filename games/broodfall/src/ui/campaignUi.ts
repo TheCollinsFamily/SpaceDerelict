@@ -15,7 +15,7 @@ import {
 import { goalText } from '../meta/goals';
 import { FallbackShipAi, RfabShipAi, campaignIdFor, modelName, type ShipAiProvider, type ShipAiStatus, reasonFor } from '../meta/shipAi';
 import { loadYoke, ownerYokeAllowed, playerTokenStore, saveCampaign, saveYoke, type PendingDeployment, type YokeSettings } from '../meta/storage';
-import { YOKE_AVATAR, rungs, type YokeMode } from '../meta/yokeAvatar';
+import { YOKE_AVATAR, rungs, stripToolTags, type YokeMode } from '../meta/yokeAvatar';
 import { PlayerLink, cutKindOf, moneyText, type CutKind } from '../meta/yokePlayer';
 import { YokeAvatarUi, type ScriptLine, type YokeTalk } from './yokeAvatar';
 import { YokeAccountUi } from './yokeAccount';
@@ -1382,7 +1382,7 @@ ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, history
 ${contentNote(loadSettings().content)}`, lore }, talk.turns, said);
       // Her mind agreed to print a body: it says so with a tag, which is never shown.
       const tagged = raw.some((l) => l.includes(`[[${PRINT_BODY.tag}]]`));
-      const lines = raw.map((l) => l.replace(/\s*\[\[[A-Z_]+\]\]\s*/g, ' ').trim()).filter(Boolean);
+      const lines = raw.map((l) => stripToolTags(l.replace(/\s*\[\[[A-Z_]+\]\]\s*/g, ' '))).filter(Boolean);
       // One reply, one paragraph (Bruno's playtest, Nov 26 2026): her mind sends a sentence at a time, and a turn for each
       // read as a string of fragments, and pushed the start of a long reply out of the last 12 turns the intercom shows.
       // Her history on rfab.ai keeps a reply as one message: after a reload it read whole, live it did not.

@@ -59,6 +59,21 @@ try {
   const menuShown = await win.evaluate(() => !document.getElementById('menu')?.classList.contains('hidden') && getComputedStyle(document.getElementById('menu')).display !== 'none');
   console.log('menu showing after the film:', menuShown);
   if (menuShown) fail.push('first launch went to the menu');
+  // The mouse's back button (a playtester, Dec 8 2026: it stepped the window back to the black splash). Pressed the
+  // way Chromium gets it from a real mouse, then the forward button: the game page stays where it is.
+  const before = win.url();
+  const canGoBack = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.webContents.navigationHistory.canGoBack());
+  console.log('window history can go back:', canGoBack);
+  if (canGoBack) fail.push('the window history has a page behind the game');
+  const cdp = await win.context().newCDPSession(win);
+  for (const [button, buttons] of [['back', 8], ['forward', 16]]) {
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 200, y: 200, button, buttons, clickCount: 1 });
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 200, y: 200, button, buttons: 0, clickCount: 1 });
+    await win.waitForTimeout(1500);
+    const now = win.url();
+    console.log(`after the mouse ${button} button: ${now}`);
+    if (now !== before) fail.push(`the mouse ${button} button left the game page (${now})`);
+  }
 } finally {
   await app.close();
   fs.rmSync(userData, { recursive: true, force: true });

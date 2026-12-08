@@ -3694,6 +3694,32 @@ export class Sim {
     return this.occupied.get(cell);
   }
 
+  /** Center of the nearest street cell the hive can walk on from there (a climber getting down off a block), or null. */
+  private streetNear(p: Vec, maxRing = 12): Vec | null {
+    const w = this.cfg.gridW;
+    const h = this.cfg.gridH;
+    const c = this.cellAt(p.x, p.y);
+    const cx = c % w;
+    const cy = Math.floor(c / w);
+    let best: Vec | null = null;
+    let bestD = Infinity;
+    for (let r = 1; r <= maxRing; r++) {
+      for (let y = cy - r; y <= cy + r; y++) {
+        for (let x = cx - r; x <= cx + r; x++) {
+          if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) !== r || x < 0 || y < 0 || x >= w || y >= h) continue;
+          const n = y * w + x;
+          if (!isPassable(this.map.cells[n]) || !Number.isFinite(this.flow.dist[n])) continue;
+          const q = this.cellCenter(n);
+          const d = dist(p, q);
+          if (d < bestD) { bestD = d; best = q; }
+        }
+      }
+      // Every cell of the next ring is at least r + 0.5 cells from the point: none of them can beat this.
+      if (best && bestD <= (r + 0.5) * this.cfg.cellPx) return best;
+    }
+    return best;
+  }
+
   /** Center of a passable cell adjacent to this one (where a broodling can stand). */
   private passableNear(cell: number): Vec | null {
     const w = this.cfg.gridW;
@@ -4617,6 +4643,16 @@ export class Sim {
               const onStreet = isPassable(this.map.cells[this.cellAt(e.pos.x, e.pos.y)]);
               this.stepUnconstrained(e, pp, speed * (onStreet ? 1 : B.sapperClimbFactor));
             }
+            continue;
+          }
+        }
+        // Nothing left to chew up here, and up on a block: climb down to the nearest street. The street walk below
+        // refuses every step that starts off the street, so a sapper that killed the last limb near it stood frozen
+        // on the block for the rest of the wave (a playtester, Dec 8 2026).
+        if (!isPassable(this.map.cells[this.cellAt(e.pos.x, e.pos.y)])) {
+          const down = this.streetNear(e.pos);
+          if (down) {
+            this.stepUnconstrained(e, down, speed * B.sapperClimbFactor);
             continue;
           }
         }

@@ -15,7 +15,7 @@ import { duckFor } from '../audio/engine';
 import { ScriptedShipAi, type AiContext, type AiTrigger, type AiTurn, type ShipAiProvider, type ShipAiStatus } from '../meta/shipAi';
 import type { CutKind, PlayerLink } from '../meta/yokePlayer';
 import {
-  AvatarError, AvatarLink, AvatarTalk, YokeLadder, avatarReason, clipFor, voiceClip,
+  AvatarError, AvatarLink, AvatarTalk, YokeLadder, avatarReason, clipFor, stripToolTags, voiceClip,
   type YokeAvatarIds, type YokeBody,
 } from '../meta/yokeAvatar';
 
@@ -437,7 +437,7 @@ export class YokeAvatarUi implements ShipAiProvider {
 
   private say(text: string, emotion: string | null, late = false): void {
     // A tag her mind writes for the game ([[PRINT_BODY]]) is never shown or spoken.
-    text = text.replace(/\s*\[\[[A-Z_]+\]\]\s*/g, ' ').trim();
+    text = stripToolTags(text.replace(/\s*\[\[[A-Z_]+\]\]\s*/g, ' '));
     if (!text) return;
     this.beats.push({ kind: 'say', text, emotion, voice: this.voice(text), shown: late, reply: this.replyNo });
     if (late) this.line(text, 'late');

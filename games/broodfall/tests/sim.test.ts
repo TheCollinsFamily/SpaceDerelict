@@ -2203,6 +2203,38 @@ describe('higher enemy types (escalation by kind, never hardening)', () => {
     }
     expect(attacked).toBe(true);
   });
+
+  it('a sapper that killed the last limb near it climbs down to a street and walks on (a playtester, Dec 8 2026)', () => {
+    const s = freshSim(558);
+    s.meat.war = 999; s.chyme = 999; s.meat.science = 999;
+    // A limb in the middle of a plateau: all 8 cells round it are blocks too.
+    const W = CFG.gridW;
+    let cell = -1;
+    for (let c = 0; c < s.map.cells.length && cell < 0; c++) {
+      if (!s.canBuildTower(c)) continue;
+      const nb = [-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1].map((d) => c + d);
+      if (nb.every((n) => n >= 0 && n < s.map.cells.length && !isPassable(s.map.cells[n]))) cell = c;
+    }
+    expect(cell).toBeGreaterThanOrEqual(0);
+    expect(s.issue({ kind: 'build', cardIndex: 0, cell }).ok).toBe(true);
+    s.towers[0].hp = 1;
+    const sim = s as unknown as { spawnEnemy(kind: string): Enemy };
+    const sap = sim.spawnEnemy('sapper');
+    sap.pos.x = s.towers[0].pos.x + 8;
+    sap.pos.y = s.towers[0].pos.y;
+    for (let i = 0; i < 600 && s.towers.length; i++) s.tick();
+    expect(s.towers.length).toBe(0);
+    // Before the fix it stood on the block, alive, 0 px moved, for the rest of the wave.
+    let onStreet = false;
+    for (let i = 0; i < 600 && !onStreet && s.enemies.includes(sap); i++) {
+      s.tick();
+      onStreet = isPassable(s.map.cells[s.cellAt(sap.pos.x, sap.pos.y)]);
+    }
+    expect(onStreet).toBe(true);
+    const at = { ...sap.pos };
+    for (let i = 0; i < 50 && s.enemies.includes(sap); i++) s.tick();
+    expect(Math.hypot(sap.pos.x - at.x, sap.pos.y - at.y)).toBeGreaterThan(10); // and the street walk takes it on
+  });
 });
 
 describe('CREEP: free creep nodes grown by creep organs (Collins, Sep 28 2026)', () => {

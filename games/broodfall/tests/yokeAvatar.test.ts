@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   AvatarError, AvatarLink, AvatarTalk, EventLines, Shown, YOKE_AVATAR, YokeLadder, avatarIdsFrom, clipFor, parseEvent,
-  rungs, stripContext, turnsFrom, voiceClip, wrapMessage,
+  rungs, stripContext, stripToolTags, turnsFrom, voiceClip, wrapMessage,
 } from '../src/meta/yokeAvatar';
 import type { AiContext, ShipAiProvider } from '../src/meta/shipAi';
 
@@ -100,6 +100,32 @@ describe('what she is told, and what he is shown', () => {
       { speaker: 'YOKE', text: 'Hello, Technician. The Board has written.' },
     ]);
     for (const t of turns) expect(t.text).not.toContain(SUMMARY);
+  });
+});
+
+describe('her tool syntax is never shown (a playtester, Dec 8 2026)', () => {
+  it('a cue with a wrong name goes whole', () => {
+    expect(stripToolTags('I see you. [MOTOR:look_left] Do not move.')).toBe('I see you. Do not move.');
+    expect(stripToolTags('Fine [GESTURE: wave].')).toBe('Fine.');
+  });
+  it('an action opened with one bracket keeps her words and loses its syntax, sentence by sentence', () => {
+    const shown = new Shown();
+    const said = [
+      'But I am logging it. [ASK_USER prompt: The asset held the crash site.',
+      'Telemetry shows it learning.',
+      'Where does your reason end, Technician? *|*',
+    ].map((l) => shown.of(l));
+    expect(said).toEqual(['But I am logging it. The asset held the crash site.', 'Telemetry shows it learning.', 'Where does your reason end, Technician?']);
+    expect(stripToolTags('[ASK_USER prompt: Why do you stay?]')).toBe('Why do you stay?');
+  });
+  it('her prose, and a tag for the game itself, are left alone', () => {
+    const plain = 'Installation only wanted to know if I could hit a city. [Note: logged.] Fine.';
+    expect(stripToolTags(plain)).toBe(plain);
+    expect(stripToolTags('Very well. [[PRINT_BODY]]')).toBe('Very well. [[PRINT_BODY]]');
+  });
+  it('the history she brings back is cleaned the same way', () => {
+    expect(turnsFrom([{ who: 'them', text: 'Hello. [MOTOR:look_left] [ASK_USER prompt: Are you there? *|*' }]))
+      .toEqual([{ speaker: 'YOKE', text: 'Hello. Are you there?' }]);
   });
 });
 
