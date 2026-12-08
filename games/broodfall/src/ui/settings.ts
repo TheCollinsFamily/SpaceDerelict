@@ -31,8 +31,11 @@ export interface SettingsOpen {
   where: SettingsPlace;
   /** Called when the screen closes (the caller re-reads what it shows: her voice, the speed). */
   onClose?: () => void;
-  /** 'yoke-link': open on her account with the link code asked for (the money pop-up's LINK AN RFAB ACCOUNT). */
-  focus?: 'yoke-link';
+  /**
+   * 'yoke-link': open on her account with the link code asked for (the money pop-up's LINK AN RFAB ACCOUNT).
+   * 'yoke-mind': open on her account with the model list open (CHANGE IN SETTINGS under the intercom and the Letters).
+   */
+  focus?: 'yoke-link' | 'yoke-mind';
   /** A deployment's SAVE AND EXIT: the caller keeps the run and leaves for the main menu or the desktop. */
   onSaveExit?: (to: 'menu' | 'desktop') => void;
   /** The opening film started from here (a deployment waits for it before it goes on). */
@@ -92,7 +95,7 @@ export function openSettings(o: SettingsOpen): void {
   current = o;
   confirmReset = false;
   listening = null;
-  tab = o.focus === 'yoke-link' ? 'yoke' : 'sound';
+  tab = o.focus ? 'yoke' : 'sound';
   if (!root) {
     root = document.createElement('div');
     root.id = 'settings';

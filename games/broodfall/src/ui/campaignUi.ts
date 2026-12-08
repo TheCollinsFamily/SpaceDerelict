@@ -205,7 +205,13 @@ export class CampaignUi {
     this.player = new PlayerLink({ base: this.yoke.base, store: playerTokenStore, campaignId: campaignIdFor(this.state.seed) });
     this.player.tokenChanged = () => this.avatar?.reconnect();
     this.account = new YokeAccountUi(this.player, {
-      changed: () => { if (!this.waiting && !this.debriefing && !this.el.classList.contains('hidden') && this.icom) this.render(); },
+      // The intercom and the Letters show her model (mindHtml). The Letters get only that line again: a whole redraw
+      // would wipe a letter he is writing.
+      changed: () => {
+        if (this.waiting || this.debriefing || this.el.classList.contains('hidden')) return;
+        if (this.icom) this.render();
+        else if (this.room === 'letters') { const slot = this.el.querySelector('.cp-mind-slot'); if (slot) slot.innerHTML = this.mindHtml(); }
+      },
       resumed: () => this.avatar?.uncut(),
       cut: (kind) => { this.showMoney(kind); this.avatar?.announceCut(kind); },
     });
@@ -486,7 +492,27 @@ export class CampaignUi {
         ${this.greeting ? '<div class="cp-icom-hint">click her words to skip ahead</div>' : ''}
         ${go}
         <div class="cp-say"><input id="icom-input" placeholder="Say something to her, or just walk away" autocomplete="off"${this.waiting ? ' disabled' : ''}/><button data-act="icom-send"${this.waiting ? ' disabled' : ''}>SAY</button></div>
+        ${this.mindHtml()}
       </div></div>`;
+  }
+
+  /**
+   * The model her live mind runs on, under the intercom and the Letters, with the way to change it (a playtester, Dec 8
+   * 2026: the choice was in Settings only, and he found it only when the free talk ran out). Nothing in the scripted mode,
+   * and nothing until her account is read (it is asked for once here when a player exists).
+   */
+  private mindAsked = false;
+  private mindHtml(): string {
+    if (this.yoke.mode === 'scripted') return '';
+    const s = this.account.state;
+    if (!s) {
+      if (!this.mindAsked && playerTokenStore.load()) { this.mindAsked = true; void this.account.refresh(); }
+      return '';
+    }
+    const name = `YOKE thinks with <b>${esc(s.model.label)}</b>.`;
+    return s.connected
+      ? `<p class="cp-note cp-mind">${name} <button class="cp-link" data-act="yoke-mind">CHANGE IN SETTINGS</button></p>`
+      : `<p class="cp-note cp-mind">${name} Link an RFab account to choose another model. <button class="cp-link" data-act="yoke-mind">LINK IN SETTINGS</button></p>`;
   }
 
   /** The room's picture behind the screen, and the globe painted into its canvas. */
@@ -914,7 +940,7 @@ export class CampaignUi {
       : `<div class="cp-compose"><textarea id="letter-text" maxlength="600" rows="4" placeholder="Write to ${esc(t.direct && c?.direct ? c.direct.name : c?.via.name ?? '')}. It goes when you deploy; the answer comes with the report." aria-label="Your letter"></textarea><button class="screen-btn" data-act="letter-send">SEND</button></div>`;
     const note = this.letterNote ? `<p class="cp-note">${esc(this.letterNote)}</p>` : '';
     return `<div class="cp-cols cp-letters"><div><div class="cp-label">LETTERS</div>${list}<p class="cp-note">Between deployments only: a letter of yours is answered when you come back from the next one.</p></div>
-      <div>${t && c ? `<div class="cp-label">${esc(c.name.toUpperCase())} · ${esc(letterStanding(t))}</div><div class="cp-letters-thread">${pic}${turns}</div>${compose}${note}` : '<p class="cp-note">Nobody to write to yet.</p>'}</div></div>`;
+      <div>${t && c ? `<div class="cp-label">${esc(c.name.toUpperCase())} · ${esc(letterStanding(t))}</div><div class="cp-letters-thread">${pic}${turns}</div>${compose}${note}<div class="cp-mind-slot">${this.mindHtml()}</div>` : '<p class="cp-note">Nobody to write to yet.</p>'}</div></div>`;
   }
 
   /** Who writes the letters back: rfab.ai as the correspondent, in every mode but the scripted one; else the scripted letters. */
@@ -1121,7 +1147,7 @@ ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, history
    * Settings from the ship. Her voice, her live mind and her own key are switched there: she hears of it when the screen
    * closes (a new mind or key makes her anew; the voice alone must not, or she loses her place in a sentence).
    */
-  private openShipSettings(focus?: 'yoke-link'): void {
+  private openShipSettings(focus?: 'yoke-link' | 'yoke-mind'): void {
     openSettings({ where: 'ship', focus, onClose: () => {
       const y = loadYoke();
       if (y.mode !== this.yoke.mode || y.key !== this.yoke.key) this.setYoke(y);
@@ -1293,6 +1319,8 @@ ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, history
     switch (d.act) {
       case 'quit': this.hooks.quit(); return;
       case 'settings': this.openShipSettings(); return;
+      // Her model: a linked player opens on the model list, a guest on the link code (only a linked account chooses).
+      case 'yoke-mind': this.openShipSettings(this.account.state?.connected ? 'yoke-mind' : 'yoke-link'); return;
       case 'codex': openCodex({ where: 'ship' }); return;
       case 'comics': this.openComicsScreen(); return;
       case 'new': this.hooks.newCampaign(); return;

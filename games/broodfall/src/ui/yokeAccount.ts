@@ -292,6 +292,10 @@ function drawSettings(box: HTMLElement, focus?: string): void {
     if (el) ui.click(el.dataset.act, el);
   });
   note('Reading her account…');
-  void ui.refresh().then(() => { if (focus === 'yoke-link' && box.isConnected) ui.click('acct-link', box); });
+  void ui.refresh().then(() => {
+    if (!box.isConnected) return;
+    if (focus === 'yoke-link') ui.click('acct-link', box);
+    else if (focus === 'yoke-mind' && ui.state?.connected) ui.click('acct-models', box);
+  });
 }
 registerSettingsSection('yoke-account', drawSettings);
