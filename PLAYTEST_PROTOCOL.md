@@ -1,5 +1,9 @@
 # Playtest Protocol (all games in this repo)
 
+**Scope (Dec 8 2026):** `games/space-derelict/` is the older game. It is frozen: no work happens on it, and it does
+not meet this protocol (no `references/CONVENTIONS.md`, no surface inventory). This protocol applies to it again only
+when work on it starts again. Then bring it up to the protocol first.
+
 Written Sep 26 2026 after Broodfall shipped three boards in a row with basic-level flaws
 (towers in the path, no verticality, degenerate map structure, soup instead of waves,
 missing screens) that every automated check passed and Collins spotted in seconds.
