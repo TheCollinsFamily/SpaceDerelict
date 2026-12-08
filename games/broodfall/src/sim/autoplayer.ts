@@ -10,10 +10,13 @@ import { bestOrganSpot, organTurn, placeNode, placePlinth } from './organPolicy'
 import { ORGAN_BY_ID } from '../../content/underground';
 import { CellType } from './citymap';
 import { BALANCE as B } from '../../content/data';
-import type { Tower, TowerFamily, UpgradeChoice } from './types';
+import type { CasteFocus, OrganId, RootDir, TargetMode, Tower, TowerFamily, UpgradeChoice } from './types';
 
 /** The free cards an experiment issues (content/campaign.ts EXPERIMENTS setup): the experimenter plays them itself. */
 const GEAR = new Set<TowerFamily>(['maw', 'ember']);
+
+/** The organs the EXERCISE bot grows first, one a wave: each bears units or opens a command the soak must send. */
+export const EXERCISE_ORGANS: OrganId[] = ['mule', 'infestor', 'harrier', 'scaffold', 'catapult', 'womb'];
 
 const isPassableCell = (sim: Sim, c: number): boolean => sim.map.cells[c] === CellType.Road || sim.map.cells[c] === CellType.Plaza;
 
@@ -60,6 +63,16 @@ export class Autoplayer {
    * tools/measure/economy.measure.ts plays each experiment with it.
    */
   experimenter = false;
+  /**
+   * EXERCISE (Dec 7 2026, for the campaign soak, tools/measure/campaign-soak.ts): off by default, so every measure
+   * and test plays as before. On: it also sends the commands a player sends and this bot never needs: stances and
+   * AUTO, target priority, facing, rally points, alerts (SEND and dismiss), a Broodmother's mode and net, butcher,
+   * burrow, call early and the royal surge. Each one goes out at most once a wave, on a valid target. It plays no
+   * better: the aim is to put every command through the sim, so a crash in one shows in the soak.
+   */
+  exercise = false;
+  private exercised = new Set<string>();
+  private alertTurn = 0;
   clicks = 0;
   private muleGoal = new Map<number, number>();
   private parked = new Set<number>();
@@ -264,6 +277,105 @@ export class Autoplayer {
     }
   }
 
+  /** EXERCISE: the commands the bot never needs to play, each sent on a valid target (see the `exercise` field). */
+  private exerciseCommands(sim: Sim): void {
+    // True the first time a key comes up in this wave (or in this mission, for a key without the wave).
+    const once = (key: string, perWave = true): boolean => {
+      const k = perWave ? `${key}@${sim.wavesCleared}` : key;
+      if (this.exercised.has(k)) return false;
+      this.exercised.add(k);
+      return true;
+    };
+    const pick = <T>(xs: readonly T[]): T | undefined => (xs.length ? xs[this.rng.int(0, xs.length - 1)] : undefined);
+    const KINDS = ['warrior', 'mother', 'mule', 'infestor', 'harrier'] as const;
+    const STANCES = ['off', 'defend', 'hunt', 'raid'] as const;
+    const MODES: TargetMode[] = ['auto', 'first', 'strongest', 'weakest', 'focus'];
+    const CASTES: CasteFocus[] = ['any', 'war', 'science', 'royal'];
+    const DIRS: RootDir[] = ['N', 'E', 'S', 'W'];
+
+    // The unit kinds: a stance and AUTO, once a wave each.
+    if (once('stance')) sim.issue({ kind: 'set-stance', who: pick(KINDS)!, stance: pick(STANCES)! });
+    if (once('auto')) sim.issue({ kind: 'set-auto', who: pick(KINDS)!, on: this.rng.next() < 0.7 });
+
+    // A limb: its target priority, and its facing (a limb that aims keeps its aim: only the others turn at random).
+    const t = pick(sim.towers);
+    if (t && once('priority')) sim.issue({ kind: 'set-priority', towerId: t.id, mode: pick(MODES), caste: pick(CASTES) });
+    if (t && once('facing')) {
+      const dir = towerSpec(t.family).directional ? (t.facing ?? 'N') : pick(DIRS)!;
+      sim.issue({ kind: 'set-facing', towerId: t.id, dir });
+    }
+
+    // A Brood Pit's or Den's rally point: a quiet street near the body.
+    const pit = sim.towers.find((x) => x.family === 'hatch' || x.family === 'brood');
+    if (pit && once('rally')) {
+      const spot = this.quietStreet(sim);
+      if (spot) sim.issue({ kind: 'set-rally', towerId: pit.id, cell: sim.cellAt(spot.x, spot.y) });
+    }
+
+    // Alerts: SEND on one, the ✕ on the next.
+    const alert = sim.groups.alerts.find((a) => !a.answered);
+    if (alert) sim.issue({ kind: (this.alertTurn++ % 2 === 0) ? 'answer-alert' : 'dismiss-alert', alertId: alert.id });
+
+    // A group order at the siege's head, once a wave: ALL, or one kind.
+    const head = sim.phase === 'siege'
+      ? [...sim.enemies].sort((a, b) => Math.hypot(a.pos.x - sim.core.x, a.pos.y - sim.core.y) - Math.hypot(b.pos.x - sim.core.x, b.pos.y - sim.core.y))[0]
+      : undefined;
+    const units = sim.broodlings.length + sim.mothers.length + sim.harriers.length + sim.infestors.length + sim.mules.length;
+    if (head && units > 0 && once('group')) sim.issue({ kind: 'group-order', who: pick(['all', ...KINDS] as const)!, at: { ...head.pos } });
+
+    // Broodmothers: to fight when the siege comes near, a net on the nearest enemy, back to brood between waves.
+    for (const m of sim.mothers) {
+      let near: { x: number; y: number } | null = null;
+      let nd: number = B.netRange;
+      for (const e of sim.enemies) {
+        const d = Math.hypot(e.pos.x - m.pos.x, e.pos.y - m.pos.y);
+        if (d <= nd) { nd = d; near = e.pos; }
+      }
+      if (sim.phase === 'siege' && head && m.mode === 'brood' && once(`mother-out-${m.id}`)) {
+        // Out to meet the siege's head: in fight mode she walks and bites, and nets what comes in reach.
+        sim.issue({ kind: 'mother-mode', motherId: m.id, mode: 'fight' });
+        sim.issue({ kind: 'unit-order', ids: [m.id], order: { kind: 'attack', to: { ...head.pos } } });
+      } else if (sim.phase === 'siege' && near && m.mode === 'brood') sim.issue({ kind: 'mother-mode', motherId: m.id, mode: 'fight' });
+      else if (m.mode === 'fight' && near && m.netCd <= 0 && (m.stunnedUntil ?? 0) <= sim.time) {
+        sim.issue({ kind: 'mother-net', motherId: m.id, at: { ...near } });
+      } else if (sim.phase === 'growth' && m.mode === 'fight' && sim.motherOnCreep(m)) {
+        sim.issue({ kind: 'mother-mode', motherId: m.id, mode: 'brood' });
+      }
+    }
+
+    if (sim.phase === 'growth') {
+      // One organ a wave that bears units or opens a command (in the pool, on the shelf, paid for), before the
+      // themes: the mules, the Infestors, the Harriers, the plinths, the slings, the Broodmothers.
+      if (sim.cfg.organStage && once('unit-organ')) {
+        for (const organ of EXERCISE_ORGANS) {
+          if (sim.organs.some((o) => o.organ === organ) || !sim.organOnShelf(organ) || !sim.canAffordOrgan(sim.organCost(organ))) continue;
+          const spot = bestOrganSpot(sim, organ);
+          if (spot && sim.issue({ kind: 'build-organ', organ, ...spot }).ok) break;
+        }
+      }
+      // Butcher the most hurt limb, once a mission, once the body has limbs to spare.
+      if (sim.wavesCleared >= 3 && sim.towers.length >= 8 && once('butcher', false)) {
+        const worst = [...sim.towers].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+        sim.issue({ kind: 'butcher', towerId: worst.id });
+      }
+      // Burrow into the city next door, once a mission, when the meat is there for it.
+      if (sim.meat.war >= B.burrowCost + 60 && !this.exercised.has('burrow') && once('burrow-try')) {
+        for (let c = 0; c < sim.map.cells.length; c++) {
+          const site = sim.burrowSiteAt(c);
+          if (site && !site.blocked) {
+            if (sim.issue({ kind: 'burrow', cell: c }).ok) this.exercised.add('burrow');
+            break;
+          }
+        }
+      }
+      // Call a wave early on every fourth wave, once the turn is half gone.
+      if (sim.wavesCleared % 4 === 2 && sim.phaseElapsed > sim.growthLength / 2 && once('call-early')) sim.issue({ kind: 'call-early' });
+    }
+
+    // The old royal sink, once a mission (the sim still takes it from old scripts).
+    if (sim.meat.royal >= B.royalSurgeCost && once('royal-surge', false)) sim.issue({ kind: 'royal-surge' });
+  }
+
   /** A click a person would make (counted for the low-micro measure); always true, so it chains before a command. */
   private click(n: number): boolean {
     this.clicks += n;
@@ -284,6 +396,7 @@ export class Autoplayer {
     this.actTimer -= dt;
     if (this.actTimer > 0) return;
     this.actTimer = 1.5;
+    if (this.exercise) this.exerciseCommands(sim);
     this.strikeStations(sim);
     if (this.experimenter && this.placeGear(sim)) return;
     if (this.stack) this.manageStack(sim);
@@ -366,6 +479,12 @@ export class Autoplayer {
         if (best >= 0 && b.marker !== best) sim.issue({ kind: 'set-marker', towerId: b.id, cell: best });
       }
     }
+
+    // EXERCISE: an Infestor is paid for at the wave's clear (Sim.growFieldUnits), so while a cyst waits on one and a
+    // shelter stands to be taken, the siege's limbs leave its price in the wallet.
+    if (this.exercise && sim.phase === 'siege' && sim.infestors.length === 0
+      && sim.organs.some((o) => o.organ === 'infestor') && sim.shelters.some((sh) => sh.state === 'intact')
+      && sim.meat.war < (B.infestorCost.war ?? 0) + 60) return;
 
     // Technique: a spine card plugs the telegraphed lane itself; a pit card sits
     // IN that lane and digests the column that walks over it.
