@@ -179,6 +179,8 @@ export interface HudCallbacks {
   onEvolve(towerId: number, choice: UpgradeChoice): void;
   /** A royal decree bought on a limb (its panel): the crown. */
   onCrown(towerId: number): void;
+  /** The crown button is hovered (the limb's id) or left (null): the board previews the crown's shelter. */
+  onCrownHover(towerId: number | null): void;
 }
 
 /** "S" / "N+E" (Sim.gateSide letters) as words: "SOUTH", "NORTH AND EAST". A lone letter read like a typo (Nov 26 2026). */
@@ -321,6 +323,13 @@ export class Hud {
       if (!btn || btn.classList.contains('off') || this.inspectedId === null) return;
       cb.onEvolve(this.inspectedId, btn.dataset.choice as UpgradeChoice);
     });
+    // Hovering the crown button shows on the board what a crown here shelters, before it is bought (the hover rule).
+    const evolveBox = document.getElementById('inspect-evolve')!;
+    evolveBox.addEventListener('pointerover', (ev) => {
+      const crown = (ev.target as HTMLElement).closest<HTMLElement>('[data-crown]');
+      cb.onCrownHover(crown && this.inspectedId !== null ? this.inspectedId : null);
+    });
+    evolveBox.addEventListener('pointerleave', () => cb.onCrownHover(null));
   }
 
   setHint(text: string): void {

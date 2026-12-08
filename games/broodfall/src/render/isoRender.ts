@@ -27,7 +27,8 @@ import {
 import { LOT_GUTTER, buildingsOf, lotShade, pickLandmark, pickVariant, planGuests, variantName } from './biome';
 import { SEEDLING_FLIGHT } from '../../content/underground';
 import { BALANCE } from '../../content/data';
-import { CASTE_COLORS, ENEMY_SIZE, FAMILY_COLORS, Renderer, mouthCellsOf, type DistrictGhost, type PlacementPreview } from './render';
+import { ROYAL } from '../../content/royal';
+import { CASTE_COLORS, CROWN_GOLD, ENEMY_SIZE, FAMILY_COLORS, Renderer, crownCovers, mouthCellsOf, type DistrictGhost, type PlacementPreview } from './render';
 import { FxLayer, type FxView } from './fx';
 import { CorpseFx, mainCaste, type BodyView } from './corpseFx';
 import { LimbFates } from './limbFx';
@@ -2443,6 +2444,19 @@ export class IsoRenderer extends Renderer {
       (p.x + g.a) / K, p.y / K, (p.x + 2 * g.a) / K, (p.y + g.b) / K,
       (p.x + g.a) / K, (p.y + 2 * g.b) / K, p.x / K, (p.y + g.b) / K,
     ]).fill({ color: ok ? 0x76b04a : 0xb03a2a, alpha: 0.45 }).stroke({ width: 1, color: ok ? 0xc8f090 : 0xff8070, alpha: 0.9 });
+  }
+
+  /**
+   * A crown's shelter on the iso board: the ring on the ground (the aim layer is in board px, as the reach is), and a gold
+   * ring at the foot of every limb inside it (the marks layer, limb to limb as drawEffectLinks).
+   */
+  protected override drawCrownReach(_g: Graphics, sim: Sim, t: Tower, hot: boolean): void {
+    this.aimG.circle(t.pos.x, t.pos.y, ROYAL.crownRadius).fill({ color: CROWN_GOLD, alpha: hot ? 0.1 : 0.05 })
+      .stroke({ width: hot ? 2 : 1.5, color: CROWN_GOLD, alpha: hot ? 0.9 : 0.55 });
+    for (const u of crownCovers(sim, t)) {
+      const p = this.onGround(sim, u.pos.x, u.pos.y);
+      this.marksG.circle(p.x / K, (p.y - this.geo.a * 0.5) / K, 18).stroke({ width: 2, color: CROWN_GOLD, alpha: 0.9 });
+    }
   }
 
   /** What a limb affects, drawn limb to limb (they stand on roofs, not on the street). */

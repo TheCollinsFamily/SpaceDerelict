@@ -7,6 +7,7 @@ import { Application, Container, Graphics } from 'pixi.js';
 import { CellType, PLATE, type EdgeFit } from '../sim/citymap';
 import { Sim, towerSpec, towerStats } from '../sim/sim';
 import type { Enemy, RootDir, Tower, TowerFamily } from '../sim/types';
+import { ROYAL } from '../../content/royal';
 import { Civilians, type Civilian } from '../sim/civilians';
 
 export const CASTE_COLORS = { war: 0xd1603c, science: 0x4fa9a4, royal: 0xd4a72c } as const;
@@ -131,6 +132,14 @@ export interface DistrictGhost {
   fitsTurned: number[];
 }
 
+/** A crown's colour on the board: its mark over the limb, and its shelter. */
+export const CROWN_GOLD = 0xe8c040;
+
+/** The limbs a crown on `t` shelters: every other limb within ROYAL.crownRadius (as Sim.crownsOver counts them). */
+export function crownCovers(sim: Sim, t: Tower): Tower[] {
+  return sim.towers.filter((u) => u.id !== t.id && Math.hypot(u.pos.x - t.pos.x, u.pos.y - t.pos.y) <= ROYAL.crownRadius);
+}
+
 export class Renderer {
   app!: Application;
   protected world = new Container();
@@ -156,6 +165,11 @@ export class Renderer {
   slingArm: { x: number; y: number; range: number } | null = null;
   /** Limb whose inspect panel is open: ring it and show its reach. */
   selectedTowerId: number | null = null;
+  /**
+   * The open panel's limb while its crown button is hovered: the board shows the shelter a crown there gives (its ring
+   * and the limbs inside it) before it is bought (a playtester, Dec 8 2026: "crowning a limb should show its range").
+   */
+  crownPreviewId: number | null = null;
 
   protected camX = 0;
   protected camY = 0;
@@ -1014,16 +1028,15 @@ export class Renderer {
       g.circle(x, y, 17).fill({ color: 0x3a2030, alpha: 0.55 });
       g.circle(x, y, 17).stroke({ width: 1.5, color: 0xc070a0, alpha: 0.8 });
     }
-    // ROYAL DECREE: a crowned limb wears a small gold crown (its shelter reaches 120px: shown when selected).
+    // ROYAL DECREE: a crowned limb wears a small gold crown (its shelter is drawn when selected: drawAim).
     if (t.crowns) {
       const n = Math.min(3, t.crowns);
       for (let k = 0; k < n; k++) {
         const cx = x + (k - (n - 1) / 2) * 11;
         const cy = top - 34;
         g.poly([cx - 5, cy + 3, cx - 5, cy - 3, cx - 2.5, cy, cx, cy - 4, cx + 2.5, cy, cx + 5, cy - 3, cx + 5, cy + 3])
-          .fill({ color: 0xe8c040, alpha: 0.95 }).stroke({ width: 1, color: 0x3a2808 });
+          .fill({ color: CROWN_GOLD, alpha: 0.95 }).stroke({ width: 1, color: 0x3a2808 });
       }
-      if (this.selectedTowerId === t.id) g.circle(t.pos.x, t.pos.y, 120).stroke({ width: 1.5, color: 0xe8c040, alpha: 0.35 });
     }
     // SURGERY UNDER FIRE: an open graft — a pulsing raw ring, and the time left as an arc.
     if (t.graftUntil !== undefined && t.graftUntil > sim.time) {
@@ -1253,6 +1266,9 @@ export class Renderer {
       this.drawFieldOfFire(g, sim, sel);
       this.drawEffectLinks(g, sim, sel);
     }
+    // A crown's shelter: always for a crowned limb, and as a preview while its crown button is hovered.
+    if (this.crownPreviewId !== this.selectedTowerId) this.crownPreviewId = null;
+    if (sel && (sel.crowns || this.crownPreviewId === sel.id)) this.drawCrownReach(g, sim, sel, this.crownPreviewId === sel.id);
 
     // Placement preview: the limb as it WILL be — range, field of fire, and
     // (for effect limbs) exactly what it would affect from this spot.
@@ -1329,6 +1345,13 @@ export class Renderer {
 
   /** How far the selected limb reaches: a ring on the ground round it. */
   /** `ground`: its reach on level 1; when it stands higher, a faint ring shows what the height adds. */
+  /** The shelter of a crown on `t` (ROYAL.crownRadius) and every OTHER limb inside it. `hot`: its button is hovered. */
+  protected drawCrownReach(g: Graphics, sim: Sim, t: Tower, hot: boolean): void {
+    g.circle(t.pos.x, t.pos.y, ROYAL.crownRadius).fill({ color: CROWN_GOLD, alpha: hot ? 0.08 : 0.04 })
+      .stroke({ width: hot ? 2 : 1.5, color: CROWN_GOLD, alpha: hot ? 0.9 : 0.5 });
+    for (const u of crownCovers(sim, t)) g.circle(u.pos.x, u.pos.y, 16).stroke({ width: 1.5, color: CROWN_GOLD, alpha: 0.85 });
+  }
+
   protected drawReach(g: Graphics, t: Tower, reach: number, ground = reach): void {
     if (reach > ground + 0.5) g.circle(t.pos.x, t.pos.y, ground).stroke({ width: 1, color: 0x9fd8ff, alpha: 0.14 });
     g.circle(t.pos.x, t.pos.y, reach).stroke({ width: 1, color: 0x9fd8ff, alpha: 0.3 });

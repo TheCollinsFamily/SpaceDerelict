@@ -13,7 +13,7 @@ import {
   selectProfile, stayLoyal, summaryFor, switchAlly, targets, territory, type CampaignState, type Debrief,
 } from '../meta/campaign';
 import { goalText } from '../meta/goals';
-import { FallbackShipAi, RfabShipAi, campaignIdFor, type ShipAiProvider, type ShipAiStatus, reasonFor } from '../meta/shipAi';
+import { FallbackShipAi, RfabShipAi, campaignIdFor, modelName, type ShipAiProvider, type ShipAiStatus, reasonFor } from '../meta/shipAi';
 import { loadYoke, ownerYokeAllowed, playerTokenStore, saveCampaign, saveYoke, type PendingDeployment, type YokeSettings } from '../meta/storage';
 import { YOKE_AVATAR, rungs, type YokeMode } from '../meta/yokeAvatar';
 import { PlayerLink, cutKindOf, moneyText, type CutKind } from '../meta/yokePlayer';
@@ -949,7 +949,7 @@ export class CampaignUi {
           try {
             lines = await mind.reply({ trigger: 'letter', summary: `${summaryFor(this.state)}
 ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, historyFor(t).slice(0, -1), last.text.join('\n'));
-            regard = mind.lastRegard; how = `Kimi K2.6 via rfab.ai, ${mind.lastCharge} tokens`;
+            regard = mind.lastRegard; how = `${modelName(mind.lastModel, this.account.state?.models)} via rfab.ai, ${mind.lastCharge} tokens`;
           } catch (err) {
             how = `scripted: ${reasonFor(err)}`;
             // A refusal for money (rfab.ai's 402/503, a ShipAiError): the same pop-up as hers.

@@ -25,7 +25,7 @@ import { UnderAlive } from './underAlive';
 import { skylineLife } from './skylineLife';
 import type { Organ, OrganId, OrganPrice, TowerFamily } from '../sim/types';
 import { isKey, typing } from '../meta/keys';
-import { loadSettings, organsShowAll, setOrgansShowAll } from '../meta/storage';
+import { loadSettings, organSummaryOpen, organsShowAll, setOrganSummaryOpen, setOrgansShowAll } from '../meta/storage';
 
 const COLOR: Record<OrganId, string> = {
   forge: '#d8cfb0', venom: '#6aa84f', gut: '#b5654a', nerve: '#e0c040', lattice: '#8fc7c0',
@@ -166,6 +166,9 @@ export class UndergroundScreen {
   private palette = document.getElementById('under-palette')!;
   private status = document.getElementById('under-status')!;
   private summary = document.getElementById('under-summary')!;
+  /** The summary under the board is folded until he opens it, and stays as he left it (kept on this computer). */
+  private give = document.getElementById('under-give')!;
+  private giveToggle = document.getElementById('under-give-toggle')!;
   private hoverCell: number | null = null;
   /** The pointer on the board, in cells (a cell's middle is its column, row): where a picked organ is anchored. */
   private pointer: { x: number; y: number } | null = null;
@@ -187,6 +190,12 @@ export class UndergroundScreen {
   plain = false;
 
   constructor(private getSim: () => Sim, private onClose: () => void) {
+    this.foldSummary(organSummaryOpen());
+    this.giveToggle.addEventListener('click', () => {
+      const open = !this.give.classList.contains('open');
+      this.foldSummary(open);
+      setOrganSummaryOpen(open);
+    });
     // The scan wraps the board: a depth ruler down its left and a scan line sweeping down it.
     const box = document.createElement('div');
     box.id = 'under-scanbox';
@@ -711,6 +720,11 @@ export class UndergroundScreen {
     this.renderSummary();
     this.paintGhost();
     this.updateStatus();
+  }
+
+  private foldSummary(open: boolean): void {
+    this.give.classList.toggle('open', open);
+    this.giveToggle.setAttribute('aria-expanded', String(open));
   }
 
   /** What the organs are doing to the surface: every drawable theme, its level and shared verbs. */

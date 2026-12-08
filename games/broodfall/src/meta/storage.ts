@@ -205,6 +205,20 @@ export function setOrgansShowAll(on: boolean): void {
   try { localStorage.setItem(ORGANS_ALL, on ? '1' : '0'); } catch { /* ok */ }
 }
 
+const ORGAN_SUMMARY = 'broodfall-organ-summary';
+
+/**
+ * The organ stage's summary under the board ("what your organs give the surface") is open. Off by default: open, it
+ * took the room of the hover text above it (a playtester, Dec 8 2026).
+ */
+export function organSummaryOpen(): boolean {
+  try { return localStorage.getItem(ORGAN_SUMMARY) === '1'; } catch { return false; }
+}
+
+export function setOrganSummaryOpen(on: boolean): void {
+  try { localStorage.setItem(ORGAN_SUMMARY, on ? '1' : '0'); } catch { /* ok */ }
+}
+
 // ------------------------------------------------------------------ the comics he keeps (src/meta/comics.ts)
 
 const COMICS = 'broodfall-comics';

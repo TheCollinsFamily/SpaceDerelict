@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FallbackShipAi, RfabShipAi, ScriptedShipAi, ShipAiError, campaignIdFor, reasonFor, type AiContext } from '../src/meta/shipAi';
+import { FallbackShipAi, RfabShipAi, ScriptedShipAi, ShipAiError, campaignIdFor, modelName, reasonFor, type AiContext } from '../src/meta/shipAi';
 
 const ctx: AiContext = { trigger: 'first-deployment', summary: 'Held: 2.', lore: '- first-deployment: "I have been reviewing the telemetry."' };
 const reply = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -59,12 +59,20 @@ describe('YOKE on rfab.ai (Kimi K2.6)', () => {
     let n = 0;
     const primary = new RfabShipAi({ base: '', campaignId: 'c' }, async () => (++n === 1
       ? new Response(JSON.stringify({ code: 'INSUFFICIENT_TOKENS' }), { status: 402 })
-      : new Response(JSON.stringify({ lines: ['Live.'], tokensCharged: 31 }), { status: 200 })));
+      : new Response(JSON.stringify({ lines: ['Live.'], tokensCharged: 31, model: 'claude:claude-haiku-4-5-20251001' }), { status: 200 })));
     const ai = new FallbackShipAi(primary);
     await ai.reply(ctx, []);
     expect(ai.status.note).toMatch(/out of RFab tokens/);
     expect(await ai.reply(ctx, [])).toEqual(['Live.']);
-    expect(ai.status).toEqual({ live: true, note: 'Kimi K2.6 via rfab.ai, 31 tokens' });
+    expect(ai.status).toEqual({ live: true, note: 'claude-haiku-4-5-20251001 via rfab.ai, 31 tokens' });
+  });
+
+  it('names the model that answered, never a model he did not choose (the letters said Kimi K2.6 for every model)', () => {
+    const rows = [{ id: 'openrouter:moonshotai/kimi-k2.6', label: 'Kimi K2.6' }, { id: 'claude:claude-haiku-4-5-20251001', label: 'Claude Haiku 4.5' }];
+    expect(modelName('claude:claude-haiku-4-5-20251001', rows)).toBe('Claude Haiku 4.5');
+    expect(modelName('openrouter:moonshotai/kimi-k2.6', rows)).toBe('Kimi K2.6');
+    expect(modelName('openai:gpt-5.4-mini', rows)).toBe('gpt-5.4-mini');
+    expect(modelName('')).toBe('her live mind');
   });
 
   it('scripted mode never touches the network', async () => {

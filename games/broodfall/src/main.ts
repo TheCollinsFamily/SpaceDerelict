@@ -367,6 +367,9 @@ const hud = new Hud({
     const r = sim.issue({ kind: 'decree', decree: 'crown', towerId });
     hud.setHint(r.ok ? 'CROWNED: every other limb within 120px takes 30% less harm and hits 25% harder' : String(r.err).toUpperCase());
   },
+  onCrownHover(towerId) {
+    renderer.crownPreviewId = towerId;
+  },
   onSpeed(mult) {
     if (mult === 0 && speed > 0) speedBeforePause = speed;
     speed = mult;

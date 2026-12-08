@@ -105,6 +105,8 @@ export const PLAYER_LINK_OFF = 'PLAYER_LINK_OFF';
 export class RfabShipAi implements ShipAiProvider {
   /** RFab tokens the last reply cost. */
   lastCharge = 0;
+  /** The model that wrote the last reply, as rfab.ai names it ("openrouter:moonshotai/kimi-k2.6"); '' from an older backend. */
+  lastModel = '';
   /** With a persona: how the last letter changed the writer's regard for him (-2..2), or null when the model said nothing. */
   lastRegard: number | null = null;
   constructor(private link: RfabLink, private fetcher: typeof fetch = (...a) => fetch(...a)) {}
@@ -130,19 +132,30 @@ export class RfabShipAi implements ShipAiProvider {
     } catch {
       throw new ShipAiError(0, 'NETWORK', 'rfab.ai is unreachable');
     }
-    let body: { lines?: unknown; tokensCharged?: number; code?: string; error?: string; persona?: unknown; regard?: unknown } | null = null;
+    let body: { lines?: unknown; tokensCharged?: number; model?: unknown; code?: string; error?: string; persona?: unknown; regard?: unknown } | null = null;
     try { body = await res.json(); } catch { /* not JSON: a proxy page or an HTML 404 */ }
     const lines = Array.isArray(body?.lines) ? (body!.lines as unknown[]).filter((l): l is string => typeof l === 'string' && !!l.trim()) : [];
     if (!res.ok || !lines.length) throw new ShipAiError(res.ok ? 502 : res.status, body?.code, body?.error ?? '');
     // A backend from before the letters answers as YOKE whatever is asked: those lines are not the letter wanted.
     if (ctx.persona && body?.persona !== ctx.persona.name) throw new ShipAiError(502, 'NO_PERSONA', 'rfab.ai does not write letters yet');
     this.lastCharge = Number(body?.tokensCharged) || 0;
+    this.lastModel = typeof body?.model === 'string' ? body.model : '';
     this.lastRegard = ctx.persona && typeof body?.regard === 'number' ? Math.max(-2, Math.min(2, body.regard)) : null;
     return lines;
   }
 }
 
 export interface ShipAiStatus { live: boolean; note: string }
+
+/**
+ * The name of the model that answered, for the player: its label from the account's model list when it is there
+ * ("Kimi K2.6"), else the last part of its id ("kimi-k2.6"), else "her live mind" (an older backend sends no model).
+ * The letters said "Kimi K2.6" whatever model he chose (a playtester, Dec 8 2026).
+ */
+export function modelName(id: string, rows?: ReadonlyArray<{ id: string; label: string }>): string {
+  if (!id) return 'her live mind';
+  return rows?.find((r) => r.id === id)?.label ?? id.split(/[:/]/).pop()!;
+}
 
 /** Ask the primary; when it cannot answer, answer from the fallback and say why. */
 export class FallbackShipAi implements ShipAiProvider {
@@ -156,7 +169,7 @@ export class FallbackShipAi implements ShipAiProvider {
     if (this.primary && !this.off) {
       try {
         const lines = await this.primary.reply(ctx, history, playerLine);
-        this.status = { live: true, note: `Kimi K2.6 via rfab.ai, ${this.primary.lastCharge} tokens` };
+        this.status = { live: true, note: `${modelName(this.primary.lastModel)} via rfab.ai, ${this.primary.lastCharge} tokens` };
         return lines;
       } catch (err) {
         if (err instanceof ShipAiError && err.sticky) this.off = true;
