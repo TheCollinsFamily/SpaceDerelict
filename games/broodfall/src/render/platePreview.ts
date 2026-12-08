@@ -12,6 +12,7 @@
 import { Container, Sprite, type Application, type Texture } from 'pixi.js';
 import type { BoardArtSet } from './art';
 import { LOT_GUTTER, buildingsOf, lotShade, pickVariant, planGuests, variantName } from './biome';
+import { backEdgesFor } from './backEdge';
 import { wallIndex } from './iso';
 import { CellType, PLATE, type PlatePattern } from '../sim/citymap';
 
@@ -133,6 +134,10 @@ export function platePicture(
     if (otherLot(-1, 0)) { const e = put(sorted, art.sprite('creep', 'edge-shade-west'), px, py - h * level, z + 4); if (e) e.alpha = LOT_GUTTER; }
     if (hL(x, y - 1) > h) put(sorted, art.sprite('creep', 'edge-shade-north'), px, py - h * level, z + 4);
     if (hL(x - 1, y) > h) put(sorted, art.sprite('creep', 'edge-shade-west'), px, py - h * level, z + 4);
+    // The back edge of a drop, as on the board (src/render/backEdge.ts).
+    for (const [side, behind] of [['north', hL(x, y - 1)], ['west', hL(x - 1, y)]] as const) {
+      if (behind < h) put(sorted, backEdgesFor(app.renderer).texture(a, b, side, h - behind >= 2), px, py - h * level, z + 4);
+    }
     // What stands on the roof: as IsoRenderer.addProp.
     const r = ((gx * 7919 + gy * 104729 + gx * gy * 31) >>> 0) % 100;
     const list = biome?.roofProps?.[kind] ?? biome?.roofProps?.plain ?? [];

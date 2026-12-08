@@ -28,7 +28,7 @@ import { LOT_GUTTER, buildingsOf, lotShade, pickLandmark, pickVariant, planGuest
 import { SEEDLING_FLIGHT } from '../../content/underground';
 import { BALANCE } from '../../content/data';
 import { ROYAL } from '../../content/royal';
-import { CASTE_COLORS, CROWN_GOLD, ENEMY_SIZE, FAMILY_COLORS, Renderer, crownCovers, mouthCellsOf, type DistrictGhost, type PlacementPreview } from './render';
+import { CASTE_COLORS, CROWN_GOLD, ENEMY_SIZE, FAMILY_COLORS, Renderer, crownCovers, mouthCellsOf, nextReachRing, type DistrictGhost, type PlacementPreview } from './render';
 import { FxLayer, type FxView } from './fx';
 import { CorpseFx, mainCaste, type BodyView } from './corpseFx';
 import { LimbFates } from './limbFx';
@@ -43,6 +43,7 @@ import { IdleClock, breath, idleFrames, phaseOf } from './idleClock';
 import { CALM } from '../meta/settings';
 import { UNIT_MUZZLES } from './unitMuzzles';
 import { lookOf } from '../../content/upgradeLooks';
+import { backEdgesFor, type BackEdges } from './backEdge';
 import { coatAlpha, wallCoat } from './streetCreep';
 
 /** The old marks were drawn for a 26 px cell; on this board they are drawn this much bigger. */
@@ -240,6 +241,8 @@ export class IsoRenderer extends Renderer {
   private mapRef: unknown = null;
   private mapSig = '';
   private blockSprites: Sprite[] = [];
+  /** The back edges of the roofs that drop away behind (src/render/backEdge.ts), baked once. */
+  private backEdges: BackEdges | null = null;
   private props = new Map<number, Sprite>();
   /** The landmark of each district (placeLandmarks), by every cell of the lot it stands on. */
   private landmarkAt = new Map<number, { sprite: Sprite | null; cells: number[]; z: number }>();
@@ -1228,6 +1231,13 @@ export class IsoRenderer extends Renderer {
       // A roof at the foot of a taller block lies in its shade (over the skin too: the skin is drawn at z + 2).
       if (hV(vx, vy - 1) > h) { const e = this.add(this.sorted, this.art.sprite('creep', 'edge-shade-north'), p.x, p.y - h * g.level, z + 4); if (e) this.blockSprites.push(e); }
       if (hV(vx - 1, vy) > h) { const e = this.add(this.sorted, this.art.sprite('creep', 'edge-shade-west'), p.x, p.y - h * g.level, z + 4); if (e) this.blockSprites.push(e); }
+      // A roof whose ground falls away behind it: its back edge darkened, as its front edges are lit (src/render/backEdge.ts).
+      this.backEdges ??= backEdgesFor(this.app.renderer);
+      for (const [side, behind] of [['north', hV(vx, vy - 1)], ['west', hV(vx - 1, vy)]] as const) {
+        if (behind >= h) continue;
+        const e = this.add(this.sorted, this.backEdges.texture(g.a, g.b, side, h - behind >= 2), p.x, p.y - h * g.level, z + 4);
+        if (e) this.blockSprites.push(e);
+      }
       this.cellZ.set(cell, z);
       const lm = this.landmarkAt.get(cell);
       if (lm) lm.z = Math.max(lm.z, z);
@@ -2260,6 +2270,10 @@ export class IsoRenderer extends Renderer {
     const W = sim.cfg.gridW;
     const open = (c: number) => c >= 0 && c < sim.map.cells.length && sim.map.cells[c] !== CellType.Block;
     return open(cell - 1) && open(cell + 1) && !(open(cell - W) && open(cell + W));
+  }
+
+  protected drawNextReach(_g: Graphics, t: Tower, next: number, now: number): void {
+    nextReachRing(this.aimG, t.pos, next, now);
   }
 
   protected drawReach(_g: Graphics, t: Tower, reach: number, ground = reach): void {

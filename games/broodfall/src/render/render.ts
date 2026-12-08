@@ -140,6 +140,17 @@ export function crownCovers(sim: Sim, t: Tower): Tower[] {
   return sim.towers.filter((u) => u.id !== t.id && Math.hypot(u.pos.x - t.pos.x, u.pos.y - t.pos.y) <= ROYAL.crownRadius);
 }
 
+/** The colour of a reach a hovered evolution would give: gold, as the crown's preview, apart from the blue of the reach it has. */
+export const NEXT_REACH = 0xffe08a;
+
+/** The gold ring of the reach an evolution would give, and the band between it and the reach now, faintly filled. */
+export function nextReachRing(g: Graphics, at: { x: number; y: number }, next: number, now: number): void {
+  const [outer, inner] = next > now ? [next, now] : [now, next];
+  g.circle(at.x, at.y, outer).circle(at.x, at.y, inner).fill({ color: NEXT_REACH, alpha: 0.1 });
+  g.circle(at.x, at.y, next).stroke({ width: 3.5, color: 0x1a0e04, alpha: 0.45 });
+  g.circle(at.x, at.y, next).stroke({ width: 2, color: NEXT_REACH, alpha: 0.95 });
+}
+
 export class Renderer {
   app!: Application;
   protected world = new Container();
@@ -170,6 +181,11 @@ export class Renderer {
    * and the limbs inside it) before it is bought (a playtester, Dec 8 2026: "crowning a limb should show its range").
    */
   crownPreviewId: number | null = null;
+  /**
+   * The open panel's limb while one of its evolution choices is hovered, and the reach that choice would give it: drawn
+   * gold beside the reach it has now (a playtester, Dec 8 2026). Null, or a reach no different, draws nothing.
+   */
+  evolvePreview: { towerId: number; range: number } | null = null;
 
   protected camX = 0;
   protected camY = 0;
@@ -1058,6 +1074,8 @@ export class Renderer {
       const reach = sim.statsOf(t).range;
       if (reach > 0 && reach < 1000 && !towerSpec(t.family).directional) {
         this.drawReach(g, t, reach, reach / sim.heightRangeFactor(t.cell));
+        const next = this.evolvePreview?.towerId === t.id ? this.evolvePreview.range : reach;
+        if (Math.abs(next - reach) > 0.5 && next < 1000) this.drawNextReach(g, t, next, reach);
       }
     }
   }
@@ -1066,12 +1084,12 @@ export class Renderer {
    * FIELD OF FIRE for limbs whose facing matters: the skipping mortar's firing
    * lane and the conduit's pointing lane, drawn as a corridor down its heading.
    */
-  protected drawFieldOfFire(g: Graphics, sim: Sim, t: Tower, valid = true, range?: number): void {
+  protected drawFieldOfFire(g: Graphics, sim: Sim, t: Tower, valid = true, range?: number, color?: number): void {
     const spec = towerSpec(t.family);
     if (spec.lineOfFire !== undefined) {
       // A rail that fires down its length (the Impaler, Sim.inLineOfFire): a wedge off each end, as far as it reaches.
       const len = range ?? sim.statsOf(t).range;
-      const col = valid ? 0xffb070 : 0xb03a2a;
+      const col = color ?? (valid ? 0xffb070 : 0xb03a2a);
       const axis = Math.atan2(Sim.facingVec(t.facing ?? 'S').y, Sim.facingVec(t.facing ?? 'S').x);
       for (const end of [0, Math.PI]) {
         const pts: number[] = [t.pos.x, t.pos.y];
@@ -1091,7 +1109,8 @@ export class Renderer {
     const half = eng ? 30 : 28;
     const px = -f.y;
     const py = f.x;
-    const col = valid ? (eng ? ENGINE_COLOR[eng.kind] : 0xffb070) : 0xb03a2a;
+    if (eng && color !== undefined) return; // an engine's lane is its pointing, not a reach an evolution changes
+    const col = color ?? (valid ? (eng ? ENGINE_COLOR[eng.kind] : 0xffb070) : 0xb03a2a);
     g.poly([
       t.pos.x + px * half, t.pos.y + py * half,
       t.pos.x + f.x * len + px * half, t.pos.y + f.y * len + py * half,
@@ -1262,8 +1281,13 @@ export class Renderer {
 
     // The open panel's limb: its field of fire and what it is affecting.
     const sel = this.selectedTowerId !== null ? sim.towers.find((t) => t.id === this.selectedTowerId) : undefined;
+    // A preview belongs to the open panel's limb: a panel closed or moved on takes it away.
+    if (this.evolvePreview && this.evolvePreview.towerId !== sel?.id) this.evolvePreview = null;
     if (sel) {
       this.drawFieldOfFire(g, sim, sel);
+      // A hovered evolution that lengthens or shortens a lane: the lane it would have, gold (evolvePreview).
+      const next = this.evolvePreview?.range;
+      if (next !== undefined && Math.abs(next - sim.statsOf(sel).range) > 0.5) this.drawFieldOfFire(g, sim, sel, true, next, NEXT_REACH);
       this.drawEffectLinks(g, sim, sel);
     }
     // A crown's shelter: always for a crowned limb, and as a preview while its crown button is hovered.
@@ -1355,6 +1379,11 @@ export class Renderer {
   protected drawReach(g: Graphics, t: Tower, reach: number, ground = reach): void {
     if (reach > ground + 0.5) g.circle(t.pos.x, t.pos.y, ground).stroke({ width: 1, color: 0x9fd8ff, alpha: 0.14 });
     g.circle(t.pos.x, t.pos.y, reach).stroke({ width: 1, color: 0x9fd8ff, alpha: 0.3 });
+  }
+
+  /** The reach a hovered evolution would give (evolvePreview): a gold ring, and the band it gains (or loses) lit. */
+  protected drawNextReach(g: Graphics, t: Tower, next: number, now: number): void {
+    nextReachRing(g, t.pos, next, now);
   }
 
   /** The cell a placement would take, lit green or red. */

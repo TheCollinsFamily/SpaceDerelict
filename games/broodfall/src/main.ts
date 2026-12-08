@@ -370,6 +370,10 @@ const hud = new Hud({
   onCrownHover(towerId) {
     renderer.crownPreviewId = towerId;
   },
+  onEvolveHover(pick) {
+    const t = pick ? sim.towers.find((x) => x.id === pick.towerId) : undefined;
+    renderer.evolvePreview = t && pick ? { towerId: t.id, range: sim.statsOf({ ...t, upgrades: [...(t.upgrades ?? []), pick.choice] }).range } : null;
+  },
   onSpeed(mult) {
     if (mult === 0 && speed > 0) speedBeforePause = speed;
     speed = mult;
