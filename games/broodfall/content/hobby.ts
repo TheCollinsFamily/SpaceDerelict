@@ -91,7 +91,7 @@ export const HOBBIES: HobbyDef[] = [
     // line: pin it to a hold-12 site to make it a royal fight). Take it where a royal takes the field.
     steps: [
       step('eaten', 'Let the maws swallow {n} of them', 'cause:eaten', 25),
-      step('royal', 'Then bring down the royal (take it where one takes the field)', 'kills:royal', 1),
+      step('royal', 'Then bring down the royal, not her consort or her matron (take it where one takes the field)', 'kills:royal', 1),
     ],
     gene: 'royal-jelly',
     after: 'It IS the jelly. Spliced the taste for it: every royal, killed or swallowed, pays two royal points.',

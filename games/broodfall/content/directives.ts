@@ -72,14 +72,14 @@ export const ORDERS: OrderDef[] = [
   },
   {
     id: 'live-royal', form: 'SO 22-R', title: 'Live Royal Retrieval',
-    text: 'Capture {n} royal specimen alive. Once you have killed a royal, a trap cage is issued with every deployment until this order is filled.',
+    text: 'Capture {n} of the court alive: a royal, a consort or a matron. Once you have killed a royal (not a consort or a matron), a trap cage is issued with every deployment until this order is filled.',
     measure: 'stat:royalsCaptured', target: 1, pays: 5, equip: { trapCage: true }, equipAfter: 'kills:royal',
     contribution: 'A breeding royal for the Index\'s study of eusocial succession.',
     ack: 'Royal specimen logged as retrieved. The Office regrets it was then used as a weapon. The Office has no form for this and has filed it under "retrieved".',
   },
   {
     id: 'royal-removal', form: 'SO 5-R', title: 'Royal Removal',
-    text: 'Destroy {n} royals.', measure: 'kills:royal', target: 3, pays: 4,
+    text: 'Destroy {n} royals. Consorts and matrons do not count.', measure: 'kills:royal', target: 3, pays: 4,
     contribution: 'Each royal removed is a colony that does not bud.',
     ack: 'Three royals removed. The succession of this planet is now a matter for the planet.',
   },

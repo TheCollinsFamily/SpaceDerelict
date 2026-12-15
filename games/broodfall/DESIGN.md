@@ -1449,7 +1449,7 @@ of the whole thing is `tools/shot-onboarding.mjs` (screenshots `notes/screens/20
 8. **Later launches open on the ship's console menu** (`src/ui/menu.ts`): black glass and thin
    white lines like the ship's rooms, over a looping video of the view from the ship's viewport:
    the infested planet's night side, red creep spreading between the city lights. CONTINUE,
-   NEW CAMPAIGN (mission 1 again, the desk dark again), SKIRMISH (with the gate wager), REPLAY THE
+   NEW CAMPAIGN (mission 1 again, the desk dark again; it asks first, and can keep the letters and YOKE's memory), SKIRMISH (with the gate wager), REPLAY THE
    OPENING, SETTINGS (her voice on/off, who answers as her, forget everything).
 
 ### Two credits from two kinds of mission

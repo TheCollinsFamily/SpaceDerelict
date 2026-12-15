@@ -15,6 +15,7 @@ import {
   REQUISITIONS, TERRITORIES, BOARD_LETTERS, MIDPOINT_CAPTURES, SWITCH_HEAD_START, LAST_MISSION,
   type BeatDef, type ExperimentDef, type FactionDef, type FactionId, type PerkId, type Scene, type TerritoryDef,
 } from '../../content/campaign';
+import type { GoalDef } from '../../content/campaign';
 import { evaluate, instance, type GoalInstance, type GoalResult, type RunReport } from './goals';
 import { type AiTrigger, type AiTurn } from './shipAi';
 import { FIRST_MISSION, FIRST_MISSION_STANDING, deskOpen, isFirstMission, momentAfter, type Onboard } from './onboarding';
@@ -27,6 +28,7 @@ import {
   type CounterAttack,
 } from './defence';
 import type { BoardSnapshot } from '../sim/boardSnapshot';
+import { canMeet } from './feasible';
 import { DEFENCE } from '../../content/defence';
 import { ENEMIES, WAVE_TABLE } from '../../content/data';
 
@@ -102,6 +104,8 @@ export interface CampaignState {
   hobby?: HobbyState;
   /** Letters between missions (src/meta/letters.ts, content/letters.ts); none until a thread opens (Oct 14 2026). */
   letters?: LettersState;
+  /** The id of YOKE's mind when this campaign kept it from the one before (src/meta/carry.ts); none: its own, from the seed. */
+  mind?: string;
 }
 
 /** `onboarding`: a campaign that unfolds (mission 1 first, the Directive Desk dark until a win); every new one the game starts is. */
@@ -196,14 +200,31 @@ export interface DeploymentPlan {
 }
 
 /** The three board goals for this deployment (seeded — the same briefing if you back out and return). */
-export function boardFor(s: CampaignState, territoryId: string, only?: readonly string[]): GoalInstance[] {
+export function boardFor(s: CampaignState, territoryId: string, only?: readonly string[], cfg?: Partial<SimConfig>): GoalInstance[] {
   const t = territory(territoryId);
   const rng = new Rng(hash(`${s.seed}|${s.deployments}|${territoryId}`));
   // A defence offers only the forms one siege can meet (content/defence.ts).
   const pool = REQUISITIONS.filter((r) => !only || only.includes(r.id));
   const out: GoalInstance[] = [];
-  while (out.length < 3 && pool.length) out.push(instance(pool.splice(rng.int(0, pool.length - 1), 1)[0], t.tier));
+  while (out.length < 3 && pool.length) {
+    const g = instance(pool.splice(rng.int(0, pool.length - 1), 1)[0], t.tier);
+    // ...and no deployment a form that its own orders cannot meet (src/meta/feasible.ts).
+    if (!cfg || canMeet(g, cfg)) out.push(g);
+  }
   return out;
+}
+
+/** The dares this deployment can meet: the briefing offers no other. */
+export function daresFor(p: Pick<DeploymentPlan, 'territory' | 'config'>): GoalDef[] {
+  return DARES.filter((d) => canMeet(instance(d, territory(p.territory).tier), p.config));
+}
+
+/** The experiments open to him that this landing can meet (each one under the orders it changes). */
+export function experimentsFor(s: CampaignState, territoryId: string): ExperimentDef[] {
+  return experimentsAvailable(s).filter((e) => {
+    const p = plan(s, territoryId, { experiment: e.id });
+    return !p.experiment || canMeet(p.experiment.goal, p.config);
+  });
 }
 
 /** Everything the run needs: territory, board, dares, experiment, faction perks, profile, unlocks. */
@@ -257,7 +278,7 @@ export function plan(s: CampaignState, territoryId: string, opts: { dares?: stri
   // Mission 1 carries no forms, no dares and no experiment: it is only a game of tower defence.
   if (first) return { territory: territoryId, defence: false, first: true, config, board: [], dares: [] };
   return {
-    territory: territoryId, defence, config, board: boardFor(s, territoryId, defence ? DEFENCE.board : undefined), dares,
+    territory: territoryId, defence, config, board: boardFor(s, territoryId, defence ? DEFENCE.board : undefined, config), dares,
     experiment: exp ? { def: exp, goal: instance(exp.goal, t.tier) } : undefined,
     hobby,
   };
@@ -618,6 +639,8 @@ export function summaryFor(s: CampaignState): string {
     `Deployments: ${s.deployments}. Territories held: ${s.held.map((h) => territory(h).name).join(', ')}.`,
     `Faction: ${s.faction ? faction(s.faction).name : 'none'}. Standing ${s.standing}, field notes ${s.notes}.`,
     `Experiments done: ${s.experimentsDone.join(', ') || 'none'}.`,
+    // A campaign that kept her memory (src/meta/carry.ts): the counts above start again, what they said to each other does not.
+    ...(s.mind ? ['This is a new posting, on another planet, with the same technician: what you remember of him from the posting before it happened there.'] : []),
     // What a live YOKE (Kimi) needs to talk about the story so far; the scripted one ignores it.
     ...(s.faction ? [`Route so far: ${faction(s.faction).beats.filter((b) => s.beatsSeen.includes(b.id)).map((b) => b.title).join(' → ') || 'just allied'}.`] : []),
     ...(Object.keys(s.choices).length ? [`Choices made: ${Object.entries(s.choices).map(([b, o]) => `${b}=${o}`).join(', ')}.`] : []),

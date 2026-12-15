@@ -688,7 +688,7 @@ export class Hud {
       : sim.directive.kind === 'royal'
         ? 'DIRECTIVE: NEUTRALIZE THE ROYAL' // killed or caged: both tick it (Bruno, Dec 4 2026)
         : `DIRECTIVE: BANK ${sim.directive.science} SCIENCE SAMPLES`) + host);
-    const labelTip = hostIn === null ? '' : hostIn > 0 ? `The Host arrives in ${hostIn} turn${hostIn === 1 ? '' : 's'}. Until then only the science caste and the court come.` : 'The Host has arrived.';
+    const labelTip = hostIn === null ? (sim.directive.kind === 'royal' ? 'Kill or cage the royal. Her consort and her matron do not count.' : '') : hostIn > 0 ? `The Host arrives in ${hostIn} turn${hostIn === 1 ? '' : 's'}. Until then only the science caste and the court come.` : 'The Host has arrived.';
     if (label.title !== labelTip) label.title = labelTip;
     label.parentElement?.classList.toggle('host', hostIn !== null);
     label.classList.toggle('host-late', hostIn !== null && hostIn > 0);

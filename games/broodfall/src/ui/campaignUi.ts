@@ -9,11 +9,11 @@
 import { lineHtml as tlLine } from './translation';
 import { channelOfLine } from '../../content/translation';
 import {
-  ally, buyLineage, choose, dismissScene, evolutionCaps, experimentsAvailable, faction, firstBeat, meet, objectorPool, objectorsAllowed, perksOf, plan,
+  ally, buyLineage, choose, daresFor, dismissScene, evolutionCaps, experimentsAvailable, experimentsFor, faction, firstBeat, meet, objectorPool, objectorsAllowed, perksOf, plan,
   selectProfile, stayLoyal, summaryFor, switchAlly, targets, territory, type CampaignState, type Debrief,
 } from '../meta/campaign';
 import { goalText } from '../meta/goals';
-import { FallbackShipAi, RfabShipAi, campaignIdFor, modelName, type ShipAiProvider, type ShipAiStatus, reasonFor } from '../meta/shipAi';
+import { FallbackShipAi, RfabShipAi, modelName, type ShipAiProvider, type ShipAiStatus, reasonFor } from '../meta/shipAi';
 import { loadYoke, ownerYokeAllowed, playerTokenStore, saveCampaign, saveYoke, type PendingDeployment, type YokeSettings } from '../meta/storage';
 import { YOKE_AVATAR, rungs, stripToolTags, type YokeMode } from '../meta/yokeAvatar';
 import { PlayerLink, cutKindOf, moneyText, type CutKind } from '../meta/yokePlayer';
@@ -30,6 +30,10 @@ import {
 import { ORGAN_BY_ID } from '../../content/underground';
 import { ENEMIES } from '../../content/data';
 import type { EnemyKind, OrganId } from '../sim/types';
+import { askNewCampaign } from './newCampaign';
+import { mindIdOf, redated } from '../meta/carry';
+import { canMeet } from '../meta/feasible';
+import { loreForLetters, loreForYoke } from '../meta/loreFor';
 import lore from '../../content/lore/ship-ai-lorebook.md?raw';
 import { loadManifest, type ShipArt } from '../render/art';
 import { GLOBE, Globe, heldGrowth, projectSite, type Zone } from './globe';
@@ -197,12 +201,12 @@ export class CampaignUi {
   private player!: PlayerLink;
   private account!: YokeAccountUi;
 
-  constructor(private state: CampaignState, private hooks: { deploy(p: PendingDeployment): void; newCampaign(): void; quit(): void }) {
+  constructor(private state: CampaignState, private hooks: { deploy(p: PendingDeployment): void; newCampaign(keepTalk?: boolean): void; quit(): void }) {
     this.state = withoutCalls(this.state);
     // The cut scenes' films (src/ui/cutscene.ts): a scene waiting may have one baked.
     void loadScenes().then((a) => { if (a && this.state.pendingScenes.length && !this.debriefing && !this.el.classList.contains('hidden')) this.render(); });
-    // Her memory is per campaign: every call names this one, so a New Campaign is a fresh YOKE.
-    this.player = new PlayerLink({ base: this.yoke.base, store: playerTokenStore, campaignId: campaignIdFor(this.state.seed) });
+    // Her memory is per campaign: every call names this one, so a New Campaign is a fresh YOKE (unless he kept her: src/meta/carry.ts).
+    this.player = new PlayerLink({ base: this.yoke.base, store: playerTokenStore, campaignId: mindIdOf(this.state) });
     this.player.tokenChanged = () => this.avatar?.reconnect();
     this.account = new YokeAccountUi(this.player, {
       // The intercom and the Letters show her model (mindHtml). The Letters get only that line again: a whole redraw
@@ -836,7 +840,7 @@ export class CampaignUi {
     const t = pick ? territory(pick) : null;
     const p = t ? plan(s, t.id) : null;
     const dir = p?.config.directive;
-    const dirText = !dir ? 'hold' : dir.kind === 'hold' ? (dir.waves === 1 ? 'Hold the siege' : `Hold for ${dir.waves} waves`) : dir.kind === 'royal' ? 'Neutralize the royal' : `Bank ${dir.science} science`;
+    const dirText = !dir ? 'hold' : dir.kind === 'hold' ? (dir.waves === 1 ? 'Hold the siege' : `Hold for ${dir.waves} waves`) : dir.kind === 'royal' ? 'Kill or cage the royal (not her consort or matron)' : `Bank ${dir.science} science`;
     return `<div class="cp-desk cp-desk-dark">
       <div class="cp-globe"><div class="cp-dark-globe"><div class="cp-dark-ring"></div>
         <div class="cp-dark-word">AWAITING CLEARANCE</div>
@@ -864,13 +868,19 @@ export class CampaignUi {
     const s = this.state;
     const open = targets(s).some((x) => x.id === t.id) || s.underAttack === t.id;
     const held = s.held.includes(t.id);
+    // Only what this landing can meet is offered (src/meta/feasible.ts); an experiment can change the orders, so a dare
+    // picked under the orders before it is dropped when the new ones cannot meet it.
+    const exps = experimentsFor(s, t.id);
+    if (this.experiment && !exps.some((e) => e.id === this.experiment)) this.experiment = undefined;
+    const offered = daresFor(plan(s, t.id, { experiment: this.experiment, objectors: this.objectors }));
+    this.dares = this.dares.filter((id) => offered.some((d) => d.id === id));
     const p = plan(s, t.id, { dares: this.dares, experiment: this.experiment, objectors: this.objectors });
+    const pageMisses = (p.hobby?.goals ?? []).filter((g) => !canMeet(g, p.config));
     const dir = p.config.directive;
-    const dirText = !dir ? 'hold' : dir.kind === 'hold' ? (dir.waves === 1 ? 'Hold the siege' : `Hold for ${dir.waves} waves`) : dir.kind === 'royal' ? 'Neutralize the royal' : `Bank ${dir.science} science`;
+    const dirText = !dir ? 'hold' : dir.kind === 'hold' ? (dir.waves === 1 ? 'Hold the siege' : `Hold for ${dir.waves} waves`) : dir.kind === 'royal' ? 'Kill or cage the royal (not her consort or matron)' : `Bank ${dir.science} science`;
     const unlocks = t.unlocks.map((u) => `${THEME_NAME[u.theme] ?? u.theme} evolution stage ${u.stage}`).join(', ');
     const perks = perksOf(s);
     const objAllowed = objectorsAllowed(perks);
-    const exps = experimentsAvailable(s);
     return `${this.territoryPictureHtml(t.id)}<div class="cp-sub">${esc(t.name.toUpperCase())}${held ? ' · YOURS' : ''}</div>
       ${briefBanner(s, t.id)}
       <p class="cp-story">${esc(t.story)}</p>
@@ -880,9 +890,9 @@ export class CampaignUi {
       <div class="cp-label">REQUISITION BOARD — pays standing</div>
       ${p.board.map((g) => `<div class="cp-goal std"><b>${esc(g.def.title)}</b> ${esc(goalText(g))} <i>+${g.def.pays}</i></div>`).join('')}
       <div class="cp-notebook"><div class="cp-label">DARES — pick up to 2, pay field notes</div>
-      <div class="cp-picks">${DARES.map((d) => `<button class="cp-pick${this.dares.includes(d.id) ? ' on' : ''}${s.daresDone.includes(d.id) ? ' done' : ''}" data-dare="${d.id}" title="${esc(d.text.replace('{n}', String(d.target)))}">${this.sketch(d.id)}${esc(d.title)} <i>+${d.pays}</i></button>`).join('')}</div>
+      <div class="cp-picks">${offered.map((d) => `<button class="cp-pick${this.dares.includes(d.id) ? ' on' : ''}${s.daresDone.includes(d.id) ? ' done' : ''}" data-dare="${d.id}" title="${esc(d.text.replace('{n}', String(d.target)))}">${this.sketch(d.id)}${esc(d.title)} <i>+${d.pays}</i></button>`).join('')}</div>
       ${exps.length ? `<div class="cp-label">EXPERIMENT — optional, changes the run</div>
-      <div class="cp-picks">${exps.map((e) => `<button class="cp-pick exp${this.experiment === e.id ? ' on' : ''}" data-exp="${e.id}" title="${esc(e.pitch)}">${this.sketch(e.id)}${esc(e.name)} <i>+${e.goal.pays}</i></button>`).join('')}</div>` : ''}</div>
+      <div class="cp-picks">${exps.map((e) => `<button class="cp-pick exp${this.experiment === e.id ? ' on' : ''}" data-exp="${e.id}" title="${esc(e.pitch)}">${this.sketch(e.id)}${esc(e.name)} <i>+${e.goal.pays}</i></button>`).join('')}</div>` : ''}${p.hobby && pageMisses.length ? `<p class="cp-note">Your notebook page "${esc(p.hobby.def.title)}" cannot be finished here: ${pageMisses.map((g) => esc(goalText(g))).join(' · ')}. Keep it for another landing.</p>` : ''}</div>
       ${objAllowed ? `<div class="cp-facts cp-obj-note">CONSCIENTIOUS OBJECTORS: when you deploy, you pick ${objAllowed} kind${objAllowed > 1 ? 's' : ''}, of those this mission would bring, that will not come.</div>` : ''}
       <div class="cp-facts">Starting profile: <b>${esc(PROFILES.find((x) => x.id === s.profile)?.name ?? '')}</b> (change in the Gene Bay) · wave intel: <b>${p.config.waveIntel === 'full' ? 'the Translator' : 'hidden'}</b>${perks.includes('sleepers1') ? ' · Sleepers in their waves' : ''}${perks.includes('volunteers1') ? ' · Volunteers' : ''}</div>
       <button class="screen-btn" data-act="deploy" ${open ? '' : 'disabled'}>${open ? (p.defence ? 'DEFEND' : 'DEPLOY') : held ? 'ALREADY YOURS' : 'NOT REACHABLE YET'}</button>`;
@@ -947,7 +957,7 @@ export class CampaignUi {
   private letterMind(): RfabShipAi | null {
     const y = this.yoke;
     if (!rungs(y.mode, !!YOKE_AVATAR).includes('kimi')) return null;
-    return new RfabShipAi({ base: y.base, key: y.key || undefined, campaignId: campaignIdFor(this.state.seed), player: this.player });
+    return new RfabShipAi({ base: y.base, key: y.key || undefined, campaignId: mindIdOf(this.state), player: this.player });
   }
 
   /**
@@ -962,7 +972,8 @@ export class CampaignUi {
       if (!this.lettersPulled && this.yoke.mode !== 'scripted') {
         this.lettersPulled = true;
         const remote = await this.player.letters<NonNullable<CampaignState['letters']>>();
-        const merged = mergeLetters(this.state.letters, remote);
+        // Letters written in the campaign this one was kept from are dated by its deployments: read them by this one's.
+        const merged = mergeLetters(this.state.letters, remote && redated(remote, this.state.deployments));
         if (merged !== this.state.letters) { this.state = openLetters({ ...this.state, letters: merged }); saveCampaign(this.state); }
         this.lettersKept = JSON.stringify(remote ?? null);
       }
@@ -974,7 +985,7 @@ export class CampaignUi {
         if (mind) {
           try {
             lines = await mind.reply({ trigger: 'letter', summary: `${summaryFor(this.state)}
-${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, historyFor(t).slice(0, -1), last.text.join('\n'));
+${contentNote(loadSettings().content)}`, lore: loreForLetters(lore), persona: personaFor(t) }, historyFor(t).slice(0, -1), last.text.join('\n'));
             regard = mind.lastRegard; how = `${modelName(mind.lastModel, this.account.state?.models)} via rfab.ai, ${mind.lastCharge} tokens`;
           } catch (err) {
             how = `scripted: ${reasonFor(err)}`;
@@ -1085,7 +1096,7 @@ ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, history
     const y = this.yoke;
     const on = rungs(y.mode, !!YOKE_AVATAR);
     const rest = new FallbackShipAi(on.includes('kimi')
-      ? new RfabShipAi({ base: y.base, key: y.key || undefined, campaignId: campaignIdFor(this.state.seed), player: this.player })
+      ? new RfabShipAi({ base: y.base, key: y.key || undefined, campaignId: mindIdOf(this.state), player: this.player })
       : null);
     this.avatar?.dispose();
     // Her body is always hers (her clips are on disk); her mind on rfab.ai answers only in the avatar mode,
@@ -1323,7 +1334,7 @@ ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, history
       case 'yoke-mind': this.openShipSettings(this.account.state?.connected ? 'yoke-mind' : 'yoke-link'); return;
       case 'codex': openCodex({ where: 'ship' }); return;
       case 'comics': this.openComicsScreen(); return;
-      case 'new': this.hooks.newCampaign(); return;
+      case 'new': void askNewCampaign(s).then((a) => { if (a) this.hooks.newCampaign(a === 'keep'); }); return;
       case 'spin-l': if (this.globe3d) { this.globe3d.turn(-30); return; } this.spin -= 30; this.render(); return;
       case 'spin-r': if (this.globe3d) { this.globe3d.turn(30); return; } this.spin += 30; this.render(); return;
       case 'scene-ok': case 'scene-later': this.setState(dismissScene(s)); return;
@@ -1379,7 +1390,7 @@ ${contentNote(loadSettings().content)}`, lore, persona: personaFor(t) }, history
     this.render();
     try {
       const raw = await this.ai.reply({ trigger: talk.trigger, summary: `${summaryFor(this.state)}${this.greetNote()}
-${contentNote(loadSettings().content)}`, lore }, talk.turns, said);
+${contentNote(loadSettings().content)}`, lore: loreForYoke(lore) }, talk.turns, said);
       // Her mind agreed to print a body: it says so with a tag, which is never shown.
       const tagged = raw.some((l) => l.includes(`[[${PRINT_BODY.tag}]]`));
       const lines = raw.map((l) => stripToolTags(l.replace(/\s*\[\[[A-Z_]+\]\]\s*/g, ' '))).filter(Boolean);
@@ -1453,8 +1464,8 @@ ${contentNote(loadSettings().content)}`, lore }, talk.turns, said);
   /** `pictures`: what happened, in pictures (src/ui/debrief.ts); it leads the report and carries its verdict. */
   showDebrief(d: Debrief, onBack: () => void, pictures?: HTMLElement): void {
     document.body.classList.add('in-ship');
-    const row = (g: { def: { title: string; pays: number }; met: boolean; value: number; target: number }, cur: string, text: string) =>
-      `<div class="cp-goal ${g.met ? 'met' : 'miss'}"><b>${g.met ? '✔' : '✘'} ${esc(g.def.title)}</b> ${esc(text)} — ${Math.round(g.value)}/${g.target} ${g.met ? `<i>+${g.def.pays} ${cur}</i>` : ''}</div>`;
+    const row = (g: { def: { title: string; pays: number }; met: boolean; value: number; target: number; broken?: string }, cur: string, text: string) =>
+      `<div class="cp-goal ${g.met ? 'met' : 'miss'}"><b>${g.met ? '✔' : '✘'} ${esc(g.def.title)}</b> ${esc(text)} — ${Math.round(g.value)}/${g.target} ${g.met ? `<i>+${g.def.pays} ${cur}</i>` : g.broken ? `<i>${esc(g.broken)}</i>` : ''}</div>`;
     this.el.classList.remove('hidden');
     this.el.innerHTML = `<div class="cp-card"><div class="screen-kicker">POST-DEPLOYMENT REPORT — FORM XC-11</div>
       <div class="cp-title">${d.captured ? `${esc(territory(d.captured).name.toUpperCase())} TAKEN` : d.repelled ? 'COUNTER-ATTACK REPELLED' : 'DEPLOYMENT FAILED'}</div>

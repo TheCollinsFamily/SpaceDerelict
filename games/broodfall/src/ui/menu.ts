@@ -14,13 +14,14 @@ import { YOKE_AVATAR, type YokeMode } from '../meta/yokeAvatar';
 import { loadIntroArt } from './intro';
 import { openSettings } from './settings';
 import { openCodex } from './codex';
+import { askNewCampaign } from './newCampaign';
 import { loadRunSave, resumeSearch } from '../meta/runSave';
 
 export interface MenuHooks {
   /** CONTINUE: to the ship (or back into mission 1, if it never finished). */
   continueCampaign(): void;
   /** NEW CAMPAIGN: mission 1 again, the desk dark again. */
-  newCampaign(): void;
+  newCampaign(keepTalk?: boolean): void;
   /** SKIRMISH: one board, no campaign (the entrance wager is chosen beside it). */
   skirmish(): void;
   /** REPLAY THE OPENING. */
@@ -31,7 +32,7 @@ export interface MenuHooks {
 
 export class ConsoleMenu {
   private el = document.getElementById('menu')!;
-  private confirming: 'new' | 'reset' | null = null;
+  private confirming: 'reset' | null = null;
   private yoke: YokeSettings = loadYoke();
 
   constructor(private saved: CampaignState | null, private hooks: MenuHooks) {
@@ -54,9 +55,7 @@ export class ConsoleMenu {
     const s = this.saved;
     const note = document.getElementById('menu-campaign-note');
     const cont = document.getElementById('menu-campaign');
-    const fresh = document.getElementById('menu-new');
     if (cont) cont.classList.toggle('hidden', !s);
-    if (fresh) fresh.textContent = this.confirming === 'new' ? 'NEW CAMPAIGN — THE CURRENT ONE IS LOST. AGAIN TO CONFIRM' : 'NEW CAMPAIGN';
     if (note) {
       note.innerHTML = s
         ? `<span>DEPLOYMENTS <b>${s.deployments}</b></span><span>TERRITORIES <b>${s.held.length}</b></span><span>STANDING <b>${s.standing}</b></span><span>FIELD NOTES <b>${s.notes}</b></span>`
@@ -117,9 +116,10 @@ export class ConsoleMenu {
         return;
       }
       case 'menu-new':
-        // A campaign on record is not thrown away by one click.
-        if (this.saved && was !== 'new') { this.confirming = 'new'; this.status(); return; }
-        this.hooks.newCampaign();
+        // A campaign on record is not thrown away by one click, and its letters can be kept (src/ui/newCampaign.ts).
+        this.status();
+        if (this.saved) void askNewCampaign(this.saved).then((a) => { if (a) this.hooks.newCampaign(a === 'keep'); });
+        else this.hooks.newCampaign();
         return;
       case 'menu-intro': this.hooks.replayIntro(); return;
       // The Limb Codex (src/ui/codex.ts): every limb, its pictures, numbers, bonuses and evolutions.

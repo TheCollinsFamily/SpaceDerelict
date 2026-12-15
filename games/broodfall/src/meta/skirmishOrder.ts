@@ -28,7 +28,7 @@ export function orderText(choice: OrderChoice, b: OrderNumbers): { name: string;
     case 'hold': return { name: 'HOLD', line: `Survive ${b.holdWaves} waves of the local response.`, length: `${b.holdWaves} waves` };
     case 'royal': return {
       name: 'NEUTRALIZE THE ROYAL',
-      line: `Their royal takes the field by wave ${b.royalGuaranteeWave}: kill it or cage it.`,
+      line: `Their royal takes the field by wave ${b.royalGuaranteeWave}: kill it or cage it. Its consort and matron do not count.`,
       length: `about ${b.royalGuaranteeWave}–${b.royalGuaranteeWave + 2} waves`,
     };
     case 'harvest': return {

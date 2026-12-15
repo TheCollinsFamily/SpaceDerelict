@@ -24,7 +24,7 @@ export function directivesHtml(s: CampaignState): string {
     const def = orderDef(x.id);
     const pct = Math.min(100, (x.progress / def.target) * 100);
     const extra = [
-      def.equip?.trapCage ? (equipIssued(x) ? 'ISSUED: one trap cage per deployment while open.' : 'A trap cage is issued once you have killed a royal.') : '',
+      def.equip?.trapCage ? (equipIssued(x) ? 'ISSUED: one trap cage per deployment while open.' : 'A trap cage is issued once you have killed a royal (not a consort or a matron).') : '',
       x.trial ? `ISSUED FOR TRIAL: the ${esc(ORGAN_BY_ID[x.trial]?.name ?? x.trial)} lineage, in every deployment's organ pool while open; kept on fulfilment.` : '',
     ].filter(Boolean).map((t) => `<div class="dr-issued">${t}</div>`).join('');
     return `<div class="dr-order" data-order="${x.id}">
@@ -47,7 +47,7 @@ export function directivesHtml(s: CampaignState): string {
   const onFile = TERRITORIES.filter((t) => (!t.hidden || s.revealed.includes(t.id)) && (s.held.includes(t.id) || open2.has(t.id)));
   const rows = onFile.map((t) => {
     const d = t.directive;
-    const what = !d ? '' : d.kind === 'hold' ? `Hold ${d.waves} waves` : d.kind === 'royal' ? 'Neutralize the royal' : `Bank ${d.science} science`;
+    const what = !d ? '' : d.kind === 'hold' ? `Hold ${d.waves} waves` : d.kind === 'royal' ? 'Kill or cage the royal (not her consort or matron)' : `Bank ${d.science} science`;
     const st = directiveStatus(s, t.id) ?? (s.underAttack === t.id ? 'UNDER ATTACK — DEFEND' : s.held.includes(t.id) ? 'FULFILLED · HELD' : 'OPEN');
     return `<tr class="${s.held.includes(t.id) ? 'held' : ''}${s.underAttack === t.id ? ' attack' : ''}"><td>${esc(t.name)}</td><td>${t.tier}</td><td>${d ? KIND[d.kind] : ''}</td><td>${esc(what)}</td><td>${st}</td></tr>`;
   }).join('');

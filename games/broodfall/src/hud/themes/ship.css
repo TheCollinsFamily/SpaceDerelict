@@ -333,6 +333,10 @@
 [data-hud="ship"] .bg.dare { border-left-color: var(--sc-sci); }
 [data-hud="ship"] .bg.exp { border-left-color: #c8b0f0; }
 [data-hud="ship"] .bg.met { background: rgba(143, 240, 160, 0.14); }
+[data-hud="ship"] .bg.broken { background: rgba(255, 90, 80, 0.14); }
+[data-hud="ship"] .bg.broken b { color: #ff9a90; }
+[data-hud="ship"] .bg.risk { background: rgba(255, 190, 80, 0.2); }
+[data-hud="ship"] .bg.risk b { color: #ffc866; }
 
 /* ---------- the organ stage: the ship's ground scan, in the same console ---------- */
 [data-hud="ship"] #under, [data-hud="ship"] #under.scan { background: radial-gradient(ellipse at 50% 0%, rgba(16, 22, 26, 0.96), rgba(2, 3, 4, 0.985)); }

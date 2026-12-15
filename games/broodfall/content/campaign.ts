@@ -32,7 +32,9 @@ export interface GoalDef {
 // The Requisition Board (sanctioned; pays STANDING). Three are drawn per deployment.
 // ---------------------------------------------------------------------------
 export const REQUISITIONS: GoalDef[] = [
-  { id: 'quota-militia', title: 'Form 7-C · Pest Volume Quota', text: 'Neutralize {n} militia specimens.', measure: 'kills:militia', target: 30, pays: 1 },
+  // The militia march in two waves only (the third and the fourth), about 29 of them on any landing: 30 and more, as it was
+  // until Dec 15 2026, could not be met anywhere (src/meta/feasible.ts).
+  { id: 'quota-militia', title: 'Form 7-C · Pest Volume Quota', text: 'Neutralize {n} militia specimens.', measure: 'kills:militia', target: 20, tierScale: 0, pays: 1 },
   { id: 'quota-soldier', title: 'Form 7-C · Pest Volume Quota', text: 'Neutralize {n} soldier specimens.', measure: 'kills:soldier', target: 15, pays: 1 },
   { id: 'quota-any', title: 'Form 7-A · Aggregate Clearance', text: 'Neutralize {n} specimens of any rank.', measure: 'kills:any', target: 120, pays: 1 },
   { id: 'aerial', title: 'Form 7-F · Aerial Nuisance', text: 'Down {n} fliers.', measure: 'kills:flier', target: 8, pays: 2 },
@@ -59,7 +61,7 @@ export const DARES: GoalDef[] = [
   { id: 'creep-finale', title: '"Only the ground eats them"', text: 'Last wave: every kill made by the creep itself.', measure: 'lastWaveCreepOnly', target: 1, tierScale: 0, needsWin: true, pays: 3 },
   { id: 'big-boy', title: '"One stupidly powerful limb"', text: 'Have one limb carrying {n}+ bonuses.', measure: 'stat:maxPips', target: 20, tierScale: 0, pays: 2 },
   { id: 'forest', title: '"Forest"', text: 'Have {n}+ limbs on the map at once.', measure: 'stat:maxLimbs', target: 40, tierScale: 0, pays: 2 },
-  { id: 'only-spitters', title: '"Only spitters"', text: 'Win growing nothing but spitters.', measure: 'only:spitter', target: 1, tierScale: 0, needsWin: true, pays: 3 },
+  { id: 'only-spitters', title: '"Only spitters"', text: 'Win growing nothing but spitters: no walls, no free limb of another kind.', measure: 'only:spitter', target: 1, tierScale: 0, needsWin: true, pays: 3 },
   { id: 'no-eating', title: '"Never cannibalize"', text: 'Win without eating a single limb.', measure: 'stat:cannibalized', cmp: '<=', target: 0, tierScale: 0, needsWin: true, pays: 2 },
   { id: 'everything-burns', title: '"Everything burns"', text: 'Have {n} bodies on fire at once.', measure: 'stat:maxBurning', target: 40, tierScale: 0, pays: 2 },
   { id: 'pacifist', title: '"Hands in pockets"', text: 'Clear a wave where your limbs deal no damage.', measure: 'stat:pacifistWaves', target: 1, tierScale: 0, pays: 2 },
@@ -84,11 +86,13 @@ export interface ExperimentDef {
   requires?: { captures?: number; territory?: string };
 }
 
+// WHAT "ROYAL" MEANS IN A GOAL (a playtester, Dec 14 2026: he could not tell which of them counted). "The royal" is the one
+// unit of that name. A goal that any of the three meets says "one of the court: a royal, a consort or a matron".
 export const EXPERIMENTS: ExperimentDef[] = [
   { id: 'puppet-queen', name: 'Puppet Queen',
     pitch: 'Capture a royal and see what happens if I patch into her nervous system and send her back against her own. I\'ve built a cage!',
     setup: { trapCage: true, directive: { kind: 'royal', count: 1 } },
-    goal: { id: 'puppet', title: 'Puppet Queen', text: 'Catch a royal in the trap cage and let her make {n} kills.', measure: 'family:cage', target: 3, tierScale: 0, pays: 4 },
+    goal: { id: 'puppet', title: 'Puppet Queen', text: 'Catch one of the court in the trap cage (a royal, a consort or a matron) and let her make {n} kills.', measure: 'family:cage', target: 3, tierScale: 0, pays: 4 },
     unlocks: { gene: 'royal-graft' }, requires: { captures: 2 } },
   { id: 'love-gas', name: 'Love Gas',
     pitch: 'What if the lure glands put out THEIR mating pheromone instead of poison? Science says: they stop fighting. Science also says: more of them next week. I\'ve packed two lures.',
@@ -108,7 +112,7 @@ export const EXPERIMENTS: ExperimentDef[] = [
   { id: 'royal-diet', name: 'Royal Diet',
     pitch: 'A maw that eats only royals. Is it the jelly? I bet it\'s the jelly. Wear her down and the maw does the rest.',
     setup: { directive: { kind: 'royal', count: 1 }, issue: ['maw'], royalDiet: 0.3 },
-    goal: { id: 'royal-diet', title: 'Royal Diet', text: 'Let a maw swallow a royal.', measure: 'stat:royalsEaten', target: 1, tierScale: 0, pays: 4 },
+    goal: { id: 'royal-diet', title: 'Royal Diet', text: 'Let a maw swallow one of the court: a royal, a consort or a matron.', measure: 'stat:royalsEaten', target: 1, tierScale: 0, pays: 4 },
     unlocks: { profile: 'brood' }, requires: { captures: 4 } },
 ];
 

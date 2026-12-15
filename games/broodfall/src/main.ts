@@ -23,7 +23,8 @@ import { DecreeBox } from './ui/decrees';
 import { UndergroundScreen } from './ui/underground';
 import { CampaignUi } from './ui/campaignUi';
 import { finish, newCampaign, plan, territory as territoryDef, type CampaignState, type DeploymentPlan } from './meta/campaign';
-import { goalText, measure, type RunReport } from './meta/goals';
+import { brokenBy, goalBroken, goalText, measure, type GoalInstance, type RunReport } from './meta/goals';
+import { keepTalk } from './meta/carry';
 import { clearRunSave, loadRunSave, replayRun, saveRunSave, type RunSave } from './meta/runSave';
 import { clearCampaign, clearPending, forgetEverything, introSeen, loadCampaign, loadPending, markIntroSeen, markRevealSeen, revealSeen, saveCampaign, savePending, subtitlesAsked, veteran } from './meta/storage';
 import { FIRST_MISSION, isFirstMission, launchKind, revealDue, type Launch } from './meta/onboarding';
@@ -74,9 +75,11 @@ const AUTO = params.get('auto') === '1';
 const PAD_PART2 = (): boolean => !!campaignPlan && !FIRST;
 
 /** A new campaign that unfolds (src/meta/onboarding.ts), with mission 1 waiting to be played. */
-function startOnboarding(): void {
+function startOnboarding(keepFrom: CampaignState | null = null): void {
   clearCampaign();
-  saveCampaign(newCampaign(Math.floor(Math.random() * 1e9), { onboarding: true }));
+  const fresh = newCampaign(Math.floor(Math.random() * 1e9), { onboarding: true });
+  // His letters and YOKE's memory of him go along when he asked to keep them (src/meta/carry.ts).
+  saveCampaign(keepFrom ? keepTalk(keepFrom, fresh) : fresh);
   savePending({ territory: FIRST_MISSION, dares: [], objectors: [] });
 }
 
@@ -418,6 +421,17 @@ function sacrificeOnly(i: number): Tower[] {
   return sim.sacrificeDonorsFor(card.family === 'spine' ? sim.wallCost(1) : towerSpec(card.family).cost);
 }
 
+/** Every goal of this deployment that he watches: the forms, the dares, the experiment, the pinned page. */
+const liveGoals = (): GoalInstance[] => (!campaignPlan || FIRST ? [] : [
+  ...campaignPlan.board, ...campaignPlan.dares, ...(campaignPlan.experiment ? [campaignPlan.experiment.goal] : []), ...(campaignPlan.hobby?.goals ?? []),
+]);
+
+/** The goals that this limb, or eating one, would fail for good (empty: none), as a warning in front of a hint. */
+function breakWarning(act: { grow?: TowerFamily; eat?: boolean }): string {
+  const hit = liveGoals().filter((g) => brokenBy(g, sim.stats, act));
+  return hit.length ? `THIS FAILS ${hit.map((g) => g.def.title.replace(/"/g, '').toUpperCase()).join(' AND ')} · ` : '';
+}
+
 function updateHint(): void {
   // The TURN button shows while a limb that turns its ground or its aim is in hand.
   document.getElementById('place-turn')?.classList.toggle('hidden', !(selectedCard !== null && armedOrgan === null && selectedIsDirectional()));
@@ -446,7 +460,7 @@ function updateHint(): void {
     if (donor) {
       const deps = sim.dependentsOf(donor.id);
       const harvest = donor.family === 'conduit' ? sim.conduitPool(donor).length : 0;
-      hud.setHint(`CANNIBALIZE ${towerSpec(donor.family).name.toUpperCase()}: `
+      hud.setHint(`${breakWarning({ grow: sim.hand[selectedCard]?.family, eat: true })}CANNIBALIZE ${towerSpec(donor.family).name.toUpperCase()}: `
         + `${salvageText(donor.family)} meat back · new limb gets: ${PIP_DESC[donor.family]}`
         + (donor.pips.length ? ` (+${donor.pips.length} inherited)` : '')
         + (harvest ? ` · HARVESTS ${harvest} channelled bonus${harvest > 1 ? 'es' : ''}` : '')
@@ -457,26 +471,26 @@ function updateHint(): void {
     hoverDonorId = null;
     updateHint();
   } else if (selectedCard !== null && sim.pendingPips.length > 0) {
-    hud.setHint(`${sim.pendingPips.length} trait${sim.pendingPips.length > 1 ? 's' : ''} banked — `
+    hud.setHint(`${breakWarning({ grow: sim.hand[selectedCard]?.family, eat: true })}${sim.pendingPips.length} trait${sim.pendingPips.length > 1 ? 's' : ''} banked — `
       + 'place the new limb to inherit them (or eat another)'
       + (sim.phase === 'siege' ? ` · SURGERY UNDER FIRE: grafting mid-siege takes ${(B.graftSeconds + B.graftPerPip * sim.pendingPips.length).toFixed(1)}s — it holds fire and bleeds double (between waves the graft takes at once)` : ''));
   } else if (selectedCard !== null && sacrificeOnly(selectedCard).length) {
     // Not in the bank, but eating a limb pays for it (the card's own colour says so too: Nov 22 2026).
     const names = [...new Set(sacrificeOnly(selectedCard).map((t) => towerSpec(t.family).name.toUpperCase()))];
-    hud.setHint(`NOT ENOUGH MEAT IN THE BANK — eat ${names.length > 3 ? 'one of your limbs' : `your ${names.join(' or ')}`} to pay for it: click it (it pays back ${Math.round(B.salvageRate * 100)}% of its cost, and its bonuses carry into the new limb) · Esc cancels`);
+    hud.setHint(`${breakWarning({ grow: sim.hand[selectedCard]?.family, eat: true })}NOT ENOUGH MEAT IN THE BANK — eat ${names.length > 3 ? 'one of your limbs' : `your ${names.join(' or ')}`} to pay for it: click it (it pays back ${Math.round(B.salvageRate * 100)}% of its cost, and its bonuses carry into the new limb) · Esc cancels`);
   } else if (selectedCard !== null) {
     const fam = sim.hand[selectedCard]?.family;
     const span = fam && isMultiCell(towerSpec(fam)) ? towerSpec(fam) : undefined;
     const turn = ` · RIGHT-CLICK or ${keyFor('turnPiece')} turns it a quarter · Esc cancels`;
     // "Feed it in" only when a limb stands to eat, and in mission 1 only once eating is revealed (Nov 26 2026 polish).
     const canEat = sim.towers.some((t) => t.family !== 'tap') && (!FIRST || document.body.classList.contains('m1-cannibal'));
-    hud.setHint(selectedIsDirectional()
+    hud.setHint(breakWarning({ grow: fam }) + (selectedIsDirectional()
       ? `place it — it faces ${placeFacing ?? (fam && towerSpec(fam).directional ? 'the nearest gate' : 'the way it fits')}${span ? ` · it needs ${footprintName(span)} of one flat creeped roof` : ''}${turn}`
       : span
         ? `a BIG limb: it needs ${footprintName(span)} of one flat creeped roof${placeFacing ? ` · faces ${placeFacing}` : ''}${turn} · ${keyLabel(loadSettings().keys.turnLeft)} and ${keyLabel(loadSettings().keys.turnRight)} turn the view`
       : fam === 'spine' || fam === 'swamp'
         ? `plug a street — the swarm must go through it${turn}`
-        : `place on a creeped block by a street — higher roofs reach further (+10% a level)${placeFacing ? ` · faces ${placeFacing}` : ''}${turn}${canEat ? ' — or click one of your limbs to feed it in' : ''}`);
+        : `place on a creeped block by a street — higher roofs reach further (+10% a level)${placeFacing ? ` · faces ${placeFacing}` : ''}${turn}${canEat ? ' — or click one of your limbs to feed it in' : ''}`));
   } else if (FIRST && !AUTO && coachText()) {
     hud.setHint(coachText());
   } else {
@@ -737,8 +751,8 @@ const campaignHooks = {
     location.href = `${location.pathname}?campaign=run`;
   },
   /** A new campaign unfolds like the first: mission 1, then the ship with its desk dark. */
-  newCampaign() {
-    startOnboarding();
+  newCampaign(keep = false) {
+    startOnboarding(keep ? loadCampaign() : null);
     location.href = `${location.pathname}?campaign=run`;
   },
   quit() {
@@ -906,10 +920,17 @@ function updateBoardPanel(): void {
   if (!campaignPlan || FIRST) return;
   boardEl.classList.remove('hidden');
   const r: RunReport = { won: false, wavesCleared: sim.wavesCleared, coreEndFrac: sim.coreHp / sim.coreMaxHp, scienceBanked: sim.scienceBanked, stats: sim.stats };
+  const inHand = selectedCard !== null ? sim.hand[selectedCard]?.family : undefined;
+  const eating = hoverDonorId !== null || sim.pendingPips.length > 0;
   const line = (g: DeploymentPlan['board'][number], cls: string) => {
     const v = Math.round(measure(g.def.measure, r));
     const le = (g.def.cmp ?? '>=') === '<=';
     const met = le ? v <= g.target : v >= g.target;
+    // Past saving: it says so, and why. It only went back to 0/1, as before the first limb (a playtester, Dec 14 2026).
+    const broken = goalBroken(g, r);
+    if (broken) return `<div class="bg ${cls} broken">${goalText(g)} <b>FAILED: ${broken}</b></div>`;
+    // The limb in hand, or the one under the pointer to be eaten, would fail it: the goal itself says so, before the click.
+    if (inHand && brokenBy(g, sim.stats, { grow: inHand, eat: eating })) return `<div class="bg ${cls} risk">${goalText(g)} <b>THIS FAILS IT</b></div>`;
     return `<div class="bg ${cls}${met && !le ? ' met' : ''}">${goalText(g)} <b>${v}/${g.target}</b></div>`;
   };
   const html = [
@@ -927,7 +948,7 @@ function setupMenu(): void {
   const saved = loadCampaign();
   new ConsoleMenu(saved, {
     continueCampaign: () => openShip(),
-    newCampaign: () => campaignHooks.newCampaign(),
+    newCampaign: (keep) => campaignHooks.newCampaign(keep),
     skirmish: () => document.getElementById('menu-deploy')!.click(),
     replayIntro: () => { void loadIntroArt().then((art) => playIntro(art)); },
     reset: () => { forgetEverything(); location.href = location.pathname; },
