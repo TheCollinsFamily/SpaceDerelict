@@ -1,0 +1,12 @@
+/** Every key the game listens to, in one table. Settings shows each with a button to change it. Esc is fixed. */
+export type Action = 'up' | 'left' | 'down' | 'right' | 'dash' | 'shock' | 'mate' | 'log';
+export const ACTIONS: { id: Action; name: string; def: string }[] = [
+  { id: 'up', name: 'Swim up', def: 'KeyW' }, { id: 'left', name: 'Swim left', def: 'KeyA' }, { id: 'down', name: 'Swim down', def: 'KeyS' }, { id: 'right', name: 'Swim right', def: 'KeyD' },
+  { id: 'dash', name: 'Dash (also left mouse button)', def: 'Space' }, { id: 'shock', name: 'Discharge (also right mouse button)', def: 'KeyF' }, { id: 'mate', name: 'Call a mate', def: 'KeyE' }, { id: 'log', name: 'Field notes', def: 'Tab' },
+];
+const K = 'arms-race.keys';
+export const keys: Record<Action, string> = Object.fromEntries(ACTIONS.map((a) => [a.id, a.def])) as Record<Action, string>;
+try { Object.assign(keys, JSON.parse(localStorage.getItem(K) ?? '{}')); } catch { /* defaults */ }
+export function bind(a: Action, code: string) { const old = ACTIONS.find((x) => keys[x.id] === code); if (old && old.id !== a) keys[old.id] = keys[a]; keys[a] = code; localStorage.setItem(K, JSON.stringify(keys)); }
+export function reset() { for (const a of ACTIONS) keys[a.id] = a.def; localStorage.removeItem(K); }
+export const label = (code: string) => code.replace(/^Key|^Digit/, '').replace('ArrowUp', '↑').replace('ArrowDown', '↓').replace('ArrowLeft', '←').replace('ArrowRight', '→');

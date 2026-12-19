@@ -1,0 +1,22 @@
+{
+  "name": "arms-race",
+  "private": true,
+  "version": "0.1.0",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "node tools/build.cjs --serve",
+    "build": "tsc --noEmit && node tools/build.cjs",
+    "test": "node tools/build.cjs --test",
+    "walk": "node tools/walk.cjs",
+    "desktop": "node tools/build.cjs && electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.1.0",
+    "esbuild": "^0.25.0",
+    "playwright": "^1.49.0",
+    "typescript": "^5.7.2"
+  },
+  "allowScripts": {
+    "electron@45.1.0": true
+  }
+}

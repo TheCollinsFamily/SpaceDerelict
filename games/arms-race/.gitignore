@@ -1,0 +1,4 @@
+node_modules/
+references/*.jpg
+dist/
+dist-test/
