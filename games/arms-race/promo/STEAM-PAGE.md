@@ -1,5 +1,8 @@
 # Steam page for this game, ready to fill in
 
+Collins by phone, 2026-12-19: yes to the $100 fee; wants more names, leaning to "Cambrian ... evolution ..."; will come back with one. Eight on
+the cover: `C:\Users\Merry\dev\space-derelict\games\arms-race\notes\Names.html`. The Steam login was not covered on the call.
+
 Working name on the art: **First Teeth**. Collins has not chosen the name yet. "Arms Race" cannot be used: Steam already has
 `Arms Race` and `Arms Race 2` (store search, 2026-12-19). `First Teeth`, `Before Bones` and `Soft Bodies` had no store result that day.
 To change the name on all art: `python tools/art/capsules.py "New Name"`.
