@@ -11,6 +11,7 @@ export function play(plan: PlanKey, diff: Difficulty, care = 1, maxMin = 90, inp
     if (evolve && !input && bot.wants(s) && !s.mate) s.call();
     const i = input ? input(s) : bot.input(s); s.step(1 / 30, i);
     for (const e of s.evs) { if (e.k === 'mate') { dna += s.dna - s.banked; s.hatch(bot.design(s)); } if (e.k === 'grow') { tierMin.push((s.time - last) / 60); last = s.time; } if (e.k === 'part' && firstPart < 0) firstPart = s.time; if (e.k === 'die') by[e.by] = (by[e.by] ?? 0) + 1; }
+    if (s.fork) s.go(s.fork[Math.floor(Math.random() * s.fork.length)]);
     s.evs = [];
     assert.ok(Number.isFinite(s.me.x + s.me.y + s.growth + s.dna), 'a number broke');
     assert.ok(s.dna >= -0.001, 'spent DNA it did not have');

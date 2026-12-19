@@ -1,6 +1,6 @@
 /** Arms Race: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
-import { ANIMS, Beast, BEAST, BODIES, KIN, PART, PART_RATIO, PLAN, PLANS, PartKey, Placed, RATIO, SCALE, TIERS } from './data';
-import { Body, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, SEGS, Sim, TOP, V, VIEW_H } from './sim';
+import { ANIMS, Beast, BEAST, BODIES, KIN, PART, PART_RATIO, PLAN, PLANS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
+import { began, Body, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, SEGS, Sim, TOP, V, VIEW_H } from './sim';
 
 const { PI, sin, cos, hypot, atan2, min, max, abs, floor, random } = Math;
 type C2 = CanvasRenderingContext2D;
@@ -16,9 +16,10 @@ export function preload(names: string[]): Promise<void> {
 }
 export const PARTS_ART = ['p_eye', 'p_spine', 'p_plate', 'p_tail', 'p_feeler', 'p_gill', 'p_claw', 'p_ring', 'p_dig', ...Object.keys(PART_RATIO).map((k) => 'p_' + k)];
 export const BODY_ART = PLANS.flatMap((p) => ['b_' + p.key, 'a_' + p.beast, ...(ANIMS[p.beast] ? ['w_' + p.beast] : []), ...(BEAST[p.beast].hunts ? ['e_' + p.beast] : [])]);
-export function tierArt(t: number): string[] {
-  const T = TIERS[t], ids = new Set([...T.small, ...T.peers, ...T.hunters, T.apex, ...T.fixed]);
-  const out = ['bg_' + T.bg, ...T.props.map((p) => 's_' + p)]; ids.forEach((i) => { out.push((ANIMS[i] ? 'w_' : 'a_') + i); }); [...T.hunters, T.apex].forEach((i) => out.push('e_' + i)); giants(t).forEach((i) => out.push('a_' + i)); return out;
+export const beastArt = (id: string) => ['a_' + id, ...(ANIMS[id] ? ['w_' + id] : []), ...(BEAST[id].hunts ? ['e_' + id] : [])];
+export function tierArt(t: number, site?: number): string[] {
+  if (site === undefined) return SITES[t].flatMap((_, i) => tierArt(t, i)); const T = SITES[t][site] ?? TIERS[t], ids = new Set([...T.small, ...T.peers, ...T.hunters, T.apex, ...T.fixed]);
+  const out = ['bg_' + T.bg, ...T.props.map((p) => 's_' + p)]; ids.forEach((i) => { out.push((ANIMS[i] ? 'w_' : 'a_') + i); }); T.giants.forEach((i) => ids.add(i)); [...T.hunters, ...T.giants].forEach((i) => out.push('e_' + i)); T.giants.forEach((i) => out.push((ANIMS[i] ? 'w_' : 'a_') + i)); giants(t).forEach((i) => out.push('a_' + i)); return out;
 }
 const made = new Map<string, HTMLCanvasElement>();
 function make(key: string, w: number, h: number, go: (c: C2) => void): HTMLCanvasElement {
@@ -77,7 +78,7 @@ function edge(g: Genome, s: number, side: number) { if (!side) return 0; const r
 const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart']);
 export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   const g = p.g;
-  if (g.first) { const b = PLAN[g.plan].beast; beast(c, b, line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03), p.len, p.roll, p.phase * 0.16, p.bite > 0); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
+  if (g.first) { const b = began(g).beast; beast(c, b, line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03), p.len, p.roll, p.phase * 0.16, p.bite > 0); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
   const L = line(p.spine, p.len, p.phase, p.amp ?? 0.045), r = BODIES[g.plan], W = p.len, tint = huedHsl(g), roll = abs(p.roll) < 0.3 ? 0.3 * (p.roll < 0 ? -1 : 1) : p.roll;
   const put = (q: Placed, i: number) => {
     const a = on(L, q.s), e = edge(g, q.s, q.side) * W;
@@ -175,7 +176,7 @@ interface Fx { x: number; y: number; vx: number; vy: number; r: number; t: numbe
 const hash = (n: number) => { const s = sin(n * 127.1 + 311.7) * 43758.5453; return s - floor(s); };
 
 export class Scene {
-  cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; fade = 0; old: string | null = null; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; sightNow = 300; mag = 1.3; shift = 0;
+  cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; sightNow = 300; mag = 1.3; shift = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { for (let i = 0; i < 130; i++) this.snow.push({ x: random() * 2400, y: random() * 1400, z: 0.4 + random() * 1 }); }
   snap(s: Sim) { this.cam.x = s.me.x; this.cam.y = s.me.y; this.fx = []; }
   toWorld(px: number, py: number) { return { x: this.cam.x + (px - this.cv.width / 2) / this.z, y: this.cam.y + (py - this.cv.height / 2) / this.z }; }
@@ -188,8 +189,8 @@ export class Scene {
   text(x: number, y: number, text: string, color: string) { this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: 1.1, color, kind: 'text', text }); }
 
   draw(s: Sim, dt: number, o: { still?: boolean } = {}) {
-    const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = TIERS[s.tier]; this.z = H / VIEW_H * this.mag; const z = this.z;
-    if (this.tier !== s.tier) { this.old = this.tier >= 0 ? TIERS[this.tier].bg : null; this.tier = s.tier; this.fade = this.old ? 1 : 0; this.big = giants(s.tier).map((id, i) => ({ id, x: i * 1500 - 1800 + random() * 500, y: -300 + random() * 500, v: (random() < 0.5 ? -1 : 1) * (14 + random() * 16), s: 620 + random() * 420, t: random() * 9 })); }
+    const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = s.T; this.z = H / VIEW_H * this.mag; const z = this.z;
+    if (this.tier !== s.tier) { this.old = this.tier >= 0 && this.last ? this.last : null; this.last = T.bg; this.tier = s.tier; this.fade = this.old ? 1 : 0; this.big = giants(s.tier).map((id, i) => ({ id, x: i * 1500 - 1800 + random() * 500, y: -300 + random() * 500, v: (random() < 0.5 ? -1 : 1) * (14 + random() * 16), s: 620 + random() * 420, t: random() * 9 })); }
     this.fade = max(0, this.fade - dt / 3); this.flash = max(0, this.flash - dt * 3);
     if (!o.still) { const k = 1 - Math.pow(0.004, dt), mid = me.spine[5]; this.cam.x += (mid.x + me.vx * 0.28 - this.shift - this.cam.x) * k; this.cam.y += (mid.y + me.vy * 0.2 - this.cam.y) * k; if (hypot(mid.x - this.cam.x, mid.y - this.cam.y) > 1500) this.snap(s); }
     const hv = VIEW_H / 2 / this.mag; this.cam.y = clamp(this.cam.y, TOP + hv - 160, FLOOR - hv + 150);
@@ -228,10 +229,10 @@ export class Scene {
     if (D < FLOOR - 420) return; const c = this.c;
     for (const [par, gap, sc, dark] of [[0.72, 330, 0.8, 0.5], [1, 420, 0.95, 1]] as const) {
       const off = this.cam.x * (1 - par), a = floor((L - off) / gap) - 1, b = floor((R - off) / gap) + 1;
-      for (let k = a; k <= b; k++) { const r = hash(k * 3.1 + par * 77 + s.tier * 13), im = pic('s_' + props[floor(hash(k * 7.7 + par) * props.length)]); if (!im || r < 0.22) continue; const h = (90 + 190 * r) * sc * (im.naturalHeight > im.naturalWidth ? 1.1 : 0.7), w = h * im.naturalWidth / im.naturalHeight, x = k * gap + r * gap * 0.7 + off; const y = FLOOR + (par < 1 ? -24 : 30); if (dark < 1) { const t = this.sil('s_' + props[floor(hash(k * 7.7 + par) * props.length)], TIERS[s.tier].tint); if (t) { c.globalAlpha = 0.85; c.drawImage(t, x - w / 2, y - h, w, h); c.globalAlpha = 1; } } else { const n = this.sil('s_' + props[floor(hash(k * 7.7 + par) * props.length)], TIERS[s.tier].tint, 0.3); if (n) c.drawImage(n, x - w / 2, y - h, w, h); } }
+      for (let k = a; k <= b; k++) { const r = hash(k * 3.1 + par * 77 + s.tier * 13), im = pic('s_' + props[floor(hash(k * 7.7 + par) * props.length)]); if (!im || r < 0.22) continue; const h = (90 + 190 * r) * sc * (im.naturalHeight > im.naturalWidth ? 1.1 : 0.7), w = h * im.naturalWidth / im.naturalHeight, x = k * gap + r * gap * 0.7 + off; const y = FLOOR + (par < 1 ? -24 : 30); if (dark < 1) { const t = this.sil('s_' + props[floor(hash(k * 7.7 + par) * props.length)], s.T.tint); if (t) { c.globalAlpha = 0.85; c.drawImage(t, x - w / 2, y - h, w, h); c.globalAlpha = 1; } } else { const n = this.sil('s_' + props[floor(hash(k * 7.7 + par) * props.length)], s.T.tint, 0.3); if (n) c.drawImage(n, x - w / 2, y - h, w, h); } }
       if (par < 1) { const g = c.createLinearGradient(0, FLOOR - 70, 0, FLOOR + 20); g.addColorStop(0, 'rgba(8,20,24,0)'); g.addColorStop(1, 'rgba(8,20,24,.5)'); c.fillStyle = g; c.fillRect(L, FLOOR - 70, R - L, 90); }
     }
-    const t = TIERS[s.tier], g = c.createLinearGradient(0, FLOOR - 14, 0, FLOOR + 170); g.addColorStop(0, mix(SAND[t.bg], t.tint, 0.42, 1)); g.addColorStop(0.2, mix(SAND[t.bg], t.tint, 0.55, 0.62)); g.addColorStop(1, mix(SAND[t.bg], t.tint, 0.7, 0.16)); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 400); for (let x = floor(L / 30) * 30; x <= R + 30; x += 30) c.lineTo(x, FLOOR - 2 + sin(x * 0.011) * 9 + sin(x * 0.037) * 4); c.lineTo(R, FLOOR + 400); c.fill();
+    const t = s.T, g = c.createLinearGradient(0, FLOOR - 14, 0, FLOOR + 170); g.addColorStop(0, mix(SAND[t.bg], t.tint, 0.42, 1)); g.addColorStop(0.2, mix(SAND[t.bg], t.tint, 0.55, 0.62)); g.addColorStop(1, mix(SAND[t.bg], t.tint, 0.7, 0.16)); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 400); for (let x = floor(L / 30) * 30; x <= R + 30; x += 30) c.lineTo(x, FLOOR - 2 + sin(x * 0.011) * 9 + sin(x * 0.037) * 4); c.lineTo(R, FLOOR + 400); c.fill();
     for (let k = floor(L / 23); k < R / 23; k++) { const h = hash(k * 1.7), x = k * 23 + h * 20, y = FLOOR + 8 + hash(k * 2.9) * 130, r = 1.5 + h * h * 9; c.fillStyle = h > 0.5 ? 'rgba(255,240,210,.09)' : 'rgba(0,8,12,.26)'; c.beginPath(); c.ellipse(x, y, r * 1.6, r * 0.7, 0, 0, 7); c.fill(); }
   }
   sil(name: string, tint: string, k = 0.68) { const i = pic(name); if (!i) return null; return make('sil' + name + tint + k, i.naturalWidth, i.naturalHeight, (c) => { c.drawImage(i, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = k; c.fillStyle = tint; c.fillRect(0, 0, 999, 999); c.globalAlpha = k * 0.5; c.fillStyle = '#021014'; c.fillRect(0, 0, 999, 999); }); }
@@ -239,7 +240,7 @@ export class Scene {
   food(f: Food, s: Sim) {
     const c = this.c, eats = f.kind === 'meat' ? s.me.st.meat : f.kind === 'part' ? true : s.me.st.plant; c.save(); c.translate(f.x, f.y); if (!eats) c.globalAlpha = 0.4;
     if (f.kind === 'part') { const t = 1 + 0.08 * sin(s.time * 4); const g = c.createRadialGradient(0, 0, 4, 0, 0, 62 * t); g.addColorStop(0, 'rgba(255,226,140,.75)'); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 62 * t, 0, 7); c.fill(); icon(c, f.part!, 46, s.time); }
-    else if (f.kind === 'algae') { const i = blob('algae' + f.id % 3); c.rotate(f.a); c.drawImage(i, -f.r * 1.5, -f.r * 1.5, f.r * 3, f.r * 3); }
+    else if (f.kind === 'algae') { const i = blob((f.bad ? 'toxic' : 'algae') + f.id % 3); c.rotate(f.a); c.drawImage(i, -f.r * 1.5, -f.r * 1.5, f.r * 3, f.r * 3); }
     else if (f.kind === 'plankton') { const i = blob('plank' + f.id % 4); c.rotate(f.a); c.drawImage(i, -f.r * 1.6, -f.r * 1.6, f.r * 3.2, f.r * 3.2); }
     else if (f.kind === 'mat') { const i = blob('mat'); const k = 0.4 + 0.6 * (f.left ?? 5) / 5; c.drawImage(i, -62 * k, -16 * k, 124 * k, 38 * k); }
     else { const b = f.beast, w = b ? pic('a_' + b) ?? (ANIMS[b] ? pic('w_' + b) : null) : null; if (!w || !b) { c.rotate(f.a); c.drawImage(blob('meat' + f.id % 3), -f.r * 1.3, -f.r * 1.3, f.r * 2.6, f.r * 2.6); } else { const pc = chunk(b, f.slice ?? 0, f.id % 5); c.rotate(f.a); const k = f.r * 3 / max(pc?.width ?? 1, pc?.height ?? 1); if (pc) c.drawImage(pc, -pc.width * k / 2, -pc.height * k / 2, pc.width * k, pc.height * k); } if (f.life < 4) c.globalAlpha = f.life / 4; }
@@ -247,14 +248,30 @@ export class Scene {
   }
   npc(n: Npc) {
     const c = this.c, id = n.b.id, t = n.phase;
+    if (n.frozen) { this.digging(n); return; }
+    if (n.apex && n.tell > 0) { const h = n.spine[0], R = n.len * 0.55, g = c.createRadialGradient(h.x, h.y, 4, h.x, h.y, R); g.addColorStop(0, `rgba(255,110,60,${0.35 + 0.3 * sin(t * 40)})`); g.addColorStop(1, 'rgba(255,80,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, R, 0, 7); c.fill(); }
+    if (n.move === 'suck') this.inhale(n);
+    c.save(); if (n.move === 'burst') { c.beginPath(); c.rect(n.x - 2000, TOP - 400, 4000, FLOOR + 10 - TOP + 400); c.clip(); } if (n.move === 'fade') c.globalAlpha = 0.14; this.animal(n, id, t); c.restore();
+    if (n.stun > 0) { c.strokeStyle = 'rgba(170,230,255,.8)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) zig(c, n.x + (random() - 0.5) * n.len * 0.7, n.y + (random() - 0.5) * n.len * 0.3, 40); }
+    if (n.hp < n.max && n.hp > 0 && n.seen > 0 && !n.apex) { const w = clamp(n.len * 0.5, 34, 130), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 16; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(n.x - w / 2, y, w, 4); c.fillStyle = '#e8dcc0'; c.fillRect(n.x - w / 2, y, w * clamp(n.hp / n.max, 0, 1), 4); }
+  }
+  /** Sand heaving over something under it. */
+  digging(n: Npc) { const c = this.c, hot = n.tell > 0, w = clamp(n.len * 0.5, 90, 260); for (let i = 0; i < 9; i++) { const u = (i - 4) / 4, h = (1 - u * u) * (hot ? 46 : 22) * (0.8 + 0.4 * random()); c.fillStyle = `rgba(${hot ? '214,170,110' : '150,126,86'},.5)`; c.beginPath(); c.ellipse(n.x + u * w, FLOOR - h * 0.3, w * 0.22, h, 0, 0, 7); c.fill(); } if (random() < 0.5) this.bits(n.x + (random() - 0.5) * w, FLOOR - 10, '#c8a86c', hot ? 4 : 1, hot ? 200 : 70); }
+  /** Water going into a mouth. */
+  inhale(n: Npc) { const c = this.c, h = n.spine[0]; c.lineWidth = 1.6; for (let i = 0; i < 22; i++) { const r0 = hash(i * 3.7), k = (hash(i * 9.1) + n.phase * (0.9 + r0)) % 1, a = n.a + (r0 - 0.5) * 2, R = 40 + (1 - k) * 600; c.strokeStyle = `rgba(214,244,244,${0.5 * sin(k * PI)})`; c.beginPath(); c.moveTo(h.x + cos(a) * R, h.y + sin(a) * R); c.lineTo(h.x + cos(a) * (R + 46 * (1 - k * 0.5)), h.y + sin(a) * (R + 46 * (1 - k * 0.5))); c.stroke(); } }
+  /** Shells and thorns its line has grown since you came. */
+  grown(n: Npc, L: Pt[]) {
+    const c = this.c, H = n.len * RATIO[n.b.id], roll = abs(n.roll) < 0.3 ? 0.3 * (n.roll < 0 ? -1 : 1) : n.roll, plate = tinted('p_plate', '#b9ad8c', 0.6), spine = pic('p_spine');
+    for (let i = 0; i < 4; i++) { const s = 0.24 + 0.17 * i, a = on(L, s); c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, -H * 0.27); if (n.wears.thorn && spine) { const h = max(n.len * 0.17, H * 0.34); c.drawImage(spine, -h * 0.18, -h * 0.9, h * 0.368, h); } if (n.wears.shell && plate) { const w = n.len * 0.27; c.drawImage(plate, -w / 2, -w * 0.2, w, w * 0.415); } c.restore(); }
+  }
+  animal(n: Npc, id: string, t: number) {
+    const c = this.c;
     if (n.b.life === 'fixed') { const H = n.len * RATIO[id]; n.y = FLOOR - H * 0.5; const go = () => standing(c, id, n.x, FLOOR + 8, n.len, t); go(); if (n.hurt > 0.12) this.glow(go); }
     else {
       let tall: ((s: number) => number) | undefined; const fish = !ANIMS[id] && WAVES.has(KIN[id]?.name), L = line(n.spine, n.len, t * (fish ? 5 : 4), (fish ? 0.035 : ANIMS[id] ? 0.008 : 0.014) + (n.state === 'tired' ? 0.02 : 0) + min(0.02, abs(n.w) * 0.008));
       if (n.b.life === 'drift') { const k = 1 + 0.05 * sin(t * 3.4); tall = () => k; }
-      const open = n.state === 'lunge' || n.bite > 0.75, go = () => beast(c, id, L, n.len, n.roll, t, open, tall, n.poison > 0 ? '#a6dc50' : undefined); go(); if (n.hurt > 0.12) this.glow(go);
+      const open = !!n.b.hunts && (n.state === 'lunge' || n.bite > 0.75), go = () => beast(c, id, L, n.len, n.roll, t, open, tall, n.poison > 0 ? '#a6dc50' : undefined); go(); if (n.wears.shell || n.wears.thorn) this.grown(n, L); if (n.hurt > 0.12) this.glow(go);
     }
-    if (n.stun > 0) { c.strokeStyle = 'rgba(170,230,255,.8)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) zig(c, n.x + (random() - 0.5) * n.len * 0.7, n.y + (random() - 0.5) * n.len * 0.3, 40); }
-    if (n.hp < n.max && n.hp > 0 && n.seen > 0) { const w = clamp(n.len * 0.5, 34, 130), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 16; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(n.x - w / 2, y, w, 4); c.fillStyle = '#e8dcc0'; c.fillRect(n.x - w / 2, y, w * clamp(n.hp / n.max, 0, 1), 4); }
   }
   /** The same drawing again, added on top: a flash exactly the shape of the animal. */
   glow(go: () => void) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; go(); c.restore(); }
@@ -282,14 +299,14 @@ export class Scene {
 }
 function zig(c: C2, x: number, y: number, r: number) { c.beginPath(); c.moveTo(x, y); for (let i = 0; i < 4; i++) c.lineTo(x + (random() - 0.5) * r, y + (random() - 0.5) * r); c.stroke(); }
 function puff(color: string, v = 0) { return make('puff' + color + v, 96, 96, (c) => { for (let i = 0; i < 16; i++) { const a = hash(i * 3 + v * 50) * 6.28, d = hash(i * 7 + v * 50) * 27, r = 9 + hash(i * 5 + v * 50) * 15, x = 48 + cos(a) * d, y = 48 + sin(a) * d, g = c.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, color + '70'); g.addColorStop(1, color + '00'); c.fillStyle = g; c.fillRect(0, 0, 96, 96); } }); }
-const SAND: Record<string, string> = { garden: '#9a7a40', mud: '#a07f48', china: '#c8a860', greenland: '#7a8696', emu: '#d8bc82', burgess: '#5a6a7c', marble: '#6a7670', last: '#b98552' };
+const SAND: Record<string, string> = { garden: '#9a7a40', mud: '#a07f48', china: '#c8a860', greenland: '#7a8696', emu: '#d8bc82', burgess: '#5a6a7c', marble: '#6a7670', last: '#b98552', phosphate: '#c08a4c', qingjiang: '#6f6896', reef: '#dfe6dc', xiaoshiba: '#6e6a3a', kaili: '#9a8a5c', utah: '#4a4644' };
 function mix(a: string, b: string, k: number, dark: number) { const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round((v + (y[i] - v) * k) * dark)).join()})`; }
 /** A torn piece of a painted animal. */
 function chunk(id: string, slice: number, v: number) { const i = pic('a_' + id), an = ANIMS[id], w = an ? pic('w_' + id) : null; if (!i && !(w && an)) return null; const W = i ? i.naturalWidth : w!.naturalWidth / 4, H = i ? i.naturalHeight : w!.naturalHeight / 3, sz = min(W * 0.2, 110), hh = min(H, sz * 1.5);
   return make('chunk' + id + floor(slice * 8) + v + !!i, sz, hh, (c) => { c.beginPath(); for (let k = 0; k < 11; k++) { const a = k / 11 * 6.28, r = 0.36 + 0.14 * hash(k * 5 + v * 31 + slice * 90); c.lineTo(sz / 2 + cos(a) * sz * r, hh / 2 + sin(a) * hh * r); } c.closePath(); c.save(); c.clip(); c.drawImage((i ?? w)!, min(W - sz, slice * W * 0.95), (H - hh) / 2, sz, hh, 0, 0, sz, hh); c.restore(); c.globalCompositeOperation = 'source-atop'; c.strokeStyle = 'rgba(190,50,60,.75)'; c.lineWidth = sz * 0.09; c.stroke(); }); }
 function blob(k: string) { return make('blob' + k, 72, 72, (c) => {
   const seed = k.charCodeAt(k.length - 1); c.translate(36, 36);
-  if (k.startsWith('algae')) { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + hash(i + seed), r = 11 + 10 * hash(i * 3 + seed), x = cos(a) * r, y = sin(a) * r, q = 6 + 5 * hash(i * 7 + seed), g = c.createRadialGradient(x - q * 0.3, y - q * 0.4, 1, x, y, q); g.addColorStop(0, '#e0f59a'); g.addColorStop(0.5, '#7fb53c'); g.addColorStop(1, '#2d5416'); c.fillStyle = g; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } }
+  if (k.startsWith('algae') || k.startsWith('toxic')) { const red = k[0] === 't'; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + hash(i + seed), r = 11 + 10 * hash(i * 3 + seed), x = cos(a) * r, y = sin(a) * r, q = 6 + 5 * hash(i * 7 + seed), g = c.createRadialGradient(x - q * 0.3, y - q * 0.4, 1, x, y, q); g.addColorStop(0, red ? '#ffc9a0' : '#e0f59a'); g.addColorStop(0.5, red ? '#c4442e' : '#7fb53c'); g.addColorStop(1, red ? '#4c1220' : '#2d5416'); c.fillStyle = g; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } }
   else if (k.startsWith('plank')) { c.strokeStyle = '#f2e6b4'; c.lineWidth = 2; const n = 6 + seed % 4; for (let i = 0; i < n; i++) { const a = i / n * 6.28; c.beginPath(); c.moveTo(0, 0); c.lineTo(cos(a) * 27, sin(a) * 27); c.stroke(); } const g = c.createRadialGradient(-5, -5, 1, 0, 0, 15); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.6, '#d8b95a'); g.addColorStop(1, '#7a5a1c'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.fill(); }
   else if (k.startsWith('meat')) { for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28, x = cos(a) * 10, y = sin(a) * 9, q = 10 + 7 * hash(i + seed), g = c.createRadialGradient(x - 3, y - 4, 1, x, y, q); g.addColorStop(0, '#f2b0a0'); g.addColorStop(0.6, '#b4483f'); g.addColorStop(1, '#5c1a1c'); c.fillStyle = g; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } }
   else { const g = c.createLinearGradient(0, -20, 0, 26); g.addColorStop(0, '#b5cf62'); g.addColorStop(0.35, '#6d8a34'); g.addColorStop(1, '#3a3218'); c.fillStyle = g; c.beginPath(); c.moveTo(-36, 24); for (let x = -36; x <= 36; x += 6) c.lineTo(x, -8 - 14 * hash(x) * cos(x / 24)); c.lineTo(36, 24); c.fill(); } }); }

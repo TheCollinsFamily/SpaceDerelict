@@ -19,7 +19,7 @@ How the page is filled, reviewed and published, with every trap met so far: `C:\
 ## Basic info
 
 - Developer / publisher: The Pragmatist Foundation. Type: Game. Not free. Release date: "Coming soon".
-- Windows. English: interface only (no voices, no subtitles). Single-player. Mouse and keyboard; no controller support yet.
+- Windows. English: interface only (no voices, no subtitles). Single-player. Mouse and keyboard, or controller (tried with a simulated pad only: try a real one before ticking the box).
 - Genres: Action (primary), Indie, Simulation.
 - Tags, most important first: Evolution, Action, Character Customization, Underwater,
   Prehistoric, Nature, Science, Education, Exploration, 2D, Singleplayer, Casual, Simulation, Survival, Life Sim, Colorful, Atmospheric, Indie, Gore.
@@ -37,7 +37,7 @@ Every claim here is in the game today. Nothing planned is mentioned.
 Before dinosaurs, before fish with bones, before anything had walked on land, animals invented eyes, jaws, armor and the chase. You are one of them.
 
 [h2]EAT, KILL, STEAL[/h2]
-Begin as one of nine real animals, 5 millimetres long: a carnivore, a herbivore or an omnivore. Swim with the mouse, dash to strike or escape. Kill something with spines and spines are yours to grow.
+Begin as one of nine real animals, 5 millimetres long: a carnivore, a herbivore or an omnivore. Nine more open as you eat them. Swim with the mouse, dash to strike or escape. Kill something with spines and spines are yours to grow.
 
 [h2]BUILD YOUR BODY[/h2]
 [list]
@@ -47,17 +47,24 @@ Begin as one of nine real animals, 5 millimetres long: a carnivore, a herbivore 
 [*][b]Real physics.[/b] At a few millimetres water is like syrup: beating hairs work and fins do not. Grow, and that turns around.
 [/list]
 
+[h2]THE SEA EVOLVES BACK[/h2]
+Bite soft things and the next generation grows shells. Outrun everything and the hunters learn to aim. Every time you rebuild yourself, so does everyone else.
+
 [h2]OUTGROW YOUR HUNTERS[/h2]
 Hunters lunge, then tire. Time it, or come back bigger. Each time you outgrow a sea the view pulls back, and the giant that was a shadow in the distance becomes lunch.
 
-[h2]EIGHT REAL SEAS[/h2]
+[h2]GIANTS[/h2]
+Every sea has one. Some charge, some drink the water you are swimming in, some come up through the sand. Make one miss, and it is yours.
+
+[h2]FOURTEEN REAL SEAS[/h2]
+Each time you outgrow one, choose between two real fossil sites.
 From the soft-bodied gardens of the Ediacaran to Chengjiang, Sirius Passet, Emu Bay, the Burgess Shale and the last Cambrian sea, running out of oxygen. Mudslides, algae blooms and sinking carcasses included.
 
 [h2]141 REAL SPECIES[/h2]
 Every animal is known from fossils. Your first kill of each opens a card on what it was, where it was found and what nobody can agree on, and adds it to your species book. No quizzes.
 
 [h2]LENGTH AND DIFFICULTY[/h2]
-One lineage, from hatching to the shore, is a single sitting. Nine starting animals, three difficulties, and an ending that depends on what you ate and what you were.
+One lineage, from hatching to the shore, is a single sitting. Eighteen starting animals, three difficulties, and an ending that depends on what you ate and what you were.
 ```
 
 Two liberties are labelled in the game itself: venom on anything but a jellyfish, and the electric organ.

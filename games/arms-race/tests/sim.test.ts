@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { ANIMS, BASIC, BEAST, BEASTS, BODIES, costOf, DIETS, KIN, NEED, PART, PARTS, PLANS, RATIO, TIERS } from '../src/data';
+import { ANIMS, BASIC, BEAST, BEASTS, BODIES, costOf, DIETS, KIN, NEED, PART, PARTS, PLANS, RATIO, SITES, TIERS } from '../src/data';
 import { addPart, fits, live, newGenome, oval, room, Sim, stats, taken, cloneGenome, Genome, Save, sockets, settle } from '../src/sim';
 import { play, show } from './bots';
 
@@ -11,7 +11,7 @@ const art = (n: string) => assert.ok(existsSync('public/art/' + n + '.webp'), 'n
 
 test('every animal, part and roster is real data', () => {
   assert.equal(new Set(BEASTS.map((b) => b.id)).size, BEASTS.length, 'two animals share an id');
-  for (const b of BEASTS) { assert.ok(RATIO[b.id] > 0, 'ratio ' + b.id); assert.ok(KIN[b.id], b.id + ' has no family'); art('a_' + b.id); if (ANIMS[b.id]) art('w_' + b.id); assert.ok(TIERS.some((t) => everyone(t).includes(b.id)), b.id + ' lives nowhere'); for (const p of b.parts) assert.ok(PART[p], b.id + ' carries ' + p); }
+  for (const b of BEASTS) { assert.ok(RATIO[b.id] > 0, 'ratio ' + b.id); assert.ok(KIN[b.id], b.id + ' has no family'); art('a_' + b.id); if (ANIMS[b.id]) art('w_' + b.id); assert.ok(SITES.flat().some((t) => everyone(t).includes(b.id)), b.id + ' lives nowhere'); for (const p of b.parts) assert.ok(PART[p], b.id + ' carries ' + p); }
   for (const p of PARTS) assert.ok(BASIC.includes(p.key) || BEASTS.some((b) => b.parts.includes(p.key)), p.key + ' is carried by nobody');
   for (const t of TIERS) {
     art('bg_' + t.bg); t.props.forEach((p) => art('s_' + p)); for (const id of everyone(t)) assert.ok(BEAST[id], id); [...t.hunters, t.apex].forEach((i) => { art('e_' + i); assert.ok(BEAST[i].hunts, i + ' is listed as a hunter'); });
@@ -58,7 +58,7 @@ test('animals turn without snapping', () => {
 });
 
 test('a save comes back the same, and one from the first version still opens', () => {
-  const s = new Sim(newGenome('lobo'), 'hard'); s.dna = 40; s.tier = 3; s.growth = 20; s.parts.add('eye'); const t = Sim.load(JSON.parse(JSON.stringify(s.save())));
+  const s = new Sim(newGenome('lobo'), 'hard'); s.dna = 40; s.tier = 3; s.growth = 20; s.parts.add('eye'); s.sites = [0, 1, 0, 1]; s.giant = 'redlichia'; s.answers = { shell: 2 }; const t = Sim.load(JSON.parse(JSON.stringify(s.save())));
   assert.deepEqual(t.save(), s.save()); assert.ok(NEED.length === TIERS.length);
   const P = (k: string, s: number, side: number) => ({ k, s, side, rot: 0, size: 1 }), g = { plan: 'claw', hue: 20, len: 1.1, girth: [1, 1, 1.2, 1, 1], parts: [P('grasp', 0.97, 1), P('tail', 0.02, -1), P('eye', 0.86, -1), P('spine', 0.4, -1), P('spine', 0.3, -1), P('plate', 0.5, -1), P('flaps', 0.5, 1)] } as unknown as Genome;
   const old = { ...s.save(), v: 1, g, parts: ['grasp', 'tail', 'eye', 'spine', 'plate', 'flaps'], hist: [{ tier: 0, gen: 1, g }] } as unknown as Save, u = Sim.load(old);
@@ -67,4 +67,10 @@ test('a save comes back the same, and one from the first version still opens', (
 
 test('every sea has life in the open water, not only on the floor', () => {
   for (let t = 0; t < 8; t++) { const s = new Sim(newGenome('arrow'), 'easy'); s.tier = t; s.npcs = []; s.populate(true); const open = s.npcs.filter((n) => n.b.life !== 'crawl' && n.b.life !== 'fixed').length; assert.ok(open >= 24, `${open} in open water in sea ${t}`); assert.ok(s.npcs.length < 110, `${s.npcs.length} animals is too many to draw`); }
+});
+
+test('a bite takes health, more on hard than on easy, and enough of them kill', () => {
+  const took = (d: 'easy' | 'normal' | 'hard', plan: 'radio' | 'moll') => { const s = new Sim(newGenome(plan), d), h = s.me.hp; s.hurt(s.me, 1, 'test', s.me.x, s.me.y, false); return h - s.me.hp; };
+  assert.ok(took('easy', 'radio') > 0 && took('normal', 'radio') > took('easy', 'radio') && took('hard', 'radio') > took('normal', 'radio')); assert.ok(took('normal', 'moll') > 0 && took('normal', 'moll') < took('normal', 'radio'));
+  const s = new Sim(newGenome('radio'), 'normal'); s.hurt(s.me, 999, 'test', s.me.x, s.me.y, false); assert.ok(s.evs.some((e) => e.k === 'die')); assert.equal(s.deaths, 1);
 });

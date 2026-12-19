@@ -59,5 +59,20 @@ docking points; enemies must turn as well as you do; many more enemies; a card f
 
 ## Guardrails (tests)
 
-All nine animals reach the shore in over 10 and under 60 minutes with 14 or more parts; hard kills more than easy; floating still never
+All nine animals reach the shore in over 10 and under 60 minutes with 12 to 24 kinds of part; hard kills more than easy; floating still never
 leaves the first sea; a body that never changes takes over twice as long and dies about five times as often as one that evolves.
+
+## Third round: an arms race that races back (2026-12-19)
+
+What was wrong: the bots ended nearly every run with 30 of 31 parts, so all builds met in the middle; the sea never reacted; giants were big ordinary hunters; a second run was the first again.
+
+- **The sea answers habits.** What you do most is counted, and at each mating the strongest habit is answered (shells, thorns, speed, hardiness, crushing jaws, aim, toxic algae). The answer is announced in the editor, where it can be designed against.
+  An answer nobody needs any more fades, and a new sea forgets some.
+- **Two real places, one choice.** The card says what each costs (its water, its giant) and gives (parts you lack). Two offers never share a giant.
+- **A line remembers twelve kinds of part.** Choosing is the point. Wearing a part keeps it.
+- **Combinations are visible before they are owned**, with the missing part as a silhouette.
+- **A giant is a fight about timing.** It warns, strikes and, if it missed, is spent for four seconds. Bites hardly mark it otherwise, and clinging gets you thrown off. It must never use the plain lunge of small hunters (it did at first, up close; `tools/trace.cjs` found it).
+- **Plant eaters** are noticed from less far, hurt less and grow faster, because they cannot bite their way out. Hunters meet two more hunters.
+- **Eating opens beginnings.** The book is kept across runs; three of an animal lets you start as one.
+
+Guardrails: every giant is beatable, and a bot that fights properly (about 70%) clearly beats one that only charges in (about 40%); an ordinary run meets giants, is answered and builds combinations (`tests/meet.test.ts`); a bite takes health.

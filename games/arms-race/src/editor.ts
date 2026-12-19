@@ -3,8 +3,8 @@
  * over it to change its size (a bigger one covers more sockets), drag it off for its DNA back. The round handles in the body make it fatter or
  * thinner there; the end of the ruler makes it longer.
  */
-import { BEAST, costOf, GROUPS, PART, PARTS, PartKey, Placed, PLAN, SCALE, SIZES, TIERS } from './data';
-import { addPart, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, girthAt, oval, refuses, room, settle, Sim, skin, sockets, socketS, spotFor, stats, taken, works } from './sim';
+import { ANSWER, AnswerKey, BEAST, costOf, GROUPS, KITS, kitsOf, MEMORY, PART, PARTS, PartKey, Placed, PLAN, SCALE, SIZES } from './data';
+import { addPart, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, girthAt, oval, refuses, room, settle, Sim, skin, sockets, socketS, spotFor, stats, taken, works } from './sim';
 import { drawBeast, drawBody, drawPart, icon, pic, straight } from './draw';
 import { sfx } from './audio';
 
@@ -15,7 +15,7 @@ const OUT: Partial<Record<PartKey, number>> = { spine: 0.11, feeler: 0.1, eye: 0
 
 export class Editor {
   g!: Genome; from!: Genome; s!: Sim; open = false; drag: { p: Placed; isNew: boolean; x: number; y: number; moved: boolean } | null = null; grip: { i: number; y: number; was: number } | 'len' | null = null;
-  mx = 0; my = 0; hover = -1; sel = -1; time = 0; seen = new Set<PartKey>(); done: (g: Genome) => void = () => {}; info: PartKey | null = null; flash = 0; morph = 0;
+  mx = 0; my = 0; hover = -1; sel = -1; time = 0; seen = new Set<PartKey>(); done: (g: Genome) => void = () => {}; info: PartKey | null = null; flash = 0; morph = 0; lit = ''; news: { up?: AnswerKey; down?: AnswerKey } | null = null;
   constructor(readonly cv: HTMLCanvasElement) {
     cv.addEventListener('pointermove', (e) => this.at(e));
     cv.addEventListener('pointerdown', (e) => {
@@ -37,9 +37,25 @@ export class Editor {
   begin(s: Sim, done: (g: Genome) => void) {
     this.s = s; this.from = oval(s.me.g, s.tier); this.g = cloneGenome(this.from); this.done = done; this.open = true; this.drag = this.grip = null; this.sel = this.hover = -1; this.info = null; this.flash = 0; this.morph = s.me.g.first ? 2.4 : 0; $('editor').hidden = false;
     this.sliders(); this.cards(); this.refresh(); $('ed-title').textContent = s.me.g.first ? 'The first change' : `Generation ${s.gen + 1}`;
-    $('ed-sub').textContent = s.me.g.first ? `Your line leaves ${PLAN[this.g.plan].name} behind. From here its body is yours to build.` : `${PLAN[this.g.plan].kin} line. ${PLAN[this.g.plan].perk}.`; this.show(null); this.pick(-1);
+    $('ed-sub').textContent = s.me.g.first ? `Your line leaves ${began(this.g).name} behind. From here its body is yours to build.` : `${PLAN[this.g.plan].kin} line. ${PLAN[this.g.plan].perk}.`; this.show(null); this.pick(-1); this.sea(); this.kits();
   }
-  close() { this.open = false; $('editor').hidden = true; [...this.s.parts].forEach((p) => this.seen.add(p)); }
+  /** What the sea has grown against this line, newest first: the thing to design for. */
+  sea() {
+    const el = $('ed-sea'), a = this.s.answers, n = this.news; this.news = null; el.innerHTML = '';
+    const add = (k: AnswerKey, cls: string, text: string) => { const A = ANSWER[k], d = document.createElement('div'); d.className = cls; const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d')!; x.translate(48, 48); icon(x, A.icon, 74); d.append(c); d.insertAdjacentHTML('beforeend', text); el.append(d); };
+    const lv = (k: AnswerKey) => '<i class="lv">' + '●'.repeat(this.s.has(k)) + '○'.repeat(3 - this.s.has(k)) + '</i>';
+    if (n?.up) { const A = ANSWER[n.up]; add(n.up, 'new', `<div><b>${A.now} ${lv(n.up)}</b><p>${A.why} <em>${A.beat}</em></p></div>`); } if (n?.down) add(n.down, 'old', `<div><b>${ANSWER[n.down].name} ${a[n.down] ? lv(n.down) : 'gone'}</b><p>${ANSWER[n.down].gone}</p></div>`);
+    for (const k of Object.keys(a) as AnswerKey[]) if (k !== n?.up && k !== n?.down) add(k, '', `<div title="${ANSWER[k].beat}"><b>${ANSWER[k].name} ${lv(k)}</b></div>`);
+  }
+  /** Parts that do more together. Lit when the body has them. */
+  kits() {
+    const box = $('ed-kits'); box.innerHTML = ''; const on = kitsOf(this.g.parts); for (const k of KITS) {
+      const d = document.createElement('button'); d.className = 'kit' + (on.has(k.key) ? ' on' : ''); const worn = (p: PartKey) => this.g.parts.some((q) => q.k === p), best = k.need.map((g) => g.find(worn) ?? g.find((p) => this.s.parts.has(p)) ?? g[0]);
+      const c = document.createElement('canvas'); c.width = 74 * best.length; c.height = 74; const x = c.getContext('2d')!; best.forEach((p, i) => { x.save(); x.translate(37 + 74 * i, 37); if (!this.s.parts.has(p)) x.filter = 'brightness(0) invert(.75) opacity(.34)'; else if (!worn(p)) x.globalAlpha = 0.5; icon(x, p, 60); x.restore(); }); d.append(c); d.insertAdjacentHTML('beforeend', `<b>${k.name}</b>`); box.append(d);
+      d.onpointerenter = () => { this.info = null; $('ed-info').innerHTML = `<h4>${k.name}</h4><p>${k.does}</p><p class="dimmer">Needs ${k.need.map((g) => g.map((p) => this.s.parts.has(p) ? PART[p].name.toLowerCase() : '<b class="weak">' + PART[p].name.toLowerCase() + '</b>').join(' or ')).join(', and ')} on the body.${on.has(k.key) ? ' <b>Working now.</b>' : ''}</p>`; };
+    }
+  }
+  close() { this.open = false; this.lit = ''; $('editor').hidden = true; [...this.s.parts].forEach((p) => this.seen.add(p)); }
   sliders() { ($('ed-hue') as HTMLInputElement).value = String(this.g.hue); ($('ed-len') as HTMLInputElement).value = String(Math.round(this.g.len * 100)); }
   left() { return this.s.dna - genomeCost(this.g) + genomeCost(this.from); }
   problem() { return this.g.parts.some((p) => PART[p.k].group === 'Mouths') ? '' : 'It has no mouth. It would starve.'; }
@@ -66,11 +82,12 @@ export class Editor {
 
   // ── Panels ─────────────────────────────────────────────────────────────────
   cards() {
+    const gone = this.s.kinds >= MEMORY ? this.s.fading() : undefined; $('ed-mem').innerHTML = gone ? `Your line is full. The next new part replaces <b>${PART[gone].name}</b>, the longest unused.` : `Your line remembers ${Math.min(this.s.kinds, MEMORY)} of ${MEMORY} kinds of part.`;
     const box = $('ed-parts'); box.innerHTML = '';
     for (const grp of GROUPS) {
       const h = document.createElement('h3'); h.textContent = grp; box.append(h); const row = document.createElement('div'); row.className = 'row'; box.append(row);
       for (const p of PARTS.filter((x) => x.group === grp)) {
-        const have = this.s.parts.has(p.key), b = document.createElement('button'); b.className = 'card' + (have ? '' : ' locked') + (have && !this.seen.has(p.key) && this.s.gen > 1 ? ' new' : ''); b.dataset.k = p.key; b.setAttribute('aria-label', have ? `${p.name}, ${p.cost} DNA` : 'Unknown part');
+        const have = this.s.parts.has(p.key), b = document.createElement('button'); b.className = 'card' + (have ? '' : ' locked') + (p.key === gone ? ' fading' : '') + (have && !this.seen.has(p.key) && this.s.gen > 1 ? ' new' : ''); b.dataset.k = p.key; b.setAttribute('aria-label', have ? `${p.name}, ${p.cost} DNA` : 'Unknown part');
         const c = document.createElement('canvas'); c.width = c.height = 112; const x = c.getContext('2d')!; x.translate(56, 56); if (!have) x.filter = 'brightness(0) invert(.75) opacity(.34)'; icon(x, p.key, 84); b.append(c); const t = document.createElement('span'); t.textContent = have ? String(p.cost) : '?'; b.append(t); row.append(b);
         b.onpointerenter = () => { if (!this.drag) this.show(p.key); };
         b.onpointerdown = (e) => { e.preventDefault(); this.at(e); if (!have) return; if (p.cost > this.left()) { this.say(`That costs ${p.cost} DNA. You have ${Math.floor(this.left())}.`); return; } this.pick(-1); this.drag = { p: { k: p.key, s: 0.5, side: -1, rot: 0, size: 1 }, isNew: true, x: this.mx, y: this.my, moved: false }; this.show(p.key, 1); sfx.ui(); };
@@ -79,11 +96,12 @@ export class Editor {
   }
   show(k: PartKey | null, size = 0) {
     this.info = k; const el = $('ed-info'); if (!k) { el.innerHTML = '<p><b>Drag</b> a part to a socket. Drag it off to get its DNA back.</p><p><b>Wheel</b> over a part to change its size. A bigger part covers more sockets. Small ones give more for the room they take, so you can crowd them in.</p><p><b>Click</b> a part to turn it or copy it. Pull the dots in the body to fatten or thin it, and the ruler to make it longer.</p>'; return; }
-    const p = PART[k], T = TIERS[this.s.tier], who = [...new Set([...T.small, ...T.peers, ...T.hunters, T.apex, ...T.fixed])].filter((i) => BEAST[i].parts.includes(k)).map((i) => BEAST[i].name), w = works(k, this.s.tier);
+    const p = PART[k], T = this.s.T, who = [...new Set([...T.small, ...T.peers, ...T.hunters, this.s.giant, ...T.fixed])].filter((i) => BEAST[i].parts.includes(k)).map((i) => BEAST[i].name), w = works(k, this.s.tier);
     el.innerHTML = this.s.parts.has(k) ? `<h4>${size ? SIZES[size] + ' ' + p.name.toLowerCase() : p.name} <b>${size ? costOf(k, size) : p.cost} DNA</b></h4><p>${p.does}</p><p class="dimmer">${p.where}${w < 0.995 ? ` <b class="${w < 0.6 ? 'weak' : ''}">At your size it works at ${Math.round(w * 100)}%.</b>` : ''}</p><p class="sci">${p.science}</p>` : `<h4>Unknown part</h4><p>${who.length ? 'Carried in these waters by ' + who.slice(0, 4).join(', ') + '. Kill one, and eat what it drops.' : 'Nothing in these waters carries it. Watch for carcasses sinking from above.'}</p>`;
   }
   say(t: string) { $('ed-warn').textContent = t; this.flash = 3.5; }
   refresh() {
+    const lit = this.g.parts.map((p) => p.k).sort().join(); if (lit !== this.lit) { const had = kitsOf(this.lit.split(',').filter(Boolean).map((k) => ({ k: k as PartKey, s: 0, side: 0, size: 1, rot: 0 }))), now = kitsOf(this.g.parts); if (this.lit && [...now].some((k) => !had.has(k))) sfx.part(); this.lit = lit; this.kits(); }
     const T = this.s.tier, a = stats(this.s.me.g, T), b = stats(this.g, T), L = this.left(), r = room(this.g, T); $('ed-dna').textContent = String(Math.floor(L)); $('ed-cap').textContent = `${r.used} of ${r.all} sockets used`;
     const rows: [string, number, number, number][] = [['Speed', a.speed, b.speed, 330], ['Floor speed', a.speed + a.floor, b.speed + b.floor, 400], ['Turning', a.turn, b.turn, 5], ['Health', a.hp, b.hp, 24], ['Sight', a.sight, b.sight, 900], ['Bite', biteRate(this.s.me.g, T), biteRate(this.g, T), 16], ['Spines', a.spines, b.spines, 12], ['Armor', a.plates, b.plates, 9], ['Dodging', a.slip + a.flinch, b.slip + b.flinch, 0.8], ['Breath', a.breathBack, b.breathBack, 0.45], ['Food value', a.food, b.food, 1.7]];
     $('ed-stats').innerHTML = rows.map(([n, x, y, m]) => `<div class="st"><span>${n}</span><i><u style="width:${clamp(Math.min(x, y) / m * 100, 0, 100)}%"></u><em class="${y >= x ? 'up' : 'down'}" style="width:${clamp(Math.abs(y - x) / m * 100, 0, 100)}%"></em></i></div>`).join('') + `<div class="eats">${b.plant && b.meat ? b.hunts ? 'Eats plants and meat' : 'Eats plants and scraps' : b.plant ? 'Eats plants only' : b.meat ? 'Eats meat only' : 'Cannot eat'}</div>`;
@@ -128,7 +146,7 @@ export class Editor {
   // ── Drawing ────────────────────────────────────────────────────────────────
   draw(dt: number) {
     this.time += dt; this.morph = Math.max(0, this.morph - dt); const c = this.cv.getContext('2d')!, W = this.cv.width, H = this.cv.height, { cx, cy, L, U } = this.geo(), T = this.s.tier, px = devicePixelRatio; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
-    const bg = pic('bg_nest') ?? pic('bg_' + TIERS[T].bg); if (bg) { const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight); c.drawImage(bg, (W - bg.naturalWidth * k) / 2, (H - bg.naturalHeight * k) / 2, bg.naturalWidth * k, bg.naturalHeight * k); }
+    const bg = pic('bg_nest') ?? pic('bg_' + this.s.T.bg); if (bg) { const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight); c.drawImage(bg, (W - bg.naturalWidth * k) / 2, (H - bg.naturalHeight * k) / 2, bg.naturalWidth * k, bg.naturalHeight * k); }
     const g = c.createRadialGradient(cx, cy, U * 0.25, cx, cy, W * 0.6); g.addColorStop(0, 'rgba(4,26,32,.3)'); g.addColorStop(1, 'rgba(2,10,14,.93)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     // The animal you were, going.
     const k = this.morph / 2.4, body = this.morph > 0 ? clamp(1.35 - k * 1.7, 0, 1) : 1; if (this.morph > 0) { c.globalAlpha = clamp((k - 0.3) / 0.45, 0, 1); drawBeast(c, PLAN[this.g.plan].beast, cx, cy, U, this.time); c.globalAlpha = body; }
