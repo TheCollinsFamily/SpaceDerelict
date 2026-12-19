@@ -18,7 +18,6 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/play.cjs web` and `node tools/play.cjs desktop`: the first 50 seconds in real time through each launch path, mouse and keyboard only, no cheats.
 - `node tools/turns.cjs out.png anomalocaris,olenoides,me`: animals turning round, frame by frame. Look at it after any change to movement or drawing.
 - `node tools/store-shots.cjs`: the Steam screenshots. `python tools/art/capsules.py "Name"`: the Steam pictures. Store text and status: `promo/STEAM-PAGE.md`.
-- `node tools/store-shots.cjs`: the Steam screenshots. `python tools/art/capsules.py "Name"`: the Steam pictures. Store text and status: `promo/STEAM-PAGE.md`.
 - `node tools/fps.cjs`: frames a second in browser and desktop.
 
 ## Code
