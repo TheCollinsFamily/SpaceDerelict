@@ -13,19 +13,16 @@
   <div class="left">
     <h1>Arms Race</h1>
     <p class="sub">545 million years ago, something grew teeth.</p>
-    <nav><button id="t-go" class="main" hidden></button><button id="t-new" class="main">New lineage</button><button id="t-log">Field notes</button><button id="t-set">Settings</button><button id="t-quit">Quit</button></nav>
+    <nav><button id="t-go" class="main" hidden></button><button id="t-new" class="main">New lineage</button><button id="t-log">Species book</button><button id="t-set">Settings</button><button id="t-quit">Quit</button></nav>
   </div>
 </section>
 
 <section id="start" class="screen dim" hidden>
-  <div class="wide">
-    <h2>What are you?</h2>
+  <div class="pickup">
+    <h2>Choose your first animal</h2>
     <div id="s-plans"></div>
-    <div class="two">
-      <div><h3>What do you eat?</h3><div class="pick"><button id="s-grasp"><b>Meat</b><span>Grasping arms. Bite things, then eat the pieces.</span></button><button id="s-rasp"><b>Plants</b><span>A radula. Graze algae and mat, and grow a defence.</span></button></div></div>
-      <div><h3>How hard is the sea?</h3><div class="pick"><button id="s-easy"><b>Easy</b><span>Half damage. Dying costs nothing.</span></button><button id="s-normal"><b>Normal</b><span>Dying costs half the DNA you have not passed on.</span></button><button id="s-hard"><b>Hard</b><span>Faster hunters, deeper bites. Dying costs all of it.</span></button></div></div>
-    </div>
-    <div class="foot"><button id="s-back">Back</button><button id="s-go" class="main">Hatch</button></div>
+    <aside><canvas id="s-big" width="760" height="380"></canvas><div id="s-who"></div></aside>
+    <div class="bottom"><button id="s-back">Back</button><div class="seg" role="group" aria-label="Difficulty"><button id="s-easy">Easy</button><button id="s-normal">Normal</button><button id="s-hard">Hard</button></div><span id="s-hard-line"></span><button id="s-go" class="main">Hatch</button></div>
   </div>
 </section>
 
@@ -37,22 +34,25 @@
   <div id="toasts"></div><div id="hint"></div><div id="banner"></div><div id="era"></div>
 </section>
 
-<section id="pause" class="screen dim" hidden><div class="box"><h2>Paused</h2><nav><button id="p-go" class="main">Keep swimming</button><button id="p-log">Field notes</button><button id="p-set">Settings</button><button id="p-quit">Save and leave</button></nav></div></section>
+<section id="pause" class="screen dim" hidden><div class="box"><h2>Paused</h2><nav><button id="p-go" class="main">Keep swimming</button><button id="p-log">Species book</button><button id="p-set">Settings</button><button id="p-quit">Save and leave</button></nav></div></section>
 
 <section id="editor" hidden>
   <canvas id="ed-cv"></canvas>
   <div id="ed-head"><h2 id="ed-title"></h2><p id="ed-sub"></p></div>
   <div id="ed-left"><div id="ed-parts"></div><div id="ed-info"></div></div>
+  <div id="ed-tool" hidden><button id="tb-less" aria-label="Smaller">−</button><b id="tb-size"></b><button id="tb-more" aria-label="Bigger">+</button><button id="tb-left" aria-label="Turn left">↺</button><button id="tb-right" aria-label="Turn right">↻</button><button id="tb-copy">Copy</button><button id="tb-off">Remove</button></div>
   <div id="ed-right"><div id="ed-purse"><b id="ed-dna"></b><span>DNA</span><small id="ed-cap"></small></div><div id="ed-stats"></div>
-    <label>Color<input id="ed-hue" type="range" min="-180" max="180" step="5"></label><label>Length<input id="ed-len" type="range" min="80" max="130" step="5"></label>
+    <label>Color<input id="ed-hue" type="range" min="-180" max="180" step="5"></label><label>Length<input id="ed-len" type="range" min="70" max="150" step="5"></label>
     <div id="ed-warn"></div><button id="ed-go" class="main">Lay the eggs</button><button id="ed-undo">Undo all changes</button></div>
 </section>
 
-<section id="log" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>Field notes</h2><span id="l-count"></span><button id="l-back">Back</button></div><div id="l-list"></div></div></section>
+<section id="log" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>Species book</h2><span id="l-count"></span><button id="l-back">Back</button></div><div id="l-list"></div></div></section>
+
+<section id="card" class="screen dim" hidden><div class="sheet"><canvas id="c-pic" width="900" height="560"></canvas><div class="side"><div id="c-text"></div><div class="foot"><span id="c-count"></span><button id="c-go" class="main"></button></div><label class="chk"><input id="c-stop" type="checkbox">Stop pausing for new species</label></div></div></section>
 
 <section id="set" class="screen dim" hidden><div class="box"><h2>Settings</h2>
   <label>Effects<input id="v-fx" type="range" min="0" max="100"></label><label>Music and sea<input id="v-music" type="range" min="0" max="100"></label>
-  <label class="chk"><input id="v-gore" type="checkbox">Blood</label><label class="chk"><input id="v-shake" type="checkbox">Screen shake</label>
+  <label class="chk"><input id="v-gore" type="checkbox">Blood</label><label class="chk"><input id="v-shake" type="checkbox">Screen shake</label><label class="chk"><input id="v-cards" type="checkbox">Pause to show each new species</label>
   <h3>Keys</h3><div id="v-keys"></div><div class="foot"><button id="v-reset">Default keys</button><button id="set-back" class="main">Done</button></div></div></section>
 
 <section id="end" class="screen dim" hidden><div class="wide"><h2>The shore</h2><canvas id="e-line"></canvas><div id="e-nums"></div><div id="e-text"></div><div class="foot"><button id="e-on">Keep swimming</button><button id="e-new" class="main">New lineage</button></div></div></section>

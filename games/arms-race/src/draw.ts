@@ -1,6 +1,6 @@
-/** Arms Race: everything drawn on a canvas. Painted animals play 12-frame swim sheets; your own body is one painted skin bent along its spine, with the parts on it. */
-import { ANIMS, Beast, PART, PLAN, PartKey, RATIO, RIGS, TIERS } from './data';
-import { Body, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, Placed, RANGE, rigKey, Sim, TOP, V, VIEW_H } from './sim';
+/** Arms Race: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
+import { ANIMS, Beast, BEAST, BODIES, KIN, PART, PART_RATIO, PLAN, PLANS, PartKey, Placed, RATIO, SCALE, TIERS } from './data';
+import { Body, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, SEGS, Sim, TOP, V, VIEW_H } from './sim';
 
 const { PI, sin, cos, hypot, atan2, min, max, abs, floor, random } = Math;
 type C2 = CanvasRenderingContext2D;
@@ -14,10 +14,11 @@ export function pic(name: string): HTMLImageElement | null {
 export function preload(names: string[]): Promise<void> {
   return Promise.all(names.map((n) => new Promise<void>((ok) => { pic(n); const i = pics.get(n)!; if (i.complete) ok(); else { i.addEventListener('load', () => ok()); i.addEventListener('error', () => ok()); } }))).then(() => {});
 }
-export const PARTS_ART = ['p_eye', 'p_spine', 'p_plate', 'p_tail', 'p_feeler', 'p_gill', 'p_claw', 'p_ring', 'p_dig'];
+export const PARTS_ART = ['p_eye', 'p_spine', 'p_plate', 'p_tail', 'p_feeler', 'p_gill', 'p_claw', 'p_ring', 'p_dig', ...Object.keys(PART_RATIO).map((k) => 'p_' + k)];
+export const BODY_ART = PLANS.flatMap((p) => ['b_' + p.key, 'a_' + p.beast, ...(ANIMS[p.beast] ? ['w_' + p.beast] : []), ...(BEAST[p.beast].hunts ? ['e_' + p.beast] : [])]);
 export function tierArt(t: number): string[] {
   const T = TIERS[t], ids = new Set([...T.small, ...T.peers, ...T.hunters, T.apex, ...T.fixed]);
-  const out = ['bg_' + T.bg, ...T.props.map((p) => 's_' + p)]; ids.forEach((i) => { out.push('w_' + i); }); [...T.hunters, T.apex].forEach((i) => out.push('e_' + i)); giants(t).forEach((i) => out.push('a_' + i)); return out;
+  const out = ['bg_' + T.bg, ...T.props.map((p) => 's_' + p)]; ids.forEach((i) => { out.push((ANIMS[i] ? 'w_' : 'a_') + i); }); [...T.hunters, T.apex].forEach((i) => out.push('e_' + i)); giants(t).forEach((i) => out.push('a_' + i)); return out;
 }
 const made = new Map<string, HTMLCanvasElement>();
 function make(key: string, w: number, h: number, go: (c: C2) => void): HTMLCanvasElement {
@@ -30,59 +31,92 @@ function tinted(name: string, color: string, amount: number): HTMLCanvasElement 
   return make(name + color + amount, i.naturalWidth, i.naturalHeight, (c) => { c.drawImage(i, 0, 0); c.globalCompositeOperation = 'multiply'; c.globalAlpha = amount; c.fillStyle = color; c.fillRect(0, 0, i.naturalWidth, i.naturalHeight); c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0); });
 }
 const huedHsl = (g: Genome) => { const t = PLAN[g.plan].tint, n = parseInt(t.slice(1), 16), r = n >> 16, gr = (n >> 8) & 255, b = n & 255, mx = max(r, gr, b), mn = min(r, gr, b), d = mx - mn || 1; const h = (mx === r ? ((gr - b) / d + 6) % 6 : mx === gr ? (b - r) / d + 2 : (r - gr) / d + 4) * 60; return `hsl(${(Math.round(h + g.hue) + 360) % 360},${Math.round(d / (255 - abs(mx + mn - 255) || 1) * 80)}%,${Math.round((mx + mn) / 5.1)}%)`; };
-function skinPic(g: Genome, tier: number, open: boolean): HTMLCanvasElement | null {
-  const n = (open ? 'g_' : 'h_') + rigKey(g, tier), i = pic(n); if (!i) return null;
-  return make(n + g.hue, i.naturalWidth, i.naturalHeight, (c) => { if (g.hue) c.filter = `hue-rotate(${g.hue}deg)`; c.drawImage(i, 0, 0); });
-}
+function skinPic(g: Genome): HTMLCanvasElement | null { const n = 'b_' + g.plan, i = pic(n); if (!i) return null; return make(n + g.hue, i.naturalWidth, i.naturalHeight, (c) => { if (g.hue) c.filter = `hue-rotate(${g.hue}deg)`; c.drawImage(i, 0, 0); }); }
 
 // ── Your body ────────────────────────────────────────────────────────────────
 interface Pt { x: number; y: number; a: number }
 const M = 46;
 export interface Pose { spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; amp?: number; dash?: number; hot?: number; charge?: number }
-export const straight = (g: Genome, x: number, y: number, len: number, phase = 0): Pose => ({ g, len: len * g.len, roll: 1, phase, bite: 0, spine: Array.from({ length: NODES }, (_, i) => ({ x: x + len * g.len / 2 - i * len * g.len / (NODES - 1), y })) });
-/** The spine as a smooth line of M+1 points from snout (0) to tail (M), with the swimming wave in it. */
-function line(p: Pose): Pt[] {
-  const out: Pt[] = [], n = p.spine.length, amp = (p.amp ?? 0.045) * p.len;
+export const straight = (g: Genome, x: number, y: number, len: number, phase = 0): Pose => ({ g, len: len * g.len, roll: 1, phase, bite: 0, spine: row(x, y, len * g.len, NODES) });
+const row = (x: number, y: number, len: number, n: number): V[] => Array.from({ length: n }, (_, i) => ({ x: x + len / 2 - i * len / (n - 1), y }));
+/** A chain of joints as a smooth line of M+1 points from snout (0) to tail (M), with the swimming wave in it. */
+function line(spine: V[], len: number, phase: number, ampl: number): Pt[] {
+  const out: Pt[] = [], n = spine.length, amp = ampl * len;
   const cr = (a: number, b: number, c: number, d: number, t: number) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-  for (let i = 0; i <= M; i++) { const f = i / M * (n - 1), k = min(n - 2, floor(f)), t = f - k, A = p.spine[max(0, k - 1)], B = p.spine[k], C = p.spine[k + 1], D = p.spine[min(n - 1, k + 2)]; out.push({ x: cr(A.x, B.x, C.x, D.x, t), y: cr(A.y, B.y, C.y, D.y, t), a: 0 }); }
+  for (let i = 0; i <= M; i++) { const f = i / M * (n - 1), k = min(n - 2, floor(f)), t = f - k, A = spine[max(0, k - 1)], B = spine[k], C = spine[k + 1], D = spine[min(n - 1, k + 2)]; out.push({ x: cr(A.x, B.x, C.x, D.x, t), y: cr(A.y, B.y, C.y, D.y, t), a: 0 }); }
   const ang = () => { for (let i = 0; i <= M; i++) { const q = out[max(0, i - 1)], r = out[min(M, i + 1)]; out[i].a = atan2(q.y - r.y, q.x - r.x); } };
-  ang(); for (let i = 0; i <= M; i++) { const u = i / M, w = sin(p.phase - u * 5.2) * amp * (0.12 + u * u * 1.3), o = out[i]; o.x += -sin(o.a) * w; o.y += cos(o.a) * w; } ang();
+  ang(); if (amp) { for (let i = 0; i <= M; i++) { const u = i / M, w = sin(phase - u * 5.2) * amp * (0.12 + u * u * 1.3), o = out[i]; o.x += -sin(o.a) * w; o.y += cos(o.a) * w; } ang(); }
   return out;
 }
 const on = (L: Pt[], s: number): Pt => { const f = clamp(1 - s, 0, 1) * M, i = min(M - 1, floor(f)), k = f - i, a = L[i], b = L[i + 1]; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, a: a.a }; };
-/** Skin offset in body lengths, as sim.skin but on the drawn shape. */
-function edge(g: Genome, tier: number, s: number, side: number) { const r = RIGS[rigKey(g, tier)], x = clamp(s, 0, 1) * 16, i = min(15, floor(x)), f = x - i, a = side < 0 ? r.top : r.bot, v = a[i] + (a[i + 1] - a[i]) * f; return (side < 0 ? 0.5 - v : v - 0.5) * (r.h / r.w) * girthAt(g, s) / g.len; }
+/** Like on(), but carries on in a straight line past either end. */
+const past = (L: Pt[], s: number): Pt => { const p = on(L, s), o = s > 1 ? s - 1 : s < 0 ? s : 0; if (!o) return p; const e = s > 1 ? 0 : M - 3, d = hypot(L[e].x - L[e + 3].x, L[e].y - L[e + 3].y) * M / 3, a = atan2(L[e].y - L[e + 3].y, L[e].x - L[e + 3].x); return { x: p.x + cos(a) * d * o, y: p.y + sin(a) * d * o, a: p.a }; };
+interface Cut { sx: number; sy: number; sw: number; sh: number; x0: number; x1: number; y0: number; h: number; roll: number; n: number; tall?: (s: number) => number; paddle?: number; phase?: number }
+/**
+ * Lays a picture along a line, strip by strip. The picture covers the line from x0 to x1 (0 tail, 1 snout) and stands y0 above its middle, h tall.
+ * roll 1 upright, -1 upside down; between the two the far side fades in, so a body rolls over instead of folding flat like a card.
+ */
+function lay(c: C2, img: CanvasImageSource, L: Pt[], o: Cut) {
+  const alpha = c.globalAlpha, r = abs(o.roll), squash = 0.62 + 0.38 * r, mix = clamp(1 - r / 0.45, 0, 1) * 0.5;
+  for (const pass of mix > 0.02 ? [0, 1] : [0]) {
+    const up = (o.roll < 0 ? -1 : 1) * (pass ? -1 : 1); c.globalAlpha = alpha * (pass ? mix : 1); const w = o.sw / o.n; let P = past(L, o.x0), an = 0;
+    for (let i = 0; i < o.n; i++) {
+      const s1 = o.x0 + (o.x1 - o.x0) * (i + 1) / o.n, Q = past(L, s1), dx = Q.x - P.x, dy = Q.y - P.y, d = hypot(dx, dy) || 1e-3, a = atan2(dy, dx), bend = i ? min(0.5, abs(sin(a - an))) : 0; an = a;
+      const H = o.h * squash * (o.tall?.(s1 - (o.x1 - o.x0) / o.n / 2) ?? 1), nx = -dy / d * up, ny = dx / d * up, ex = min(w * 0.9, (0.7 + bend * H * 0.5) * w / d), y0 = o.y0 * H / o.h, sx = max(o.sx, o.sx + i * w - ex), ex1 = min(o.sx + o.sw, o.sx + (i + 1) * w + ex), k = H / o.sh;
+      c.save(); c.transform(dx / w, dy / w, nx * k, ny * k, P.x + nx * y0, P.y + ny * y0);
+      if (o.paddle) { const j = o.sh * 0.56; c.drawImage(img, sx, o.sy, ex1 - sx, j + 1, sx - o.sx - i * w, 0, ex1 - sx, j + 1); c.transform(1, 0, sin((o.phase ?? 0) * 7 + s1 * 17) * o.paddle, 1, -sin((o.phase ?? 0) * 7 + s1 * 17) * o.paddle * j, 0); c.drawImage(img, sx, o.sy + j, ex1 - sx, o.sh - j, sx - o.sx - i * w, j, ex1 - sx, o.sh - j); }
+      else c.drawImage(img, sx, o.sy, ex1 - sx, o.sh, sx - o.sx - i * w, 0, ex1 - sx, o.sh);
+      c.restore(); P = Q;
+    }
+  }
+  c.globalAlpha = alpha;
+}
+/** Skin offset in body lengths, as sim.skin. */
+function edge(g: Genome, s: number, side: number) { if (!side) return 0; const r = BODIES[g.plan], x = clamp(s, 0, 1) * 16, i = min(15, floor(x)), f = x - i, a = side < 0 ? r.top : r.bot, v = a[i] + (a[i + 1] - a[i]) * f; return (side < 0 ? 0.5 - v : v - 0.5) * (r.h / r.w) * girthAt(g, s) / g.len; }
 
-const FRONT = new Set<PartKey>(['eye', 'plate', 'grasp', 'cone', 'probo', 'rasp', 'comb', 'venom', 'shock']);
-export function drawBody(c: C2, p: Pose, tier: number, hover = -1) {
-  const L = line(p), g = p.g, r = RIGS[rigKey(g, tier)], W = p.len;
-  const tint = huedHsl(g);
+const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart']);
+export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
+  const g = p.g;
+  if (g.first) { const b = PLAN[g.plan].beast; beast(c, b, line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03), p.len, p.roll, p.phase * 0.16, p.bite > 0); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
+  const L = line(p.spine, p.len, p.phase, p.amp ?? 0.045), r = BODIES[g.plan], W = p.len, tint = huedHsl(g), roll = abs(p.roll) < 0.3 ? 0.3 * (p.roll < 0 ? -1 : 1) : p.roll;
   const put = (q: Placed, i: number) => {
-    const a = on(L, q.s), e = q.k === 'tail' && q.s < 0.12 ? 0 : edge(g, tier, q.s, q.side) * W; // a fluke at the very tip sits on the middle line
-    c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * p.roll, cos(a.a) * p.roll, a.x, a.y); c.translate(0, e * q.side * 0.86);
+    const a = on(L, q.s), e = edge(g, q.s, q.side) * W;
+    c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, e * q.side * (PART[q.k].group === 'Organs' && q.k !== 'gill' ? 0.3 : 0.9));
     if (i === hover) { c.shadowColor = '#ffe9a8'; c.shadowBlur = 18; }
-    drawPart(c, q, W, tint, p); c.restore();
+    drawPart(c, q, W / g.len, tint, p); c.restore();
   };
   g.parts.forEach((q, i) => { if (!FRONT.has(q.k)) put(q, i); });
-  const img = skinPic(g, tier, p.bite > 0);
+  const img = skinPic(g);
   if (img) {
-    const H = r.h / r.w * W / g.len, sw = img.width / M;
-    if (p.hot) c.filter = `brightness(${1 + p.hot})`;
-    for (let i = M - 1; i >= 0; i--) {
-      const a = L[i], b = L[i + 1], s = 1 - (i + 0.5) / M, w = hypot(a.x - b.x, a.y - b.y), gi = girthAt(g, s), an = atan2(a.y - b.y, a.x - b.x);
-      c.save(); c.transform(cos(an), sin(an), -sin(an) * p.roll, cos(an) * p.roll, (a.x + b.x) / 2, (a.y + b.y) / 2);
-      const sx = (M - 1 - i) * sw, ex = 1.1; c.drawImage(img, max(0, sx - ex), 0, min(img.width - max(0, sx - ex), sw + ex * 2), img.height, -w / 2 - ex * w / sw, -H * gi / 2, w + 2 * ex * w / sw, H * gi); c.restore();
-    }
-    c.filter = 'none';
+    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 2.5), 40, 260), tall: (s) => girthAt(g, s) }; lay(c, img, L, o);
+    if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; lay(c, img, L, o); c.restore(); }
   }
   g.parts.forEach((q, i) => { if (FRONT.has(q.k)) put(q, i); });
 }
-/** One part in the body's own frame: +x forward, +y belly; the origin is the skin. */
+const OUTWARD = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hairs', 'slime', 'venom', 'pigment', 'spine', 'cilia', 'gill', 'shock', 'ribbon']), NATIVE = new Set<PartKey>(['tail', 'flagellum', 'grasp', 'hooks', 'mandible', 'cone', 'probo', 'pore', 'flaps', 'rasp', 'gnath', 'comb', 'leg', 'bristle', 'gut', 'heart']);
+/**
+ * One part in the body's own frame: +x forward, +y belly; the origin is the skin. W is the length of a body of normal proportions, so a part
+ * keeps its own size when the body is stretched.
+ */
 export function drawPart(c: C2, q: Placed, W: number, tint: string, p: { phase: number; bite: number; dash?: number; charge?: number }) {
-  const u = W * q.size, ph = p.phase, bite = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0;
-  const im = (n: string, x: number, y: number, w: number, h: number, t = 0.55) => { const i = t ? tinted(n, tint, t) : pic(n); if (i) c.drawImage(i, x, y, w, h); };
-  if (q.side > 0 && !['tail', 'grasp', 'cone', 'probo', 'flaps', 'rasp', 'comb'].includes(q.k)) c.scale(1, -1);
+  const u = W * SCALE[q.size], ph = p.phase, bite = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, mouth = PART[q.k].group === 'Mouths';
+  const im = (n: string, x: number, y: number, w: number, h: number, t = 0.55, col = tint) => { const i = t ? tinted(n, col, t) : pic(n); if (i) c.drawImage(i, x, y, w, h); };
+  if (!q.side) { const nose = q.s > 0.5; if (OUTWARD.has(q.k)) c.rotate(nose ? PI / 2 : -PI / 2); else if (mouth ? !nose : nose && q.k !== 'feeler' && PART[q.k].group !== 'Organs') c.scale(-1, 1); else if (q.k === 'feeler' && !nose) c.scale(-1, 1); }
+  else if (mouth && q.k !== 'gnath' && q.k !== 'rasp' && q.s <= 0.8) c.rotate(q.side * 1.25);
+  else if (q.side > 0 && !NATIVE.has(q.k)) c.scale(1, -1);
   switch (q.k) {
+    case 'pore': { const w = u * 0.052; c.rotate(q.rot); const gr = c.createRadialGradient(0, 0, w * 0.3, 0, 0, w * 1.15); gr.addColorStop(0, '#1a0708'); gr.addColorStop(0.5, '#5a2320'); gr.addColorStop(0.72, tint); gr.addColorStop(1, '#3a1a14'); c.fillStyle = gr; c.strokeStyle = '#1c0c0a'; c.lineWidth = u * 0.005; c.beginPath(); c.ellipse(0, 0, w * (0.62 + 0.1 * sin(ph * 0.7)), w, 0, 0, 2 * PI); c.fill(); c.stroke(); break; }
+    case 'hooks': { const w = u * 0.2; for (const k of [1, 0]) { c.save(); c.translate(-w * 0.06 * k, k * w * 0.08); c.rotate(q.rot - 0.12 + (k ? -0.2 : 0.1) + bite * 0.5 + sin(ph * 0.5 + k) * 0.04); c.scale(1, 1 - bite * 0.45); im('p_hooks', -w * 0.06, -w * 0.2, w, w * PART_RATIO.hooks, k ? 0.8 : 0.35); c.restore(); } break; }
+    case 'mandible': { const w = u * 0.15; c.rotate(q.rot); c.scale(1, 1 - bite * 0.42 - 0.04 * sin(ph * 0.6)); im('p_mandible', -w * 0.22, -w * PART_RATIO.mandible / 2, w, w * PART_RATIO.mandible, 0.5); break; }
+    case 'gnath': { const w = u * 0.25; c.rotate(q.rot); c.transform(1, 0, sin(ph * 0.9) * 0.16 + bite * 0.3, 1, 0, 0); im('p_gnath', -w / 2, -w * 0.1, w, w * PART_RATIO.gnath, 0.5); break; }
+    case 'spot': { const r = u * 0.024; const gr = c.createRadialGradient(-r * 0.2, r * 0.3, r * 0.1, 0, r * 0.5, r * 1.1); gr.addColorStop(0, '#5a1a14'); gr.addColorStop(0.55, '#1c0709'); gr.addColorStop(1, 'rgba(60,20,14,0)'); c.fillStyle = gr; c.beginPath(); c.arc(0, r * 0.5, r * 1.1, 0, 7); c.fill(); c.fillStyle = 'rgba(255,240,220,.7)'; c.beginPath(); c.arc(-r * 0.25, r * 0.2, r * 0.17, 0, 7); c.fill(); break; }
+    case 'hairs': { c.rotate(q.rot); c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = (i - 4) * u * 0.016, l = u * (0.075 + 0.03 * ((i * 7) % 3)), b = sin(ph * 0.7 + i * 0.5) * l * 0.18 + (i - 4) * l * 0.08; for (const [cl, lw] of [['#1c100c', 0.0065], ['#efe0c2', 0.0034]] as const) { c.strokeStyle = cl; c.lineWidth = u * lw; c.beginPath(); c.moveTo(x, u * 0.006); c.quadraticCurveTo(x, -l * 0.6, x + b, -l); c.stroke(); } } break; }
+    case 'lens': { const w = u * 0.1, h = w * PART_RATIO.lens; c.rotate(q.rot); im('p_lens', -w / 2, -h * 0.82, w, h, 0); break; }
+    case 'cilia': { c.rotate(q.rot); c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const x = (i - 7.5) * u * 0.0125, l = u * 0.052, b = sin(ph * 2.6 - i * 0.62), tx = x + b * l * 0.7, ty = -l * (0.82 - 0.2 * abs(b)); for (const [cl, lw] of [['rgba(28,16,12,.85)', 0.007], ['#f6ead0', 0.0038]] as const) { c.strokeStyle = cl; c.lineWidth = u * lw; c.beginPath(); c.moveTo(x, u * 0.006); c.quadraticCurveTo(x - b * l * 0.15, ty * 0.6, tx, ty); c.stroke(); } } break; }
+    case 'flagellum': { c.rotate(q.rot - (q.side ? q.side * 0.6 : 0)); c.lineCap = 'round'; const l = u * 0.44, f = (t: number): [number, number] => [-l * t, sin(ph * 2.2 - t * 7.5) * u * 0.05 * (0.25 + t * 0.9)]; for (const [cl, w0, w1] of [['#24130e', 0.026, 0.007], [tint, 0.018, 0.004], ['rgba(255,246,226,.55)', 0.006, 0.0015]] as const) { c.strokeStyle = cl; for (let i = 0; i < 30; i++) { const [x0, y0] = f(i / 30), [x1, y1] = f((i + 1) / 30); c.lineWidth = u * (w0 + (w1 - w0) * i / 30); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } } break; }
+    case 'bristle': { const h = u * 0.14, w = h / PART_RATIO.bristle; c.rotate(q.rot); for (let i = 1; i >= -1; i--) { c.save(); c.translate(i * u * 0.055, -h * 0.06); c.rotate(0.1 + 0.42 * sin(ph * 1.3 - i * 0.9)); im('p_bristle', -w * 0.62, 0, w, h, 0.4); c.restore(); } break; }
+    case 'leg': { const h = u * 0.17, w = h / PART_RATIO.leg; c.rotate(q.rot); for (let i = 1; i >= -1; i--) { c.save(); c.translate(i * u * 0.07, -h * 0.08); c.rotate(0.34 * sin(ph * 0.9 - i * 1.5)); im('p_leg', -w * 0.45, 0, w, h, 0.65); c.restore(); } break; }
+    case 'ribbon': { const w = u * 0.32, h = w * PART_RATIO.ribbon * 1.5, i = tinted('p_ribbon', tint, 0.6); c.rotate(q.rot); if (i) for (let k = 0; k < 12; k++) { const d = h * (0.8 + 0.28 * sin(ph * 1.5 + k * 0.6)), sw = i.width / 12; c.drawImage(i, k * sw, 0, sw + 0.8, i.height, -w / 2 + k * w / 12, -d * 0.94, w / 12 + 0.4, d); } break; }
     case 'eye': {
       // A stalked compound eye: dark, wet, faceted. Not a cartoon eyeball.
       const r = u * 0.05; c.rotate(q.rot + 0.12); c.lineWidth = u * 0.006; c.strokeStyle = '#150c0a';
@@ -94,35 +128,45 @@ export function drawPart(c: C2, q: Placed, W: number, tint: string, p: { phase: 
     case 'plate': { const w = u * 0.27; c.rotate(q.rot); im('p_plate', -w / 2, -w * 0.3, w, w * 0.415, 0.75); break; }
     case 'feeler': { const w = u * 0.34; c.rotate(q.rot + sin(ph * 0.6) * 0.1); im('p_feeler', -w * 0.04, -w * 0.67, w, w * 0.718); break; }
     case 'gill': { const w = u * 0.2; c.rotate(q.rot + 0.55 + sin(ph * 0.8) * 0.12); im('p_gill', -w * 0.95, -w * 0.5, w, w * 1.01, 0.4); break; }
-    case 'tail': { const h = u * 0.27, far = q.s < 0.12; c.rotate(q.rot + (far ? 0 : -q.side * 0.5) ); c.scale(0.78 + 0.22 * cos(ph), 1); im('p_tail', -h * 0.84, -h / 2, h * 0.88, h); break; }
+    case 'tail': { const h = u * 0.27, far = !q.side; c.rotate(q.rot + (far ? 0 : -q.side * 0.5) ); c.scale(0.78 + 0.22 * cos(ph), 1); im('p_tail', -h * 0.84, -h / 2, h * 0.88, h); break; }
     case 'grasp': { const w = u * 0.26; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.12, k * -w * 0.03); c.rotate(q.rot - 0.25 + bite * 0.9 + sin(ph * 0.5 + k) * 0.05); if (k) c.filter = 'brightness(0.6)'; im('p_claw', -w * 0.08, -w * 0.12, w, w * 0.944); c.restore(); } break; }
     case 'cone': { const w = u * 0.16 * (1 + bite * 0.35); c.rotate(q.rot); c.scale(0.62, 1); im('p_ring', -w * 0.5, -w * 0.6, w, w * 1.015); break; }
     case 'probo': { const w = u * 0.26 * (1 + bite * 0.7); c.rotate(q.rot + 0.12 + sin(ph * 0.5) * 0.08); im('p_dig', -w * 0.08, -w * 0.2, w, w * 0.4); break; }
-    case 'rasp': { c.rotate(q.rot); const w = u * 0.13; const gr = c.createLinearGradient(0, -w * 0.3, 0, w * 0.5); gr.addColorStop(0, '#e0988c'); gr.addColorStop(1, '#74302e'); c.fillStyle = gr; c.strokeStyle = '#2a1410'; c.lineWidth = u * 0.006; c.beginPath(); c.ellipse(0, w * 0.1, w * 0.62, w * 0.36, 0.2, 0, 2 * PI); c.fill(); c.stroke(); c.fillStyle = '#efe6cf'; for (let i = 0; i < 7; i++) { const x = (i / 6 - 0.5) * w; c.beginPath(); c.moveTo(x - w * 0.07, w * 0.22); c.lineTo(x + w * 0.02, w * (0.52 + 0.1 * sin(ph * 2 + i))); c.lineTo(x + w * 0.08, w * 0.22); c.fill(); c.stroke(); } break; }
-    case 'comb': {
-      c.rotate(q.rot); const w = u * 0.3;
-      for (const k of [1, 0]) { c.save(); c.translate(-k * w * 0.16, -k * w * 0.02); c.rotate(sin(ph * 0.5 + k * 0.6) * 0.14); c.lineCap = 'round';
-        const P = (t: number): [number, number] => [w * (0.04 + t * 0.9), w * (0.02 + t * t * 0.62)];
-        c.strokeStyle = k ? '#a3937a' : '#e6dac0'; c.lineWidth = w * 0.012; for (let i = 1; i < 17; i++) { const [x, y] = P(i / 17); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - w * 0.05, y + w * 0.2, x - w * (0.17 + 0.03 * sin(ph + i)), y + w * 0.36 * (1 - i / 30)); c.stroke(); }
-        for (const [cl, lw] of [['#2a1f16', 0.085], [k ? '#8d7c66' : '#d8c8a8', 0.06]] as const) { c.strokeStyle = cl; for (let i = 0; i < 8; i++) { const [x0, y0] = P(i / 8), [x1, y1] = P((i + 0.8) / 8); c.lineWidth = w * lw * (1 - i * 0.08); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } } c.restore(); } break; }
+    case 'rasp': { const h = u * 0.17, w = h / PART_RATIO.radula; if (q.side < 0) c.scale(1, -1); if (!q.side) c.rotate(-0.95); c.rotate(q.rot + sin(ph * 0.8) * 0.16); im('p_radula', -w * 0.35, -h * 0.12, w, h * (1 + 0.1 * sin(ph * 1.6)), 0.5); break; }
+    case 'comb': { const w = u * 0.27, h = w * PART_RATIO.comb; for (const k of [1, 0]) { c.save(); c.translate(-k * w * 0.14, -k * w * 0.02); c.rotate(q.rot + 0.06 + sin(ph * 0.5 + k * 0.6) * 0.13); im('p_comb', -w * 0.04, -h * 0.1, w, h, k ? 0.8 : 0.4); c.restore(); } break; }
     case 'flaps': {
-      c.rotate(q.side < 0 ? q.rot : q.rot); const w = u * 0.115; c.lineWidth = u * 0.005;
-      for (let i = -2; i <= 2; i++) { c.save(); c.translate(i * w * 0.62, 0); c.rotate((q.side < 0 ? -1 : 1) * (0.55 + 0.5 * sin(ph * 1.6 - i * 0.8))); if (q.side < 0) c.scale(1, -1); const gr = c.createLinearGradient(0, 0, -w * 0.5, w * 1.3); gr.addColorStop(0, tint); gr.addColorStop(1, 'rgba(250,236,214,.9)'); c.fillStyle = gr; c.strokeStyle = 'rgba(30,14,8,.75)'; c.beginPath(); c.moveTo(-w * 0.34, -w * 0.1); c.quadraticCurveTo(-w * 0.75, w * 0.9, -w * 0.25, w * 1.35); c.quadraticCurveTo(w * 0.3, w * 1.1, w * 0.34, -w * 0.1); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = 'rgba(60,24,14,.35)'; for (let j = 0; j < 4; j++) { c.beginPath(); c.moveTo((j - 1.5) * w * 0.16, 0); c.lineTo((j - 2.4) * w * 0.17, w * 1.05); c.stroke(); } c.restore(); } break; }
-    case 'siphon': { c.rotate(q.rot + 0.4); const w = u * 0.19, puff = (p.dash ?? 0) > 0 ? 1.25 : 1 + 0.04 * sin(ph); const gr = c.createLinearGradient(0, -w * 0.25, 0, w * 0.25); gr.addColorStop(0, '#fff0e0'); gr.addColorStop(0.6, tint); gr.addColorStop(1, '#8a4a38'); c.fillStyle = gr; c.strokeStyle = '#24100c'; c.lineWidth = u * 0.006; c.beginPath(); c.moveTo(w * 0.15, -w * 0.2); c.bezierCurveTo(-w * 0.3, -w * 0.26 * puff, -w * 0.5, -w * 0.1, -w * 0.95, -w * 0.17 * puff); c.lineTo(-w * 0.95, w * 0.15 * puff); c.bezierCurveTo(-w * 0.5, w * 0.1, -w * 0.3, w * 0.28 * puff, w * 0.15, w * 0.18); c.fill(); c.stroke(); c.fillStyle = '#1c0a08'; c.beginPath(); c.ellipse(-w * 0.95, -w * 0.01, w * 0.05, w * 0.15 * puff, 0, 0, 2 * PI); c.fill(); c.stroke(); break; }
+      c.rotate(q.rot); if (q.side < 0) c.scale(1, -1); const h = u * 0.15, w = h / PART_RATIO.flap;
+      for (let i = -2; i <= 2; i++) { c.save(); c.translate(i * u * 0.058, -h * 0.07); c.rotate(0.3 + 0.42 * sin(ph * 1.6 - i * 0.8)); im('p_flap', -w * 0.5, 0, w, h, 0.65); c.restore(); } break; }
+    case 'siphon': { c.rotate(q.rot + 0.4); const w = u * 0.16, h = w * PART_RATIO.siphon * 0.72 * ((p.dash ?? 0) > 0 ? 1.25 : 1 + 0.04 * sin(ph)); im('p_siphon', -w * 0.88, -h / 2, w, h, 0.6); break; }
+    case 'slime': { c.rotate(q.rot); for (let i = 0; i < 6; i++) { const x = (i - 2.5) * u * 0.028, r = u * (0.015 + 0.007 * ((i * 5) % 3)), d = u * 0.012 * (1 + sin(ph * 0.5 + i * 1.7)); const gr = c.createRadialGradient(x - r * 0.3, -r * 0.5, r * 0.1, x, 0, r * 1.5); gr.addColorStop(0, 'rgba(250,255,240,.95)'); gr.addColorStop(0.4, 'rgba(196,222,180,.75)'); gr.addColorStop(1, 'rgba(120,150,110,.35)'); c.fillStyle = gr; c.strokeStyle = 'rgba(40,60,40,.45)'; c.lineWidth = u * 0.003; c.beginPath(); c.ellipse(x, -r * 0.2 + d * 0.3, r, r * 1.1 + d, 0, 0, 7); c.fill(); c.stroke(); } break; }
+    case 'pigment': { c.rotate(q.rot); for (let j = 0; j < 2; j++) for (let i = 0; i < 6 - j; i++) { const x = (i - 2.5 + j * 0.5) * u * 0.033, y = u * (0.012 + j * 0.026); c.fillStyle = `hsl(${(ph * 24 + i * 34 + j * 60) % 360},62%,58%)`; c.strokeStyle = 'rgba(20,12,30,.6)'; c.lineWidth = u * 0.003; c.beginPath(); c.ellipse(x, y, u * 0.018, u * 0.015, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(x - u * 0.005, y - u * 0.005, u * 0.006, u * 0.004, 0, 0, 7); c.fill(); } break; }
+    case 'gut': { const w = u * 0.12; c.globalAlpha *= 0.82; c.rotate(q.rot + 0.2); const k = 1 + 0.03 * sin(ph * 0.4); im('p_gut', -w / 2 * k, -w * PART_RATIO.gut / 2 * k, w * k, w * PART_RATIO.gut * k, 0.75, '#d9a060'); break; }
+    case 'heart': { const h = u * 0.15, k = 1 + 0.12 * max(0, sin(ph * 1.1)) ** 3, w = h / PART_RATIO.heart; c.globalAlpha *= 0.85; c.rotate(q.rot + PI / 2); im('p_heart', -w / 2 * k, -h / 2, w * k, h, 0.8, '#d8484a'); break; }
     case 'venom': { c.rotate(q.rot); for (let i = 0; i < 5; i++) { const x = (i - 2) * u * 0.034, r = u * (0.021 + 0.008 * (i % 2)), y = -r * 0.3 - (i % 2) * u * 0.012; const gr = c.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r); gr.addColorStop(0, '#f4ffd0'); gr.addColorStop(0.45, '#a6cf3f'); gr.addColorStop(1, '#3a5312'); c.fillStyle = gr; c.strokeStyle = '#1d2a08'; c.lineWidth = u * 0.004; c.beginPath(); c.arc(x, y, r, 0, 2 * PI); c.fill(); c.stroke(); } break; }
     case 'shock': { c.rotate(q.rot); const k = p.charge ?? 1; for (let i = 0; i < 6; i++) { const x = (i - 2.5) * u * 0.034; c.fillStyle = '#152634'; c.beginPath(); c.roundRect(x - u * 0.013, -u * 0.008, u * 0.026, u * 0.075, u * 0.01); c.fill(); c.fillStyle = `rgba(150,225,255,${0.25 + 0.7 * k * (0.7 + 0.3 * sin(ph * 2 + i))})`; c.beginPath(); c.roundRect(x - u * 0.007, 0, u * 0.014, u * 0.058, u * 0.007); c.fill(); } break; }
   }
 }
 
 // ── Other animals ────────────────────────────────────────────────────────────
-export function drawBeast(c: C2, id: string, x: number, y: number, a: number, roll: number, len: number, phase: number, open = false) {
-  const R = RATIO[id], H = len * R, w = pic('w_' + id), an = ANIMS[id];
-  c.save(); c.translate(x, y); c.rotate(a); c.scale(1, abs(roll) < 0.12 ? 0.12 : roll);
-  const o = open ? pic('e_' + id) : null;
-  if (o) c.drawImage(o, -len / 2, -H / 2, len, H);
-  else if (w && an) { const f = floor((phase / an.secs * 12) % 12 + 12) % 12, fw = w.naturalWidth / 4, fh = w.naturalHeight / 3; c.drawImage(w, (f % 4) * fw, floor(f / 4) * fh, fw, fh, -len / 2 + an.l * len, -H / 2 + an.t * H, an.w * len, an.h * H); }
-  else { const s = pic('a_' + id); if (s) c.drawImage(s, -len / 2, -H / 2, len, H); }
-  c.restore();
+const PADDLES = new Set(['Trilobite', 'Trilobite cousin', 'Great-arm arthropod', 'Spider kin', 'Early arthropod', 'Crustacean kin', 'Lobopodian', 'Radiodont', 'Opabiniid']), WAVES = new Set(['Arrow worm kin', 'Bristle worm', 'Mud worm', 'Our side of the family']);
+/** One painted animal along a line. t is its own time in seconds; a sheet plays, a single picture waves and paddles. */
+function beast(c: C2, id: string, L: Pt[], len: number, roll: number, t: number, open = false, tall?: (s: number) => number, wash?: string) {
+  const H = len * RATIO[id], an = ANIMS[id], o = open ? pic('e_' + id) : null, w = an ? pic('w_' + id) : null, n = clamp(Math.round(len / 9), 8, 34); let img: HTMLImageElement | null, k: Cut;
+  if (w && an && !o) { const f = floor((t / an.secs * 12) % 12 + 12) % 12, fw = w.naturalWidth / 4, fh = w.naturalHeight / 3; img = w; k = { sx: (f % 4) * fw, sy: floor(f / 4) * fh, sw: fw, sh: fh, x0: an.l, x1: an.l + an.w, y0: (an.t - 0.5) * H, h: an.h * H, roll, n, tall }; }
+  else { img = o ?? pic('a_' + id); if (!img) return; k = { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight, x0: 0, x1: 1, y0: -H / 2, h: H, roll, n, tall, phase: t, paddle: !an && PADDLES.has(KIN[id]?.name) ? 0.13 : 0 }; }
+  lay(c, (wash && tinted(img === w ? 'w_' + id : o ? 'e_' + id : 'a_' + id, wash, 0.55)) || img, L, k);
+}
+/** A picture of an animal in a card: level, alive, not going anywhere. */
+export function drawBeast(c: C2, id: string, x: number, y: number, len: number, t: number, open = false) {
+  if (BEAST[id].life === 'fixed') { standing(c, id, x, y + len * RATIO[id] / 2, len, t); return; }
+  beast(c, id, line(row(x, y, len, SEGS), len, t * 4, ANIMS[id] ? 0.006 : WAVES.has(KIN[id].name) ? 0.03 : 0.01), len, 1, t, open);
+}
+/** Things with roots. y is the sea floor under them. */
+function standing(c: C2, id: string, x: number, y: number, len: number, t: number) {
+  const an = ANIMS[id], w = an ? pic('w_' + id) : null, H = len * RATIO[id];
+  if (w && an) { const f = floor((t / an.secs * 12) % 12), fw = w.naturalWidth / 4, fh = w.naturalHeight / 3; c.drawImage(w, (f % 4) * fw, floor(f / 4) * fh, fw, fh, x - len / 2 + an.l * len, y - H + an.t * H, an.w * len, an.h * H); return; }
+  const i = pic('a_' + id); if (!i) return; const n = 14, sh = i.naturalHeight / n, kx = len / i.naturalWidth, ky = H / i.naturalHeight, at = (k: number) => { const up = 1 - k / n; return sin(t * 1.3 + x * 0.01 - up * 1.4) * up * up * H * 0.07; };
+  for (let k = 0; k < n; k++) { const a = at(k), b = at(k + 1), over = k < n - 1 ? 1 / ky : 0; c.save(); c.transform(kx, 0, (b - a) / sh, ky, x - len / 2 + a, y - H + k * H / n); c.drawImage(i, 0, k * sh, i.naturalWidth, min(sh + over, i.naturalHeight - k * sh), 0, 0, i.naturalWidth, min(sh + over, i.naturalHeight - k * sh)); c.restore(); }
 }
 
 // ── The scene ────────────────────────────────────────────────────────────────
@@ -198,17 +242,23 @@ export class Scene {
     else if (f.kind === 'algae') { const i = blob('algae' + f.id % 3); c.rotate(f.a); c.drawImage(i, -f.r * 1.5, -f.r * 1.5, f.r * 3, f.r * 3); }
     else if (f.kind === 'plankton') { const i = blob('plank' + f.id % 4); c.rotate(f.a); c.drawImage(i, -f.r * 1.6, -f.r * 1.6, f.r * 3.2, f.r * 3.2); }
     else if (f.kind === 'mat') { const i = blob('mat'); const k = 0.4 + 0.6 * (f.left ?? 5) / 5; c.drawImage(i, -62 * k, -16 * k, 124 * k, 38 * k); }
-    else { const b = f.beast, w = b ? pic('a_' + b) ?? pic('w_' + b) : null; if (!w || !b) { c.rotate(f.a); c.drawImage(blob('meat' + f.id % 3), -f.r * 1.3, -f.r * 1.3, f.r * 2.6, f.r * 2.6); } else { const pc = chunk(b, f.slice ?? 0, f.id % 5); c.rotate(f.a); const k = f.r * 3 / max(pc?.width ?? 1, pc?.height ?? 1); if (pc) c.drawImage(pc, -pc.width * k / 2, -pc.height * k / 2, pc.width * k, pc.height * k); } if (f.life < 4) c.globalAlpha = f.life / 4; }
+    else { const b = f.beast, w = b ? pic('a_' + b) ?? (ANIMS[b] ? pic('w_' + b) : null) : null; if (!w || !b) { c.rotate(f.a); c.drawImage(blob('meat' + f.id % 3), -f.r * 1.3, -f.r * 1.3, f.r * 2.6, f.r * 2.6); } else { const pc = chunk(b, f.slice ?? 0, f.id % 5); c.rotate(f.a); const k = f.r * 3 / max(pc?.width ?? 1, pc?.height ?? 1); if (pc) c.drawImage(pc, -pc.width * k / 2, -pc.height * k / 2, pc.width * k, pc.height * k); } if (f.life < 4) c.globalAlpha = f.life / 4; }
     c.restore();
   }
   npc(n: Npc) {
-    const c = this.c; if (n.hurt > 0.12) c.filter = 'brightness(1.9)'; else if (n.poison > 0) c.filter = 'hue-rotate(50deg) saturate(1.4)';
-    let a = n.a; if (n.b.life === 'fixed') { drawFixed(c, n); c.filter = 'none'; return; }
-    if (n.state === 'tired') a += sin(n.phase * 3) * 0.06; drawBeast(c, n.b.id, n.x, n.y, a, n.roll, n.len, n.phase, n.state === 'lunge' || n.bite > 0.75); c.filter = 'none';
+    const c = this.c, id = n.b.id, t = n.phase;
+    if (n.b.life === 'fixed') { const H = n.len * RATIO[id]; n.y = FLOOR - H * 0.5; const go = () => standing(c, id, n.x, FLOOR + 8, n.len, t); go(); if (n.hurt > 0.12) this.glow(go); }
+    else {
+      let tall: ((s: number) => number) | undefined; const fish = !ANIMS[id] && WAVES.has(KIN[id]?.name), L = line(n.spine, n.len, t * (fish ? 5 : 4), (fish ? 0.035 : ANIMS[id] ? 0.008 : 0.014) + (n.state === 'tired' ? 0.02 : 0) + min(0.02, abs(n.w) * 0.008));
+      if (n.b.life === 'drift') { const k = 1 + 0.05 * sin(t * 3.4); tall = () => k; }
+      const open = n.state === 'lunge' || n.bite > 0.75, go = () => beast(c, id, L, n.len, n.roll, t, open, tall, n.poison > 0 ? '#a6dc50' : undefined); go(); if (n.hurt > 0.12) this.glow(go);
+    }
     if (n.stun > 0) { c.strokeStyle = 'rgba(170,230,255,.8)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) zig(c, n.x + (random() - 0.5) * n.len * 0.7, n.y + (random() - 0.5) * n.len * 0.3, 40); }
     if (n.hp < n.max && n.hp > 0 && n.seen > 0) { const w = clamp(n.len * 0.5, 34, 130), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 16; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(n.x - w / 2, y, w, 4); c.fillStyle = '#e8dcc0'; c.fillRect(n.x - w / 2, y, w * clamp(n.hp / n.max, 0, 1), 4); }
   }
-  kin(b: Body, tier: number) { drawBody(this.c, { spine: b.spine, len: b.len, roll: abs(b.roll) < 0.14 ? 0.14 : b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier); }
+  /** The same drawing again, added on top: a flash exactly the shape of the animal. */
+  glow(go: () => void) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; go(); c.restore(); }
+  kin(b: Body, tier: number) { drawBody(this.c, { spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier); }
   arcs(b: Body) { const c = this.c, m = b.spine[6]; c.strokeStyle = `rgba(190,235,255,${b.shockT * 2})`; c.lineWidth = 2.5; for (let i = 0; i < 9; i++) { const a = random() * 6.28, r = 90 + random() * 170; c.beginPath(); c.moveTo(m.x, m.y); for (let k = 1; k <= 6; k++) c.lineTo(m.x + cos(a) * r * k / 6 + (random() - 0.5) * 34, m.y + sin(a) * r * k / 6 + (random() - 0.5) * 34); c.stroke(); } }
   particles(dt: number, L: number, R: number, U: number, D: number) {
     const c = this.c; for (const f of this.fx) {
@@ -230,13 +280,12 @@ export class Scene {
     const c = this.c; c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(d, 0, 0, w * k, h * k);
   }
 }
-function drawFixed(c: C2, n: Npc) { const id = n.b.id, w = pic('w_' + id), an = ANIMS[id], len = n.len, H = len * RATIO[id], y = FLOOR + 8 - H; if (!w || !an) return; const f = floor((n.phase / an.secs * 12) % 12), fw = w.naturalWidth / 4, fh = w.naturalHeight / 3; n.y = FLOOR - H * 0.5; c.drawImage(w, (f % 4) * fw, floor(f / 4) * fh, fw, fh, n.x - len / 2 + an.l * len, y + an.t * H, an.w * len, an.h * H); }
 function zig(c: C2, x: number, y: number, r: number) { c.beginPath(); c.moveTo(x, y); for (let i = 0; i < 4; i++) c.lineTo(x + (random() - 0.5) * r, y + (random() - 0.5) * r); c.stroke(); }
 function puff(color: string, v = 0) { return make('puff' + color + v, 96, 96, (c) => { for (let i = 0; i < 16; i++) { const a = hash(i * 3 + v * 50) * 6.28, d = hash(i * 7 + v * 50) * 27, r = 9 + hash(i * 5 + v * 50) * 15, x = 48 + cos(a) * d, y = 48 + sin(a) * d, g = c.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, color + '70'); g.addColorStop(1, color + '00'); c.fillStyle = g; c.fillRect(0, 0, 96, 96); } }); }
 const SAND: Record<string, string> = { garden: '#9a7a40', mud: '#a07f48', china: '#c8a860', greenland: '#7a8696', emu: '#d8bc82', burgess: '#5a6a7c', marble: '#6a7670', last: '#b98552' };
 function mix(a: string, b: string, k: number, dark: number) { const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round((v + (y[i] - v) * k) * dark)).join()})`; }
 /** A torn piece of a painted animal. */
-function chunk(id: string, slice: number, v: number) { const i = pic('a_' + id), w = pic('w_' + id), an = ANIMS[id]; if (!i && !w) return null; const W = i ? i.naturalWidth : w!.naturalWidth / 4, H = i ? i.naturalHeight : w!.naturalHeight / 3, sz = min(W * 0.2, 110), hh = min(H, sz * 1.5); if (!an) return null;
+function chunk(id: string, slice: number, v: number) { const i = pic('a_' + id), an = ANIMS[id], w = an ? pic('w_' + id) : null; if (!i && !(w && an)) return null; const W = i ? i.naturalWidth : w!.naturalWidth / 4, H = i ? i.naturalHeight : w!.naturalHeight / 3, sz = min(W * 0.2, 110), hh = min(H, sz * 1.5);
   return make('chunk' + id + floor(slice * 8) + v + !!i, sz, hh, (c) => { c.beginPath(); for (let k = 0; k < 11; k++) { const a = k / 11 * 6.28, r = 0.36 + 0.14 * hash(k * 5 + v * 31 + slice * 90); c.lineTo(sz / 2 + cos(a) * sz * r, hh / 2 + sin(a) * hh * r); } c.closePath(); c.save(); c.clip(); c.drawImage((i ?? w)!, min(W - sz, slice * W * 0.95), (H - hh) / 2, sz, hh, 0, 0, sz, hh); c.restore(); c.globalCompositeOperation = 'source-atop'; c.strokeStyle = 'rgba(190,50,60,.75)'; c.lineWidth = sz * 0.09; c.stroke(); }); }
 function blob(k: string) { return make('blob' + k, 72, 72, (c) => {
   const seed = k.charCodeAt(k.length - 1); c.translate(36, 36);
@@ -244,10 +293,20 @@ function blob(k: string) { return make('blob' + k, 72, 72, (c) => {
   else if (k.startsWith('plank')) { c.strokeStyle = '#f2e6b4'; c.lineWidth = 2; const n = 6 + seed % 4; for (let i = 0; i < n; i++) { const a = i / n * 6.28; c.beginPath(); c.moveTo(0, 0); c.lineTo(cos(a) * 27, sin(a) * 27); c.stroke(); } const g = c.createRadialGradient(-5, -5, 1, 0, 0, 15); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.6, '#d8b95a'); g.addColorStop(1, '#7a5a1c'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.fill(); }
   else if (k.startsWith('meat')) { for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28, x = cos(a) * 10, y = sin(a) * 9, q = 10 + 7 * hash(i + seed), g = c.createRadialGradient(x - 3, y - 4, 1, x, y, q); g.addColorStop(0, '#f2b0a0'); g.addColorStop(0.6, '#b4483f'); g.addColorStop(1, '#5c1a1c'); c.fillStyle = g; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } }
   else { const g = c.createLinearGradient(0, -20, 0, 26); g.addColorStop(0, '#b5cf62'); g.addColorStop(0.35, '#6d8a34'); g.addColorStop(1, '#3a3218'); c.fillStyle = g; c.beginPath(); c.moveTo(-36, 24); for (let x = -36; x <= 36; x += 6) c.lineTo(x, -8 - 14 * hash(x) * cos(x / 24)); c.lineTo(36, 24); c.fill(); } }); }
-/** A part by itself: a pickup in the water, a card in the editor. */
+/** A part by itself: a pickup in the water, a card in the editor. The numbers fit each into a square (tools/icons.cjs measures them). */
+const FIT: Partial<Record<PartKey, [number, number, number]>> = { pore: [9.30, 0.012, 0.012], hooks: [4.71, -0.382, -0.194], rasp: [6.45, -0.355, -0.274], gnath: [4.00, -0.010, -0.135], probo: [3.88, -0.413, -0.015], comb: [3.42, -0.329, -0.308], mandible: [6.78, -0.280, 0.008], grasp: [3.13, -0.336, -0.195], cone: [6.35, 0.008, 0.103], spot: [21.05, 0.026, -0.211], hairs: [5.88, 0.000, 0.390], feeler: [2.88, -0.457, 0.291], eye: [5.97, -0.082, 0.336], lens: [10.26, 0.013, 0.295], cilia: [5.06, 0.006, 0.095], flagellum: [2.19, 0.473, -0.014], bristle: [4.00, 0.160, -0.235], leg: [3.70, -0.046, -0.255], ribbon: [3.15, 0.004, 0.165], flaps: [2.56, 0.071, -0.154], tail: [3.74, 0.393, 0.005], siphon: [6.35, 0.341, 0.079], slime: [5.63, -0.007, 0.000], spine: [4.21, 0.005, 0.447], plate: [3.74, 0.005, 0.098], pigment: [4.94, 0.006, -0.117], venom: [5.48, 0.007, 0.103], shock: [5.06, 0.006, -0.139], gut: [7.69, -0.010, 0.038], gill: [4.65, 0.390, 0.326], heart: [6.78, 0.008, 0.017] };
 export function icon(c: C2, k: PartKey, size: number, time = 0) {
-  c.save(); const s: Record<PartKey, [number, number, number]> = { rasp: [3.2, 0, -0.12], comb: [2.5, -0.42, -0.3], grasp: [2.9, -0.38, -0.36], cone: [4.6, 0, 0.1], probo: [2.8, -0.4, 0], eye: [4.4, 0, 0.36], feeler: [2.3, -0.4, 0.3], tail: [2.8, 0.32, 0], flaps: [1.9, 0, -0.1], siphon: [3.6, 0.3, 0.2], gill: [3.8, 0.28, 0.3], spine: [3.4, 0.02, 0.4], plate: [2.9, 0, 0.1], venom: [4.2, 0, 0.1], shock: [3.8, 0, -0.12] };
-  const [f, x, y] = s[k]; c.translate(x * size, y * size); drawPart(c, { k, s: 0.5, side: k === 'flaps' ? 1 : -1, rot: 0, size: 1 }, size * f, '#d9c3a4', { phase: time, bite: 0, charge: 1 }); c.restore();
+  const [f, x, y] = FIT[k] ?? [2.5, 0, 0], end = ['tail', 'flagellum'].includes(k) || (PART[k].group === 'Mouths' && k !== 'gnath'); c.save(); c.translate(x * size, y * size);
+  drawPart(c, { k, s: end ? (PART[k].group === 'Mouths' ? 1 : 0) : 0.5, side: end ? 0 : PART[k].belly || k === 'flaps' ? 1 : -1, rot: 0, size: 2 }, size * f, '#d9c3a4', { phase: time, bite: 0, charge: 1 }); c.restore();
+}
+/** Draws every part at a plain size and finds its edges (tools/icons.cjs). Never called in play. */
+export function measure() {
+  const out: string[] = []; for (const k of Object.keys(PART) as PartKey[]) {
+    const N = 600, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d')!, old = FIT[k]; FIT[k] = [1, 0, 0]; c.translate(N / 2, N / 2); icon(c, k, 400, 0.6); if (old) FIT[k] = old; else delete FIT[k];
+    const d = c.getImageData(0, 0, N, N).data; let a = N, b = 0, e = N, f = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 50) { a = min(a, x); b = max(b, x); e = min(e, y); f = max(f, y); }
+    const z = 400 / max(b - a, f - e); out.push(`${k}: [${z.toFixed(2)}, ${(-((a + b) / 2 - N / 2) / 400 * z).toFixed(3)}, ${(-((e + f) / 2 - N / 2) / 400 * z).toFixed(3)}]`);
+  } return '{ ' + out.join(', ') + ' }';
 }
 export const partName = (k: PartKey) => PART[k].name;
-export type { Beast };
+export type { Beast, V };
+void RANGE;

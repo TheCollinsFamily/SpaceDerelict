@@ -1,11 +1,11 @@
 /** Bots that play the real rules, start to shore. */
 import assert from 'node:assert/strict';
-import { PartKey, PlanKey } from '../src/data';
+import { PlanKey } from '../src/data';
 import { Bot, Sim, Difficulty, newGenome, Input } from '../src/sim';
 
 export interface Run { minutes: number; deaths: number; done: boolean; tier: number; parts: number; tierMin: number[]; gens: number; firstPart: number; by: Record<string, number>; dna: number; kills: number }
-export function play(plan: PlanKey, mouth: PartKey, diff: Difficulty, care = 1, maxMin = 90, input?: (s: Sim) => Input, evolve = true): Run {
-  const s = new Sim(newGenome(plan, mouth), diff), bot = new Bot(care); s.populateFood(true);
+export function play(plan: PlanKey, diff: Difficulty, care = 1, maxMin = 90, input?: (s: Sim) => Input, evolve = true): Run {
+  const s = new Sim(newGenome(plan), diff), bot = new Bot(care); s.populateFood(true);
   const tierMin: number[] = [], by: Record<string, number> = {}; let last = 0, firstPart = -1, dna = 0;
   while (s.time < maxMin * 60 && !s.done) {
     if (evolve && !input && bot.wants(s) && !s.mate) s.call();

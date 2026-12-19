@@ -13,15 +13,17 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 
 ## Check it
 
-- `npm test`: the rules, played start to shore by bots (about 15 s, files run side by side).
+- `npm test`: the rules, played start to shore by bots (about 30 s, files run side by side).
 - `node tools/walk.cjs`: every screen, real mouse, hidden muted browser, pictures into `notes/screens/`.
 - `node tools/play.cjs web` and `node tools/play.cjs desktop`: the first 50 seconds in real time through each launch path, mouse and keyboard only, no cheats.
+- `node tools/turns.cjs out.png anomalocaris,olenoides,me`: animals turning round, frame by frame. Look at it after any change to movement or drawing.
 - `node tools/fps.cjs`: frames a second in browser and desktop.
 
 ## Code
 
 `src/data.ts` parts, animals, the eight stretches of time. `src/sim.ts` every rule, no browser code. `src/draw.ts` the picture.
 `src/editor.ts` the body editor. `src/main.ts` screens, input, saving. `src/keys.ts` the one key table. `src/audio.ts` synthesized sound.
+`tools/art/` draws animals, bodies and parts through the RFab image API (`looks.cjs` says what each looks like; `raw/` has the originals). `tools/icons.cjs` measures the part icons.
 `tools/import-art.cjs` copied the art and its rigs from the RFab frontend; run again only if that art changes.
 
 ## Surface inventory
@@ -29,15 +31,16 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Surface | Status |
 |---|---|
 | Title, with a live sea behind it | BUILT |
-| New lineage: 5 bodies, 2 diets, 3 difficulties | BUILT |
+| New lineage: 9 real animals in three columns (carnivores, herbivores, omnivores), 3 difficulties | BUILT |
 | 8 stretches of time, each with its own sea, animals and apex | BUILT |
 | Eating, biting, dashing, spines, armor, venom, shock | BUILT |
 | Parts from kills, carcasses and moults | BUILT |
-| Calling a mate, the body editor, full refund | BUILT |
+| First generation is the real animal, with no parts on it; the first mating turns it into an oval in its own pattern | BUILT |
+| Calling a mate, the body editor: 31 parts in 4 sizes on sockets, girth and length handles, copy, full refund | BUILT |
 | Siblings that swim with you and take over when you die | BUILT |
 | Growing, the camera pulling back, giants becoming food | BUILT |
 | Set pieces: sinking carcass, algae bloom, Burgess mudslide, dead water rising | BUILT |
-| Field notes (what you have killed) | BUILT |
+| Species card on a first kill (pauses; can be switched to a corner note) and species book, 141 animals by era | BUILT |
 | Pause, settings, every key remappable | BUILT |
 | The shore: lineage timeline and ending by diet and body | BUILT |
 | Save and continue, one slot | BUILT |

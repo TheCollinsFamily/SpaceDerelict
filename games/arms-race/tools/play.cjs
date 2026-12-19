@@ -22,7 +22,7 @@ const G = path.join(__dirname, '..'), kind = process.argv[2] || 'web', OUT = pat
   p.on('pageerror', (e) => bad.push(e.message));
   await p.waitForSelector('body.ready', { timeout: 20000 });
   const size = await p.evaluate(() => [innerWidth, innerHeight]); console.log(kind, 'opened', size.join(' x '), await p.title());
-  await p.click('#t-new'); await p.waitForTimeout(300); await p.click('#s-grasp'); await p.click('#s-go'); await p.waitForFunction(() => armsrace.mode === 'play');
+  await p.click('#t-new'); await p.waitForTimeout(300); await p.click('.plan[data-p=arrow]'); await p.click('#s-go'); await p.waitForFunction(() => armsrace.mode === 'play');
   const t0 = Date.now(), at = {}; const mark = (k) => { if (!at[k]) at[k] = ((Date.now() - t0) / 1000).toFixed(0) + 's'; };
   while (Date.now() - t0 < 50000) {
     const s = await p.evaluate(() => {
@@ -31,10 +31,11 @@ const G = path.join(__dirname, '..'), kind = process.argv[2] || 'web', OUT = pat
       const all = [...meat, ...(prey.length ? prey : s.npcs.filter((n) => !n.b.hunts))].sort((a, b) => d(a) - d(b)), o = s.mate ?? all[0];
       return { mode: armsrace.mode, dna: s.dna, hp: me.hp, kills: s.kills, gen: s.gen, parts: s.parts.size, mate: !!s.mate, to: o && { x: (o.x - sc.cam.x) * sc.z + innerWidth / 2, y: (o.y - sc.cam.y) * sc.z + innerHeight / 2, d: d(o) } };
     });
-    if (s.dna > 0) mark('first DNA'); if (s.parts > 2) mark('first new part');
+    if (s.dna > 0) mark('first DNA'); if (s.parts > 5) mark('first new part');
+    if (s.mode === 'card') { mark('first species card'); await p.waitForTimeout(500); if (at['first species card'] && !at.shot) { at.shot = 'yes'; await p.screenshot({ path: path.join(OUT, '49-' + kind + '-card.jpg'), type: 'jpeg', quality: 84 }); } await p.keyboard.press('Space'); await p.waitForTimeout(100); continue; }
     if (s.mode === 'edit') {
       mark('editor'); if (at['laid eggs']) { await p.waitForTimeout(200); continue; }
-      await p.waitForTimeout(700); const card = await p.evaluate(() => { const g = armsrace.editor.g, s = armsrace.sim; return ['eye', 'spine', 'plate', 'flaps', 'tail'].find((k) => s.parts.has(k)) ?? null; });
+      await p.waitForTimeout(2600); const card = await p.evaluate(() => { const g = armsrace.editor.g, s = armsrace.sim; return ['eye', 'spine', 'plate', 'hairs', 'slime', 'spot'].find((k) => s.parts.has(k)); });
       const n = await p.evaluate(() => armsrace.editor.g.parts.length); const r = await p.locator(`.card[data-k=${card}]`).boundingBox();
       await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(size[0] * 0.45, size[1] * 0.5, { steps: 5 }); await p.mouse.move(size[0] * 0.5, size[1] * 0.415, { steps: 5 }); await p.mouse.up();
       const m = await p.evaluate(() => armsrace.editor.g.parts.length); console.log('put on a', card, n, '->', m); if (m !== n + 1) bad.push('the part did not go on');
@@ -47,6 +48,6 @@ const G = path.join(__dirname, '..'), kind = process.argv[2] || 'web', OUT = pat
   }
   await p.screenshot({ path: path.join(OUT, '51-' + kind + '-minute-one.jpg'), type: 'jpeg', quality: 84 });
   console.log(JSON.stringify(at), JSON.stringify(await p.evaluate(() => ({ dna: armsrace.sim.dna, growth: armsrace.sim.growth, kills: armsrace.sim.kills, gen: armsrace.sim.gen, deaths: armsrace.sim.deaths }))));
-  for (const k of ['first DNA', 'editor', 'laid eggs']) if (!at[k]) bad.push('never got to: ' + k);
+  for (const k of ['first DNA', 'first species card', 'editor', 'laid eggs']) if (!at[k]) bad.push('never got to: ' + k);
   await close(); console.log(bad.length ? 'PROBLEMS\n' + bad.join('\n') : 'ok'); process.exit(bad.length ? 1 : 0);
 })().catch((e) => { console.log(e.message); process.exit(1); });
