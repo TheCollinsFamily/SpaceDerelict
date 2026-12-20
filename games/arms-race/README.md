@@ -31,6 +31,8 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/parts.cjs`: every form on a body, every skin, every icon, as pages to look at. `node tools/years.cjs`: one sea in every kind of year.
 - `node tools/turns.cjs out.png anomalocaris,olenoides,me`: animals turning round, frame by frame. Look at it after any change to movement or drawing.
 - `node tools/store-shots.cjs`: the Steam screenshots. `python tools/art/capsules.py "Name"`: the Steam pictures. Store text and status: `promo/STEAM-PAGE.md`.
+- `node tools/deep.cjs [out] [origin]`: the deep past as a player meets it, from the first death to the Cambrian. `node tools/ice.cjs [out]`: the ice waves. `node tools/terrors.cjs`: every terror.
+- `node tools/art/films.cjs clips o_rna1 ...` and `cut o_rna ...`: the ten origin films.
 - `node tools/trace.cjs omnidens 7`: what one giant does, frame by frame, in text.
 - `node tools/fps.cjs`: frames a second in browser and desktop.
 
@@ -51,6 +53,9 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | 11 stretches of time in two chapters, each a choice of two or three real fossil sites (25 seas), each with its own animals, water and giants | BUILT |
 | Intro film at first launch (any key skips; "Watch the intro" on the title), a film between the chapters and one at the end | BUILT, NOT HEARD by anyone yet |
 | Ice that comes down, a sea that drains away: water you cannot breathe from above | BUILT |
+| The deep past: a first death plays the rewind; you choose one of 10 ideas of how life began, watch its film (any key skips), and play first life and the cell, with inventions at each division and things eaten that stay alive inside you; back in the Cambrian with them. Later lineages may start there (From the first life) | BUILT, sound not heard |
+| The ice at the end of a run: waves of ice from above, dead water from below and starving hunters; a crack after each wave to leave by; waves lived through open four boons for every run (Unlocks screen) | BUILT |
+| Terrors: five giant events (the pass, the maw, the arms, the stare, the chase), each with a way to beat it for a trophy part | BUILT |
 | Every sea painted in layers: backdrop, middle distance, floor, out-of-focus front; light rays, caustics, shoals, drifting motes | BUILT |
 | The sea answers how you play: 7 adaptations, 3 levels, shown in the water and in the editor | BUILT |
 | Giants with five ways of fighting (the fifth throws out its arms and hauls you in), a health bar, and an opening when they are spent | BUILT |

@@ -264,3 +264,16 @@ Also, left from round 12: a slow key (Shift, can be changed; a line of keys that
 The test on turning failed about once in twenty runs: it took a far shoal being set down out of sight (round 9) for an animal snapping round. It now judges only what can be on the screen.
 
 60 frames a second. Guardrail: `tests/life.test.ts`.
+
+## Fourteenth round: terrors, the deep past and the ice (2026-12-20)
+
+Asked for while playing. In order:
+
+- **Young and eggs explained.** An egg is a life; a young one alive is +5% DNA from food each and keeps your DNA when you die. The HUD and the editor say how many and why.
+- **Terrors** (`src/terror.ts`, `src/dread.ts`): five giant events, from the third of a sea on, never in the first sea. Each has a counter: ride the pass, bite the maw's lip as it pulls back, ink or shock the stare, ram the chase with a front weapon. Beating one gives a trophy part nothing else gives.
+- **Every first kill of a species gives an organ**, shown on its card (or as a moment when cards are off).
+- **The deep past** (`src/deep.ts` rules, `src/deepdraw.ts` drawing, `src/origins.ts` the ten origins). The first death of a lineage plays a rewind to four billion years ago. You choose an origin of life (RNA world, metabolism first, membranes first, alkaline vents, clay, iron-sulfur, a warm little pond, the primordial soup, tidal pools, seeds from space), each with a real person and date and a start of its own, and a 12-second film that ends on a bubble with a gold strand; the game picks up on that same bubble and pulls back. First life: eat letters, shake off parasite strands by dashing, fight other bubbles for fat; three divisions, an invention at each (several marked as guesses), then take a purple bacterium in alive: the first mitochondrion. The cell: three divisions, anything eaten has a 1 in 10 chance to stay (mitochondria, a chloroplast, a spirochete). Then the daughters stay together, and the line comes back to the sea where it died, with what lives inside it (small lasting boons) and the DNA it made. After the first time, a lineage can start there.
+- **The ice** (in `src/sim.ts`). The last sea of a run, grown, no longer opens a way out: the ice comes in waves of about 45 seconds. The ice presses down, dead water rises, starving hunters come straight at you; from wave 2 a terror too. After each wave a crack opens for 30 seconds: swim up through it and the run is won, or stay. Waves lived through count for every later run: 1 an extra egg, 2 forty DNA, 3 fifteen per cent more health, 5 a trophy part.
+
+Measured: bots through the deep past in 3 to 8 minutes. Whole runs (`tune.cjs 30`): careful 26 of 30 won, hard step 22 of 30. A careful bot left in the ice dies four times by the end of wave 2.
+Guardrails: `tests/deep.test.ts`, `tests/ice.test.ts`, `tests/terror.test.ts`. Films cost $18.03 of pictures and clips this round (over the usual ten), plus about $2.87 before.
