@@ -189,6 +189,7 @@ export const LADDER: { name: string; rule: string }[] = [
 /** A line of the player's that died out, kept as a body. It can turn up again, gone wild. */
 export interface Relict { g: Genome; tier: number; muts: MutKey[]; name: string; by: string; at?: string; gens: number; won?: boolean; level: number; min: number }
 export interface Run {
+  /** Waves of the ice lived through, and the frost boon this run carries. */ ice?: number; frost?: boolean;
   level: number; eggs: number; muts: MutKey[]; open: MutKey[]; conds: CondKey[];
   /** The choice in front of the player, if any: the sea waits. owed: choices still to come. */
   draft: { from: From; picks: MutKey[] } | null; owed: From[]; seen: MutKey[];
@@ -202,7 +203,14 @@ export const PACE = [0.7, 0.8, 0.85, 0.9, 0.95, 1, 1, 1, 1, 1, 1];
 export const KIN_NAMES = ['of the long teeth', 'the patient', 'the unlucky', 'of the mud', 'the hungry', 'of the warm shelf', 'the thorned', 'the quick', 'the last', 'of the black water', 'the stubborn', 'the many'];
 
 // ── Between runs ─────────────────────────────────────────────────────────────
-export interface Meta { runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number; /** What has been counted toward the deeds so far, the batches opened, and the animals opened to begin as. */ deeds?: Partial<Record<DeedKey, number>>; /** Body plans built at least once. */ plans?: string[]; batches?: BatchKey[]; starts?: string[]; /** Times through the deep past, and the origins of life tried. */ deep?: number; origins?: string[] }
+/** What getting through the ice gives every later run: waves lived through, at best, in any run. */
+export const ICE_BOONS = [
+  { n: 1, name: 'Cold blood', does: 'Every run starts with one more egg.' },
+  { n: 2, name: 'Glacial memory', does: 'Every run starts with 40 DNA.' },
+  { n: 3, name: 'Frost-hardened', does: 'Every animal of every run has 15% more health.' },
+  { n: 5, name: 'Last of the Ordovician', does: 'Every run starts with a trophy part, as if a terror had been beaten.' },
+] as const;
+export interface Meta { runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number; /** What has been counted toward the deeds so far, the batches opened, and the animals opened to begin as. */ deeds?: Partial<Record<DeedKey, number>>; /** Body plans built at least once. */ plans?: string[]; batches?: BatchKey[]; starts?: string[]; /** Times through the deep past, and the origins of life tried. */ deep?: number; origins?: string[]; /** The most waves of the ice lived through in one run. */ ice?: number }
 /** Cards in a choice. */
 export const DEAL = 4;
 export const newMeta = (): Meta => ({ runs: 0, wins: 0, top: 1, feats: [], lines: [], far: 0, level: 1 });

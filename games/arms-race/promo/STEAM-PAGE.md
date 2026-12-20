@@ -16,6 +16,10 @@ How the page is filled, reviewed and published, with every trap met so far: `C:\
 - Dec 20 2026: Collins asked for the page to be made wishlistable, on the account that published Broodfall. Chrome was still signed in as
   `merrymilkman` (Steamworks has no account switcher), so he has to sign in as `pragmatistfoundation`. Numbers in the text below counted from the
   code that day: 204 species, 25 seas, 43 parts, 60 mutations, 27 starting animals (9 open, 18 to unlock).
+- Dec 20 2026 (later): Chrome's Steamworks is now signed in as `pragmatistfoundation`. https://partner.steamgames.com/apps/ says
+  "You have no app credits" (Broodfall is the only app), so the $100 fee is owed. "Pay Steam Direct Fee" sends you to the Steam STORE
+  checkout, which is a separate sign-in (store.steampowered.com/login; Chrome offers `merrymilkman` there): Collins signs the store in as
+  `pragmatistfoundation` and enters the card (Steam Wallet funds cannot pay it). After that the agent creates the app and fills the page.
 - App: NOT created. Store page: NOT started on Steam.
 
 ## Basic info

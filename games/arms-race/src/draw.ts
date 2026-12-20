@@ -407,7 +407,7 @@ export class Scene {
     this.floor(T.props, L, R, D, s);
     if (U < TOP + 500) { const g = c.createLinearGradient(0, TOP - 100, 0, TOP + 480); g.addColorStop(0, 'rgba(235,255,250,.75)'); g.addColorStop(0.18, 'rgba(190,240,240,.28)'); g.addColorStop(1, 'rgba(190,240,240,0)'); c.fillStyle = g; c.fillRect(L, TOP - 300, R - L, 800); }
     if (U < TOP + 130) this.ripple(L, R);
-    if (T.water.lid) this.cover(s, T.water.lid, L, R, U);
+    if (T.water.lid || s.ice) this.cover(s, T.water.lid || 'ice', L, R, U);
     this.motes(dt, vw);
     for (const f of s.food) if (f.x > L && f.x < R && f.y > U && f.y < D) this.food(f, s);
     for (const k of s.clouds) if (!k.ink) { this.cloud(k.x, k.y, k.r, '#8fb82e', 0.3 * min(1, k.t)); this.cloud(k.x + 9, k.y - 7, k.r * 0.6, '#d2ee7a', 0.22 * min(1, k.t)); }

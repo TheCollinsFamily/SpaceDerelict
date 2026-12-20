@@ -163,7 +163,7 @@ export type Ev =
   | { k: 'runs'; b: Beast; was: boolean } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number; row: number } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other' | 'arm'; clink?: boolean; blood: string }
   | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey; from?: string } | { k: 'log'; b: Beast; gift?: PartKey }
   | { k: 'hurt'; x: number; y: number; n: number; by: string } | { k: 'block'; x: number; y: number; why: string } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
-  | { k: 'grow'; tier: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean }
+  | { k: 'grow'; tier: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
   | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'burst'; x: number; y: number }
   | { k: 'arm'; part: PartKey; x: number; y: number; a: number; r: number; to?: V[]; f?: number; end?: boolean } | { k: 'bond'; m: MutKey; x: number; y: number; r: number; color: string } | { k: 'scent'; x: number; y: number; big: number } | { k: 'rush' } | { k: 'trample'; x: number; y: number } | { k: 'herd'; n: number } | { k: 'ping'; x: number; y: number; a: number; near: number } | { k: 'pong'; x: number; y: number } | { k: 'feast'; x: number; y: number; dna: number } | { k: 'loan'; part: PartKey } | { k: 'help'; x: number; y: number } | { k: 'again' } | { k: 'sib'; left: number }
   | { k: 'draft' } | { k: 'mut'; m: MutKey; pair?: PairKey } | { k: 'feat'; f: FeatKey } | { k: 'egg'; n: number } | { k: 'extinct'; by: string } | { k: 'relict'; name: string; dead?: boolean } | { k: 'tail' };
@@ -226,7 +226,7 @@ export class Sim {
   get hidden() { return this.t.still > 1.2; }
   /** What a body of this line can do: its parts, and what the line has become. */
   stat(g: Genome): Stats {
-    const s = this.stat0(g), i = this.inner, mito = i.filter((x) => x === 'mito').length; if (!i?.length) return s;
+    const s0 = this.stat0(g), s = this.run?.frost ? { ...s0, hp: s0.hp * 1.15 } : s0, i = this.inner, mito = i.filter((x) => x === 'mito').length; if (!i?.length) return s;
     return { ...s, speed: s.speed * (1 + 0.04 * mito) * (i.includes('spiro') ? 1.05 : 1), breathBack: s.breathBack * (1 + 0.1 * mito), turn: s.turn * (i.includes('spiro') ? 1.15 : 1), heal: s.heal * (i.includes('chloro') ? 1.3 : 1), food: s.food * (i.includes('chloro') ? 1.1 : 1) };
   }
   private stat0(g: Genome): Stats {
@@ -271,7 +271,7 @@ export class Sim {
   has(k: AnswerKey) { return this.answers[k] ?? 0; }
   push(k: AnswerKey, n = 1) { this.press[k] = (this.press[k] ?? 0) + n; }
   /** Rescaling after growing: what is still to be shrunk (1 = nothing). */
-  inner: Guest[] = []; zoomLeft = 1; anoxia = FLOOR + 400; /** What presses down from above in the last seas (the ice, or the open air): nothing can breathe over this line. */ lid = TOP - 400; unseen = false; slide: { t: number; top: number } | null = null; nextEvent = 45; moultT = 30; deadT = 0; shore = false; spawnT = 0; foodT = 0; quiet = 0;
+  inner: Guest[] = []; /** The end of the Ordovician: the ice comes in waves, and after each a crack opens to leave by. */ ice: { wave: number; t: number; calm: boolean; spawn: number; lid: number; floor: number } | null = null; zoomLeft = 1; anoxia = FLOOR + 400; /** What presses down from above in the last seas (the ice, or the open air): nothing can breathe over this line. */ lid = TOP - 400; unseen = false; slide: { t: number; top: number } | null = null; nextEvent = 45; moultT = 30; deadT = 0; shore = false; spawnT = 0; foodT = 0; quiet = 0;
 
   constructor(g: Genome, diff: Difficulty, site = 0, run: Run | null = null) {
     this.sites = [site]; this.diff = diff; this.run = run; this.tally(); this.me = this.body(g, 0, 300, 100);
@@ -740,11 +740,26 @@ export class Sim {
       const y = this.shore || this.done ? TOP - 300 : TOP + 170 + 640 * (0.5 - 0.5 * cos(this.time * 0.055)); this.lid += (y - this.lid) * min(1, dt * 0.35);
       if (this.deadT <= 0 && me.y < this.lid) { me.breath = max(0, me.breath - dt * (0.55 / (1 + me.st.gills * 0.35))); if (me.breath <= 0) this.hurt(me, 1, this.T.water.lid === 'ice' ? 'the ice' : 'the open air', me.x, me.y - 40, false); }
     } else this.lid = TOP - 400;
+    const ice = this.ice; if (ice && !this.done) {
+      // Pressed from above by the ice and from below by the dead water, while everything starving comes for you.
+      ice.t += dt; const long = 40 + 5 * ice.wave;
+      if (!ice.calm) { const lo = TOP + min(1750, 1000 + 250 * ice.wave) + 120 * sin(this.time * 0.35), hi = max(lo + 560, FLOOR - min(1400, 800 + 200 * ice.wave)); ice.lid += (lo - ice.lid) * min(1, dt * 0.3); ice.floor += (hi - ice.floor) * min(1, dt * 0.25);
+        if ((ice.spawn -= dt) <= 0) { ice.spawn = max(1.4, 7 - 1.2 * ice.wave); this.starving(); }
+        if (ice.t > long) { ice.calm = true; ice.t = 0; this.shore = true; if (this.run) this.run.ice = max(this.run.ice ?? 0, ice.wave); this.evs.push({ k: 'ice', on: 'calm', n: ice.wave }); } }
+      else { ice.lid += (TOP - 300 - ice.lid) * min(1, dt * 0.5); ice.floor += (FLOOR + 400 - ice.floor) * min(1, dt * 0.3); if (ice.t > 22 && me.y > TOP + 400) this.wave(); }
+      this.lid = ice.lid; this.anoxia = ice.floor;
+      if (this.deadT <= 0 && !ice.calm && (me.y < this.lid || me.y > this.anoxia)) { me.breath = max(0, me.breath - dt * (0.55 / (1 + me.st.gills * 0.35))); if (me.breath <= 0) this.hurt(me, 1, me.y < this.lid ? 'the ice' : 'the dead water', me.x, me.y, false); }
+    }
     if (this.slide) { this.slide.t += dt; const s = this.slide; s.top = s.t < 3 ? FLOOR : s.t < 8 ? FLOOR - 720 * clamp((s.t - 3) / 1.6, 0, 1) : FLOOR - 720 * clamp(1 - (s.t - 8) / 3, 0, 1); if (s.t > 3 && this.deadT <= 0 && me.y > s.top + 60) this.hurt(me, 2, 'the mudslide', me.x, me.y + 60, false); if (s.t > 3 && s.t < 8) for (const n of this.npcs) if (n.b.life !== 'fixed' && n.y > s.top + 80 && random() < dt) this.harm(n, 4, false, -1.5); if (s.t > 11) this.slide = null; }
     if ((this.nextEvent -= dt) <= 0 && !this.terror && this.zoomLeft >= 1 && this.deadT <= 0) { this.nextEvent = rnd(55, 85) * (this.run ? 0.75 : 1); if ((this.m('carrion') || this.cond === 'storm') && random() < 0.55) { this.event('carcass'); this.nextEvent *= 0.7; } else this.event(); }
     if ((this.moultT -= dt) <= 0 && this.zoomLeft >= 1) { this.moultT = this.me.st.hunts ? rnd(80, 120) : rnd(42, 66); this.moult(); }
     if (this.shore && me.y < TOP + 130 && this.deadT <= 0) { this.shore = false; const last = this.tier >= LAST; if (this.run) this.left(); if (last && this.run) { this.run.over = 'won'; this.feat('won'); } if (last) this.done = true; else this.ashore = true; this.evs.push({ k: 'end', last }); }
   }
+  /** The ice begins: the last sea is grown, and instead of a way out comes the end of the Ordovician. */
+  freeze() { this.ice = { wave: 0, t: 0, calm: false, spawn: 3, lid: this.lid, floor: FLOOR + 400 }; this.wave(); }
+  wave() { const i = this.ice!; i.wave++; i.t = 0; i.calm = false; i.spawn = 2; this.shore = false; this.evs.push({ k: 'ice', on: 'wave', n: i.wave }); if (i.wave >= 2 && !this.terror) startTerror(this); }
+  /** A hunter driven mad by the cold: it comes straight for you. */
+  starving() { const me = this.me, hs = this.T.hunters.length ? this.T.hunters : this.T.peers, side = random() < 0.5 ? -1 : 1, n = this.spawn(hs[floor(random() * hs.length)], me.x + side * (this.half + 160), clamp(me.y + rnd(-200, 200), this.lid + 160, this.anoxia - 160)); n.state = 'hunt'; n.tx = me.x; n.ty = me.y; }
   /** Arthropods outgrow their skins and leave them behind. A shed one is how a grazer, who kills nothing, finds new parts. */
   moult() {
     if (this.food.some((f) => f.kind === 'part')) return; const t = this.T;
@@ -769,6 +784,7 @@ export class Sim {
   checkGrow() { if (this.terror) return;
     if (this.zoomLeft < 1) return; this.me.len = this.size() * this.me.g.len;
     if (this.growth < this.need) return;
+    if (this.tier === LAST && this.run && !this.done) { if (!this.ice) this.freeze(); return; }
     if (this.tier === SHORE || this.tier === LAST) { if (!this.done && !this.shore && !this.ashore) { this.shore = true; this.evs.push({ k: 'shore' }); } }
     else if (!this.fork) { if (this.run) this.left(); this.offer(); }
   }
