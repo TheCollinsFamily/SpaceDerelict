@@ -2,6 +2,7 @@
 
 Spore's cell stage, set in the real Cambrian, for adults. Swim, eat, steal parts, rebuild your body, outgrow what hunted you,
 from 545 to 445 million years ago (the Cambrian, then the Ordovician). No quiz, no mascot, no lesson screen.
+Two ways to play: **Extinction** (the default, a roguelite: three eggs, a mutation to choose in every sea, about 25 minutes) and **Endless** (death never ends it).
 
 Not a Technopuritan-universe game. It lives in this repo because the launchers, rules and tooling do.
 It grew out of the kids' tablet game *Ten Million Babies*; art and animal list come from there. See `DESIGN.md`.
@@ -16,6 +17,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `npm test`: the rules, played start to shore by bots (about a minute, files run side by side); `node tools/test-one.cjs giants answers` runs only those files.
 - `node tools/walk.cjs`: every screen and every sea, real mouse, hidden muted browser, pictures into `notes/screens/` (about 35 s; name parts to run only those).
 - `node tools/play.cjs web` and `node tools/play.cjs desktop`: the first 50 seconds in real time through each launch path, mouse and keyboard only, no cheats.
+- `node tools/tune.cjs 16 1:1 9:1`: 16 whole Extinction runs by bots on ladder step 1 and on 9 (`step:care`). `node tools/tune.cjs worth 12 [keys]`: what each mutation and pair is worth by itself. Run both after touching a number in a mutation.
 - `node tools/turns.cjs out.png anomalocaris,olenoides,me`: animals turning round, frame by frame. Look at it after any change to movement or drawing.
 - `node tools/store-shots.cjs`: the Steam screenshots. `python tools/art/capsules.py "Name"`: the Steam pictures. Store text and status: `promo/STEAM-PAGE.md`.
 - `node tools/trace.cjs omnidens 7`: what one giant does, frame by frame, in text.
@@ -23,10 +25,10 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 
 ## Code
 
-`src/data.ts` parts, animals, the eleven stretches of time and their 25 seas, answers, combinations, giants, beginnings. `src/sim.ts` every rule, no browser code. `src/draw.ts` the picture.
+`src/data.ts` parts, animals, the eleven stretches of time and their 25 seas, answers, combinations, giants, beginnings. `src/run.ts` mutations, pairs, conditions, ladder and deeds of the Extinction mode (data). `src/sim.ts` every rule, no browser code; `sim.run` is null in the endless game. `src/draw.ts` the picture.
 `src/editor.ts` the body editor. `src/main.ts` screens, input, saving. `src/keys.ts` the one key table. `src/pad.ts` the controller. `src/audio.ts` synthesized sound.
 `tools/art/` draws animals, bodies and parts through the RFab image API (`looks.cjs` says what each looks like; `raw/` has the originals). `tools/icons.cjs` measures the part icons.
-`tools/art/layers.cjs` draws each sea's middle distance, floor, ice and the logo. `tools/art/films.cjs` makes the three films in `public/film/` (stills, clips, cut).
+`tools/art/layers.cjs` draws each sea's middle distance, floor, ice and the logo. `tools/art/mutations.cjs` draws the mutation cards. `tools/art/films.cjs` makes the three films in `public/film/` (stills, clips, cut).
 `tools/import-art.cjs` copied the art and its rigs from the RFab frontend; run again only if that art changes.
 
 ## Surface inventory
@@ -34,7 +36,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Surface | Status |
 |---|---|
 | Title, with a live sea behind it | BUILT |
-| New lineage: 9 real animals in three columns (carnivores, herbivores, omnivores) and 9 more, each opened by eating three of it in any run; 3 difficulties | BUILT |
+| New lineage: 9 real animals in three columns (carnivores, herbivores, omnivores) and 9 more, each opened by eating three of it in any run; Extinction with its ladder, or Endless with 3 difficulties | BUILT |
 | 11 stretches of time in two chapters, each a choice of two or three real fossil sites (25 seas), each with its own animals, water and giants | BUILT |
 | Intro film at first launch (any key skips; "Watch the intro" on the title), a film between the chapters and one at the end | BUILT, NOT HEARD by anyone yet |
 | Ice that comes down, a sea that drains away: water you cannot breathe from above | BUILT |
@@ -53,7 +55,15 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Species card on a first kill (pauses; can be switched to a corner note) and species book kept across runs, 204 animals by era | BUILT |
 | Pause, settings, every key remappable | BUILT |
 | The shore (end of the Cambrian, then on into the Ordovician) and the ice (the end): lineage timeline and ending by diet and body | BUILT |
-| Save and continue, one slot | BUILT |
+| Extinction mode: counted eggs shown above the health, an egg laid by the first brood of every sea, the line gone for good when they run out | BUILT |
+| Choosing a mutation: 1 of 3 (40 in all, each with a gift and a price, 12 pairs), or let them pass for DNA; at birth, after every sea, every giant, every lost line | BUILT |
+| Mutations that show on the body: 14 of the 40 | BUILT |
+| A condition on every way on (10 besides an ordinary year), with its risk and its prize | BUILT |
+| A lost line comes back wild in the sea where it died, in its own body, and can be eaten | BUILT |
+| The ladder: Gentle, Fair, Hard 1 to 8, each opened by winning the one below | BUILT |
+| The end of a line: its body in stone, what killed it, what it found; one click starts the next | BUILT |
+| Mutations and lost lines page: what is found, how to find the rest, every line so far | BUILT |
+| Save and continue, one slot for each way to play | BUILT |
 | Sound and music | BUILT, NOT HEARD by anyone yet |
 | Controller: stick swims, buttons act, a stick-driven pointer works every menu and the editor | BUILT, tried with a faked pad only |
 | Touch | MISSING |

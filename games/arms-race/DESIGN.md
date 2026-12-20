@@ -91,3 +91,26 @@ Asked for: more levels, more parts, more enemies in each, better graphics, an in
 - **Films are wordless.** In a first shot, the animal must already be in the still: a video model asked to invent one gives it a seal's face or a whale's tail.
 
 Guardrails: giants are judged all together (12 fights each, 8 threads): careful play wins about 8 in 10, charging in under half as many.
+
+## Fifth round: lines that can die out (2026-12-19)
+
+Asked: what do people like about games like this, how do we make it better, and can it have a roguelite element.
+
+What players and reviewers say (sources in `notes/Arms Race round 5.html`): the cell stage is loved for a body you build that changes how you play, and for outgrowing what hunted you; it is faulted for being short, easy and impossible to lose. The closest rival, *Everything is Crab*, is praised for a creature that visibly becomes its choices and for a sea that lives without you; it is faulted for upgrades so frequent that each one means little, for a few best builds, for bosses that never change and for late difficulty made of bigger numbers.
+
+Decisions:
+
+- **A death has to cost something, and so eggs are counted.** Three. The first brood in each new sea lays one, so mating is worth it and a good sea repairs a bad one. The endless game stays exactly as it was.
+- **Few choices, each one large.** About a dozen in a run. A mutation always gives and takes; none is a plain plus 5%.
+- **Two of them make a third thing.** The card says so when you hold the other half.
+- **You see it on the animal.** Glass, thorns, stripes, green skin, a glow, a bigger mouth, a bigger body.
+- **The road is a bet.** Each way on carries a risk and a prize as well as a place.
+- **What you lose comes back.** An extinct line turns up in the sea where it ended, in the body you gave it, and eating it offers you its mutations.
+- **Unlocks add variety, never strength.** Sixteen mutations open by deeds. There is no currency and nothing to grind: the first line starts as strong as the hundredth.
+- **The ladder changes rules**, one at a time. Winning opens the next.
+- A choice ignores clicks for its first half second: it can appear in the middle of a fight.
+- Leaving and coming back never rerolls: the choice, the ways on and the eggs are all in the save, and it is written at every death.
+
+Measured (bots, 24 runs each): Gentle won 24, Fair 16, Hard 8 won 2. A won Fair run is about 12 choices. Alone, over three seas, most mutations are worth between 0.8 and 1.5 times none; Pack hunters was 2.4 and was cut back.
+
+Guardrails: `tests/mutations.test.ts` (each rule by itself, including that the endless game knows nothing of it) and `tests/runs.test.ts` (36 whole runs: gentle is gentle, fair can be won and lost, the top is harder, a run fits in an evening).

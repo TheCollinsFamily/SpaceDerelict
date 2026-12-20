@@ -64,7 +64,7 @@ From the soft-bodied gardens of the Ediacaran to Chengjiang, Sirius Passet, Emu 
 Every animal is known from fossils. Your first kill of each opens a card on what it was, where it was found and what nobody can agree on, and adds it to your species book. No quizzes.
 
 [h2]LENGTH AND DIFFICULTY[/h2]
-One lineage, from hatching to the ice, is a single sitting. Eighteen starting animals, three difficulties, and an ending that depends on what you ate and what you were.
+One lineage, from hatching to the ice, is a single sitting. Play it as Extinction, a roguelite with three eggs, forty mutations that each give and take, and a ladder of ten steps; or as Endless, where death never ends it. Eighteen starting animals, and an ending that depends on what you ate and what you were.
 ```
 
 Two liberties are labelled in the game itself: venom on anything but a jellyfish, and the electric organ.
