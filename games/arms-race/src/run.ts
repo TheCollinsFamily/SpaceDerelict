@@ -41,7 +41,7 @@ export const MUTS: Mutation[] = [
   m('echo', 'Echolocation', 'You see nearly half again as far, and feel bodies in the dark.', 'Hunters hear it too, from a little farther.', 'A sperm whale clicks louder than a jet engine. Bats and whales changed some of the same genes to do it.'),
   m('slow', 'Slow blood', 'You have 5 more health, and wounds close by themselves.', 'You swim 12% slower.', 'A Greenland shark can live for centuries. It is in no hurry.'),
   m('glue', 'Glue', 'What you bite is slowed to half for three seconds.', 'You bite 8% softer.', 'Velvet worms still hunt by shooting glue from two nozzles beside the mouth.', { for: 'bite' }),
-  m('stone', 'Stone swallower', 'Shells no longer turn your bites.', 'You swim 6% slower.', 'Crocodiles and some birds swallow stones, and long-necked sea reptiles are found with a bellyful.', { for: 'bite' }),
+  m('stone', 'Stone swallower', 'Shells no longer turn your bites.', 'You swim 3% slower.', 'Crocodiles and some birds swallow stones, and long-necked sea reptiles are found with a bellyful.', { for: 'bite' }),
   m('mimic', 'False face', 'One bite in four goes for the wrong end.', 'You swim 6% slower.', 'Some caterpillars have a snake painted on their backside, and it works on birds.'),
   m('adren', 'Adrenaline', 'A wound makes you 35% faster for four seconds.', 'Breath comes back 10% slower.', 'The hormone is older than fish. It does the same to you.'),
   m('swallow', 'Swallowed whole', 'Anything up to a third of your size goes down in one bite.', 'You bite everything else 8% softer.', 'A python can eat an animal heavier than itself, and then nothing for months.', { for: 'bite' }),

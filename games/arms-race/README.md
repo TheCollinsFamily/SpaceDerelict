@@ -18,6 +18,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/walk.cjs`: every screen and every sea, real mouse, hidden muted browser, pictures into `notes/screens/` (about 35 s; name parts to run only those).
 - `node tools/play.cjs web` and `node tools/play.cjs desktop`: the first 50 seconds in real time through each launch path, mouse and keyboard only, no cheats.
 - `node tools/tune.cjs 16 1:1 9:1`: 16 whole Extinction runs by bots on ladder step 1 and on 9 (`step:care`). `node tools/tune.cjs worth 12 [keys]`: what each mutation and pair is worth by itself. Run both after touching a number in a mutation.
+- `node tools/parts.cjs`: every form on a body, every skin, every icon, as pages to look at. `node tools/years.cjs`: one sea in every kind of year.
 - `node tools/turns.cjs out.png anomalocaris,olenoides,me`: animals turning round, frame by frame. Look at it after any change to movement or drawing.
 - `node tools/store-shots.cjs`: the Steam screenshots. `python tools/art/capsules.py "Name"`: the Steam pictures. Store text and status: `promo/STEAM-PAGE.md`.
 - `node tools/trace.cjs omnidens 7`: what one giant does, frame by frame, in text.
@@ -25,7 +26,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 
 ## Code
 
-`src/data.ts` parts, animals, the eleven stretches of time and their 25 seas, answers, combinations, giants, beginnings. `src/run.ts` mutations, pairs, conditions, ladder and deeds of the Extinction mode (data). `src/sim.ts` every rule, no browser code; `sim.run` is null in the endless game. `src/draw.ts` the picture.
+`src/data.ts` parts, animals, the eleven stretches of time and their 25 seas, answers, combinations, giants, beginnings. `src/forms.ts` the forms of the parts, skins and colors (data). `src/run.ts` mutations, pairs, conditions, ladder and deeds of the Extinction mode (data). `src/sim.ts` every rule, no browser code; `sim.run` is null in the endless game. `src/draw.ts` the picture.
 `src/editor.ts` the body editor. `src/main.ts` screens, input, saving. `src/keys.ts` the one key table. `src/pad.ts` the controller. `src/audio.ts` synthesized sound.
 `tools/art/` draws animals, bodies and parts through the RFab image API (`looks.cjs` says what each looks like; `raw/` has the originals). `tools/icons.cjs` measures the part icons.
 `tools/art/layers.cjs` draws each sea's middle distance, floor, ice and the logo. `tools/art/mutations.cjs` draws the mutation cards. `tools/art/films.cjs` makes the three films in `public/film/` (stills, clips, cut).
@@ -49,6 +50,9 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Parts from kills, carcasses and moults | BUILT |
 | First generation is the real animal, with no parts on it; the first mating turns it into an oval in its own pattern | BUILT |
 | Calling a mate, the body editor: 43 parts in 4 sizes on sockets, girth and length handles, copy, full refund | BUILT |
+| Forms: 39 of the parts come in three forms at one price, chosen as pictures in the bar over a part; each gains and loses something | BUILT |
+| Skins (24) and second colors (12), free; parts take the skin's color at the root and turn into the second color at the tip | BUILT |
+| The kind of year shows in the water (15 of the 18 kinds) | BUILT |
 | Siblings that swim with you and take over when you die | BUILT |
 | Growing, the camera pulling back, giants becoming food | BUILT |
 | Set pieces: sinking carcass, algae bloom, Burgess mudslide, dead water rising | BUILT |
@@ -56,9 +60,9 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Pause, settings, every key remappable | BUILT |
 | The shore (end of the Cambrian, then on into the Ordovician) and the ice (the end): lineage timeline and ending by diet and body | BUILT |
 | Extinction mode: counted eggs shown above the health, an egg laid by the first brood of every sea, the line gone for good when they run out | BUILT |
-| Choosing a mutation: 1 of 3 (40 in all, each with a gift and a price, 12 pairs), or let them pass for DNA; at birth, after every sea, every giant, every lost line | BUILT |
-| Mutations that show on the body: 14 of the 40 | BUILT |
-| A condition on every way on (10 besides an ordinary year), with its risk and its prize | BUILT |
+| Choosing a mutation: 1 of 4 (60 in all, each with a gift and a price, 22 pairs), or look again for DNA, or let them pass for DNA; at birth, after every sea, every giant, every lost line | BUILT |
+| Mutations that show on the body: 14 of the 60 | BUILT |
+| A condition on every way on (17 besides an ordinary year), with its risk and its prize | BUILT |
 | A lost line comes back wild in the sea where it died, in its own body, and can be eaten | BUILT |
 | The ladder: Gentle, Fair, Hard 1 to 8, each opened by winning the one below | BUILT |
 | The end of a line: its body in stone, what killed it, what it found; one click starts the next | BUILT |

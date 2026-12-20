@@ -13,8 +13,9 @@ export function pic(name: string): HTMLImageElement | null {
   let i = pics.get(name); if (!i) { i = new Image(); i.src = 'art/' + name + '.webp'; i.decode?.().catch(() => {}); pics.set(name, i); }
   return i.complete && i.naturalWidth ? i : null;
 }
+/** Fetches pictures and unpacks them, so that the first time one is drawn does not stop the game. */
 export function preload(names: string[]): Promise<void> {
-  return Promise.all(names.map((n) => new Promise<void>((ok) => { pic(n); const i = pics.get(n)!; if (i.complete) ok(); else { i.addEventListener('load', () => ok()); i.addEventListener('error', () => ok()); } }))).then(() => {});
+  return Promise.all([...new Set(names)].map((n) => { pic(n); return pics.get(n)!.decode().catch(() => {}); })).then(() => {});
 }
 /** Pictures every sea uses. */
 export const COMMON = ['f_algae', 'f_algae2', 'f_toxic', 'f_plankton', 'f_plankton2', 'f_mat', 'f_meat', 'f_meat2', 'u_puff', 'u_ice'];
@@ -49,6 +50,8 @@ function dyed(name: string, d: Dye, t: number, rx: number, ry: number): HTMLCanv
     const R = max(hypot(rx * w, ry * h), hypot((1 - rx) * w, ry * h), hypot(rx * w, (1 - ry) * h), hypot((1 - rx) * w, (1 - ry) * h)), fill = (op: GlobalCompositeOperation, al: number, stops: [number, string][]) => { const g = c.createRadialGradient(rx * w, ry * h, 0, rx * w, ry * h, R); for (const [k, col] of stops) g.addColorStop(k, col); c.globalCompositeOperation = op; c.globalAlpha = al; c.fillStyle = g; c.fillRect(0, 0, w, h); };
     c.drawImage(i, 0, 0); const deep = t >= 0.8; fill('color', min(0.95, 0.62 + t * 0.5), [[0, d.base], [0.3, d.base], [0.85, d.trim], [1, d.trim]]); fill('multiply', 0.3 + t * 0.55, [[0, d.base], [0.22, d.base], [0.6, '#ffffff'], [1, '#ffffff']]); fill('multiply', 0.2 + t * 0.35, [[0, d.trim], [1, d.trim]]); if (deep) fill('multiply', 0.5, [[0, '#4a3a44'], [1, '#4a3a44']]);
     c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0);
+    // What stands on the skin sinks into it instead of ending in a line.
+    if (ry >= 0.6 && !PATCH.has(name)) { const g = c.createLinearGradient(0, h * (ry > 0.75 ? 0.84 : 0.7), 0, h); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
     if (PATCH.has(name)) { c.setTransform(w / 2, 0, 0, h / 2, w / 2, h / 2); const g = c.createRadialGradient(0, 0, 0.45, 0, 0, 1.02); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); }
   });
 }
@@ -416,7 +419,7 @@ export class Scene {
     for (const [op, col, al, at] of m.wash) { c.globalCompositeOperation = op; c.globalAlpha = al * a; if (at) { const g = c.createLinearGradient(0, at > 0 ? H : 0, 0, at > 0 ? 0 : H); g.addColorStop(0, col); g.addColorStop(1, op === 'multiply' ? '#ffffff' : 'rgba(0,0,0,0)'); c.fillStyle = g; } else c.fillStyle = col; c.fillRect(0, 0, W, H); }
     c.globalCompositeOperation = 'source-over'; const spot = (i: number, par: number, vx: number, vy: number, pad: number): [number, number] => { let x = (hash(i * 3.1 + 5) * 9999 + t * vx * z - this.cam.x * par * z) % (W + pad * 2), y = (hash(i * 7.3 + 2) * 9999 + t * vy * z - this.cam.y * par * z) % (H + pad * 2); if (x < 0) x += W + pad * 2; if (y < 0) y += H + pad * 2; return [x - pad, y - pad]; };
     if (m.puffs) { const im = puff(m.puffs[0]); for (let i = 0; i < 9; i++) { const R = (190 + 190 * hash(i * 2.9)) * z, [x, y] = spot(i, 0.7, (m.drift ?? 6) * (0.6 + hash(i)), 0, R); c.globalAlpha = m.puffs[1] * a * (0.7 + 0.3 * sin(t * 0.4 + i)); c.drawImage(im, x - R, y - R * 0.6, R * 2, R * 1.2); } }
-    if (m.skins) { const ids = s.T.hunters.length ? s.T.hunters : s.T.peers; for (let i = 0; i < 7; i++) { const im = this.sil('a_' + ids[i % ids.length], '#efe6cc', 0.82); if (!im) continue; const w = (90 + 90 * hash(i * 4.1)) * z, [x, y] = spot(i, 0.85, 5, 9, w); c.save(); c.globalAlpha = 0.3 * a; c.translate(x, y); c.rotate(sin(t * 0.25 + i * 2) * 0.9 + i); c.drawImage(im, -w / 2, -w * im.height / im.width / 2, w, w * im.height / im.width); c.restore(); } }
+    if (m.skins) { const ids = s.T.hunters.length ? s.T.hunters : s.T.peers; for (let i = 0; i < 7; i++) { const im = this.sil('a_' + ids[i % ids.length], '#efe6cc', 0.82); if (!im) continue; const w = (90 + 90 * hash(i * 4.1)) * z, [x, y] = spot(i, 0.85, 5, 9, w); c.save(); c.globalAlpha = 0.62 * a; c.translate(x, y); c.rotate(sin(t * 0.25 + i * 2) * 0.9 + i); c.drawImage(im, -w / 2, -w * im.height / im.width / 2, w, w * im.height / im.width); c.restore(); } }
     const q = m.bits; if (q) { c.fillStyle = c.strokeStyle = q.color; c.lineCap = 'round'; for (let i = 0; i < q.n; i++) { const k = 0.5 + hash(i * 1.7), [x, y] = spot(i, 0.5 + k * 0.6, q.vx * k, q.vy * k, 60), R = q.r * k * z, w = t * (0.4 + k) + i; c.globalAlpha = a * q.a * (0.55 + 0.45 * sin(w * 1.7)); c.beginPath(); if (q.kind === 'dot') { c.arc(x + sin(w) * 8 * z, y, R, 0, 7); c.fill(); } else if (q.kind === 'flake') { c.ellipse(x + sin(w) * 16 * z, y, R, R * (0.25 + 0.6 * abs(sin(w * 0.8))), w, 0, 7); c.fill(); } else if (q.kind === 'ice') { c.lineWidth = max(1, R * 0.22); for (let j = 0; j < 3; j++) { const b = w * 0.3 + j * PI / 3; c.moveTo(x - cos(b) * R, y - sin(b) * R); c.lineTo(x + cos(b) * R, y + sin(b) * R); } c.stroke(); } else { const v = s.T.water.tide ? sin(s.time * 0.16) : 1; c.lineWidth = max(1, 1.6 * k * z); c.moveTo(x, y); c.lineTo(x - v * 130 * k * z, y + 9 * z * k); c.stroke(); } } }
     c.restore();
   }
@@ -434,20 +437,20 @@ export class Scene {
 interface Mood { wash: [GlobalCompositeOperation, string, number, number?][]; puffs?: [string, number]; drift?: number; skins?: boolean; bits?: { n: number; color: string; r: number; a: number; vx: number; vy: number; kind: 'dot' | 'flake' | 'ice' | 'streak' } }
 const MOOD: Partial<Record<CondKey, Mood>> = {
   feast: { wash: [['soft-light', '#9be04a', 0.3]], puffs: ['#7fbf3a', 0.13], bits: { n: 110, color: '#c9f27a', r: 2.6, a: 0.6, vx: 8, vy: -5, kind: 'dot' } },
-  warm: { wash: [['soft-light', '#ff9a3c', 0.5, -1], ['lighter', '#4a2408', 0.5, -1]], bits: { n: 26, color: '#ffe2b0', r: 1.8, a: 0.5, vx: 26, vy: -16, kind: 'dot' } },
+  warm: { wash: [['soft-light', '#ffa64c', 0.6], ['lighter', '#7a3c10', 0.6, -1]], bits: { n: 26, color: '#ffe2b0', r: 1.8, a: 0.5, vx: 26, vy: -16, kind: 'dot' } },
   away: { wash: [['soft-light', '#cfe9ff', 0.16]] },
   glass: { wash: [['soft-light', '#e8ffff', 0.42], ['lighter', '#103a44', 0.45, -1]] },
   molting: { wash: [['soft-light', '#e8d8a8', 0.2]], skins: true, bits: { n: 44, color: '#efe6cc', r: 4, a: 0.5, vx: 4, vy: 12, kind: 'flake' } },
-  lean: { wash: [['color', '#7a8488', 0.45]] },
-  mating: { wash: [['soft-light', '#ff9ab0', 0.28]], puffs: ['#ffc4c8', 0.07], bits: { n: 90, color: '#ffd0c4', r: 3.4, a: 0.7, vx: 5, vy: -12, kind: 'dot' } },
+  lean: { wash: [['color', '#8a8a84', 0.6]] },
+  mating: { wash: [['soft-light', '#ff8aa8', 0.5], ['lighter', '#3a1424', 0.5, 1]], puffs: ['#ffb4c0', 0.12], bits: { n: 150, color: '#ffd0c4', r: 4, a: 0.85, vx: 5, vy: -12, kind: 'dot' } },
   sick: { wash: [['multiply', '#c8c87a', 0.55], ['color', '#8a8a30', 0.28]], puffs: ['#a8a23a', 0.2] },
   red: { wash: [['multiply', '#f08a70', 0.6, -1], ['soft-light', '#ff3a1c', 0.4]], puffs: ['#c22a18', 0.24], bits: { n: 70, color: '#ff8a5c', r: 2, a: 0.5, vx: 9, vy: 2, kind: 'dot' } },
   night: { wash: [['color', '#56606c', 0.4], ['multiply', '#8a90a4', 0.6]], bits: { n: 130, color: '#b4b2ae', r: 3.2, a: 0.7, vx: -7, vy: 26, kind: 'flake' } },
-  thin: { wash: [['multiply', '#a88a9c', 0.6, 1], ['color', '#7a6472', 0.22]], puffs: ['#5a3c52', 0.22], drift: 3 },
-  hunted: { wash: [['multiply', '#a8949c', 0.45]] },
+  thin: { wash: [['color', '#8a6a78', 0.5], ['multiply', '#b08a92', 0.7]], puffs: ['#6a4254', 0.34], drift: 3 },
+  hunted: { wash: [['multiply', '#b08078', 0.6], ['color', '#5a4a5a', 0.25]] },
   cold: { wash: [['soft-light', '#b8e4ff', 0.45], ['lighter', '#16303e', 0.6, -1]], bits: { n: 60, color: '#e6f8ff', r: 5, a: 0.6, vx: 5, vy: 10, kind: 'ice' } },
   old: { wash: [['multiply', '#94a09a', 0.35]] },
-  storm: { wash: [['multiply', '#9a9284', 0.5]], puffs: ['#8a7654', 0.2], drift: 60, bits: { n: 46, color: '#e6ecdc', r: 2, a: 0.34, vx: 30, vy: 3, kind: 'streak' } },
+  storm: { wash: [['multiply', '#9a9284', 0.5]], puffs: ['#a08a60', 0.34], drift: 60, bits: { n: 90, color: '#f0f4e4', r: 2, a: 0.6, vx: 30, vy: 3, kind: 'streak' } },
 };
 function zig(c: C2, x: number, y: number, r: number) { c.beginPath(); c.moveTo(x, y); for (let i = 0; i < 4; i++) c.lineTo(x + (random() - 0.5) * r, y + (random() - 0.5) * r); c.stroke(); }
 const puff = (color: string) => { const i = pic('u_puff'); return make('puff' + color + !!i, 128, 128, (c) => { if (!i) return; c.drawImage(i, 0, 0, 128, 128); c.globalCompositeOperation = 'source-in'; c.fillStyle = color; c.fillRect(0, 0, 128, 128); }); };

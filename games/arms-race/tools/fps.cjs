@@ -5,7 +5,7 @@
 const { chromium, _electron } = require('playwright'), path = require('path'), fs = require('fs'), os = require('os'), { pathToFileURL } = require('url'); const G = path.join(__dirname, '..');
 const measure = (p) => p.evaluate(async () => {
   const run = async (ms) => { let n = 0, worst = 0, last = performance.now(); const a = last; await new Promise((ok) => { const f = () => { const t = performance.now(); worst = Math.max(worst, t - last); last = t; n++; t - a > ms ? ok() : requestAnimationFrame(f); }; requestAnimationFrame(f); }); return { fps: +(n / ms * 1000).toFixed(1), worstMs: Math.round(worst) }; };
-  const title = await run(2000); armsrace.begin('arrow', 'normal'); { const s = armsrace.sim.save(); s.tier = 5; s.growth = 40; await armsrace.load(s); armsrace.sim.me.hp = 1e6; } await new Promise((ok) => setTimeout(ok, 1500)); const play = await run(3000);
+  const title = await run(2000); armsrace.begin('arrow', 'normal'); { const s = armsrace.sim.save(); s.tier = 5; s.growth = 40; await armsrace.load(s); armsrace.sim.me.hurt = 1e6; } await new Promise((ok) => setTimeout(ok, 1500)); const play = await run(3000);
   return { title, play, canvas: [document.querySelector('canvas').width, document.querySelector('canvas').height], hidden: document.hidden };
 });
 (async () => {

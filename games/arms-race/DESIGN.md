@@ -114,3 +114,20 @@ Decisions:
 Measured (bots, 24 runs each): Gentle won 24, Fair 16, Hard 8 won 2. A won Fair run is about 12 choices. Alone, over three seas, most mutations are worth between 0.8 and 1.5 times none; Pack hunters was 2.4 and was cut back.
 
 Guardrails: `tests/mutations.test.ts` (each rule by itself, including that the endless game knows nothing of it) and `tests/runs.test.ts` (36 whole runs: gentle is gentle, fair can be won and lost, the top is harder, a run fits in an evening).
+
+## Sixth round: more to choose from, and a better-looking animal (2026-12-19)
+
+Asked: more options for each thing, and better graphics.
+
+Decisions:
+
+- **Forms, not more parts.** The part list was already long. Each of 39 parts now has two more forms at the same price. A form must gain something and lose something against each of the other two; `tests/forms.test.ts` checks that for all of them. No unlocking: knowing the part is knowing its forms.
+- **No armed mode.** Placing or clicking a part opens the bar over it, and the three forms are there as pictures. The next part of that kind starts in the form last chosen.
+- **The animal was the worst-looking thing on the screen**, because its parts were tinted grey and did not belong to the body. Now a part has the skin's color where it meets the body and a second color at its tip, its lower edge fades into the skin, and there is a soft shadow under it. Six parts that were drawn by code (eye, hairs, slime, venom, pigment, shock) are painted.
+- **Skins are free and change nothing but looks.** A start has its own, so 27 beginnings do not end in nine bodies.
+- **The year can be seen.** A condition used to be a line of text at the fork. Ash falls, the tide is red, shed skins drift.
+- **Four cards instead of three**, because with 60 mutations a choice of three missed pairs too often; and a paid second look, dearer each time, so that DNA competes with the body for it.
+
+Measured (bots): Gentle won 16 of 16, Fair 21 of 32, Hard 8 3 of 16. Alone, over three seas, the new mutations are worth 0.8 to 1.3 times none, the new pairs up to 1.9. Splitting and Scar tissue pay in eggs and DNA, which that measure does not see. 60 frames a second at 2560 x 1440.
+
+The speed tool used to set health to a million, and the HUD draws one heart each: its old numbers (52 to 58) were mostly that.

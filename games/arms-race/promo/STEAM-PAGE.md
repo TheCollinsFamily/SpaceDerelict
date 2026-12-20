@@ -41,7 +41,7 @@ Begin as one of nine real animals, 5 millimetres long: a carnivore, a herbivore 
 
 [h2]BUILD YOUR BODY[/h2]
 [list]
-[*][b]43 body parts in four sizes.[/b] Mandibles, grasping arms, crushing cones, compound eyes, fins, legs, gills, slime, tentacles, ink, stinging cells.
+[*][b]43 body parts in four sizes, most of them in three forms.[/b] Mandibles, grasping arms, crushing cones, compound eyes, fins, legs, gills, slime, tentacles, ink, stinging cells.
 [*][b]Sockets.[/b] Crowd the body with small parts or spend the room on one enormous spine.
 [*][b]Shape.[/b] Stretch it, fatten it, thin it, recolor it. Where a part sits changes what it does.
 [*][b]Real physics.[/b] At a few millimetres water is like syrup: beating hairs work and fins do not. Grow, and that turns around.
@@ -64,7 +64,7 @@ From the soft-bodied gardens of the Ediacaran to Chengjiang, Sirius Passet, Emu 
 Every animal is known from fossils. Your first kill of each opens a card on what it was, where it was found and what nobody can agree on, and adds it to your species book. No quizzes.
 
 [h2]LENGTH AND DIFFICULTY[/h2]
-One lineage, from hatching to the ice, is a single sitting. Play it as Extinction, a roguelite with three eggs, forty mutations that each give and take, and a ladder of ten steps; or as Endless, where death never ends it. Eighteen starting animals, and an ending that depends on what you ate and what you were.
+One lineage, from hatching to the ice, is a single sitting. Play it as Extinction, a roguelite with three eggs, sixty mutations that each give and take, and a ladder of ten steps; or as Endless, where death never ends it. Twenty-seven starting animals, and an ending that depends on what you ate and what you were.
 ```
 
 Two liberties are labelled in the game itself: venom on anything but a jellyfish, and the electric organ.
