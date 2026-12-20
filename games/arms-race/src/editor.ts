@@ -82,7 +82,7 @@ export class Editor {
 
   // ── Panels ─────────────────────────────────────────────────────────────────
   cards() {
-    const gone = this.s.kinds >= MEMORY ? this.s.fading() : undefined; $('ed-mem').innerHTML = gone ? `Your line is full. The next new part replaces <b>${PART[gone].name}</b>, the longest unused.` : `Your line remembers ${Math.min(this.s.kinds, MEMORY)} of ${MEMORY} kinds of part.`;
+    const gone = this.s.kinds >= this.s.memory ? this.s.fading() : undefined; $('ed-mem').innerHTML = gone ? `Your line is full. The next new part replaces <b>${PART[gone].name}</b>, the longest unused.` : `Your line remembers ${Math.min(this.s.kinds, this.s.memory)} of ${this.s.memory} kinds of part.`;
     const box = $('ed-parts'); box.innerHTML = '';
     for (const grp of GROUPS) {
       const h = document.createElement('h3'); h.textContent = grp; box.append(h); const row = document.createElement('div'); row.className = 'row'; box.append(row);
@@ -102,8 +102,8 @@ export class Editor {
   say(t: string) { $('ed-warn').textContent = t; this.flash = 3.5; }
   refresh() {
     const lit = this.g.parts.map((p) => p.k).sort().join(); if (lit !== this.lit) { const had = kitsOf(this.lit.split(',').filter(Boolean).map((k) => ({ k: k as PartKey, s: 0, side: 0, size: 1, rot: 0 }))), now = kitsOf(this.g.parts); if (this.lit && [...now].some((k) => !had.has(k))) sfx.part(); this.lit = lit; this.kits(); }
-    const T = this.s.tier, a = stats(this.s.me.g, T), b = stats(this.g, T), L = this.left(), r = room(this.g, T); $('ed-dna').textContent = String(Math.floor(L)); $('ed-cap').textContent = `${r.used} of ${r.all} sockets used`;
-    const rows: [string, number, number, number][] = [['Speed', a.speed, b.speed, 330], ['Floor speed', a.speed + a.floor, b.speed + b.floor, 400], ['Turning', a.turn, b.turn, 5], ['Health', a.hp, b.hp, 24], ['Sight', a.sight, b.sight, 900], ['Bite', biteRate(this.s.me.g, T), biteRate(this.g, T), 16], ['Spines', a.spines, b.spines, 12], ['Armor', a.plates, b.plates, 9], ['Dodging', a.slip + a.flinch, b.slip + b.flinch, 0.8], ['Breath', a.breathBack, b.breathBack, 0.45], ['Food value', a.food, b.food, 1.7]];
+    const T = this.s.tier, a = this.s.stat(this.s.me.g), b = this.s.stat(this.g), L = this.left(), r = room(this.g, T); $('ed-dna').textContent = String(Math.floor(L)); $('ed-cap').textContent = `${r.used} of ${r.all} sockets used`;
+    const rows: [string, number, number, number][] = [['Speed', a.speed, b.speed, 330], ['Floor speed', a.speed + a.floor, b.speed + b.floor, 400], ['Turning', a.turn, b.turn, 5], ['Health', a.hp, b.hp, 24], ['Sight', a.sight, b.sight, 900], ['Bite', biteRate(this.s.me.g, T, a), biteRate(this.g, T, b), 16], ['Spines', a.spines, b.spines, 12], ['Armor', a.plates, b.plates, 9], ['Dodging', a.slip + a.flinch, b.slip + b.flinch, 0.8], ['Breath', a.breathBack, b.breathBack, 0.45], ['Food value', a.food, b.food, 1.7]];
     $('ed-stats').innerHTML = rows.map(([n, x, y, m]) => `<div class="st"><span>${n}</span><i><u style="width:${clamp(Math.min(x, y) / m * 100, 0, 100)}%"></u><em class="${y >= x ? 'up' : 'down'}" style="width:${clamp(Math.abs(y - x) / m * 100, 0, 100)}%"></em></i></div>`).join('') + `<div class="eats">${b.plant && b.meat ? b.hunts ? 'Eats plants and meat' : 'Eats plants and scraps' : b.plant ? 'Eats plants only' : b.meat ? 'Eats meat only' : 'Cannot eat'}</div>`;
     const why = this.problem(); ($('ed-go') as HTMLButtonElement).disabled = !!why; if (why) { $('ed-warn').textContent = why; this.flash = 99; } else if (this.flash > 50) this.flash = 0;
     document.querySelectorAll<HTMLElement>('#ed-parts .card').forEach((c) => { const k = c.dataset.k as PartKey; c.classList.toggle('dear', this.s.parts.has(k) && PART[k].cost > L); });

@@ -24,7 +24,7 @@ const G = path.join(__dirname, '..'), kind = process.argv[2] || 'web', OUT = pat
   const size = await p.evaluate(() => [innerWidth, innerHeight]); console.log(kind, 'opened', size.join(' x '), await p.title());
   // The first launch ever opens on the intro film: it must really run, and any key must end it.
   if (kind === 'desktop') { await p.waitForFunction(() => armsrace.mode === 'film' && document.getElementById('film-v').currentTime > 1.5, null, { timeout: 8000 }); await p.screenshot({ path: path.join(OUT, '48-desktop-intro.jpg'), type: 'jpeg', quality: 84 }); await p.keyboard.press('Space'); await p.waitForFunction(() => armsrace.mode === 'title'); console.log('the intro ran and was skipped'); await p.waitForTimeout(600); }
-  await p.click('#t-new'); await p.waitForTimeout(300); await p.click('.plan[data-p=arrow]'); await p.click('#s-go'); await p.waitForFunction(() => armsrace.mode === 'play');
+  await p.click('#t-new'); await p.waitForTimeout(300); await p.click('.plan[data-p=arrow]'); await p.click('#s-go'); await p.waitForFunction(() => armsrace.mode === 'draft'); await p.waitForTimeout(900); await p.locator('.pick').first().click(); await p.waitForFunction(() => armsrace.mode === 'play');
   const t0 = Date.now(), at = {}; const mark = (k) => { if (!at[k]) at[k] = ((Date.now() - t0) / 1000).toFixed(0) + 's'; };
   while (Date.now() - t0 < 50000) {
     const s = await p.evaluate(() => {
@@ -50,6 +50,6 @@ const G = path.join(__dirname, '..'), kind = process.argv[2] || 'web', OUT = pat
   }
   await p.screenshot({ path: path.join(OUT, '51-' + kind + '-minute-one.jpg'), type: 'jpeg', quality: 84 });
   console.log(JSON.stringify(at), JSON.stringify(await p.evaluate(() => ({ dna: armsrace.sim.dna, growth: armsrace.sim.growth, kills: armsrace.sim.kills, gen: armsrace.sim.gen, deaths: armsrace.sim.deaths }))));
-  for (const k of ['first DNA', 'first species card', 'editor', 'laid eggs']) if (!at[k]) bad.push('never got to: ' + k);
+  if ((await p.evaluate(() => armsrace.sim.run?.muts.length)) !== 1) bad.push('the first mutation was not kept'); for (const k of ['first DNA', 'first species card', 'editor', 'laid eggs']) if (!at[k]) bad.push('never got to: ' + k);
   await close(); console.log(bad.length ? 'PROBLEMS\n' + bad.join('\n') : 'ok'); process.exit(bad.length ? 1 : 0);
 })().catch((e) => { console.log(e.message); process.exit(1); });

@@ -1,0 +1,136 @@
+/**
+ * The roguelite half: a line whose eggs are counted. What a run is made of (mutations, pairs of them, conditions of a sea), what opens between
+ * runs (more mutations, never more strength) and the ladder of harder rules. Data only: what each thing does is in sim.ts, under its key.
+ */
+import type { Genome } from './sim';
+
+// ── Mutations ────────────────────────────────────────────────────────────────
+export type MutKey = 'giant' | 'dwarf' | 'jaw' | 'thick' | 'hot' | 'twin' | 'blood' | 'pack' | 'clutch' | 'throes' | 'spite' | 'drink' | 'tail' | 'sun' | 'toxin' | 'ram' | 'wind' | 'still' | 'dirty' | 'carrion' | 'baleen' | 'fat' | 'eggs' | 'hurry' | 'junk' | 'static' | 'ghost' | 'regrow' | 'slayer' | 'stench' | 'larvae' | 'cornered' | 'frenzy' | 'virgin' | 'cuckoo' | 'warn' | 'current' | 'reach' | 'snap' | 'ink';
+/** for: who can use it (bites animals, eats plants, eats meat). rare: what giants leave. look: it shows on the body. */
+export interface Mutation { key: MutKey; name: string; gift: string; price: string; science: string; for?: 'bite' | 'plant' | 'meat'; rare?: boolean; feat?: FeatKey }
+const m = (key: MutKey, name: string, gift: string, price: string, science: string, o: Partial<Mutation> = {}): Mutation => ({ key, name, gift, price, science, ...o });
+export const MUTS: Mutation[] = [
+  m('giant', 'Gigantism', 'You are a fifth bigger, with 3 more health and a bite 15% harder.', 'You turn a quarter slower, and hunters see you from farther.', 'Over 540 million years the average sea animal has grown about 150 times bigger. Nobody who was small for long stayed the rule.'),
+  m('dwarf', 'Dwarfism', 'A fifth smaller, 18% faster, and you turn on the spot.', 'You have a quarter less health.', 'After a mass dying the survivors are often small. Paleontologists call it the Lilliput effect.'),
+  m('jaw', 'All mouth', 'You bite 60% harder.', 'You have a quarter less health.', 'The gulper eel is a mouth on a string. It can open wide enough to swallow a fish larger than itself.', { for: 'bite' }),
+  m('thick', 'Thick hide', 'Every bite does a quarter less.', 'You swim 10% slower.', 'An ocean sunfish wears a layer of gristle up to seven centimeters thick.'),
+  m('hot', 'Hot blood', '20% faster, and breath comes back 35% sooner.', 'Above half health you slowly starve unless you eat.', 'Tuna and some sharks run warmer than the water round them. Warm muscle is fast, and has to be fed.'),
+  m('snap', 'Trap jaw', 'Your mouths bite 45% more often.', 'They reach 10% less far.', 'A trap-jaw ant shuts its mouth at up to 230 kilometers an hour.', { for: 'bite' }),
+  m('reach', 'Long strike', 'Your mouths reach 50% farther.', 'They bite 15% less often.', 'A squid\'s two long tentacles are out at full length in a few hundredths of a second.'),
+  m('blood', 'Bloodlust', 'Each kill makes you bite 8% harder and swim 4% faster for 15 seconds. It stacks six times.', 'Without fresh blood you bite 10% softer.', 'Weasels and foxes sometimes kill far more than they can eat. Biologists call it surplus killing.', { for: 'bite' }),
+  m('pack', 'Pack hunters', 'Your young hunt with you, and feed you a share of what they eat.', 'You have 2 less health.', 'Trilobites 480 million years old lie buried in single file, each touching the next. They were going somewhere together.', { for: 'bite' }),
+  m('clutch', 'Big clutch', 'Three more young hatch with you, every time.', 'You have 1 less health.', 'An ocean sunfish can let go of 300 million eggs. To keep the numbers up, two have to live.'),
+  m('spite', 'Broken spines', 'Whatever bites you is stabbed, harder in every new sea.', 'Bites never slip off you, and you never flinch.', 'The crown-of-thorns starfish does not bite back. It does not have to.'),
+  m('drink', 'Blood drinker', 'A quarter of the damage you bite out comes back as health.', 'Food no longer heals you.', 'Leeches, lampreys, ticks, vampire bats. Drinking blood has been invented many times over.', { for: 'bite' }),
+  m('toxin', 'Poison eater', 'Toxic algae feeds you double, and for 20 seconds after it your bites poison.', 'Clean algae is worth a quarter less.', 'Sea hares take the poisons out of the algae they eat and keep them in their own skin.', { for: 'plant', feat: 'toxic' }),
+  m('ram', 'Ramming speed', 'Dashing into an animal hurts and stuns it, harder in every new sea.', 'A dash costs a fifth more breath.', 'A mantis shrimp strikes so fast that the water beside its club boils.'),
+  m('wind', 'Second wind', 'Every kill gives you all your breath back.', 'Breath comes back 20% slower by itself.', 'Muscle can run for a while on debt. The heavy breathing afterward is you paying it.', { for: 'bite' }),
+  m('still', 'Lie in wait', 'Keep still for a moment and nothing notices you. The bite that ends it does double.', 'You swim 7% slower.', 'A frogfish can sit for hours and then swallow its prey in about six thousandths of a second.'),
+  m('dirty', 'Dirty bite', 'Every bite leaves a wound that goes on bleeding.', 'The bite itself is 15% weaker.', 'What a Komodo dragon bites goes on bleeding. Its venom stops the blood from clotting.', { for: 'bite' }),
+  m('carrion', 'Corpse finder', 'Meat is worth 40% more, and dead giants sink near you twice as often.', 'You bite 12% softer.', 'One dead whale can feed a whole town of animals on the deep sea floor for decades.', { for: 'meat' }),
+  m('baleen', 'Sieve', 'Plankton is worth two and a half times as much.', 'All other food is worth a third less.', 'The biggest animal there has ever been eats some of the smallest.', { for: 'plant' }),
+  m('fat', 'Blubber', 'What you eat at full health is kept as up to 6 extra health.', 'You swim 8% slower.', 'Elephant seals live for weeks on end on nothing but stored fat.'),
+  m('eggs', 'Resting eggs', 'One more egg now, and room for one more.', 'You grow 10% slower.', 'Water flea eggs have hatched after lying in the mud for over a century.'),
+  m('regrow', 'Regrowth', 'After five seconds without a wound, your body closes itself fast.', 'Food no longer heals you.', 'Cut a flatworm into pieces and each piece grows what it lacks, the head included.'),
+  m('warn', 'Warning colors', 'A hunter that bites you once leaves you alone for a good while.', 'Hunters see you from farther.', 'Wasps, poison frogs, sea slugs: bright colors say you will remember me.'),
+  m('current', 'Feeding current', 'Food drifts toward your mouth.', 'You swim 7% slower.', 'A sponge pumps thousands of times its own volume of water through itself in a day.'),
+  m('junk', 'Junk DNA', 'A quarter more DNA from everything, and your line remembers 8 more kinds of part.', 'You grow 8% slower.', 'About half of your own genome is copies of copies. Most of it does nothing anyone can find. New genes come out of it.'),
+  // These have to be found.
+  m('slayer', 'Giant killer', 'Giants stay spent a third longer, and you bite them 50% harder.', 'You bite everything else 10% softer.', 'Orcas have been watched bringing down a blue whale, the largest animal there is, by tiring it out.', { for: 'bite', feat: 'giant' }),
+  m('stench', 'Dread', 'Hunters your size or smaller run from you.', 'So does your prey, from much farther.', 'Some prey is so afraid of its hunter that it eats less and raises fewer young, without ever being touched.', { feat: 'giants' }),
+  m('larvae', 'Parasite', 'What you kill may hatch one more of your young, up to eight.', 'Meat is worth 15% less.', 'Parasitoid wasps lay their eggs inside living caterpillars. There may be more kinds of them than of any other animal.', { for: 'bite', feat: 'killer' }),
+  m('cornered', 'Cornered', 'Below a third of your health you bite twice as hard and swim 25% faster.', 'You have 1 less health.', 'Every animal has a distance at which running turns into fighting. Lion tamers live by it.', { for: 'bite', feat: 'brink' }),
+  m('frenzy', 'Feeding frenzy', 'Eating without a pause makes every mouthful worth more, up to double.', 'The first mouthfuls are worth a third less.', 'A shark in a feeding frenzy will bite anything in front of it, the boat included.', { feat: 'fast' }),
+  m('virgin', 'Virgin birth', 'You need no mate. Call, and the eggs are there.', 'One less of your young hatches.', 'Komodo dragons, hammerhead sharks and turkeys have all hatched young that had no father.', { feat: 'old' }),
+  m('throes', 'Death throes', 'When one of your young dies, it bursts into a cloud of poison.', 'Your young have half their health.', 'Some termites, once cornered, tear themselves open and drown the enemy in glue.', { feat: 'extinct' }),
+  m('tail', 'Cast-off tail', 'Once in every sea, a deadly bite only gets your tail.', 'You have 1 less health.', 'A lizard drops its tail, a starfish its arm. The hunter gets a meal, and the owner gets away.', { feat: 'deaths' }),
+  m('ink', 'Black blood', 'A wound clouds the water, and hunters lose you in it.', 'You have 1 less health.', 'Horned lizards squirt blood from their eyes at coyotes. This is no stranger than that.', { feat: 'relict' }),
+  m('hurry', 'Never grow up', 'You need a fifth less food to outgrow a sea.', 'You have 2 less health.', 'An axolotl breeds without ever becoming an adult.', { feat: 'shore' }),
+  m('sun', 'Living on light', 'In the upper half of the sea you grow without eating.', 'In the lower half you swim 8% slower.', 'A green sea slug keeps the working parts of the algae it eats alive in its skin, and lies in the sun. How much good it does is still argued over.', { rare: true, feat: 'grazer' }),
+  m('static', 'Living spark', 'Every seven seconds, the next thing to bite you is answered with a shock.', 'You swim 7% slower.', 'No fossil shows one. An electric eel alive today can put out 860 volts.', { rare: true, feat: 'shock' }),
+  m('ghost', 'Glass body', 'Hunters have to come a third closer before they see you.', 'You have a quarter less health.', 'Arrow worms, young eels, glass frogs: being see-through has been invented again and again.', { rare: true, feat: 'clean' }),
+  m('cuckoo', 'Cuckoo', 'An egg waits for you in every new sea, and there is room for one more.', 'You never have young of your own around you.', 'A cuckoo builds no nest. There is a catfish that does the same to other fish.', { rare: true, feat: 'alone' }),
+  m('twin', 'Doubled genes', 'Every part on your body works as if it were one size bigger.', 'All food gives 30% less DNA.', 'Your own line copied its whole set of genes, probably twice, around this time. The spare copies learned new work.', { rare: true, feat: 'won' }),
+];
+export const MUT = Object.fromEntries(MUTS.map((x) => [x.key, x])) as Record<MutKey, Mutation>;
+
+/** Two mutations that make a third thing. */
+export type PairKey = 'swarm' | 'leviathan' | 'nothing' | 'thread' | 'reef' | 'plague' | 'cannon' | 'net' | 'last' | 'storm' | 'butcher' | 'engine';
+export interface Pair { key: PairKey; name: string; of: [MutKey, MutKey]; does: string }
+export const PAIRS: Pair[] = [
+  { key: 'swarm', name: 'The swarm', of: ['pack', 'clutch'], does: 'Your young bite more than twice as hard.' },
+  { key: 'leviathan', name: 'Leviathan', of: ['giant', 'thick'], does: 'Only giants and charging hunters can still hurt you much: all other bites do half.' },
+  { key: 'nothing', name: 'Nothing there', of: ['still', 'ghost'], does: 'You go unnoticed while swimming slowly too, and the bite from hiding does triple.' },
+  { key: 'thread', name: 'The red thread', of: ['dirty', 'drink'], does: 'Every wound you leave open bleeds into you.' },
+  { key: 'reef', name: 'Floating reef', of: ['sun', 'current'], does: 'You live on light at any depth.' },
+  { key: 'plague', name: 'Walking plague', of: ['toxin', 'warn'], does: 'Your bites are always poisoned, and a dash leaves a poison cloud.' },
+  { key: 'cannon', name: 'Cannonball', of: ['ram', 'wind'], does: 'Ramming does double, and gives the breath of the dash back.' },
+  { key: 'net', name: 'The living net', of: ['baleen', 'frenzy'], does: 'The frenzy climbs to three times.' },
+  { key: 'last', name: 'Last stand', of: ['cornered', 'tail'], does: 'Losing your tail leaves you with a third of your health, and furious.' },
+  { key: 'storm', name: 'Thunderhead', of: ['spite', 'static'], does: 'The spark is ready again in three seconds.' },
+  { key: 'butcher', name: 'Butcher', of: ['jaw', 'snap'], does: 'Every fourth bite tears out three times as much.' },
+  { key: 'engine', name: 'Furnace', of: ['hot', 'blood'], does: 'Killing keeps you warm: bloodlust lasts twice as long, and you no longer starve.' },
+];
+export const pairOf = (a: MutKey, has: Set<string> | MutKey[]) => { const h = has instanceof Set ? has : new Set<string>(has); return PAIRS.filter((p) => (p.of[0] === a && h.has(p.of[1])) || (p.of[1] === a && h.has(p.of[0]))); };
+
+// ── What opens more of them ──────────────────────────────────────────────────
+export type FeatKey = 'toxic' | 'giant' | 'giants' | 'killer' | 'brink' | 'fast' | 'old' | 'extinct' | 'deaths' | 'relict' | 'shore' | 'grazer' | 'shock' | 'clean' | 'alone' | 'won';
+/** What to do, once, in any counted run, to find the mutation that names it. */
+export const FEATS: Record<FeatKey, string> = {
+  toxic: 'Be poisoned by red algae five times in a run', giant: 'Kill a giant', giants: 'Kill three giants in one run', killer: 'Kill 60 animals in one run', brink: 'Kill a hunter with less than two health left', fast: 'Outgrow a sea in under 80 seconds',
+  old: 'Reach generation 6', extinct: 'Let a line go extinct', deaths: 'Die five times in one run', relict: 'Meet one of your own lost lines, and eat it', shore: 'Reach the end of the Cambrian', grazer: 'Eat 250 worth of plants in one run',
+  shock: 'Shock 12 animals with an electric organ in one run', clean: 'Outgrow a sea after the first without being wounded', alone: 'Outgrow two seas in a row without calling a mate', won: 'Outlive the Ordovician',
+};
+
+// ── What the sea is like this time ───────────────────────────────────────────
+export type CondKey = 'calm' | 'red' | 'two' | 'night' | 'thin' | 'hunted' | 'cold' | 'feast' | 'old' | 'storm' | 'refuge';
+export interface Cond { key: CondKey; name: string; risk: string; prize: string; easy?: boolean }
+export const CONDS: Cond[] = [
+  { key: 'calm', name: 'An ordinary year', risk: '', prize: '', easy: true },
+  { key: 'refuge', name: 'A quiet corner', risk: 'A third less DNA from food.', prize: 'Half as many hunters.', easy: true },
+  { key: 'feast', name: 'The great bloom', risk: 'Three more hunters than usual.', prize: 'Twice as much algae and plankton, and shoals everywhere.', easy: true },
+  { key: 'red', name: 'Red tide', risk: 'Much of the algae is toxic.', prize: '40% more DNA from everything.' },
+  { key: 'two', name: 'Two giants', risk: 'Two of them hunt here at once.', prize: 'The next mutation you choose is a rare one.' },
+  { key: 'night', name: 'Volcanic winter', risk: 'Ash has put out the light. You see a third less far.', prize: 'Animals drop their parts twice as often.' },
+  { key: 'thin', name: 'Bad air', risk: 'Breath comes back half as fast.', prize: 'You need a quarter less food to outgrow this sea.' },
+  { key: 'hunted', name: 'Hunting ground', risk: 'Four more hunters than usual.', prize: 'An extra egg when you leave.' },
+  { key: 'cold', name: 'Cold snap', risk: 'You swim 12% slower.', prize: 'The hunters slow down more than you.' },
+  { key: 'old', name: 'The old one', risk: 'The giant here has outlived everything: half again the health.', prize: 'Kill it and choose a mutation twice.' },
+  { key: 'storm', name: 'Storm season', risk: 'A current throws you back and forth.', prize: 'It brings carcasses down twice as often.' },
+];
+export const COND = Object.fromEntries(CONDS.map((x) => [x.key, x])) as Record<CondKey, Cond>;
+
+// ── The ladder ───────────────────────────────────────────────────────────────
+/** Each step adds its rule to all those below it. Outliving the Ordovician on one opens the next. 0 is the gentle one, 1 the ordinary one. */
+export const LADDER: { name: string; rule: string }[] = [
+  { name: 'Gentle', rule: 'Half damage, slower hunters, and five eggs.' },
+  { name: 'Fair', rule: 'Three eggs, and a sea that means it.' },
+  { name: 'Hard 1', rule: 'Hunters are faster.' },
+  { name: 'Hard 2', rule: 'One egg fewer.' },
+  { name: 'Hard 3', rule: 'Giants have a third more health.' },
+  { name: 'Hard 4', rule: 'The sea has already begun to answer you.' },
+  { name: 'Hard 5', rule: 'Dying costs all the DNA you have not passed on.' },
+  { name: 'Hard 6', rule: 'No quiet seas on offer.' },
+  { name: 'Hard 7', rule: 'Bites go deeper.' },
+  { name: 'Hard 8', rule: 'Two giants in every sea.' },
+];
+
+/** A line of the player's that died out, kept as a body. It can turn up again, gone wild. */
+export interface Relict { g: Genome; tier: number; muts: MutKey[]; name: string; by: string; at?: string; gens: number; won?: boolean; level: number; min: number }
+export interface Run {
+  level: number; eggs: number; muts: MutKey[]; open: MutKey[]; conds: CondKey[];
+  /** The choice in front of the player, if any: the sea waits. owed: choices still to come. */
+  draft: { from: From; picks: MutKey[] } | null; owed: From[]; seen: MutKey[];
+  /** The sea whose first brood has laid its egg, whose tail has been dropped, and counters for the feats. */
+  laid: number; tail: number; n: Record<string, number>; feats: FeatKey[]; relict: Relict | null; met: boolean; over: '' | 'lost' | 'won'; by: string;
+}
+export type From = 'birth' | 'sea' | 'giant' | 'relict' | 'rare';
+export const newRun = (level: number, open: MutKey[], relict: Relict | null = null): Run => ({ level, eggs: level === 0 ? 5 : level >= 3 ? 2 : 3, muts: [], open, conds: ['calm'], draft: null, owed: ['birth'], seen: [], laid: -1, tail: -1, n: {}, feats: [], relict, met: false, over: '', by: '' });
+/** Food needed to outgrow a sea in a counted run, as a share of the endless game's: a run has to fit in an evening. */
+export const PACE = [0.7, 0.8, 0.85, 0.9, 0.95, 1, 1, 1, 1, 1, 1];
+export const KIN_NAMES = ['of the long teeth', 'the patient', 'the unlucky', 'of the mud', 'the hungry', 'of the warm shelf', 'the thorned', 'the quick', 'the last', 'of the black water', 'the stubborn', 'the many'];
+
+// ── Between runs ─────────────────────────────────────────────────────────────
+export interface Meta { runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number }
+export const newMeta = (): Meta => ({ runs: 0, wins: 0, top: 1, feats: [], lines: [], far: 0, level: 1 });
+export const opened = (feats: FeatKey[]) => MUTS.filter((x) => !x.feat || feats.includes(x.feat)).map((x) => x.key);

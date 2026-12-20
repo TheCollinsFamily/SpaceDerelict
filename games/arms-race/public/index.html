@@ -15,7 +15,7 @@
   <div class="left">
     <h1><img src="art/u_logo.webp" alt="Arms Race"></h1>
     <p class="sub">545 million years ago, something grew teeth.</p>
-    <nav><button id="t-go" class="main" hidden></button><button id="t-new" class="main">New lineage</button><button id="t-log">Species book</button><button id="t-film">Watch the intro</button><button id="t-set">Settings</button><button id="t-quit">Quit</button></nav>
+    <nav><button id="t-go" class="main" hidden></button><button id="t-go2" hidden></button><button id="t-new" class="main">New lineage</button><button id="t-log">Species book</button><button id="t-lines">Mutations and lost lines</button><button id="t-film">Watch the intro</button><button id="t-set">Settings</button><button id="t-quit">Quit</button></nav>
   </div>
 </section>
 
@@ -24,14 +24,14 @@
     <h2>Choose your first animal</h2>
     <div id="s-plans"></div>
     <aside><canvas id="s-big" width="760" height="380"></canvas><div id="s-who"></div></aside>
-    <div class="bottom"><button id="s-back">Back</button><div class="seg" role="group" aria-label="Difficulty"><button id="s-easy">Easy</button><button id="s-normal">Normal</button><button id="s-hard">Hard</button></div><span id="s-hard-line"></span><button id="s-go" class="main">Hatch</button></div>
+    <div class="bottom"><button id="s-back">Back</button><div class="seg" role="group" aria-label="Kind of game"><button id="s-run">Extinction</button><button id="s-free">Endless</button></div><div id="s-step" class="seg"><button id="s-less" aria-label="Easier">−</button><b id="s-level"></b><button id="s-more" aria-label="Harder">+</button></div><div id="s-diff" class="seg" role="group" aria-label="Difficulty"><button id="s-easy">Easy</button><button id="s-normal">Normal</button><button id="s-hard">Hard</button></div><span id="s-hard-line"></span><button id="s-go" class="main">Hatch</button></div>
   </div>
 </section>
 
 <section id="hud" hidden>
   <div id="h-top"><b id="h-when"></b><span id="h-where"></span><em id="h-size"></em></div>
   <div id="h-sea"></div><div id="h-boss" hidden><b></b><div class="bar"><i></i></div><span></span></div>
-  <div id="h-life"><div id="h-hp"></div><div class="bar"><i id="h-breath"></i></div><div class="bar shock"><i id="h-charge"></i></div></div>
+  <div id="h-muts"></div><div id="h-life"><div id="h-eggs"></div><div id="h-hp"></div><div class="bar"><i id="h-breath"></i></div><div class="bar shock"><i id="h-charge"></i></div></div>
   <div id="h-prog"><div class="bar"><i id="h-grow"></i></div><div id="h-tiers"></div></div>
   <div id="h-gene"><div><b id="h-dna"></b><span>DNA</span></div><small id="h-loose"></small><button id="h-mate"></button></div>
   <div id="toasts"></div><div id="hint"></div><div id="banner"></div><div id="era"></div>
@@ -39,7 +39,13 @@
 
 <section id="fork" class="screen dim" hidden><div class="wide"><h2>You have outgrown this sea. Where now?</h2><div id="f-ways"></div></div></section>
 
-<section id="pause" class="screen dim" hidden><div class="box"><h2>Paused</h2><nav><button id="p-go" class="main">Keep swimming</button><button id="p-log">Species book</button><button id="p-set">Settings</button><button id="p-quit">Save and leave</button></nav></div></section>
+<section id="draft" class="screen" hidden><div class="wide"><h2 id="d-head"></h2><p id="d-sub"></p><div id="d-picks"></div><div class="foot"><div id="d-have"></div><button id="d-pass"></button></div></div></section>
+
+<section id="grave" class="screen" hidden><div class="wide"><div class="slab"><canvas id="g-body" width="1100" height="430"></canvas><div><small id="g-when"></small><h2 id="g-name"></h2><p id="g-how"></p><div id="g-nums"></div></div></div><div id="g-muts"></div><div id="g-new"></div><div class="foot"><button id="g-title">Title</button><button id="g-lines">Mutations and lost lines</button><button id="g-other">Choose another animal</button><button id="g-again" class="main"></button></div></div></section>
+
+<section id="lines" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>Mutations and lost lines</h2><span id="n-count"></span><button id="n-back">Back</button></div><div id="n-list"></div></div></section>
+
+<section id="pause" class="screen dim" hidden><div class="box"><h2>Paused</h2><nav><button id="p-go" class="main">Keep swimming</button><button id="p-log">Species book</button><button id="p-set">Settings</button><button id="p-quit">Save and leave</button></nav></div><div id="p-muts"></div></section>
 
 <section id="editor" hidden>
   <canvas id="ed-cv"></canvas>

@@ -11,7 +11,7 @@ export interface Anim { l: number; t: number; w: number; h: number; secs: number
 export interface Rig { w: number; h: number; top: number[]; bot: number[] }
 /** Animals with a painted 12-frame sheet. The others are one picture that the game bends and paddles itself. */
 export const ANIMS = raw.anims as Record<string, Anim>;
-export const RATIO = { ...raw.ratios, ...more.ratios } as Record<string, number>;
+export const RATIO = { ...raw.ratios, ...more.ratios, /* a lost line of the player's own */ relict: 0.28 } as Record<string, number>;
 /** The plain oval bodies: their pictures' outlines. */
 export const BODIES = more.bodies as Record<string, Rig>;
 export const PART_RATIO = more.parts as Record<string, number>;

@@ -39,7 +39,9 @@ function skinPic(g: Genome): HTMLCanvasElement | null { const n = 'b_' + g.plan,
 // ── Your body ────────────────────────────────────────────────────────────────
 interface Pt { x: number; y: number; a: number }
 const M = 46;
-export interface Pose { spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; amp?: number; dash?: number; hot?: number; charge?: number }
+export interface Pose { spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; amp?: number; dash?: number; hot?: number; charge?: number;
+  /** Mutations that show. */
+  look?: ReadonlySet<string> }
 export const straight = (g: Genome, x: number, y: number, len: number, phase = 0): Pose => ({ g, len: len * g.len, roll: 1, phase, bite: 0, spine: row(x, y, len * g.len, NODES) });
 const row = (x: number, y: number, len: number, n: number): V[] => Array.from({ length: n }, (_, i) => ({ x: x + len / 2 - i * len / (n - 1), y }));
 /** A chain of joints as a smooth line of M+1 points from snout (0) to tail (M), with the swimming wave in it. */
@@ -79,22 +81,40 @@ function edge(g: Genome, s: number, side: number) { if (!side) return 0; const r
 
 const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink']);
 export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
-  const g = p.g;
-  if (g.first) { const b = began(g).beast; beast(c, b, line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03), p.len, p.roll, p.phase * 0.16, p.bite > 0); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
+  const g = p.g, has = (k: string) => !!p.look?.has(k);
+  if (g.first) { if (has('ghost')) c.globalAlpha *= 0.5; const b = began(g).beast; beast(c, b, line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03), p.len, p.roll, p.phase * 0.16, p.bite > 0); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
   const L = line(p.spine, p.len, p.phase, p.amp ?? 0.045), r = BODIES[g.plan], W = p.len, tint = huedHsl(g), roll = abs(p.roll) < 0.3 ? 0.3 * (p.roll < 0 ? -1 : 1) : p.roll;
+  const wide = has('fat') ? 1.25 : 1; if (has('spite')) thorns(c, g, L, W * wide, roll);
   const put = (q: Placed, i: number) => {
-    const a = on(L, q.s), e = edge(g, q.s, q.side) * W;
+    const a = on(L, q.s), e = edge(g, q.s, q.side) * W * wide;
     c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, e * q.side * (PART[q.k].group === 'Organs' && q.k !== 'gill' ? 0.3 : 0.9));
     if (i === hover) { c.shadowColor = '#ffe9a8'; c.shadowBlur = 18; }
-    drawPart(c, q, W / g.len, tint, p); c.restore();
+    if (PART[q.k].group === 'Mouths') { if (has('jaw')) c.scale(1.5, 1.5); if (has('reach')) c.scale(1.4, 1.05); } drawPart(c, q, W / g.len, tint, p); c.restore();
   };
   g.parts.forEach((q, i) => { if (!FRONT.has(q.k)) put(q, i); });
   const img = skinPic(g);
   if (img) {
-    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 2.5), 40, 260), tall: (s) => girthAt(g, s) }; lay(c, img, L, o);
+    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 2.5), 40, 260), tall: (s) => girthAt(g, s) * wide }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); marks(c, g, L, W, wide, roll, has, p.phase);
     if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; lay(c, img, L, o); c.restore(); }
   }
   g.parts.forEach((q, i) => { if (FRONT.has(q.k)) put(q, i); });
+}
+/** A point of the flank: s from tail to snout, v from back (-1) to belly (1). */
+const flank = (g: Genome, L: Pt[], W: number, roll: number, s: number, v: number) => { const a = on(L, s), e = edge(g, s, v < 0 ? -1 : 1) * W * v * roll; return { x: a.x - sin(a.a) * e, y: a.y + cos(a.a) * e, a: a.a }; };
+function thorns(c: C2, g: Genome, L: Pt[], W: number, roll: number) { c.fillStyle = '#e9d9b4'; c.strokeStyle = 'rgba(40,20,10,.7)'; c.lineWidth = max(0.6, W * 0.004); for (let i = 0; i < 13; i++) for (const d of [-1, 1]) { const s = 0.08 + i * 0.068, p = flank(g, L, W, roll, s, d * 0.85), q = flank(g, L, W, roll, s + 0.03, d * 0.85), h = W * (0.055 + 0.03 * ((i * 7) % 3)), n = p.a + d * (roll < 0 ? -1 : 1) * PI * 0.62; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + cos(n) * h, p.y + sin(n) * h); c.lineTo(q.x, q.y); c.closePath(); c.fill(); c.stroke(); } }
+/** What a mutation leaves on the skin. */
+function marks(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number, has: (k: string) => boolean, t: number) {
+  const band = (s: number, col: string, w: number, bend = 0.02) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (let i = 0; i <= 8; i++) { const v = -0.88 + i * 0.22, p = flank(g, L, W * wide, roll, s + bend * (1 - v * v), v); i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); } c.stroke(); };
+  const spots = (n: number, col: string, r: number, seed: number) => { c.fillStyle = col; for (let i = 0; i < n; i++) { const p = flank(g, L, W * wide, roll, 0.08 + 0.84 * hash(i * 3.7 + seed), (hash(i * 9.1 + seed) - 0.5) * 1.35); c.beginPath(); c.arc(p.x, p.y, W * r * (0.5 + hash(i * 5.3 + seed)), 0, 7); c.fill(); } };
+  c.save(); c.lineCap = 'round';
+  if (has('thick')) for (let i = 0; i < 9; i++) { band(0.12 + i * 0.085, 'rgba(24,14,10,.55)', W * 0.016, 0.03); band(0.13 + i * 0.085, 'rgba(255,235,200,.22)', W * 0.008, 0.03); }
+  if (has('warn')) for (let i = 0; i < 6; i++) { c.lineCap = 'butt'; c.globalCompositeOperation = 'hard-light'; band(0.14 + i * 0.13, 'rgba(255,200,20,.9)', W * 0.05); c.globalCompositeOperation = 'multiply'; band(0.2 + i * 0.13, 'rgba(30,16,10,.9)', W * 0.034); c.globalCompositeOperation = 'source-over'; }
+  if (has('ink')) { c.globalCompositeOperation = 'multiply'; spots(26, 'rgba(26,18,48,.85)', 0.024, 4); c.globalCompositeOperation = 'source-over'; }
+  if (has('toxin')) { c.globalCompositeOperation = 'lighter'; spots(16, 'rgba(255,50,30,.5)', 0.016, 9); c.globalCompositeOperation = 'source-over'; }
+  if (has('sun')) { c.globalCompositeOperation = 'hard-light'; spots(44, 'rgba(50,170,40,.6)', 0.03, 1); c.globalCompositeOperation = 'source-over'; spots(14, 'rgba(190,255,120,.6)', 0.008, 6); }
+  if (has('hot')) { c.globalCompositeOperation = 'lighter'; const k = 0.75 + 0.25 * sin(t * 1.3); for (const [w, a] of [[0.1, 0.16], [0.05, 0.24], [0.018, 0.5]]) { c.strokeStyle = `rgba(255,86,24,${a * k})`; c.lineWidth = W * w; c.beginPath(); for (let i = 0; i <= 10; i++) { const p = on(L, 0.14 + i * 0.072); i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); } c.stroke(); } }
+  if (has('static')) { c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(150,215,255,.85)'; c.lineWidth = max(1, W * 0.009); for (let i = 0; i < 3; i++) { const p = flank(g, L, W * wide, roll, random() * 0.9, random() * 1.8 - 0.9); if (random() < 0.5) zig(c, p.x, p.y, W * 0.16); } }
+  c.restore();
 }
 const OUTWARD = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hairs', 'slime', 'venom', 'pigment', 'spine', 'cilia', 'gill', 'shock', 'ribbon', 'stalk', 'lateral', 'glow', 'chamber', 'enroll']), NATIVE = new Set<PartKey>(['tail', 'flagellum', 'grasp', 'hooks', 'mandible', 'cone', 'probo', 'pore', 'flaps', 'rasp', 'gnath', 'comb', 'leg', 'bristle', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'paddle', 'pouch', 'ink']);
 /**
@@ -192,7 +212,9 @@ const hash = (n: number) => { const s = sin(n * 127.1 + 311.7) * 43758.5453; ret
 export class Scene {
   cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; meX = 0; meY = 0; now = 0; shoals: { id: string; x: number; y: number; v: number; n: number; s: number }[] = []; sightNow = 300; mag = 1.3; shift = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { for (let i = 0; i < 130; i++) this.snow.push({ x: random() * 2400, y: random() * 1400, z: 0.4 + random() * 1 }); }
-  snap(s: Sim) { this.cam.x = s.me.x; this.cam.y = s.me.y; this.fx = []; }
+  /** The mutations of the lost line that is about. */
+  ghost: ReadonlySet<string> = new Set();
+  snap(s: Sim) { this.ghost = new Set(s.run?.relict?.muts ?? []); this.cam.x = s.me.x; this.cam.y = s.me.y; this.fx = []; }
   toWorld(px: number, py: number) { return { x: this.cam.x + (px - this.cv.width / 2) / this.z, y: this.cam.y + (py - this.cv.height / 2) / this.z }; }
   toScreen(x: number, y: number) { return { x: (x - this.cam.x) * this.z + this.cv.width / 2, y: (y - this.cam.y) * this.z + this.cv.height / 2 }; }
 
@@ -230,9 +252,9 @@ export class Scene {
     if (D > FLOOR - 40) { for (const n of vis) if (n.b.life !== 'fixed' && !n.frozen) this.shade(n.x, n.y, n.len); this.shade(me.spine[6].x, me.spine[6].y, me.len); }
     for (const n of vis) this.npc(n);
     for (const k of s.clouds) if (k.ink) this.cloud(k.x, k.y, k.r * 1.3, '#0d0a1c', 0.95 * min(1, k.t / 2));
-    if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier); }
-    for (const b of s.brood) this.kin(b, s.tier);
-    if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; this.kin(me, s.tier); c.globalAlpha = 1; if (me.shockT > 0) this.arcs(me); }
+    if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier, s.look); }
+    for (const b of s.brood) this.kin(b, s.tier, s.look);
+    if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; this.kin(me, s.tier, s.look); c.globalAlpha = 1; if (me.shockT > 0) this.arcs(me); }
     this.particles(dt, L, R, U, D);
     this.front(T.props, L, R, D, s);
     if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }
@@ -311,7 +333,8 @@ export class Scene {
     if (n.frozen) { this.digging(n); return; }
     if (n.apex && n.tell > 0) { const h = n.spine[0], R = n.len * 0.55, g = c.createRadialGradient(h.x, h.y, 4, h.x, h.y, R); g.addColorStop(0, `rgba(255,110,60,${0.35 + 0.3 * sin(t * 40)})`); g.addColorStop(1, 'rgba(255,80,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, R, 0, 7); c.fill(); }
     if (n.move === 'suck') this.inhale(n); if (n.move === 'reach' || n.move === 'haul') this.arms(n);
-    c.save(); if (n.move === 'burst') { c.beginPath(); c.rect(n.x - 2000, TOP - 400, 4000, FLOOR + 10 - TOP + 400); c.clip(); } if (n.move === 'fade') c.globalAlpha = 0.14; this.animal(n, id, t); c.restore();
+    if (n.g) { const R = n.len * 0.9, g = c.createRadialGradient(n.x, n.y, 10, n.x, n.y, R); g.addColorStop(0, 'rgba(255,120,90,.3)'); g.addColorStop(1, 'rgba(255,80,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.fill(); drawBody(c, { g: n.g, spine: n.spine, len: n.len, roll: n.roll, phase: t * 3, bite: n.state === 'lunge' ? 0.2 : 0, look: this.ghost }, 0); }
+    c.save(); if (n.move === 'burst') { c.beginPath(); c.rect(n.x - 2000, TOP - 400, 4000, FLOOR + 10 - TOP + 400); c.clip(); } if (n.move === 'fade') c.globalAlpha = 0.14; if (!n.g) this.animal(n, id, t); c.restore();
     if (n.stun > 0) { c.strokeStyle = 'rgba(170,230,255,.8)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) zig(c, n.x + (random() - 0.5) * n.len * 0.7, n.y + (random() - 0.5) * n.len * 0.3, 40); }
     if (n.hp < n.max && n.hp > 0 && n.seen > 0 && !n.apex) { const w = clamp(n.len * 0.5, 34, 130), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 16; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(n.x - w / 2, y, w, 4); c.fillStyle = '#e8dcc0'; c.fillRect(n.x - w / 2, y, w * clamp(n.hp / n.max, 0, 1), 4); }
   }
@@ -340,7 +363,7 @@ export class Scene {
   }
   /** The same drawing again, added on top: a flash exactly the shape of the animal. */
   glow(go: () => void) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; go(); c.restore(); }
-  kin(b: Body, tier: number) { drawBody(this.c, { spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier); }
+  kin(b: Body, tier: number, look?: ReadonlySet<string>) { drawBody(this.c, { look, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier); }
   arcs(b: Body) { const c = this.c, m = b.spine[6]; c.strokeStyle = `rgba(190,235,255,${b.shockT * 2})`; c.lineWidth = 2.5; for (let i = 0; i < 9; i++) { const a = random() * 6.28, r = 90 + random() * 170; c.beginPath(); c.moveTo(m.x, m.y); for (let k = 1; k <= 6; k++) c.lineTo(m.x + cos(a) * r * k / 6 + (random() - 0.5) * 34, m.y + sin(a) * r * k / 6 + (random() - 0.5) * 34); c.stroke(); } }
   particles(dt: number, L: number, R: number, U: number, D: number) {
     const c = this.c; for (const f of this.fx) {
