@@ -8,11 +8,14 @@ The art in `promo/covers/` carries the painted logo. Remake it with `python tool
 
 How the page is filled, reviewed and published, with every trap met so far: `C:\Users\Merry\dev\space-derelict\games\broodfall\promo\STEAM-PAGE.md`.
 
-## Where it stands (2026-12-19)
+## Where it stands (2026-12-20)
 
 - Partner account: The Pragmatist Foundation (PartnerID 304682, Steam login `pragmatistfoundation`), the one that owns Broodfall (5509240).
 - Its one app credit went to Broodfall, so a new app needs another $100 Steam Direct fee, unless a credit has been bought since. Not checked: the
   browser was signed in as `merrymilkman`, whose own partner sign-up shows "Identity Could Not Be Verified" and cannot create apps.
+- Dec 20 2026: Collins asked for the page to be made wishlistable, on the account that published Broodfall. Chrome was still signed in as
+  `merrymilkman` (Steamworks has no account switcher), so he has to sign in as `pragmatistfoundation`. Numbers in the text below counted from the
+  code that day: 204 species, 25 seas, 43 parts, 60 mutations, 27 starting animals (9 open, 18 to unlock).
 - App: NOT created. Store page: NOT started on Steam.
 
 ## Basic info
@@ -36,7 +39,7 @@ Every claim here is in the game today. Nothing planned is mentioned.
 Before dinosaurs, before fish with bones, before anything had walked on land, animals invented eyes, jaws, armor and the chase. You are one of them.
 
 [h2]EAT, KILL, STEAL[/h2]
-Begin as one of nine real animals, 5 millimetres long: a carnivore, a herbivore or an omnivore. Nine more open as you eat them. Swim with the mouse, dash to strike or escape. Kill something with spines and spines are yours to grow.
+Begin as one of nine real animals, 5 millimetres long: a carnivore, a herbivore or an omnivore. Eighteen more open as you eat them. Swim with the mouse, dash to strike or escape. Kill something with spines and spines are yours to grow.
 
 [h2]BUILD YOUR BODY[/h2]
 [list]
@@ -50,7 +53,7 @@ Begin as one of nine real animals, 5 millimetres long: a carnivore, a herbivore 
 Bite soft things and the next generation grows shells. Outrun everything and the hunters learn to aim. Every time you rebuild yourself, so does everyone else.
 
 [h2]OUTGROW YOUR HUNTERS[/h2]
-Hunters lunge, then tire. Time it, or come back bigger. Each time you outgrow a sea the view pulls back, and the giant that was a shadow in the distance becomes lunch.
+Hunters draw back, lunge, then tire. Time it, or come back bigger. Animals see ahead and poorly behind, so come up slowly from the back, pounce, and the first bite counts double. Each time you outgrow a sea the view pulls back, and the giant that was a shadow in the distance becomes lunch.
 
 [h2]GIANTS[/h2]
 Every sea has one. Some charge, some drink the water you are swimming in, some come up through the sand, and some reach out and reel you in. Make one miss, and it is yours.
@@ -71,7 +74,8 @@ Two liberties are labelled in the game itself: venom on anything but a jellyfish
 ## Images
 
 All in `C:\Users\Merry\dev\space-derelict\games\arms-race\promo\covers\`, named by slot and size. Screenshots, 1920 x 1080, real frames:
-`C:\Users\Merry\dev\space-derelict\games\arms-race\promo\screenshots\`. Remake them with `node tools/store-shots.cjs`. Trailer: none (the intro film, `public/film/intro.webm`, could open one). Not required for Coming Soon.
+`C:\Users\Merry\dev\space-derelict\games\arms-race\promo\screenshots\`. Remake them with `node tools/build.cjs && node tools/store-shots.cjs` (16 s; last made Dec 20 2026 from commit 56e632b2).
+Upload order: 07-emu, 08-editor, 13-mutation, 06-last-sea, 04-burgess, 05-marble, 03-chengjiang, 10-fezouata, 01-choose, 09-species-card, 12-ice. All ages: 08, 04, 05, 01, 09 (no blood in them). Trailer: none (the intro film, `public/film/intro.webm`, could open one). Not required for Coming Soon.
 
 ## Content survey (proposed answers; Collins confirms)
 
