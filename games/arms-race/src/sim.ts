@@ -743,10 +743,10 @@ export class Sim {
     const ice = this.ice; if (ice && !this.done) {
       // Pressed from above by the ice and from below by the dead water, while everything starving comes for you.
       ice.t += dt; const long = 40 + 5 * ice.wave;
-      if (!ice.calm) { const lo = TOP + min(1750, 1000 + 250 * ice.wave) + 120 * sin(this.time * 0.35), hi = max(lo + 560, FLOOR - min(1400, 800 + 200 * ice.wave)); ice.lid += (lo - ice.lid) * min(1, dt * 0.3); ice.floor += (hi - ice.floor) * min(1, dt * 0.25);
+      if (!ice.calm) { const lo = TOP + min(1750, 1000 + 250 * ice.wave) + 120 * sin(this.time * 0.35), hi = max(lo + max(520, 820 - 70 * ice.wave), FLOOR - min(1400, 800 + 200 * ice.wave)); ice.lid += (lo - ice.lid) * min(1, dt * 0.3); ice.floor += (hi - ice.floor) * min(1, dt * 0.25);
         if ((ice.spawn -= dt) <= 0) { ice.spawn = max(1.4, 7 - 1.2 * ice.wave); this.starving(); }
         if (ice.t > long) { ice.calm = true; ice.t = 0; this.shore = true; if (this.run) this.run.ice = max(this.run.ice ?? 0, ice.wave); this.evs.push({ k: 'ice', on: 'calm', n: ice.wave }); } }
-      else { ice.lid += (TOP - 300 - ice.lid) * min(1, dt * 0.5); ice.floor += (FLOOR + 400 - ice.floor) * min(1, dt * 0.3); if (ice.t > 22 && me.y > TOP + 400) this.wave(); }
+      else { ice.lid += (TOP - 300 - ice.lid) * min(1, dt * 0.5); ice.floor += (FLOOR + 400 - ice.floor) * min(1, dt * 0.3); if (ice.t > 30 && me.y > TOP + 400) this.wave(); }
       this.lid = ice.lid; this.anoxia = ice.floor;
       if (this.deadT <= 0 && !ice.calm && (me.y < this.lid || me.y > this.anoxia)) { me.breath = max(0, me.breath - dt * (0.55 / (1 + me.st.gills * 0.35))); if (me.breath <= 0) this.hurt(me, 1, me.y < this.lid ? 'the ice' : 'the dead water', me.x, me.y, false); }
     }
