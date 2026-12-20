@@ -10,6 +10,7 @@ import { bondFx, bondOf, bondStats, driven, follow, help, Mine, Scent, Shot, ste
 import { sense, startTerror, stepTerror, Terror, TerrorEv, TerrorKey } from './terror';
 import { shapeOf, SHAPES } from './shapes';
 import { BODY_PLANS, BUILD, buildCost, buildOf, buildStats, guardAt, Layer } from './bodies';
+import type { Guest } from './deep';
 import { COND, CondKey, CONDS, DEAL, FeatKey, From, MUT, MutKey, PACE, PAIRS, PairKey, pairOf, Relict, Run } from './run';
 export type { Placed };
 
@@ -171,7 +172,7 @@ export interface Snap { tier: number; gen: number; g: Genome }
 export type Difficulty = 'easy' | 'normal' | 'hard';
 /** use: the buttons with weapons on them that are down. */
 export interface Input { dx: number; dy: number; dash: boolean; shock: boolean; use?: Slot[] }
-export interface Save { v: 2; g: Genome; tier: number; growth: number; dna: number; banked: number; gen: number; parts: PartKey[]; log: Record<string, number>; hist: Snap[]; diff: Difficulty; time: number; plant: number; meat: number; kills: number; deaths: number; done: boolean; sites?: number[]; giant?: string; answers?: Partial<Record<AnswerKey, number>>; press?: Partial<Record<AnswerKey, number>>; fork?: Way[]; run?: Run }
+export interface Save { v: 2; g: Genome; tier: number; growth: number; dna: number; banked: number; gen: number; parts: PartKey[]; log: Record<string, number>; hist: Snap[]; diff: Difficulty; time: number; plant: number; meat: number; kills: number; deaths: number; done: boolean; sites?: number[]; giant?: string; answers?: Partial<Record<AnswerKey, number>>; press?: Partial<Record<AnswerKey, number>>; fork?: Way[]; run?: Run; /** What lives inside the line's cells since the deep past: mitochondria, a chloroplast, a spirochete. */ inner?: Guest[] }
 export interface Way { site: number; giant: string; cond?: CondKey }
 
 const DIFF = { easy: { hurt: 0.5, speed: 0.88, lose: 0 }, normal: { hurt: 1.5, speed: 1.04, lose: 0.5 }, hard: { hurt: 2, speed: 1.12, lose: 1 } } as const;
@@ -225,6 +226,10 @@ export class Sim {
   get hidden() { return this.t.still > 1.2; }
   /** What a body of this line can do: its parts, and what the line has become. */
   stat(g: Genome): Stats {
+    const s = this.stat0(g), i = this.inner, mito = i.filter((x) => x === 'mito').length; if (!i?.length) return s;
+    return { ...s, speed: s.speed * (1 + 0.04 * mito) * (i.includes('spiro') ? 1.05 : 1), breathBack: s.breathBack * (1 + 0.1 * mito), turn: s.turn * (i.includes('spiro') ? 1.15 : 1), heal: s.heal * (i.includes('chloro') ? 1.3 : 1), food: s.food * (i.includes('chloro') ? 1.1 : 1) };
+  }
+  private stat0(g: Genome): Stats {
     if (!this.run) return stats(g, this.tier ?? 0); const m = (k: MutKey) => this.mu.has(k); let up = g;
     if (m('twin')) { up = cloneGenome(g); if (up.first) return this.mutate(stats(g, this.tier), g); up.parts.forEach((p) => { p.size = min(4, p.size + 1); }); } return this.mutate(stats(up, this.tier), up);
   }
@@ -266,7 +271,7 @@ export class Sim {
   has(k: AnswerKey) { return this.answers[k] ?? 0; }
   push(k: AnswerKey, n = 1) { this.press[k] = (this.press[k] ?? 0) + n; }
   /** Rescaling after growing: what is still to be shrunk (1 = nothing). */
-  zoomLeft = 1; anoxia = FLOOR + 400; /** What presses down from above in the last seas (the ice, or the open air): nothing can breathe over this line. */ lid = TOP - 400; unseen = false; slide: { t: number; top: number } | null = null; nextEvent = 45; moultT = 30; deadT = 0; shore = false; spawnT = 0; foodT = 0; quiet = 0;
+  inner: Guest[] = []; zoomLeft = 1; anoxia = FLOOR + 400; /** What presses down from above in the last seas (the ice, or the open air): nothing can breathe over this line. */ lid = TOP - 400; unseen = false; slide: { t: number; top: number } | null = null; nextEvent = 45; moultT = 30; deadT = 0; shore = false; spawnT = 0; foodT = 0; quiet = 0;
 
   constructor(g: Genome, diff: Difficulty, site = 0, run: Run | null = null) {
     this.sites = [site]; this.diff = diff; this.run = run; this.tally(); this.me = this.body(g, 0, 300, 100);
@@ -282,11 +287,11 @@ export class Sim {
   static load(old: Save): Sim {
     const s = upgrade(old);
     const m = new Sim(s.g, s.diff);
-    Object.assign(m, { run: s.run ?? null, tier: s.tier, growth: s.growth, dna: s.dna, banked: s.banked, gen: s.gen, log: s.log, hist: s.hist, time: s.time, plant: s.plant, meat: s.meat, kills: s.kills, deaths: s.deaths, done: s.done && s.tier >= LAST, sites: s.sites ?? [], answers: s.answers ?? {}, press: s.press ?? {} }); m.giant = s.giant ?? m.T.giants[0]; m.tally(); m.called = s.gen > 1; s.g = bare(s.g); if (!s.g.first) for (let i = 0; i < 14 && !fits(s.g, m.tier); i++) s.g.more = (s.g.more ?? 0) + 1;
+    Object.assign(m, { run: s.run ?? null, tier: s.tier, growth: s.growth, dna: s.dna, banked: s.banked, gen: s.gen, log: s.log, hist: s.hist, time: s.time, plant: s.plant, meat: s.meat, kills: s.kills, deaths: s.deaths, done: s.done && s.tier >= LAST, sites: s.sites ?? [], answers: s.answers ?? {}, press: s.press ?? {}, inner: s.inner ?? [] }); m.giant = s.giant ?? m.T.giants[0]; m.tally(); m.called = s.gen > 1; s.g = bare(s.g); if (!s.g.first) for (let i = 0; i < 14 && !fits(s.g, m.tier); i++) s.g.more = (s.g.more ?? 0) + 1;
     m.parts = new Set(s.parts); m.me = m.body(s.g, 0, 300, m.size()); m.npcs = []; m.food = []; m.populate(true); m.shore = !m.done && m.growth >= m.need && (m.tier === SHORE || m.tier === LAST);
     if (s.fork) { m.fork = s.fork; m.evs.push({ k: 'fork' }); } if (m.run?.draft) m.evs.push({ k: 'draft' }); else m.deal(); return m;
   }
-  save(): Save { return { v: 2, g: bare(this.me.g), tier: this.tier, growth: this.growth, dna: this.dna, banked: this.banked, gen: this.gen, parts: [...this.parts], log: this.log, hist: this.hist, diff: this.diff, time: this.time, plant: this.plant, meat: this.meat, kills: this.kills, deaths: this.deaths, done: this.done, sites: this.sites, giant: this.giant, answers: this.answers, press: this.press, ...(this.fork ? { fork: this.fork } : {}), ...(this.run ? { run: this.run } : {}) }; }
+  save(): Save { return { v: 2, g: bare(this.me.g), tier: this.tier, growth: this.growth, dna: this.dna, banked: this.banked, gen: this.gen, parts: [...this.parts], log: this.log, hist: this.hist, diff: this.diff, time: this.time, plant: this.plant, meat: this.meat, kills: this.kills, deaths: this.deaths, done: this.done, sites: this.sites, giant: this.giant, answers: this.answers, press: this.press, ...(this.fork ? { fork: this.fork } : {}), ...(this.run ? { run: this.run } : {}), ...(this.inner.length ? { inner: this.inner } : {}) }; }
 
   /** How hard things bite at this step. It stops climbing so steeply once the Cambrian is over. */
   get might() { return min(7, this.tier) + max(0, this.tier - 7) * 0.35; }

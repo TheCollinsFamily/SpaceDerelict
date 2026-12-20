@@ -202,7 +202,7 @@ export const PACE = [0.7, 0.8, 0.85, 0.9, 0.95, 1, 1, 1, 1, 1, 1];
 export const KIN_NAMES = ['of the long teeth', 'the patient', 'the unlucky', 'of the mud', 'the hungry', 'of the warm shelf', 'the thorned', 'the quick', 'the last', 'of the black water', 'the stubborn', 'the many'];
 
 // ── Between runs ─────────────────────────────────────────────────────────────
-export interface Meta { runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number; /** What has been counted toward the deeds so far, the batches opened, and the animals opened to begin as. */ deeds?: Partial<Record<DeedKey, number>>; /** Body plans built at least once. */ plans?: string[]; batches?: BatchKey[]; starts?: string[] }
+export interface Meta { runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number; /** What has been counted toward the deeds so far, the batches opened, and the animals opened to begin as. */ deeds?: Partial<Record<DeedKey, number>>; /** Body plans built at least once. */ plans?: string[]; batches?: BatchKey[]; starts?: string[]; /** Times through the deep past, and the origins of life tried. */ deep?: number; origins?: string[] }
 /** Cards in a choice. */
 export const DEAL = 4;
 export const newMeta = (): Meta => ({ runs: 0, wins: 0, top: 1, feats: [], lines: [], far: 0, level: 1 });
