@@ -1,5 +1,6 @@
 /** Draws the deep past (deep.ts): a world of molecules and single cells, the rewind into it, and its own small HUD. */
 import { Deep, DeepEv, INVENT, STAGES, Thing } from './deep';
+import { ORIGINS } from './origins';
 type C2 = CanvasRenderingContext2D;
 const { cos, sin, PI, min, max, hypot, random, floor } = Math, TAU = PI * 2;
 const LETTER = ['#ff7a7a', '#ffd96a', '#7ae4ff', '#9dff86'];
@@ -7,7 +8,7 @@ interface Fx { x: number; y: number; t: number; k: 'spark' | 'ring' | 'hurt' | '
 const motes = Array.from({ length: 90 }, () => ({ x: random() * 3000, y: random() * 2000, z: 0.3 + random() * 0.9, r: 0.6 + random() * 1.6 }));
 
 export class DeepView {
-  fx: Fx[] = []; cam = { x: 0, y: 0 }; z = 1; shake = 0; say = ''; sayT = 0;
+  fx: Fx[] = []; cam = { x: 0, y: 0 }; z = 1; shake = 0; say = ''; sayT = 0; /** Seconds left of the move out from the film's last frame, where the cell fills the middle of the screen. */ intro = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) {}
   /** What happened in the cell's world, drawn. */
   hear(e: DeepEv) {
@@ -20,11 +21,13 @@ export class DeepView {
     }
   }
   draw(d: Deep, dt: number) {
-    const { c, cv } = this, W = cv.width, H = cv.height, me = d.me, st = d.stage, t = d.time; this.z = H / (st ? 1100 : 950) * (1 + 0.25 * (1 - min(1, me.r / 40)));
+    const { c, cv } = this, W = cv.width, H = cv.height, me = d.me, st = d.stage, t = d.time; const play = H / (st ? 600 : 430), close = H * 0.17 / me.r, k = this.intro > 0 ? (this.intro -= dt, max(0, this.intro) / 4) : 0, e = k * k * (3 - 2 * k); this.z = play + (close - play) * e; if (k > 0) { this.cam.x = me.x; this.cam.y = me.y; }
     this.cam.x += (me.x - this.cam.x) * min(1, dt * 5); this.cam.y += (me.y - this.cam.y) * min(1, dt * 5); this.shake = max(0, this.shake - dt * 30);
     // Water.
-    const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, hypot(W, H) * 0.6); if (st) { g.addColorStop(0, '#12404a'); g.addColorStop(1, '#03141c'); } else { g.addColorStop(0, '#0b2e33'); g.addColorStop(1, '#020b0e'); } c.fillStyle = g; c.fillRect(0, 0, W, H);
-    if (st) { c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const x = ((i * 613 - this.cam.x * 0.15) % (W + 400) + W + 400) % (W + 400) - 200; c.fillStyle = `rgba(150,230,220,${0.025 + 0.015 * sin(t * 0.4 + i)})`; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 140, 0); c.lineTo(x + 320, H); c.lineTo(x + 60, H); c.fill(); } c.restore(); }
+    const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, hypot(W, H) * 0.6); if (st) { g.addColorStop(0, '#16505a'); g.addColorStop(1, '#03141c'); } else { g.addColorStop(0, '#11414a'); g.addColorStop(1, '#03111a'); } c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // Soft out-of-focus specks and light from above, as in the films.
+    c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 14; i++) { const m = motes[i], x = ((m.x * 1.3 - this.cam.x * 0.08) % (W + 300) + W + 300) % (W + 300) - 150, y = ((m.y - this.cam.y * 0.08 + t * 3) % (H + 300) + H + 300) % (H + 300) - 150, R = (18 + m.r * 22) * H / 900, bg = c.createRadialGradient(x, y, 0, x, y, R); bg.addColorStop(0, 'rgba(170,220,230,.10)'); bg.addColorStop(0.7, 'rgba(170,220,230,.05)'); bg.addColorStop(1, 'rgba(170,220,230,0)'); c.fillStyle = bg; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); } c.restore();
+    { c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const x = ((i * 613 - this.cam.x * 0.15) % (W + 400) + W + 400) % (W + 400) - 200; c.fillStyle = `rgba(150,230,220,${0.025 + 0.015 * sin(t * 0.4 + i)})`; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 140, 0); c.lineTo(x + 320, H); c.lineTo(x + 60, H); c.fill(); } c.restore(); }
     for (const m of motes) { const x = ((m.x - this.cam.x * m.z * 0.5) % W + W) % W, y = ((m.y - this.cam.y * m.z * 0.5 + t * 6 * m.z) % H + H) % H; c.fillStyle = `rgba(190,240,230,${0.12 * m.z})`; c.beginPath(); c.arc(x, y, m.r * m.z * 1.5, 0, TAU); c.fill(); }
     c.save(); c.translate(W / 2 + (random() - 0.5) * this.shake, H / 2 + (random() - 0.5) * this.shake); c.scale(this.z, this.z); c.translate(-this.cam.x, -this.cam.y);
     // Warm water.
@@ -66,7 +69,8 @@ export class DeepView {
   bubble(r: number, t: number, col: string, fill: number) {
     const c = this.c, g = c.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r); g.addColorStop(0, 'rgba(220,250,255,.22)'); g.addColorStop(0.85, 'rgba(120,200,215,.08)'); g.addColorStop(1, 'rgba(200,245,255,.35)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
     c.strokeStyle = 'rgba(210,245,255,.75)'; c.lineWidth = 2; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, r * 0.8, PI * 1.1, PI * 1.45); c.stroke();
-    c.strokeStyle = col; c.shadowColor = col; c.shadowBlur = 8; c.lineWidth = 2.2; c.beginPath(); const n = 30 + min(40, fill * 2); for (let i = 0; i <= n; i++) { const k = i / n, a = k * TAU * 2.2 + t * 0.6, q = r * (0.15 + 0.45 * k) * (0.85 + 0.15 * sin(k * 20 + t)); i ? c.lineTo(cos(a) * q, sin(a) * q) : c.moveTo(cos(a) * q, sin(a) * q); } c.stroke(); c.shadowBlur = 0;
+    // The strand: a chain of glowing beads, one more for every letter taken in, as in the films.
+    const n = 12 + min(14, floor(fill / 2)), b = r * 0.095; c.shadowColor = col; c.shadowBlur = 10; for (let i = 0; i < n; i++) { const k = i / (n - 1), y = (k - 0.5) * r * 1.15, x = sin(k * PI * 2.4 + t * 0.8) * r * 0.26; c.fillStyle = col; c.beginPath(); c.arc(x, y, b, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,250,220,.7)'; c.beginPath(); c.arc(x - b * 0.3, y - b * 0.3, b * 0.4, 0, TAU); c.fill(); } c.shadowBlur = 0;
   }
   cell(d: Deep) {
     const c = this.c, me = d.me, h = d.has, t = d.time, r = me.r; c.save(); c.translate(me.x, me.y);
@@ -78,7 +82,7 @@ export class DeepView {
     if (h.has('whip')) { c.strokeStyle = 'rgba(240,250,255,.85)'; c.lineWidth = 2.6; c.beginPath(); for (let i = 0; i <= 34; i++) { const x = r + i * 2.6, y = sin(i * 0.35 - me.spin * 10) * i * 0.35; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
     if (h.has('pili')) { c.strokeStyle = 'rgba(220,240,230,.6)'; c.lineWidth = 1; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.3; c.beginPath(); c.moveTo(cos(a) * r, sin(a) * r); c.lineTo(cos(a) * (r + 16 + 6 * sin(t * 3 + i)), sin(a) * (r + 16)); c.stroke(); } }
     if (h.has('cilia')) this.hairs(r, r, 40, me.spin, 'rgba(230,250,255,.7)');
-    if (d.stage === 0) { this.bubble(r, t, '#9ff0ff', me.got); if (h.has('wall')) { c.strokeStyle = 'rgba(200,180,140,.8)'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, r + 4, 0, TAU); c.stroke(); } if (h.has('pump')) { c.fillStyle = '#ffb070'; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; c.beginPath(); c.arc(cos(a) * r, sin(a) * r, 2.2, 0, TAU); c.fill(); } } if (h.has('dna')) { c.strokeStyle = 'rgba(150,200,255,.7)'; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, r * 0.3, 0, TAU); c.stroke(); } }
+    if (d.stage === 0) { this.bubble(r, t, '#ffc860', me.got); if (h.has('wall')) { c.strokeStyle = 'rgba(200,180,140,.8)'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, r + 4, 0, TAU); c.stroke(); } if (h.has('pump')) { c.fillStyle = '#ffb070'; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; c.beginPath(); c.arc(cos(a) * r, sin(a) * r, 2.2, 0, TAU); c.fill(); } } if (h.has('dna')) { c.strokeStyle = 'rgba(150,200,255,.7)'; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, r * 0.3, 0, TAU); c.stroke(); } }
     else {
       // A true cell: membrane, a nucleus, and what lives inside.
       const wob = h.has('pseudo') ? 0.12 : 0.03; c.fillStyle = 'rgba(160,215,220,.2)'; c.strokeStyle = 'rgba(215,245,250,.85)'; c.lineWidth = 2.4; c.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, q = r * (1 + wob * sin(a * 3 + t * 1.5) + wob * 0.6 * sin(a * 5 - t)); i ? c.lineTo(cos(a) * q, sin(a) * q) : c.moveTo(cos(a) * q, sin(a) * q); } c.closePath(); c.fill(); c.stroke();
@@ -94,7 +98,7 @@ export class DeepView {
     c.restore();
   }
   hud(d: Deep, dt: number) {
-    const { c, cv } = this, W = cv.width, H = cv.height, u = H / 900, S = STAGES[d.stage], me = d.me; c.save(); c.textAlign = 'center'; c.fillStyle = '#e8dcc0'; c.font = `600 ${26 * u}px Georgia, serif`; c.fillText(`${S.title}`, W / 2, 46 * u); c.font = `${15 * u}px Georgia, serif`; c.fillStyle = 'rgba(232,220,192,.7)'; c.fillText(`${S.ma.toLocaleString('en')} million years ago \u00b7 ${S.where}`, W / 2, 70 * u);
+    const { c, cv } = this, W = cv.width, H = cv.height, u = H / 900, S = STAGES[d.stage], me = d.me; c.save(); c.textAlign = 'center'; c.fillStyle = '#e8dcc0'; c.font = `600 ${26 * u}px Georgia, serif`; c.fillText(`${S.title}`, W / 2, 46 * u); c.font = `${15 * u}px Georgia, serif`; c.fillStyle = 'rgba(232,220,192,.7)'; const o = ORIGINS.find((x) => x.key === d.origin); c.fillText(`${S.ma.toLocaleString('en')} million years ago \u00b7 ${!d.stage && o ? o.name + ', one idea of how it began' : S.where}`, W / 2, 70 * u);
     const bw = 360 * u, bx = W / 2 - bw / 2, by = 86 * u; c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(bx, by, bw, 10 * u); c.fillStyle = d.open ? '#e6c8ff' : '#9ff0ff'; c.fillRect(bx, by, bw * (d.open ? 1 : min(1, me.got / d.need)), 10 * u);
     c.font = `${14 * u}px Georgia, serif`; c.fillStyle = '#e8dcc0'; c.fillText(d.open ? (d.stage ? 'The daughters stay together\u2026' : 'Ready: now take in a purple bacterium alive') : `Divide ${d.div + 1} of 3`, W / 2, by + 30 * u);
     // Life and breath, low left.
@@ -103,7 +107,7 @@ export class DeepView {
     c.textAlign = 'right'; c.font = `${14 * u}px Georgia, serif`; const names = [...d.has].map((k) => [...INVENT[0], ...INVENT[1]].find((i) => i.key === k)!.name), inner = d.guests.length ? [`Inside: ${d.guests.map((g) => ({ mito: 'mitochondrion', chloro: 'chloroplast', spiro: 'spirochete' })[g]).join(', ')}`] : []; [...names, ...inner].forEach((n, i, a) => { c.fillStyle = 'rgba(232,220,192,.75)'; c.fillText(n, W - 30 * u, H - 34 * u - (a.length - 1 - i) * 20 * u); });
     // One line of what to do, and news.
     c.textAlign = 'center'; c.font = `${16 * u}px Georgia, serif`; c.fillStyle = 'rgba(232,220,192,.8)'; c.fillText(this.tip(d), W / 2, H - 34 * u);
-    if (this.sayT > 0) { this.sayT -= dt; c.globalAlpha = min(1, this.sayT); c.font = `600 ${22 * u}px Georgia, serif`; c.fillStyle = '#fff4d8'; c.fillText(this.say, W / 2, H * 0.28); }
+    if (this.sayT > 0) { this.sayT -= dt; c.globalAlpha = min(1, this.sayT); c.font = `600 ${22 * u}px Georgia, serif`; c.fillStyle = '#fff4d8'; c.fillText(this.say, W / 2, H * 0.19); }
     c.restore();
   }
   tell(s: string, t = 4) { this.say = s; this.sayT = t; }

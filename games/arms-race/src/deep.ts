@@ -96,9 +96,9 @@ export class Deep {
     if (this.pick || this.done) return; this.time += dt; const me = this.me, h = this.has;
     if (this.ending > 0) { this.ending += dt; me.vx *= 0.95; me.vy *= 0.95; if (this.ending > 5.5) { if (this.stage === 0) { this.enter(1); this.evs.push({ k: 'divide', stage: 1, n: 0 }); } else this.done = true; } return; }
     // You.
-    const want = hypot(inp.dx, inp.dy); if (want > 0.05) { const t = atan2(inp.dy, inp.dx); let d = t - me.a; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; me.a += clamp(d, -this.turn * dt, this.turn * dt); }
+    const want = hypot(inp.dx, inp.dy); let off = 0; if (want > 0.05) { const t = atan2(inp.dy, inp.dx); let d = t - me.a; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; off = abs(d); me.a += clamp(d, -this.turn * dt, this.turn * dt); }
     if (inp.dash && me.breath >= 0.35 && me.dashT <= 0) { me.dashT = h.has('pili') ? 0.45 : 0.3; me.breath -= 0.35; const shaken = this.things.filter((t) => t.stuck); for (const t of shaken) { t.stuck = false; t.hp = 0; this.addLetters(t.x, t.y, 2); } if (shaken.length) this.evs.push({ k: 'shake', n: shaken.length }); }
-    const sp = this.speed * min(1, want) * (me.dashT > 0 ? 2.6 : 1), k = 1 - Math.pow(0.03, dt); me.vx += (cos(me.a) * sp - me.vx) * k; me.vy += (sin(me.a) * sp - me.vy) * k; me.x += me.vx * dt; me.y += me.vy * dt;
+    const sp = this.speed * min(1, want) * (me.dashT > 0 ? 2.6 : max(0.2, cos(min(off, PI / 2)))), k = 1 - Math.pow(0.03, dt); me.vx += (cos(me.a) * sp - me.vx) * k; me.vy += (sin(me.a) * sp - me.vy) * k; me.x += me.vx * dt; me.y += me.vy * dt;
     me.dashT -= dt; me.hurt -= dt; me.cool -= dt; me.spin += dt * (1 + hypot(me.vx, me.vy) / 60); me.breath = min(1, me.breath + dt * (h.has('pili') ? 0.42 : 0.28) * (this.is('tide') ? 1.7 : 1) * (1 + 0.15 * this.guests.filter((g) => g === 'mito').length));
     if (h.has('vacuole')) me.hp = min(me.max, me.hp + dt * 0.12); if (this.guests.includes('chloro')) this.feed(dt * 0.35, false); if (this.is('metab')) this.feed(dt * 0.12, false);
     // Warm water.
@@ -108,7 +108,7 @@ export class Deep {
     if (h.has('darts') && me.cool <= 0) { const q = this.things.filter((t) => t.hp > 0 && ['prey', 'didi', 'amoeba', 'rival', 'cheat'].includes(t.k) && hypot(t.x - me.x, t.y - me.y) < 210 + t.r && cos(atan2(t.y - me.y, t.x - me.x) - me.a) > 0.5).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q) { me.cool = 1.1; q.hp -= 1.4; q.t = -1.2; this.evs.push({ k: 'dart', x: me.x, y: me.y, to: { x: q.x, y: q.y } }); if (q.hp <= 0) this.drop(q); } }
     this.things = this.things.filter((t) => t.hp > 0); if (floor(this.time * 2) !== floor((this.time - dt) * 2)) this.fill();
     // The way out.
-    if (this.open && this.stage === 0) { const p = this.things.find((t) => t.k === 'purple' && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + 6); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * dt * 1.5; p.y += (me.y - p.y) * dt * 1.5; if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; this.evs.push({ k: 'merge' }); } } else me.wrap = max(0, me.wrap - dt * 2); }
+    if (this.open && this.stage === 0) { const p = this.things.find((t) => t.k === 'purple' && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + (me.wrap > 0 ? 60 : 24)); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * min(1, dt * 4); p.y += (me.y - p.y) * min(1, dt * 4); if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; this.evs.push({ k: 'merge' }); } } else me.wrap = max(0, me.wrap - dt * 0.5); }
     if (this.open && this.stage === 1 && !this.ending) { this.ending = 0.01; this.evs.push({ k: 'colony' }); }
     me.r += ((this.stage ? 22 : 16) * (1 + 0.6 * me.got / this.need) - me.r) * min(1, dt * 2);
   }
@@ -121,7 +121,7 @@ export class Deep {
     switch (t.k) {
       case 'cheat': if (t.t > 0) chase(460, 170); if (touch) { if (h.has('toxin') || h.has('wall')) { t.vx -= dx / d * 300; t.vy -= dy / d * 300; t.t = -3; if (h.has('toxin')) { t.hp = 0; this.addLetters(t.x, t.y, 1); } } else { t.stuck = true; t.a = atan2(-dy, -dx) + PI; } } sp = 1; break;
       case 'rival': { const food = this.near(t, ['base', 'fat'], 260); if (food) { ax += (food.x - t.x) * 0.6; ay += (food.y - t.y) * 0.6; if (hypot(food.x - t.x, food.y - t.y) < t.r + food.r) { food.hp = 0; t.got += 1; t.r = min(40, t.r + 0.3); } } sp = 0.6;
-        if (touch) { const mine = me.got + me.r * 0.5 + (this.is('lipid') ? 6 : 0) >= t.got + t.r * 0.5 || h.has('toxin'), k = dt * 3; if (mine) { t.r -= k; this.feed(k * 0.6, true); if (t.r < 6) { t.hp = 0; this.drop(t); } } else { me.got = max(0, me.got - k * 0.8); this.harm(dt * 0.25, t.x, t.y, false); } if (floor(t.t * 4) !== floor((t.t - dt) * 4)) this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine }); } break; }
+        if (touch) { const mine = me.r + (this.is('lipid') ? 5 : 0) >= t.r || h.has('toxin'), k = dt * 3; if (mine) { t.r -= k; this.feed(k * 0.6, true); if (t.r < 6) { t.hp = 0; this.drop(t); } } else { me.got = max(0, me.got - k * 0.8); this.harm(dt * 0.25, t.x, t.y, false); } if (floor(t.t * 4) !== floor((t.t - dt) * 4)) this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine }); } break; }
       case 'prey': flee(300, 230); sp = 1; break;
       case 'bact': case 'blue': case 'purple': case 'spiro': flee(120, 40); sp = 0.4; if (t.k === 'purple' && this.open) { sp = 0.25; } break;
       case 'didi': { const target = me.r < t.r * 1.25 && d < 380 && t.t % 8 < 4 ? me : this.near(t, ['prey', 'alga', 'bact'], 400); if (target) { const tx = target.x - t.x, ty = target.y - t.y, q = hypot(tx, ty) || 1, lunge = t.t % 3 < 0.5 && t.t > 0; ax += tx / q * (lunge ? 640 : 140); ay += ty / q * (lunge ? 640 : 140); if (target !== me && q < t.r + target.r) { (target as Thing).hp = 0; t.got++; } } sp = 1; if (touch && me.r < t.r * 1.25 && t.t > 0) { this.harm(1, t.x, t.y, true); t.t = -1; t.vx -= dx / d * 300; t.vy -= dy / d * 300; } break; }
@@ -153,13 +153,13 @@ export class Deep {
 }
 
 /** A pilot for the tests: food it can take, away from what can hurt it, and the way out once it is open. */
+const was = new WeakMap<Deep, { got: number; t: number }>();
 export function pilot(d: Deep, care = 1): DeepInput {
-  const me = d.me; if (d.pick) d.choose(d.pick[0].key); let fx = 0, fy = 0, dash = d.things.some((t) => t.stuck);
-  for (const t of d.things) { const x = t.x - me.x, y = t.y - me.y, q = hypot(x, y) || 1; if (q > d.sight()) continue; const bad = (t.k === 'didi' && me.r < t.r * 1.25 && t.t % 8 < 4.5) || (t.k === 'amoeba' && me.r < t.r * 0.95) || (t.k === 'rival' && t.got + t.r * 0.5 > me.got + me.r * 0.5); if (bad && q < 260 * care) { fx -= x / q * (300 / q); fy -= y / q * (300 / q); if (q < 90 && t.k === 'didi') dash = true; } }
-  if (!d.has.has('pump')) for (const v of d.vents) { const x = v.x - me.x, y = v.y - me.y, q = hypot(x, y) || 1; if (q < v.r + 80) { fx -= x / q * 2; fy -= y / q * 2; } }
+  const me = d.me, w = was.get(d) ?? { got: -1, t: d.time }; if (abs(me.got - w.got) > 0.5) { w.got = me.got; w.t = d.time; } was.set(d, w); if (d.time - w.t > 20) care = 0.2; if (d.time - w.t > 26) w.t = d.time; if (d.pick) d.choose(d.pick[0].key); let fx = 0, fy = 0, dash = d.things.some((t) => t.stuck);
+  for (const t of d.things) { const x = t.x - me.x, y = t.y - me.y, q = hypot(x, y) || 1; if (q > d.sight()) continue; const bad = (t.k === 'didi' && me.r < t.r * 1.25 && t.t % 8 < 4.5) || (t.k === 'amoeba' && me.r < t.r * 0.95) || (t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin')); if (bad && q < (t.k === 'rival' ? me.r + t.r + 25 : 260) * care) { fx -= x / q * (300 / q); fy -= y / q * (300 / q); if (q < 90 && t.k === 'didi') dash = true; } }
+  if (!d.has.has('pump')) for (const v of d.vents) { const x = v.x - me.x, y = v.y - me.y, q = hypot(x, y) || 1; if (q < v.r + me.r + 6) { fx -= x / q; fy -= y / q; } }
   if (hypot(fx, fy) > 0.4) return { dx: fx, dy: fy, dash };
-  let best: Thing | undefined, bd = 1e9; for (const t of d.things) { const ok = d.open && d.stage === 0 ? t.k === 'purple' : t.r <= me.r * d.gulp && !['cheat', 'didi', 'amoeba'].includes(t.k) && !(t.k === 'rival' && t.got + t.r * 0.5 > me.got + me.r * 0.5); if (!ok || (!d.has.has('pump') && d.vents.some((v) => hypot(t.x - v.x, t.y - v.y) < v.r + me.r + 10))) continue; const q = hypot(t.x - me.x, t.y - me.y) / (FOOD[t.k] ?? 1); if (q < bd) { bd = q; best = t; } }
+  let best: Thing | undefined, bd = 1e9; for (const t of d.things) { const ok = d.open && d.stage === 0 ? t.k === 'purple' : t.r <= me.r * d.gulp && !['cheat', 'didi', 'amoeba'].includes(t.k) && !(t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin')); if (!ok || (!d.has.has('pump') && d.vents.some((v) => hypot(t.x - v.x, t.y - v.y) < v.r + me.r + 10))) continue; const q = hypot(t.x - me.x, t.y - me.y) / (FOOD[t.k] ?? 1); if (q < bd) { bd = q; best = t; } }
   if (!best) return { dx: cos(d.time * 0.05 + 1), dy: sin(d.time * 0.07), dash };
   const x = best.x - me.x, y = best.y - me.y, q = hypot(x, y) || 1; return { dx: x / q, dy: y / q, dash: dash || (best.k === 'prey' && q < 140 && me.breath > 0.5) };
 }
-export const abs_ = abs;
