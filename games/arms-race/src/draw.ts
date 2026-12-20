@@ -342,7 +342,7 @@ const hash = (n: number) => { const s = sin(n * 127.1 + 311.7) * 43758.5453; ret
 /** A soft fan of light, pointing right: no edge anywhere. */
 const beam = (rgb: string) => make('beam' + rgb, 270, 432, (c) => { c.filter = 'blur(16px)'; const g = c.createRadialGradient(32, 216, 6, 32, 216, 205); g.addColorStop(0, `rgba(${rgb},.95)`); g.addColorStop(0.45, `rgba(${rgb},.5)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(32, 216); c.arc(32, 216, 205, -0.85, 0.85); c.closePath(); c.fill(); c.filter = 'none'; });
 export class Scene {
-  cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; meX = 0; meY = 0; now = 0; shoals: { id: string; x: number; y: number; v: number; n: number; s: number }[] = []; sightNow = 300; mag = 1.3; shift = 0;
+  cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; pull = 1; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; meX = 0; meY = 0; now = 0; shoals: { id: string; x: number; y: number; v: number; n: number; s: number }[] = []; sightNow = 300; mag = 1.3; shift = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { for (let i = 0; i < 130; i++) this.snow.push({ x: random() * 2400, y: random() * 1400, z: 0.4 + random() * 1 }); }
   /** The mutations of the lost line that is about. */
   ghost: ReadonlySet<string> = new Set();
@@ -388,12 +388,12 @@ export class Scene {
   text(x: number, y: number, text: string, color: string) { this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: 1.1, color, kind: 'text', text }); }
 
   draw(s: Sim, dt: number, o: { still?: boolean } = {}) {
-    const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = s.T; this.z = H / VIEW_H * this.mag; const z = this.z;
+    const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = s.T; /* In an ice wave the camera pulls back, so the ice above and the dead water below are both on screen: you see the trap close. */ this.pull += ((s.ice && !s.ice.calm ? 0.72 : 1) - this.pull) * min(1, dt * 0.7); const mag = this.mag * this.pull; this.z = H / VIEW_H * mag; const z = this.z;
     if (this.tier !== s.tier) { this.old = this.tier >= 0 && this.last ? this.last : null; this.last = T.bg; this.tier = s.tier; this.fade = this.old ? 1 : 0; this.big = giants(s.tier).map((id, i) => ({ id, x: i * 1500 - 1800 + random() * 500, y: -300 + random() * 500, v: (random() < 0.5 ? -1 : 1) * (14 + random() * 16), s: 620 + random() * 420, t: random() * 9 })); const small = [...T.small, ...T.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); this.shoals = small.length ? [0, 1, 2].map((i) => ({ id: small[floor(random() * small.length)], x: i * 900 + random() * 400, y: -500 + random() * 700, v: (i % 2 ? -1 : 1) * (30 + random() * 24), n: 9 + floor(random() * 9), s: 26 + random() * 24 })) : []; }
     this.sea = s; this.dt = dt; this.now += dt; this.meX = me.spine[3].x; this.meY = me.spine[3].y;
     this.fade = max(0, this.fade - dt / 3); this.flash = max(0, this.flash - dt * 3);
     if (!o.still) { const k = 1 - Math.pow(0.004, dt), mid = me.spine[5]; this.cam.x += (mid.x + me.vx * 0.28 - this.shift - this.cam.x) * k; this.cam.y += (mid.y + me.vy * 0.2 - this.cam.y) * k; if (hypot(mid.x - this.cam.x, mid.y - this.cam.y) > 1500) this.snap(s); }
-    const hv = VIEW_H / 2 / this.mag; this.cam.y = clamp(this.cam.y, TOP + hv - 160, FLOOR - hv + 150);
+    const hv = VIEW_H / 2 / mag; this.cam.y = clamp(this.cam.y, TOP + hv - 160, FLOOR - hv + 150);
     this.cam.shake = max(0, this.cam.shake - dt * 30); const sx = (random() - 0.5) * this.cam.shake, sy = (random() - 0.5) * this.cam.shake;
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.imageSmoothingQuality = 'medium';
     this.back(T.bg, 1, W, H); if (this.old && this.fade > 0) this.back(this.old, this.fade, W, H);
@@ -486,7 +486,7 @@ export class Scene {
   /** The painted middle distance: slower than the floor, quicker than the backdrop. */
   middle(bg: string, tint: string, alpha: number, W: number, H: number) {
     const im = pic('mi_' + bg); if (!im) return; const c = this.c, z = this.z, i = make('mid' + bg, im.naturalWidth, im.naturalHeight, (c) => { c.drawImage(im, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.46; c.fillStyle = tint; c.fillRect(0, 0, 9999, 9999); c.globalAlpha = 1; const W = im.naturalWidth, g = c.createLinearGradient(0, im.naturalHeight * 0.35, 0, im.naturalHeight); g.addColorStop(0, 'rgba(4,20,26,0)'); g.addColorStop(1, 'rgba(4,20,26,.6)'); c.fillStyle = g; c.fillRect(0, 0, 9999, 9999); c.globalCompositeOperation = 'destination-in'; const e = c.createLinearGradient(0, 0, W, 0); e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(0.16, '#000'); e.addColorStop(0.84, '#000'); e.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = e; c.fillRect(0, 0, W, 9999); });
-    const hv = VIEW_H / 2 / this.mag, low = FLOOR - hv + 150, w = 1300 * z, st = w * 0.84, h = w * im.naturalHeight / im.naturalWidth * 0.82, y = H - 112 * z + (low - this.cam.y) * 0.55 * z - h; if (y > H) return; const o = -this.cam.x * 0.38 * z + W / 2;
+    const hv = VIEW_H / 2 / this.mag / this.pull, low = FLOOR - hv + 150, w = 1300 * z, st = w * 0.84, h = w * im.naturalHeight / im.naturalWidth * 0.82, y = H - 112 * z + (low - this.cam.y) * 0.55 * z - h; if (y > H) return; const o = -this.cam.x * 0.38 * z + W / 2;
     c.save(); c.globalAlpha = alpha; for (let k = floor(-o / st) - 1; k * st + o < W; k++) { const q = 0.82 + 0.3 * hash(k * 1.9); c.drawImage(i, k * st + o, y + h * (1 - q), w, h * q); } c.restore();
   }
   /** Shoals of this sea's own animals, far behind the play. */
@@ -595,6 +595,8 @@ export class Scene {
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(2,12,17,${eyes ? 0.8 + 0.08 * deep : 0.93})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out';
     const hole = (x: number, y: number, R: number, a: number) => { const p = this.toScreen(x, y), q = g.createRadialGradient(p.x / k, p.y / k, R * 0.2, p.x / k, p.y / k, R); q.addColorStop(0, `rgba(0,0,0,${a})`); q.addColorStop(0.55, `rgba(0,0,0,${a * 0.86})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(p.x / k, p.y / k, R, 0, 7); g.fill(); };
     const m = s.me.spine[1]; hole(m.x, m.y, r * 1.18, 1); if (s.me.st.glow) hole(m.x, m.y, (430 + 90 * s.me.st.glow) * this.z / k, 0.92); if (s.me.st.feel) for (const n of s.npcs) if (n.b.life !== 'fixed' && hypot(n.x - m.x, n.y - m.y) < s.me.st.feel && hypot(n.vx, n.vy) > 14) hole(n.x, n.y, (n.len * 0.75 + 30) * this.z / k, 0.6); if (s.mate) hole(s.mate.x, s.mate.y, 200 * this.z / k, 0.8); if (s.terror) { for (const [x, y, R, a] of seen(s.terror)) hole(x, y, R * this.z / k, a); if (s.terror.k === 'stare') { const q = this.toWorld(W / 2, H * 0.4); hole(q.x, q.y, H * 1.1 / k, 0.9); } } for (const f of s.food) if (f.kind === 'part') hole(f.x, f.y, 110 * this.z / k, 0.9); if (s.me.shockT > 0) hole(m.x, m.y, 900 * this.z / k, 1);
+    // The ice lets the daylight through, and the dead water has a glow of its own: in a wave you see both close in, however dark it is.
+    if (s.ice) { const band = (y: number, up: number, down: number, a: number) => { const t = this.toScreen(0, y).y / k, q = g.createLinearGradient(0, t - up, 0, t + down); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(up / (up + down), `rgba(0,0,0,${a})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, t - up, w, up + down); }; band(s.lid, 260 * this.z / k, 220 * this.z / k, 0.85); if (!s.ice.calm) band(s.anoxia, 120 * this.z / k, 260 * this.z / k, 0.6); }
     const c = this.c; c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(d, 0, 0, w * k, h * k);
   }
 }

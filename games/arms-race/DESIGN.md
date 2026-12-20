@@ -291,3 +291,14 @@ Played in real time (`tools/cell.cjs`), the deep past was an empty screen: the c
 
 Tried and taken out: a glow at the screen's edge as the ice and the dead water close in. It did not show in the screenshots.
 Frame rate in both stages: 60.
+
+## Sixteenth round: you can see the ice close in (2026-12-20)
+
+The ice waves were felt but not seen: in wave 1 the ice sat just above the screen and the dead water just below it, and the dark around you (the hole of light your sight makes) hid both edges anyway. You were hurt by a thing you never saw.
+
+- **The camera pulls back in a wave** (`Scene.pull`, to 0.72 of the usual closeness, eased) and comes back in the calm. Spawns stay off screen, because the sim takes its half-width from the camera.
+- **The ice lets the daylight through**: the dark is lifted in a band along the underside of the ice, so the icicles show however deep and dark the sea is. A fainter band lifts it at the dead water, so its purple shows.
+- Nothing about the rules changed: the same waves, the same band, the same damage.
+
+Tried and taken out in round 15: a glow at the screen edges. This round's fix lights the ice itself instead.
+Measured: 60 frames a second in wave 2 with a terror on screen; tests pass (ice, terror, sim, care, runs, deep, unlocked1).

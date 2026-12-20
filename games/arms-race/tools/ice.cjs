@@ -8,5 +8,6 @@ const path = require('path'), { chromium } = require('playwright'), out = path.r
   const shot = async (f) => { await p.waitForTimeout(700); await p.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 84 }); console.log('shot', f); };
   await p.waitForTimeout(900); await shot('91-ice-1-wave-one.jpg'); await go(25); await shot('91-ice-2-pressing.jpg'); await go(20); await shot('91-ice-3-the-crack.jpg');
   await p.evaluate(() => { const s = armsrace.sim; s.ice.t = 30; }); await go(14); await shot('91-ice-4-wave-two.jpg');
-  console.log('ice', JSON.stringify(await p.evaluate(() => armsrace.sim.ice)), 'errors', errs); await b.close();
+  const fps = await p.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const go = () => { if (++n < 60) requestAnimationFrame(go); else r(60000 / (performance.now() - t0)); }; requestAnimationFrame(go); }));
+  console.log('ice', JSON.stringify(await p.evaluate(() => armsrace.sim.ice)), 'fps', Math.round(fps), 'errors', errs); await b.close();
 })();
