@@ -197,3 +197,25 @@ After round 9, a shoal gave a hunter something to chase. A grazer could swim thr
 - A meat-only animal sees the ordinary shoal. The cue follows the mouth you build, including a mixed diet. No new control or save field.
 
 Guardrails in `tests/shoal.test.ts` cover distance, repeat dashes, diet and eating the loose food. The regrouping fixture now lets the last alarm expire before it sets a long travel timer. The same timer controls flight.
+
+## Eleventh round: grazing is something you do (2026-12-20)
+
+Hourly round. Half of the starting animals can graze, and grazing was the dullest thing in the game: algae in loose clumps of two to four, then empty water. A pilot who sees only the screen had nothing to eat in sight 30% of the time.
+
+- **Drift lines.** Nearly half of the algae now gather in long winding rows of 8 to 12, as floating things do where water meets water. You see a route and swim it.
+- **One is always ahead.** When a plant or mixed eater has had almost nothing to graze in sight for about a second, algae from far off are laid out as a line just off the screen, on the way they are going (`lead()`). Nothing appears on the screen and no food is added.
+- **Full flow.** Algae and plankton eaten less than 1.5 s apart count as a row. At ten you swim 15% faster and each mouthful pays a third more than the first did. A pause or a toxic one ends it. The words "in full flow" and a trail of bubbles show it; one hint explains it.
+- **Paid for.** There are more mouthfuls, so each is worth less than before: 0.68 of the old value alone, 0.9 in full flow. The first version kept the old value and plant eaters earned 70% more.
+
+| | Before | After |
+|---|---|---|
+| Plant eater, sees only the screen: nothing to eat in sight | 30% | 3% |
+| the same: mouthfuls a minute | 68 | 113 |
+| the same: DNA a minute | 109 | 160 |
+| Plant eater, the bot: DNA a minute | 119 | 133 |
+| Plant eaters, a whole Endless game (9 animals, one run each) | 47 min | 44 min |
+| Fair, careful and careless | 52 and 35 of 80 | 26 and 18 of 32 |
+
+The bot looks farther than the screen, so it hid the old problem; `tests/eyes.ts` does not. Meat eaters are unchanged. 60 frames a second.
+
+Guardrail: `tests/graze.test.ts`.

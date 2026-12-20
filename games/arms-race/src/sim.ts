@@ -116,6 +116,8 @@ export const NODES = 14;
 /** Seconds a mouthful takes from mouth to gut. Seconds your young take to grow up, and their size beside yours when they hatch and when they are grown. */
 /** Your size beside a hunter's: from EVEN it lets you be, from RUNS it flees. */
 export const EVEN = 1.02, RUNS = 1.15;
+/** A drift line: where water meets water, what floats gathers in long winding rows. */
+const line = (x: number, y: number, side: number, n: number) => { const w = rnd(45, 110), k = rnd(0.35, 0.6), o = rnd(0, 6.28), up = rnd(-12, 12); return Array.from({ length: n }, (_, i) => ({ x: x + side * i * 52 + rnd(-6, 6), y: clamp(y + up * i + w * (sin(o + i * k) - sin(o)) + rnd(-6, 6), TOP + 70, FLOOR - 70) })); };
 export const GULP = 0.7, GROWN = 80, SMALL = 0.36, BIG = 0.72;
 /** How hard a mouth pulls food in, and how far past its bite it reaches for it. */
 export const DRAW = 190, GAPE = 52;
@@ -138,7 +140,7 @@ export interface Npc { id: number; b: Beast; x: number; y: number; a: number; vx
 export interface Food { id: number; kind: 'algae' | 'plankton' | 'mat' | 'meat' | 'part'; x: number; y: number; vx: number; vy: number; r: number; val: number; a: number; spin: number; life: number; beast?: string; slice?: number; part?: PartKey; left?: number; bad?: boolean }
 export interface Cloud { x: number; y: number; r: number; t: number; ink?: boolean }
 export type Ev =
-  | { k: 'runs'; b: Beast; was: boolean } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other'; clink?: boolean; blood: string }
+  | { k: 'runs'; b: Beast; was: boolean } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number; row: number } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other'; clink?: boolean; blood: string }
   | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey } | { k: 'log'; b: Beast }
   | { k: 'hurt'; x: number; y: number; n: number; by: string } | { k: 'block'; x: number; y: number; why: string } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
   | { k: 'grow'; tier: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean }
@@ -320,12 +322,26 @@ export class Sim {
     for (const m of far.length ? this.npcs.filter((o) => o === n || o.lead === n) : []) { m.x = n === m ? x : x - side * (m.ox ?? 0); m.y = n === m ? y : clamp(y + (m.oy ?? 0), TOP + 60, FLOOR - 60); m.a = side > 0 ? PI : 0; m.vx = m.vy = 0; m.roll = m.d = -side as 1 | -1; this.lay(m); m.mx = m.x; m.my = m.y; m.state = 'calm'; }
     n.tx = me.x - side * 500 + me.vx * 1.5; n.ty = clamp(me.y + me.vy * 1.5 + rnd(-150, 150), TOP + 150, FLOOR - 160); n.t = 9; n.brisk = 3;
   }
+  /** Looks (0.4 s apart) at which a grazer had nothing to eat in front of it. */
+  bare = 0;
+  /** Nothing to graze on the screen: algae from far off, out of sight, are laid out as a drift line on the way you are going. No more food than before. */
+  lead() {
+    const me = this.me, ok = (f: Food) => f.kind === 'plankton' || (f.kind === 'algae' && !f.bad); let n = 0; for (const f of this.food) if (ok(f) && abs(f.x - me.x) < this.half && abs(f.y - me.y) < 340) n++;
+    if (n >= 4) { this.bare = 0; return; } if (++this.bare < 3) return; this.bare = 0;
+    const far = this.food.filter((f) => f.kind === 'algae' && hypot(f.x - me.x, f.y - me.y) > 1150).slice(0, 13); if (far.length < 6) return;
+    const side = abs(me.vx) > 20 ? sign(me.vx) : random() < 0.5 ? -1 : 1, lo = max(TOP, this.lid) + 130, hi = min(FLOOR, this.anoxia) - 110, q = line(me.x + side * (this.half + 50), clamp(me.y + me.vy * 1.2 + rnd(-90, 90), lo, hi), side, far.length);
+    far.forEach((f, i) => { f.x = q[i].x; f.y = clamp(q[i].y, lo, hi); f.vx = f.vy = 0; });
+  }
+  /** Plants eaten without a pause: how many, and until when the next one still counts. */
+  row = 0; rowT = 0;
+  get flow() { return this.time < this.rowT ? min(this.row, 10) / 10 : 0; }
   populateFood(all = false) {
     const me = this.me, w = this.T.water; let alg = 0, pl = 0, mat = 0;
     for (const f of this.food) { if (f.kind === 'algae') alg++; else if (f.kind === 'plankton') pl++; else if (f.kind === 'mat') mat++; }
     const spot = () => { const a = rnd(0, 6.28), d = all ? rnd(130, RANGE) : rnd(950, RANGE); return [me.x + cos(a) * d, clamp(me.y + sin(a) * d, TOP + 60, FLOOR - 60)]; };
     const tries = all ? 999 : 2;
-    for (let i = 0; alg < 34 * (w.algae ?? 1) && i < tries; i++) { const [x, y] = spot(), c = floor(rnd(2, 5)); for (let j = 0; j < c; j++, alg++) this.addFood('algae', x + rnd(-60, 60), y + rnd(-60, 60)); }
+    for (let i = 0; alg < 34 * (w.algae ?? 1) && i < tries; i++) { const [x, y] = spot(); if (random() < 0.45) { const q = line(x, y, random() < 0.5 ? -1 : 1, floor(rnd(8, 13))); for (const p of q) this.addFood('algae', p.x, p.y); alg += q.length; continue; } const c = floor(rnd(2, 5)); for (let j = 0; j < c; j++, alg++) this.addFood('algae', x + rnd(-60, 60), y + rnd(-60, 60)); }
+    if (!all && me.st.plant && this.deadT <= 0) this.lead();
     for (let i = 0; pl < 46 * (w.plankton ?? 1) && i < tries; i++) { const [x, y] = spot(); for (let j = 0; j < 6; j++, pl++) this.addFood('plankton', x + rnd(-90, 90), y + rnd(-70, 70)); }
     for (; mat < 9 * (w.mats ?? 1); mat++) this.addFood('mat', me.x + rnd(all ? 150 : 1000, RANGE) * (random() < 0.5 ? -1 : 1), FLOOR - 16, { left: 5 });
   }
@@ -358,7 +374,7 @@ export class Sim {
     const cost = mine && this.pair('overdrive') && this.t.adren > 0 ? 0 : (this.m('ram') ? 0.41 : 0.34) * (this.m('bubble') ? 1.1 : 1); if (dash && c.dashT <= 0 && c.breath >= cost && c.stun <= 0 && m > 0.05) { c.dashT = 0.42; c.breath -= cost; if (mine && this.pair('plague')) this.clouds.push({ x: c.spine[6].x, y: c.spine[6].y, r: 60, t: 5 }); if (mine) { this.evs.push({ k: 'dash' }); if (this.m('bubble')) for (const n of this.npcs) if (n.b.life !== 'fixed' && !n.apex && n.len < c.len && hypot(n.x - c.x, n.y - c.y) < 240) n.stun = max(n.stun, 1.6); } if (st.ink && (c.cool[102] ?? 0) <= 0) this.squirt(c); if (st.venom) for (let i = 0; i < 3; i++) this.clouds.push({ x: c.spine[NODES - 1].x + rnd(-14, 14), y: c.spine[NODES - 1].y + rnd(-14, 14), r: 34 + st.venom * 8, t: 4 }); }
     c.dashT = max(0, c.dashT - dt); c.breath = min(1, c.breath + st.breathBack * (this.T.water.breath ?? 1) * dt);
     if (m > 0.02 && c.stun <= 0) { const d = angDiff(atan2(dy, dx), c.a); c.a += clamp(d, -st.turn * dt * (c.dashT > 0 ? 0.6 : 1.15), st.turn * dt * (c.dashT > 0 ? 0.6 : 1.15)); }
-    const sp = (st.speed + (c.y > FLOOR - 230 ? st.floor : 0)) * (c.dashT > 0 ? st.dash : m) * (c.stun > 0 ? 0.15 : 1) * (mine && this.run ? this.haste : 1), k = 1 - pow(0.02, dt);
+    const sp = (st.speed + (c.y > FLOOR - 230 ? st.floor : 0)) * (c.dashT > 0 ? st.dash : m) * (c.stun > 0 ? 0.15 : 1) * (mine ? (this.run ? this.haste : 1) * (1 + 0.15 * this.flow) : 1), k = 1 - pow(0.02, dt);
     c.vx += (cos(c.a) * sp - c.vx) * k * 1.4; c.vy += (sin(c.a) * sp - c.vy) * k * 1.4;
     c.x += c.vx * dt; c.y += c.vy * dt; c.phase += dt * (3 + hypot(c.vx, c.vy) / 26);
     const pad = c.len * 0.12; if (c.y < TOP + pad) { c.y = TOP + pad; c.vy = max(0, c.vy); } if (c.y > FLOOR - pad) { c.y = FLOOR - pad; c.vy = min(0, c.vy); }
@@ -419,8 +435,9 @@ export class Sim {
     if (f.kind === 'part') { if ((c === this.me || this.m('pack')) && f.part) this.learn(f.part, f.x, f.y); return; }
     if (c !== this.me && !this.m('pack')) return;
     if (f.kind === 'algae' || f.kind === 'mat' || f.kind === 'plankton') this.push('toxin', f.val * 0.1);
-    if (f.bad && this.m('toxin')) { this.t.toxin = 20; f.val *= 2.7; } else if (f.bad && !c.st.kits.has('larder') && c.st.food < 1.1) { this.count('toxic', 1, 5); this.gain(0.6, false); this.evs.push({ k: 'note', x: f.x, y: f.y - 16, t: 'toxic' }); this.hurt(c, 1, 'toxic algae', f.x, f.y, false); return; }
-    const v = f.val * c.st.food * (f.kind === 'plankton' && c.st.kits.has('lantern') ? 2 : 1) * (f.kind === 'mat' && c.st.kits.has('mill') ? 2 : 1) * ((f.kind === 'algae' || f.kind === 'mat') && c.st.kits.has('compost') ? 1.33 : 1) * (this.run ? this.worth(f) * (c === this.me ? 1 : 0.35) : 1); this.gain(v, f.kind === 'meat'); (c.gulps ??= []).push({ k: 0, big: clamp(f.r / c.len * 3.2, 0.14, 0.5) }); if (c.gulps.length > 5) c.gulps.shift(); this.evs.push({ k: 'eat', x: f.x, y: f.y, food: f.kind, val: v });
+    if (f.bad && this.m('toxin')) { this.t.toxin = 20; f.val *= 2.7; } else if (f.bad && !c.st.kits.has('larder') && c.st.food < 1.1) { this.count('toxic', 1, 5); this.gain(0.6, false); this.evs.push({ k: 'note', x: f.x, y: f.y - 16, t: 'toxic' }); this.row = 0; this.hurt(c, 1, 'toxic algae', f.x, f.y, false); return; }
+    const floats = c === this.me && (f.kind === 'algae' || f.kind === 'plankton'); if (floats) { this.row = this.time < this.rowT ? this.row + 1 : 1; this.rowT = this.time + 1.5; }
+    const v = (floats ? 0.65 + 0.25 * this.flow : 1) * f.val * c.st.food * (f.kind === 'plankton' && c.st.kits.has('lantern') ? 2 : 1) * (f.kind === 'mat' && c.st.kits.has('mill') ? 2 : 1) * ((f.kind === 'algae' || f.kind === 'mat') && c.st.kits.has('compost') ? 1.33 : 1) * (this.run ? this.worth(f) * (c === this.me ? 1 : 0.35) : 1); this.gain(v, f.kind === 'meat'); (c.gulps ??= []).push({ k: 0, big: clamp(f.r / c.len * 3.2, 0.14, 0.5) }); if (c.gulps.length > 5) c.gulps.shift(); this.evs.push({ k: 'eat', x: f.x, y: f.y, food: f.kind, val: v, row: floats ? this.row : 0 });
     if (this.m('drink') || this.m('regrow')) return; const room = c.st.hp + (this.m('fat') && c === this.me ? 6 : 0); if (c.hp < room) c.hp = min(room, c.hp + f.val * (c.st.kits.has('larder') ? 0.36 : 0.12) * (this.cond === 'sick' ? 0.5 : 1));
   }
   gain(v: number, meat: boolean) { const r = this.run; if (this.cond === 'lean') v *= 1.4; this.dna += v * (this.m('hoard') ? 0.9 : 1) * (this.m('decor') ? 0.9 : 1) * (r ? 1.1 * (this.m('junk') ? 1.25 : 1) * (this.m('twin') ? 0.7 : 1) * (this.cond === 'red' ? 1.4 : this.cond === 'refuge' ? 0.67 : 1) : 1); if (r && !meat) this.count('grazer', v, 250); if (meat) this.meat += v; else this.plant += v; if (this.zoomLeft >= 1) this.growth += v * (this.me.st.hunts ? 1 : 1.2) * (this.m('eggs') ? 0.9 : 1) * (this.m('junk') ? 0.92 : 1) * (this.m('nurse') ? 0.93 : 1); this.checkGrow(); }
