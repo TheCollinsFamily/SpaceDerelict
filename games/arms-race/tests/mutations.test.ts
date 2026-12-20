@@ -19,7 +19,7 @@ test('every mutation has a picture, a gift and a price, and every locked one has
 });
 test('no two halves of a pair shut each other out', () => { for (const p of PAIRS) { const s = run([p.of[0]], 1, 'mandi'); s.me.st = { ...s.me.st, hunts: true, plant: 1, meat: 1 }; assert.ok(s.fits(p.of[1]), p.name); assert.equal(pairOf(p.of[1], [p.of[0]])[0].key, p.key); give(s, p.of[1]); assert.ok(s.pairs.some((q) => q.key === p.key)); } });
 test('a choice stops the sea, gives what it says, and can be let pass for DNA', () => {
-  const s = new Sim(newGenome('radio'), 'normal', 0, newRun(1, opened([]))); assert.equal(s.run!.draft!.picks.length, 3); assert.equal(new Set(s.run!.draft!.picks).size, 3); const t = s.time; tick(s, 1); assert.equal(s.time, t, 'the sea moved on during a choice');
+  const s = new Sim(newGenome('radio'), 'normal', 0, newRun(1, opened([]))); assert.equal(s.run!.draft!.picks.length, 4); assert.equal(new Set(s.run!.draft!.picks).size, 4); const t = s.time; tick(s, 1); assert.equal(s.time, t, 'the sea moved on during a choice');
   for (const k of s.run!.draft!.picks) assert.ok(!MUT[k].feat, 'offered one that was never found'); s.take('twin'); assert.ok(s.run!.draft, 'took a card that was not on the table'); const d = s.dna; s.take(null); assert.equal(s.dna, d + 20); assert.equal(s.run!.muts.length, 0); tick(s, 0.2); assert.ok(s.time > t);
 });
 test('gifts and prices land on the body', () => {

@@ -7,7 +7,7 @@
  */
 const fs = require('fs'), path = require('path');
 const sharp = require('C:/Users/Merry/dev/reality-fabricator/reality-fabricator-backend/node_modules/sharp');
-const { ANIMALS, BODIES, PARTS } = require('./looks.cjs');
+const { ANIMALS, PARTS } = require('./looks.cjs'), SIX = require('./round6.cjs');
 const API = 'https://api.rfab.ai', MODEL = 'seegen:gpt-image-2.5-sunburst', key = (process.env.RFAB_API_KEY || '').trim();
 const RAW = path.join(__dirname, 'raw'), OUT = path.join(__dirname, '..', '..', 'public', 'art'), MEAS = path.join(__dirname, '..', '..', 'src', 'more.json');
 const arg = (n) => process.argv.includes('--' + n), only = (process.argv[process.argv.indexOf('--only') + 1] || '').split(',');
@@ -20,8 +20,8 @@ for (const [id, look, open] of ANIMALS) {
   jobs.push({ slug: 'a_' + id, ar: '16:9', prompt: `${look[0].toUpperCase() + look.slice(1)}. ${open ? 'Calm, its arms folded in.' : ''} ${BEAST} ${GREEN}` });
   if (open) jobs.push({ slug: 'e_' + id, ar: '16:9', ref: 'a_' + id, prompt: `Redraw this exact same creature in exactly the same place, size and pose, changing ONLY its head end: now it attacks, its grasping arms, hooks or jaws stretch forward and spread WIDE open. Keep every other part of the picture exactly the same: body, tail, colors, light, outlines. ${GREEN}` });
 }
-for (const [id, skin] of BODIES) jobs.push({ slug: 'b_' + id, ar: '16:9', prompt: `One single plain smooth soft animal body and nothing else: a long horizontal elongated oval like a cucumber or a capsule, about three and a half times as long as it is tall, perfectly straight and level, both ends smoothly rounded, the same shape left and right. It has ${skin}. No head, no face, no eyes, no mouth, no fins, no legs, no tail, no tentacles, no shell, no spikes: only the bare oval body. Richly detailed painted illustration in the style of a top-quality animated feature film: glistening wet skin, warm key light from above with a cool blue rim light below, rounded deep shading, a crisp clean dark outline. The whole body is in the frame. No text. ${GREEN}` });
-for (const [id, what] of PARTS) jobs.push({ slug: 'p_' + id, ar: '1:1', prompt: `A single animal body part: ${what}. ${PART} ${GREEN}` });
+for (const [id, skin] of Object.entries(SIX.SKINS)) jobs.push({ slug: 'b_' + id, ar: '16:9', prompt: `One single plain smooth soft animal body and nothing else: a long horizontal elongated oval like a cucumber or a capsule, about three and a half times as long as it is tall, perfectly straight and level, both ends smoothly rounded, the same shape left and right. It has ${skin}. No head, no face, no eyes, no mouth, no fins, no legs, no tail, no tentacles, no shell, no spikes: only the bare oval body. Breathtaking, richly detailed painted illustration in the style of a top-quality animated feature film, the skin of a real living animal seen close: fine pores, folds and wet highlights, the back darker and the belly paler, strong warm key light from above, deep rounded shading, a cool blue rim light below, a crisp clean dark outline. Not plastic, not smooth like a balloon. The whole body is in the frame. No text. ${GREEN}` });
+for (const [id, what] of [...PARTS, ...SIX.PARTS]) jobs.push({ slug: 'p_' + id, ar: '1:1', prompt: `A single animal body part: ${what}. ${PART} ${GREEN}` });
 const raw = (s) => path.join(RAW, s + '.webp'), sel = only[0] && arg('only') ? jobs.filter((j) => only.includes(j.slug)) : jobs;
 
 async function api(p, body) {
@@ -49,7 +49,7 @@ async function key1(j, meas) {
   if (j.slug.startsWith('e_') || !fs.existsSync(raw(j.slug))) return;
   const a = await cut(raw(j.slug)), [kind, id] = [j.slug[0], j.slug.slice(2)]; let b = a;
   if (kind === 'a' && fs.existsSync(raw('e_' + id))) { const e = await cut(raw('e_' + id)); b = { x0: Math.min(a.x0, e.x0), x1: Math.max(a.x1, e.x1), y0: Math.min(a.y0, e.y0), y1: Math.max(a.y1, e.y1) }; await save(e, b, path.join(OUT, 'e_' + id + '.webp'), 560); }
-  await save(a, b, path.join(OUT, j.slug + '.webp'), kind === 'a' ? 560 : kind === 'b' ? 700 : 340);
+  await save(a, b, path.join(OUT, j.slug + '.webp'), kind === 'a' ? 560 : kind === 'b' ? 1000 : 340);
   const w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1; if (kind === 'a') meas.ratios[id] = +(h / w).toFixed(4); if (kind === 'p') meas.parts[id] = +(h / w).toFixed(4);
   if (kind === 'b') { const top = [], bot = []; for (let k = 0; k <= 16; k++) { const x = b.x0 + Math.round((w - 1) * Math.min(0.985, Math.max(0.015, k / 16))); let t = -1, z = -1; for (let y = b.y0; y <= b.y1; y++) if (a.data[(y * a.W + x) * 4 + 3] > 140) { if (t < 0) t = y; z = y; } top.push(+((t - b.y0) / h).toFixed(3)); bot.push(+((z - b.y0) / h).toFixed(3)); } meas.bodies[id] = { w, h, top, bot }; }
 }

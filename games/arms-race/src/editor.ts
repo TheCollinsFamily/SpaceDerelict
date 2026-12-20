@@ -5,7 +5,8 @@
  */
 import { ANSWER, AnswerKey, BEAST, costOf, GROUPS, KITS, kitsOf, MEMORY, PART, PARTS, PartKey, Placed, PLAN, SCALE, SIZES } from './data';
 import { addPart, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, girthAt, oval, refuses, room, settle, Sim, skin, sockets, socketS, spotFor, stats, taken, works } from './sim';
-import { drawBeast, drawBody, drawPart, icon, pic, straight } from './draw';
+import { drawBeast, drawBody, drawPart, dyeOf, icon, pic, preload, SKIN_ART, straight } from './draw';
+import { formOf, FORMS, nameOf, SKIN, SKINS, TRIMS } from './forms';
 import { sfx } from './audio';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -15,29 +16,42 @@ const OUT: Partial<Record<PartKey, number>> = { spine: 0.11, feeler: 0.1, eye: 0
 
 export class Editor {
   g!: Genome; from!: Genome; s!: Sim; open = false; drag: { p: Placed; isNew: boolean; x: number; y: number; moved: boolean } | null = null; grip: { i: number; y: number; was: number } | 'len' | null = null;
-  mx = 0; my = 0; hover = -1; sel = -1; time = 0; seen = new Set<PartKey>(); done: (g: Genome) => void = () => {}; info: PartKey | null = null; flash = 0; morph = 0; lit = ''; news: { up?: AnswerKey; down?: AnswerKey } | null = null;
+  mx = 0; my = 0; hover = -1; sel = -1; time = 0; seen = new Set<PartKey>(); done: (g: Genome) => void = () => {}; info: PartKey | null = null; flash = 0; morph = 0; lit = ''; news: { up?: AnswerKey; down?: AnswerKey } | null = null; /** The form last chosen of each part: the next one starts in it. */ last: Partial<Record<PartKey, number>> = {};
   constructor(readonly cv: HTMLCanvasElement) {
     cv.addEventListener('pointermove', (e) => this.at(e));
     cv.addEventListener('pointerdown', (e) => {
       this.at(e); if (this.hover < 0) { this.pick(-1); const h = this.handle(); if (h !== null) { this.grip = h === 'len' ? 'len' : { i: h, y: this.my, was: this.g.girth[h] }; } return; }
       const p = this.g.parts[this.hover]; if (e.button === 2) { this.off(this.hover); return; }
-      this.g.parts.splice(this.hover, 1); this.drag = { p, isNew: false, x: this.mx, y: this.my, moved: false }; this.show(p.k, p.size); this.pick(-1); sfx.ui(); this.refresh();
+      this.g.parts.splice(this.hover, 1); this.drag = { p, isNew: false, x: this.mx, y: this.my, moved: false }; this.show(p.k, p.size, p.f); this.pick(-1); sfx.ui(); this.refresh();
     });
     addEventListener('pointermove', (e) => { if (this.open && (this.drag || this.grip)) this.at(e); });
     addEventListener('pointerup', () => { if (!this.open) return; this.grip = null; if (this.drag) this.drop(); });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('wheel', (e) => { if (!this.open || (e.target !== cv && !this.drag)) return; const d = -Math.sign(e.deltaY); if (this.drag) { this.resize(this.drag.p, d, -1); return; } if (this.hover >= 0) { this.resize(this.g.parts[this.hover], d, this.hover); return; } const i = this.station(); if (i >= 0) this.fatten(i, this.g.girth[i] + d * 0.06); }, { passive: true });
-    ($('ed-hue') as HTMLInputElement).oninput = (e) => { this.g.hue = +(e.target as HTMLInputElement).value; };
+    ($('ed-hue') as HTMLInputElement).oninput = (e) => { this.g.hue = +(e.target as HTMLInputElement).value; this.recolor(); };
     ($('ed-len') as HTMLInputElement).oninput = (e) => this.stretch(+(e.target as HTMLInputElement).value / 100);
-    $('ed-undo').onclick = () => { this.g = cloneGenome(this.from); this.pick(-1); this.sliders(); this.refresh(); sfx.ui(); };
+    $('ed-undo').onclick = () => { this.g = cloneGenome(this.from); this.pick(-1); this.sliders(); this.skins(); this.recolor(); this.refresh(); sfx.ui(); };
     $('ed-go').onclick = () => { if (this.problem()) return; this.close(); this.done(this.g); };
     const t = (id: string, go: (p: Placed, i: number) => void) => { $(id).onclick = () => { const p = this.g.parts[this.sel]; if (p) go(p, this.sel); }; };
     t('tb-less', (p, i) => this.resize(p, -1, i)); t('tb-more', (p, i) => this.resize(p, 1, i)); t('tb-left', (p) => { p.rot -= 0.2; sfx.ui(); }); t('tb-right', (p) => { p.rot += 0.2; sfx.ui(); }); t('tb-copy', (p) => this.copy(p)); t('tb-off', (_p, i) => this.off(i));
   }
   begin(s: Sim, done: (g: Genome) => void) {
     this.s = s; this.from = oval(s.me.g, s.tier); this.g = cloneGenome(this.from); this.done = done; this.open = true; this.drag = this.grip = null; this.sel = this.hover = -1; this.info = null; this.flash = 0; this.morph = s.me.g.first ? 2.4 : 0; $('editor').hidden = false;
-    this.sliders(); this.cards(); this.refresh(); $('ed-title').textContent = s.me.g.first ? 'The first change' : `Generation ${s.gen + 1}`;
+    this.sliders(); this.skins(); preload(SKIN_ART).then(() => this.open && this.skins()); this.cards(); this.refresh(); $('ed-title').textContent = s.me.g.first ? 'The first change' : `Generation ${s.gen + 1}`;
     $('ed-sub').textContent = s.me.g.first ? `Your line leaves ${began(this.g).name} behind. From here its body is yours to build.` : `${PLAN[this.g.plan].kin} line. ${PLAN[this.g.plan].perk}.`; this.show(null); this.pick(-1); this.sea(); this.kits();
+  }
+  /** The skins, and the colors the parts end in. They cost nothing and change nothing but looks. */
+  skins() {
+    const box = $('ed-skins'), now = this.g.skin ?? this.g.plan; box.innerHTML = ''; for (const k of SKINS) { const b = document.createElement('button'), i = pic('b_' + k.key); b.title = k.name; b.setAttribute('aria-label', k.name); b.className = k.key === now ? 'on' : ''; const c = document.createElement('canvas'); c.width = 96; c.height = 44; if (i) c.getContext('2d')!.drawImage(i, i.naturalWidth * 0.26, 0, i.naturalWidth * 0.48, i.naturalHeight, 0, 0, 96, 44); b.append(c); b.onclick = () => { this.g.skin = k.key; sfx.ui(); this.skins(); this.recolor(); this.refresh(); }; box.append(b); }
+    $('ed-skin').textContent = SKIN[now].name; const t = $('ed-trims'); t.innerHTML = ''; TRIMS.forEach((col, n) => { const b = document.createElement('button'); b.className = (this.g.trim ?? 0) === n ? 'on' : ''; b.style.setProperty('background', n ? col : SKIN[now].trim, 'important'); b.title = n ? 'Second color' : "The skin's own second color"; b.setAttribute('aria-label', b.title + ' ' + (n || '')); b.onclick = () => { this.g.trim = n; sfx.ui(); this.skins(); this.recolor(); }; t.append(b); });
+  }
+  /** The cards show parts in the body's own colors. */
+  recolor() { clearTimeout(this.paint); this.paint = window.setTimeout(() => { if (this.open) { this.cards(); this.refresh(); this.tool(); } }, 120); }
+  paint = 0;
+  /** The three forms of the part that is selected, as pictures. */
+  tool() {
+    const p = this.g.parts[this.sel], box = $('tb-forms'); box.innerHTML = ''; if (!p) return; const F = FORMS[p.k]; box.hidden = !F; if (!F) return;
+    [0, 1, 2].forEach((n) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 104; const x = c.getContext('2d')!; x.translate(52, 52); icon(x, p.k, 88, 0, n, dyeOf(this.g)); b.append(c); b.insertAdjacentHTML('beforeend', `<span>${nameOf({ k: p.k, f: n })}</span>`); b.className = (p.f ?? 0) === n ? 'on' : ''; b.onpointerenter = () => this.show(p.k, p.size, n); b.onpointerleave = () => this.show(p.k, p.size, p.f); b.onclick = () => { p.f = n; this.last[p.k] = n; sfx.snap(); this.show(p.k, p.size, n); this.tool(); this.refresh(); }; box.append(b); });
   }
   /** What the sea has grown against this line, newest first: the thing to design for. */
   sea() {
@@ -49,11 +63,11 @@ export class Editor {
   }
   /** Parts that do more together. Lit when the body has them. */
   kits() {
-    const box = $('ed-kits'); box.innerHTML = ''; const on = kitsOf(this.g.parts); for (const k of KITS) {
+    const box = $('ed-kits'); box.innerHTML = ''; const on = kitsOf(this.g.parts), far = (k: typeof KITS[number]) => on.has(k.key) ? -1 : k.need.filter((g) => !g.some((p) => this.s.parts.has(p))).length, all = [...KITS].sort((a, b) => far(a) - far(b)), n = Math.max(8, all.filter((k) => far(k) < 1).length); for (const k of all.slice(0, n)) {
       const d = document.createElement('button'); d.className = 'kit' + (on.has(k.key) ? ' on' : ''); const worn = (p: PartKey) => this.g.parts.some((q) => q.k === p), best = k.need.map((g) => g.find(worn) ?? g.find((p) => this.s.parts.has(p)) ?? g[0]);
       const c = document.createElement('canvas'); c.width = 74 * best.length; c.height = 74; const x = c.getContext('2d')!; best.forEach((p, i) => { x.save(); x.translate(37 + 74 * i, 37); if (!this.s.parts.has(p)) x.filter = 'brightness(0) invert(.75) opacity(.34)'; else if (!worn(p)) x.globalAlpha = 0.5; icon(x, p, 60); x.restore(); }); d.append(c); d.insertAdjacentHTML('beforeend', `<b>${k.name}</b>`); box.append(d);
       d.onpointerenter = () => { this.info = null; $('ed-info').innerHTML = `<h4>${k.name}</h4><p>${k.does}</p><p class="dimmer">Needs ${k.need.map((g) => g.map((p) => this.s.parts.has(p) ? PART[p].name.toLowerCase() : '<b class="weak">' + PART[p].name.toLowerCase() + '</b>').join(' or ')).join(', and ')} on the body.${on.has(k.key) ? ' <b>Working now.</b>' : ''}</p>`; };
-    }
+    } if (n < all.length) box.insertAdjacentHTML('beforeend', `<span class="more">and ${all.length - n} more, with parts you have not found</span>`);
   }
   close() { this.open = false; this.lit = ''; $('editor').hidden = true; [...this.s.parts].forEach((p) => this.seen.add(p)); }
   sliders() { ($('ed-hue') as HTMLInputElement).value = String(this.g.hue); ($('ed-len') as HTMLInputElement).value = String(Math.round(this.g.len * 100)); }
@@ -69,16 +83,16 @@ export class Editor {
       // Its neighbours may shuffle along to make room.
       const t = cloneGenome(this.g); t.parts[i].size = size; if (!fits(t, this.s.tier)) { this.say('No free socket left on that side. Make something else smaller, or the body longer.'); return; } settle(t, this.s.tier); this.g = t;
     } else p.size = size;
-    sfx.snap(); this.show(p.k, size); this.refresh();
+    sfx.snap(); this.show(p.k, size, p.f); this.refresh();
   }
   off(i: number) { this.g.parts.splice(i, 1); this.pick(-1); this.hover = -1; sfx.snap(); this.refresh(); }
   copy(p: Placed) {
     const c = costOf(p.k, p.size); if (c > this.left()) { this.say(`Another costs ${c} DNA. You have ${Math.floor(this.left())}.`); return; } const side = p.side || (PART[p.k].belly ? 1 : -1), T = this.s.tier;
-    if (!addPart(this.g, T, p.k, p.size, p.s, side) && !addPart(this.g, T, p.k, p.size, p.s, (PART[p.k].belly ? 1 : -side) as 1 | -1)) { this.say('No room for another that size.'); return; } this.g.parts[this.g.parts.length - 1].rot = p.rot; sfx.snap(); this.refresh();
+    if (!addPart(this.g, T, p.k, p.size, p.s, side) && !addPart(this.g, T, p.k, p.size, p.s, (PART[p.k].belly ? 1 : -side) as 1 | -1)) { this.say('No room for another that size.'); return; } Object.assign(this.g.parts[this.g.parts.length - 1], { rot: p.rot, f: p.f }); sfx.snap(); this.refresh();
   }
   fatten(i: number, v: number) { this.g.girth[i] = clamp(v, 0.55, 1.75); this.refresh(); }
   stretch(v: number) { const t = cloneGenome(this.g); t.len = clamp(v, 0.7, 1.5); if (!fits(t, this.s.tier)) { this.say('A shorter body has fewer sockets than you are using.'); this.sliders(); return; } const n = sockets(this.g, this.s.tier); if (sockets(t, this.s.tier) !== n) settle(t, this.s.tier); this.g = t; this.sliders(); this.refresh(); }
-  pick(i: number) { this.sel = i; $('ed-tool').hidden = i < 0; }
+  pick(i: number) { this.sel = i; $('ed-tool').hidden = i < 0; this.tool(); }
 
   // ── Panels ─────────────────────────────────────────────────────────────────
   cards() {
@@ -88,16 +102,16 @@ export class Editor {
       const h = document.createElement('h3'); h.textContent = grp; box.append(h); const row = document.createElement('div'); row.className = 'row'; box.append(row);
       for (const p of PARTS.filter((x) => x.group === grp)) {
         const have = this.s.parts.has(p.key), b = document.createElement('button'); b.className = 'card' + (have ? '' : ' locked') + (p.key === gone ? ' fading' : '') + (have && !this.seen.has(p.key) && this.s.gen > 1 ? ' new' : ''); b.dataset.k = p.key; b.setAttribute('aria-label', have ? `${p.name}, ${p.cost} DNA` : 'Unknown part');
-        const c = document.createElement('canvas'); c.width = c.height = 112; const x = c.getContext('2d')!; x.translate(56, 56); if (!have) x.filter = 'brightness(0) invert(.75) opacity(.34)'; icon(x, p.key, 84); b.append(c); const t = document.createElement('span'); t.textContent = have ? String(p.cost) : '?'; b.append(t); row.append(b);
-        b.onpointerenter = () => { if (!this.drag) this.show(p.key); };
-        b.onpointerdown = (e) => { e.preventDefault(); this.at(e); if (!have) return; if (p.cost > this.left()) { this.say(`That costs ${p.cost} DNA. You have ${Math.floor(this.left())}.`); return; } this.pick(-1); this.drag = { p: { k: p.key, s: 0.5, side: -1, rot: 0, size: 1 }, isNew: true, x: this.mx, y: this.my, moved: false }; this.show(p.key, 1); sfx.ui(); };
+        const c = document.createElement('canvas'); c.width = c.height = 112; const x = c.getContext('2d')!; x.translate(56, 56); if (!have) x.filter = 'brightness(0) invert(.75) opacity(.34)'; icon(x, p.key, 84, 0, have ? this.last[p.key] ?? 0 : 0, have ? dyeOf(this.g) : undefined); b.append(c); const t = document.createElement('span'); t.textContent = have ? String(p.cost) : '?'; b.append(t); row.append(b);
+        b.onpointerenter = () => { if (!this.drag) this.show(p.key, 0, this.last[p.key]); };
+        b.onpointerdown = (e) => { e.preventDefault(); this.at(e); if (!have) return; if (p.cost > this.left()) { this.say(`That costs ${p.cost} DNA. You have ${Math.floor(this.left())}.`); return; } this.pick(-1); this.drag = { p: { k: p.key, s: 0.5, side: -1, rot: 0, size: 1, f: this.last[p.key] ?? 0 }, isNew: true, x: this.mx, y: this.my, moved: false }; this.show(p.key, 1, this.last[p.key]); sfx.ui(); };
       }
     }
   }
-  show(k: PartKey | null, size = 0) {
-    this.info = k; const el = $('ed-info'); if (!k) { el.innerHTML = '<p><b>Drag</b> a part to a socket. Drag it off to get its DNA back.</p><p><b>Wheel</b> over a part to change its size. A bigger part covers more sockets. Small ones give more for the room they take, so you can crowd them in.</p><p><b>Click</b> a part to turn it or copy it. Pull the dots in the body to fatten or thin it, and the ruler to make it longer.</p>'; return; }
-    const p = PART[k], T = this.s.T, who = [...new Set([...T.small, ...T.peers, ...T.hunters, this.s.giant, ...T.fixed])].filter((i) => BEAST[i].parts.includes(k)).map((i) => BEAST[i].name), w = works(k, this.s.tier);
-    el.innerHTML = this.s.parts.has(k) ? `<h4>${size ? SIZES[size] + ' ' + p.name.toLowerCase() : p.name} <b>${size ? costOf(k, size) : p.cost} DNA</b></h4><p>${p.does}</p><p class="dimmer">${p.where}${w < 0.995 ? ` <b class="${w < 0.6 ? 'weak' : ''}">At your size it works at ${Math.round(w * 100)}%.</b>` : ''}</p><p class="sci">${p.science}</p>` : `<h4>Unknown part</h4><p>${who.length ? 'Carried in these waters by ' + who.slice(0, 4).join(', ') + '. Kill one, and eat what it drops.' : 'Nothing in these waters carries it. Watch for carcasses sinking from above.'}</p>`;
+  show(k: PartKey | null, size = 0, f = 0) {
+    this.info = k; const el = $('ed-info'); if (!k) { el.innerHTML = '<p><b>Drag</b> a part to a socket. Drag it off to get its DNA back.</p><p><b>Wheel</b> over a part to change its size. A bigger part covers more sockets. Small ones give more for the room they take, so you can crowd them in.</p><p><b>Click</b> a part to choose its form, turn it or copy it. Most parts come in three forms at the same price. Pull the dots in the body to fatten or thin it, and the ruler to make it longer.</p>'; return; }
+    const p = PART[k], form = formOf({ k, f }), name = nameOf({ k, f }), others = FORMS[k] ? [0, 1, 2].filter((n) => n !== (f || 0)).map((n) => nameOf({ k, f: n })) : [], T = this.s.T, who = [...new Set([...T.small, ...T.peers, ...T.hunters, this.s.giant, ...T.fixed])].filter((i) => BEAST[i].parts.includes(k)).map((i) => BEAST[i].name), w = works(k, this.s.tier);
+    el.innerHTML = this.s.parts.has(k) ? `<h4>${size ? SIZES[size] + ' ' + name.toLowerCase() : name} <b>${size ? costOf(k, size) : p.cost} DNA</b></h4>${form ? `<p class="form">${form.does}</p>` : ''}<p${form ? ' class="dimmer"' : ''}>${p.does}</p><p class="dimmer">${p.where}${w < 0.995 ? ` <b class="${w < 0.6 ? 'weak' : ''}">At your size it works at ${Math.round(w * 100)}%.</b>` : ''}</p>${others.length ? `<p class="dimmer">Also as <b>${others.join('</b> and <b>')}</b>: click it on the body.</p>` : ''}<p class="sci">${form?.science ?? p.science}</p>` : `<h4>Unknown part</h4><p>${who.length ? 'Carried in these waters by ' + who.slice(0, 4).join(', ') + '. Kill one, and eat what it drops.' : 'Nothing in these waters carries it. Watch for carcasses sinking from above.'}</p>`;
   }
   say(t: string) { $('ed-warn').textContent = t; this.flash = 3.5; }
   refresh() {
@@ -118,7 +132,7 @@ export class Editor {
     if (this.drag) { if (Math.hypot(this.mx - this.drag.x, this.my - this.drag.y) > 7) this.drag.moved = true; return; }
     const { cx, cy, U } = this.geo(); if (this.grip === 'len') { this.stretch(Math.round((this.mx - cx) * 2 / U * 20) / 20); return; } if (this.grip) { const d = (this.my - this.grip.y) * (this.grip.y > cy + 2 ? 1 : -1); this.fatten(this.grip.i, this.grip.was + d / (U * 0.13)); return; }
     let best = 1e9; this.hover = -1; this.g.parts.forEach((p, i) => { const q = this.pos(p), d = Math.hypot(q.x - this.mx, q.y - this.my); if (d < Math.max(U * 0.028, U * 0.062 * SCALE[p.size]) && d < best) { best = d; this.hover = i; } });
-    const h = this.hover < 0 ? this.handle() : null; if (h !== null) this.hover = -1; if (this.hover >= 0) { const p = this.g.parts[this.hover]; this.show(p.k, p.size); }
+    const h = this.hover < 0 ? this.handle() : null; if (h !== null) this.hover = -1; if (this.hover >= 0) { const p = this.g.parts[this.hover]; this.show(p.k, p.size, p.f); }
     this.cv.style.cursor = this.hover >= 0 ? 'grab' : h === 'len' ? 'ew-resize' : h !== null ? 'ns-resize' : 'default';
   }
   ruler() { const { cx, cy, L, U } = this.geo(); return { y: cy + U * 0.52, a: cx - L / 2, b: cx + L / 2 }; }
@@ -137,10 +151,10 @@ export class Editor {
     if (d.isNew && costOf(p.k, p.size) > this.left()) { this.say(`That costs ${costOf(p.k, p.size)} DNA. You have ${Math.floor(this.left())}.`); this.refresh(); return; }
     if (!d.moved) {
       // A click: on a part it selects it, on a card it puts the part where it usually goes.
-      if (!d.isNew) { this.g.parts.push(p); this.pick(this.g.parts.length - 1); } else { const [s, side] = HOME[p.k] ?? (PART[p.k].group === 'Mouths' ? [1, 0] : [0.5, -1]) as [number, -1 | 0 | 1], alt = PART[p.k].belly ? 1 : -1; if (addPart(this.g, T, p.k, p.size, s, side) || addPart(this.g, T, p.k, p.size, s, (side || alt) as -1 | 1) || addPart(this.g, T, p.k, p.size, s, (side ? -side : 1) as -1 | 1)) sfx.snap(); else this.say('No free socket for it.'); } this.refresh(); return;
+      if (!d.isNew) { this.g.parts.push(p); this.pick(this.g.parts.length - 1); } else { const [s, side] = HOME[p.k] ?? (PART[p.k].group === 'Mouths' ? [1, 0] : [0.5, -1]) as [number, -1 | 0 | 1], alt = PART[p.k].belly ? 1 : -1; if (addPart(this.g, T, p.k, p.size, s, side) || addPart(this.g, T, p.k, p.size, s, (side || alt) as -1 | 1) || addPart(this.g, T, p.k, p.size, s, (side ? -side : 1) as -1 | 1)) { const i = this.g.parts.length - 1; this.g.parts[i].f = p.f; sfx.snap(); this.pick(i); } else this.say('No free socket for it.'); } this.refresh(); return;
     }
     this.drag = d; const q = this.aim(); this.drag = null;
-    if (q && typeof q === 'object') { p.s = q.s; p.side = q.side; this.g.parts.push(p); sfx.snap(); } else { if (typeof q === 'string') { this.say(q); if (!d.isNew) addPart(this.g, T, p.k, p.size, p.s, p.side); } sfx.ui(); } this.refresh();
+    if (q && typeof q === 'object') { p.s = q.s; p.side = q.side; this.g.parts.push(p); sfx.snap(); if (d.isNew) this.pick(this.g.parts.length - 1); } else { if (typeof q === 'string') { this.say(q); if (!d.isNew && addPart(this.g, T, p.k, p.size, p.s, p.side)) Object.assign(this.g.parts[this.g.parts.length - 1], { f: p.f, rot: p.rot }); } sfx.ui(); } this.refresh();
   }
 
   // ── Drawing ────────────────────────────────────────────────────────────────
@@ -154,11 +168,11 @@ export class Editor {
     if (this.drag && q && typeof q === 'object') { view.parts.push({ ...this.drag.p, ...q }); lit = view.parts.length - 1; held = false; } else if (this.drag && !this.drag.moved && !this.drag.isNew) { view.parts.push(this.drag.p); lit = view.parts.length - 1; } else if (this.sel >= 0) lit = this.sel;
     const pose = straight(view, cx, cy, U, this.time * 2.2); pose.amp = 0.004; drawBody(c, pose, T, lit);
     c.globalAlpha = body; this.dots(c, view, q);
-    if (held) { c.save(); c.translate(this.mx, this.my); c.globalAlpha = 0.85; const p = this.drag!.p; drawPart(c, { ...p, side: PART[p.k].belly ? 1 : -1, s: 0.9 }, U, '#d9c3a4', { phase: this.time * 2, bite: 0 }); c.restore(); if (typeof q === 'string') { c.fillStyle = '#ff9a7c'; c.textAlign = 'center'; c.font = `500 ${Math.round(H * 0.019)}px Bahnschrift, "Segoe UI", sans-serif`; c.fillText(q, this.mx, this.my - U * 0.16); } }
+    if (held) { c.save(); c.translate(this.mx, this.my); c.globalAlpha = 0.85; const p = this.drag!.p; drawPart(c, { ...p, side: PART[p.k].belly ? 1 : -1, s: 0.9 }, U, dyeOf(this.g), { phase: this.time * 2, bite: 0 }); c.restore(); if (typeof q === 'string') { c.fillStyle = '#ff9a7c'; c.textAlign = 'center'; c.font = `500 ${Math.round(H * 0.019)}px Bahnschrift, "Segoe UI", sans-serif`; c.fillText(q, this.mx, this.my - U * 0.16); } }
     // The ruler under it is its real size now, and its end is the length handle.
     const cm = this.s.cm(), r = this.ruler(), hot = !this.drag && (this.grip === 'len' || this.handle() === 'len'); c.strokeStyle = 'rgba(232,220,192,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(r.a, r.y - 7); c.lineTo(r.a, r.y + 7); c.moveTo(r.a, r.y); c.lineTo(r.b, r.y); c.stroke(); this.knob(c, r.b, r.y, hot, px, true); c.fillStyle = '#e8dcc0'; c.textAlign = 'center'; c.font = `500 ${Math.round(H * 0.018)}px Bahnschrift, "Segoe UI", sans-serif`; c.fillText(size(cm * this.g.len), cx, r.y + H * 0.033);
     if (!this.drag) { const on = this.station() >= 0 || !!this.grip; for (let i = 0; i < 5; i++) { const x = this.hx(i, cx, L), h = this.grip && this.grip !== 'len' ? this.grip.i === i : this.hover < 0 && this.handle() === i; if (h) { const e = U * 0.14 * girthAt(this.g, i / 4); c.strokeStyle = 'rgba(255,233,168,.75)'; c.lineWidth = 1.5 * px; c.setLineDash([5, 6]); c.beginPath(); c.moveTo(x, cy - e); c.lineTo(x, cy + e); c.stroke(); c.setLineDash([]); } c.globalAlpha = (h ? 1 : on ? 0.8 : 0.34) * body; this.knob(c, x, cy, h, px, false); } c.globalAlpha = 1; }
-    if (this.sel >= 0 && this.g.parts[this.sel]) { const p = this.g.parts[this.sel], o = this.pos(p), el = $('ed-tool'), far = U * (0.14 + 0.15 * SCALE[p.size]) / px; el.style.left = clamp(o.x / px, 300, W / px - 300) + 'px'; el.style.top = clamp(o.y / px + (p.side > 0 ? far : -far), 60, H / px - 90) + 'px'; $('tb-size').textContent = SIZES[p.size]; }
+    if (this.sel >= 0 && this.g.parts[this.sel]) { const p = this.g.parts[this.sel], o = this.pos(p), el = $('ed-tool'), far = U * (0.14 + 0.15 * SCALE[p.size]) / px; el.style.left = clamp(o.x / px, 300, W / px - 300) + 'px'; el.style.top = clamp(o.y / px + (p.side > 0 ? far : -far), 90, H / px - 190) + 'px'; $('tb-size').textContent = SIZES[p.size]; }
     if (this.flash > 0) { this.flash -= dt; $('ed-warn').style.opacity = String(Math.min(1, this.flash)); } else $('ed-warn').style.opacity = '0';
   }
   knob(c: CanvasRenderingContext2D, x: number, y: number, hot: boolean, px: number, wide: boolean) { const r = (hot ? 9 : 6.5) * px; c.fillStyle = hot ? '#ffe9a8' : 'rgba(232,220,192,.92)'; c.strokeStyle = 'rgba(4,16,20,.85)'; c.lineWidth = 1.5 * px; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); c.strokeStyle = '#10202a'; c.lineWidth = 1.6 * px; const a = r * 0.5, b = r * 0.22; c.beginPath(); if (wide) { c.moveTo(x - b, y - b * 1.2); c.lineTo(x - a, y); c.lineTo(x - b, y + b * 1.2); c.moveTo(x + b, y - b * 1.2); c.lineTo(x + a, y); c.lineTo(x + b, y + b * 1.2); } else { c.moveTo(x - b * 1.2, y - b); c.lineTo(x, y - a); c.lineTo(x + b * 1.2, y - b); c.moveTo(x - b * 1.2, y + b); c.lineTo(x, y + a); c.lineTo(x + b * 1.2, y + b); } c.stroke(); }

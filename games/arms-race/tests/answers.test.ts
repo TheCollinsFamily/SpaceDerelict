@@ -40,8 +40,8 @@ test('parts that work together can be built and do something', () => {
   for (const k of KITS) { const g = oval(newGenome('arrow'), 6); g.parts = []; for (const grp of k.need) assert.ok(addPart(g, 6, grp[0], 1, 0.5, PART[grp[0]].belly ? 1 : -1) || addPart(g, 6, grp[0], 1, 0.5, 1), k.key); assert.ok(stats(g, 6).kits.has(k.key), k.key + ' lights up'); g.parts.pop(); assert.ok(!stats(g, 6).kits.has(k.key), k.key + ' needs all of it'); }
 });
 
-test('eighteen ways to begin', () => {
-  assert.equal(STARTS.length, 18); for (const s of STARTS) { art('a_' + s.beast); const g = newGenome(s.id); assert.equal(g.plan, s.key); assert.deepEqual(live(g), s.born); const st = stats(g, 0), d = PLAN[s.key].diet; assert.deepEqual([st.plant, st.meat], [d !== 'meat', d !== 'plant'], s.id); assert.ok(fits(oval(g, 0), 0)); if (s.locked) assert.ok(SITES.flat().some((t) => [...t.small, ...t.peers, ...t.hunters].includes(s.beast)), s.beast + ' can be met'); }
+test('twenty-seven ways to begin', () => {
+  assert.equal(STARTS.length, 27); for (const s of STARTS) { art('a_' + s.beast); const g = newGenome(s.id); assert.equal(g.plan, s.key); assert.deepEqual(live(g), s.born); const st = stats(g, 0), d = PLAN[s.key].diet; assert.deepEqual([st.plant, st.meat], [d !== 'meat', d !== 'plant'], s.id); assert.ok(fits(oval(g, 0), 0)); if (s.locked) assert.ok(SITES.flat().some((t) => [...t.small, ...t.peers, ...t.hunters].includes(s.beast)), s.beast + ' can be met'); }
 });
 
 test('the two seas on offer have different giants whenever they can', () => {

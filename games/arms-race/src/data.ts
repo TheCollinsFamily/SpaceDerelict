@@ -86,7 +86,7 @@ export const costOf = (k: PartKey, size: number) => Math.round(PART[k].cost * (0
 // ── Where you begin ──────────────────────────────────────────────────────────
 export type PlanKey = 'arrow' | 'radio' | 'priap' | 'moll' | 'chord' | 'lobo' | 'trilo' | 'bristle' | 'mandi';
 export type Diet = 'meat' | 'plant' | 'both';
-export interface Placed { k: PartKey; s: number; side: -1 | 0 | 1; size: number; rot: number }
+export interface Placed { k: PartKey; s: number; side: -1 | 0 | 1; size: number; rot: number; /** Which form of the part: 0 or nothing is the plain one (forms.ts). */ f?: number }
 /** beast: the painted animal you are until you first mate. born: what that animal can do, and the parts your new body starts with. */
 export interface Plan { key: PlanKey; beast: string; name: string; kin: string; diet: Diet; eats: string; line: string; perk: string; skin: string; blood: string; tint: string; fate: string; born: Placed[] }
 const born = (mouth: PartKey, mover: PartKey): Placed[] => [
@@ -416,7 +416,7 @@ export const ANSWER = Object.fromEntries(ANSWERS.map((a) => [a.key, a])) as Reco
 export const SPREAD = [0, 0.35, 0.6, 0.85];
 
 // ── Parts that work together ─────────────────────────────────────────────────
-export type KitKey = 'lantern' | 'ghost' | 'grapple' | 'fortress' | 'ambush' | 'coat' | 'ram' | 'mill' | 'sweep' | 'wire' | 'larder' | 'nerve';
+export type KitKey = 'lantern' | 'ghost' | 'grapple' | 'fortress' | 'ambush' | 'coat' | 'ram' | 'mill' | 'sweep' | 'wire' | 'larder' | 'nerve' | 'low' | 'drive' | 'wound' | 'bell' | 'picture' | 'cradle' | 'compost' | 'lance';
 /** need: one part out of each group. */
 export interface Kit { key: KitKey; name: string; need: PartKey[][]; does: string }
 export const KITS: Kit[] = [
@@ -432,6 +432,14 @@ export const KITS: Kit[] = [
   { key: 'ghost', name: 'Vanishing act', need: [['ink'], ['siphon', 'pigment']], does: 'The ink is ready again in half the time, and your next bite counts as unseen.' },
   { key: 'grapple', name: 'Hold and tear', need: [['tentacle'], ['pincer', 'cone', 'shears']], does: 'Every other mouth does half as much again to whatever your tentacles hold.' },
   { key: 'fortress', name: 'Walking fortress', need: [['enroll'], ['helmet', 'plate']], does: 'Curled up, you heal a little, and the jaw that bit you is stunned.' },
+  { key: 'low', name: 'Lying low', need: [['stalk'], ['pigment', 'leg']], does: 'Near the sea floor hunters notice you from half as far again.' },
+  { key: 'drive', name: 'Double drive', need: [['tail'], ['flaps', 'paddle']], does: 'You swim 10% faster.' },
+  { key: 'wound', name: 'Dirty wound', need: [['shears'], ['venom', 'slime']], does: 'The wounds your teeth leave are poisoned as well.' },
+  { key: 'bell', name: 'Diving bell', need: [['chamber'], ['enroll', 'plate', 'helmet']], does: 'Every bite that fails gives you a third of your breath.' },
+  { key: 'picture', name: 'The full picture', need: [['lateral', 'feeler'], ['lens', 'stalk']], does: 'You see a quarter farther.' },
+  { key: 'cradle', name: 'Armored cradle', need: [['pouch'], ['plate', 'chamber', 'enroll']], does: 'Your young have half again as much health.' },
+  { key: 'compost', name: 'Compost', need: [['rasp', 'gnath'], ['gut']], does: 'Algae and mats are worth a third more.' },
+  { key: 'lance', name: 'Lance', need: [['helmet'], ['spine']], does: 'In a dash your spines do half as much again.' },
 ];
 export const kitsOf = (parts: Placed[]) => new Set(KITS.filter((k) => k.need.every((g) => parts.some((p) => g.includes(p.k)))).map((k) => k.key));
 
@@ -460,6 +468,15 @@ export const STARTS: Start[] = [...PLANS.map((p) => ({ ...p, id: p.key })),
   also('trilo', 'olenoides', 'Olenoides', 'Worms and soft animals, shredded on the way to its mouth', 'A big trilobite of the open shelf. Some of them carry healed bites.', [['gnath', 0.8, 1, 2], ['flagellum', 0, 0, 2], ['spot', 0.86, -1, 1], ['plate', 0.5, -1, 1]]),
   also('bristle', 'canadia', 'Canadia', 'What lies on the mud, living or dead', 'A bristle worm that glittered like a compact disc.', [['probo', 1, 0, 2], ['bristle', 0.4, 1, 2], ['spot', 0.86, -1, 1], ['pigment', 0.5, -1, 1]]),
   also('mandi', 'waptia', 'Waptia', 'Scraps, and small soft animals', 'Shrimp-shaped, quick, and one of the first mothers on record to carry her eggs.', [['mandible', 1, 0, 2], ['flagellum', 0, 0, 2], ['eye', 0.86, -1, 1]]),
+  also('arrow', 'amiskwia', 'Amiskwia', 'Small soft swimmers', 'A flat little ghost with two tentacles and a pair of jaws inside its head. It took a century to find the jaws.', [['hooks', 1, 0, 2], ['ribbon', 0.4, -1, 2], ['feeler', 0.9, -1, 1], ['spot', 0.8, -1, 1]]),
+  also('radio', 'opabinia', 'Opabinia', 'Soft things picked out of the mud', 'Five eyes and a claw on a hose. The first time it was shown to scientists, they laughed.', [['pincer', 1, 0, 2], ['flaps', 0.4, 1, 1], ['spot', 0.86, -1, 1], ['spot', 0.75, -1, 1]]),
+  also('priap', 'wronascolex', 'Wronascolex', 'Whatever crosses its burrow', 'A long worm ringed with tiny plates, common enough to carpet a sea floor.', [['hooks', 1, 0, 2], ['cilia', 0, 0, 2], ['spot', 0.86, -1, 1], ['hairs', 0.5, -1, 1]]),
+  also('moll', 'halkieria', 'Halkieria', 'Mat and algae', 'A slug in chain mail with a shell at each end. Nobody expected the second shell.', [['rasp', 1, 0, 2], ['cilia', 0, 0, 2], ['spot', 0.86, -1, 1], ['plate', 0.3, -1, 1]]),
+  also('chord', 'pikaia', 'Pikaia', 'Plankton and fine scraps', 'A ribbon with a nerve down its back, once the most famous candidate for your great-grandparent.', [['comb', 1, 0, 2], ['ribbon', 0.3, -1, 2], ['feeler', 0.95, -1, 1]]),
+  also('lobo', 'hallucigenia', 'Hallucigenia', 'Soft food, sucked in', 'Drawn upside down for fourteen years, and back to front for longer.', [['comb', 1, 0, 2], ['leg', 0.4, 1, 1], ['spot', 0.86, -1, 1], ['spine', 0.4, -1, 1], ['spine', 0.6, -1, 1]]),
+  also('trilo', 'naraoia', 'Naraoia', 'Worms, and mud with worms in it', 'A trilobite cousin that never bothered with the hard shell, and had a gut like a tree instead.', [['gnath', 0.8, 1, 2], ['flagellum', 0, 0, 2], ['spot', 0.86, -1, 1], ['gut', 0.5, 1, 1]]),
+  also('bristle', 'shaihuludia', 'Shaihuludia', 'What it finds in the mud', 'A bristle worm from Utah, named after the sandworms of Dune.', [['probo', 1, 0, 2], ['bristle', 0.4, 1, 2], ['spot', 0.86, -1, 1], ['slime', 0.5, -1, 1]]),
+  also('mandi', 'tokummia', 'Tokummia', 'Anything its pincers close on', 'A can opener under a folded shell, with some of the first true mandibles there are.', [['mandible', 1, 0, 2], ['leg', 0.4, 1, 2], ['spot', 0.86, -1, 1]]),
 ];
 export const START: Record<string, Start> = Object.fromEntries(STARTS.map((x) => [x.id, x]));
 export const UNLOCK = 3;

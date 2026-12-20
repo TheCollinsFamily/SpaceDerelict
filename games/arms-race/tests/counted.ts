@@ -10,7 +10,7 @@ export interface Order { plan: string; level: number; care: number; only?: MutKe
 export function trip(o: Order): Trip {
   const run = newRun(o.level, MUTS.map((m) => m.key), o.relict ?? null), s = new Sim(newGenome(o.plan), 'normal', 0, run), bot = new Bot(o.care), from: Record<string, number> = {}, by2: Record<string, number> = {}, tierMin: number[] = []; let drafts = 0, last = 0, giants = 0; s.populateFood(true);
   while (s.time < (o.maxMin ?? 90) * 60 && !run.over) {
-    if (run.draft) { drafts++; from[run.draft.from] = (from[run.draft.from] ?? 0) + 1; const want = o.only?.find((k) => run.draft!.picks.includes(k)); const was = run.draft.picks; s.take(want ?? bot.choose(s)); assert.ok(was.length <= 3); }
+    if (run.draft) { drafts++; from[run.draft.from] = (from[run.draft.from] ?? 0) + 1; const want = o.only?.find((k) => run.draft!.picks.includes(k)); const was = run.draft.picks; s.take(want ?? bot.choose(s)); assert.ok(was.length <= 4); }
     if (s.fork && !run.draft) s.go(s.fork[Math.floor(Math.random() * s.fork.length)]); s.onward();
     if (bot.wants(s) && !s.mate) s.call(); s.step(1 / 30, bot.input(s));
     for (const e of s.evs) { if (e.k === 'mate') s.hatch(bot.design(s)); if (e.k === 'grow') { tierMin.push((s.time - last) / 60); last = s.time; } if (e.k === 'die') by2[e.by] = (by2[e.by] ?? 0) + 1; if (e.k === 'kill' && e.apex && e.mine) giants++; } s.evs = [];
