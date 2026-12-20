@@ -20,7 +20,8 @@ function wise(s: Sim): Input {
 const rash = (s: Sim): Input => { const n = s.npcs.find((x) => x.apex)!, d = hypot(n.x - s.me.x, n.y - s.me.y) || 1; return { dx: (n.x - s.me.x) / d, dy: (n.y - s.me.y) / d, dash: s.me.breath > 0.9, shock: true }; };
 function duel(giant: string, t: number, site: number, how: (s: Sim) => Input) {
   const s = new Sim(newGenome('radio'), 'normal'); s.tier = t; s.sites[t] = site; s.giant = giant; s.growth = NEED[t] * 0.4; for (const p of ['hooks', 'grasp', 'eye', 'spine', 'plate', 'flaps', 'tail', 'gill', 'heart', 'cone', 'mandible'] as const) if (t > 2 || !['cone', 'tail', 'heart', 'grasp'].includes(p)) s.parts.add(p);
-  s.dna = 70 + t * 45; s.me = s.body(new Bot().design(s), 0, 600, s.size()); s.npcs = []; s.food = []; const n = s.spawn(giant, 560, 560, true), moves = new Set<string>(); let dead = false, low = 1;
+  s.dna = 70 + t * 45 * (1 + 0.07 * t); // later seas hold more food than they did, so more to spend
+  s.me = s.body(new Bot().design(s), 0, 600, s.size()); s.npcs = []; s.food = []; const n = s.spawn(giant, 560, 560, true), moves = new Set<string>(); let dead = false, low = 1;
   while (s.time < 150 && !dead) { s.step(1 / 60, how(s)); if (s.fork) break; s.npcs = s.npcs.filter((x) => x.apex || x.b.life === 'fixed'); s.spawnT = 9; s.nextEvent = 99; moves.add(n.move); for (const e of s.evs) if (e.k === 'die') dead = true; s.evs = []; if (n.hp <= 0) return { won: true, time: s.time, hp: low, moves }; low = Math.min(low, s.me.hp / s.me.st.hp); if (!s.npcs.includes(n)) s.npcs.push(n); if (hypot(n.x - s.me.x, n.y - s.me.y) > 1500) { n.x = s.me.x + 600; n.y = s.me.y - 100; s.lay(n); } } return { won: false, time: s.time, hp: 0, moves };
 }
 export interface Tally { unfair: string[]; W: number; R: number; N: number }

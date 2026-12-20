@@ -3,11 +3,12 @@
  * runs (more mutations, never more strength) and the ladder of harder rules. Data only: what each thing does is in sim.ts, under its key.
  */
 import type { Genome } from './sim';
+import type { Deed, DeedKey, PartKey } from './data';
 
 // ── Mutations ────────────────────────────────────────────────────────────────
-export type MutKey = 'school' | 'molt' | 'hoard' | 'float' | 'echo' | 'slow' | 'glue' | 'stone' | 'mimic' | 'segs' | 'adren' | 'swallow' | 'scar' | 'bubble' | 'split' | 'trophy' | 'yolk' | 'finish' | 'nurse' | 'decor' | 'giant' | 'dwarf' | 'jaw' | 'thick' | 'hot' | 'twin' | 'blood' | 'pack' | 'clutch' | 'throes' | 'spite' | 'drink' | 'tail' | 'sun' | 'toxin' | 'ram' | 'wind' | 'still' | 'dirty' | 'carrion' | 'baleen' | 'fat' | 'eggs' | 'hurry' | 'junk' | 'static' | 'ghost' | 'regrow' | 'slayer' | 'stench' | 'larvae' | 'cornered' | 'frenzy' | 'virgin' | 'cuckoo' | 'warn' | 'current' | 'reach' | 'snap' | 'ink';
+export type MutKey = 'echoes' | 'crush' | 'dynamo' | 'overgrow' | 'reflex' | 'choir' | 'cannibal' | 'widow' | 'fused' | 'undying' | 'klepto' | 'puppet' | 'alarm' | 'herd' | 'school' | 'molt' | 'hoard' | 'float' | 'echo' | 'slow' | 'glue' | 'stone' | 'mimic' | 'segs' | 'adren' | 'swallow' | 'scar' | 'bubble' | 'split' | 'trophy' | 'yolk' | 'finish' | 'nurse' | 'decor' | 'giant' | 'dwarf' | 'jaw' | 'thick' | 'hot' | 'twin' | 'blood' | 'pack' | 'clutch' | 'throes' | 'spite' | 'drink' | 'tail' | 'sun' | 'toxin' | 'ram' | 'wind' | 'still' | 'dirty' | 'carrion' | 'baleen' | 'fat' | 'eggs' | 'hurry' | 'junk' | 'static' | 'ghost' | 'regrow' | 'slayer' | 'stench' | 'larvae' | 'cornered' | 'frenzy' | 'virgin' | 'cuckoo' | 'warn' | 'current' | 'reach' | 'snap' | 'ink';
 /** for: who can use it (bites animals, eats plants, eats meat). rare: what giants leave. look: it shows on the body. */
-export interface Mutation { key: MutKey; name: string; gift: string; price: string; science: string; for?: 'bite' | 'plant' | 'meat'; rare?: boolean; feat?: FeatKey }
+export interface Mutation { key: MutKey; name: string; gift: string; price: string; science: string; for?: 'bite' | 'plant' | 'meat'; rare?: boolean; feat?: FeatKey; /** Comes with a batch (BATCHES). */ batch?: BatchKey }
 const m = (key: MutKey, name: string, gift: string, price: string, science: string, o: Partial<Mutation> = {}): Mutation => ({ key, name, gift, price, science, ...o });
 export const MUTS: Mutation[] = [
   m('giant', 'Gigantism', 'You are a fifth bigger, with 3 more health and a bite 15% harder.', 'You turn a quarter slower, and hunters see you from farther.', 'Over 540 million years the average sea animal has grown about 150 times bigger. Nobody who was small for long stayed the rule.'),
@@ -19,7 +20,7 @@ export const MUTS: Mutation[] = [
   m('reach', 'Long strike', 'Your mouths reach 50% farther.', 'They bite 15% less often.', 'A squid\'s two long tentacles are out at full length in a few hundredths of a second.'),
   m('blood', 'Bloodlust', 'Each kill makes you bite 8% harder and swim 4% faster for 15 seconds. It stacks six times.', 'Without fresh blood you bite 10% softer.', 'Weasels and foxes sometimes kill far more than they can eat. Biologists call it surplus killing.', { for: 'bite' }),
   m('pack', 'Pack hunters', 'Your young hunt with you, and feed you a share of what they eat.', 'You have 2 less health.', 'Trilobites 480 million years old lie buried in single file, each touching the next. They were going somewhere together.', { for: 'bite' }),
-  m('clutch', 'Big clutch', 'Three more young hatch with you, every time.', 'You have 1 less health.', 'An ocean sunfish can let go of 300 million eggs. To keep the numbers up, two have to live.'),
+  m('clutch', 'Big clutch', 'Three more young hatch with you, every time: 15% more DNA while they all live.', 'You have 1 less health.', 'An ocean sunfish can let go of 300 million eggs. To keep the numbers up, two have to live.'),
   m('spite', 'Broken spines', 'Whatever bites you is stabbed, harder in every new sea.', 'Bites never slip off you, and you never flinch.', 'The crown-of-thorns starfish does not bite back. It does not have to.'),
   m('drink', 'Blood drinker', 'A quarter of the damage you bite out comes back as health.', 'Food no longer heals you.', 'Leeches, lampreys, ticks, vampire bats. Drinking blood has been invented many times over.', { for: 'bite' }),
   m('toxin', 'Poison eater', 'Toxic algae feeds you double, and for 20 seconds after it your bites poison.', 'Clean algae is worth a quarter less.', 'Sea hares take the poisons out of the algae they eat and keep them in their own skin.', { for: 'plant', feat: 'toxic' }),
@@ -30,7 +31,7 @@ export const MUTS: Mutation[] = [
   m('carrion', 'Corpse finder', 'Meat is worth 40% more, and dead giants sink near you twice as often.', 'You bite 12% softer.', 'One dead whale can feed a whole town of animals on the deep sea floor for decades.', { for: 'meat' }),
   m('baleen', 'Sieve', 'Plankton is worth two and a half times as much.', 'All other food is worth a third less.', 'The biggest animal there has ever been eats some of the smallest.', { for: 'plant' }),
   m('fat', 'Blubber', 'What you eat at full health is kept as up to 6 extra health.', 'You swim 8% slower.', 'Elephant seals live for weeks on end on nothing but stored fat.'),
-  m('eggs', 'Resting eggs', 'One more egg now, and room for one more.', 'You grow 10% slower.', 'Water flea eggs have hatched after lying in the mud for over a century.'),
+  m('eggs', 'Resting eggs', 'One more egg now, and room for one more. An egg is a life.', 'You grow 10% slower.', 'Water flea eggs have hatched after lying in the mud for over a century.'),
   m('regrow', 'Regrowth', 'After five seconds without a wound, your body closes itself fast.', 'Food no longer heals you.', 'Cut a flatworm into pieces and each piece grows what it lacks, the head included.'),
   m('warn', 'Warning colors', 'A hunter that bites you once leaves you alone for a good while.', 'Hunters see you from farther.', 'Wasps, poison frogs, sea slugs: bright colors say you will remember me.'),
   m('current', 'Feeding current', 'Food drifts toward your mouth.', 'You swim 7% slower.', 'A sponge pumps thousands of times its own volume of water through itself in a day.'),
@@ -71,6 +72,21 @@ export const MUTS: Mutation[] = [
   m('ghost', 'Glass body', 'Hunters have to come a third closer before they see you.', 'You have a quarter less health.', 'Arrow worms, young eels, glass frogs: being see-through has been invented again and again.', { rare: true, feat: 'clean' }),
   m('cuckoo', 'Cuckoo', 'An egg waits for you in every new sea, and there is room for one more.', 'You never have young of your own around you.', 'A cuckoo builds no nest. There is a catfish that does the same to other fish.', { rare: true, feat: 'alone' }),
   m('twin', 'Doubled genes', 'Every part on your body works as if it were one size bigger.', 'All food gives 30% less DNA.', 'Your own line copied its whole set of genes, probably twice, around this time. The spare copies learned new work.', { rare: true, feat: 'won' }),
+  // These come in batches, with new parts.
+  m('echoes', 'Double tap', 'Every weapon strikes a second time, half a second later, at half strength.', 'You bite 10% softer.', 'A mantis shrimp hits twice with every blow: once with the club, and once with the bubble that collapses behind it.', { batch: 'arsenal' }),
+  m('crush', 'Heavy hands', 'All your weapons hit 45% harder.', 'They strike a fifth less often.', 'One claw of a male fiddler crab can weigh nearly as much as the rest of him.', { batch: 'arsenal' }),
+  m('dynamo', 'Dynamo', 'Every dash charges you. The next blow you land does double.', 'Breath comes back 8% slower.', 'An electric eel is four fifths battery, and one fifth fish.', { batch: 'current' }),
+  m('overgrow', 'Long body plan', 'Every extra body segment makes all you do 5% stronger.', 'You turn 8% slower.', 'In 2021 somebody finally found a millipede with more than a thousand legs. It was sixty meters down a drill hole in Australia.', { batch: 'deep' }),
+  m('reflex', 'Counterstroke', 'Dodge a strike, and your next blow does triple.', 'You have 1 less health.', 'Some trap-jaw ants snap their jaws against the ground and are thrown clear of the fight.', { batch: 'deep' }),
+  m('choir', 'Family arms', 'Your young fight with the weapons you gave them.', 'You have 2 less health.', 'A Portuguese man o\' war is not one animal but a colony. Some of its members do nothing but sting.', { batch: 'symbionts' }),
+  m('cannibal', 'Cannibal clutch', 'Your brothers and sisters hatch as rivals. Each one you eat is a feast, and adds to your health for good.', 'They are just as hungry, and none of them will ever follow you.', 'Sand tiger sharks do it before they are born. The strongest embryo eats the others, and one pup comes out of each womb.', { for: 'meat',  }),
+  m('widow', 'Last supper', 'You eat your mate. Every mating pays a large bonus in DNA and heals you.', 'Two fewer young hatch from each brood.', 'A male redback spider turns a somersault into the jaws of the female while they mate. The ones that are eaten father more young.', { for: 'meat',  }),
+  m('fused', 'Fused mates', 'Every mate grows into your side and stays there. Each one adds 2 health, up to five mates.', 'You swim 3% slower for each one.', 'Some male anglerfish bite into the female and never let go. Their skin and blood join, and in time little is left of him but what she needs.', { batch: 'family' }),
+  m('undying', 'Start over', 'Instead of dying you shrink back into a youngster, and no egg is lost. Once in every sea.', 'You lose half of what you have grown in that sea.', 'When it is hurt or starving, the jellyfish Turritopsis can turn back into a polyp and grow up again. Nobody has found the end of that.', { batch: 'family' }),
+  m('klepto', 'Stolen organs', 'What you kill lends you one of its organs for 45 seconds, working as if you had grown it.', 'You bite 8% softer.', 'Some sea slugs eat stinging animals, keep the stings unfired, and carry them in their own backs.', { batch: 'thieves' }),
+  m('puppet', 'Puppeteer', 'Every fourth animal you bite and leave alive turns round and fights for you for 12 seconds.', 'You bite 10% softer.', 'A hairworm living in a cricket makes it jump into water, where the worm needs to be and the cricket does not.', { for: 'bite', batch: 'thieves' }),
+  m('alarm', 'Burglar alarm', 'What bites you lights you up, and something much bigger comes for it. Every 30 seconds.', 'Hunters see you from a tenth farther.', 'Plankton that glows when it is touched may be doing this: calling something that eats whatever is eating the plankton.', { batch: 'thieves' }),
+  m('herd', 'Thundering herd', 'A stampede lasts twice as long, and fills a third sooner.', 'You see 8% less far.', 'Cape buffalo have been watched turning round, all together, and treeing the lions.', { for: 'plant', batch: 'herd' }),
 ];
 export const MUT = Object.fromEntries(MUTS.map((x) => [x.key, x])) as Record<MutKey, Mutation>;
 
@@ -112,6 +128,24 @@ export const FEATS: Record<FeatKey, string> = {
   shock: 'Shock 12 animals with an electric organ in one run', clean: 'Outgrow a sea after the first without being wounded', alone: 'Outgrow two seas in a row without calling a mate', won: 'Outlive the Ordovician', blocks: 'Have 20 bites blocked, slipped or dodged in one run', kits: 'Wear three combinations of parts at once', six: 'Have six living young at once', pairs: 'Make two pairs of mutations in one run', oldone: 'Kill a giant in a year of the old one',
 };
 
+// ── Batches: one deed opens several new things at once ────────────────────────
+export type BatchKey = 'arsenal' | 'symbionts' | 'scorched' | 'herd' | 'current' | 'deep' | 'family' | 'thieves';
+/** Parts in a batch that is still shut are carried by nothing; its mutations are never offered. Both open for good, in every kind of game. */
+export interface Batch { key: BatchKey; name: string; line: string; deed: Deed; parts: PartKey[] }
+export const BATCHES: Batch[] = [
+  { key: 'arsenal', name: 'The arsenal', line: 'Claws that hit like bullets.', deed: { k: 'armkill', n: 10, text: 'Kill 10 animals with weapons: horns, spines, clubs, anything but your mouth' }, parts: ['smash', 'popper'] },
+  { key: 'symbionts', name: 'Friends inside', line: 'Other animals, living on you and fighting for you.', deed: { k: 'young', n: 8, text: 'Hatch 8 young' }, parts: ['guard', 'leech'] },
+  { key: 'scorched', name: 'Scorched water', line: 'For those who are followed.', deed: { k: 'hunter', n: 6, text: 'Kill 6 hunters' }, parts: ['spray', 'mine'] },
+  { key: 'herd', name: 'The herd', line: 'What plants can do when they have had enough.', deed: { k: 'trample', n: 5, text: 'Eat only plants, fill the stampede bar by grazing, and trample 5 animals' }, parts: ['boom'] },
+  { key: 'current', name: 'Live current', line: 'Nobody has found a fossil of this. Nobody can rule it out.', deed: { k: 'stun', n: 30, text: 'Stun 30 animals' }, parts: ['arc'] },
+  { key: 'deep', name: 'Deep memory', line: 'Old tricks for long lines.', deed: { k: 'sea', n: 6, text: 'Reach the sixth sea' }, parts: ['adrenal'] },
+  { key: 'family', name: 'Family matters', line: 'What some animals do to stay together, and to stay at all.', deed: { k: 'mate', n: 6, text: 'Mate 6 times' }, parts: [] },
+  { key: 'thieves', name: 'Thieves and puppets', line: 'Other animals are tools.', deed: { k: 'scent', n: 6, text: 'Kill 6 scavengers that came to the smell of blood' }, parts: [] },
+];
+/** Parts nothing may drop yet. */
+export const shutParts = (open: BatchKey[]): PartKey[] => BATCHES.filter((b) => !open.includes(b.key)).flatMap((b) => b.parts);
+export const inBatch = (k: BatchKey) => MUTS.filter((x) => x.batch === k).map((x) => x.key);
+
 // ── What the sea is like this time ───────────────────────────────────────────
 export type CondKey = 'calm' | 'red' | 'two' | 'night' | 'thin' | 'hunted' | 'cold' | 'feast' | 'old' | 'storm' | 'refuge' | 'glass' | 'molting' | 'lean' | 'mating' | 'warm' | 'away' | 'sick';
 export interface Cond { key: CondKey; name: string; risk: string; prize: string; easy?: boolean }
@@ -140,8 +174,8 @@ export const COND = Object.fromEntries(CONDS.map((x) => [x.key, x])) as Record<C
 // ── The ladder ───────────────────────────────────────────────────────────────
 /** Each step adds its rule to all those below it. Outliving the Ordovician on one opens the next. 0 is the gentle one, 1 the ordinary one. */
 export const LADDER: { name: string; rule: string }[] = [
-  { name: 'Gentle', rule: 'Half damage, slower hunters, and five eggs.' },
-  { name: 'Fair', rule: 'Three eggs, and a sea that means it.' },
+  { name: 'Gentle', rule: 'Half damage, slower hunters, and five eggs. An egg is a life.' },
+  { name: 'Fair', rule: 'Three eggs, and a sea that means it. An egg is a life.' },
   { name: 'Hard 1', rule: 'Hunters are faster, and strike with less warning.' },
   { name: 'Hard 2', rule: 'One egg fewer.' },
   { name: 'Hard 3', rule: 'Giants have a third more health.' },
@@ -168,8 +202,8 @@ export const PACE = [0.7, 0.8, 0.85, 0.9, 0.95, 1, 1, 1, 1, 1, 1];
 export const KIN_NAMES = ['of the long teeth', 'the patient', 'the unlucky', 'of the mud', 'the hungry', 'of the warm shelf', 'the thorned', 'the quick', 'the last', 'of the black water', 'the stubborn', 'the many'];
 
 // ── Between runs ─────────────────────────────────────────────────────────────
-export interface Meta { runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number }
+export interface Meta { runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number; /** What has been counted toward the deeds so far, the batches opened, and the animals opened to begin as. */ deeds?: Partial<Record<DeedKey, number>>; /** Body plans built at least once. */ plans?: string[]; batches?: BatchKey[]; starts?: string[] }
 /** Cards in a choice. */
 export const DEAL = 4;
 export const newMeta = (): Meta => ({ runs: 0, wins: 0, top: 1, feats: [], lines: [], far: 0, level: 1 });
-export const opened = (feats: FeatKey[]) => MUTS.filter((x) => !x.feat || feats.includes(x.feat)).map((x) => x.key);
+export const opened = (feats: FeatKey[], batches: BatchKey[] = []) => MUTS.filter((x) => (!x.feat || feats.includes(x.feat)) && (!x.batch || batches.includes(x.batch))).map((x) => x.key);

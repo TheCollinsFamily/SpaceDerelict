@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { ANIMS, BASIC, BEAST, BEASTS, BODIES, costOf, DIETS, KIN, NEED, PART, PARTS, PLANS, RATIO, SITES, TIERS } from '../src/data';
+import { spill } from '../src/sim';
 import { addPart, fits, live, newGenome, oval, room, Sim, stats, taken, cloneGenome, Genome, Save, sockets, settle } from '../src/sim';
 import { play, show } from './bots';
 
@@ -12,12 +13,12 @@ const art = (n: string) => assert.ok(existsSync('public/art/' + n + '.webp'), 'n
 test('every animal, part and roster is real data', () => {
   assert.equal(new Set(BEASTS.map((b) => b.id)).size, BEASTS.length, 'two animals share an id');
   for (const b of BEASTS) { assert.ok(RATIO[b.id] > 0, 'ratio ' + b.id); assert.ok(KIN[b.id], b.id + ' has no family'); art('a_' + b.id); if (ANIMS[b.id]) art('w_' + b.id); assert.ok(SITES.flat().some((t) => everyone(t).includes(b.id)), b.id + ' lives nowhere'); for (const p of b.parts) assert.ok(PART[p], b.id + ' carries ' + p); }
-  for (const p of PARTS) assert.ok(BASIC.includes(p.key) || BEASTS.some((b) => b.parts.includes(p.key)), p.key + ' is carried by nobody');
+  for (const p of PARTS) assert.ok(BASIC.includes(p.key) || !!p.trophy || BEASTS.some((b) => b.parts.includes(p.key)), p.key + ' is carried by nobody');
   for (const t of TIERS) {
     art('bg_' + t.bg); t.props.forEach((p) => art('s_' + p)); for (const id of everyone(t)) assert.ok(BEAST[id], id); [...t.hunters, t.apex].forEach((i) => { art('e_' + i); assert.ok(BEAST[i].hunts, i + ' is listed as a hunter'); });
     for (const o of [...t.small, ...t.peers]) assert.ok(!BEAST[o].hunts, o + ' hunts but is listed as prey'); for (const o of t.fixed) assert.equal(BEAST[o].life, 'fixed', o);
   }
-  const early = new Set(TIERS.slice(0, 8).flatMap(everyone).flatMap((i) => BEAST[i].parts)); for (const p of PARTS) assert.ok(BASIC.includes(p.key) || early.has(p.key), p.key + ' comes too late');
+  const early = new Set(TIERS.slice(0, 8).flatMap(everyone).flatMap((i) => BEAST[i].parts)); for (const p of PARTS) assert.ok(BASIC.includes(p.key) || !!p.trophy || early.has(p.key), p.key + ' comes too late');
 });
 
 test('the nine beginnings do what their cards say', () => {
@@ -38,11 +39,11 @@ test('where a part sits, how big it is and how big you are all matter', () => {
 });
 
 test('sockets: small parts can be spammed, big ones cover more', () => {
-  const g = oval(newGenome('arrow'), 0), n = sockets(g, 0); g.parts = g.parts.filter((p) => p.side === 0); let k = 0; while (addPart(g, 0, 'spine', 1, 0.5, -1)) k++; assert.equal(k, n, 'one small spine a socket');
+  const g = oval(newGenome('arrow'), 0), n = sockets(g, 0); g.parts = g.parts.filter((p) => p.side === 0); let k = 0; while (addPart(g, 0, 'spine', 1, 0.5, -1)) k++; assert.equal(k, n - spill(g, -1, 0) - spill(g, -1, 1), 'one small spine a socket');
   assert.ok(!addPart(g, 0, 'spine', 1, 0.5, -1), 'full is full'); const t = taken(g, 0, -1); assert.equal(new Set(t).size, n, 'no two share a socket');
   const b = oval(newGenome('arrow'), 0); b.parts = []; assert.ok(addPart(b, 0, 'spine', 4, 0.5, -1)); assert.equal(taken(b, 0, -1).filter((x) => x >= 0).length, 4);
   assert.ok(!addPart(b, 0, 'leg', 1, 0.5, -1), 'legs do not go on the back'); assert.ok(!addPart(b, 0, 'flaps', 1, 1, 0), 'flaps do not go on the nose');
-  assert.ok(costOf('spine', 4) < 4 * costOf('spine', 1), 'big is cheaper in DNA'); const many = cloneGenome(b); many.parts = []; for (let i = 0; i < 4; i++) addPart(many, 0, 'spine', 1, 0.5, -1); assert.ok(stats(many, 0).spines > stats(b, 0).spines, 'small is better for the room it takes');
+  assert.ok(costOf('spine', 4) < 4 * costOf('spine', 1), 'big is cheaper in DNA'); const many = cloneGenome(b); many.parts = []; for (let i = 0; i < 4; i++) addPart(many, 0, 'spine', 1, 0.5, -1); assert.ok(stats(many, 0).spines < stats(b, 0).spines, 'one huge part does more with its sockets than small ones would');
   for (let tier = 0; tier < TIERS.length; tier++) { const s = settle(cloneGenome(g), tier); assert.ok(fits(s, tier)); assert.equal(s.parts.length, g.parts.length); const r = room(s, tier); assert.ok(r.used <= r.all); assert.equal(taken(s, tier, -1).filter((x) => x >= 0).length, n, 'nothing overlaps after growing'); }
 });
 

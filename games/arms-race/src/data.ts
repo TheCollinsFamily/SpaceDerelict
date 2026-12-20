@@ -21,11 +21,12 @@ export type PartKey = 'pore' | 'hooks' | 'rasp' | 'gnath' | 'probo' | 'comb' | '
   | 'spot' | 'hairs' | 'feeler' | 'eye' | 'lens' | 'stalk' | 'lateral' | 'glow'
   | 'cilia' | 'flagellum' | 'bristle' | 'leg' | 'ribbon' | 'flaps' | 'tail' | 'siphon' | 'paddle' | 'chamber'
   | 'slime' | 'spine' | 'plate' | 'pigment' | 'venom' | 'shock' | 'enroll' | 'helmet' | 'ink'
-  | 'gut' | 'gill' | 'heart' | 'pouch';
-export type Group = 'Mouths' | 'Senses' | 'Movement' | 'Defense' | 'Organs';
-export const GROUPS: Group[] = ['Mouths', 'Senses', 'Movement', 'Defense', 'Organs'];
+  | 'gut' | 'gill' | 'heart' | 'pouch' | 'muscle' | 'adrenal' | 'valve' | 'nose' | 'maw' | 'greatarm' | 'lenses' | 'sieve' | 'fluke'
+  | 'ram' | 'club' | 'lash' | 'dart' | 'quills' | 'smash' | 'popper' | 'blade' | 'spray' | 'leech' | 'boom' | 'mine' | 'guard' | 'arc';
+export type Group = 'Mouths' | 'Weapons' | 'Senses' | 'Movement' | 'Defense' | 'Organs';
+export const GROUPS: Group[] = ['Mouths', 'Weapons', 'Senses', 'Movement', 'Defense', 'Organs'];
 /** bite: damage, seconds between bites and reach of a mouth that can bite. where: what the player is told about placing it. */
-export interface Part { key: PartKey; name: string; group: Group; cost: number; does: string; where: string; science: string; plant?: boolean; meat?: boolean; bite?: [number, number, number]; belly?: boolean; sides?: boolean; maybe?: boolean }
+export interface Part { key: PartKey; name: string; group: Group; cost: number; does: string; where: string; science: string; plant?: boolean; meat?: boolean; bite?: [number, number, number]; belly?: boolean; sides?: boolean; maybe?: boolean; /** Earned only by beating this terror. */ trophy?: 'pass' | 'maw' | 'arms' | 'stare' | 'chase' }
 const p = (key: PartKey, group: Group, name: string, cost: number, does: string, where: string, science: string, o: Partial<Part> = {}): Part => ({ key, group, name, cost, does, where, science, ...o });
 export const PARTS: Part[] = [
   p('pore', 'Mouths', 'Mouth pore', 5, 'Swallows algae, plankton and scraps of meat. Cannot bite.', 'Works anywhere, best at the front.', 'The first mouths were a hole. Saccorhytus, half a billion years old, was little else.', { plant: true, meat: true }),
@@ -41,10 +42,35 @@ export const PARTS: Part[] = [
   p('shears', 'Mouths', 'Shearing teeth', 30, 'A quick bite that leaves a wound. It goes on bleeding after you let go.', 'Works anywhere, best at the front.', 'A cage of small combs that slice past each other. Conodonts grew them of the same mineral as your teeth, and some cut like scissors.', { meat: true, bite: [1.3, 0.45, 18] }),
   p('pincer', 'Mouths', 'Pincers', 35, 'Grip and tear. Double damage to anything spent, stunned or held.', 'Works anywhere, best at the front.', 'Chelicerae: the pincers in front of the mouth of every scorpion and the fangs of every spider. Mollisonia had a tiny pair.', { meat: true, bite: [1.8, 0.55, 24] }),
 
+  p('spine', 'Weapons', 'Spine', 15, 'Stabs what touches it, on the side you put it. Dash for double. Small ones cannot pierce a shell.', 'Put it where you expect trouble.', 'Hallucigenia wore seven pairs. It was first reconstructed upside down, walking on them.'),
+  p('ram', 'Weapons', 'Ramming horn', 15, 'Dash into something and it is hurt, stunned and thrown. The harder you are built for dashing, the better it gets.', 'Works anywhere. You hit with your head.', 'Trilobites called raphiophorids wore long spikes on the nose, and one called Walliserops carried a trident that may have been used in fights over mates. Rams, beetles and whales all settle things the same way.'),
+  p('club', 'Weapons', 'Tail club', 20, 'Swings by itself at whatever comes up behind you, hits everything there at once and knocks it away.', 'Strikes behind you, wherever it sits.', 'No Cambrian animal is known to have had one. Evolution has made it at least four times since: in ankylosaurs, in giant armadillos, in a turtle and in a sauropod. An ankylosaur could break bone with it.', { maybe: true }),
+  p('lash', 'Weapons', 'Stinging lash', 20, 'A long whip that strikes the nearest animal on any side and leaves poison in it. It will not wake what has not noticed you.', 'Works anywhere. Reaches all round.', 'Jellyfish were already here with their stinging threads. One cell fires its dart in under a millionth of a second, among the fastest movements in nature.', { maybe: true }),
+  p('dart', 'Weapons', 'Harpoon', 30, 'Fires a barbed dart at what is ahead of you, from far away and straight through shells. Point your head and it does the rest.', 'Fires the way you face.', 'Cone snails do it today: one hollow tooth, filled with venom, shot into a passing fish. That anything fired a dart this early is a guess.', { maybe: true }),
+  p('quills', 'Weapons', 'Quills', 25, 'Every dash throws a ring of quills that hurts everything close to you.', 'Goes off all round you.', 'Wiwaxia and Hallucigenia wore theirs. Nobody throws them, porcupines included: they only come loose easily. This is a liberty.', { maybe: true }),
+  p('smash', 'Weapons', 'Smasher claw', 40, 'A folded arm that punches whatever is right in front of you, through any shell, and leaves it reeling.', 'Strikes the way you face.', 'A mantis shrimp punches at some 80 kilometers an hour, from a standstill, under water. Yohoia, 508 million years ago, had an elbowed arm that looks built for the same trick.'),
+  p('popper', 'Weapons', 'Snapping claw', 40, 'Shoots a bubble that bursts ahead of you and stuns up to three animals at a distance.', 'Fires the way you face.', 'A pistol shrimp shuts its claw so fast that the water tears. The bubble it leaves collapses with a flash and a bang, for an instant nearly as hot as the surface of the sun.'),
+  p('blade', 'Weapons', 'Slashing blade', 25, 'Cuts whatever you swim past at speed, and the cut goes on bleeding. Useless if you dawdle.', 'On the side you put it.', 'A sawfish swings its saw through a shoal and comes back for the pieces. Radiodonts had blades along their arms, but used them to hold and to rake.'),
+  p('spray', 'Weapons', 'Acid gland', 30, 'When something is on your tail, it sprays. Everything in the spray is burned and poisoned.', 'Sprays backward.', 'A bombardier beetle mixes two chemicals in its tail and fires them, boiling, up to 500 times a second. In the Cambrian it is pure invention.', { maybe: true }),
+  p('leech', 'Weapons', 'Sucker mouth', 30, 'Fastens on anything that touches that side of you, slows it and drinks. A third of what it takes comes back as health.', 'On the side you put it.', 'Lampreys hold on to a fish for days with a mouth like this. They are the last of the jawless line that began with animals like Haikouichthys.'),
+  p('boom', 'Weapons', 'Sound organ', 40, 'A wall of sound that throws back and dazes everything in front of you. It does little damage and wins you a lot of room.', 'Fires the way you face.', 'A sperm whale clicks at up to 230 decibels, the loudest sound any animal makes. Nothing in the Cambrian is known to have made a sound on purpose.', { maybe: true }),
+  p('mine', 'Weapons', 'Spore mines', 35, 'Drops a bud behind you as you swim. It waits, and bursts when something comes close. Lead a hunter over it.', 'Drops them behind you.', 'Some worms of the deep sea let go of small sacs that glow green once they are dropped, and swim away in the dark. Buds that burst are our addition.', { maybe: true }),
+  p('guard', 'Weapons', 'Guard polyps', 35, 'A stinging polyp that swims circles round you and strikes what it touches. Bigger parts send more of them.', 'Circles you, wherever it grows.', 'Boxer crabs carry a live sea anemone in each claw and punch with them. Both sides seem to be happy with the arrangement.', { maybe: true }),
+  p('arc', 'Weapons', 'Lightning organ', 45, 'A spark leaps to the nearest animal, and from that one to the next. Bigger organs jump more often.', 'Works anywhere. Reaches all round.', 'Electric eels have been filmed leaping out of the water to press the shock home. That lightning would jump from fish to fish is only true here.', { maybe: true }),
+  p('venom', 'Weapons', 'Stinging cells', 35, 'A bite on you poisons the biter. Dashing leaves a toxic cloud.', 'Works anywhere.', 'Real in jellyfish and their kin, which were already here. On any other body it is speculation.', { maybe: true }),
+  p('shock', 'Weapons', 'Electric organ', 45, 'A discharge stuns and burns everything close. Recharges with time.', 'Works anywhere.', 'Speculation: no fossil shows one. Fish have since evolved it from muscle at least six separate times.', { maybe: true }),
+
   p('spot', 'Senses', 'Eyespot', 5, 'Tells light from dark. You see a little farther.', 'Half as good on the rear half.', 'A patch of pigment beside a nerve. One famous estimate takes it from here to a lens in under 400,000 generations.'),
   p('hairs', 'Senses', 'Touch bristles', 15, 'You feel the water move and flinch: some bites miss.', 'Works anywhere.', 'Stiff hairs on a nerve. A cockroach gets away from your foot the same way.'),
   p('feeler', 'Senses', 'Antenna', 20, 'Marks food and hunters beyond your sight at the edge of the screen. Bigger and more reach farther.', 'Works anywhere.', 'Chemical sense: smelling the water before you can see through it.'),
+  p('nose', 'Senses', 'Blood nose', 20, 'Smells blood from very far away. A red trail in the water leads you to anything wounded or freshly killed, and you hurt wounded animals more.', 'Works anywhere. Reads the water all round you.', 'Lemon sharks notice the juice of a tuna at one part in 25 million. Inside the nose, the skin is folded into many thin leaves, so that the water washes over a great deal of it.'),
   p('eye', 'Senses', 'Compound eye', 20, 'You see much farther.', 'Half as good on the rear half.', 'Hundreds to thousands of lenses. Anomalocaris and its kin had some 16,000 or more in each eye.'),
+  // Trophies: no animal you can kill carries these. Each is what is left of a terror (terror.ts) by whoever beats it instead of running.
+  p('maw', 'Mouths', 'Ring of teeth', 45, 'A mouth like a trap: it bites through shells and takes huge mouthfuls.', 'Works anywhere, best at the front.', 'Torn from the thing under the sand. Omnidens is known only from a mouth like this, and from it the animal is guessed at a meter and a half.', { meat: true, bite: [3.4, 0.7, 30], trophy: 'maw' }),
+  p('greatarm', 'Weapons', 'Great arm', 45, 'Seizes the first thing ahead of you from far off, stuns it and drags its spines through it.', 'Works anywhere, best at the front.', 'Torn from the arms that reached down. The frontal arm of a radiodont was found alone for a century and named as a shrimp of its own.', { trophy: 'arms' }),
+  p('lenses', 'Senses', 'Thousand lenses', 40, 'Sight to the edge of the sea, even in the dark.', 'Half as good on the rear half.', 'Taken from the face in the dark. Fossil eyes from Kangaroo Island have more than 16,000 lenses each.', { trophy: 'stare' }),
+  p('sieve', 'Mouths', 'Baleen curtain', 40, 'Draws in all the plankton round you as you swim, from far wider than any comb.', 'Works anywhere, best at the front.', 'Taken off the passing giant. Aegirocassis fed like a whale, and lived long before any whale.', { plant: true, trophy: 'pass' }),
+  p('fluke', 'Movement', 'Giant fluke', 45, 'Huge thrust, and a dash that goes twice as far.', 'Full thrust only on the rear third.', 'Taken from the thing that chased you. Its kind is not known from any fossil: most animals never leave one.', { trophy: 'chase' }),
   p('lens', 'Senses', 'Camera eye', 35, 'The farthest sight there is.', 'Half as good on the rear half.', 'One lens, one retina: your kind of eye. Metaspriggina, an early fish, already had a pair.'),
   p('stalk', 'Senses', 'Eye stalks', 25, 'You see farther. Near the sea floor you can lie low, and hunters have to come closer to notice you.', 'Half as good on the rear half.', 'Neoasaphus carried its eyes on rods as tall as its head. The usual guess is that it lay buried with only the eyes out.'),
   p('lateral', 'Senses', 'Pressure line', 25, 'You feel bodies move in the dark, well past where you can see.', 'Works anywhere.', 'A row of hair cells in a groove, reading the push of water. Early armored fish have the groove cut into their bone. Arrow worms do it with rows of bristles.'),
@@ -62,11 +88,8 @@ export const PARTS: Part[] = [
   p('chamber', 'Movement', 'Chambered shell', 35, 'Gas in sealed rooms holds you up. Breath comes back faster, and heavy parts weigh half.', 'Works anywhere.', 'Pump the water out of a closed room and the shell floats. Plectronoceras had the first on record, barely two centimetres tall.'),
 
   p('slime', 'Defense', 'Slime glands', 10, 'Some bites slip off, and whatever bit you is slowed by a mouthful of it.', 'Works anywhere.', 'The cheapest armor there is. A hagfish can still choke a shark with it.'),
-  p('spine', 'Defense', 'Spine', 15, 'Stabs what touches it, on the side you put it. Dash for double. Small ones cannot pierce a shell.', 'Put it where you expect trouble.', 'Hallucigenia wore seven pairs. It was first reconstructed upside down, walking on them.'),
   p('plate', 'Defense', 'Sclerite plate', 20, 'Often stops a bite landing near it. The bigger the plate, the more it covers. Heavy.', 'It only guards what it covers.', 'Mineral skeletons appear in many unrelated families within a few million years. Something was biting.'),
   p('pigment', 'Defense', 'Pigment cells', 20, 'Hunters have to come closer before they notice you.', 'Works anywhere.', 'Wiwaxia and Marrella shimmered, so color already mattered to something with eyes. Camouflage this good is a guess.', { maybe: true }),
-  p('venom', 'Defense', 'Stinging cells', 35, 'A bite on you poisons the biter. Dashing leaves a toxic cloud.', 'Works anywhere.', 'Real in jellyfish and their kin, which were already here. On any other body it is speculation.', { maybe: true }),
-  p('shock', 'Defense', 'Electric organ', 45, 'A discharge stuns and burns everything close. Recharges with time.', 'Works anywhere.', 'Speculation: no fossil shows one. Fish have since evolved it from muscle at least six separate times.', { maybe: true }),
   p('enroll', 'Defense', 'Hinged armor', 30, 'Bitten once, you curl up: nothing can bite you again for more than twice as long.', 'Works anywhere.', 'Trilobites rolled into a ball like a woodlouse. Some were already doing it more than 510 million years ago, and thousands are found still shut.'),
   p('helmet', 'Defense', 'Head shield', 35, 'Stops most bites from the front. Dash head first and what you hit is stunned.', 'Guards the front, wherever it sits.', 'Bone began on the outside. The first armored fish were a hard head pushed along by a soft tail.'),
   p('ink', 'Defense', 'Ink sac', 30, 'Dashing leaves a dark cloud, and hunters lose you in it.', 'Works anywhere.', 'Speculation this early. The oldest ink sac anyone has claimed is about 330 million years old; the oldest sure ones are from the Jurassic.', { maybe: true }),
@@ -74,19 +97,24 @@ export const PARTS: Part[] = [
   p('gut', 'Organs', 'Branched gut', 20, 'More growth and more DNA out of every mouthful.', 'Inside. Works anywhere.', 'Fossils of Leanchoilia and Naraoia still hold glands branching off the gut, for digesting big, rare meals.'),
   p('gill', 'Organs', 'Feathered gills', 20, 'Breath comes back faster, so you dash more. You last longer in dead water.', 'Works anywhere.', 'Oxygen was a fraction of today\'s. Big, fast bodies had to be paid for in gill.'),
   p('heart', 'Organs', 'Heart', 25, 'More health, and wounds close by themselves.', 'Inside. Works anywhere.', 'A pumping tube and its branches have been traced in Fuxianhuia, 518 million years old.'),
-  p('pouch', 'Organs', 'Brood pouch', 25, 'Two more young hatch with you, and dying costs your line half as much.', 'Belly only.', 'Waptia carried its eggs under its shell, Kunmingella on its back legs. Looking after the next one is as old as hunting it.', { belly: true }),
+  p('pouch', 'Organs', 'Brood pouch', 25, 'Two more young hatch with you. Each living one brings you 5% more DNA. Dying with none left costs half as much DNA.', 'Belly only.', 'Waptia carried its eggs under its shell, Kunmingella on its back legs. Looking after the next one is as old as hunting it.', { belly: true }),
+  p('muscle', 'Organs', 'Striking muscle', 25, 'Everything you hit with hits harder: mouths and weapons alike.', 'Inside. Works anywhere.', 'Animals without muscle had no way to be in a hurry. The oldest body with something like muscle fibers in it is Haootia, some 560 million years old.'),
+  p('adrenal', 'Organs', 'Panic gland', 30, 'Below half your health you bite, strike and swim harder. The more it hurts, the more dangerous you are.', 'Inside. Works anywhere.', 'The hormone in it is older than animals with backbones. Insects run on a close cousin of it. Whether anything in the Cambrian panicked, we can only suppose.', { maybe: true }),
+  p('valve', 'Defense', 'Hinged shell', 35, 'Snaps shut on the first bite and takes it whole. Then it needs some seconds before it can do it again. Bigger ones are ready sooner.', 'Works anywhere.', 'Lamp shells, clams and many Cambrian arthropods all came up with two halves and a hinge, each on its own. Closing the door is an old idea.'),
 ];
 export const PART = Object.fromEntries(PARTS.map((x) => [x.key, x])) as Record<PartKey, Part>;
 /** What every line can grow from the start. */
-export const BASIC: PartKey[] = ['pore', 'spot', 'cilia', 'flagellum'];
-/** Parts come in four sizes. A part covers as many sockets as its size: small ones give more for the room they take, big ones more for their DNA. */
-export const POWER = [0, 1, 1.8, 2.5, 3.1], SCALE = [0, 0.62, 1, 1.38, 1.76], SIZES = ['', 'Small', 'Medium', 'Large', 'Huge'];
-export const costOf = (k: PartKey, size: number) => Math.round(PART[k].cost * (0.5 + 0.5 * size));
+export const BASIC: PartKey[] = ['pore', 'spot', 'cilia', 'flagellum', 'spine', 'ram'];
+/** Parts come in four sizes. A part covers as many sockets as its size: a bigger one does more for the same sockets and the same DNA, and a small one fits anywhere. */
+export const POWER = [0, 0.9, 1.95, 3.3, 4.9], SCALE = [0, 0.6, 1, 1.46, 1.98], SIZES = ['', 'Small', 'Medium', 'Large', 'Huge'];
+/** What each size costs, in small ones. */
+export const STEP = [0, 1, 1.75, 2.6, 3.6];
+export const costOf = (k: PartKey, size: number) => Math.round(PART[k].cost * STEP[size]);
 
 // ── Where you begin ──────────────────────────────────────────────────────────
 export type PlanKey = 'arrow' | 'radio' | 'priap' | 'moll' | 'chord' | 'lobo' | 'trilo' | 'bristle' | 'mandi';
 export type Diet = 'meat' | 'plant' | 'both';
-export interface Placed { k: PartKey; s: number; side: -1 | 0 | 1; size: number; rot: number; /** Which form of the part: 0 or nothing is the plain one (forms.ts). */ f?: number }
+export interface Placed { k: PartKey; s: number; side: -1 | 0 | 1; size: number; rot: number; /** Which form of the part: 0 or nothing is the plain one (forms.ts). */ f?: number; /** Borrowed from something eaten: it takes no socket, costs nothing and does not last. */ loan?: boolean }
 /** beast: the painted animal you are until you first mate. born: what that animal can do, and the parts your new body starts with. */
 export interface Plan { key: PlanKey; beast: string; name: string; kin: string; diet: Diet; eats: string; line: string; perk: string; skin: string; blood: string; tint: string; fate: string; born: Placed[] }
 const born = (mouth: PartKey, mover: PartKey): Placed[] => [
@@ -190,7 +218,7 @@ export const BEASTS: Beast[] = [
   b('kootenayscolex', 'Kootenayscolex', 2.5, 506, MC, 'crawl', '', RED, ['bristle', 'feeler', 'spot'], 'A bristle worm, kin to the earthworm, with a pair of feelers on its head.'),
   b('mollisonia', 'Mollisonia', 3, 506, MC, 'crawl', 'A', BLUE, ['gill', 'pincer', 'eye'], 'Tiny pincers in front of its mouth: the first hint of spiders and scorpions.'),
   b('elrathia', 'Elrathia', 3.5, 505, 'Utah', 'crawl', 'A', BLUE, ['plate', 'enroll'], 'The trilobite in every museum shop. It lived in water with almost no oxygen in it.'),
-  b('agnostus', 'Agnostus', 0.8, 500, 'Sweden', 'drift', 'A', BLUE, ['enroll', 'hairs'], 'Blind, two-segmented, and able to fold shut like a locket.'),
+  b('agnostus', 'Agnostus', 0.8, 500, 'Sweden', 'drift', 'A', BLUE, ['enroll', 'hairs'], 'An odd little trilobite: blind, with only two body segments, and able to fold shut like a locket. A few researchers doubt it was a true trilobite at all.'),
   b('plectronoceras', 'Plectronoceras', 1.8, 490, 'North China', 'crawl', 'A', BLUE, ['siphon', 'chamber', 'tentacle'], 'The first undisputed cephalopod. One thumbnail shell, and behind it every squid there will ever be.'),
   b('skara', 'Skara', 0.1, 497, 'Sweden', 'swim', '', BLUE, ['comb', 'hairs'], 'A crustacean the size of a grain of sand, preserved in three dimensions down to the hairs.'),
   b('mosineia', 'Mosineia', 9, 500, 'Wisconsin', 'crawl', 'A', BLUE, ['gill', 'plate'], 'Lived on a tidal flat. It or its close kin made the oldest footprints on land we know of, a puzzle for 150 years.'),
@@ -325,6 +353,28 @@ export const BEASTS: Beast[] = [
   b('hirnantia', 'Hirnantia', 3, 445, 'Worldwide', 'fixed', 'A', PALE, ['plate', 'cilia'], 'The lamp shell of the great dying. Wherever the rocks of those years are, it is, because most others were gone.'),
   b('normalograptus', 'Normalograptus', 3, 445, 'Worldwide', 'drift', '', PALE, ['comb', 'cilia'], 'Nearly all the graptolites died in the cold. Those that came after are thought to descend from a few like this.'),
 ];
+/** Which animals can drop the newer parts. Game, not science: no fossil carries a sound organ. */
+const LOOT: Partial<Record<PartKey, string>> = {
+  ram: 'parvancorina fallotaspis hurdia cambroraster ampyx megistaspis astraspis titanokorys',
+  club: 'spriggina haplophrentis olenoides dikelocephalus isotelus aglaspis retifacies kangacaris',
+  lash: 'haootia auroralumina olivooides xianguangia leanchoilia yawunik burgessomedusa agnostus',
+  dart: 'protohertzina eokinorhynchus amiskwia utaurora jianfengia ikaria capinatator',
+  quills: 'eccentrotheca phragmochaeta wiwaxia hallucigenia collinsium diania chancelloria canadia',
+  smash: 'yohoia kylinxia haikoucaris sanctacaris bushizheia habelia redlichia bredocaris',
+  popper: 'skara kunmingella isoxys waptia tokummia ceratiocaris wufengella',
+  blade: 'latouchella treptichnus amplectobelua shaihuludia falciscaris damesella kiisortoqia marrella',
+  spray: 'saccorhytus maotianshania ottoia eldonia climactichnites wronascolex attenborites',
+  leech: 'uncus myllokunmingia vetulicola cricocosmia conodont iowagnathus promissum kootenayscolex',
+  boom: 'youti yunnanozoon nectocaris peytoia pambdelurion plectronoceras orthoceras endoceras',
+  mine: 'cloudina anabarites dinomischus siphusauctum archaeocyathus echinosphaerites gogia',
+  guard: 'funisia eoandromeda charniodiscus choia herpetogaster didymograptus normalograptus cotyledion',
+  arc: 'cambropachycope haikouichthys maotianoascus pikaia nesonektris metaspriggina ctenorhabdotus',
+  muscle: 'kimberella fuxianhuia houcaris timorebestia anomalocaris omnidens elrathia yorgia',
+  adrenal: 'amiskwia buenellus lyrarapax opabinia daleyae stanleycaris mosura estaingia',
+  nose: 'protohertzina maotianshania ottoia lyrarapax timorebestia conodont sacabambaspis haikouichthys treptichnus uncus',
+  valve: 'aldanella lingulella halkieria canadaspis tuzoia platystrophia hirnantia cyclonema',
+};
+for (const [k, ids] of Object.entries(LOOT)) for (const i of ids.split(' ')) BEASTS.find((x) => x.id === i)!.parts.push(k as PartKey);
 export const BEAST: Record<string, Beast> = Object.fromEntries(BEASTS.map((x) => [x.id, x]));
 
 /** What each animal belongs to, and a line on that family for its card. */
@@ -416,7 +466,7 @@ export const ANSWER = Object.fromEntries(ANSWERS.map((a) => [a.key, a])) as Reco
 export const SPREAD = [0, 0.35, 0.6, 0.85];
 
 // ── Parts that work together ─────────────────────────────────────────────────
-export type KitKey = 'lantern' | 'ghost' | 'grapple' | 'fortress' | 'ambush' | 'coat' | 'ram' | 'mill' | 'sweep' | 'wire' | 'larder' | 'nerve' | 'low' | 'drive' | 'wound' | 'bell' | 'picture' | 'cradle' | 'compost' | 'lance';
+export type KitKey = 'sniper' | 'juggler' | 'thunder' | 'bully' | 'field' | 'riot' | 'trail' | 'lantern' | 'ghost' | 'grapple' | 'fortress' | 'ambush' | 'coat' | 'ram' | 'mill' | 'sweep' | 'wire' | 'larder' | 'nerve' | 'low' | 'drive' | 'wound' | 'bell' | 'picture' | 'cradle' | 'compost' | 'lance';
 /** need: one part out of each group. */
 export interface Kit { key: KitKey; name: string; need: PartKey[][]; does: string }
 export const KITS: Kit[] = [
@@ -439,6 +489,13 @@ export const KITS: Kit[] = [
   { key: 'picture', name: 'The full picture', need: [['lateral', 'feeler'], ['lens', 'stalk']], does: 'You see a quarter farther.' },
   { key: 'cradle', name: 'Armored cradle', need: [['pouch'], ['plate', 'chamber', 'enroll']], does: 'Your young have half again as much health.' },
   { key: 'compost', name: 'Compost', need: [['rasp', 'gnath'], ['gut']], does: 'Algae and mats are worth a third more.' },
+  { key: 'sniper', name: 'Sharpshooter', need: [['dart', 'popper'], ['eye', 'lens', 'feeler', 'stalk']], does: 'Harpoons and snapping claws reach half again as far.' },
+  { key: 'juggler', name: 'Whirlwind', need: [['club', 'spray'], ['lash', 'blade', 'guard']], does: 'All your weapons strike a quarter more often.' },
+  { key: 'thunder', name: 'Thunderstorm', need: [['arc'], ['shock']], does: 'Lightning jumps to three more animals, and the electric organ fills twice as fast.' },
+  { key: 'bully', name: 'Wrecking ball', need: [['ram', 'smash'], ['muscle', 'tail', 'helmet']], does: 'Whatever you ram or punch hurts the animals it is thrown into.' },
+  { key: 'field', name: 'Minefield', need: [['mine'], ['ink', 'slime', 'siphon']], does: 'Twice as many mines, and they burst half again as wide.' },
+  { key: 'riot', name: 'Riot shield', need: [['boom', 'shock'], ['plate', 'valve', 'helmet']], does: 'Every bite you stop sends out a shock wave.' },
+  { key: 'trail', name: 'On the scent', need: [['nose'], ['shears', 'blade', 'hooks', 'pincer']], does: 'While anything near you is bleeding, you swim 15% faster.' },
   { key: 'lance', name: 'Lance', need: [['helmet'], ['spine']], does: 'In a dash your spines do half as much again.' },
 ];
 export const kitsOf = (parts: Placed[]) => new Set(KITS.filter((k) => k.need.every((g) => parts.some((p) => g.includes(p.k)))).map((k) => k.key));
@@ -455,7 +512,7 @@ export const FIGHTS: Record<Style, string> = {
 };
 
 // ── More ways to begin ───────────────────────────────────────────────────────
-/** Opened by eating three of the animal, in any run. Same family and later body as the plan named by key; a better armed start. */
+/** Each opened by a deed of its own (DEEDS), in any kind of game. Same family and later body as the plan named by key; a better armed start. */
 export interface Start extends Plan { id: string; locked?: boolean }
 const also = (key: PlanKey, beast: string, name: string, eats: string, line: string, parts: [PartKey, number, -1 | 0 | 1, number][]): Start => ({ ...PLAN[key], id: beast, locked: true, beast, name, eats, line, born: parts.map(([k, s, side, size]) => ({ k, s, side, size, rot: 0 })) });
 export const STARTS: Start[] = [...PLANS.map((p) => ({ ...p, id: p.key })),
@@ -480,10 +537,23 @@ export const STARTS: Start[] = [...PLANS.map((p) => ({ ...p, id: p.key })),
 ];
 export const START: Record<string, Start> = Object.fromEntries(STARTS.map((x) => [x.id, x]));
 export const UNLOCK = 3;
+/** What is counted toward everything that can be opened, over all games. The second group keeps its best, the rest add up. */
+export type DeedKey = 'bite' | 'kill' | 'hunter' | 'giant' | 'armhit' | 'armkill' | 'spine' | 'stun' | 'plant' | 'meat' | 'dodge' | 'block' | 'young' | 'trample' | 'unseen' | 'part' | 'sea' | 'gen' | 'segs' | 'kits' | 'mate' | 'scent';
+export const BEST = new Set<DeedKey>(['sea', 'gen', 'segs', 'kits']);
+export interface Deed { k: DeedKey; n: number; text: string }
+const deed = (k: DeedKey, n: number, text: string): Deed => ({ k, n, text });
+export const DEEDS: Record<string, Deed> = {
+  capinatator: deed('bite', 150, 'Land 150 bites'), lyrarapax: deed('hunter', 10, 'Kill 10 hunters'), selkirkia: deed('block', 20, 'Have 20 bites stopped, slipped or flinched from'),
+  wiwaxia: deed('spine', 25, 'Stab 25 animals with spines'), metaspriggina: deed('sea', 3, 'Reach the third sea'), collinsium: deed('plant', 400, 'Graze 400 worth of plants'),
+  olenoides: deed('sea', 5, 'Reach the fifth sea'), canadia: deed('young', 15, 'Hatch 15 young'), waptia: deed('gen', 5, 'Reach generation 5 with one line'),
+  amiskwia: deed('unseen', 15, 'Bite 15 animals that never noticed you'), opabinia: deed('part', 20, 'Find 20 new parts'), wronascolex: deed('kill', 80, 'Kill 80 animals'),
+  halkieria: deed('trample', 12, 'Trample 12 animals in a stampede'), pikaia: deed('dodge', 15, 'Dodge 15 strikes'), hallucigenia: deed('armkill', 20, 'Kill 20 animals with weapons, not your mouth'),
+  naraoia: deed('segs', 4, 'Grow 4 extra body segments'), shaihuludia: deed('kits', 3, 'Wear 3 combinations of parts at once'), tokummia: deed('giant', 2, 'Kill 2 giants'),
+};
 
 /** Growth needed to leave each tier. */
 /** The last sea of the Cambrian, where the first half of the story ends, and the last sea there is. */
 export const SHORE = 7, LAST = 10;
-export const NEED = [130, 270, 420, 540, 650, 750, 850, 950, 1000, 1050, 1100];
+export const NEED = [130, 300, 520, 740, 960, 1170, 1380, 1580, 1720, 1830, 1900];
 /** How many kinds of part a line can carry on beyond the four it was born with. Past that, the kind unused for longest is lost, as genes are. */
-export const MEMORY = 15;
+export const MEMORY = 32;

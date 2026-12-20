@@ -3,18 +3,25 @@
  * over it to change its size (a bigger one covers more sockets), drag it off for its DNA back. The round handles in the body make it fatter or
  * thinner there; the end of the ruler makes it longer.
  */
-import { ANSWER, AnswerKey, BEAST, costOf, GROUPS, KITS, kitsOf, MEMORY, PART, PARTS, PartKey, Placed, PLAN, SCALE, SIZES } from './data';
-import { addPart, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, oval, refuses, room, settle, Sim, skin, sockets, socketS, spotFor, stats, taken, works } from './sim';
+import { ANSWER, AnswerKey, BEAST, costOf, GROUPS, KITS, kitsOf, MEMORY, PART, PARTS, PartKey, Placed, PLAN, POWER, SCALE, SIZES } from './data';
+import { addPart, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, oval, refuses, room, settle, Sim, skin, sockets, segCap, segCost, socketS, spotFor, stats, taken, works } from './sim';
 import { drawBeast, drawBody, drawPart, dyeOf, icon, pic, preload, SKIN_ART, straight } from './draw';
 import { SHAPES, shapeOf } from './shapes';
+import { BODY_PLANS, Build, BUILDS, buildOf, LAYERS, missing, planOf } from './bodies';
 import { formOf, FORMS, nameOf, SKIN, SKINS, TRIMS } from './forms';
 import { sfx } from './audio';
+import { ACTIVE, armOf, BONDS, Slot, SLOTS, WAYS } from './arms';
+import { armRate, binds, punch } from './war';
+import { MUT } from './run';
+import { keys, label } from './keys';
 
 const $ = (id: string) => document.getElementById(id)!;
 /** Where a clicked card puts its part if the player does not drag it. */
-const HOME: Partial<Record<PartKey, [number, -1 | 0 | 1]>> = { tail: [0, 0], flagellum: [0, 0], eye: [0.85, -1], lens: [0.85, -1], spot: [0.85, -1], feeler: [0.95, -1], leg: [0.5, 1], bristle: [0.5, 1], gnath: [0.8, 1], flaps: [0.5, 1], siphon: [0.25, 1], gill: [0.65, 1], gut: [0.5, 1], heart: [0.6, 1], cilia: [0.4, 1], rasp: [0.95, 1], ribbon: [0.4, -1], stalk: [0.85, -1], lateral: [0.5, -1], glow: [0.8, -1], paddle: [0.3, 1], chamber: [0.4, -1], enroll: [0.45, -1], helmet: [0.85, -1], ink: [0.2, 1], pouch: [0.45, 1] };
-const OUT: Partial<Record<PartKey, number>> = { spine: 0.11, feeler: 0.1, eye: 0.06, lens: 0.04, leg: 0.09, bristle: 0.08, flaps: 0.08, gnath: 0.05, ribbon: 0.04, stalk: 0.12, paddle: 0.13, chamber: 0.12, enroll: 0.03, pouch: 0.06, glow: 0.04 };
+const HOME: Partial<Record<PartKey, [number, -1 | 0 | 1]>> = { tail: [0, 0], flagellum: [0, 0], eye: [0.85, -1], lens: [0.85, -1], spot: [0.85, -1], ram: [0.95, -1], club: [0, 0], lash: [0.6, -1], dart: [0.9, -1], quills: [0.45, -1], smash: [0.85, 1], popper: [0.85, 1], blade: [0.5, -1], spray: [0.1, -1], leech: [0.75, 1], boom: [0.8, -1], mine: [0.15, 1], guard: [0.5, -1], arc: [0.55, -1], muscle: [0.5, 1], adrenal: [0.6, 1], valve: [0.5, -1], nose: [0.95, -1], feeler: [0.95, -1], leg: [0.5, 1], bristle: [0.5, 1], gnath: [0.8, 1], flaps: [0.5, 1], siphon: [0.25, 1], gill: [0.65, 1], gut: [0.5, 1], heart: [0.6, 1], cilia: [0.4, 1], rasp: [0.95, 1], ribbon: [0.4, -1], stalk: [0.85, -1], lateral: [0.5, -1], glow: [0.8, -1], paddle: [0.3, 1], chamber: [0.4, -1], enroll: [0.45, -1], helmet: [0.85, -1], ink: [0.2, 1], pouch: [0.45, 1] };
+const OUT: Partial<Record<PartKey, number>> = { ram: 0.1, club: 0.12, lash: 0.13, dart: 0.1, quills: 0.08, smash: 0.12, popper: 0.11, blade: 0.11, spray: 0.07, leech: 0.07, boom: 0.07, mine: 0.07, guard: 0.06, arc: 0.06, valve: 0.07, nose: 0.06, spine: 0.11, feeler: 0.1, eye: 0.06, lens: 0.04, leg: 0.09, bristle: 0.08, flaps: 0.08, gnath: 0.05, ribbon: 0.04, stalk: 0.12, paddle: 0.13, chamber: 0.12, enroll: 0.03, pouch: 0.06, glow: 0.04 };
 
+/** How each trophy is won, for whoever looks at it locked. */
+const TROPHY_HOW = { pass: 'Ride on the back of the passing giant until it lets you go.', maw: 'When the thing under the sand sinks back, bite its lip, three times.', arms: 'When the arms from above draw back, bite them, three times.', stare: 'When the face in the dark opens its eyes, blind it with a shock or a cloud of ink, twice.', chase: 'Turn on the thing that chases you, and meet its mouth at a dash with a weapon or spines in front, three times.' };
 export class Editor {
   g!: Genome; from!: Genome; s!: Sim; open = false; drag: { p: Placed; isNew: boolean; x: number; y: number; moved: boolean } | null = null; grip: { i: number; y: number; was: number } | 'len' | null = null;
   mx = 0; my = 0; hover = -1; sel = -1; time = 0; seen = new Set<PartKey>(); done: (g: Genome) => void = () => {}; info: PartKey | null = null; flash = 0; morph = 0; lit = ''; news: { up?: AnswerKey; down?: AnswerKey } | null = null; /** The form last chosen of each part: the next one starts in it. */ last: Partial<Record<PartKey, number>> = {};
@@ -34,12 +41,31 @@ export class Editor {
     $('ed-undo').onclick = () => { this.g = cloneGenome(this.from); this.pick(-1); this.sliders(); this.shapes(); this.skins(); this.recolor(); this.refresh(); sfx.ui(); };
     $('ed-go').onclick = () => { if (this.problem()) return; this.close(); this.done(this.g); };
     const t = (id: string, go: (p: Placed, i: number) => void) => { $(id).onclick = () => { const p = this.g.parts[this.sel]; if (p) go(p, this.sel); }; };
+    const tab = (look: boolean) => { $('ed-looks').hidden = !look; $('ed-build').hidden = look; $('ed-t-look').classList.toggle('on', look); $('ed-t-build').classList.toggle('on', !look); }; $('ed-t-build').onclick = () => { tab(false); sfx.ui(); }; $('ed-t-look').onclick = () => { tab(true); sfx.ui(); };
+    $('ed-seg-more').onclick = () => this.segment(1); $('ed-seg-less').onclick = () => this.segment(-1);
+    t('tb-use', (p) => { const k = p.k, now = binds(this.g)[k] ?? 'auto', at = SLOTS.indexOf(now), next = SLOTS[(at + 1) % SLOTS.length], was = (Object.entries(binds(this.g)) as [PartKey, Slot][]).find(([q, s]) => q !== k && s === next && next !== 'auto'); this.g.keys = { ...this.g.keys, [k]: next, ...(was ? { [was[0]]: 'auto' } : {}) }; sfx.ui(); this.tool(); this.refresh(); });
     t('tb-less', (p, i) => this.resize(p, -1, i)); t('tb-more', (p, i) => this.resize(p, 1, i)); t('tb-left', (p) => { p.rot -= 0.2; sfx.ui(); }); t('tb-right', (p) => { p.rot += 0.2; sfx.ui(); }); t('tb-copy', (p) => this.copy(p)); t('tb-off', (_p, i) => this.off(i));
   }
   begin(s: Sim, done: (g: Genome) => void) {
-    this.s = s; this.from = oval(s.me.g, s.tier); this.g = cloneGenome(this.from); this.done = done; this.open = true; this.drag = this.grip = null; this.sel = this.hover = -1; this.info = null; this.flash = 0; this.morph = s.me.g.first ? 2.4 : 0; $('editor').hidden = false;
+    this.s = s; this.from = oval(s.me.g, s.tier); this.g = cloneGenome(this.from); this.done = done; this.open = true; this.laid = ''; this.drag = this.grip = null; this.sel = this.hover = -1; this.info = null; this.flash = 0; this.morph = s.me.g.first ? 2.4 : 0; $('editor').hidden = false;
     this.sliders(); this.shapes(); this.skins(); preload(SKIN_ART).then(() => this.open && this.skins()); this.cards(); this.refresh(); $('ed-title').textContent = s.me.g.first ? 'The first change' : `Generation ${s.gen + 1}`;
     $('ed-sub').textContent = s.me.g.first ? `Your line leaves ${began(this.g).name} behind. From here its body is yours to build.` : `${PLAN[this.g.plan].kin} line. ${PLAN[this.g.plan].perk}.`; this.show(null); this.pick(-1); this.sea(); this.kits();
+  }
+  /** What the body is made of, what lies over it and what runs along it, each shown on a small body in this one's colors; and the animal it adds up to. */
+  layers() {
+    const key = [this.g.skin, this.g.hue, this.g.trim, this.g.cover, this.g.shell, this.g.sides, this.s.tier, this.s.gen, ...BUILDS.map((x) => x.cost - (buildOf(this.g, x.layer)?.cost ?? 0) > this.left() ? 1 : 0)].join(); if (key === this.laid) return; this.laid = key;
+    const box = $('ed-layers'), T = this.s.tier, ink = { plan: this.g.plan, skin: this.g.skin, hue: this.g.hue, trim: this.g.trim, len: 1, girth: [1, 1.1, 1.2, 1.2, 1.1], parts: [] }; box.innerHTML = '';
+    for (const [l, title, none] of LAYERS) {
+      const now = buildOf(this.g, l); box.insertAdjacentHTML('beforeend', `<div class="look">${title} <b>${now ? now.name : none}</b></div>`); const row = document.createElement('div'); row.className = 'row'; box.append(row);
+      for (const o of [undefined, ...BUILDS.filter((x) => x.layer === l)] as (Build | undefined)[]) {
+        const b = document.createElement('button'), c = document.createElement('canvas'), later = !!o && o.tier > T && o !== now, dear = !!o && o !== now && o.cost - (now?.cost ?? 0) > this.left(); c.width = 108; c.height = 92; drawBody(c.getContext('2d')!, { ...straight({ ...ink, ...(o ? { [l]: o.key } : {}) } as Genome, 54, o?.layer === 'shell' ? 58 : o?.key === 'spike' ? 60 : o?.key === 'lobe' || o?.key === 'leg' ? 38 : 46, o?.key === 'cone' || o?.key === 'branch' ? 66 : 88, 1), amp: 0.01 }, T);
+        b.append(c); b.className = (o === now ? 'on' : '') + (later ? ' later' : dear ? ' dear' : ''); b.title = o?.name ?? none; b.setAttribute('aria-label', o ? `${o.name}. ${o.does} ${o.cost} DNA` : none);
+        b.onpointerenter = () => { this.info = null; const to = o ? BODY_PLANS.filter((p) => p.need[l]?.includes(o.key)) : []; $('ed-info').innerHTML = o ? `<h4>${o.name} <b>${o.cost} DNA</b></h4>${later ? `<p class="form">Opens in sea ${o.tier + 1}.</p>` : ''}<p>${o.does}</p>${to.length ? `<p class="goes">Part of: ${to.map((p) => p.name.toLowerCase()).join(', ')}.</p>` : ''}<p class="sci">${o.science}</p>` : `<h4>${none}</h4><p>Costs nothing. What was paid for the other comes back.</p>`; };
+        b.onclick = () => { if (later) { this.say(`${o!.name} opens in sea ${o!.tier + 1}.`); return; } const more = (o?.cost ?? 0) - (now?.cost ?? 0); if (o !== now && more > this.left()) { this.say(`${o!.name} costs ${o!.cost} DNA. You have ${Math.floor(this.left() + (now?.cost ?? 0))} for it.`); return; } if (o) this.g[l] = o.key; else delete this.g[l]; sfx.snap(); this.refresh(); }; row.append(b);
+      }
+    }
+    const is = planOf(this.g), el = $('ed-plan'); el.className = is ? 'is' : ''; if (is) { el.innerHTML = `Body plan: <b>${is.name}</b>, as ${BEAST[is.beast].name} had it. ${is.does}`; return; }
+    const near = BODY_PLANS.map((p) => ({ p, m: missing(this.g, p) })).filter(({ p }) => LAYERS.every(([l]) => !p.need[l] || BUILDS.find((x) => x.layer === l && x.key === p.need[l]![0])!.tier <= T)).sort((a, b) => a.m.length - b.m.length)[0]; el.innerHTML = near ? `No plan an animal ever had, yet. Nearest: <b>${near.p.name}</b>, with ${near.m.join(' and ')}.` : 'No plan an animal ever had, yet.';
   }
   /** The outlines a body can have, as small silhouettes. */
   shapes() {
@@ -59,10 +85,10 @@ export class Editor {
   }
   /** The cards show parts in the body's own colors. */
   recolor() { clearTimeout(this.paint); this.paint = window.setTimeout(() => { if (this.open) { this.cards(); this.refresh(); this.tool(); } }, 120); }
-  paint = 0;
+  paint = 0; laid = '';
   /** The three forms of the part that is selected, as pictures. */
   tool() {
-    const p = this.g.parts[this.sel], box = $('tb-forms'); box.innerHTML = ''; if (!p) return; const F = FORMS[p.k]; box.hidden = !F; if (!F) return;
+    const p = this.g.parts[this.sel], box = $('tb-forms'); box.innerHTML = ''; if (!p) return; const use = $('tb-use'), up = p.size < 4 ? costOf(p.k, p.size + 1) - costOf(p.k, p.size) : 0; $('tb-more').textContent = up ? `+ ${up} DNA` : '+'; ($('tb-more') as HTMLButtonElement).disabled = !up; ($('tb-less') as HTMLButtonElement).disabled = p.size < 2; use.hidden = !ACTIVE.includes(p.k); if (!use.hidden) use.innerHTML = `Fires: <b>${slotName(binds(this.g)[p.k] ?? 'auto')}</b>`; const F = FORMS[p.k]; box.hidden = !F; if (!F) return;
     [0, 1, 2].forEach((n) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 104; const x = c.getContext('2d')!; x.translate(52, 52); icon(x, p.k, 88, 0, n, dyeOf(this.g)); b.append(c); b.insertAdjacentHTML('beforeend', `<span>${nameOf({ k: p.k, f: n })}</span>`); b.className = (p.f ?? 0) === n ? 'on' : ''; b.onpointerenter = () => this.show(p.k, p.size, n); b.onpointerleave = () => this.show(p.k, p.size, p.f); b.onclick = () => { p.f = n; this.last[p.k] = n; sfx.snap(); this.show(p.k, p.size, n); this.tool(); this.refresh(); }; box.append(b); });
   }
   /** What the sea has grown against this line, newest first: the thing to design for. */
@@ -75,14 +101,14 @@ export class Editor {
   }
   /** Parts that do more together. Lit when the body has them. */
   kits() {
-    const box = $('ed-kits'); box.innerHTML = ''; const on = kitsOf(this.g.parts), far = (k: typeof KITS[number]) => on.has(k.key) ? -1 : k.need.filter((g) => !g.some((p) => this.s.parts.has(p))).length, all = [...KITS].sort((a, b) => far(a) - far(b)), n = Math.max(8, all.filter((k) => far(k) < 1).length); for (const k of all.slice(0, n)) {
+    const box = $('ed-kits'); box.innerHTML = ''; const on = kitsOf(this.g.parts), far = (k: typeof KITS[number]) => on.has(k.key) ? -1 : k.need.filter((g) => !g.some((p) => this.s.parts.has(p))).length, all = [...KITS].sort((a, b) => far(a) - far(b)), n = Math.max(6, Math.min(12, all.filter((k) => far(k) < 1).length)); for (const k of all.slice(0, n)) {
       const d = document.createElement('button'); d.className = 'kit' + (on.has(k.key) ? ' on' : ''); const worn = (p: PartKey) => this.g.parts.some((q) => q.k === p), best = k.need.map((g) => g.find(worn) ?? g.find((p) => this.s.parts.has(p)) ?? g[0]);
       const c = document.createElement('canvas'); c.width = 74 * best.length; c.height = 74; const x = c.getContext('2d')!; best.forEach((p, i) => { x.save(); x.translate(37 + 74 * i, 37); if (!this.s.parts.has(p)) x.filter = 'brightness(0) invert(.75) opacity(.34)'; else if (!worn(p)) x.globalAlpha = 0.5; icon(x, p, 60); x.restore(); }); d.append(c); d.insertAdjacentHTML('beforeend', `<b>${k.name}</b>`); box.append(d);
       d.onpointerenter = () => { this.info = null; $('ed-info').innerHTML = `<h4>${k.name}</h4><p>${k.does}</p><p class="dimmer">Needs ${k.need.map((g) => g.map((p) => this.s.parts.has(p) ? PART[p].name.toLowerCase() : '<b class="weak">' + PART[p].name.toLowerCase() + '</b>').join(' or ')).join(', and ')} on the body.${on.has(k.key) ? ' <b>Working now.</b>' : ''}</p>`; };
-    } if (n < all.length) box.insertAdjacentHTML('beforeend', `<span class="more">and ${all.length - n} more, with parts you have not found</span>`);
+    } if (n < all.length) box.insertAdjacentHTML('beforeend', `<span class="more">and ${all.length - n} more</span>`);
   }
   close() { this.open = false; this.lit = ''; $('editor').hidden = true; [...this.s.parts].forEach((p) => this.seen.add(p)); }
-  sliders() { ($('ed-hue') as HTMLInputElement).value = String(this.g.hue); ($('ed-len') as HTMLInputElement).value = String(Math.round(this.g.len * 100)); }
+  sliders() { ($('ed-len') as HTMLInputElement).max = String(150 + 6 * (this.g.segs ?? 0)); ($('ed-hue') as HTMLInputElement).value = String(this.g.hue); ($('ed-len') as HTMLInputElement).value = String(Math.round(this.g.len * 100)); }
   left() { return this.s.dna - genomeCost(this.g) + genomeCost(this.from); }
   problem() { return this.g.parts.some((p) => PART[p.k].group === 'Mouths') ? '' : 'It has no mouth. It would starve.'; }
 
@@ -91,9 +117,9 @@ export class Editor {
   resize(p: Placed, d: number, i: number) {
     const size = clamp(p.size + d, 1, 4); if (size === p.size) return; const more = costOf(p.k, size) - (i < 0 ? 0 : costOf(p.k, p.size));
     if (d > 0 && more > this.left()) { this.say(`${SIZES[size]} ${PART[p.k].name.toLowerCase()}: you need ${more} DNA and have ${Math.floor(this.left())}.`); return; }
-    if (i >= 0 && p.side) {
+    if (i >= 0) {
       // Its neighbours may shuffle along to make room.
-      const t = cloneGenome(this.g); t.parts[i].size = size; if (!fits(t, this.s.tier)) { this.say('No free socket left on that side. Make something else smaller, or the body longer.'); return; } settle(t, this.s.tier); this.g = t;
+      const t = cloneGenome(this.g); t.parts[i].size = size; if (!fits(t, this.s.tier)) { this.say(`No free socket left ${p.side ? 'on that side' : 'next to it'}. Make something else smaller, or add a body segment.`); return; } settle(t, this.s.tier); this.g = t;
     } else p.size = size;
     sfx.snap(); this.show(p.k, size, p.f); this.refresh();
   }
@@ -102,8 +128,13 @@ export class Editor {
     const c = costOf(p.k, p.size); if (c > this.left()) { this.say(`Another costs ${c} DNA. You have ${Math.floor(this.left())}.`); return; } const side = p.side || (PART[p.k].belly ? 1 : -1), T = this.s.tier;
     if (!addPart(this.g, T, p.k, p.size, p.s, side) && !addPart(this.g, T, p.k, p.size, p.s, (PART[p.k].belly ? 1 : -side) as 1 | -1)) { this.say('No room for another that size.'); return; } Object.assign(this.g.parts[this.g.parts.length - 1], { rot: p.rot, f: p.f }); sfx.snap(); this.refresh();
   }
+  /** One body segment more or less: a little length, and a socket on the back and on the belly. */
+  segment(d: number) {
+    const n = this.g.segs ?? 0, T = this.s.tier, cost = segCost(n + 1) - segCost(n); if (d > 0 && n >= segCap(T)) { this.say(`${segCap(T)} is as many as a body can have in this sea. Every new sea allows one more.`); return; } if (d < 0 && !n) return; if (d > 0 && cost > this.left()) { this.say(`Another segment costs ${cost} DNA. You have ${Math.floor(this.left())}.`); return; }
+    const t = cloneGenome(this.g); t.segs = n + d; t.len = clamp(t.len + 0.06 * d, 0.7, 1.5 + 0.06 * t.segs); if (!fits(t, T)) { this.say('Its sockets are in use. Take something off first.'); return; } settle(t, T); this.g = t; sfx.snap(); this.sliders(); this.refresh();
+  }
   fatten(i: number, v: number) { this.g.girth[i] = clamp(v, 0.55, 1.75); this.refresh(); }
-  stretch(v: number) { const t = cloneGenome(this.g); t.len = clamp(v, 0.7, 1.5); if (!fits(t, this.s.tier)) { this.say('A shorter body has fewer sockets than you are using.'); this.sliders(); return; } const n = sockets(this.g, this.s.tier); if (sockets(t, this.s.tier) !== n) settle(t, this.s.tier); this.g = t; this.sliders(); this.refresh(); }
+  stretch(v: number) { const t = cloneGenome(this.g); t.len = clamp(v, 0.7, 1.5 + 0.06 * (t.segs ?? 0)); if (!fits(t, this.s.tier)) { this.say('A shorter body has fewer sockets than you are using.'); this.sliders(); return; } const n = sockets(this.g, this.s.tier); if (sockets(t, this.s.tier) !== n) settle(t, this.s.tier); this.g = t; this.sliders(); this.refresh(); }
   pick(i: number) { this.sel = i; $('ed-tool').hidden = i < 0; this.tool(); }
 
   // ── Panels ─────────────────────────────────────────────────────────────────
@@ -113,25 +144,27 @@ export class Editor {
     for (const grp of GROUPS) {
       const h = document.createElement('h3'); h.textContent = grp; box.append(h); const row = document.createElement('div'); row.className = 'row'; box.append(row);
       for (const p of PARTS.filter((x) => x.group === grp)) {
-        const have = this.s.parts.has(p.key), b = document.createElement('button'); b.className = 'card' + (have ? '' : ' locked') + (p.key === gone ? ' fading' : '') + (have && !this.seen.has(p.key) && this.s.gen > 1 ? ' new' : ''); b.dataset.k = p.key; b.setAttribute('aria-label', have ? `${p.name}, ${p.cost} DNA` : 'Unknown part');
+        const have = this.s.parts.has(p.key), b = document.createElement('button'); b.className = 'card' + (have ? '' : ' locked') + (p.key === gone ? ' fading' : '') + (have && !this.seen.has(p.key) && this.s.gen > 1 ? ' new' : '') + (have && this.bonds(p.key).length ? ' bonds' : ''); b.dataset.k = p.key; b.setAttribute('aria-label', have ? `${p.name}, ${p.cost} DNA` : 'Unknown part');
         const c = document.createElement('canvas'); c.width = c.height = 112; const x = c.getContext('2d')!; x.translate(56, 56); if (!have) x.filter = 'brightness(0) invert(.75) opacity(.34)'; icon(x, p.key, 84, 0, have ? this.last[p.key] ?? 0 : 0, have ? dyeOf(this.g) : undefined); b.append(c); const t = document.createElement('span'); t.textContent = have ? String(p.cost) : '?'; b.append(t); row.append(b);
         b.onpointerenter = () => { if (!this.drag) this.show(p.key, 0, this.last[p.key]); };
         b.onpointerdown = (e) => { e.preventDefault(); this.at(e); if (!have) return; if (p.cost > this.left()) { this.say(`That costs ${p.cost} DNA. You have ${Math.floor(this.left())}.`); return; } this.pick(-1); this.drag = { p: { k: p.key, s: 0.5, side: -1, rot: 0, size: 1, f: this.last[p.key] ?? 0 }, isNew: true, x: this.mx, y: this.my, moved: false }; this.show(p.key, 1, this.last[p.key]); sfx.ui(); };
       }
     }
   }
+  /** The mutations of this line that this part works with. */
+  bonds(k: PartKey) { return [...(this.s.run?.muts ?? [])].filter((m) => m !== 'junk' && BONDS[m].with.includes(k)); }
   show(k: PartKey | null, size = 0, f = 0) {
-    this.info = k; const el = $('ed-info'); if (!k) { el.innerHTML = '<p><b>Drag</b> a part to a socket. Drag it off to get its DNA back.</p><p><b>Wheel</b> over a part to change its size. A bigger part covers more sockets. Small ones give more for the room they take, so you can crowd them in.</p><p><b>Click</b> a part to choose its form, turn it or copy it. Most parts come in three forms at the same price. Pull the dots in the body to fatten or thin it, and the ruler to make it longer.</p>'; return; }
-    const p = PART[k], form = formOf({ k, f }), name = nameOf({ k, f }), others = FORMS[k] ? [0, 1, 2].filter((n) => n !== (f || 0)).map((n) => nameOf({ k, f: n })) : [], T = this.s.T, who = [...new Set([...T.small, ...T.peers, ...T.hunters, this.s.giant, ...T.fixed])].filter((i) => BEAST[i].parts.includes(k)).map((i) => BEAST[i].name), w = works(k, this.s.tier);
-    el.innerHTML = this.s.parts.has(k) ? `<h4>${size ? SIZES[size] + ' ' + name.toLowerCase() : name} <b>${size ? costOf(k, size) : p.cost} DNA</b></h4>${form ? `<p class="form">${form.does}</p>` : ''}<p${form ? ' class="dimmer"' : ''}>${p.does}</p><p class="dimmer">${p.where}${w < 0.995 ? ` <b class="${w < 0.6 ? 'weak' : ''}">At your size it works at ${Math.round(w * 100)}%.</b>` : ''}</p>${others.length ? `<p class="dimmer">Also as <b>${others.join('</b> and <b>')}</b>: click it on the body.</p>` : ''}<p class="sci">${form?.science ?? p.science}</p>` : `<h4>Unknown part</h4><p>${who.length ? 'Carried in these waters by ' + who.slice(0, 4).join(', ') + '. Kill one, and eat what it drops.' : 'Nothing in these waters carries it. Watch for carcasses sinking from above.'}</p>`;
+    this.info = k; const el = $('ed-info'); if (!k) { el.innerHTML = '<p><b>Drag</b> a part to a socket. Drag it off to get its DNA back.</p><p><b>Wheel</b> over a part to change its size. A bigger part covers more sockets, and does more with each of them than small ones would.</p><p><b>Click</b> a part to choose its form, turn it or copy it. Most parts come in three forms at the same price. Pull the dots in the body to fatten or thin it, and the ruler to make it longer. <b>Body segments</b> cost DNA and add a socket above and below.</p>'; return; }
+    const p = PART[k], form = formOf({ k, f }), name = nameOf({ k, f }), others = FORMS[k] ? [0, 1, 2].filter((n) => n !== (f || 0)).map((n) => nameOf({ k, f: n })) : [], T = this.s.T, arm = armOf({ k, f, size: size || 1, s: 0, side: 0, rot: 0 }), goes = this.bonds(k), who = [...new Set([...T.small, ...T.peers, ...T.hunters, this.s.giant, ...T.fixed])].filter((i) => BEAST[i].parts.includes(k)).map((i) => BEAST[i].name), w = works(k, this.s.tier);
+    el.innerHTML = !this.s.parts.has(k) && p.trophy ? `<h4>${p.name}</h4><p>${p.does}</p><p class="dimmer">No animal you can kill carries it. ${TROPHY_HOW[p.trophy]}</p>` : this.s.parts.has(k) ? `<h4>${size ? SIZES[size] + ' ' + name.toLowerCase() : name} <b>${size ? costOf(k, size) : p.cost} DNA</b></h4>${form ? `<p class="form">${form.does}</p>` : ''}${size ? `<p class="form">${size > 1 ? `Works ${Math.round(POWER[size] / POWER[1] * 10) / 10} times as hard as a small one.` : 'Medium works 2.2 times as hard, huge 5.4 times.'}</p>` : ''}${arm ? `<p class="goes">${WAYS[arm.way]}. ${Math.round(punch({ k, f, size: size || 1, s: 0, side: 0, rot: 0 }) * this.s.stat(this.g).arms * 10) / 10} damage every ${arm.every} seconds${[arm.stun && 'stuns', arm.push && 'throws back', arm.poison && 'poisons', arm.bleed && 'bleeds', arm.slow && 'slows', arm.leech && 'feeds you', arm.pierce && 'goes through shell'].filter(Boolean).map((x) => ', ' + x).join('')}.${ACTIVE.includes(k) ? ' Can go on a button.' : ''}</p>` : ''}${goes.map((m) => `<p class="goes"><b>${MUT[m].name}:</b> ${BONDS[m].does}</p>`).join('')}<p${form ? ' class="dimmer"' : ''}>${p.does}</p><p class="dimmer">${p.where}${w < 0.995 ? ` <b class="${w < 0.6 ? 'weak' : ''}">At your size it works at ${Math.round(w * 100)}%.</b>` : ''}</p>${others.length ? `<p class="dimmer">Also as <b>${others.join('</b> and <b>')}</b>: click it on the body.</p>` : ''}<p class="sci">${form?.science ?? p.science}</p>` : `<h4>Unknown part</h4><p>${who.length ? 'Carried in these waters by ' + who.slice(0, 4).join(', ') + '. Kill one, and eat what it drops.' : 'Nothing in these waters carries it. Watch for carcasses sinking from above.'}</p>`;
   }
   say(t: string) { $('ed-warn').textContent = t; this.flash = 3.5; }
   refresh() {
     const lit = this.g.parts.map((p) => p.k).sort().join(); if (lit !== this.lit) { const had = kitsOf(this.lit.split(',').filter(Boolean).map((k) => ({ k: k as PartKey, s: 0, side: 0, size: 1, rot: 0 }))), now = kitsOf(this.g.parts); if (this.lit && [...now].some((k) => !had.has(k))) sfx.part(); this.lit = lit; this.kits(); }
-    const T = this.s.tier, a = this.s.stat(this.s.me.g), b = this.s.stat(this.g), L = this.left(), r = room(this.g, T); $('ed-dna').textContent = String(Math.floor(L)); $('ed-cap').textContent = `${r.used} of ${r.all} sockets used`;
-    const rows: [string, number, number, number][] = [['Speed', a.speed, b.speed, 330], ['Floor speed', a.speed + a.floor, b.speed + b.floor, 400], ['Turning', a.turn, b.turn, 5], ['Health', a.hp, b.hp, 24], ['Sight', a.sight, b.sight, 900], ['Bite', biteRate(this.s.me.g, T, a), biteRate(this.g, T, b), 16], ['Spines', a.spines, b.spines, 12], ['Armor', a.plates, b.plates, 9], ['Dodging', a.slip + a.flinch, b.slip + b.flinch, 0.8], ['Breath', a.breathBack, b.breathBack, 0.45], ['Food value', a.food, b.food, 1.7]];
-    $('ed-stats').innerHTML = rows.map(([n, x, y, m]) => `<div class="st"><span>${n}</span><i><u style="width:${clamp(Math.min(x, y) / m * 100, 0, 100)}%"></u><em class="${y >= x ? 'up' : 'down'}" style="width:${clamp(Math.abs(y - x) / m * 100, 0, 100)}%"></em></i></div>`).join('') + `<div class="eats">${b.plant && b.meat ? b.hunts ? 'Eats plants and meat' : 'Eats plants and scraps' : b.plant ? 'Eats plants only' : b.meat ? 'Eats meat only' : 'Cannot eat'}</div>`;
-    const why = this.problem(); ($('ed-go') as HTMLButtonElement).disabled = !!why; if (why) { $('ed-warn').textContent = why; this.flash = 99; } else if (this.flash > 50) this.flash = 0;
+    const T = this.s.tier, a = this.s.stat(this.s.me.g), b = this.s.stat(this.g), L = this.left(), r = room(this.g, T); $('ed-dna').textContent = String(Math.floor(L)); $('ed-cap').textContent = `${r.used} of ${r.all} sockets used`; { const c = this.s.clutch(b); $('ed-brood').innerHTML = this.s.m('cannibal') ? `<b>${Math.max(2, c.n)} rivals</b> hatch with you. Eat them first.` : c.n ? `<b>${c.n} young</b> hatch with you: +${c.n * 5}% DNA, and a body to go on in if you die.${c.why.length ? ` <i>3 ${c.why.map(([w, n]) => (n > 0 ? '+ ' : '− ') + Math.abs(n) + ' ' + w).join(' ')}</i>` : ''}` : 'No young hatch with you.'; }
+    const rows: [string, number, number, number][] = [['Speed', a.speed, b.speed, 330], ['Floor speed', a.speed + a.floor, b.speed + b.floor, 400], ['Turning', a.turn, b.turn, 5], ['Health', a.hp, b.hp, 24], ['Sight', a.sight, b.sight, 900], ['Bite', biteRate(this.s.me.g, T, a), biteRate(this.g, T, b), 16], ['Weapons', armRate(this.s.me.g, a), armRate(this.g, b), 10], ['Spines', a.spines, b.spines, 12], ['Armor', a.plates, b.plates, 9], ['Dodging', a.slip + a.flinch, b.slip + b.flinch, 0.8], ['Breath', a.breathBack, b.breathBack, 0.45], ['Food value', a.food, b.food, 1.7]];
+    $('ed-stats').innerHTML = rows.map(([n, x, y, m]) => `<div class="st"><span>${n}</span><i><u style="width:${clamp(Math.min(x, y) / m * 100, 0, 100)}%"></u><em class="${y >= x ? 'up' : 'down'}" style="width:${clamp(Math.abs(y - x) / m * 100, 0, 100)}%"></em></i></div>`).join('') + `<div class="eats">${b.graze ? '<span class="good">Eats only plants: more health, weapons 30% harder, a herd, and the stampede.</span>' : b.split > 0.005 ? `<span class="bad">Eats plants and meat: two guts to feed, so every mouthful is worth ${Math.round(b.split * 100)}% less. A gut helps.</span>` : b.plant && b.meat ? 'Eats plants and meat' : b.plant ? 'Eats plants' : b.meat ? 'Eats meat only' : 'Cannot eat'}</div>`; { const n = this.g.segs ?? 0, c = segCost(n + 1) - segCost(n), full = n >= segCap(T), more = $('ed-seg-more') as HTMLButtonElement; $('ed-seg-n').textContent = `${n} of ${segCap(T)}`; more.textContent = full ? 'Most for this sea' : `+ ${c} DNA`; more.disabled = full; more.style.color = c > L && !full ? '#ff9a7c' : ''; ($('ed-seg-less') as HTMLButtonElement).disabled = !n; } if (this.sel >= 0) this.tool();
+    this.layers(); const why = this.problem(); ($('ed-go') as HTMLButtonElement).disabled = !!why; if (why) { $('ed-warn').textContent = why; this.flash = 99; } else if (this.flash > 50) this.flash = 0;
     document.querySelectorAll<HTMLElement>('#ed-parts .card').forEach((c) => { const k = c.dataset.k as PartKey; c.classList.toggle('dear', this.s.parts.has(k) && PART[k].cost > L); });
   }
 
@@ -166,7 +199,7 @@ export class Editor {
       if (!d.isNew) { this.g.parts.push(p); this.pick(this.g.parts.length - 1); } else { const [s, side] = HOME[p.k] ?? (PART[p.k].group === 'Mouths' ? [1, 0] : [0.5, -1]) as [number, -1 | 0 | 1], alt = PART[p.k].belly ? 1 : -1; if (addPart(this.g, T, p.k, p.size, s, side) || addPart(this.g, T, p.k, p.size, s, (side || alt) as -1 | 1) || addPart(this.g, T, p.k, p.size, s, (side ? -side : 1) as -1 | 1)) { const i = this.g.parts.length - 1; this.g.parts[i].f = p.f; sfx.snap(); this.pick(i); } else this.say('No free socket for it.'); } this.refresh(); return;
     }
     this.drag = d; const q = this.aim(); this.drag = null;
-    if (q && typeof q === 'object') { p.s = q.s; p.side = q.side; this.g.parts.push(p); sfx.snap(); if (d.isNew) this.pick(this.g.parts.length - 1); } else { if (typeof q === 'string') { this.say(q); if (!d.isNew && addPart(this.g, T, p.k, p.size, p.s, p.side)) Object.assign(this.g.parts[this.g.parts.length - 1], { f: p.f, rot: p.rot }); } sfx.ui(); } this.refresh();
+    if (q && typeof q === 'object') { p.s = q.s; p.side = q.side; this.g.parts.push(p); if (!q.side && p.size > 1) settle(this.g, T); sfx.snap(); if (d.isNew) this.pick(this.g.parts.length - 1); } else { if (typeof q === 'string') { this.say(q); if (!d.isNew && addPart(this.g, T, p.k, p.size, p.s, p.side)) Object.assign(this.g.parts[this.g.parts.length - 1], { f: p.f, rot: p.rot }); } sfx.ui(); } this.refresh();
   }
 
   // ── Drawing ────────────────────────────────────────────────────────────────
@@ -196,4 +229,5 @@ export class Editor {
     for (const e of [0, 1]) { const i = view.parts.findIndex((p) => !p.side && p.s === e); ring(cx - L / 2 + e * L, cy, i < 0, aimed && i === last, !!d && !!refuses(d.p.k, 0)); }
   }
 }
+export const slotName = (s: Slot) => ({ l: 'left click', r: 'right click', q: label(keys.use1), x: label(keys.use2), auto: 'by itself' })[s];
 export const size = (cm: number) => cm < 1 ? `${(cm * 10).toFixed(1)} mm` : cm < 10 ? `${cm.toFixed(1)} cm` : `${Math.round(cm)} cm`;

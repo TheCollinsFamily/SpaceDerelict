@@ -14,7 +14,7 @@ const kill = (s: Sim) => { s.deadT = 0; s.me.hurt = 0; s.me.hp = 0.1; s.hurt(s.m
 test('every mutation has a picture, a gift and a price, and every locked one has its own deed', () => {
   for (const m of MUTS) { assert.ok(existsSync(`public/art/m_${m.key}.webp`), m.key + ' has no picture'); assert.ok(m.gift && m.price && m.science, m.key); }
   const locked = MUTS.filter((m) => m.feat), src = readFileSync('src/sim.ts', 'utf8'); assert.equal(new Set(locked.map((m) => m.feat)).size, locked.length); assert.equal(Object.keys(FEATS).length, locked.length);
-  for (const f of Object.keys(FEATS)) assert.ok(src.includes(`feat('${f}')`) || src.includes(`count('${f}'`), f + ' can never be done'); assert.equal(opened([]).length, all.length - locked.length);
+  for (const f of Object.keys(FEATS)) assert.ok(src.includes(`feat('${f}')`) || src.includes(`count('${f}'`), f + ' can never be done'); assert.equal(opened([]).length, all.length - locked.length - MUTS.filter((m) => m.batch).length);
   for (const k of all) assert.ok(src.includes(`'${k}'`), k + ' does nothing in the rules'); for (const p of PAIRS) assert.ok(src.includes(`'${p.key}'`), p.name + ' does nothing'); for (const c of CONDS) if (c.key !== 'calm') assert.ok(src.includes(`'${c.key}'`), c.name + ' does nothing');
 });
 test('no two halves of a pair shut each other out', () => { for (const p of PAIRS) { const s = run([p.of[0]], 1, 'mandi'); s.me.st = { ...s.me.st, hunts: true, plant: 1, meat: 1 }; assert.ok(s.fits(p.of[1]), p.name); assert.equal(pairOf(p.of[1], [p.of[0]])[0].key, p.key); give(s, p.of[1]); assert.ok(s.pairs.some((q) => q.key === p.key)); } });

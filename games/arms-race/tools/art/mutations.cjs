@@ -5,6 +5,22 @@
 const fs = require('fs'), path = require('path'), sharp = require('C:/Users/Merry/dev/reality-fabricator/reality-fabricator-backend/node_modules/sharp');
 const API = 'https://api.rfab.ai', key = (process.env.RFAB_API_KEY || '').trim(), OUT = path.join(__dirname, '..', '..', 'public', 'art'), only = process.argv.slice(2), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const M = {
+  // Round 14.
+  echoes: 'a crustacean-like animal punching, with a second ghostly copy of the same blow landing a moment behind the first, shock rings in the water',
+  crush: 'an animal with one absurdly massive armored club arm bigger than the rest of its body, cracking a huge shell to pieces',
+  dynamo: 'a sleek swimming animal trailing a wake of crackling blue-white light, its whole body glowing with stored charge',
+  overgrow: 'an enormously long many-segmented worm-like arthropod winding through the whole picture in loops, hundreds of legs',
+  reflex: 'an animal twisting aside as a huge predator bites empty water beside it, its own weapon already coming round',
+  choir: 'a parent animal with five small young around it, every one of them with the same raised horns and stings as the parent, facing a giant together',
+  herd: 'a stampede of heavy plated grazing sea animals charging together across the sea floor in a wall of sand, a predator fleeing in front of them',
+  cannibal: 'a clutch of hatchling sea animals in a broken egg mass, one of the hatchlings already biting into its sibling, the others circling',
+  widow: 'two animals of one kind in a courtship embrace in warm light, the larger one with its open jaws around the head of the smaller',
+  fused: 'a large deep sea animal with a small mate grown into the skin of its flank, melted together, sharing veins, seen in cold light',
+  klepto: 'a soft slug-like animal whose back is covered in stolen organs of other animals, a claw, an eye, stinging tentacles, all alive and working',
+  puppet: 'an armored predator swimming with blank white eyes, thin pale threads leaving its body and leading back to a small creature behind it',
+  alarm: 'a small animal flashing brilliant blue light while bitten by a predator, and behind the predator a colossal dark shape with an open ring mouth rising out of the dark',
+  undying: 'a transparent jellyfish-like animal folding in on itself and turning back into a tiny glowing young polyp, the old body dissolving around it',
+
   giant: 'one enormous armored worm-like sea creature looming over a cluster of tiny ones of the same kind', dwarf: 'one tiny quick bright sea creature darting between the huge blurred legs of a giant arthropod',
   jaw: 'a soft Cambrian sea worm that is almost all mouth, jaws gaping hugely open with rings of hooked teeth', thick: 'extreme close-up of thick folded leathery armored hide on the flank of a sea creature, a broken tooth stuck in it',
   hot: 'a streamlined sea creature with glowing hot red-orange muscle showing through its skin, the water shimmering with heat around it', twin: 'two identical intertwined spiral embryos inside one transparent egg, glowing',

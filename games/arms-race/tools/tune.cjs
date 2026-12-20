@@ -8,7 +8,8 @@
  *   node tools/tune.cjs graze 4              how grazing goes, beside hunting
  *   node tools/tune.cjs eyes 60              grazing by a pilot who sees only the screen
  *   node tools/tune.cjs stalk 40             hunting straight, dashing and by stalking
+ *   node tools/tune.cjs without 18 [names]   whole runs with one thing taken away, to see what makes the game easy
  */
-const esbuild = require('esbuild'), path = require('path'), { spawnSync } = require('child_process'), G = path.join(__dirname, '..'), a = process.argv.slice(2), n = ['worth', 'reach', 'crowd', 'fear', 'graze', 'eyes', 'stalk'].includes(a[0]) ? a.shift() : 'tune', O = path.join(G, 'dist-test', n + '.cjs');
+const esbuild = require('esbuild'), path = require('path'), { spawnSync } = require('child_process'), G = path.join(__dirname, '..'), a = process.argv.slice(2), n = ['worth', 'reach', 'crowd', 'fear', 'graze', 'eyes', 'stalk', 'without'].includes(a[0]) ? a.shift() : 'tune', O = path.join(G, 'dist-test', n + '.cjs');
 esbuild.buildSync({ entryPoints: [path.join(G, 'tests', n + '.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: O, logLevel: 'error' });
 process.exit(spawnSync(process.execPath, [O, ...a], { stdio: 'inherit', cwd: G }).status);

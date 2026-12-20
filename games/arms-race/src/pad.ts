@@ -3,8 +3,9 @@
  * mouse (so the editor needs no second set of rules): A clicks and drags, the shoulder buttons are the wheel, the right stick scrolls, B goes back.
  */
 import { keys } from './keys';
+import type { Slot } from './arms';
 
-export const pad = { on: false, x: 0, y: 0, dash: false, shock: false };
+export const pad = { on: false, x: 0, y: 0, dash: false, /** Buttons with weapons on them that are down: A, X or the left trigger, the two shoulders. */ use: [] as Slot[], /** A was pressed just now. */ tap: false };
 let cx = innerWidth / 2, cy = innerHeight / 2, was: boolean[] = [], over: Element | null = null, held: Element | null = null, wheelT = 0;
 const dot = document.createElement('div'); dot.id = 'cursor'; dot.hidden = true; document.body.append(dot);
 const dead = (v: number) => Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82;
@@ -20,7 +21,7 @@ export function poll(mode: string, dt: number) {
   const b = g.buttons.map((x) => x.pressed), X = dead(g.axes[0] ?? 0), Y = dead(g.axes[1] ?? 0), hitNow = (i: number) => !!b[i] && !was[i], up = (i: number) => !b[i] && !!was[i], busy = X || Y || b.some(Boolean);
   if (busy && !pad.on) { pad.on = true; } if (!pad.on) { was = b; return; }
   if (mode === 'play') {
-    dot.hidden = true; pad.x = X; pad.y = Y; if (hitNow(0) || hitNow(7)) pad.dash = true; if (hitNow(2) || hitNow(6)) pad.shock = true; if (hitNow(3)) press(keys.mate); if (hitNow(8)) press(keys.log); if (hitNow(9)) press('Escape'); was = b; return;
+    dot.hidden = true; pad.x = X; pad.y = Y; if (hitNow(7)) pad.dash = true; if (hitNow(0)) pad.tap = true; pad.use = ([['l', b[0]], ['r', b[2] || b[6]], ['q', b[4]], ['x', b[5]]] as [Slot, boolean][]).filter((q) => q[1]).map((q) => q[0]); if (hitNow(3)) press(keys.mate); if (hitNow(8)) press(keys.log); if (hitNow(9)) press('Escape'); was = b; return;
   }
   dot.hidden = false; const v = 620 * dt * (innerHeight / 900), big = Math.hypot(X, Y); if (big) { cx = Math.max(2, Math.min(innerWidth - 3, cx + X * big * v)); cy = Math.max(2, Math.min(innerHeight - 3, cy + Y * big * v)); }
   dot.style.transform = `translate(${cx}px, ${cy}px)`; const el = hit(), bt = button(el);
