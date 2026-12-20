@@ -290,6 +290,18 @@ export class Scene {
     for (const k of s.clouds) if (!k.ink) { this.cloud(k.x, k.y, k.r, '#8fb82e', 0.3 * min(1, k.t)); this.cloud(k.x + 9, k.y - 7, k.r * 0.6, '#d2ee7a', 0.22 * min(1, k.t)); }
     const vis = s.npcs.filter((n) => n.x > L - n.len && n.x < R + n.len && n.y > U - n.len && n.y < D + n.len).sort((a, b) => b.len - a.len);
     if (D > FLOOR - 40) { for (const n of vis) if (n.b.life !== 'fixed' && !n.frozen) this.shade(n.x, n.y, n.len); this.shade(me.spine[6].x, me.spine[6].y, me.len); }
+    // The same painted plankton that drifts free when the swimmers scatter.
+    if (s.me.st.plant) for (const n of vis) if (s.feeding(n)) {
+      const i = pic(n.id % 2 ? 'f_plankton' : 'f_plankton2');
+      if (!i) continue;
+      const t = s.time * 2 + n.phase, x = n.x - cos(n.a) * n.len * 0.55, y = n.y - sin(n.a) * n.len * 0.55;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.globalAlpha = 0.42 + 0.2 * sin(t);
+      c.drawImage(puff('#59eac1'), x - 38, y - 26, 76, 52);
+      c.globalAlpha = 0.9;
+      c.drawImage(i, x - 12 + 6 * sin(t), y - 12 + 8 * cos(t), 24, 24);
+      c.restore();
+    }
     for (const n of vis) this.npc(n);
     for (const k of s.clouds) if (k.ink) this.cloud(k.x, k.y, k.r * 1.3, '#0d0a1c', 0.95 * min(1, k.t / 2));
     if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier, s.look); }

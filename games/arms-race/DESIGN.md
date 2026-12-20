@@ -187,3 +187,13 @@ Measured (`tools/tune.cjs fear`, carnivore): newly arrived, 100% hunt you, as be
 **Correction to rounds 7 and 9.** Deaths a minute over whole runs flattered careful play, because careless runs end early, before the long seas. With eggs that never run out and 14 minutes each, three batches of 20 a side: before this round careful 0.42 and careless 0.65 deaths a minute, after it 0.33 and 0.50. So care is worth about 1.5 times, not 2 or more, and this round did not change that. `tests/care.test.ts` now measures it this way, pools up to three batches, and asks for 1.25 (it asked for 1.3 of the flattering number).
 
 Guardrails: `tests/fear.test.ts`, `tests/care.test.ts`.
+
+## Eleventh round: grazing on the move (2026-12-20)
+
+After round 9, a shoal gave a hunter something to chase. A grazer could swim through it without anything happening.
+
+- **Pick a line through the shoal.** A plant-eating mouth sees pale plankton flickering behind feeding swimmers. Dash within 115 units of one and it scatters, leaving a mouthful drifting in the current for nine seconds. The alarm spreads through the group. Only the swimmers you passed close to leave food.
+- **Turn back or keep chasing.** A second pass can catch swimmers on the far edge. Each needs 30 seconds to feed again. The loose plankton counts toward the sea's normal food supply and goes through the same mouth, growth, DNA, sound and mutation rules as any other plankton.
+- A meat-only animal sees the ordinary shoal. The cue follows the mouth you build, including a mixed diet. No new control or save field.
+
+Guardrails in `tests/shoal.test.ts` cover distance, repeat dashes, diet and eating the loose food. The regrouping fixture now lets the last alarm expire before it sets a long travel timer. The same timer controls flight.

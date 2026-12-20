@@ -19,7 +19,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/play.cjs web` and `node tools/play.cjs desktop`: the first 50 seconds in real time through each launch path, mouse and keyboard only, no cheats.
 - `node tools/tune.cjs 16 1:1 9:1`: 16 whole Extinction runs by bots on ladder step 1 and on 9 (`step:care`). `node tools/tune.cjs worth 12 [keys]`: what each mutation and pair is worth by itself. Run both after touching a number in a mutation.
 - `node tools/fear.cjs`: one hunter before and after you grow, and last sea's hunters in the next. `node tools/tune.cjs fear`: the share that hunts you or runs, sea by sea.
-- `node tools/shoal.cjs`: a shoal, the shoal bursting, and two seconds later. `node tools/live.cjs`: what a player really sees, sea by sea. `node tools/tune.cjs crowd 8`: how often the screen is nearly empty.
+- `node tools/shoal.cjs`: a shoal, the shoal bursting, and two seconds later. Add `notes/screens 86-graze` to see a plant eater cut through it. `node tools/live.cjs`: what a player really sees, sea by sea. `node tools/tune.cjs crowd 8`: how often the screen is nearly empty.
 - `node tools/feed.cjs`: food going in and down, and the brood new and grown. `node tools/seams.cjs [out]`: all 25 seas, photographed near where the backdrop repeats.
 - `python tools/art/tile.py <in> <out> [name]`: makes a new backdrop repeat without a seam or a mirror. Every `bg_` of a sea needs it once.
 - `node tools/shapes.cjs`: every shape, the editor wearing some, and a hunter's wind-up and rest. `node tools/tune.cjs reach`: how often each hunter's strike lands on a player who stands still and on one who steps aside.
@@ -59,6 +59,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Skins (24) and second colors (12), free; parts take the skin's color at the root and turn into the second color at the tip | BUILT |
 | Growing turns the tables: a hunter no bigger than you lets you be, a clearly smaller one runs if you can bite; last sea's hunters turn up small in the next | BUILT |
 | Shoals: small swimmers travel together, burst when you or a hunter charges, close up again; when the water on the screen is empty one comes by | BUILT |
+| Grazing in open water: dash through a sparkling shoal to scatter swimmers and expose plankton, then circle back to eat | BUILT |
 | Feeding: a mouth pulls in what it can eat, the mouthful goes down the body as a swelling, mouthfuls in a row sound a rising note | BUILT |
 | Young hatch small and grow up beside you | BUILT |
 | Shapes: 9 outlines for the body, free, each gains and loses something; the handles still fatten or thin it | BUILT |

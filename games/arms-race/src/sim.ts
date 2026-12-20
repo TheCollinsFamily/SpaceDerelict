@@ -124,7 +124,7 @@ export interface Body { x: number; y: number; a: number; vx: number; vy: number;
   gulps?: { k: number; big: number }[] }
 export interface Npc { id: number; b: Beast; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; hp: number; max: number; phase: number; state: 'calm' | 'flee' | 'hunt' | 'coil' | 'lunge' | 'tired'; t: number; hurt: number; stun: number; poison: number; bite: number; apex: boolean; tx: number; ty: number; peace: number; prey?: Npc; seen: number; frozen: boolean; slow: number;
   /** A shoal: the one it follows and its place beside that one. The one in front has none. kin: it belongs to a shoal. alarm: until when the whole shoal is in fright, and of what (nothing: of you). */
-  lead?: Npc; ox?: number; oy?: number; kin?: boolean; brisk?: number; /** A hunter that has once run from you, and one that hunted you a sea ago. */ cowed?: boolean; was?: boolean; alarm?: number; from?: V;
+  lead?: Npc; ox?: number; oy?: number; kin?: boolean; feedingAt?: number; brisk?: number; /** A hunter that has once run from you, and one that hunted you a sea ago. */ cowed?: boolean; was?: boolean; alarm?: number; from?: V;
   /** Seconds it is still gripped by your tentacles, and seconds a wound goes on bleeding. */
   held: number; bleed: number;
   /** Its own armor: what its kind has, or what its line has grown in answer to the player (wears). */
@@ -503,6 +503,9 @@ export class Sim {
 
   /** Lays an animal out straight along its heading. */
   lay(n: Npc) { const seg = n.len / (SEGS - 1); n.spine = Array.from({ length: SEGS }, (_, i) => ({ x: n.x + cos(n.a) * (n.len / 2 - i * seg), y: n.y + sin(n.a) * (n.len / 2 - i * seg) })); n.mx = n.x; n.my = n.y; }
+  feeding(n: Npc) {
+    return n.kin && !n.b.hunts && n.hp > 0 && (n.feedingAt ?? 0) <= this.time;
+  }
   stepNpc(n: Npc, dt: number) {
     const b = n.b, me = this.me;
     if (abs(n.x - n.mx) + abs(n.y - n.my) > 0.01) { for (const p of n.spine) { p.x += n.x - n.mx; p.y += n.y - n.my; } }
@@ -536,6 +539,13 @@ export class Sim {
         else if (n.t <= 0) this.wander(n);
       }
     } else {
+      // A grazer cuts a lane through the shoal. Only swimmers in that lane
+      // surrender their feeding patch. The rest can be taken on a second pass.
+      if (alive && me.st.plant && me.dashT > 0 && d < 115 && this.feeding(n)) {
+        n.feedingAt = this.time + 30;
+        n.state = 'flee'; n.t = 1.4; n.from = undefined;
+        this.addFood('plankton', n.x, n.y, { r: 11, life: 9, vx: n.vx * 0.3, vy: n.vy * 0.3 });
+      }
       const scary = alive && me.st.hunts && mine > 0.55 && d < (210 + (me.dashT > 0 ? 120 : 0)) * (this.m('stench') ? 1.6 : 1);
       if (scary && n.state !== 'flee') { n.state = 'flee'; n.t = 1.4; n.from = undefined; }
       let lead = n.lead; if (lead && (lead.hp <= 0 || hypot(lead.x - me.x, lead.y - me.y) > RANGE * 1.3)) { const old = lead; n.lead = lead = undefined; n.alarm = old.alarm; for (const o of this.npcs) if (o.lead === old) o.lead = n; }
