@@ -12,9 +12,9 @@ test('both sites of every step are real, and differ', () => {
   SITES.forEach((pair, t) => pair.forEach((s) => {
     art('bg_' + s.bg); s.props.forEach((p) => art('s_' + p)); for (const g of s.giants) { assert.ok(BEAST[g].hunts && STYLE[g], g + ' can fight'); art('e_' + g); }
     for (const i of s.hunters) { assert.ok(BEAST[i].hunts, i); art('e_' + i); } for (const i of [...s.small, ...s.peers]) assert.ok(!BEAST[i].hunts, i + ' hunts but is prey in ' + s.key); for (const i of s.fixed) assert.equal(BEAST[i].life, 'fixed', i);
-    const sim = new Sim(newGenome('arrow'), 'easy'); sim.tier = t; sim.sites[t] = pair.indexOf(s); sim.npcs = []; sim.populate(true); assert.equal(sim.T.key, s.key); const open = sim.npcs.filter((n) => n.b.life !== 'crawl' && n.b.life !== 'fixed').length; assert.ok(open >= 24, `${open} in open water in ${s.key}`); assert.ok(sim.npcs.length < 130, `${sim.npcs.length} animals in ${s.key}`);
+    const sim = new Sim(newGenome('arrow'), 'easy'); sim.tier = t; sim.sites[t] = pair.indexOf(s); sim.npcs = []; sim.populate(true); assert.equal(sim.T.key, s.key); const open = sim.npcs.filter((n) => n.b.life !== 'crawl' && n.b.life !== 'fixed').length; assert.ok(open >= 36, `${open} in open water in ${s.key}`); assert.ok(sim.npcs.length < 180, `${sim.npcs.length} animals in ${s.key}`);
   }));
-  for (const [a, b] of SITES.filter((p) => p.length > 1)) { const A = new Set([...a.small, ...a.peers, ...a.hunters]), B = [...b.small, ...b.peers, ...b.hunters]; assert.ok(B.filter((i) => A.has(i)).length / B.length < 0.5, a.key + ' and ' + b.key + ' are too alike'); }
+  for (const [a, b] of SITES.flatMap((p) => p.flatMap((a, i) => p.slice(i + 1).map((b) => [a, b])))) { const A = new Set([...a.small, ...a.peers, ...a.hunters]), B = [...b.small, ...b.peers, ...b.hunters]; assert.ok(B.filter((i) => A.has(i)).length / B.length < (SITES[0].includes(a) ? 0.95 : 0.5), /* The two Ediacaran seas really did share most of their animals. */ a.key + ' and ' + b.key + ' are too alike'); }
 });
 
 test('growing stops at a fork, and the sea waits for the choice', () => {
@@ -45,5 +45,5 @@ test('eighteen ways to begin', () => {
 });
 
 test('the two seas on offer have different giants whenever they can', () => {
-  for (let i = 0; i < 300; i++) { const s = new Sim(newGenome('radio'), 'normal'); s.tier = i % 6; s.growth = 1e6; s.checkGrow(); if (!s.fork) continue; const [a, b] = s.fork, all = new Set(SITES[s.tier + 1].flatMap((t) => t.giants)); if (all.size > 1) assert.notEqual(a.giant, b.giant, SITES[s.tier + 1].map((t) => t.key).join(' and ')); }
+  for (let i = 0; i < 300; i++) { const s = new Sim(newGenome('radio'), 'normal'); s.tier = i % 10; if (s.tier === 7) continue; s.growth = 1e6; s.checkGrow(); if (!s.fork) continue; const all = new Set(SITES[s.tier + 1].flatMap((t) => t.giants)), got = new Set(s.fork.map((w) => w.giant)); assert.equal(got.size, Math.min(all.size, s.fork.length), SITES[s.tier + 1].map((t) => t.key).join(' and ')); }
 });

@@ -76,3 +76,18 @@ What was wrong: the bots ended nearly every run with 30 of 31 parts, so all buil
 - **Eating opens beginnings.** The book is kept across runs; three of an animal lets you start as one.
 
 Guardrails: every giant is beatable, and a bot that fights properly (about 70%) clearly beats one that only charges in (about 40%); an ordinary run meets giants, is answered and builds combinations (`tests/meet.test.ts`); a bite takes health.
+
+## Fourth round: more of everything, and a film to open it (2026-12-19)
+
+Asked for: more levels, more parts, more enemies in each, better graphics, an intro, and not to worry about the money.
+
+- **A second chapter.** The shore is now the end of the Cambrian, not of the game. Three Ordovician steps follow (478 to 445 Ma) and end with the first great dying. Why there: it is where the straight-shelled giants and the sea scorpions live, so the enemies change shape, not only size.
+- **Every step is a choice**, two or three real places. The Baltic has no jawless fish in it because none are known from there.
+- **A fifth way of fighting.** The big cephalopods throw out their arms and reel you in. Dash to break the grip. Up close there is no safe angle, or charging in would beat them.
+- **Water that shrinks.** Ice comes down, or the sea drains. Both are the real cause of that extinction, and both push you toward the floor.
+- **Twelve parts, each with a job nothing else does** (tentacles hold, helmet stuns, ink hides, brood pouch saves your DNA, the lantern opens dark water...).
+- **Depth is painted, not blurred.** Four layers move at their own speed. Layers repeat by overlapping soft edges, never by mirroring: a mirrored rock reads as a face.
+- **Blood is thin.** With three times the animals, the old opaque puffs hid the fight.
+- **Films are wordless.** In a first shot, the animal must already be in the still: a video model asked to invent one gives it a seal's face or a whale's tail.
+
+Guardrails: giants are judged all together (12 fights each, 8 threads): careful play wins about 8 in 10, charging in under half as many.

@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
 const G = path.join(__dirname, '..'), OUT = path.join(G, 'promo', 'screenshots'); fs.mkdirSync(OUT, { recursive: true });
 // [file, sea, first animal, parts to own, size of the school of siblings is the game's own]
-const SEAS = [['02-mud', 1, 'bristle'], ['03-chengjiang', 2, 'radio'], ['04-burgess', 5, 'moll'], ['05-marble', 6, 'trilo'], ['06-last-sea', 7, 'lobo'], ['07-emu', 4, 'radio']];
+const SEAS = [['02-mud', 1, 'bristle'], ['03-chengjiang', 2, 'radio'], ['04-burgess', 5, 'moll'], ['05-marble', 6, 'trilo'], ['06-last-sea', 7, 'lobo'], ['07-emu', 4, 'radio'], ['10-fezouata', 8, 'mandi'], ['11-crater', 9, 'chord'], ['12-ice', 10, 'arrow']];
 (async () => {
   const b = await chromium.launch({ headless: true, executablePath: process.env.WALK_BROWSER || 'C:/Users/Merry/AppData/Local/ms-playwright/chromium-1243/chrome-win64/chrome.exe', args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const open = async () => { const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); await p.goto(pathToFileURL(path.join(G, 'dist/index.html')).href + '?mute&noblur'); await p.waitForSelector('body.ready'); await p.addStyleTag({ content: '#era, #banner, #hint, #toasts { display: none !important; }' /* they belong to the jump this script makes, not to the moment shown */ }); await p.waitForTimeout(600); return p; };

@@ -10,8 +10,8 @@ import { sfx } from './audio';
 
 const $ = (id: string) => document.getElementById(id)!;
 /** Where a clicked card puts its part if the player does not drag it. */
-const HOME: Partial<Record<PartKey, [number, -1 | 0 | 1]>> = { tail: [0, 0], flagellum: [0, 0], eye: [0.85, -1], lens: [0.85, -1], spot: [0.85, -1], feeler: [0.95, -1], leg: [0.5, 1], bristle: [0.5, 1], gnath: [0.8, 1], flaps: [0.5, 1], siphon: [0.25, 1], gill: [0.65, 1], gut: [0.5, 1], heart: [0.6, 1], cilia: [0.4, 1], rasp: [0.95, 1], ribbon: [0.4, -1] };
-const OUT: Partial<Record<PartKey, number>> = { spine: 0.11, feeler: 0.1, eye: 0.06, lens: 0.04, leg: 0.09, bristle: 0.08, flaps: 0.08, gnath: 0.05, ribbon: 0.04 };
+const HOME: Partial<Record<PartKey, [number, -1 | 0 | 1]>> = { tail: [0, 0], flagellum: [0, 0], eye: [0.85, -1], lens: [0.85, -1], spot: [0.85, -1], feeler: [0.95, -1], leg: [0.5, 1], bristle: [0.5, 1], gnath: [0.8, 1], flaps: [0.5, 1], siphon: [0.25, 1], gill: [0.65, 1], gut: [0.5, 1], heart: [0.6, 1], cilia: [0.4, 1], rasp: [0.95, 1], ribbon: [0.4, -1], stalk: [0.85, -1], lateral: [0.5, -1], glow: [0.8, -1], paddle: [0.3, 1], chamber: [0.4, -1], enroll: [0.45, -1], helmet: [0.85, -1], ink: [0.2, 1], pouch: [0.45, 1] };
+const OUT: Partial<Record<PartKey, number>> = { spine: 0.11, feeler: 0.1, eye: 0.06, lens: 0.04, leg: 0.09, bristle: 0.08, flaps: 0.08, gnath: 0.05, ribbon: 0.04, stalk: 0.12, paddle: 0.13, chamber: 0.12, enroll: 0.03, pouch: 0.06, glow: 0.04 };
 
 export class Editor {
   g!: Genome; from!: Genome; s!: Sim; open = false; drag: { p: Placed; isNew: boolean; x: number; y: number; moved: boolean } | null = null; grip: { i: number; y: number; was: number } | 'len' | null = null;

@@ -17,7 +17,7 @@ test('every animal, part and roster is real data', () => {
     art('bg_' + t.bg); t.props.forEach((p) => art('s_' + p)); for (const id of everyone(t)) assert.ok(BEAST[id], id); [...t.hunters, t.apex].forEach((i) => { art('e_' + i); assert.ok(BEAST[i].hunts, i + ' is listed as a hunter'); });
     for (const o of [...t.small, ...t.peers]) assert.ok(!BEAST[o].hunts, o + ' hunts but is listed as prey'); for (const o of t.fixed) assert.equal(BEAST[o].life, 'fixed', o);
   }
-  const early = new Set(TIERS.slice(0, 6).flatMap(everyone).flatMap((i) => BEAST[i].parts)); for (const p of PARTS) assert.ok(BASIC.includes(p.key) || early.has(p.key), p.key + ' comes too late');
+  const early = new Set(TIERS.slice(0, 8).flatMap(everyone).flatMap((i) => BEAST[i].parts)); for (const p of PARTS) assert.ok(BASIC.includes(p.key) || early.has(p.key), p.key + ' comes too late');
 });
 
 test('the nine beginnings do what their cards say', () => {
@@ -43,7 +43,7 @@ test('sockets: small parts can be spammed, big ones cover more', () => {
   const b = oval(newGenome('arrow'), 0); b.parts = []; assert.ok(addPart(b, 0, 'spine', 4, 0.5, -1)); assert.equal(taken(b, 0, -1).filter((x) => x >= 0).length, 4);
   assert.ok(!addPart(b, 0, 'leg', 1, 0.5, -1), 'legs do not go on the back'); assert.ok(!addPart(b, 0, 'flaps', 1, 1, 0), 'flaps do not go on the nose');
   assert.ok(costOf('spine', 4) < 4 * costOf('spine', 1), 'big is cheaper in DNA'); const many = cloneGenome(b); many.parts = []; for (let i = 0; i < 4; i++) addPart(many, 0, 'spine', 1, 0.5, -1); assert.ok(stats(many, 0).spines > stats(b, 0).spines, 'small is better for the room it takes');
-  for (let tier = 0; tier < 8; tier++) { const s = settle(cloneGenome(g), tier); assert.ok(fits(s, tier)); assert.equal(s.parts.length, g.parts.length); const r = room(s, tier); assert.ok(r.used <= r.all); assert.equal(taken(s, tier, -1).filter((x) => x >= 0).length, n, 'nothing overlaps after growing'); }
+  for (let tier = 0; tier < TIERS.length; tier++) { const s = settle(cloneGenome(g), tier); assert.ok(fits(s, tier)); assert.equal(s.parts.length, g.parts.length); const r = room(s, tier); assert.ok(r.used <= r.all); assert.equal(taken(s, tier, -1).filter((x) => x >= 0).length, n, 'nothing overlaps after growing'); }
 });
 
 test('floating still never wins', () => { const r = play('chord', 'normal', 1, 12, () => ({ dx: 0, dy: 0, dash: false, shock: false })); show('idle', r); assert.ok(r.tier <= 1); });
@@ -66,11 +66,17 @@ test('a save comes back the same, and one from the first version still opens', (
 });
 
 test('every sea has life in the open water, not only on the floor', () => {
-  for (let t = 0; t < 8; t++) { const s = new Sim(newGenome('arrow'), 'easy'); s.tier = t; s.npcs = []; s.populate(true); const open = s.npcs.filter((n) => n.b.life !== 'crawl' && n.b.life !== 'fixed').length; assert.ok(open >= 24, `${open} in open water in sea ${t}`); assert.ok(s.npcs.length < 110, `${s.npcs.length} animals is too many to draw`); }
+  for (let t = 0; t < TIERS.length; t++) { const s = new Sim(newGenome('arrow'), 'easy'); s.tier = t; s.npcs = []; s.populate(true); const open = s.npcs.filter((n) => n.b.life !== 'crawl' && n.b.life !== 'fixed').length; assert.ok(open >= 36, `${open} in open water in sea ${t}`); assert.ok(s.npcs.length < 180, `${s.npcs.length} animals is too many to draw`); }
 });
 
 test('a bite takes health, more on hard than on easy, and enough of them kill', () => {
   const took = (d: 'easy' | 'normal' | 'hard', plan: 'radio' | 'moll') => { const s = new Sim(newGenome(plan), d), h = s.me.hp; s.hurt(s.me, 1, 'test', s.me.x, s.me.y, false); return h - s.me.hp; };
   assert.ok(took('easy', 'radio') > 0 && took('normal', 'radio') > took('easy', 'radio') && took('hard', 'radio') > took('normal', 'radio')); assert.ok(took('normal', 'moll') > 0 && took('normal', 'moll') < took('normal', 'radio'));
   const s = new Sim(newGenome('radio'), 'normal'); s.hurt(s.me, 999, 'test', s.me.x, s.me.y, false); assert.ok(s.evs.some((e) => e.k === 'die')); assert.equal(s.deaths, 1);
+});
+
+test('a save from before the Ordovician opens, and goes on past the shore', () => {
+  const a = new Sim(newGenome('arrow'), 'normal'); a.tier = 7; a.sites = [0, 1, 0, 1, 0, 1, 0, 0]; const old = JSON.parse(JSON.stringify(a.save())); old.done = true;
+  const s = Sim.load(old); assert.equal(s.tier, 7); assert.ok(s.T.title); assert.equal(s.done, false); s.gain(1e4, true); for (let i = 0; i < 4000 && !s.ashore; i++) { s.me.hp = s.me.st.hp; s.step(1 / 60, { dx: 0, dy: -1, dash: false, shock: false }); }
+  assert.ok(s.ashore, 'reaches the shore again'); s.onward(); assert.ok(s.fork); s.go(s.fork![0]); for (let i = 0; i < 600; i++) s.step(1 / 60, { dx: 1, dy: 0, dash: false, shock: false }); assert.equal(s.tier, 8); assert.ok(s.npcs.length > 40);
 });

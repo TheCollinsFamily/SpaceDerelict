@@ -1,7 +1,7 @@
 /** Draws the backdrops of the second route (bg_*) through the RFab API, all at once, into public/art. Key from RFAB_API_KEY. node tools/art/seas.cjs [names] */
 const fs = require('fs'), path = require('path'), sharp = require('C:/Users/Merry/dev/reality-fabricator/reality-fabricator-backend/node_modules/sharp');
 const API = 'https://api.rfab.ai', key = (process.env.RFAB_API_KEY || '').trim(), OUT = path.join(__dirname, '..', '..', 'public', 'art'), only = process.argv.slice(2), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const STYLE = 'Empty underwater backdrop for a side-view game, seen level from the side: the glittering surface with light shafts along the top edge, open empty water in the middle, and along the bottom sixth a flat level sea floor running straight across the full width. Richly painted, realistic, detailed, atmospheric, with far shapes fading into the water. The Cambrian, half a billion years ago. NO animals of any kind, no fish, no plants with leaves, no modern coral, no people, no text.';
+const STYLE = 'Empty underwater backdrop for a side-view game, seen level from the side: the glittering surface with light shafts along the top edge, open empty water in the middle, and along the bottom sixth a flat level sea floor running straight across the full width. Richly painted, realistic, detailed, atmospheric, with far shapes fading into the water. Half a billion years ago. NO animals of any kind, no fish, no plants with leaves, no modern coral, no people, no text.';
 const J = {
   phosphate: 'A very shallow warm bay over pale cream and rust-orange phosphate mud, with low lumpy crusts, small pale mounds and drifting golden silt in warm amber-green water, sunlight rippling strongly on the floor.',
   qingjiang: 'Deep, quiet offshore water of violet and indigo, very clear and still, with soft lilac light shafts from far above, gentle dark mounds far away, and a smooth fine grey-violet silt floor.',
@@ -9,6 +9,17 @@ const J = {
   xiaoshiba: 'A murky green river-mouth sea: thick jade-green water, hazy drifting clouds of fine mud, dark rounded mudbanks and thick carpets of dark stringy algae on low banks, dim yellow-green light from the surface, an olive-brown mud floor.',
   kaili: 'A steep outer shelf slope in cool teal water: long slanting terraces of layered grey-gold shale stepping down into blue distance, scattered tall thin pale stalks far away, soft silver light, a gold-grey silt floor.',
   utah: 'A deep dim basin beside a huge drowned limestone platform: a towering rust-red and ochre striped cliff wall at one side fading into deep blue-teal haze, sunbeams falling past the cliff edge, dark slate floor with rusty streaks.',
+  whitesea: 'A shallow sunlit sea in warm honey and pale turquoise light over a golden carpet of wrinkled microbial mat, with groves of rose-pink quilted feather-like fronds on stalks fading into the distance, very calm and empty.',
+  guanshan: 'A busy shallow shelf in ochre and sea-green water, storm-stirred golden haze, sandbanks with vase-shaped sponges, strong slanting afternoon light, yellow-brown sandy floor.',
+  spence: 'A quiet dusky shelf sea in deep teal and dusty plum, long low shale swells, a few pale sponges, soft moonlike light from the surface, brown-grey silt floor.',
+  linyi: 'A bright shallow sea of pale jade and cream, with terraces of white limestone and hundreds of rounded banded stromatolite domes receding into the light, pale sand floor.',
+  alum: 'A dark still sea over black mud: deep inky blue-violet water, faint sulfur-yellow light high above, thin violet haze lying low on the bottom, black floor with pale round stones. Beautiful and wrong.',
+  fezouata: 'A vast open cold blue polar sea, cobalt and silver, endless depth with huge soft light shafts, blue-grey silt hills far below, tall thin fan-shaped net-like colonies far away, blue-green silt floor.',
+  baltic: 'A clear shallow sea over a pink limestone pavement, pale aqua water, gentle low ledges with ball-shaped pale growths, soft northern light, pinkish-grey floor.',
+  crater: 'Inside a drowned meteorite crater: a towering curved ring wall of shattered tilted rock around dark tea-brown and bottle-green water, one great shaft of amber light from the surface, dark mud floor.',
+  cincinnati: 'A warm crowded shallow tropical sea in turquoise and gold: wide shell banks with forests of feathery sea lilies on tall stems, branching stony colonies and horn corals receding into sunlit haze, shell-covered floor.',
+  ice: 'A freezing sea under an advancing ice sheet: the whole top of the picture is the ribbed glowing pale-blue underside of thick ice with cracks of white light, cold steel-blue water below, a bare grey stony floor with scattered boulders.',
+  hudson: 'A tropical lagoon being drained: very shallow pale gold and mint water, the surface close above and broken by dark limestone ridges that stand out of it, dead broken coral heads, shafts of hot light, cracked pale lime mud floor.',
 };
 const api = async (p, b) => { const r = await fetch(API + p, { method: b ? 'POST' : 'GET', headers: { 'X-API-Key': key, 'Content-Type': 'application/json' }, body: b && JSON.stringify(b) }), t = await r.text(); if (!r.ok) throw new Error(`${p} HTTP ${r.status} ${t.slice(0, 200)}`); return JSON.parse(t); };
 async function draw(n) {

@@ -11,7 +11,9 @@ export function start() {
   const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 210; const g = ac.createGain(); g.gain.value = 0.16; s.connect(f).connect(g).connect(music); s.start();
   const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.07; lfo.connect(lg).connect(g.gain); lfo.start(); chord();
 }
-export function level() { if (!ac) return; fx.gain.setTargetAtTime(vol.fx, ac.currentTime, 0.05); music.gain.setTargetAtTime(vol.music, ac.currentTime, 0.1); }
+/** Silences the game's own sound while a film plays. */
+let hushed = false; export const hush = (on: boolean) => { hushed = on; level(); };
+export function level() { if (!ac) return; fx.gain.setTargetAtTime(hushed ? 0 : vol.fx, ac.currentTime, 0.05); music.gain.setTargetAtTime(hushed ? 0 : vol.music, ac.currentTime, 0.1); }
 const CH = [[55, 82.4, 130.8, 196], [49, 73.4, 116.5, 174.6], [43.7, 65.4, 103.8, 155.6], [51.9, 77.8, 123.5, 185]]; let ci = 0, danger = 0;
 export const setDanger = (d: number) => { if (!ac) return; danger += (d - danger) * 0.05; low.frequency.setTargetAtTime(520 + danger * 1500, ac.currentTime, 0.4); };
 function chord() {

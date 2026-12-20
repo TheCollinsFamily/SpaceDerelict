@@ -23,7 +23,7 @@ if (process.argv.includes('--test')) {
 build();
 console.log('built ' + path.join(D, 'index.html'));
 if (process.argv.includes('--serve')) {
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' };
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.webm': 'video/webm' };
   http.createServer((q, s) => {
     const f = path.join(D, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
     if (!f.startsWith(D) || !fs.existsSync(f)) { s.writeHead(404); s.end(); return; }

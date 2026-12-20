@@ -9,11 +9,11 @@ Only three pictures of the cell stage exist there and none shows its editor, so 
 |---|---|---|---|
 | The creature fills about a fifth of the screen's width | S | CLOSE: about a tenth | first build was smaller; camera moved in 30% |
 | Your own kind swim beside you, identical to you | S | YES | `notes/screens/14-emu.jpg` |
-| Larger animals hang out of focus in the water behind and ahead | S | BEHIND ONLY | blurred giants of the next stretch |
+| Larger animals hang out of focus in the water behind and ahead | S | BEHIND; plants and rocks out of focus in front | blurred giants of the next stretch |
 | Plants and floating green food bits | S | YES | `notes/screens/11-mud.jpg` |
 | Toxic trail behind a fleeing cell | S | YES | dash with stinging cells |
 | Parts found inside drifting debris | S, W | YES | carcass and moults |
-| A progress bar along the bottom | S | YES | eight stretches with the current one above |
+| A progress bar along the bottom | S | YES | eleven stretches with the current one above |
 | Choose plants or meat at the start | W | YES, and both | `notes/screens/02-start.jpg` |
 | Eating gives DNA, spent in the editor | W | YES | `notes/screens/07-editor-built.jpg` |
 | Calling a mate opens the editor | W | YES | `tools/play.cjs` does it by hand |

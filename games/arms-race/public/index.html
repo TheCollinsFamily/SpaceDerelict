@@ -9,11 +9,13 @@
 <body>
 <canvas id="sea"></canvas>
 
+<section id="film" hidden><video id="film-v" playsinline></video><span>Any key to skip</span></section>
+
 <section id="title" class="screen">
   <div class="left">
-    <h1>Arms Race</h1>
+    <h1><img src="art/u_logo.webp" alt="Arms Race"></h1>
     <p class="sub">545 million years ago, something grew teeth.</p>
-    <nav><button id="t-go" class="main" hidden></button><button id="t-new" class="main">New lineage</button><button id="t-log">Species book</button><button id="t-set">Settings</button><button id="t-quit">Quit</button></nav>
+    <nav><button id="t-go" class="main" hidden></button><button id="t-new" class="main">New lineage</button><button id="t-log">Species book</button><button id="t-film">Watch the intro</button><button id="t-set">Settings</button><button id="t-quit">Quit</button></nav>
   </div>
 </section>
 
@@ -59,7 +61,7 @@
   <label class="chk"><input id="v-gore" type="checkbox">Blood</label><label class="chk"><input id="v-shake" type="checkbox">Screen shake</label><label class="chk"><input id="v-cards" type="checkbox">Pause to show each new species</label>
   <h3>Keys</h3><div id="v-keys"></div><div class="foot"><button id="v-reset">Default keys</button><button id="set-back" class="main">Done</button></div></div></section>
 
-<section id="end" class="screen dim" hidden><div class="wide"><h2>The shore</h2><canvas id="e-line"></canvas><div id="e-nums"></div><div id="e-text"></div><div class="foot"><button id="e-on">Keep swimming</button><button id="e-new" class="main">New lineage</button></div></div></section>
+<section id="end" class="screen dim" hidden><div class="wide"><h2 id="e-head"></h2><canvas id="e-line"></canvas><div id="e-nums"></div><div id="e-text"></div><div class="foot"><button id="e-new">New lineage</button><button id="e-on" class="main"></button></div></div></section>
 <script src="game.js"></script>
 </body>
 </html>

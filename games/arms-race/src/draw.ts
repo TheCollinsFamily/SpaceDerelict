@@ -1,6 +1,6 @@
 /** Arms Race: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
-import { ANIMS, Beast, BEAST, BODIES, KIN, PART, PART_RATIO, PLAN, PLANS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
-import { began, Body, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, SEGS, Sim, TOP, V, VIEW_H } from './sim';
+import { ANIMS, Beast, BEAST, BODIES, KIN, LAST, PART, PART_RATIO, PLAN, PLANS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
+import { ARMS, began, Body, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, SEGS, Sim, TOP, V, VIEW_H } from './sim';
 
 const { PI, sin, cos, hypot, atan2, min, max, abs, floor, random } = Math;
 type C2 = CanvasRenderingContext2D;
@@ -14,17 +14,19 @@ export function pic(name: string): HTMLImageElement | null {
 export function preload(names: string[]): Promise<void> {
   return Promise.all(names.map((n) => new Promise<void>((ok) => { pic(n); const i = pics.get(n)!; if (i.complete) ok(); else { i.addEventListener('load', () => ok()); i.addEventListener('error', () => ok()); } }))).then(() => {});
 }
-export const PARTS_ART = ['p_eye', 'p_spine', 'p_plate', 'p_tail', 'p_feeler', 'p_gill', 'p_claw', 'p_ring', 'p_dig', ...Object.keys(PART_RATIO).map((k) => 'p_' + k)];
+/** Pictures every sea uses. */
+export const COMMON = ['f_algae', 'f_algae2', 'f_toxic', 'f_plankton', 'f_plankton2', 'f_mat', 'f_meat', 'f_meat2', 'u_puff', 'u_ice'];
+export const PARTS_ART = [...COMMON, 'p_eye', 'p_spine', 'p_plate', 'p_tail', 'p_feeler', 'p_gill', 'p_claw', 'p_ring', 'p_dig', ...Object.keys(PART_RATIO).map((k) => 'p_' + k)];
 export const BODY_ART = PLANS.flatMap((p) => ['b_' + p.key, 'a_' + p.beast, ...(ANIMS[p.beast] ? ['w_' + p.beast] : []), ...(BEAST[p.beast].hunts ? ['e_' + p.beast] : [])]);
 export const beastArt = (id: string) => ['a_' + id, ...(ANIMS[id] ? ['w_' + id] : []), ...(BEAST[id].hunts ? ['e_' + id] : [])];
 export function tierArt(t: number, site?: number): string[] {
   if (site === undefined) return SITES[t].flatMap((_, i) => tierArt(t, i)); const T = SITES[t][site] ?? TIERS[t], ids = new Set([...T.small, ...T.peers, ...T.hunters, T.apex, ...T.fixed]);
-  const out = ['bg_' + T.bg, ...T.props.map((p) => 's_' + p)]; ids.forEach((i) => { out.push((ANIMS[i] ? 'w_' : 'a_') + i); }); T.giants.forEach((i) => ids.add(i)); [...T.hunters, ...T.giants].forEach((i) => out.push('e_' + i)); T.giants.forEach((i) => out.push((ANIMS[i] ? 'w_' : 'a_') + i)); giants(t).forEach((i) => out.push('a_' + i)); return out;
+  const out = ['bg_' + T.bg, 'mi_' + T.bg, 'fl_' + T.bg, ...T.props.map((p) => 's_' + p)]; ids.forEach((i) => { out.push((ANIMS[i] ? 'w_' : 'a_') + i); }); T.giants.forEach((i) => ids.add(i)); [...T.hunters, ...T.giants].forEach((i) => out.push('e_' + i)); T.giants.forEach((i) => out.push((ANIMS[i] ? 'w_' : 'a_') + i)); giants(t).forEach((i) => out.push('a_' + i)); return out;
 }
 const made = new Map<string, HTMLCanvasElement>();
 function make(key: string, w: number, h: number, go: (c: C2) => void): HTMLCanvasElement {
   let k = made.get(key); if (k) return k;
-  if (made.size > 260) made.clear();
+  if (made.size > 420) made.clear();
   k = document.createElement('canvas'); k.width = max(1, Math.ceil(w)); k.height = max(1, Math.ceil(h)); go(k.getContext('2d')!); made.set(key, k); return k;
 }
 function tinted(name: string, color: string, amount: number): HTMLCanvasElement | null {
@@ -75,7 +77,7 @@ function lay(c: C2, img: CanvasImageSource, L: Pt[], o: Cut) {
 /** Skin offset in body lengths, as sim.skin. */
 function edge(g: Genome, s: number, side: number) { if (!side) return 0; const r = BODIES[g.plan], x = clamp(s, 0, 1) * 16, i = min(15, floor(x)), f = x - i, a = side < 0 ? r.top : r.bot, v = a[i] + (a[i + 1] - a[i]) * f; return (side < 0 ? 0.5 - v : v - 0.5) * (r.h / r.w) * girthAt(g, s) / g.len; }
 
-const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart']);
+const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink']);
 export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   const g = p.g;
   if (g.first) { const b = began(g).beast; beast(c, b, line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03), p.len, p.roll, p.phase * 0.16, p.bite > 0); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
@@ -94,7 +96,7 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   }
   g.parts.forEach((q, i) => { if (FRONT.has(q.k)) put(q, i); });
 }
-const OUTWARD = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hairs', 'slime', 'venom', 'pigment', 'spine', 'cilia', 'gill', 'shock', 'ribbon']), NATIVE = new Set<PartKey>(['tail', 'flagellum', 'grasp', 'hooks', 'mandible', 'cone', 'probo', 'pore', 'flaps', 'rasp', 'gnath', 'comb', 'leg', 'bristle', 'gut', 'heart']);
+const OUTWARD = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hairs', 'slime', 'venom', 'pigment', 'spine', 'cilia', 'gill', 'shock', 'ribbon', 'stalk', 'lateral', 'glow', 'chamber', 'enroll']), NATIVE = new Set<PartKey>(['tail', 'flagellum', 'grasp', 'hooks', 'mandible', 'cone', 'probo', 'pore', 'flaps', 'rasp', 'gnath', 'comb', 'leg', 'bristle', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'paddle', 'pouch', 'ink']);
 /**
  * One part in the body's own frame: +x forward, +y belly; the origin is the skin. W is the length of a body of normal proportions, so a part
  * keeps its own size when the body is stretched.
@@ -102,10 +104,22 @@ const OUTWARD = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hairs', 'slim
 export function drawPart(c: C2, q: Placed, W: number, tint: string, p: { phase: number; bite: number; dash?: number; charge?: number }) {
   const u = W * SCALE[q.size], ph = p.phase, bite = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, mouth = PART[q.k].group === 'Mouths';
   const im = (n: string, x: number, y: number, w: number, h: number, t = 0.55, col = tint) => { const i = t ? tinted(n, col, t) : pic(n); if (i) c.drawImage(i, x, y, w, h); };
-  if (!q.side) { const nose = q.s > 0.5; if (OUTWARD.has(q.k)) c.rotate(nose ? PI / 2 : -PI / 2); else if (mouth ? !nose : nose && q.k !== 'feeler' && PART[q.k].group !== 'Organs') c.scale(-1, 1); else if (q.k === 'feeler' && !nose) c.scale(-1, 1); }
+  if (!q.side) { const nose = q.s > 0.5; if (OUTWARD.has(q.k)) c.rotate(nose ? PI / 2 : -PI / 2); else if (mouth ? !nose : nose && q.k !== 'feeler' && q.k !== 'helmet' && PART[q.k].group !== 'Organs') c.scale(-1, 1); else if (q.k === 'feeler' && !nose) c.scale(-1, 1); }
   else if (mouth && q.k !== 'gnath' && q.k !== 'rasp' && q.s <= 0.8) c.rotate(q.side * 1.25);
   else if (q.side > 0 && !NATIVE.has(q.k)) c.scale(1, -1);
   switch (q.k) {
+    case 'tentacle': { const w = u * 0.36 * (1 + bite * 0.45), h = w * PART_RATIO.tentacle; for (const k of [1, 0]) { c.save(); c.translate(0, k * -w * 0.03); c.rotate(q.rot + (k ? -0.14 : 0.08) + sin(ph * 0.55 + k * 1.4) * 0.09); c.scale(1, (k ? 0.8 : 1) * (1 + 0.09 * sin(ph * 0.8 + k)) * (1 - bite * 0.3)); im('p_tentacle', -w * 0.06, -h / 2, w, h, k ? 0.85 : 0.5); c.restore(); } break; }
+    case 'shears': { const w = u * 0.19, h = w * PART_RATIO.shears; c.rotate(q.rot); c.scale(1, 1 - bite * 0.5 - 0.04 * sin(ph * 0.7)); im('p_shears', -w * 0.14, -h / 2, w, h, 0.3); break; }
+    case 'pincer': { const w = u * 0.27, h = w * PART_RATIO.pincer; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.1, k * -w * 0.04); c.rotate(q.rot + (k ? -0.22 : 0.06) + bite * 0.35 + sin(ph * 0.5 + k * 1.7) * 0.07); im('p_pincer', -w * 0.06, -h * 0.72, w, h, k ? 0.85 : 0.5); c.restore(); } break; }
+    case 'stalk': { const h = u * 0.2, w = h / PART_RATIO.stalk; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.45, 0); c.rotate(q.rot + (k ? -0.2 : 0.12) + sin(ph * 0.4 + k * 2) * 0.06); im('p_stalk', -w / 2, -h * 0.95, w, h, k ? 0.8 : 0.4); c.restore(); } break; }
+    case 'lateral': { const w = u * 0.32, h = w * PART_RATIO.lateral; c.rotate(q.rot); im('p_lateral', -w / 2, h * 0.35, w, h, 0.6); break; }
+    case 'glow': { const w = u * 0.105, h = w * PART_RATIO.glow, k = 0.75 + 0.25 * sin(ph * 0.7); c.rotate(q.rot); im('p_glow', -w / 2, -h * 0.8, w, h, 0.4); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(0, -h * 0.5, 1, 0, -h * 0.5, w * 1.5); g.addColorStop(0, `rgba(150,255,226,${0.85 * k})`); g.addColorStop(0.3, `rgba(60,210,200,${0.4 * k})`); g.addColorStop(1, 'rgba(20,120,140,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, -h * 0.5, w * 1.5, 0, 7); c.fill(); c.restore(); break; }
+    case 'paddle': { const h = u * 0.27, w = h / PART_RATIO.paddle; c.rotate(q.rot); for (const k of [1, 0]) { c.save(); c.translate(k * u * 0.05, -h * 0.07); c.rotate(0.45 + 0.6 * sin(ph * 1.1 - k * 1.1)); im('p_paddle', -w * 0.5, 0, w, h, k ? 0.85 : 0.55); c.restore(); } break; }
+    case 'chamber': { const h = u * 0.25, w = h / PART_RATIO.chamber; c.rotate(q.rot); im('p_chamber', -w / 2, -h * 0.92, w, h, 0.45); break; }
+    case 'enroll': { const w = u * 0.36, h = w * PART_RATIO.enroll; c.rotate(q.rot); im('p_enroll', -w / 2, -h * 0.42, w, h, 0.6); break; }
+    case 'helmet': { const nose = !q.side && q.s > 0.5, w = u * (nose ? 0.27 : 0.2), h = w * PART_RATIO.helmet; c.rotate(q.rot); if (nose) im('p_helmet', -w * 0.78, -h / 2, w, h, 0.6); else im('p_helmet', -w / 2, -h * 0.5, w, h, 0.6); break; }
+    case 'ink': { const w = u * 0.17, h = w * PART_RATIO.ink; c.rotate(q.rot); c.globalAlpha *= 0.92; im('p_ink', -w * 0.62, -h / 2, w, h, 0.8, '#5a4c78'); break; }
+    case 'pouch': { const w = u * 0.18 * (1 + 0.03 * sin(ph * 0.5)), h = w * PART_RATIO.pouch; c.rotate(q.rot); im('p_pouch', -w / 2, -h * 0.16, w, h, 0.45); break; }
     case 'pore': { const w = u * 0.052; c.rotate(q.rot); const gr = c.createRadialGradient(0, 0, w * 0.3, 0, 0, w * 1.15); gr.addColorStop(0, '#1a0708'); gr.addColorStop(0.5, '#5a2320'); gr.addColorStop(0.72, tint); gr.addColorStop(1, '#3a1a14'); c.fillStyle = gr; c.strokeStyle = '#1c0c0a'; c.lineWidth = u * 0.005; c.beginPath(); c.ellipse(0, 0, w * (0.62 + 0.1 * sin(ph * 0.7)), w, 0, 0, 2 * PI); c.fill(); c.stroke(); break; }
     case 'hooks': { const w = u * 0.2; for (const k of [1, 0]) { c.save(); c.translate(-w * 0.06 * k, k * w * 0.08); c.rotate(q.rot - 0.12 + (k ? -0.2 : 0.1) + bite * 0.5 + sin(ph * 0.5 + k) * 0.04); c.scale(1, 1 - bite * 0.45); im('p_hooks', -w * 0.06, -w * 0.2, w, w * PART_RATIO.hooks, k ? 0.8 : 0.35); c.restore(); } break; }
     case 'mandible': { const w = u * 0.15; c.rotate(q.rot); c.scale(1, 1 - bite * 0.42 - 0.04 * sin(ph * 0.6)); im('p_mandible', -w * 0.22, -w * PART_RATIO.mandible / 2, w, w * PART_RATIO.mandible, 0.5); break; }
@@ -171,12 +185,12 @@ function standing(c: C2, id: string, x: number, y: number, len: number, t: numbe
 }
 
 // ── The scene ────────────────────────────────────────────────────────────────
-function giants(t: number): string[] { const a = TIERS[min(7, t + 1)], b = TIERS[min(7, t + 2)]; return [...new Set([a.apex, a.hunters[0], b.apex, a.peers[0]])].filter(Boolean).slice(0, 4); }
+function giants(t: number): string[] { const a = TIERS[min(LAST, t + 1)], b = TIERS[min(LAST, t + 2)]; return [...new Set([a.apex, a.hunters[0], b.apex, a.peers[0]])].filter(Boolean).slice(0, 4); }
 interface Fx { x: number; y: number; vx: number; vy: number; r: number; t: number; max: number; color: string; kind: 'blood' | 'bubble' | 'spark' | 'ring' | 'text' | 'bit'; text?: string }
 const hash = (n: number) => { const s = sin(n * 127.1 + 311.7) * 43758.5453; return s - floor(s); };
 
 export class Scene {
-  cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; sightNow = 300; mag = 1.3; shift = 0;
+  cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; meX = 0; meY = 0; now = 0; shoals: { id: string; x: number; y: number; v: number; n: number; s: number }[] = []; sightNow = 300; mag = 1.3; shift = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { for (let i = 0; i < 130; i++) this.snow.push({ x: random() * 2400, y: random() * 1400, z: 0.4 + random() * 1 }); }
   snap(s: Sim) { this.cam.x = s.me.x; this.cam.y = s.me.y; this.fx = []; }
   toWorld(px: number, py: number) { return { x: this.cam.x + (px - this.cv.width / 2) / this.z, y: this.cam.y + (py - this.cv.height / 2) / this.z }; }
@@ -190,33 +204,41 @@ export class Scene {
 
   draw(s: Sim, dt: number, o: { still?: boolean } = {}) {
     const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = s.T; this.z = H / VIEW_H * this.mag; const z = this.z;
-    if (this.tier !== s.tier) { this.old = this.tier >= 0 && this.last ? this.last : null; this.last = T.bg; this.tier = s.tier; this.fade = this.old ? 1 : 0; this.big = giants(s.tier).map((id, i) => ({ id, x: i * 1500 - 1800 + random() * 500, y: -300 + random() * 500, v: (random() < 0.5 ? -1 : 1) * (14 + random() * 16), s: 620 + random() * 420, t: random() * 9 })); }
+    if (this.tier !== s.tier) { this.old = this.tier >= 0 && this.last ? this.last : null; this.last = T.bg; this.tier = s.tier; this.fade = this.old ? 1 : 0; this.big = giants(s.tier).map((id, i) => ({ id, x: i * 1500 - 1800 + random() * 500, y: -300 + random() * 500, v: (random() < 0.5 ? -1 : 1) * (14 + random() * 16), s: 620 + random() * 420, t: random() * 9 })); const small = [...T.small, ...T.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); this.shoals = small.length ? [0, 1, 2].map((i) => ({ id: small[floor(random() * small.length)], x: i * 900 + random() * 400, y: -500 + random() * 700, v: (i % 2 ? -1 : 1) * (30 + random() * 24), n: 9 + floor(random() * 9), s: 26 + random() * 24 })) : []; }
+    this.now += dt; this.meX = me.spine[3].x; this.meY = me.spine[3].y;
     this.fade = max(0, this.fade - dt / 3); this.flash = max(0, this.flash - dt * 3);
     if (!o.still) { const k = 1 - Math.pow(0.004, dt), mid = me.spine[5]; this.cam.x += (mid.x + me.vx * 0.28 - this.shift - this.cam.x) * k; this.cam.y += (mid.y + me.vy * 0.2 - this.cam.y) * k; if (hypot(mid.x - this.cam.x, mid.y - this.cam.y) > 1500) this.snap(s); }
     const hv = VIEW_H / 2 / this.mag; this.cam.y = clamp(this.cam.y, TOP + hv - 160, FLOOR - hv + 150);
     this.cam.shake = max(0, this.cam.shake - dt * 30); const sx = (random() - 0.5) * this.cam.shake, sy = (random() - 0.5) * this.cam.shake;
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.imageSmoothingQuality = 'medium';
     this.back(T.bg, 1, W, H); if (this.old && this.fade > 0) this.back(this.old, this.fade, W, H);
+    this.rays(W, H, 1 - T.murk * 1.1);
     // Giants of the time to come, far off in the water.
     const vw = W / z; c.save(); c.setTransform(z, 0, 0, z, W / 2, H / 2); const span = vw + 2600;
     for (const b of this.big) { b.t += dt; b.x += b.v * dt; const i = this.far(b.id, T.tint); if (!i) continue; let X = (b.x - this.cam.x * 0.3) % span; if (X < 0) X += span; X -= span / 2; const Y = b.y - this.cam.y * 0.25 + sin(b.t * 0.3) * 30, w = b.s, h = w * RATIO[b.id]; c.save(); c.globalAlpha = 0.34 * (1 - this.fade); c.translate(X, Y); c.rotate(sin(b.t * 0.5) * 0.05); c.scale(b.v < 0 ? -1 : 1, 1); c.drawImage(i, -w / 2 - w * 0.07, -h / 2 - w * 0.07, w * 1.14, h + w * 0.14); c.restore(); }
-    c.restore();
+    this.school(dt, T.tint, span, vw); c.restore(); this.middle(T.bg, T.tint, 1 - this.fade, W, H);
     c.setTransform(z, 0, 0, z, W / 2 - (this.cam.x + sx) * z, H / 2 - (this.cam.y + sy) * z);
     const L = this.cam.x - vw / 2 - 60, R = this.cam.x + vw / 2 + 60, U = this.cam.y - hv - 60, D = this.cam.y + hv + 60;
     this.floor(T.props, L, R, D, s);
     if (U < TOP + 500) { const g = c.createLinearGradient(0, TOP - 100, 0, TOP + 480); g.addColorStop(0, 'rgba(235,255,250,.75)'); g.addColorStop(0.18, 'rgba(190,240,240,.28)'); g.addColorStop(1, 'rgba(190,240,240,0)'); c.fillStyle = g; c.fillRect(L, TOP - 300, R - L, 800); }
+    if (U < TOP + 130) this.ripple(L, R);
+    if (T.water.lid) this.cover(s, T.water.lid, L, R, U);
     this.motes(dt, vw);
     for (const f of s.food) if (f.x > L && f.x < R && f.y > U && f.y < D) this.food(f, s);
-    for (const k of s.clouds) { const g = c.createRadialGradient(k.x, k.y, 2, k.x, k.y, k.r); g.addColorStop(0, `rgba(170,215,60,${0.5 * min(1, k.t)})`); g.addColorStop(1, 'rgba(120,170,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(k.x, k.y, k.r, 0, 7); c.fill(); }
+    for (const k of s.clouds) if (!k.ink) { this.cloud(k.x, k.y, k.r, '#8fb82e', 0.3 * min(1, k.t)); this.cloud(k.x + 9, k.y - 7, k.r * 0.6, '#d2ee7a', 0.22 * min(1, k.t)); }
     const vis = s.npcs.filter((n) => n.x > L - n.len && n.x < R + n.len && n.y > U - n.len && n.y < D + n.len).sort((a, b) => b.len - a.len);
+    if (D > FLOOR - 40) { for (const n of vis) if (n.b.life !== 'fixed' && !n.frozen) this.shade(n.x, n.y, n.len); this.shade(me.spine[6].x, me.spine[6].y, me.len); }
     for (const n of vis) this.npc(n);
+    for (const k of s.clouds) if (k.ink) this.cloud(k.x, k.y, k.r * 1.3, '#0d0a1c', 0.95 * min(1, k.t / 2));
     if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier); }
     for (const b of s.brood) this.kin(b, s.tier);
     if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; this.kin(me, s.tier); c.globalAlpha = 1; if (me.shockT > 0) this.arcs(me); }
     this.particles(dt, L, R, U, D);
+    this.front(T.props, L, R, D, s);
     if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }
-    if (s.anoxia < D) { const g = c.createLinearGradient(0, s.anoxia - 70, 0, s.anoxia + 330); g.addColorStop(0, 'rgba(70,20,60,0)'); g.addColorStop(0.3, 'rgba(66,16,52,.55)'); g.addColorStop(1, 'rgba(18,4,18,.94)'); c.fillStyle = g; c.fillRect(L, s.anoxia - 70, R - L, FLOOR + 400 - s.anoxia); }
+    if (s.anoxia < D) { const g = c.createLinearGradient(0, s.anoxia - 70, 0, s.anoxia + 330); g.addColorStop(0, 'rgba(70,20,60,0)'); g.addColorStop(0.3, 'rgba(66,16,52,.55)'); g.addColorStop(1, 'rgba(18,4,18,.94)'); c.fillStyle = g; c.fillRect(L, s.anoxia - 70, R - L, FLOOR + 400 - s.anoxia); for (let k = floor(L / 170) - 1; k < R / 170 + 1; k++) this.cloud(k * 170 + sin(this.now * 0.3 + k) * 40, s.anoxia + 34 + sin(this.now * 0.5 + k * 2.1) * 22, 150, '#4a123c', 0.5); }
     this.murk(s, T, W, H, dt);
+    if (s.me.st.glow && s.deadT <= 0) { const p = this.toScreen(me.spine[4].x, me.spine[4].y), r = 300 * z, g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, r); g.addColorStop(0, 'rgba(80,220,200,.2)'); g.addColorStop(1, 'rgba(40,150,170,0)'); c.setTransform(1, 0, 0, 1, 0, 0); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(p.x - r, p.y - r, r * 2, r * 2); c.restore(); }
     if (this.flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(150,10,16,${this.flash * 0.34})`; c.fillRect(0, 0, W, H); }
   }
   back(bg: string, alpha: number, W: number, H: number) {
@@ -232,31 +254,74 @@ export class Scene {
       for (let k = a; k <= b; k++) { const r = hash(k * 3.1 + par * 77 + s.tier * 13), im = pic('s_' + props[floor(hash(k * 7.7 + par) * props.length)]); if (!im || r < 0.22) continue; const h = (90 + 190 * r) * sc * (im.naturalHeight > im.naturalWidth ? 1.1 : 0.7), w = h * im.naturalWidth / im.naturalHeight, x = k * gap + r * gap * 0.7 + off; const y = FLOOR + (par < 1 ? -24 : 30); if (dark < 1) { const t = this.sil('s_' + props[floor(hash(k * 7.7 + par) * props.length)], s.T.tint); if (t) { c.globalAlpha = 0.85; c.drawImage(t, x - w / 2, y - h, w, h); c.globalAlpha = 1; } } else { const n = this.sil('s_' + props[floor(hash(k * 7.7 + par) * props.length)], s.T.tint, 0.3); if (n) c.drawImage(n, x - w / 2, y - h, w, h); } }
       if (par < 1) { const g = c.createLinearGradient(0, FLOOR - 70, 0, FLOOR + 20); g.addColorStop(0, 'rgba(8,20,24,0)'); g.addColorStop(1, 'rgba(8,20,24,.5)'); c.fillStyle = g; c.fillRect(L, FLOOR - 70, R - L, 90); }
     }
-    const t = s.T, g = c.createLinearGradient(0, FLOOR - 14, 0, FLOOR + 170); g.addColorStop(0, mix(SAND[t.bg], t.tint, 0.42, 1)); g.addColorStop(0.2, mix(SAND[t.bg], t.tint, 0.55, 0.62)); g.addColorStop(1, mix(SAND[t.bg], t.tint, 0.7, 0.16)); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 400); for (let x = floor(L / 30) * 30; x <= R + 30; x += 30) c.lineTo(x, FLOOR - 2 + sin(x * 0.011) * 9 + sin(x * 0.037) * 4); c.lineTo(R, FLOOR + 400); c.fill();
-    for (let k = floor(L / 23); k < R / 23; k++) { const h = hash(k * 1.7), x = k * 23 + h * 20, y = FLOOR + 8 + hash(k * 2.9) * 130, r = 1.5 + h * h * 9; c.fillStyle = h > 0.5 ? 'rgba(255,240,210,.09)' : 'rgba(0,8,12,.26)'; c.beginPath(); c.ellipse(x, y, r * 1.6, r * 0.7, 0, 0, 7); c.fill(); }
+    const t = s.T, im = pic('fl_' + t.bg);
+    if (im) {
+      const w = 1300, h = w * im.naturalHeight / im.naturalWidth, st = w * 0.86, i = make('floor' + t.bg, im.naturalWidth, im.naturalHeight, (c) => { c.drawImage(im, 0, 0); c.globalCompositeOperation = 'destination-in'; const W = im.naturalWidth, g = c.createLinearGradient(W * 0.86, 0, W, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, 9999); });
+      for (let k = floor(R / st); k * st + w > L; k--) c.drawImage(i, k * st, FLOOR - 12, w, h);
+      const g = c.createLinearGradient(0, FLOOR - 4, 0, FLOOR + 170); g.addColorStop(0, 'rgba(2,12,16,0)'); g.addColorStop(1, 'rgba(2,12,16,.72)'); c.fillStyle = g; c.fillRect(L, FLOOR - 4, R - L, 420);
+    } else { const g = c.createLinearGradient(0, FLOOR - 14, 0, FLOOR + 170); g.addColorStop(0, mix(SAND[t.bg] ?? '#9a8a5c', t.tint, 0.42, 1)); g.addColorStop(1, mix(SAND[t.bg] ?? '#9a8a5c', t.tint, 0.7, 0.16)); c.fillStyle = g; c.fillRect(L, FLOOR - 8, R - L, 420); }
+    if (t.murk < 0.3) this.net(L, R, FLOOR - 10, 150, 0.34 * (1 - t.murk * 2.4));
+  }
+  /** Light through the waves, sliding over the bottom. */
+  net(L: number, R: number, y: number, h: number, a: number) { const c = this.c, i = caustic(true), w = 420; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; for (const v of [17, -11]) { const o = this.now * v; for (let k = floor((L - o) / w); k * w + o < R; k++) c.drawImage(i, k * w + o, y, w + 1, h); } c.restore(); }
+  /** The underside of the waves. */
+  ripple(L: number, R: number) { const c = this.c, i = caustic(false), w = 620; c.save(); c.globalCompositeOperation = 'lighter'; for (const [v, a] of [[26, 0.5], [-15, 0.4]]) { const o = this.now * v; c.globalAlpha = a; for (let k = floor((L - o) / w); k * w + o < R; k++) c.drawImage(i, k * w + o, TOP - 190, w + 1, 300); } c.restore(); }
+  /** Shafts of light that lean and fade. */
+  rays(W: number, H: number, k: number) {
+    const c = this.c, i = make('ray', 128, 256, (c) => { const g = c.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(230,255,246,0)'); g.addColorStop(0.5, 'rgba(230,255,246,1)'); g.addColorStop(1, 'rgba(230,255,246,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 256); c.globalCompositeOperation = 'destination-in'; const v = c.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = v; c.fillRect(0, 0, 128, 256); }), f = clamp((this.cam.y - TOP) / (FLOOR - TOP), 0, 1), a = max(0.15, k) * (0.3 - 0.17 * f);
+    c.save(); c.globalCompositeOperation = 'lighter'; for (let n = 0; n < 8; n++) { const w = W * (0.07 + 0.09 * hash(n * 3.3)), span = W * 1.5; let x = (hash(n * 9.7) * span - this.cam.x * 0.2 * this.z + sin(this.now * 0.1 + n) * W * 0.03) % span; if (x < 0) x += span; c.globalAlpha = a * (0.45 + 0.55 * sin(this.now * (0.25 + 0.2 * hash(n)) + n * 2.4)) ** 2; c.setTransform(1, 0, -0.36, 1, x - W * 0.1, -H * 0.06); c.drawImage(i, 0, 0, w, H * (1.25 - 0.4 * f)); } c.restore(); c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  /** The painted middle distance: slower than the floor, quicker than the backdrop. */
+  middle(bg: string, tint: string, alpha: number, W: number, H: number) {
+    const im = pic('mi_' + bg); if (!im) return; const c = this.c, z = this.z, i = make('mid' + bg, im.naturalWidth, im.naturalHeight, (c) => { c.drawImage(im, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.46; c.fillStyle = tint; c.fillRect(0, 0, 9999, 9999); c.globalAlpha = 1; const W = im.naturalWidth, g = c.createLinearGradient(0, im.naturalHeight * 0.35, 0, im.naturalHeight); g.addColorStop(0, 'rgba(4,20,26,0)'); g.addColorStop(1, 'rgba(4,20,26,.6)'); c.fillStyle = g; c.fillRect(0, 0, 9999, 9999); c.globalCompositeOperation = 'destination-in'; const e = c.createLinearGradient(0, 0, W, 0); e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(0.16, '#000'); e.addColorStop(0.84, '#000'); e.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = e; c.fillRect(0, 0, W, 9999); });
+    const hv = VIEW_H / 2 / this.mag, low = FLOOR - hv + 150, w = 1300 * z, st = w * 0.84, h = w * im.naturalHeight / im.naturalWidth * 0.82, y = H - 112 * z + (low - this.cam.y) * 0.55 * z - h; if (y > H) return; const o = -this.cam.x * 0.38 * z + W / 2;
+    c.save(); c.globalAlpha = alpha; for (let k = floor(-o / st) - 1; k * st + o < W; k++) { const q = 0.82 + 0.3 * hash(k * 1.9); c.drawImage(i, k * st + o, y + h * (1 - q), w, h * q); } c.restore();
+  }
+  /** Shoals of this sea's own animals, far behind the play. */
+  school(dt: number, tint: string, span: number, vw: number) {
+    const c = this.c; for (const q of this.shoals) { q.x += q.v * dt; const im = this.far(q.id, tint); if (!im) continue; let X = (q.x - this.cam.x * 0.5) % span; if (X < 0) X += span; X -= span / 2; if (abs(X) > vw / 2 + 400) continue; const Y = q.y - this.cam.y * 0.45, d = q.v < 0 ? -1 : 1; c.globalAlpha = 0.6 * (1 - this.fade); for (let i = 0; i < q.n; i++) { const a = hash(i * 5.1) * 6.28, r = 40 + 170 * hash(i * 2.3), w = q.s * (0.7 + 0.6 * hash(i)); c.save(); c.translate(X + cos(a) * r * 1.5 + sin(this.now * 0.7 + i) * 12, Y + sin(a) * r * 0.6 + sin(this.now * 1.1 + i * 2) * 8); c.rotate(sin(this.now + i) * 0.12); c.scale(d, 1); c.drawImage(im, -w / 2, -w * RATIO[q.id] / 2, w, w * RATIO[q.id]); c.restore(); } } c.globalAlpha = 1;
+  }
+  /** Things so near the eye that they are only dark shapes. */
+  front(props: string[], L: number, R: number, D: number, s: Sim) {
+    if (D < FLOOR - 60) return; const c = this.c, gap = 1250, off = -this.cam.x * 0.45; for (let k = floor((L - off) / gap) - 1; k * gap + off < R + 300; k++) { const r = hash(k * 5.3 + s.tier * 7); if (r < 0.35) continue; const n = 's_' + props[floor(hash(k * 3.9) * props.length)], im = pic(n); if (!im) continue; const i = make('near' + n, 260, 260 * im.naturalHeight / im.naturalWidth, (c) => { const w = c.canvas.width, h = c.canvas.height; c.filter = 'blur(5px)'; c.drawImage(im, 12, 12, w - 24, h - 12); c.filter = 'none'; c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(2,13,17,.9)'; c.fillRect(0, 0, w, h); }); const w = 250 + 170 * r, h = w * i.height / i.width, y = FLOOR + 190 + (FLOOR + 150 - D) * 0.4; c.globalAlpha = 0.88; c.drawImage(i, k * gap + off + r * 500, y - min(h, 210), w, h); } c.globalAlpha = 1;
+  }
+  /** A soft round cloud of one color. */
+  cloud(x: number, y: number, r: number, color: string, a: number) { const c = this.c; if (a <= 0) return; c.save(); c.globalAlpha = min(1, a); c.translate(x, y); c.rotate(x * 0.01 + this.now * 0.12); c.drawImage(puff(color), -r * 1.35, -r * 1.35, r * 2.7, r * 2.7); c.restore(); }
+  shade(x: number, y: number, len: number) { const up = FLOOR - y; if (up > 330 || up < 0) return; const c = this.c, w = len * (0.42 + up * 0.0006); c.fillStyle = `rgba(0,8,12,${0.34 * (1 - up / 330)})`; c.beginPath(); c.ellipse(x, FLOOR + 9, w, max(5, w * 0.11), 0, 0, 7); c.fill(); }
+  /** What closes the sea from above: glacier ice, or the air over a sea that is draining. */
+  cover(s: Sim, kind: 'ice' | 'air', L: number, R: number, U: number) {
+    if (s.lid < U - 60) return; const c = this.c;
+    if (kind === 'air') { const g = c.createLinearGradient(0, s.lid - 420, 0, s.lid); g.addColorStop(0, '#f3e2b0'); g.addColorStop(0.7, '#e9c98a'); g.addColorStop(1, '#fff3cf'); c.fillStyle = g; c.globalAlpha = 0.94; c.beginPath(); c.moveTo(L, TOP - 600); for (let x = L; x <= R + 24; x += 24) c.lineTo(x, s.lid + sin(x * 0.012 + this.now * 1.3) * 7 + sin(x * 0.031 - this.now * 2) * 3); c.lineTo(R + 24, TOP - 600); c.fill(); c.globalAlpha = 1; c.strokeStyle = 'rgba(255,255,240,.9)'; c.lineWidth = 4; c.beginPath(); for (let x = L; x <= R + 24; x += 24) c.lineTo(x, s.lid + sin(x * 0.012 + this.now * 1.3) * 7 + sin(x * 0.031 - this.now * 2) * 3); c.stroke(); const b = c.createLinearGradient(0, s.lid, 0, s.lid + 130); b.addColorStop(0, 'rgba(255,250,214,.5)'); b.addColorStop(1, 'rgba(255,250,214,0)'); c.fillStyle = b; c.fillRect(L, s.lid + 4, R - L, 130); return; }
+    const im = pic('u_ice'); if (!im) return; const w = 1300, h = w * im.naturalHeight / im.naturalWidth, y = s.lid + 46 - h; c.fillStyle = '#a9d3e6'; c.fillRect(L, TOP - 700, R - L, max(0, y + 6 - TOP + 700)); for (let k = floor(L / w); k * w < R; k++) { c.save(); if (k & 1) { c.translate((k + 1) * w, 0); c.scale(-1, 1); } else c.translate(k * w, 0); c.drawImage(im, -0.5, y, w + 1, h); c.restore(); }
+    const b = c.createLinearGradient(0, s.lid, 0, s.lid + 240); b.addColorStop(0, 'rgba(190,230,250,.34)'); b.addColorStop(1, 'rgba(190,230,250,0)'); c.fillStyle = b; c.fillRect(L, s.lid, R - L, 240);
   }
   sil(name: string, tint: string, k = 0.68) { const i = pic(name); if (!i) return null; return make('sil' + name + tint + k, i.naturalWidth, i.naturalHeight, (c) => { c.drawImage(i, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = k; c.fillStyle = tint; c.fillRect(0, 0, 999, 999); c.globalAlpha = k * 0.5; c.fillStyle = '#021014'; c.fillRect(0, 0, 999, 999); }); }
-  motes(dt: number, vw: number) { const c = this.c, w = vw + 100, h = VIEW_H + 100; c.fillStyle = '#dff5ee'; for (const p of this.snow) { p.y += dt * 8 * p.z; p.x += dt * 5; let x = (p.x * 1.3 - this.cam.x * p.z) % w, y = (p.y - this.cam.y * p.z) % h; if (x < 0) x += w; if (y < 0) y += h; c.globalAlpha = 0.1 + 0.2 * p.z; c.beginPath(); c.arc(this.cam.x - w / 2 + x, this.cam.y - h / 2 + y, 0.9 + p.z * 1.3, 0, 7); c.fill(); } c.globalAlpha = 1; }
+  motes(dt: number, vw: number) { const c = this.c, w = vw + 100, h = VIEW_H + 100; c.fillStyle = '#dff5ee'; for (const p of this.snow) { p.y += dt * 8 * p.z; p.x += dt * 5; let x = (p.x * 1.3 - this.cam.x * p.z) % w, y = (p.y - this.cam.y * p.z) % h; if (x < 0) x += w; if (y < 0) y += h; c.globalAlpha = 0.1 + 0.2 * p.z; c.beginPath(); c.arc(this.cam.x - w / 2 + x, this.cam.y - h / 2 + y, 0.9 + p.z * 1.3, 0, 7); c.fill(); } const o = make('bokeh', 64, 64, (c) => { const g = c.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(225,250,240,.9)'); g.addColorStop(0.7, 'rgba(225,250,240,.55)'); g.addColorStop(1, 'rgba(225,250,240,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }); for (let i = 0; i < 16; i++) { const p = this.snow[i], r = 7 + 15 * hash(i * 4.4); let x = (p.x * 1.7 - this.cam.x * 1.6) % w, y = (p.y * 1.3 - this.cam.y * 1.6) % h; if (x < 0) x += w; if (y < 0) y += h; c.globalAlpha = 0.07 + 0.07 * sin(this.now * 0.6 + i); c.drawImage(o, this.cam.x - w / 2 + x - r, this.cam.y - h / 2 + y - r, r * 2, r * 2); } c.globalAlpha = 1; if (random() < dt * 0.5) this.bubbles(this.cam.x + (random() - 0.5) * vw, FLOOR - 10, 5); }
   food(f: Food, s: Sim) {
     const c = this.c, eats = f.kind === 'meat' ? s.me.st.meat : f.kind === 'part' ? true : s.me.st.plant; c.save(); c.translate(f.x, f.y); if (!eats) c.globalAlpha = 0.4;
     if (f.kind === 'part') { const t = 1 + 0.08 * sin(s.time * 4); const g = c.createRadialGradient(0, 0, 4, 0, 0, 62 * t); g.addColorStop(0, 'rgba(255,226,140,.75)'); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 62 * t, 0, 7); c.fill(); icon(c, f.part!, 46, s.time); }
-    else if (f.kind === 'algae') { const i = blob((f.bad ? 'toxic' : 'algae') + f.id % 3); c.rotate(f.a); c.drawImage(i, -f.r * 1.5, -f.r * 1.5, f.r * 3, f.r * 3); }
-    else if (f.kind === 'plankton') { const i = blob('plank' + f.id % 4); c.rotate(f.a); c.drawImage(i, -f.r * 1.6, -f.r * 1.6, f.r * 3.2, f.r * 3.2); }
-    else if (f.kind === 'mat') { const i = blob('mat'); const k = 0.4 + 0.6 * (f.left ?? 5) / 5; c.drawImage(i, -62 * k, -16 * k, 124 * k, 38 * k); }
-    else { const b = f.beast, w = b ? pic('a_' + b) ?? (ANIMS[b] ? pic('w_' + b) : null) : null; if (!w || !b) { c.rotate(f.a); c.drawImage(blob('meat' + f.id % 3), -f.r * 1.3, -f.r * 1.3, f.r * 2.6, f.r * 2.6); } else { const pc = chunk(b, f.slice ?? 0, f.id % 5); c.rotate(f.a); const k = f.r * 3 / max(pc?.width ?? 1, pc?.height ?? 1); if (pc) c.drawImage(pc, -pc.width * k / 2, -pc.height * k / 2, pc.width * k, pc.height * k); } if (f.life < 4) c.globalAlpha = f.life / 4; }
+    else if (f.kind === 'algae') { const i = pic(f.bad ? 'f_toxic' : f.id % 3 ? 'f_algae' : 'f_algae2'); c.rotate(f.a); if (i) c.drawImage(i, -f.r * 1.25, -f.r * 1.25, f.r * 2.5, f.r * 2.5); }
+    else if (f.kind === 'plankton') { const i = pic(f.id % 2 ? 'f_plankton' : 'f_plankton2'), r = f.r * 1.7; c.rotate(f.a); if (i) c.drawImage(i, -r, -r, r * 2, r * 2); }
+    else if (f.kind === 'mat') { const i = pic('f_mat'), k = 0.4 + 0.6 * (f.left ?? 5) / 5, w = 150 * k; if (i) { if (f.id % 2) c.scale(-1, 1); const h = w * i.naturalHeight / i.naturalWidth; c.drawImage(i, -w / 2, 24 - h, w, h); } }
+    else { const b = f.beast, w = b ? pic('a_' + b) ?? (ANIMS[b] ? pic('w_' + b) : null) : null; if (!w || !b) { const i = pic(f.id % 2 ? 'f_meat' : 'f_meat2'), r = f.r * 1.25; c.rotate(f.a); if (i) c.drawImage(i, -r, -r, r * 2, r * 2); } else { const pc = chunk(b, f.slice ?? 0, f.id % 5); c.rotate(f.a); const k = f.r * 3 / max(pc?.width ?? 1, pc?.height ?? 1); if (pc) c.drawImage(pc, -pc.width * k / 2, -pc.height * k / 2, pc.width * k, pc.height * k); } if (f.life < 4) c.globalAlpha = f.life / 4; }
     c.restore();
   }
   npc(n: Npc) {
     const c = this.c, id = n.b.id, t = n.phase;
     if (n.frozen) { this.digging(n); return; }
     if (n.apex && n.tell > 0) { const h = n.spine[0], R = n.len * 0.55, g = c.createRadialGradient(h.x, h.y, 4, h.x, h.y, R); g.addColorStop(0, `rgba(255,110,60,${0.35 + 0.3 * sin(t * 40)})`); g.addColorStop(1, 'rgba(255,80,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, R, 0, 7); c.fill(); }
-    if (n.move === 'suck') this.inhale(n);
+    if (n.move === 'suck') this.inhale(n); if (n.move === 'reach' || n.move === 'haul') this.arms(n);
     c.save(); if (n.move === 'burst') { c.beginPath(); c.rect(n.x - 2000, TOP - 400, 4000, FLOOR + 10 - TOP + 400); c.clip(); } if (n.move === 'fade') c.globalAlpha = 0.14; this.animal(n, id, t); c.restore();
     if (n.stun > 0) { c.strokeStyle = 'rgba(170,230,255,.8)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) zig(c, n.x + (random() - 0.5) * n.len * 0.7, n.y + (random() - 0.5) * n.len * 0.3, 40); }
     if (n.hp < n.max && n.hp > 0 && n.seen > 0 && !n.apex) { const w = clamp(n.len * 0.5, 34, 130), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 16; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(n.x - w / 2, y, w, 4); c.fillStyle = '#e8dcc0'; c.fillRect(n.x - w / 2, y, w * clamp(n.hp / n.max, 0, 1), 4); }
   }
   /** Sand heaving over something under it. */
-  digging(n: Npc) { const c = this.c, hot = n.tell > 0, w = clamp(n.len * 0.5, 90, 260); for (let i = 0; i < 9; i++) { const u = (i - 4) / 4, h = (1 - u * u) * (hot ? 46 : 22) * (0.8 + 0.4 * random()); c.fillStyle = `rgba(${hot ? '214,170,110' : '150,126,86'},.5)`; c.beginPath(); c.ellipse(n.x + u * w, FLOOR - h * 0.3, w * 0.22, h, 0, 0, 7); c.fill(); } if (random() < 0.5) this.bits(n.x + (random() - 0.5) * w, FLOOR - 10, '#c8a86c', hot ? 4 : 1, hot ? 200 : 70); }
+  digging(n: Npc) { const c = this.c, hot = n.tell > 0, w = clamp(n.len * 0.5, 90, 260); for (let i = 0; i < 9; i++) { const u = (i - 4) / 4, h = (1 - u * u) * (hot ? 46 : 22) * (0.8 + 0.4 * random()); this.cloud(n.x + u * w, FLOOR - h * 0.3, w * 0.2 + h, hot ? '#d6aa6e' : '#968056', 0.75); } if (random() < 0.5) this.bits(n.x + (random() - 0.5) * w, FLOOR - 10, '#c8a86c', hot ? 4 : 1, hot ? 200 : 70); }
+  /** A cephalopod's arms, thrown out and hauling in. */
+  arms(n: Npc) {
+    const c = this.c, h = n.spine[0], haul = n.move === 'haul', k = haul ? 1 : clamp(1 - n.mt / 0.3, 0, 1), tx = haul ? this.meX : h.x + cos(n.a) * ARMS * k, ty = haul ? this.meY : h.y + sin(n.a) * ARMS * k, d = hypot(tx - h.x, ty - h.y) || 1, nx = -(ty - h.y) / d, ny = (tx - h.x) / d, col = n.b.id === 'endoceras' ? ['#2c0c12', '#8c2f3c', '#e6a08c'] : ['#1c1c0e', '#8a7a3c', '#e8dca0'], wide = n.len * 0.05; c.lineCap = 'round';
+    for (let i = 0; i < 6; i++) { const u = (i - 2.5) / 2.5, at = (f: number): [number, number] => { const w = (u * (1 - f * 0.75) * 70 + sin(this.now * 9 + i * 1.9 + f * 7) * 17 * (haul ? 0.5 : 1)) * sin(min(1, f * 1.25) * PI * 0.8 + 0.15); return [h.x + (tx - h.x) * f + nx * w, h.y + (ty - h.y) * f + ny * w]; }; for (const [cl, m] of [[col[0], 1.25], [col[1], 1], [col[2], 0.28]] as const) { c.strokeStyle = cl; for (let q = 0; q < 16; q++) { const [x0, y0] = at(q / 16), [x1, y1] = at((q + 1) / 16); c.lineWidth = max(1.2, wide * (1 - q / 17)) * m; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } } }
+  }
   /** Water going into a mouth. */
   inhale(n: Npc) { const c = this.c, h = n.spine[0]; c.lineWidth = 1.6; for (let i = 0; i < 22; i++) { const r0 = hash(i * 3.7), k = (hash(i * 9.1) + n.phase * (0.9 + r0)) % 1, a = n.a + (r0 - 0.5) * 2, R = 40 + (1 - k) * 600; c.strokeStyle = `rgba(214,244,244,${0.5 * sin(k * PI)})`; c.beginPath(); c.moveTo(h.x + cos(a) * R, h.y + sin(a) * R); c.lineTo(h.x + cos(a) * (R + 46 * (1 - k * 0.5)), h.y + sin(a) * (R + 46 * (1 - k * 0.5))); c.stroke(); } }
   /** Shells and thorns its line has grown since you came. */
@@ -280,9 +345,9 @@ export class Scene {
   particles(dt: number, L: number, R: number, U: number, D: number) {
     const c = this.c; for (const f of this.fx) {
       f.t += dt; const k = f.t / f.max; if (k >= 1) continue; f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.25, dt); if (f.kind !== 'bubble' && f.kind !== 'text') f.vy *= Math.pow(0.25, dt); if (f.x < L || f.x > R || f.y < U || f.y > D) continue;
-      if (f.kind === 'blood') { c.globalAlpha = (f.color === '#cfd8c8' ? 0.4 : 0.85) * (1 - k); const r = f.r * (1.3 + k * 3.2); c.drawImage(puff(f.color, floor(f.r * 7) % 4), f.x - r, f.y - r, r * 2, r * 2); }
+      if (f.kind === 'blood') { c.globalAlpha = (f.color === '#cfd8c8' ? 0.26 : 0.42) * (1 - k) * min(1, 0.35 + k * 4); const r = f.r * (1 + k * 3.4) * 0.9; c.save(); c.translate(f.x, f.y); c.rotate(f.r * 5 + k); c.scale(1.35, 0.8); c.drawImage(puff(f.color), -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); c.restore(); }
       else if (f.kind === 'bit') { c.globalAlpha = 1 - k; c.fillStyle = f.color; c.fillRect(f.x - f.r / 2, f.y - f.r / 2, f.r, f.r); }
-      else if (f.kind === 'bubble') { c.globalAlpha = 0.6 * (1 - k); c.strokeStyle = f.color; c.lineWidth = 1.2; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.stroke(); }
+      else if (f.kind === 'bubble') { c.globalAlpha = 0.85 * (1 - k); const r = f.r * 1.15; c.drawImage(make('bubble', 48, 48, (c) => { const g = c.createRadialGradient(24, 24, 4, 24, 24, 22); g.addColorStop(0, 'rgba(210,245,255,.05)'); g.addColorStop(0.75, 'rgba(190,235,250,.2)'); g.addColorStop(0.94, 'rgba(235,252,255,.9)'); g.addColorStop(1, 'rgba(235,252,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48); c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.ellipse(17, 15, 5, 3, -0.7, 0, 7); c.fill(); }), f.x - r + sin(f.t * 9 + f.r) * 2, f.y - r, r * 2, r * 2); }
       else if (f.kind === 'ring') { c.globalAlpha = 1 - k; c.strokeStyle = f.color; c.lineWidth = 5 * (1 - k) + 1; c.beginPath(); c.arc(f.x, f.y, f.r * (0.2 + 0.8 * k), 0, 7); c.stroke(); }
       else { c.globalAlpha = 1 - k * k; c.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(2,12,16,.75)'; c.strokeText(f.text!, f.x, f.y); c.fillStyle = f.color; c.fillText(f.text!, f.x, f.y); }
     } c.globalAlpha = 1; this.fx = this.fx.filter((f) => f.t < f.max); if (this.fx.length > 500) this.fx.splice(0, this.fx.length - 500);
@@ -293,25 +358,22 @@ export class Scene {
     const deep = clamp((this.cam.y - TOP) / (FLOOR - TOP), 0, 1); this.sightNow += (s.me.st.sight * (1 - T.murk * 0.3) - this.sightNow) * min(1, dt * 1.5); const eyes = s.me.st.sight > 300, r = this.sightNow * this.z / k;
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(2,12,17,${eyes ? 0.8 + 0.08 * deep : 0.93})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out';
     const hole = (x: number, y: number, R: number, a: number) => { const p = this.toScreen(x, y), q = g.createRadialGradient(p.x / k, p.y / k, R * 0.2, p.x / k, p.y / k, R); q.addColorStop(0, `rgba(0,0,0,${a})`); q.addColorStop(0.55, `rgba(0,0,0,${a * 0.86})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(p.x / k, p.y / k, R, 0, 7); g.fill(); };
-    const m = s.me.spine[1]; hole(m.x, m.y, r * 1.18, 1); if (s.mate) hole(s.mate.x, s.mate.y, 200 * this.z / k, 0.8); for (const f of s.food) if (f.kind === 'part') hole(f.x, f.y, 110 * this.z / k, 0.9); if (s.me.shockT > 0) hole(m.x, m.y, 900 * this.z / k, 1);
+    const m = s.me.spine[1]; hole(m.x, m.y, r * 1.18, 1); if (s.me.st.glow) hole(m.x, m.y, (430 + 90 * s.me.st.glow) * this.z / k, 0.92); if (s.me.st.feel) for (const n of s.npcs) if (n.b.life !== 'fixed' && hypot(n.x - m.x, n.y - m.y) < s.me.st.feel && hypot(n.vx, n.vy) > 14) hole(n.x, n.y, (n.len * 0.75 + 30) * this.z / k, 0.6); if (s.mate) hole(s.mate.x, s.mate.y, 200 * this.z / k, 0.8); for (const f of s.food) if (f.kind === 'part') hole(f.x, f.y, 110 * this.z / k, 0.9); if (s.me.shockT > 0) hole(m.x, m.y, 900 * this.z / k, 1);
     const c = this.c; c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(d, 0, 0, w * k, h * k);
   }
 }
 function zig(c: C2, x: number, y: number, r: number) { c.beginPath(); c.moveTo(x, y); for (let i = 0; i < 4; i++) c.lineTo(x + (random() - 0.5) * r, y + (random() - 0.5) * r); c.stroke(); }
-function puff(color: string, v = 0) { return make('puff' + color + v, 96, 96, (c) => { for (let i = 0; i < 16; i++) { const a = hash(i * 3 + v * 50) * 6.28, d = hash(i * 7 + v * 50) * 27, r = 9 + hash(i * 5 + v * 50) * 15, x = 48 + cos(a) * d, y = 48 + sin(a) * d, g = c.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, color + '70'); g.addColorStop(1, color + '00'); c.fillStyle = g; c.fillRect(0, 0, 96, 96); } }); }
+const puff = (color: string) => { const i = pic('u_puff'); return make('puff' + color + !!i, 128, 128, (c) => { if (!i) return; c.drawImage(i, 0, 0, 128, 128); c.globalCompositeOperation = 'source-in'; c.fillStyle = color; c.fillRect(0, 0, 128, 128); }); };
+/** The moving net of light that waves throw, as a tile. floor: for the sea bed; otherwise for the surface seen from below, bright at the top. */
+function caustic(floor: boolean) { return make('caustic' + floor, 256, 256, (c) => {
+  const d = c.createImageData(256, 256), T = 2 * PI; for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const px = x / 256 * T - 250, py = y / 256 * T - 250; let i = px, j = py, v = 1; for (let n = 0; n < 5; n++) { const t = 3.2 * (1 - 3.5 / (n + 1)), a = px + cos(t - i) + sin(t + j); j = py + sin(t - j) + cos(t + i); i = a; v += 1 / hypot(px / (sin(i + t) / 0.005), py / (cos(j + t) / 0.005)); } v = 1.17 - Math.pow(v / 5, 1.4); const b = clamp(Math.pow(abs(v), 8), 0, 1), f = y / 255, k = floor ? sin(min(1, f * 5) * PI / 2) * (1 - f) : min(1, f * 3) * Math.pow(1 - f, 1.3), o = (y * 256 + x) * 4; d.data[o] = 235; d.data[o + 1] = 255; d.data[o + 2] = 240; d.data[o + 3] = 255 * b * k; } c.putImageData(d, 0, 0); }); }
 const SAND: Record<string, string> = { garden: '#9a7a40', mud: '#a07f48', china: '#c8a860', greenland: '#7a8696', emu: '#d8bc82', burgess: '#5a6a7c', marble: '#6a7670', last: '#b98552', phosphate: '#c08a4c', qingjiang: '#6f6896', reef: '#dfe6dc', xiaoshiba: '#6e6a3a', kaili: '#9a8a5c', utah: '#4a4644' };
 function mix(a: string, b: string, k: number, dark: number) { const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round((v + (y[i] - v) * k) * dark)).join()})`; }
 /** A torn piece of a painted animal. */
 function chunk(id: string, slice: number, v: number) { const i = pic('a_' + id), an = ANIMS[id], w = an ? pic('w_' + id) : null; if (!i && !(w && an)) return null; const W = i ? i.naturalWidth : w!.naturalWidth / 4, H = i ? i.naturalHeight : w!.naturalHeight / 3, sz = min(W * 0.2, 110), hh = min(H, sz * 1.5);
   return make('chunk' + id + floor(slice * 8) + v + !!i, sz, hh, (c) => { c.beginPath(); for (let k = 0; k < 11; k++) { const a = k / 11 * 6.28, r = 0.36 + 0.14 * hash(k * 5 + v * 31 + slice * 90); c.lineTo(sz / 2 + cos(a) * sz * r, hh / 2 + sin(a) * hh * r); } c.closePath(); c.save(); c.clip(); c.drawImage((i ?? w)!, min(W - sz, slice * W * 0.95), (H - hh) / 2, sz, hh, 0, 0, sz, hh); c.restore(); c.globalCompositeOperation = 'source-atop'; c.strokeStyle = 'rgba(190,50,60,.75)'; c.lineWidth = sz * 0.09; c.stroke(); }); }
-function blob(k: string) { return make('blob' + k, 72, 72, (c) => {
-  const seed = k.charCodeAt(k.length - 1); c.translate(36, 36);
-  if (k.startsWith('algae') || k.startsWith('toxic')) { const red = k[0] === 't'; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + hash(i + seed), r = 11 + 10 * hash(i * 3 + seed), x = cos(a) * r, y = sin(a) * r, q = 6 + 5 * hash(i * 7 + seed), g = c.createRadialGradient(x - q * 0.3, y - q * 0.4, 1, x, y, q); g.addColorStop(0, red ? '#ffc9a0' : '#e0f59a'); g.addColorStop(0.5, red ? '#c4442e' : '#7fb53c'); g.addColorStop(1, red ? '#4c1220' : '#2d5416'); c.fillStyle = g; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } }
-  else if (k.startsWith('plank')) { c.strokeStyle = '#f2e6b4'; c.lineWidth = 2; const n = 6 + seed % 4; for (let i = 0; i < n; i++) { const a = i / n * 6.28; c.beginPath(); c.moveTo(0, 0); c.lineTo(cos(a) * 27, sin(a) * 27); c.stroke(); } const g = c.createRadialGradient(-5, -5, 1, 0, 0, 15); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.6, '#d8b95a'); g.addColorStop(1, '#7a5a1c'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 14, 0, 7); c.fill(); }
-  else if (k.startsWith('meat')) { for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28, x = cos(a) * 10, y = sin(a) * 9, q = 10 + 7 * hash(i + seed), g = c.createRadialGradient(x - 3, y - 4, 1, x, y, q); g.addColorStop(0, '#f2b0a0'); g.addColorStop(0.6, '#b4483f'); g.addColorStop(1, '#5c1a1c'); c.fillStyle = g; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } }
-  else { const g = c.createLinearGradient(0, -20, 0, 26); g.addColorStop(0, '#b5cf62'); g.addColorStop(0.35, '#6d8a34'); g.addColorStop(1, '#3a3218'); c.fillStyle = g; c.beginPath(); c.moveTo(-36, 24); for (let x = -36; x <= 36; x += 6) c.lineTo(x, -8 - 14 * hash(x) * cos(x / 24)); c.lineTo(36, 24); c.fill(); } }); }
 /** A part by itself: a pickup in the water, a card in the editor. The numbers fit each into a square (tools/icons.cjs measures them). */
-const FIT: Partial<Record<PartKey, [number, number, number]>> = { pore: [9.30, 0.012, 0.012], hooks: [4.71, -0.382, -0.194], rasp: [6.45, -0.355, -0.274], gnath: [4.00, -0.010, -0.135], probo: [3.88, -0.413, -0.015], comb: [3.42, -0.329, -0.308], mandible: [6.78, -0.280, 0.008], grasp: [3.13, -0.336, -0.195], cone: [6.35, 0.008, 0.103], spot: [21.05, 0.026, -0.211], hairs: [5.88, 0.000, 0.390], feeler: [2.88, -0.457, 0.291], eye: [5.97, -0.082, 0.336], lens: [10.26, 0.013, 0.295], cilia: [5.06, 0.006, 0.095], flagellum: [2.19, 0.473, -0.014], bristle: [4.00, 0.160, -0.235], leg: [3.70, -0.046, -0.255], ribbon: [3.15, 0.004, 0.165], flaps: [2.56, 0.071, -0.154], tail: [3.74, 0.393, 0.005], siphon: [6.35, 0.341, 0.079], slime: [5.63, -0.007, 0.000], spine: [4.21, 0.005, 0.447], plate: [3.74, 0.005, 0.098], pigment: [4.94, 0.006, -0.117], venom: [5.48, 0.007, 0.103], shock: [5.06, 0.006, -0.139], gut: [7.69, -0.010, 0.038], gill: [4.65, 0.390, 0.326], heart: [6.78, 0.008, 0.017] };
+const FIT: Partial<Record<PartKey, [number, number, number]>> = { pore: [9.30, 0.012, 0.012], hooks: [4.71, -0.382, -0.194], rasp: [6.45, -0.355, -0.274], gnath: [4.00, -0.010, -0.135], probo: [3.88, -0.413, -0.015], comb: [3.42, -0.329, -0.308], mandible: [6.78, -0.280, 0.008], grasp: [3.13, -0.336, -0.195], cone: [6.35, 0.008, 0.103], tentacle: [2.60, -0.406, -0.039], shears: [5.26, -0.355, 0.007], pincer: [3.33, -0.350, 0.171], spot: [21.05, 0.026, -0.211], hairs: [5.88, 0.000, 0.390], feeler: [2.88, -0.457, 0.291], eye: [5.97, -0.082, 0.336], lens: [10.26, 0.013, 0.295], stalk: [5.06, 0.032, 0.462], lateral: [3.15, 0.004, -0.130], glow: [5.33, 0.007, 0.253], cilia: [5.06, 0.006, 0.095], flagellum: [2.19, 0.473, -0.014], bristle: [4.00, 0.160, -0.235], leg: [3.70, -0.046, -0.255], ribbon: [3.15, 0.004, 0.165], flaps: [2.56, 0.071, -0.154], tail: [3.74, 0.393, 0.005], siphon: [6.35, 0.341, 0.079], paddle: [3.17, 0.206, -0.353], chamber: [4.04, 0.005, 0.429], slime: [5.63, -0.007, 0.000], spine: [4.21, 0.005, 0.447], plate: [3.74, 0.005, 0.098], pigment: [4.94, 0.006, -0.117], venom: [5.48, 0.007, 0.103], shock: [5.06, 0.006, -0.139], enroll: [2.80, 0.003, -0.031], helmet: [5.06, 0.006, 0.006], ink: [5.97, 0.127, 0.007], gut: [7.69, -0.010, 0.038], gill: [4.65, 0.390, 0.326], heart: [6.78, 0.008, 0.017], pouch: [5.48, 0.007, -0.322] };
 export function icon(c: C2, k: PartKey, size: number, time = 0) {
   const [f, x, y] = FIT[k] ?? [2.5, 0, 0], end = ['tail', 'flagellum'].includes(k) || (PART[k].group === 'Mouths' && k !== 'gnath'); c.save(); c.translate(x * size, y * size);
   drawPart(c, { k, s: end ? (PART[k].group === 'Mouths' ? 1 : 0) : 0.5, side: end ? 0 : PART[k].belly || k === 'flaps' ? 1 : -1, rot: 0, size: 2 }, size * f, '#d9c3a4', { phase: time, bite: 0, charge: 1 }); c.restore();
