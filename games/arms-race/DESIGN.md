@@ -171,3 +171,19 @@ Hourly round. Weak after round 8: about 90 animals were alive at any time, but o
 Measured, 8 minutes a sea in all eleven, four animals: fewer than two moving animals on the screen 11.5% of the time before, 2.5% after; animals alive in the whole sea about the same. Fair: careful 80 of 108, careless 48 of 108. Hard 8, careful: 8 of 24. 60 frames a second.
 
 Guardrails: `tests/shoal.test.ts`, `tests/care.test.ts`.
+
+## Tenth round: growing turns the tables (2026-12-20)
+
+Hourly round. Found by measuring: an ordinary hunter only let go of a player 1.5 times its length, and none was ever that short. So every hunter hunted you at every size, in every sea, and from the Last Cambrian Sea on they were all exactly the same length, shorter than a grown player. Growing is the heart of this kind of game and it changed nothing about who was afraid of whom.
+
+- **Size decides.** A hunter no longer than you (`EVEN` 1.02) lets you be. One clearly shorter (`RUNS` 1.15) turns and runs, if you can bite: plant eaters are left alone but frighten nobody. Giants and lost lines fear nothing. A stretched body counts for a little, so length is not a trick.
+- **Hunters come in all sizes**, 112 up to 170 or more, instead of one size a sea. You have to look at which one it is.
+- **The sea stays dangerous.** Harmless hunters do not count toward how many a sea keeps, up to four extra.
+- **Yesterday's hunters.** When you outgrow a sea, four of what hunted you there are in the next one at half your size. Eating one pays 4 DNA more, and says why.
+- A frightened hunter brakes and wheels round. The first version swam straight at you while turning.
+
+Measured (`tools/tune.cjs fear`, carnivore): newly arrived, 100% hunt you, as before. Full grown, 34 to 65% do and 18 to 36% run; before, 100% and none. Fair: careful 52 of 80, careless 35 of 80. Hard 8, careful: 10 of 24. 60 frames a second.
+
+**Correction to rounds 7 and 9.** Deaths a minute over whole runs flattered careful play, because careless runs end early, before the long seas. With eggs that never run out and 14 minutes each, three batches of 20 a side: before this round careful 0.42 and careless 0.65 deaths a minute, after it 0.33 and 0.50. So care is worth about 1.5 times, not 2 or more, and this round did not change that. `tests/care.test.ts` now measures it this way, pools up to three batches, and asks for 1.25 (it asked for 1.3 of the flattering number).
+
+Guardrails: `tests/fear.test.ts`, `tests/care.test.ts`.

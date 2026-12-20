@@ -114,6 +114,8 @@ export interface V { x: number; y: number }
 export const NODES = 14;
 /** A body made of parts: the player, its mate, its brood. (x, y) is the snout; spine[0] the snout, the last one the tail. */
 /** Seconds a mouthful takes from mouth to gut. Seconds your young take to grow up, and their size beside yours when they hatch and when they are grown. */
+/** Your size beside a hunter's: from EVEN it lets you be, from RUNS it flees. */
+export const EVEN = 1.02, RUNS = 1.15;
 export const GULP = 0.7, GROWN = 80, SMALL = 0.36, BIG = 0.72;
 /** How hard a mouth pulls food in, and how far past its bite it reaches for it. */
 export const DRAW = 190, GAPE = 52;
@@ -122,7 +124,7 @@ export interface Body { x: number; y: number; a: number; vx: number; vy: number;
   gulps?: { k: number; big: number }[] }
 export interface Npc { id: number; b: Beast; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; hp: number; max: number; phase: number; state: 'calm' | 'flee' | 'hunt' | 'coil' | 'lunge' | 'tired'; t: number; hurt: number; stun: number; poison: number; bite: number; apex: boolean; tx: number; ty: number; peace: number; prey?: Npc; seen: number; frozen: boolean; slow: number;
   /** A shoal: the one it follows and its place beside that one. The one in front has none. kin: it belongs to a shoal. alarm: until when the whole shoal is in fright, and of what (nothing: of you). */
-  lead?: Npc; ox?: number; oy?: number; kin?: boolean; brisk?: number; alarm?: number; from?: V;
+  lead?: Npc; ox?: number; oy?: number; kin?: boolean; brisk?: number; /** A hunter that has once run from you, and one that hunted you a sea ago. */ cowed?: boolean; was?: boolean; alarm?: number; from?: V;
   /** Seconds it is still gripped by your tentacles, and seconds a wound goes on bleeding. */
   held: number; bleed: number;
   /** Its own armor: what its kind has, or what its line has grown in answer to the player (wears). */
@@ -136,7 +138,7 @@ export interface Npc { id: number; b: Beast; x: number; y: number; a: number; vx
 export interface Food { id: number; kind: 'algae' | 'plankton' | 'mat' | 'meat' | 'part'; x: number; y: number; vx: number; vy: number; r: number; val: number; a: number; spin: number; life: number; beast?: string; slice?: number; part?: PartKey; left?: number; bad?: boolean }
 export interface Cloud { x: number; y: number; r: number; t: number; ink?: boolean }
 export type Ev =
-  | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other'; clink?: boolean; blood: string }
+  | { k: 'runs'; b: Beast; was: boolean } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other'; clink?: boolean; blood: string }
   | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey } | { k: 'log'; b: Beast }
   | { k: 'hurt'; x: number; y: number; n: number; by: string } | { k: 'block'; x: number; y: number; why: string } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
   | { k: 'grow'; tier: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean }
@@ -237,6 +239,11 @@ export class Sim {
   get might() { return min(7, this.tier) + max(0, this.tier - 7) * 0.35; }
   get bulk() { return (this.m('giant') ? 1.2 : 1) * (this.m('dwarf') ? 0.8 : 1); }
   size() { return (100 + 50 * clamp(this.growth / this.need, 0, 1)) * this.bulk; }
+  /** How big you look to a hunter. A long body counts for a little. */
+  heft() { return this.size() * pow(this.me.g.len, 0.4); }
+  /** An ordinary hunter lets alone what is as big as itself, and runs from what is clearly bigger and can bite. Giants and lost lines fear nothing. */
+  harmless(n: Npc) { return !n.apex && !n.g && this.heft() >= n.len * EVEN; }
+  fears(n: Npc) { return !n.apex && !n.g && this.me.st.hunts && this.heft() >= n.len * RUNS; }
   /** The animal's real length now, in centimetres. */
   cm() { const t = TIERS[this.tier].cm, n = TIERS[this.tier + 1]?.cm ?? 150; return t * pow(n / t, clamp(this.growth / this.need, 0, 1)) * this.bulk; }
   body(g: Genome, x: number, y: number, len: number): Body {
@@ -259,7 +266,7 @@ export class Sim {
     let len = Sim.len(b, t) * rnd(0.9, 1.1);
     if (apex) len = max(len, 330);
     if (this.T.small.includes(id)) len = min(len, 62) * rnd(0.85, 1.1);
-    else if (this.T.hunters.includes(id) && !apex) len = clamp(len, 115, 230);
+    else if (this.T.hunters.includes(id) && !apex) len = rnd(112, max(170, clamp(len, 115, 215) * 1.1));
     else if (!apex) len = clamp(len, 70, 300);
     const ang = rnd(0, 2 * PI), d = rnd(RANGE * 0.62, RANGE * 0.95);
     const X = x ?? this.me.x + cos(ang) * d, low = b.life === 'crawl' || b.life === 'fixed';
@@ -289,7 +296,7 @@ export class Sim {
     if (all) this.lonely = 0; const swims = (b: Beast) => b.life !== 'crawl' && b.life !== 'fixed' && !b.hunts, open = [...t.small, ...t.peers].filter((i) => swims(BEAST[i]));
     if (open.length) for (let i = 0, have = count((n) => swims(n.b)); have < 42 && i < (all ? 30 : 2); i++) { const id = pick(open), n = put(id); have += this.shoal(n, t.small.includes(id) ? floor(rnd(5, 10)) : floor(rnd(0, 2))); }
     if (open.length) this.company(open);
-    want(this.tier === 0 ? 0 : Math.round((2 + min(5, Math.ceil(this.tier / 2)) + (this.tier >= 3 ? 1 : 0) + (w.hunters ?? 0) + (this.me.st.hunts ? 2 : 0) + (this.run && this.run.level ? floor(this.tier / 2) : 0)) * (this.cond === 'refuge' ? 0.5 : 1)), count((n) => t.hunters.includes(n.b.id) && !n.apex), () => put(pick(t.hunters)));
+    want(this.tier === 0 ? 0 : Math.round((2 + min(5, Math.ceil(this.tier / 2)) + (this.tier >= 3 ? 1 : 0) + (w.hunters ?? 0) + (this.me.st.hunts ? 2 : 0) + (this.run && this.run.level ? floor(this.tier / 2) : 0)) * (this.cond === 'refuge' ? 0.5 : 1)), max(count((n) => t.hunters.includes(n.b.id) && !n.apex && !this.harmless(n)), count((n) => t.hunters.includes(n.b.id) && !n.apex) - 4), () => put(pick(t.hunters)));
     want(18, count((n) => n.b.life === 'fixed'), () => put(pick(t.fixed)));
     want(this.cond === 'away' ? 0 : this.cond === 'two' || (this.run && this.run.level >= 9) ? 2 : 1, count((n) => n.apex), () => { if (this.growth < this.need * 0.18 && this.quiet <= 0) return; if (this.quiet <= 0) this.spawn(this.giant, undefined, undefined, true); });
   }
@@ -440,6 +447,7 @@ export class Sim {
     const c = clamp(Math.round(n.len / 30), 1, n.apex ? 16 : 8);
     for (let i = 0; i < c; i++) { const o = (i + 0.5) / c - 0.5; this.addFood('meat', n.x + cos(n.a) * o * n.len * 0.8, n.y + sin(n.a) * o * n.len * 0.8, { vx: n.vx * 0.3 + rnd(-30, 30), vy: n.vy * 0.3 + rnd(-30, 30), r: clamp(n.len * 0.1, 9, 34), beast: n.b.id, slice: i / c, a: n.a, life: 40, val: n.b.life === 'fixed' ? 1 : n.apex ? 5 : n.len < 60 ? 2 : 3 }); }
     if (!mine) return;
+    if (n.was) { this.dna += 4; this.evs.push({ k: 'note', x: n.x, y: n.y - 30, t: 'it used to hunt you' }); }
     this.kills++; if (this.run) this.killed(n); if (how && !n.b.hunts && n.b.life !== 'fixed') this.push(how);
     if (!this.log[n.b.id]) { this.dna += 5; this.evs.push({ k: 'log', b: n.b }); }
     this.log[n.b.id] = (this.log[n.b.id] ?? 0) + 1;
@@ -514,8 +522,9 @@ export class Sim {
       if (n.state === 'coil') { sp = -base * 0.5; turn = 2.4; if (!alive) { n.state = 'calm'; n.t = 1; } else if (n.t > LOCK) { tx = me.spine[3].x; ty = me.spine[3].y; } else { tx = n.x + cos(n.a) * 300; ty = n.y + sin(n.a) * 300; n.w *= 0.8; } if (n.t <= 0 && n.state === 'coil') { n.state = 'lunge'; n.t = 0.62; const v = base * 1.5 * D.speed; n.vx = cos(n.a) * v; n.vy = sin(n.a) * v; } }
       else if (n.state === 'lunge') { sp = base * 2.35 * D.speed; const aim = this.has('aim'); turn = 1.3 + 0.6 * aim; tx = n.x + cos(n.a) * 100; ty = n.y + sin(n.a) * 100; if (aim && alive) { tx = me.spine[3].x; ty = me.spine[3].y; } if (n.t <= 0) { n.state = 'tired'; n.t = (n.apex ? 1.7 : 2.1) - 0.2 * aim; if (alive && d < n.len * 0.5 + 260) { this.push('aim', 0.8); if (!n.apex) this.dodged(n); } } }
       else if (n.state === 'tired') { sp = base * 0.22; if (n.t <= 0) { n.state = 'calm'; n.t = 1; } }
-      else if (n.state === 'flee') { tx = n.x - dx; ty = n.y - dy; sp = base * 1.2; if (n.t <= 0) n.state = 'calm'; }
-      else if (alive && n.peace <= 0 && d < sight * (n.state === 'hunt' ? 1.5 : 1) && mine < (n.apex ? 2 : 1.5)) {
+      else if (n.state === 'flee') { tx = n.x - dx; ty = n.y - dy; sp = base * (n.cowed && n.t < 0.6 ? 0.95 : 1.2); if (n.cowed) { const off = angDiff(atan2(ty - n.y, tx - n.x), n.a); turn = 5; if (abs(off) > 1.2) { sp *= -0.25; const a = n.a + (n.id % 2 ? 1.5 : -1.5) * (abs(off) > 2.6 ? 1 : 0) + (abs(off) > 2.6 ? 0 : off); tx = n.x + cos(a) * 300; ty = n.y + sin(a) * 300; } } if (n.t <= 0) n.state = 'calm'; }
+      else if (alive && d < 310 + n.len * 0.3 && this.fears(n)) { n.state = 'flee'; n.t = 1.6; n.prey = undefined; tx = n.x - dx; ty = n.y - dy; if (!n.cowed) { n.cowed = true; this.evs.push({ k: 'runs', b, was: !!n.was }); } }
+      else if (alive && n.peace <= 0 && d < sight * (n.state === 'hunt' ? 1.5 : 1) && (n.apex ? mine < 2 : !this.harmless(n))) {
         if (n.state !== 'hunt') { n.state = 'hunt'; if (n.seen <= 0) this.evs.push(n.apex ? { k: 'giant', b } : { k: 'alarm', b }); }
         n.seen = 6; const aim = me.spine[4]; tx = aim.x + me.vx * 0.25; ty = aim.y + me.vy * 0.25; sp = base * 1.06 * D.speed;
         // A giant fights in its own way only, except a digger whose prey is too far above the sand to come up under.
@@ -710,7 +719,12 @@ export class Sim {
     this.zoomLeft = left > 0.999 ? 1 : left;
     for (const n of this.npcs) { sc(n); n.spine.forEach(sc); n.mx = n.x; n.my = n.y; n.len *= k; n.apex = false; n.move = ''; n.frozen = false; n.tell = 0; } for (const o of this.food) { sc(o); o.r *= k; } for (const c of this.clouds) sc(c); for (const c of this.brood) { sc(c); c.spine.forEach(sc); }
     const me = this.me, p = clamp((this.zoomLeft - total) / (1 - total), 0, 1), L = (150 - 50 * p) * me.g.len * this.bulk, r = L / me.len; me.len = L; me.spine.forEach((s) => { s.x = me.x + (s.x - me.x) * r; s.y = me.y + (s.y - me.y) * r; });
-    if (this.zoomLeft >= 1) { this.npcs = this.npcs.filter((n) => n.len > 20); for (const n of this.npcs) { this.lay(n); n.max = n.hp = max(1, Math.round(pow(n.len / 100, 1.5) * 3)); } for (const o of this.food) o.r = max(o.r, 8); this.populate(true); this.npcs = this.npcs.filter((n) => hypot(n.x - me.x, n.y - me.y) > 380 || !n.b.hunts); }
+    if (this.zoomLeft >= 1) { this.npcs = this.npcs.filter((n) => n.len > 20); for (const n of this.npcs) { this.lay(n); n.max = n.hp = max(1, Math.round(pow(n.len / 100, 1.5) * 3)); if (n.b.hunts) n.was = true; } for (const o of this.food) o.r = max(o.r, 8); this.populate(true); this.npcs = this.npcs.filter((n) => hypot(n.x - me.x, n.y - me.y) > 380 || !n.b.hunts); this.yesterday(); }
+  }
+  /** What hunted you in the last sea is here too, and you have outgrown it. */
+  yesterday() {
+    if (!this.tier) return; const me = this.me, ids = SITES[this.tier - 1][this.sites[this.tier - 1] ?? 0].hunters; if (!ids.length) return;
+    for (let i = 0; i < 4; i++) { const n = this.spawn(pick(ids), me.x + (i % 2 ? 1 : -1) * (this.half + rnd(60, 300)), clamp(me.y + rnd(-260, 260), TOP + 160, FLOOR - 120)); n.len = rnd(52, 76); n.max = n.hp = n.len > 66 ? 2 : 1; n.was = true; n.apex = false; n.tx = me.x + rnd(-200, 200); n.ty = me.y; n.t = 6; this.lay(n); n.mx = n.x; n.my = n.y; }
   }
   call() {
     if (this.mate || this.deadT > 0 || this.zoomLeft < 1) return; if (this.m('virgin')) { this.respond(); this.evs.push({ k: 'mate' }); return; } const me = this.me, a = rnd(-0.5, 0.5) + (random() < 0.5 ? 0 : PI), d = 1100;
@@ -830,7 +844,7 @@ export class Bot {
   constructor(readonly care = 1) {}
   input(s: Sim): Input {
     const me = s.me; let fx = 0, fy = 0;
-    const hunters = s.npcs.filter((n) => n.b.hunts && n.state !== 'tired' && n.stun <= 0 && hypot(n.x - me.x, n.y - me.y) < min(me.st.sight, 330 * this.care + n.len * 0.4));
+    const hunters = s.npcs.filter((n) => n.b.hunts && n.state !== 'tired' && n.stun <= 0 && !s.harmless(n) && hypot(n.x - me.x, n.y - me.y) < min(me.st.sight, 330 * this.care + n.len * 0.4));
     let dash = false, shock = false;
     // A careful pilot steps out of the line of a strike, a quarter of a second after it sees it coming, and bites what is spent.
     if (this.care >= 1) {

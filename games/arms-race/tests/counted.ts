@@ -6,13 +6,13 @@ import { Bot, newGenome, Sim } from '../src/sim';
 import { MUTS, MutKey, newRun, Relict } from '../src/run';
 
 export interface Trip { plan: string; level: number; care: number; won: boolean; tier: number; min: number; deaths: number; muts: MutKey[]; pairs: string[]; by: string; feats: string[]; drafts: number; from: Record<string, number>; conds: string[]; tierMin: number[]; giants: number; met: boolean; by2: Record<string, number> }
-export interface Order { plan: string; level: number; care: number; only?: MutKey[]; relict?: Relict; maxMin?: number }
+export interface Order { plan: string; level: number; care: number; only?: MutKey[]; relict?: Relict; maxMin?: number; /** Eggs never run out, so the run lasts as long as it is given. */ free?: boolean }
 export function trip(o: Order): Trip {
   const run = newRun(o.level, MUTS.map((m) => m.key), o.relict ?? null), s = new Sim(newGenome(o.plan), 'normal', 0, run), bot = new Bot(o.care), from: Record<string, number> = {}, by2: Record<string, number> = {}, tierMin: number[] = []; let drafts = 0, last = 0, giants = 0; s.populateFood(true);
   while (s.time < (o.maxMin ?? 90) * 60 && !run.over) {
     if (run.draft) { drafts++; from[run.draft.from] = (from[run.draft.from] ?? 0) + 1; const want = o.only?.find((k) => run.draft!.picks.includes(k)); const was = run.draft.picks; s.take(want ?? bot.choose(s)); assert.ok(was.length <= 4); }
     if (s.fork && !run.draft) s.go(s.fork[Math.floor(Math.random() * s.fork.length)]); s.onward();
-    if (bot.wants(s) && !s.mate) s.call(); s.step(1 / 30, bot.input(s));
+    if (bot.wants(s) && !s.mate) s.call(); s.step(1 / 30, bot.input(s)); if (o.free) run.eggs = 3;
     for (const e of s.evs) { if (e.k === 'mate') s.hatch(bot.design(s)); if (e.k === 'grow') { tierMin.push((s.time - last) / 60); last = s.time; } if (e.k === 'die') by2[e.by] = (by2[e.by] ?? 0) + 1; if (e.k === 'kill' && e.apex && e.mine) giants++; } s.evs = [];
     assert.ok(Number.isFinite(s.me.x + s.me.hp + s.growth + s.dna), 'a number broke with ' + run.muts.join()); assert.ok(s.dna >= -0.001, 'spent DNA it did not have'); assert.ok(run.eggs >= 0 && run.eggs <= s.eggRoom + 1);
   }

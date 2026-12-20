@@ -146,9 +146,10 @@ function happen(e: Ev) {
     case 'relict': S(e.dead ? 'kill' : 'alarm'); if (loud) banner(e.name, e.dead ? 'You have eaten what you used to be.' : 'A line you lost is still alive in these waters. It has gone wild, and it is hungry.', e.dead ? '' : 'bad'); break;
     case 'extinct': if (loud) { const dead = bury(false); setTimeout(() => { if (sim.run?.over === 'lost') grave(dead); }, 3400); } break;
     case 'giant': S('alarm'); if (loud && set.shake) scene.cam.shake = 6; break;
-    case 'note': scene.text(e.x, e.y, e.t, ['unseen', 'free', 'curled up', 'stunned'].includes(e.t) ? '#ffe08a' : '#ff9a7c'); break;
+    case 'note': scene.text(e.x, e.y, e.t, ['unseen', 'free', 'curled up', 'stunned', 'it used to hunt you'].includes(e.t) ? '#ffe08a' : '#ff9a7c'); break;
     case 'burst': S('rumble'); scene.bits(e.x, e.y - 10, '#c8a86c', 40, 420); scene.blood(e.x, e.y - 20, '#a08450', 16, 160); if (set.shake) scene.cam.shake = 10; break;
     case 'mate': if (bot) { const g = bot.design(sim); sim.hatch(g); } else { mode = 'edit'; $('hud').hidden = true; document.body.classList.remove('playing'); size2(); editor.begin(sim, (g) => { sim.hatch(g); scene.snap(sim); write(); au.sfx.call(); show('play'); last = performance.now(); }); } break;
+    case 'runs': hint('runs', 'You are bigger than it now. It is the one that runs.'); if (e.was) hint('was', `${e.b.name} hunted you one sea ago. Now you can hunt it.`); break;
     case 'alarm': S('alarm'); hint('hunt', 'A hunter has seen you. Watch for it to draw back.'); break;
     case 'event': if (e.what === 'slide') { S('rumble'); if (loud) banner('The slope is giving way', 'Swim up.', 'bad'); } else if (loud && e.what === 'carcass') { hint('carcass', 'A carcass is sinking nearby. It may carry something new.'); } else if (loud && e.what === 'school') hint('school', 'A shoal is passing through. Easy hunting, or good cover.'); break;
     case 'shore': if (loud) { banner('Nothing here is bigger than you', sim.tier === LAST ? 'The way up is open. Swim to the light.' : 'The Cambrian is nearly over. Swim up to the light.'); S('grow'); } break;
