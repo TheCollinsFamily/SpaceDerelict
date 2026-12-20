@@ -277,3 +277,17 @@ Asked for while playing. In order:
 
 Measured: bots through the deep past in 3 to 8 minutes. Whole runs (`tune.cjs 30`): careful 26 of 30 won, hard step 22 of 30. A careful bot left in the ice dies four times by the end of wave 2.
 Guardrails: `tests/deep.test.ts`, `tests/ice.test.ts`, `tests/terror.test.ts`. Films cost $18.03 of pictures and clips this round (over the usual ten), plus about $2.87 before.
+
+## Fifteenth round: the deep past, closer and fuller (2026-12-20)
+
+Played in real time (`tools/cell.cjs`), the deep past was an empty screen: the camera sat far out, so your bubble was a speck, and food was spread over a field twice the size of the view, so most of the time there was nothing on screen. That is the opposite of Spore's cell stage, which is crowded and close.
+
+- **Camera closer**, tied to your size: you fill about a tenth of the screen's height, and it pulls back as you grow.
+- **The world kept near you** (1,500 to 950 units), and **food in patches**: letters and bacteria come in clumps of 3 to 8, so you graze a patch, then hunt the next. More letters around (70 to 100), more bacteria (42 to 56), fewer vents (5 to 3).
+- **Swallowing you can see**: what you eat is pulled into you and shrinks, then sits inside as a bubble that fades over three seconds (green for algae, gold for fat).
+- **The ringed hunter warns you**: it slows and a red ring tightens around it for most of a second before it lunges. Before, the lunge came with no sign.
+- **Far life**: dim shapes of cells and strands drift behind the play, so the water feels alive.
+- **Divisions cost more** (first life 40/56/72, the cell 60/78/96), because food is now easy to find. The test bot still gets through both stages in 5 to 6.5 minutes, with no deaths.
+
+Tried and taken out: a glow at the screen's edge as the ice and the dead water close in. It did not show in the screenshots.
+Frame rate in both stages: 60.

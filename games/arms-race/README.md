@@ -31,6 +31,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/parts.cjs`: every form on a body, every skin, every icon, as pages to look at. `node tools/years.cjs`: one sea in every kind of year.
 - `node tools/turns.cjs out.png anomalocaris,olenoides,me`: animals turning round, frame by frame. Look at it after any change to movement or drawing.
 - `node tools/store-shots.cjs`: the Steam screenshots. `python tools/art/capsules.py "Name"`: the Steam pictures. Store text and status: `promo/STEAM-PAGE.md`.
+- `node tools/cell.cjs [out] [prefix]`: both deep stages played in real time at the game's own speed, a picture every 1.5 s, with the frame rate.
 - `node tools/deep.cjs [out] [origin]`: the deep past as a player meets it, from the first death to the Cambrian. `node tools/ice.cjs [out]`: the ice waves. `node tools/terrors.cjs`: every terror.
 - `node tools/art/films.cjs clips o_rna1 ...` and `cut o_rna ...`: the ten origin films.
 - `node tools/trace.cjs omnidens 7`: what one giant does, frame by frame, in text.

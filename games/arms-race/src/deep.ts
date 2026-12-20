@@ -43,19 +43,20 @@ export const GUEST: Record<Guest, { name: string; from: string; does: string; sc
   spiro: { name: 'A spirochete', from: 'spiral bacteria', does: 'It wriggles at your edge: you turn faster and swim faster.', science: 'Lynn Margulis thought the whips of cells came from spirochetes that moved in. Almost nobody agrees now. It might have happened anyway.' },
 };
 export const STAGES = [
-  { title: 'First life', ma: 4000, where: 'A warm pore in a vent chimney, by one idea of it', need: [26, 36, 46], line: 'Nobody knows how life began. This is one guess, and the game tells you where it guesses.' },
-  { title: 'The cell', ma: 1800, where: 'Shallow water over the microbial mats', need: [40, 52, 64], line: 'The cells here are modern stand-ins. Fossil cells this old show little more than outlines.' },
+  { title: 'First life', ma: 4000, where: 'A warm pore in a vent chimney, by one idea of it', need: [40, 56, 72], line: 'Nobody knows how life began. This is one guess, and the game tells you where it guesses.' },
+  { title: 'The cell', ma: 1800, where: 'Shallow water over the microbial mats', need: [60, 78, 96], line: 'The cells here are modern stand-ins. Fossil cells this old show little more than outlines.' },
 ];
 
 export type Kind = 'base' | 'fat' | 'bact' | 'alga' | 'blue' | 'purple' | 'spiro' | 'cheat' | 'rival' | 'prey' | 'didi' | 'amoeba';
 export interface Thing { id: number; k: Kind; x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; t: number; got: number; stuck: boolean; c: number }
 export interface Vent { x: number; y: number; r: number }
 export interface Cell { x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; max: number; got: number; breath: number; dashT: number; hurt: number; cool: number; wrap: number; spin: number }
-export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'burst' } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } };
+export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'burst' } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } };
 export interface DeepInput { dx: number; dy: number; dash: boolean }
 
 const { abs, atan2, cos, floor, hypot, max, min, random, sin, PI } = Math, rnd = (a: number, b: number) => a + random() * (b - a), clamp = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v;
-const SPAN = 1500, FOOD: Partial<Record<Kind, number>> = { base: 1, fat: 1.4, bact: 1.5, alga: 2, blue: 1.6, purple: 1.6, spiro: 2, prey: 4, rival: 3, didi: 6, amoeba: 9, cheat: 0.6 };
+/** How far around you the world is kept: a little more than the screen, so that it is full. */
+const SPAN = 950, FOOD: Partial<Record<Kind, number>> = { base: 1, fat: 1.4, bact: 1.5, alga: 2, blue: 1.6, purple: 1.6, spiro: 2, prey: 4, rival: 3, didi: 6, amoeba: 9, cheat: 0.6 };
 let ids = 1;
 
 export class Deep {
@@ -78,15 +79,15 @@ export class Deep {
     if (stage === 1 && !this.guests.includes('mito')) this.guests.push('mito'); this.fill(true);
   }
   fill(all = false) {
-    const me = this.me, near = (n: number, k: (t: Thing) => boolean) => this.things.filter(k).length < n, put = (k: Kind, r: number, hp = 1) => { const a = random() * 2 * PI, d = all ? rnd(120, SPAN) : rnd(650, SPAN); this.things.push({ id: ids++, k, x: me.x + cos(a) * d, y: me.y + sin(a) * d, vx: 0, vy: 0, a: random() * 7, r, hp, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4) }); };
+    const me = this.me, near = (n: number, k: (t: Thing) => boolean) => this.things.filter(k).length < n, put = (k: Kind, r: number, hp = 1) => { const a = random() * 2 * PI, d = all ? rnd(90, SPAN) : rnd(560, SPAN); this.things.push({ id: ids++, k, x: me.x + cos(a) * d, y: me.y + sin(a) * d, vx: 0, vy: 0, a: random() * 7, r, hp, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4) }); };
     this.things = this.things.filter((t) => t.hp > 0 && hypot(t.x - me.x, t.y - me.y) < SPAN * 1.3); this.vents = this.vents.filter((v) => hypot(v.x - me.x, v.y - me.y) < SPAN * 1.5);
     if (this.stage === 0) {
-      for (let i = 0; i < 14; i++) if (near(this.is('soup') ? 105 : 70, (t) => t.k === 'base')) put('base', 5); for (let i = 0; i < 4; i++) if (near(18, (t) => t.k === 'fat')) put('fat', 7);
+      for (let i = 0; i < 4; i++) if (near(this.is('soup') ? 150 : 100, (t) => t.k === 'base')) this.clump('base', 5, 4 + floor(random() * 5), put); for (let i = 0; i < 4; i++) if (near(18, (t) => t.k === 'fat')) put('fat', 7);
       if (near(4 + this.div * 2, (t) => t.k === 'cheat')) put('cheat', 6); if (near(5 + this.div, (t) => t.k === 'rival')) put('rival', rnd(10, 18 + 6 * this.div));
       if (this.open && near(4, (t) => t.k === 'purple')) { put('purple', 9, 1); const p = this.things[this.things.length - 1], a = random() * 7, q = rnd(250, 650); p.x = me.x + cos(a) * q; p.y = me.y + sin(a) * q; }
-      while (this.vents.length < 5) { const a = random() * 7, d = all ? rnd(350, SPAN * 1.2) : SPAN * 1.3; this.vents.push({ x: me.x + cos(a) * d, y: me.y + sin(a) * d, r: rnd(150, 260) }); }
+      while (this.vents.length < 3) { const a = random() * 7, d = all ? rnd(350, SPAN * 1.2) : SPAN * 1.3; this.vents.push({ x: me.x + cos(a) * d, y: me.y + sin(a) * d, r: rnd(150, 260) }); }
     } else {
-      for (let i = 0; i < 8; i++) if (near(42, (t) => t.k === 'bact')) put('bact', 6); for (let i = 0; i < 4; i++) if (near(16, (t) => t.k === 'alga')) put('alga', 9);
+      for (let i = 0; i < 3; i++) if (near(56, (t) => t.k === 'bact')) this.clump('bact', 6, 3 + floor(random() * 4), put); for (let i = 0; i < 4; i++) if (near(16, (t) => t.k === 'alga')) put('alga', 9);
       for (const k of ['blue', 'purple', 'spiro'] as const) if (near(5, (t) => t.k === k)) put(k, 7);
       if (near(4 + this.div, (t) => t.k === 'prey')) put('prey', rnd(11, 16 + 3 * this.div), 2); if (near(2 + this.div, (t) => t.k === 'didi')) put('didi', rnd(24, 30 + 6 * this.div), 6 + this.div * 2); if (near(1 + floor(this.div / 2), (t) => t.k === 'amoeba')) put('amoeba', rnd(46, 60), 14);
     }
@@ -124,16 +125,18 @@ export class Deep {
         if (touch) { const mine = me.r + (this.is('lipid') ? 5 : 0) >= t.r || h.has('toxin'), k = dt * 3; if (mine) { t.r -= k; this.feed(k * 0.6, true); if (t.r < 6) { t.hp = 0; this.drop(t); } } else { me.got = max(0, me.got - k * 0.8); this.harm(dt * 0.25, t.x, t.y, false); } if (floor(t.t * 4) !== floor((t.t - dt) * 4)) this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine }); } break; }
       case 'prey': flee(300, 230); sp = 1; break;
       case 'bact': case 'blue': case 'purple': case 'spiro': flee(120, 40); sp = 0.4; if (t.k === 'purple' && this.open) { sp = 0.25; } break;
-      case 'didi': { const target = me.r < t.r * 1.25 && d < 380 && t.t % 8 < 4 ? me : this.near(t, ['prey', 'alga', 'bact'], 400); if (target) { const tx = target.x - t.x, ty = target.y - t.y, q = hypot(tx, ty) || 1, lunge = t.t % 3 < 0.5 && t.t > 0; ax += tx / q * (lunge ? 640 : 140); ay += ty / q * (lunge ? 640 : 140); if (target !== me && q < t.r + target.r) { (target as Thing).hp = 0; t.got++; } } sp = 1; if (touch && me.r < t.r * 1.25 && t.t > 0) { this.harm(1, t.x, t.y, true); t.t = -1; t.vx -= dx / d * 300; t.vy -= dy / d * 300; } break; }
+      case 'didi': { const target = me.r < t.r * 1.25 && d < 380 && t.t % 8 < 4 ? me : this.near(t, ['prey', 'alga', 'bact'], 400); if (target) { const tx = target.x - t.x, ty = target.y - t.y, q = hypot(tx, ty) || 1, lunge = t.t % 3 < 0.5 && t.t > 0, wind = t.t % 3 > 2.2, f = lunge ? 640 : wind ? 20 : 140; ax += tx / q * f; ay += ty / q * f; if (target !== me && q < t.r + target.r) { (target as Thing).hp = 0; t.got++; } } sp = 1; if (touch && me.r < t.r * 1.25 && t.t > 0) { this.harm(1, t.x, t.y, true); t.t = -1; t.vx -= dx / d * 300; t.vy -= dy / d * 300; } break; }
       case 'amoeba': if (me.r < t.r * 0.95) chase(380, 40); sp = 0.25; if (touch && me.r < t.r * 0.95) this.harm(dt * 1.3, t.x, t.y, false); break;
     }
     const k = 1 - Math.pow(0.05, dt); t.vx += (ax * (sp || 0.3) - t.vx) * k; t.vy += (ay * (sp || 0.3) - t.vy) * k; t.x += t.vx * dt; t.y += t.vy * dt; if (hypot(t.vx, t.vy) > 5) t.a = atan2(t.vy, t.vx);
     // Eaten.
     if (touch && t.hp > 0 && !t.stuck && t.k !== 'cheat' && t.k !== 'rival' && !(t.k === 'purple' && this.stage === 0) && t.r <= me.r * this.gulp) this.eat(t);
   }
+  /** Food comes in patches: one put, then a few more beside it. */
+  clump(k: Kind, r: number, n: number, put: (k: Kind, r: number) => void) { put(k, r); const a = this.things[this.things.length - 1]; for (let i = 1; i < n; i++) { put(k, r); const b = this.things[this.things.length - 1]; b.x = a.x + rnd(-70, 70); b.y = a.y + rnd(-70, 70); } }
   near(t: Thing, ks: Kind[], r: number) { let b: Thing | undefined, bd = r; for (const o of this.things) if (o !== t && o.hp > 0 && ks.includes(o.k)) { const d = hypot(o.x - t.x, o.y - t.y); if (d < bd) { bd = d; b = o; } } return b; }
   eat(t: Thing) {
-    t.hp = 0; this.feed((FOOD[t.k] ?? 1) * (this.has.has('copy') && (t.k === 'base' || t.k === 'fat') ? 1.5 : 1) * (this.has.has('mouth') ? 1.3 : 1), t.k === 'fat'); this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k });
+    t.hp = 0; this.feed((FOOD[t.k] ?? 1) * (this.has.has('copy') && (t.k === 'base' || t.k === 'fat') ? 1.5 : 1) * (this.has.has('mouth') ? 1.3 : 1), t.k === 'fat'); this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: t.r, c: t.c });
     // Something eaten that stays.
     const g: Guest | undefined = this.stage === 1 ? ({ purple: 'mito', blue: 'chloro', spiro: 'spiro' } as Partial<Record<Kind, Guest>>)[t.k] : undefined;
     if (g && random() < 0.1 && (g === 'mito' ? this.guests.filter((x) => x === 'mito').length < 4 : !this.guests.includes(g))) { this.guests.push(g); this.evs.push({ k: 'guest', g }); }
