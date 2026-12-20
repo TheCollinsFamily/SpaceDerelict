@@ -18,6 +18,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/walk.cjs`: every screen and every sea, real mouse, hidden muted browser, pictures into `notes/screens/` (about 35 s; name parts to run only those).
 - `node tools/play.cjs web` and `node tools/play.cjs desktop`: the first 50 seconds in real time through each launch path, mouse and keyboard only, no cheats.
 - `node tools/tune.cjs 16 1:1 9:1`: 16 whole Extinction runs by bots on ladder step 1 and on 9 (`step:care`). `node tools/tune.cjs worth 12 [keys]`: what each mutation and pair is worth by itself. Run both after touching a number in a mutation.
+- `node tools/shapes.cjs`: every shape, the editor wearing some, and a hunter's wind-up and rest. `node tools/tune.cjs reach`: how often each hunter's strike lands on a player who stands still and on one who steps aside.
 - `node tools/parts.cjs`: every form on a body, every skin, every icon, as pages to look at. `node tools/years.cjs`: one sea in every kind of year.
 - `node tools/turns.cjs out.png anomalocaris,olenoides,me`: animals turning round, frame by frame. Look at it after any change to movement or drawing.
 - `node tools/store-shots.cjs`: the Steam screenshots. `python tools/art/capsules.py "Name"`: the Steam pictures. Store text and status: `promo/STEAM-PAGE.md`.
@@ -26,7 +27,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 
 ## Code
 
-`src/data.ts` parts, animals, the eleven stretches of time and their 25 seas, answers, combinations, giants, beginnings. `src/forms.ts` the forms of the parts, skins and colors (data). `src/run.ts` mutations, pairs, conditions, ladder and deeds of the Extinction mode (data). `src/sim.ts` every rule, no browser code; `sim.run` is null in the endless game. `src/draw.ts` the picture.
+`src/data.ts` parts, animals, the eleven stretches of time and their 25 seas, answers, combinations, giants, beginnings. `src/shapes.ts` the outlines of a body (data). `src/forms.ts` the forms of the parts, skins and colors (data). `src/run.ts` mutations, pairs, conditions, ladder and deeds of the Extinction mode (data). `src/sim.ts` every rule, no browser code; `sim.run` is null in the endless game. `src/draw.ts` the picture.
 `src/editor.ts` the body editor. `src/main.ts` screens, input, saving. `src/keys.ts` the one key table. `src/pad.ts` the controller. `src/audio.ts` synthesized sound.
 `tools/art/` draws animals, bodies and parts through the RFab image API (`looks.cjs` says what each looks like; `raw/` has the originals). `tools/icons.cjs` measures the part icons.
 `tools/art/layers.cjs` draws each sea's middle distance, floor, ice and the logo. `tools/art/mutations.cjs` draws the mutation cards. `tools/art/films.cjs` makes the three films in `public/film/` (stills, clips, cut).
@@ -52,6 +53,8 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Calling a mate, the body editor: 43 parts in 4 sizes on sockets, girth and length handles, copy, full refund | BUILT |
 | Forms: 39 of the parts come in three forms at one price, chosen as pictures in the bar over a part; each gains and loses something | BUILT |
 | Skins (24) and second colors (12), free; parts take the skin's color at the root and turn into the second color at the tip | BUILT |
+| Shapes: 9 outlines for the body, free, each gains and loses something; the handles still fatten or thin it | BUILT |
+| Ordinary hunters draw back and glow before they strike; a dodge pays back breath, slows the water for an instant and leaves the hunter open | BUILT |
 | The kind of year shows in the water (15 of the 18 kinds) | BUILT |
 | Siblings that swim with you and take over when you die | BUILT |
 | Growing, the camera pulling back, giants becoming food | BUILT |

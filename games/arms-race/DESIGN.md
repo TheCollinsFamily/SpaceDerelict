@@ -131,3 +131,16 @@ Decisions:
 Measured (bots): Gentle won 16 of 16, Fair 21 of 32, Hard 8 3 of 16. Alone, over three seas, the new mutations are worth 0.8 to 1.3 times none, the new pairs up to 1.9. Splitting and Scar tissue pay in eggs and DNA, which that measure does not see. 60 frames a second at 2560 x 1440.
 
 The speed tool used to set health to a million, and the HUD draws one heart each: its old numbers (52 to 58) were mostly that.
+
+## Seventh round: a fight you can read, and a body with a shape (2026-12-20)
+
+Hourly round. Weak after round 6: care did not pay, and every body was one oval.
+
+- **Why care did not pay.** Giants warned before a strike; ordinary hunters did not, and biting a tired one woke it. There was nothing to read and nothing to gain. Now a hunter draws back, glows and opens its mouth (0.62 s on Fair, 0.42 s at the top of the ladder). For the last 0.3 s it has chosen its line: moving then is what saves you. A miss gives a dash of breath back and leaves the hunter spent for about 2.6 s, taking 1.6 times the damage, and bites no longer wake it. A hunter that misses a plant eater lets it go. A strike that lands does 3.8, not 2.
+- Same light as a giant's warning, so one thing is learned once.
+- **Shapes are free, and the oval is still what follows the first animal** (Collins asked for that oval). Each of the other eight gains one thing and loses one. They multiply the back and the belly separately, so sockets, handles and skins all still work.
+- Fixed: an animal hit twice in the instant it died paid out twice; a lost line could give two mutations.
+
+Measured (`tools/tune.cjs`): a strike lands on a still player 99 times in 100, on one who steps aside 36. Fair, before: careful pilots won 31 of 48 with 4.4 deaths, careless 30 of 48 with 4.3. After: careful 57 of 80, careless 27 of 56. The careful bot had to learn to dodge for this; that same bot on the old rules won 22 of 32 with 4.1 deaths, so part of the gap is the rules' and part is a pilot who uses them. Hard 8, careful: 10 of 32. One batch of 24 is worth little: careless bots won 13 of 24 and then 28 of 32 on the same rules (strike 2.8), so the strike was raised and measured on 56 and 80 runs. `tests/runs.test.ts` now compares deaths a minute, which hardly vary, instead of wins.
+
+Guardrails: `tests/strike.test.ts`, and careless play must cost at least a third more deaths a minute in `tests/runs.test.ts`.

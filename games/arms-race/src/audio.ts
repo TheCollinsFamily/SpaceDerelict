@@ -32,6 +32,7 @@ export const sfx = {
   hurt: () => { tone(170, 0.32, 0.4, 'sawtooth', 62); hiss(0.2, 0.5, 500, 0.7, 130); },
   block: () => { tone(620, 0.14, 0.2, 'square', 420); hiss(0.07, 0.3, 3000, 3); },
   dash: () => hiss(0.34, 0.35, 420, 0.8, 1500),
+  dodge: () => hiss(0.5, 0.3, 1500, 1.2, 260),
   shock: () => { for (let i = 0; i < 5; i++) tone(700 + Math.random() * 1600, 0.1, 0.12, 'sawtooth', 120, i * 0.045); hiss(0.35, 0.45, 3800, 0.6, 700); },
   part: () => [392, 523, 659, 784].forEach((f, i) => tone(f, 0.5, 0.13, 'triangle', f, i * 0.09)),
   log: () => { tone(659, 0.4, 0.07, 'sine'); tone(988, 0.6, 0.05, 'sine', 988, 0.12); },

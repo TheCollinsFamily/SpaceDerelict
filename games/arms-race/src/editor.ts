@@ -4,8 +4,9 @@
  * thinner there; the end of the ruler makes it longer.
  */
 import { ANSWER, AnswerKey, BEAST, costOf, GROUPS, KITS, kitsOf, MEMORY, PART, PARTS, PartKey, Placed, PLAN, SCALE, SIZES } from './data';
-import { addPart, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, girthAt, oval, refuses, room, settle, Sim, skin, sockets, socketS, spotFor, stats, taken, works } from './sim';
+import { addPart, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, oval, refuses, room, settle, Sim, skin, sockets, socketS, spotFor, stats, taken, works } from './sim';
 import { drawBeast, drawBody, drawPart, dyeOf, icon, pic, preload, SKIN_ART, straight } from './draw';
+import { SHAPES, shapeOf } from './shapes';
 import { formOf, FORMS, nameOf, SKIN, SKINS, TRIMS } from './forms';
 import { sfx } from './audio';
 
@@ -30,15 +31,26 @@ export class Editor {
     addEventListener('wheel', (e) => { if (!this.open || (e.target !== cv && !this.drag)) return; const d = -Math.sign(e.deltaY); if (this.drag) { this.resize(this.drag.p, d, -1); return; } if (this.hover >= 0) { this.resize(this.g.parts[this.hover], d, this.hover); return; } const i = this.station(); if (i >= 0) this.fatten(i, this.g.girth[i] + d * 0.06); }, { passive: true });
     ($('ed-hue') as HTMLInputElement).oninput = (e) => { this.g.hue = +(e.target as HTMLInputElement).value; this.recolor(); };
     ($('ed-len') as HTMLInputElement).oninput = (e) => this.stretch(+(e.target as HTMLInputElement).value / 100);
-    $('ed-undo').onclick = () => { this.g = cloneGenome(this.from); this.pick(-1); this.sliders(); this.skins(); this.recolor(); this.refresh(); sfx.ui(); };
+    $('ed-undo').onclick = () => { this.g = cloneGenome(this.from); this.pick(-1); this.sliders(); this.shapes(); this.skins(); this.recolor(); this.refresh(); sfx.ui(); };
     $('ed-go').onclick = () => { if (this.problem()) return; this.close(); this.done(this.g); };
     const t = (id: string, go: (p: Placed, i: number) => void) => { $(id).onclick = () => { const p = this.g.parts[this.sel]; if (p) go(p, this.sel); }; };
     t('tb-less', (p, i) => this.resize(p, -1, i)); t('tb-more', (p, i) => this.resize(p, 1, i)); t('tb-left', (p) => { p.rot -= 0.2; sfx.ui(); }); t('tb-right', (p) => { p.rot += 0.2; sfx.ui(); }); t('tb-copy', (p) => this.copy(p)); t('tb-off', (_p, i) => this.off(i));
   }
   begin(s: Sim, done: (g: Genome) => void) {
     this.s = s; this.from = oval(s.me.g, s.tier); this.g = cloneGenome(this.from); this.done = done; this.open = true; this.drag = this.grip = null; this.sel = this.hover = -1; this.info = null; this.flash = 0; this.morph = s.me.g.first ? 2.4 : 0; $('editor').hidden = false;
-    this.sliders(); this.skins(); preload(SKIN_ART).then(() => this.open && this.skins()); this.cards(); this.refresh(); $('ed-title').textContent = s.me.g.first ? 'The first change' : `Generation ${s.gen + 1}`;
+    this.sliders(); this.shapes(); this.skins(); preload(SKIN_ART).then(() => this.open && this.skins()); this.cards(); this.refresh(); $('ed-title').textContent = s.me.g.first ? 'The first change' : `Generation ${s.gen + 1}`;
     $('ed-sub').textContent = s.me.g.first ? `Your line leaves ${began(this.g).name} behind. From here its body is yours to build.` : `${PLAN[this.g.plan].kin} line. ${PLAN[this.g.plan].perk}.`; this.show(null); this.pick(-1); this.sea(); this.kits();
+  }
+  /** The outlines a body can have, as small silhouettes. */
+  shapes() {
+    const box = $('ed-shapes'), now = shapeOf(this.g); box.innerHTML = ''; $('ed-shape').textContent = now.name;
+    for (const o of SHAPES) {
+      const b = document.createElement('button'), c = document.createElement('canvas'); c.width = 120; c.height = 60; const x = c.getContext('2d')!, t: Genome = { plan: this.g.plan, hue: 0, len: 1, girth: [1, 1, 1, 1, 1], parts: [], shape: o.key }; x.fillStyle = '#e8dcc0'; x.beginPath();
+      for (let i = 0; i <= 60; i++) x.lineTo(8 + i / 60 * 104, 30 - skin(t, i / 60, -1) * 108); for (let i = 60; i >= 0; i--) x.lineTo(8 + i / 60 * 104, 30 + skin(t, i / 60, 1) * 108); x.fill();
+      b.append(c); b.className = o === now ? 'on' : ''; b.title = o.name; b.setAttribute('aria-label', o.name + '. ' + o.does);
+      b.onpointerenter = () => { this.info = null; $('ed-info').innerHTML = `<h4>${o.name}</h4><p>${o.does}</p><p class="dimmer">Costs nothing. The dots in the body still fatten or thin it.</p><p class="sci">${o.science}</p>`; };
+      b.onclick = () => { if (o.key === 'oval') delete this.g.shape; else this.g.shape = o.key; sfx.snap(); this.shapes(); this.refresh(); }; box.append(b);
+    }
   }
   /** The skins, and the colors the parts end in. They cost nothing and change nothing but looks. */
   skins() {
@@ -171,7 +183,7 @@ export class Editor {
     if (held) { c.save(); c.translate(this.mx, this.my); c.globalAlpha = 0.85; const p = this.drag!.p; drawPart(c, { ...p, side: PART[p.k].belly ? 1 : -1, s: 0.9 }, U, dyeOf(this.g), { phase: this.time * 2, bite: 0 }); c.restore(); if (typeof q === 'string') { c.fillStyle = '#ff9a7c'; c.textAlign = 'center'; c.font = `500 ${Math.round(H * 0.019)}px Bahnschrift, "Segoe UI", sans-serif`; c.fillText(q, this.mx, this.my - U * 0.16); } }
     // The ruler under it is its real size now, and its end is the length handle.
     const cm = this.s.cm(), r = this.ruler(), hot = !this.drag && (this.grip === 'len' || this.handle() === 'len'); c.strokeStyle = 'rgba(232,220,192,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(r.a, r.y - 7); c.lineTo(r.a, r.y + 7); c.moveTo(r.a, r.y); c.lineTo(r.b, r.y); c.stroke(); this.knob(c, r.b, r.y, hot, px, true); c.fillStyle = '#e8dcc0'; c.textAlign = 'center'; c.font = `500 ${Math.round(H * 0.018)}px Bahnschrift, "Segoe UI", sans-serif`; c.fillText(size(cm * this.g.len), cx, r.y + H * 0.033);
-    if (!this.drag) { const on = this.station() >= 0 || !!this.grip; for (let i = 0; i < 5; i++) { const x = this.hx(i, cx, L), h = this.grip && this.grip !== 'len' ? this.grip.i === i : this.hover < 0 && this.handle() === i; if (h) { const e = U * 0.14 * girthAt(this.g, i / 4); c.strokeStyle = 'rgba(255,233,168,.75)'; c.lineWidth = 1.5 * px; c.setLineDash([5, 6]); c.beginPath(); c.moveTo(x, cy - e); c.lineTo(x, cy + e); c.stroke(); c.setLineDash([]); } c.globalAlpha = (h ? 1 : on ? 0.8 : 0.34) * body; this.knob(c, x, cy, h, px, false); } c.globalAlpha = 1; }
+    if (!this.drag) { const on = this.station() >= 0 || !!this.grip; for (let i = 0; i < 5; i++) { const x = this.hx(i, cx, L), h = this.grip && this.grip !== 'len' ? this.grip.i === i : this.hover < 0 && this.handle() === i; if (h) { const e = skin(this.g, i / 4, -1) * L, e1 = skin(this.g, i / 4, 1) * L; c.strokeStyle = 'rgba(255,233,168,.75)'; c.lineWidth = 1.5 * px; c.setLineDash([5, 6]); c.beginPath(); c.moveTo(x, cy - e); c.lineTo(x, cy + e1); c.stroke(); c.setLineDash([]); } c.globalAlpha = (h ? 1 : on ? 0.8 : 0.34) * body; this.knob(c, x, cy, h, px, false); } c.globalAlpha = 1; }
     if (this.sel >= 0 && this.g.parts[this.sel]) { const p = this.g.parts[this.sel], o = this.pos(p), el = $('ed-tool'), far = U * (0.14 + 0.15 * SCALE[p.size]) / px; el.style.left = clamp(o.x / px, 300, W / px - 300) + 'px'; el.style.top = clamp(o.y / px + (p.side > 0 ? far : -far), 90, H / px - 190) + 'px'; $('tb-size').textContent = SIZES[p.size]; }
     if (this.flash > 0) { this.flash -= dt; $('ed-warn').style.opacity = String(Math.min(1, this.flash)); } else $('ed-warn').style.opacity = '0';
   }

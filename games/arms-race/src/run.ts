@@ -142,7 +142,7 @@ export const COND = Object.fromEntries(CONDS.map((x) => [x.key, x])) as Record<C
 export const LADDER: { name: string; rule: string }[] = [
   { name: 'Gentle', rule: 'Half damage, slower hunters, and five eggs.' },
   { name: 'Fair', rule: 'Three eggs, and a sea that means it.' },
-  { name: 'Hard 1', rule: 'Hunters are faster.' },
+  { name: 'Hard 1', rule: 'Hunters are faster, and strike with less warning.' },
   { name: 'Hard 2', rule: 'One egg fewer.' },
   { name: 'Hard 3', rule: 'Giants have a third more health.' },
   { name: 'Hard 4', rule: 'The sea has already begun to answer you.' },

@@ -5,6 +5,7 @@
  */
 import { ANSWERS, AnswerKey, BASIC, BEAST, Beast, BODIES, costOf, KIN, KitKey, kitsOf, LAST, MEMORY, NEED, PART, PartKey, Placed, PlanKey, POWER, RATIO, SCALE, SHORE, SITES, SPREAD, Start, START, STYLE, Tier, TIERS } from './data';
 import { biteOf, COAT, eats, formOf, FORMS, powerOf, StatKey, tag } from './forms';
+import { shapeOf, SHAPES } from './shapes';
 import { COND, CondKey, CONDS, DEAL, FeatKey, From, MUT, MutKey, PACE, PAIRS, PairKey, pairOf, Relict, Run } from './run';
 export type { Placed };
 
@@ -21,7 +22,7 @@ export const angDiff = (a: number, b: number) => { let d = (a - b) % (2 * PI); i
  * sockets it covers. rot is added to the way the skin faces there.
  * first: the painted animal of the first generation. It carries no visible parts; it can do what its START says. as: which start, if not the plan's own.
  */
-export interface Genome { plan: PlanKey; as?: string; first?: boolean; hue: number; len: number; girth: number[]; parts: Placed[]; /** The skin it wears, if not its plan's own, and how far its parts' second color is turned. */ skin?: string; trim?: number; /** Sockets beyond the usual, on each side. */ more?: number }
+export interface Genome { plan: PlanKey; as?: string; first?: boolean; hue: number; len: number; girth: number[]; parts: Placed[]; /** The skin it wears, if not its plan's own, and how far its parts' second color is turned. */ skin?: string; trim?: number; /** Its outline, if not the oval. */ shape?: string; /** Sockets beyond the usual, on each side. */ more?: number }
 /** The outline of the painted skin. */
 export const rigOf = (g: Genome) => BODIES[g.skin ?? g.plan] ?? BODIES[g.plan];
 export const newGenome = (start: string): Genome => ({ plan: START[start].key, ...(START[start].id === START[start].key ? {} : { as: start }), first: true, hue: 0, len: 1, girth: [1, 1, 1, 1, 1], parts: [] });
@@ -34,12 +35,12 @@ export const live = (g: Genome): Placed[] => g.first ? began(g).born : g.parts;
 export const oval = (g: Genome, tier: number): Genome => { if (!g.first) return settle(cloneGenome(g), tier); const n = cloneGenome(g); delete n.first; n.parts = JSON.parse(JSON.stringify(began(g).born)); const coat = COAT[began(g).id]; if (coat) n.skin = coat; return settle(n, tier); };
 export const genomeCost = (g: Genome) => live(g).reduce((a, p) => a + costOf(p.k, p.size), 0);
 const TAPER = (s: number) => 1.1 - 0.42 * pow(abs(2 * s - 1), 2.6);
-export const girthAt = (g: Genome, s: number) => { const x = clamp(s, 0, 1) * 4, i = min(3, floor(x)); return (g.girth[i] + (g.girth[i + 1] - g.girth[i]) * (x - i)) * TAPER(clamp(s, 0, 1)); };
+export const girthAt = (g: Genome, s: number) => { const x = clamp(s, 0, 1) * 4, i = min(3, floor(x)), t = x - i, v = g.girth, p = v[max(0, i - 1)], q = v[i], r = v[i + 1], u = v[min(4, i + 2)]; return clamp(0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - u) * t * t + (3 * q - p - 3 * r + u) * t * t * t), 0.5, 1.85) * TAPER(clamp(s, 0, 1)); };
 /** Distance from the middle line to the skin, as a share of body length. */
 export function skin(g: Genome, s: number, side: number) {
   if (!side) return 0; if (g.first) return RATIO[began(g).beast] * 0.3;
   const r = rigOf(g), x = clamp(s, 0, 1) * 16, i = min(15, floor(x)), f = x - i, a = side < 0 ? r.top : r.bot, v = a[i] + (a[i + 1] - a[i]) * f;
-  return (side < 0 ? 0.5 - v : v - 0.5) * (r.h / r.w) * girthAt(g, s) / g.len;
+  const o = shapeOf(g), t = o.top(s), b = o.bot(s), y = (v * (t + b) - t) / 2; return side * y * (r.h / r.w) * girthAt(g, s) / g.len;
 }
 
 // ── Sockets: where parts go ──────────────────────────────────────────────────
@@ -98,18 +99,22 @@ export function stats(g: Genome, tier: number): Stats {
   // What the forms of the parts add and take.
   const ADD = new Set<StatKey>(['hp', 'spines', 'plates', 'slip', 'flinch', 'venom', 'feel']), sum: Partial<Record<StatKey, number>> = {};
   for (const p of parts) { const x = formOf(p)?.x; if (x) for (const k of Object.keys(x) as StatKey[]) sum[k] = (sum[k] ?? 0) + x[k]! * POWER[p.size] / 1.8; }
+  if (!g.first) { const x = shapeOf(g).x; for (const k of Object.keys(x) as StatKey[]) sum[k] = (sum[k] ?? 0) + x[k]!; }
   for (const k of Object.keys(sum) as StatKey[]) if (ADD.has(k)) out[k] = k === 'feel' ? max(out.feel, min(1700, sum.feel!)) : max(k === 'hp' ? 3 : 0, k === 'hp' ? Math.round(out.hp + sum.hp!) : out[k] + sum[k]!); else out[k] *= clamp(1 + sum[k]!, 0.7, 1.35);
   out.flinch = min(0.45, out.flinch); out.hide = max(0.5, out.hide); if (kits.has('drive')) out.speed *= 1.1; if (kits.has('picture')) out.sight *= 1.25; return out;
 }
 /** Damage a second of every mouth, for the editor. */
 export const biteRate = (g: Genome, tier: number, st = stats(g, tier)) => live(g).reduce((a, p) => { const b = biteOf(p); return b ? a + b[0] * POWER[p.size] / 1.8 / b[1] : a; }, 0) * st.bite / st.snap;
 
+/** Seconds a hunter draws back before a strike, what a strike does, and how much more a spent hunter feels a bite. */
+const COIL: Record<Difficulty, number> = { easy: 0.75, normal: 0.62, hard: 0.54 }, LOCK = 0.3, STRIKE = 3.8, OPEN = 1.6;
+
 // ── Things in the water ──────────────────────────────────────────────────────
 export interface V { x: number; y: number }
 export const NODES = 14;
 /** A body made of parts: the player, its mate, its brood. (x, y) is the snout; spine[0] the snout, the last one the tail. */
 export interface Body { x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; g: Genome; st: Stats; hp: number; spine: V[]; phase: number; hurt: number; bite: number; cool: Record<number, number>; dashT: number; breath: number; charge: number; shockT: number; stun: number; poison: number; born: number; target?: V; alive: boolean }
-export interface Npc { id: number; b: Beast; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; hp: number; max: number; phase: number; state: 'calm' | 'flee' | 'hunt' | 'lunge' | 'tired'; t: number; hurt: number; stun: number; poison: number; bite: number; apex: boolean; tx: number; ty: number; peace: number; prey?: Npc; seen: number; frozen: boolean; slow: number;
+export interface Npc { id: number; b: Beast; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; hp: number; max: number; phase: number; state: 'calm' | 'flee' | 'hunt' | 'coil' | 'lunge' | 'tired'; t: number; hurt: number; stun: number; poison: number; bite: number; apex: boolean; tx: number; ty: number; peace: number; prey?: Npc; seen: number; frozen: boolean; slow: number;
   /** Seconds it is still gripped by your tentacles, and seconds a wound goes on bleeding. */
   held: number; bleed: number;
   /** Its own armor: what its kind has, or what its line has grown in answer to the player (wears). */
@@ -125,7 +130,7 @@ export interface Cloud { x: number; y: number; r: number; t: number; ink?: boole
 export type Ev =
   | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other'; clink?: boolean; blood: string }
   | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey } | { k: 'log'; b: Beast }
-  | { k: 'hurt'; x: number; y: number; n: number; by: string } | { k: 'block'; x: number; y: number; why: string } | { k: 'dash' } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
+  | { k: 'hurt'; x: number; y: number; n: number; by: string } | { k: 'block'; x: number; y: number; why: string } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
   | { k: 'grow'; tier: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean }
   | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'burst'; x: number; y: number }
   | { k: 'draft' } | { k: 'mut'; m: MutKey; pair?: PairKey } | { k: 'feat'; f: FeatKey } | { k: 'egg'; n: number } | { k: 'extinct'; by: string } | { k: 'relict'; name: string; dead?: boolean } | { k: 'tail' };
@@ -172,6 +177,8 @@ export class Sim {
   get pairs() { return PAIRS.filter((p) => this.pa.has(p.key)); }
   private tally() { this.mu = new Set(this.run?.muts ?? []); this.pa = new Set(PAIRS.filter((p) => p.of.every((k) => this.mu.has(k))).map((p) => p.key)); }
   /** How hard the sea is: the three settings of the endless game, or the step of the ladder. */
+  /** Seconds a hunter draws back before it strikes: less of a warning higher up the ladder. */
+  get coil() { const r = this.run; return r ? r.level === 0 ? COIL.easy : r.level >= 8 ? 0.42 : r.level >= 2 ? COIL.hard : COIL.normal : COIL[this.diff]; }
   get D(): { hurt: number; speed: number; lose: number } { const r = this.run; if (!r) return DIFF[this.diff]; return r.level === 0 ? DIFF.easy : { hurt: (r.level >= 8 ? 1.9 : 1.5) * (0.95 + 0.14 * this.tier), speed: r.level >= 2 ? 1.12 : 1.04, lose: r.level >= 6 ? 1 : 0.5 }; }
   /** Food needed to outgrow this sea. */
   get need() { return NEED[this.tier] * (this.run ? PACE[this.tier] * (this.m('hurry') ? 0.8 : 1) * (this.cond === 'thin' ? 0.75 : 1) : 1); }
@@ -394,8 +401,9 @@ export class Sim {
     return false;
   }
   harm(n: Npc, dmg: number, mine: boolean, dir: number, how?: AnswerKey) {
-    if (n.apex && mine) dmg *= n.state === 'tired' || n.stun > 0 ? 1.5 : 0.1; n.hp -= dmg; n.hurt = 0.25; n.peace = 0; n.seen = 3;
-    if (n.b.life !== 'fixed') { const push = 60 / (n.len / 90); n.vx += cos(dir) * push; n.vy += sin(dir) * push; if (n.b.hunts) { if (n.state !== 'lunge' && !n.move && !(n.apex && n.state === 'tired')) { n.state = n.hp < n.max * 0.22 && !n.apex ? 'flee' : 'hunt'; n.t = 4; } } else { n.state = 'flee'; n.t = 4; } }
+    if (n.hp <= 0) return; // Dead already this instant: it dies, and pays, once.
+    if (n.apex && mine) dmg *= n.state === 'tired' || n.stun > 0 ? 1.5 : 0.1; else if (mine && n.b.hunts && n.state === 'tired') dmg *= OPEN; n.hp -= dmg; n.hurt = 0.25; n.peace = 0; n.seen = 3;
+    if (n.b.life !== 'fixed') { const push = 60 / (n.len / 90); n.vx += cos(dir) * push; n.vy += sin(dir) * push; if (n.b.hunts) { if (n.state !== 'lunge' && n.state !== 'coil' && n.state !== 'tired' && !n.move) { n.state = n.hp < n.max * 0.22 && !n.apex ? 'flee' : 'hunt'; n.t = 4; } } else { n.state = 'flee'; n.t = 4; } }
     if (n.hp > 0) return;
     n.hp = 0; if (n.g) { this.lostLine(n); return; } this.evs.push({ k: 'kill', x: n.x, y: n.y, b: n.b, len: n.len, a: n.a, mine, apex: n.apex });
     const c = clamp(Math.round(n.len / 30), 1, n.apex ? 16 : 8);
@@ -464,21 +472,23 @@ export class Sim {
     n.held = max(0, n.held - dt); if (n.bleed > 0) { n.bleed -= dt; n.hp -= dt * (n.apex ? 0.5 : 0.75) * (this.m('dirty') ? 1 + this.tier * 0.22 : 1); if (this.pair('thread') && this.deadT <= 0 && this.me.hp < this.me.st.hp) this.me.hp += dt * 0.22; if (random() < dt * 5) this.evs.push({ k: 'bite', x: n.x, y: n.y, n: 0, by: 'other', blood: b.blood }); if (n.hp <= 0) { n.hp = 0.01; this.harm(n, 1, true, 0); return; } }
     if (b.life === 'fixed') { n.mx = n.x; n.my = n.y; return; }
     if (n.stun > 0) { n.vx *= pow(0.1, dt); n.vy *= pow(0.1, dt); n.x += n.vx * dt; n.y += n.vy * dt; for (const p of n.spine) { p.x += n.vx * dt; p.y += n.vy * dt; } n.mx = n.x; n.my = n.y; return; }
-    const D = this.D, alive = this.deadT <= 0 && !(this.hidden && n.state !== 'hunt' && n.state !== 'lunge'), dx = me.x - n.x, dy = me.y - n.y, d = hypot(dx, dy), sight = (n.apex ? 620 : 470) * (me.st.hunts ? 1 : 0.8) * me.st.hide * (me.st.stalk && me.y > FLOOR - 280 ? me.st.kits.has('low') ? 0.4 : 0.62 : 1) * (me.st.glow ? 1.1 : 1) * (this.T.water.notice ?? 1) * (1 + 0.13 * this.has('aim')), mine = me.len / n.len;
+    const D = this.D, alive = this.deadT <= 0 && !(this.hidden && n.state !== 'hunt' && n.state !== 'coil' && n.state !== 'lunge'), dx = me.x - n.x, dy = me.y - n.y, d = hypot(dx, dy), sight = (n.apex ? 620 : 470) * (me.st.hunts ? 1 : 0.8) * me.st.hide * (me.st.stalk && me.y > FLOOR - 280 ? me.st.kits.has('low') ? 0.4 : 0.62 : 1) * (me.st.glow ? 1.1 : 1) * (this.T.water.notice ?? 1) * (1 + 0.13 * this.has('aim')), mine = me.len / n.len;
     const base = clamp(95 + 45 * pow(n.len / 100, 0.3) + this.tier * 4, 70, 190) * (this.cond === 'cold' && b.hunts ? 0.78 : 1) * (this.cond === 'warm' && b.hunts ? 1.05 : 1);
     if (this.m('stench') && b.hunts && !n.apex && !n.g && alive && d < 380 && mine > 0.87 && n.state !== 'flee' && n.state !== 'lunge') { n.state = 'flee'; n.t = 2; }
     let tx = n.tx, ty = n.ty, sp = base * 0.45, turn = b.hunts ? 2.9 : 2.2;
     const g = n.apex ? this.fight(n, dt, d, alive, base) : null; if (g === 'held') { n.mx = n.x; n.my = n.y; return; }
     if (g) ({ tx, ty, sp, turn } = g);
     else if (b.hunts) {
-      if (n.state === 'lunge') { sp = base * 2.35 * D.speed; const aim = this.has('aim'); turn = 1.3 + 0.6 * aim; tx = n.x + cos(n.a) * 100; ty = n.y + sin(n.a) * 100; if (aim && alive) { tx = me.spine[3].x; ty = me.spine[3].y; } if (n.t <= 0) { n.state = 'tired'; n.t = (n.apex ? 1.7 : 2.1) - 0.2 * aim; if (alive && d < 320) this.push('aim', 0.8); } }
+      // Before it strikes it draws back, and everyone can see it. For the last part of that it has chosen its line, and moving then is what saves you.
+      if (n.state === 'coil') { sp = -base * 0.5; turn = 2.4; if (!alive) { n.state = 'calm'; n.t = 1; } else if (n.t > LOCK) { tx = me.spine[3].x; ty = me.spine[3].y; } else { tx = n.x + cos(n.a) * 300; ty = n.y + sin(n.a) * 300; n.w *= 0.8; } if (n.t <= 0 && n.state === 'coil') { n.state = 'lunge'; n.t = 0.62; const v = base * 1.5 * D.speed; n.vx = cos(n.a) * v; n.vy = sin(n.a) * v; } }
+      else if (n.state === 'lunge') { sp = base * 2.35 * D.speed; const aim = this.has('aim'); turn = 1.3 + 0.6 * aim; tx = n.x + cos(n.a) * 100; ty = n.y + sin(n.a) * 100; if (aim && alive) { tx = me.spine[3].x; ty = me.spine[3].y; } if (n.t <= 0) { n.state = 'tired'; n.t = (n.apex ? 1.7 : 2.1) - 0.2 * aim; if (alive && d < n.len * 0.5 + 260) { this.push('aim', 0.8); if (!n.apex) this.dodged(n); } } }
       else if (n.state === 'tired') { sp = base * 0.22; if (n.t <= 0) { n.state = 'calm'; n.t = 1; } }
       else if (n.state === 'flee') { tx = n.x - dx; ty = n.y - dy; sp = base * 1.2; if (n.t <= 0) n.state = 'calm'; }
       else if (alive && n.peace <= 0 && d < sight * (n.state === 'hunt' ? 1.5 : 1) && mine < (n.apex ? 2 : 1.5)) {
         if (n.state !== 'hunt') { n.state = 'hunt'; if (n.seen <= 0) this.evs.push(n.apex ? { k: 'giant', b } : { k: 'alarm', b }); }
         n.seen = 6; const aim = me.spine[4]; tx = aim.x + me.vx * 0.25; ty = aim.y + me.vy * 0.25; sp = base * 1.06 * D.speed;
         // A giant fights in its own way only, except a digger whose prey is too far above the sand to come up under.
-        if ((!n.apex || (STYLE[b.id] === 'burrow' && me.y <= FLOOR - 950)) && d < n.len * 0.5 + 170 && abs(angDiff(atan2(ty - n.y, tx - n.x), n.a)) < 0.4) { n.state = 'lunge'; n.t = 0.55; }
+        if ((!n.apex || (STYLE[b.id] === 'burrow' && me.y <= FLOOR - 950)) && d < n.len * 0.5 + 170 && abs(angDiff(atan2(ty - n.y, tx - n.x), n.a)) < 0.4) { n.state = 'coil'; n.t = this.coil; n.seen = 6; this.evs.push({ k: 'coil', b }); }
       } else {
         n.state = 'calm';
         if (!n.prey || n.prey.hp <= 0 || hypot(n.prey.x - n.x, n.prey.y - n.y) > 700) n.prey = random() < dt * 0.35 ? this.npcs.find((o) => o !== n && !o.b.hunts && o.b.life !== 'fixed' && !o.hard && o.len < n.len * 0.8 && hypot(o.x - n.x, o.y - n.y) < 520) : undefined;
@@ -512,6 +522,8 @@ export class Sim {
     }
     n.mx = n.x; n.my = n.y; if (n.y > this.anoxia && b.life !== 'crawl') n.ty = n.y - 500; if (n.y < this.lid + 60) { n.ty = this.lid + 420; n.vy += 260 * dt; n.y += 60 * dt; }
   }
+  /** A strike that went past: the dash is paid back, and a line that bites nothing back is let go. */
+  dodged(n: Npc) { const me = this.me; me.breath = min(1, me.breath + 0.34); n.t += 0.5; if (!me.st.hunts) { n.peace = 6; } this.evs.push({ k: 'dodge', x: me.x, y: me.y }); }
   wander(n: Npc) { n.t = rnd(2, 6); const a = rnd(0, 6.28), d = rnd(150, 520); n.tx = n.x + cos(a) * d; n.ty = clamp(n.y + sin(a) * d * 0.6, max(TOP, this.lid) + 150, min(FLOOR - 160, this.anoxia - 120)); }
 
   /** Hunters' mouths on you and yours; your spines on everybody. */
@@ -527,7 +539,7 @@ export class Sim {
         if (n.b.hunts && n.bite <= 0 && n.stun <= 0 && (n.state === 'lunge' || n.state === 'hunt')) {
           const mx = n.spine[0].x - cos(n.a) * n.len * 0.06, my = n.spine[0].y - sin(n.a) * n.len * 0.06, r = clamp(n.len * RATIO[n.b.id] * 0.36, 12, 70);
           const hit = c.spine.find((p, i) => i % 2 === 0 && hypot(p.x - mx, p.y - my) < r + c.len * 0.06);
-          if (hit) { n.bite = 1.1; this.hurt(c, (n.apex ? 0.88 * (n.move === 'burst' || (n.move === 'rush' && STYLE[n.b.id] !== 'dart') ? STYLE[n.b.id] === 'reach' ? 1.8 : 1.5 : 1.2) * (this.tier < 4 ? 0.85 : 1) : n.state === 'lunge' ? 2 : 1) * (1 + this.might * 0.14), n.b.name, mx, my, true, n); if (c.st.venom) { n.poison = max(n.poison, 2.2 * c.st.venom); } if (n.state === 'lunge') { n.state = 'tired'; n.t = 1.9; } }
+          if (hit) { n.bite = 1.1; this.hurt(c, (n.apex ? 0.88 * (n.move === 'burst' || (n.move === 'rush' && STYLE[n.b.id] !== 'dart') ? STYLE[n.b.id] === 'reach' ? 1.8 : 1.5 : 1.2) * (this.tier < 4 ? 0.85 : 1) : n.state === 'lunge' ? STRIKE : 1) * (1 + this.might * 0.14), n.b.name, mx, my, true, n); if (c.st.venom) { n.poison = max(n.poison, 2.2 * c.st.venom); } if (n.state === 'lunge') { n.state = 'tired'; n.t = 1.9; } }
         }
         if (c !== this.me) continue;
         if (c.st.helmet && c.dashT > 0 && n.b.life !== 'fixed' && !n.frozen && (c.cool[101] ?? 0) <= 0 && this.touch(n, c.x, c.y, 16)) { c.cool[101] = 0.6; n.stun = max(n.stun, (n.apex ? 0.5 : 1.2) + 0.15 * c.st.helmet); this.harm(n, 0.8 * c.st.helmet / 1.8, true, c.a, 'swift'); this.evs.push({ k: 'note', x: n.x, y: n.y - 30, t: 'stunned' }); }
@@ -782,6 +794,12 @@ export class Bot {
     const me = s.me; let fx = 0, fy = 0;
     const hunters = s.npcs.filter((n) => n.b.hunts && n.state !== 'tired' && n.stun <= 0 && hypot(n.x - me.x, n.y - me.y) < min(me.st.sight, 330 * this.care + n.len * 0.4));
     let dash = false, shock = false;
+    // A careful pilot steps out of the line of a strike, a quarter of a second after it sees it coming, and bites what is spent.
+    if (this.care >= 1) {
+      const at = s.npcs.filter((n) => n.b.hunts && !n.apex && n.stun <= 0 && hypot(n.x - me.x, n.y - me.y) < n.len * 0.5 + 330), up = at.find((n) => n.state === 'lunge' || (n.state === 'coil' && n.t < s.coil - 0.25));
+      if (up) { const dx = up.x - me.x, dy = up.y - me.y, side = dx * sin(up.a) - dy * cos(up.a) > 0 ? 1 : -1; return { dx: sin(up.a) * -side, dy: cos(up.a) * side, dash: up.state === 'lunge' || up.t < 0.1, shock: up.state === 'coil' }; }
+      const open = me.st.hunts && me.hp > me.st.hp * 0.4 ? at.find((n) => n.state === 'tired' && n.t > 0.4 && !at.some((o) => o !== n && o.state === 'hunt')) : undefined; if (open && !hunters.some((n) => n.apex)) { const p = open.spine[5], x = p.x - me.x, y = p.y - me.y, q = hypot(x, y) || 1; return { dx: x / q, dy: y / q, dash: q > 170 && me.breath > 0.7, shock: false }; }
+    }
     for (const n of hunters) { const weak = me.st.hunts && n.hp < me.hp * 1.1 && !n.apex && me.hp > me.st.hp * 0.5; if (weak) continue; const d = hypot(n.x - me.x, n.y - me.y); fx += (me.x - n.x) / d * (500 / d); fy += (me.y - n.y) / d * (500 / d); if (n.state === 'lunge' || d < 150) { dash = random() < 0.1 * this.care; shock = d < 220; } }
     if (me.y < s.lid + 90 && !s.shore) fy += 5; if (me.y > s.anoxia - 80 || (s.slide && me.y > FLOOR - 820)) fy -= 5;
     if (hypot(fx, fy) > 0.2) return { dx: fx, dy: fy, dash, shock };
@@ -801,6 +819,7 @@ export class Bot {
     if (t >= 3) swap(['flagellum', 'cilia'], 'tail', 2); if (bites && s.has('shell')) { swap(['hooks', 'grasp'], 'cone', 2); swap(['hooks', 'grasp'], 'mandible', 2); } if (bites && t >= 2) swap(['hooks'], 'grasp', 2);
     const order: [PartKey, number, number, number, -1 | 0 | 1][] = [['eye', 1, 0.86, 1, -1], t < 2 ? ['flagellum', 1, 0.1, 1, -1] : ['tail', 1, 0.1, 1, -1], ['plate', 2, 0.45, 1, -1], ['spine', 2, 0.25, 1, -1], ['slime', 1, 0.4, 1, 1], ['heart', 1, 0.5, 1, 1], ['ribbon', 1, 0.4, 1, 1], ['flaps', 2, 0.5, 1, 1], ['gut', 1, 0.6, 1, 1], ['eye', 2, 0.8, 2, -1], ['spine', 2, 0.6, 2, -1], ['gill', 1, 0.68, 1, 1], ['hairs', 1, 0.7, 1, -1], ['feeler', 1, 0.93, 1, -1], ['shock', 2, 0.4, 1, 1], ['spine', 3, 0.15, 3, -1], ['siphon', 1, 0.2, 1, 1], ['venom', 1, 0.5, 1, 1], ['plate', 3, 0.7, 2, -1], ['paddle', 2, 0.3, t > 4 ? 1 : 0, 1], ['lateral', 1, 0.5, 1, -1], ['helmet', 2, 0.85, 1, -1], ['enroll', 1, 0.4, 1, -1], ['pouch', 1, 0.45, 1, 1], ['ink', 1, 0.2, 1, 1], ['chamber', 1, 0.4, 1, -1], ['spine', 2, 0.3, 4, 1]];
     if (bites) order.splice(3, 0, ['hooks', 1, 0.9, 2, 1], ['mandible', 1, 0.85, 1, 1], ['shears', 1, 0.8, 1, 1], ['pincer', 1, 0.75, 1, 1]);
+    if (random() < 0.5) g.shape = pick(SHAPES).key;
     for (const [k, size, at, n, side] of order) if (s.parts.has(k) && left >= costOf(k, size) && have(k) < n && addPart(g, t, k, size, at, side)) { left -= costOf(k, size); if (FORMS[k]) g.parts[g.parts.length - 1].f = floor(random() * 3); }
     return g;
   }

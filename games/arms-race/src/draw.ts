@@ -2,7 +2,8 @@
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
 import { FORMS, SKIN, SKINS, TRIMS } from './forms';
 import type { CondKey } from './run';
-import { ARMS, began, Body, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, rigOf, SEGS, Sim, TOP, V, VIEW_H } from './sim';
+import { shapeOf } from './shapes';
+import { ARMS, began, Body, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, rigOf, SEGS, Sim, skin, TOP, V, VIEW_H } from './sim';
 
 const { PI, sin, cos, hypot, atan2, min, max, abs, floor, random } = Math;
 type C2 = CanvasRenderingContext2D;
@@ -79,7 +80,7 @@ function line(spine: V[], len: number, phase: number, ampl: number): Pt[] {
 const on = (L: Pt[], s: number): Pt => { const f = clamp(1 - s, 0, 1) * M, i = min(M - 1, floor(f)), k = f - i, a = L[i], b = L[i + 1]; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, a: a.a }; };
 /** Like on(), but carries on in a straight line past either end. */
 const past = (L: Pt[], s: number): Pt => { const p = on(L, s), o = s > 1 ? s - 1 : s < 0 ? s : 0; if (!o) return p; const e = s > 1 ? 0 : M - 3, d = hypot(L[e].x - L[e + 3].x, L[e].y - L[e + 3].y) * M / 3, a = atan2(L[e].y - L[e + 3].y, L[e].x - L[e + 3].x); return { x: p.x + cos(a) * d * o, y: p.y + sin(a) * d * o, a: p.a }; };
-interface Cut { sx: number; sy: number; sw: number; sh: number; x0: number; x1: number; y0: number; h: number; roll: number; n: number; tall?: (s: number) => number; paddle?: number; phase?: number }
+interface Cut { sx: number; sy: number; sw: number; sh: number; x0: number; x1: number; y0: number; h: number; roll: number; n: number; tall?: (s: number) => number; /** Back and belly by themselves, as shares of half the height. */ sides?: [(s: number) => number, (s: number) => number]; paddle?: number; phase?: number }
 /**
  * Lays a picture along a line, strip by strip. The picture covers the line from x0 to x1 (0 tail, 1 snout) and stands y0 above its middle, h tall.
  * roll 1 upright, -1 upside down; between the two the far side fades in, so a body rolls over instead of folding flat like a card.
@@ -90,7 +91,7 @@ function lay(c: C2, img: CanvasImageSource, L: Pt[], o: Cut) {
     const up = (o.roll < 0 ? -1 : 1) * (pass ? -1 : 1); c.globalAlpha = alpha * (pass ? mix : 1); const w = o.sw / o.n; let P = past(L, o.x0), an = 0;
     for (let i = 0; i < o.n; i++) {
       const s1 = o.x0 + (o.x1 - o.x0) * (i + 1) / o.n, Q = past(L, s1), dx = Q.x - P.x, dy = Q.y - P.y, d = hypot(dx, dy) || 1e-3, a = atan2(dy, dx), bend = i ? min(0.5, abs(sin(a - an))) : 0; an = a;
-      const H = o.h * squash * (o.tall?.(s1 - (o.x1 - o.x0) / o.n / 2) ?? 1), nx = -dy / d * up, ny = dx / d * up, ex = min(w * 0.9, (0.7 + bend * H * 0.5) * w / d), y0 = o.y0 * H / o.h, sx = max(o.sx, o.sx + i * w - ex), ex1 = min(o.sx + o.sw, o.sx + (i + 1) * w + ex), k = H / o.sh;
+      const sm = s1 - (o.x1 - o.x0) / o.n / 2, tt = o.sides?.[0](sm) ?? 1, bb = o.sides?.[1](sm) ?? 1, full = o.h * squash * (o.tall?.(sm) ?? 1), H = full * (tt + bb) / 2, nx = -dy / d * up, ny = dx / d * up, ex = min(w * 0.9, (0.7 + bend * H * 0.5) * w / d), y0 = o.sides ? -full * tt / 2 : o.y0 * H / o.h, sx = max(o.sx, o.sx + i * w - ex), ex1 = min(o.sx + o.sw, o.sx + (i + 1) * w + ex), k = H / o.sh;
       c.save(); c.transform(dx / w, dy / w, nx * k, ny * k, P.x + nx * y0, P.y + ny * y0);
       if (o.paddle) { const j = o.sh * 0.56; c.drawImage(img, sx, o.sy, ex1 - sx, j + 1, sx - o.sx - i * w, 0, ex1 - sx, j + 1); c.transform(1, 0, sin((o.phase ?? 0) * 7 + s1 * 17) * o.paddle, 1, -sin((o.phase ?? 0) * 7 + s1 * 17) * o.paddle * j, 0); c.drawImage(img, sx, o.sy + j, ex1 - sx, o.sh - j, sx - o.sx - i * w, j, ex1 - sx, o.sh - j); }
       else c.drawImage(img, sx, o.sy, ex1 - sx, o.sh, sx - o.sx - i * w, 0, ex1 - sx, o.sh);
@@ -100,7 +101,7 @@ function lay(c: C2, img: CanvasImageSource, L: Pt[], o: Cut) {
   c.globalAlpha = alpha;
 }
 /** Skin offset in body lengths, as sim.skin. */
-function edge(g: Genome, s: number, side: number) { if (!side) return 0; const r = rigOf(g), x = clamp(s, 0, 1) * 16, i = min(15, floor(x)), f = x - i, a = side < 0 ? r.top : r.bot, v = a[i] + (a[i + 1] - a[i]) * f; return (side < 0 ? 0.5 - v : v - 0.5) * (r.h / r.w) * girthAt(g, s) / g.len; }
+const edge = (g: Genome, s: number, side: number) => skin(g, s, side);
 
 const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink']);
 export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
@@ -120,7 +121,7 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   g.parts.forEach((q, i) => { if (!FRONT.has(q.k)) put(q, i); });
   const img = skinPic(g);
   if (img) {
-    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 2.5), 40, 260), tall: (s) => girthAt(g, s) * wide }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); marks(c, g, L, W, wide, roll, has, p.phase);
+    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => girthAt(g, s) * wide, sides: [shapeOf(g).top, shapeOf(g).bot] }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); marks(c, g, L, W, wide, roll, has, p.phase);
     if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; lay(c, img, L, o); c.restore(); }
   }
   g.parts.forEach((q, i) => { if (FRONT.has(q.k)) put(q, i); });
@@ -369,6 +370,9 @@ export class Scene {
   npc(n: Npc) {
     const c = this.c, id = n.b.id, t = n.phase;
     if (n.frozen) { this.digging(n); return; }
+    // Drawing back to strike: the same warning light a giant gives. Spent: a slow pale ring, the moment to bite.
+    if (n.state === 'coil') { const h = n.spine[0], k = 1 - clamp(n.t / 0.5, 0, 1), R = clamp(n.len * 0.5, 60, 230) * (0.7 + 0.4 * k); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(h.x, h.y, 2, h.x, h.y, R); g.addColorStop(0, `rgba(255,120,50,${0.35 + 0.5 * k})`); g.addColorStop(1, 'rgba(255,70,30,0)'); c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, R, 0, 7); c.fill(); c.restore(); }
+    if (n.state === 'tired' && !n.apex && n.b.hunts) { const R = n.len * 0.62, g = c.createRadialGradient(n.x, n.y, R * 0.25, n.x, n.y, R), a = min(1, n.t) * (0.62 + 0.2 * sin(this.now * 7)); g.addColorStop(0, `rgba(255,224,130,${a})`); g.addColorStop(0.6, `rgba(255,214,110,${a * 0.4})`); g.addColorStop(1, 'rgba(255,210,100,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.fill(); c.restore(); if (random() < 0.12) this.bubbles(n.spine[0].x, n.spine[0].y, 1); }
     if (n.apex && n.tell > 0) { const h = n.spine[0], R = n.len * 0.55, g = c.createRadialGradient(h.x, h.y, 4, h.x, h.y, R); g.addColorStop(0, `rgba(255,110,60,${0.35 + 0.3 * sin(t * 40)})`); g.addColorStop(1, 'rgba(255,80,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, R, 0, 7); c.fill(); }
     if (n.move === 'suck') this.inhale(n); if (n.move === 'reach' || n.move === 'haul') this.arms(n);
     if (n.g) { const R = n.len * 0.9, g = c.createRadialGradient(n.x, n.y, 10, n.x, n.y, R); g.addColorStop(0, 'rgba(255,120,90,.3)'); g.addColorStop(1, 'rgba(255,80,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.fill(); drawBody(c, { g: n.g, spine: n.spine, len: n.len, roll: n.roll, phase: t * 3, bite: n.state === 'lunge' ? 0.2 : 0, look: this.ghost }, 0); }
@@ -394,9 +398,9 @@ export class Scene {
     const c = this.c;
     if (n.b.life === 'fixed') { const H = n.len * RATIO[id]; n.y = FLOOR - H * 0.5; const go = () => standing(c, id, n.x, FLOOR + 8, n.len, t); go(); if (n.hurt > 0.12) this.glow(go); }
     else {
-      let tall: ((s: number) => number) | undefined; const fish = !ANIMS[id] && WAVES.has(KIN[id]?.name), L = line(n.spine, n.len, t * (fish ? 5 : 4), (fish ? 0.035 : ANIMS[id] ? 0.008 : 0.014) + (n.state === 'tired' ? 0.02 : 0) + min(0.02, abs(n.w) * 0.008));
+      let tall: ((s: number) => number) | undefined; const fish = !ANIMS[id] && WAVES.has(KIN[id]?.name), L = line(n.spine, n.len, t * (fish ? 5 : 4), (fish ? 0.035 : ANIMS[id] ? 0.008 : 0.014) + (n.state === 'tired' ? 0.02 : n.state === 'coil' ? 0.06 * (1 - clamp(n.t / 0.5, 0, 1)) : 0) + min(0.02, abs(n.w) * 0.008));
       if (n.b.life === 'drift') { const k = 1 + 0.05 * sin(t * 3.4); tall = () => k; }
-      const open = !!n.b.hunts && (n.state === 'lunge' || n.bite > 0.75), go = () => beast(c, id, L, n.len, n.roll, t, open, tall, n.poison > 0 ? '#a6dc50' : undefined); go(); if (n.wears.shell || n.wears.thorn) this.grown(n, L); if (n.hurt > 0.12) this.glow(go);
+      const open = !!n.b.hunts && (n.state === 'lunge' || n.state === 'coil' || n.bite > 0.75), go = () => beast(c, id, L, n.len, n.roll, t, open, tall, n.poison > 0 ? '#a6dc50' : undefined); go(); if (n.wears.shell || n.wears.thorn) this.grown(n, L); if (n.hurt > 0.12) this.glow(go);
     }
   }
   /** The same drawing again, added on top: a flash exactly the shape of the animal. */
