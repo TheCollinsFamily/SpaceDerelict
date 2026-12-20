@@ -63,7 +63,7 @@ function skinPic(g: Genome): HTMLCanvasElement | null { const n = 'b_' + (SKIN[g
 // ── Your body ────────────────────────────────────────────────────────────────
 interface Pt { x: number; y: number; a: number }
 const M = 46;
-export interface Pose { spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; amp?: number; dash?: number; hot?: number; charge?: number;
+export interface Pose { spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; gulps?: { k: number; big: number }[]; amp?: number; dash?: number; hot?: number; charge?: number;
   /** Mutations that show. */
   look?: ReadonlySet<string> }
 export const straight = (g: Genome, x: number, y: number, len: number, phase = 0): Pose => ({ g, len: len * g.len, roll: 1, phase, bite: 0, spine: row(x, y, len * g.len, NODES) });
@@ -104,6 +104,8 @@ function lay(c: C2, img: CanvasImageSource, L: Pt[], o: Cut) {
 const edge = (g: Genome, s: number, side: number) => skin(g, s, side);
 
 const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink']);
+/** How much a mouthful on its way down swells the body at s (0 tail, 1 snout). */
+export const swell = (gulps: Pose['gulps'], s: number) => { let k = 1; if (gulps) for (const q of gulps) { const u = (s - (0.9 - 0.55 * q.k)) / 0.075; k += q.big * Math.exp(-u * u) * min(1, (1 - q.k) * 3); } return min(k, 1.42); };
 export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   const g = p.g, has = (k: string) => !!p.look?.has(k);
   if (g.first) { if (has('ghost')) c.globalAlpha *= 0.5; const b = began(g).beast; beast(c, b, line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03), p.len, p.roll, p.phase * 0.16, p.bite > 0); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
@@ -121,7 +123,7 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   g.parts.forEach((q, i) => { if (!FRONT.has(q.k)) put(q, i); });
   const img = skinPic(g);
   if (img) {
-    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => girthAt(g, s) * wide, sides: [shapeOf(g).top, shapeOf(g).bot] }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); marks(c, g, L, W, wide, roll, has, p.phase);
+    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s), sides: [shapeOf(g).top, shapeOf(g).bot] }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); marks(c, g, L, W, wide, roll, has, p.phase);
     if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; lay(c, img, L, o); c.restore(); }
   }
   g.parts.forEach((q, i) => { if (FRONT.has(q.k)) put(q, i); });
@@ -304,8 +306,8 @@ export class Scene {
   }
   back(bg: string, alpha: number, W: number, H: number) {
     const i = pic('bg_' + bg), c = this.c; if (!i) { if (alpha === 1) { c.fillStyle = '#06222c'; c.fillRect(0, 0, W, H); } return; }
-    c.globalAlpha = alpha; const h = H * 1.5, w = h * i.naturalWidth / i.naturalHeight, f = clamp((this.cam.y - TOP) / (FLOOR - TOP), 0, 1), y = -(h - H) * f; let x = -((this.cam.x * 0.14 * this.z) % (2 * w)); if (x > 0) x -= 2 * w;
-    for (let k = 0; x < W; k++, x += w) { if (x + w < 0) continue; c.save(); if (k % 2) { c.translate(x + w, y); c.scale(-1, 1); } else c.translate(x, y); c.drawImage(i, 0, 0, w + 1, h); c.restore(); } c.globalAlpha = 1;
+    c.globalAlpha = alpha; const h = H * 1.5, w = h * i.naturalWidth / i.naturalHeight, f = clamp((this.cam.y - TOP) / (FLOOR - TOP), 0, 1), y = -(h - H) * f; let x = -((this.cam.x * 0.14 * this.z) % w); if (x > 0) x -= w;
+    for (; x < W; x += w) c.drawImage(i, x, y, w + 1, h); c.globalAlpha = 1; // the pictures are made to go on into themselves (tools/art/tile.py): never mirror them, a mirrored rock is a face
   }
   far(id: string, tint: string) { const i = pic('a_' + id); if (!i) return null; const w = 300, h = w * RATIO[id], m = 21; return make('far' + id + tint, w + m * 2, h + m * 2, (c) => { c.filter = 'blur(4px)'; c.drawImage(i, m, m, w, h); c.filter = 'none'; c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.72; c.fillStyle = tint; c.fillRect(0, 0, w + m * 2, h + m * 2); }); }
   floor(props: string[], L: number, R: number, D: number, s: Sim) {
@@ -405,7 +407,7 @@ export class Scene {
   }
   /** The same drawing again, added on top: a flash exactly the shape of the animal. */
   glow(go: () => void) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; go(); c.restore(); }
-  kin(b: Body, tier: number, look?: ReadonlySet<string>) { drawBody(this.c, { look, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier); }
+  kin(b: Body, tier: number, look?: ReadonlySet<string>) { drawBody(this.c, { look, gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier); }
   arcs(b: Body) { const c = this.c, m = b.spine[6]; c.strokeStyle = `rgba(190,235,255,${b.shockT * 2})`; c.lineWidth = 2.5; for (let i = 0; i < 9; i++) { const a = random() * 6.28, r = 90 + random() * 170; c.beginPath(); c.moveTo(m.x, m.y); for (let k = 1; k <= 6; k++) c.lineTo(m.x + cos(a) * r * k / 6 + (random() - 0.5) * 34, m.y + sin(a) * r * k / 6 + (random() - 0.5) * 34); c.stroke(); } }
   particles(dt: number, L: number, R: number, U: number, D: number) {
     const c = this.c; for (const f of this.fx) {

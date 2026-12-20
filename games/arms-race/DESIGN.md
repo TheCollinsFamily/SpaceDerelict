@@ -144,3 +144,17 @@ Hourly round. Weak after round 6: care did not pay, and every body was one oval.
 Measured (`tools/tune.cjs`): a strike lands on a still player 99 times in 100, on one who steps aside 36. Fair, before: careful pilots won 31 of 48 with 4.4 deaths, careless 30 of 48 with 4.3. After: careful 57 of 80, careless 27 of 56. The careful bot had to learn to dodge for this; that same bot on the old rules won 22 of 32 with 4.1 deaths, so part of the gap is the rules' and part is a pilot who uses them. Hard 8, careful: 10 of 32. One batch of 24 is worth little: careless bots won 13 of 24 and then 28 of 32 on the same rules (strike 2.8), so the strike was raised and measured on 56 and 80 runs. `tests/runs.test.ts` now compares deaths a minute, which hardly vary, instead of wins.
 
 Guardrails: `tests/strike.test.ts`, and careless play must cost at least a third more deaths a minute in `tests/runs.test.ts`.
+
+## Eighth round: eating feels like eating, and no more faces in the rock (2026-12-20)
+
+Hourly round. Weak after round 7, seen on screenshots: eating was numbers popping off, your young were copies of you at nearly your size, and the backdrops were mirrored.
+
+- **Backdrops go on into themselves.** The rule "never mirror" held for the other layers but the backdrop itself was flipped at every repeat. All 25 are now joined end to end along the path where the two ends differ least (`tools/art/tile.py`). The join takes 12 to 30 percent off the width, so a picture comes round a little sooner.
+- **A mouth pulls.** Food it can eat, in front of it and close, is drawn in. The Feeding current mutation still reaches about five times as far. Poisonous algae are never pulled in: eating those has to stay the player's own mistake.
+- **You can see it go down.** Each mouthful swells the body on its way from mouth to gut (0.7 s), bigger for bigger bites, capped so that a feast does not turn the body into a ball. The first animals are paintings and do not swell. Mouthfuls in a row sound a rising note.
+- **Young hatch at half their old size and take 80 seconds to grow up.** You can tell at once which one is you. If you go on as one of them it is full size, as before.
+- **A big kill slows the water for an instant**, at most once in four seconds, and longer for a giant. Without the limit it happened about once a second and felt like lag.
+
+Measured (bots): Fair careful 26 of 40, careless 18 of 40; Hard 8 careful 9 of 24; Gentle careless 24 of 24 without a death. Within luck of round 7. 60 frames a second.
+
+Guardrails: `tests/feed.test.ts`.

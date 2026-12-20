@@ -25,7 +25,8 @@ function chord() {
 function tone(f: number, len: number, g: number, type: OscillatorType = 'sine', to = f, delay = 0, out?: GainNode) { if (!ac) return; const t = ac.currentTime + delay, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len); a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(g, t + Math.min(0.03, len * 0.2)); a.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(a).connect(out ?? fx); o.start(t); o.stop(t + len + 0.05); }
 function hiss(len: number, g: number, freq: number, q = 1, to = freq, type: BiquadFilterType = 'bandpass') { if (!ac) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, to), t + len); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(a).connect(fx); s.start(t, Math.random()); s.stop(t + len + 0.05); }
 export const sfx = {
-  eat: () => { tone(330 + Math.random() * 120, 0.09, 0.1, 'sine', 520); },
+  /** n: how many mouthfuls came right before this one. The note climbs. */
+  eat: (n = 0) => { const f = 300 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21][n] / 12); tone(f, 0.1, 0.1, 'sine', f * 1.5); },
   bite: () => { hiss(0.09, 0.5, 1700, 1.4, 500); tone(130, 0.12, 0.3, 'triangle', 60); },
   clink: () => { tone(1900, 0.09, 0.12, 'square', 1500); hiss(0.05, 0.25, 4200, 4); },
   kill: () => { hiss(0.3, 0.7, 900, 0.8, 160); tone(90, 0.35, 0.4, 'sawtooth', 38); },
