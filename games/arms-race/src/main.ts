@@ -146,7 +146,7 @@ function happen(e: Ev) {
     case 'relict': S(e.dead ? 'kill' : 'alarm'); if (loud) banner(e.name, e.dead ? 'You have eaten what you used to be.' : 'A line you lost is still alive in these waters. It has gone wild, and it is hungry.', e.dead ? '' : 'bad'); break;
     case 'extinct': if (loud) { const dead = bury(false); setTimeout(() => { if (sim.run?.over === 'lost') grave(dead); }, 3400); } break;
     case 'giant': S('alarm'); if (loud && set.shake) scene.cam.shake = 6; break;
-    case 'note': scene.text(e.x, e.y, e.t, ['unseen', 'free', 'curled up', 'stunned', 'it used to hunt you'].includes(e.t) ? '#ffe08a' : '#ff9a7c'); break;
+    case 'note': if (e.t === 'caught unawares') hint('clean', 'It never saw you. A first bite like that hits twice as hard, and a quick kill leaves more meat.'); scene.text(e.x, e.y, e.t, ['unseen', 'caught unawares', 'free', 'curled up', 'stunned', 'it used to hunt you'].includes(e.t) ? '#ffe08a' : '#ff9a7c'); break;
     case 'burst': S('rumble'); scene.bits(e.x, e.y - 10, '#c8a86c', 40, 420); scene.blood(e.x, e.y - 20, '#a08450', 16, 160); if (set.shake) scene.cam.shake = 10; break;
     case 'mate': if (bot) { const g = bot.design(sim); sim.hatch(g); } else { mode = 'edit'; $('hud').hidden = true; document.body.classList.remove('playing'); size2(); editor.begin(sim, (g) => { sim.hatch(g); scene.snap(sim); write(); au.sfx.call(); show('play'); last = performance.now(); }); } break;
     case 'runs': hint('runs', 'You are bigger than it now. It is the one that runs.'); if (e.was) hint('was', `${e.b.name} hunted you one sea ago. Now you can hunt it.`); break;
@@ -326,6 +326,8 @@ function advance(dt: number) {
   if (mode === 'play' && sim.time > 18 && sim.me.st.plant && !hinted.has('school') &&
       sim.npcs.some(n => sim.feeding(n) && Math.hypot(n.x - sim.me.x, n.y - sim.me.y) < 320))
     hint('school', 'Dash through the pale sparks in a shoal, then sweep back for plankton.');
+  if (mode === 'play' && sim.time > 25 && scene.shows === 'prey' && sim.me.st.hunts) hint('gaze', 'The pale light shows where it is looking. Come up slowly from behind, then dash.');
+  if (mode === 'play' && sim.time > 25 && scene.shows === 'hunter') hint('gaze2', 'Red light: a hunter that has not seen you yet. Stay behind it.');
   if (mode === 'play') { hud(); marks(); if ((saveT += dt) > 15) { saveT = 0; write(); } danger = sim.npcs.some((q) => q.b.hunts && (q.state === 'hunt' || q.state === 'coil' || q.state === 'lunge')) ? 1 : 0; au.setDanger(danger); if (sim.time > 40 && sim.gen === 1 && sim.dna > 24) hint('first', `You have DNA to spend. Call a mate with ${label(keys.mate)}, and your children get a body you design.`); if (sim.me.st.sight < 440 && sim.tier >= 1) hint('blind', 'You can barely see. Something here has real eyes: find it, eat it, take them.'); if (sim.tier === SHORE && sim.anoxia < 1500) hint('air', 'The violet water has no oxygen. Dive into it and you suffocate.'); if (sim.T.water.lid && sim.lid > -1400) hint('lid', sim.T.water.lid === 'ice' ? 'The ice comes down and goes back. Caught inside it, you cannot breathe.' : 'The surface is sinking. Above it there is only air, and you cannot breathe that.'); }
 }
 // For the walk script and for tuning: drive the real page without a hand on it.

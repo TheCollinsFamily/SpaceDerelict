@@ -420,7 +420,7 @@ export type KitKey = 'lantern' | 'ghost' | 'grapple' | 'fortress' | 'ambush' | '
 /** need: one part out of each group. */
 export interface Kit { key: KitKey; name: string; need: PartKey[][]; does: string }
 export const KITS: Kit[] = [
-  { key: 'ambush', name: 'Ambush', need: [['pigment'], ['hooks', 'grasp', 'probo', 'cone']], does: 'The first bite on an animal that has not noticed you does double.' },
+  { key: 'ambush', name: 'Ambush', need: [['pigment'], ['hooks', 'grasp', 'probo', 'cone']], does: 'The first bite on an animal that has not noticed you does triple, not double.' },
   { key: 'coat', name: 'Poison coat', need: [['slime'], ['venom']], does: 'Whatever bites you is poisoned, even when the bite slips off, and for twice as long.' },
   { key: 'ram', name: 'Battering ram', need: [['plate'], ['spine'], ['tail', 'siphon']], does: 'In a dash your spines do 60% more and go through shells.' },
   { key: 'mill', name: 'Walking mill', need: [['gnath', 'mandible'], ['leg', 'bristle']], does: 'Near the sea floor you bite 50% harder and mats are worth double.' },

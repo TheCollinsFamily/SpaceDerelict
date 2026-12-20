@@ -18,6 +18,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/walk.cjs`: every screen and every sea, real mouse, hidden muted browser, pictures into `notes/screens/` (about 35 s; name parts to run only those).
 - `node tools/play.cjs web` and `node tools/play.cjs desktop`: the first 50 seconds in real time through each launch path, mouse and keyboard only, no cheats.
 - `node tools/tune.cjs 16 1:1 9:1`: 16 whole Extinction runs by bots on ladder step 1 and on 9 (`step:care`). `node tools/tune.cjs worth 12 [keys]`: what each mutation and pair is worth by itself. Run both after touching a number in a mutation.
+- `node tools/stalk.cjs`: a stalk, a pounce and a hunter that looks away. `node tools/tune.cjs stalk`: hunting straight, dashing, by stalking and by creeping.
 - `node tools/graze.cjs`: drift lines and full flow. `node tools/tune.cjs graze`: grazing beside hunting, by the bot; `node tools/tune.cjs eyes`: by a pilot who sees only the screen.
 - `node tools/fear.cjs`: one hunter before and after you grow, and last sea's hunters in the next. `node tools/tune.cjs fear`: the share that hunts you or runs, sea by sea.
 - `node tools/shoal.cjs`: a shoal, the shoal bursting, and two seconds later. Add `notes/screens 86-graze` to see a plant eater cut through it. `node tools/live.cjs`: what a player really sees, sea by sea. `node tools/tune.cjs crowd 8`: how often the screen is nearly empty.
@@ -58,6 +59,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Calling a mate, the body editor: 43 parts in 4 sizes on sockets, girth and length handles, copy, full refund | BUILT |
 | Forms: 39 of the parts come in three forms at one price, chosen as pictures in the bar over a part; each gains and loses something | BUILT |
 | Skins (24) and second colors (12), free; parts take the skin's color at the root and turn into the second color at the tip | BUILT |
+| Stalking: animals see ahead and poorly behind; a fan of light shows where the nearest one looks (red: a hunter); a surprise bite hits double and a clean kill leaves more meat | BUILT |
 | Drift lines: algae gather in winding rows, one is always ahead of a plant eater; eating without a pause is "full flow" (faster, each mouthful pays more) | BUILT |
 | Growing turns the tables: a hunter no bigger than you lets you be, a clearly smaller one runs if you can bite; last sea's hunters turn up small in the next | BUILT |
 | Shoals: small swimmers travel together, burst when you or a hunter charges, close up again; when the water on the screen is empty one comes by | BUILT |

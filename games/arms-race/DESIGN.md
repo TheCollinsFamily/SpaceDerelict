@@ -219,3 +219,29 @@ Hourly round. Half of the starting animals can graze, and grazing was the dulles
 The bot looks farther than the screen, so it hid the old problem; `tests/eyes.ts` does not. Meat eaters are unchanged. 60 frames a second.
 
 Guardrail: `tests/graze.test.ts`.
+
+## Twelfth round: stalking (2026-12-20)
+
+Hourly round. Prey used to bolt when you were 210 away, whichever way it faced and however slowly you came, and the only way to hunt was to chase. A pilot who came round behind and slowed down earned 35 DNA a minute, against 63 for swimming straight at things.
+
+- **Animals see ahead and poorly behind** (`shown()`). From straight behind, prey lets you come more than twice as near before it bolts; slow water gives you away less; a dash tells everything. Hunters that have not noticed you follow the same rule, more weakly. Giants do not.
+- **You can see where it looks** (`gaze()`). A soft fan of light in front of the nearest animal that has not seen you: pale for prey, red for a hunter that would hunt you. One at a time, and only close by.
+- **The pounce.** An animal that looks elsewhere needs 0.6 s to understand a dash, also when its shoal takes fright. Then it flees.
+- **Caught unawares.** The first bite on an animal that has not seen you hits twice as hard. If it dies within 1.5 s it leaves two or more extra pieces of meat, and the shoal is not alarmed by the death. The Ambush pair of parts used to give the double bite; it now gives triple.
+
+Hunting only prey, 60 runs of 90 s a pilot (40 for the old rules), DNA a minute (`tools/tune.cjs stalk`):
+
+| | Before | After |
+|---|---|---|
+| straight at it | 63 | 78 |
+| dashing at it | 93 | 118 |
+| stalking and pouncing | 35 | 117 |
+| creeping, no pounce | not measured | 94 |
+
+Two batches of whole runs on Fair (the second on the final rules): careful 28 and 23 of 32, careless 18 and 17 of 32. Deaths a minute over equal time, final rules, one batch: careful 0.27, careless 0.55. 60 frames a second. Single batches of that test have ranged from 1.2 to 2.7 times, so it does not show by itself that care pays more than it did. The careful bot also stalks now.
+
+The walk failed about one time in eight, later more often, on the choice of a sea: it clicked 0.3 s after a pause, and the cards take no click in their first 0.35 s. The walk now waits. The game was right.
+
+Two sessions each made a round 11. They fit together: plankton shaken from a shoal counts toward full flow. The other session's notes are in `notes/2026-12-20-personas-round-11a.md`; my round 11 had overwritten them.
+
+Guardrail: `tests/stalk.test.ts`.

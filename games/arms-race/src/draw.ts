@@ -249,6 +249,8 @@ function giants(t: number): string[] { const a = TIERS[min(LAST, t + 1)], b = TI
 interface Fx { x: number; y: number; vx: number; vy: number; r: number; t: number; max: number; color: string; kind: 'blood' | 'bubble' | 'spark' | 'ring' | 'text' | 'bit'; text?: string }
 const hash = (n: number) => { const s = sin(n * 127.1 + 311.7) * 43758.5453; return s - floor(s); };
 
+/** A soft fan of light, pointing right: no edge anywhere. */
+const beam = (rgb: string) => make('beam' + rgb, 270, 432, (c) => { c.filter = 'blur(16px)'; const g = c.createRadialGradient(32, 216, 6, 32, 216, 205); g.addColorStop(0, `rgba(${rgb},.95)`); g.addColorStop(0.45, `rgba(${rgb},.5)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(32, 216); c.arc(32, 216, 205, -0.85, 0.85); c.closePath(); c.fill(); c.filter = 'none'; });
 export class Scene {
   cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; meX = 0; meY = 0; now = 0; shoals: { id: string; x: number; y: number; v: number; n: number; s: number }[] = []; sightNow = 300; mag = 1.3; shift = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { for (let i = 0; i < 130; i++) this.snow.push({ x: random() * 2400, y: random() * 1400, z: 0.4 + random() * 1 }); }
@@ -302,6 +304,7 @@ export class Scene {
       c.drawImage(i, x - 12 + 6 * sin(t), y - 12 + 8 * cos(t), 24, 24);
       c.restore();
     }
+    this.gaze(s, vis);
     for (const n of vis) this.npc(n);
     for (const k of s.clouds) if (k.ink) this.cloud(k.x, k.y, k.r * 1.3, '#0d0a1c', 0.95 * min(1, k.t / 2));
     if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier, s.look); }
@@ -316,6 +319,15 @@ export class Scene {
     if (s.me.st.glow && s.deadT <= 0) { const p = this.toScreen(me.spine[4].x, me.spine[4].y), r = 300 * z, g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, r); g.addColorStop(0, 'rgba(80,220,200,.2)'); g.addColorStop(1, 'rgba(40,150,170,0)'); c.setTransform(1, 0, 0, 1, 0, 0); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(p.x - r, p.y - r, r * 2, r * 2); c.restore(); }
     if (this.flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(150,10,16,${this.flash * 0.34})`; c.fillRect(0, 0, W, H); }
   }
+  /** Where the nearest animal that has not seen you is looking: pale for prey, red for one that would hunt you. It fades in as you come near. */
+  gaze(s: Sim, vis: Npc[]) {
+    const me = s.me, c = this.c; if (s.deadT > 0) return; let best: Npc | undefined, near = 1e9;
+    for (const n of vis) { if (!s.unaware(n) || !(n.b.hunts ? !s.harmless(n) : s.wary(n))) continue; const d = hypot(n.x - me.x, n.y - me.y) - (n.b.hunts ? 190 : 0); if (d < near) { near = d; best = n; } }
+    this.shows = ''; if (best !== this.looks) { this.looks = best; this.look = 0; } if (!best) return; const n = best, hunter = n.b.hunts;
+    this.look = min(1, this.look + 0.05); const R = hunter ? 330 : 215, a = this.look * clamp((390 - near) / 130, 0, 1) * (hunter ? 0.5 : 0.42); this.shows = a > 0.2 ? hunter ? 'hunter' : 'prey' : ''; if (a < 0.01) return;
+    const i = beam(hunter ? '255,60,40' : '215,245,235'); c.save(); if (!hunter) c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.translate(n.spine[0].x, n.spine[0].y); c.rotate(n.a); c.drawImage(i, -R * 0.16, -R * 1.08, R * 1.35, R * 2.16); c.restore();
+  }
+  looks?: Npc; look = 0; /** Whose gaze can be seen now, for the hint. */ shows: '' | 'prey' | 'hunter' = '';
   back(bg: string, alpha: number, W: number, H: number) {
     const i = pic('bg_' + bg), c = this.c; if (!i) { if (alpha === 1) { c.fillStyle = '#06222c'; c.fillRect(0, 0, W, H); } return; }
     c.globalAlpha = alpha; const h = H * 1.5, w = h * i.naturalWidth / i.naturalHeight, f = clamp((this.cam.y - TOP) / (FLOOR - TOP), 0, 1), y = -(h - H) * f; let x = -((this.cam.x * 0.14 * this.z) % w); if (x > 0) x -= w;
