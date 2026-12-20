@@ -302,3 +302,13 @@ The ice waves were felt but not seen: in wave 1 the ice sat just above the scree
 
 Tried and taken out in round 15: a glow at the screen edges. This round's fix lights the ice itself instead.
 Measured: 60 frames a second in wave 2 with a terror on screen; tests pass (ice, terror, sim, care, runs, deep, unlocked1).
+
+## Seventeenth round: a bug found by playing (2026-12-20)
+
+The whole-game walk (`tools/walk.cjs run`) had stopped passing since the deep past went in, and nobody had noticed because round 14 ran only its other parts. Following it up found a real bug: the trip to the deep past that a first death owes was kept even when that game ended. Die once, quit to the title in the seconds before the rewind, start Endless, and Endless opened on "4,000 million years ago" instead of the sea. The same happened to a new lineage after a lost one.
+
+- Fixed in `src/main.ts`: the trip owed is dropped whenever a game starts (`begin`) or the grave, title or start screen opens. It is owed again at the next first death of an Extinction run, so nobody loses it.
+- The walk waited 9 seconds for the grave; the extinction moment lasts 9 seconds, so it now waits up to 15.
+- The walk's waits now say which screen they found instead of a bare timeout.
+
+Checked: `walk.cjs run` passes again with no page errors; the deep walk still goes first death, rewind, origins, film, both stages, and back. The long run test (`runs`) passed alone in 106 seconds; run beside the other long tests it once timed out at 210, from load, not from this change.
