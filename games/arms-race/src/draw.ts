@@ -2,6 +2,7 @@
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
 import { FORMS, SKIN, SKINS, TRIMS } from './forms';
 import type { CondKey } from './run';
+import { ease, feel, lean, Life, wounds } from './life';
 import { shapeOf } from './shapes';
 import { ARMS, began, Body, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, rigOf, SEGS, Sim, skin, TOP, V, VIEW_H } from './sim';
 
@@ -63,7 +64,7 @@ function skinPic(g: Genome): HTMLCanvasElement | null { const n = 'b_' + (SKIN[g
 // ── Your body ────────────────────────────────────────────────────────────────
 interface Pt { x: number; y: number; a: number }
 const M = 46;
-export interface Pose { spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; gulps?: { k: number; big: number }[]; amp?: number; dash?: number; hot?: number; charge?: number;
+export interface Pose { spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; gulps?: { k: number; big: number }[]; amp?: number; dash?: number; hot?: number; charge?: number; /** What it feels, and how many wounds it carries: src/life.ts. */ life?: Life; hurts?: number;
   /** Mutations that show. */
   look?: ReadonlySet<string> }
 export const straight = (g: Genome, x: number, y: number, len: number, phase = 0): Pose => ({ g, len: len * g.len, roll: 1, phase, bite: 0, spine: row(x, y, len * g.len, NODES) });
@@ -118,18 +119,29 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
     if (PART[q.k].group === 'Mouths') { if (has('jaw')) c.scale(1.5, 1.5); if (has('reach')) c.scale(1.4, 1.05); }
     // Where it meets the skin it presses a soft shadow into it.
     if (q.side && FRONT.has(q.k) && PART[q.k].group !== 'Organs') { const u = W / g.len * SCALE[q.size] * 0.075, al = c.globalAlpha; c.globalAlpha = al * 0.5; c.drawImage(puff('#1a0a08'), -u, -u * 0.55 - q.side * u * 0.28, u * 2, u * 1.1); c.globalAlpha = al; }
-    drawPart(c, q, W / g.len, dye, p); c.restore();
+    drawPart(c, q, W / g.len, dye, p, a.a, roll); c.restore();
   };
   g.parts.forEach((q, i) => { if (!FRONT.has(q.k)) put(q, i); });
   const img = skinPic(g);
   if (img) {
-    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s), sides: [shapeOf(g).top, shapeOf(g).bot] }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); marks(c, g, L, W, wide, roll, has, p.phase);
+    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s) * (1 - 0.1 * (p.life?.dash ?? 0)), sides: [shapeOf(g).top, shapeOf(g).bot] }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); marks(c, g, L, W, wide, roll, has, p.phase); if (p.hurts) sores(c, g, L, W * wide, roll, p.hurts);
     if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; lay(c, img, L, o); c.restore(); }
   }
   g.parts.forEach((q, i) => { if (FRONT.has(q.k)) put(q, i); });
 }
 /** A point of the flank: s from tail to snout, v from back (-1) to belly (1). */
 const flank = (g: Genome, L: Pt[], W: number, roll: number, s: number, v: number) => { const a = on(L, s), e = edge(g, s, v < 0 ? -1 : 1) * W * v * roll; return { x: a.x - sin(a.a) * e, y: a.y + cos(a.a) * e, a: a.a }; };
+/** Bites it has not got over: three or four short gashes side by side, as teeth leave them, always in the same place, so you can watch them come and heal. */
+function sores(c: C2, g: Genome, L: Pt[], W: number, roll: number, n: number) {
+  const al = c.globalAlpha; c.save(); c.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const s = 0.2 + 0.62 * ((i * 0.618 + 0.45) % 1), v = (i % 2 ? 0.42 : -0.34) + 0.16 * sin(i * 2.4), p = flank(g, L, W, roll, s, v), r = W * 0.043 * clamp(edge(g, s, -1) * 9, 0.6, 1.2);
+    c.save(); c.translate(p.x, p.y); c.rotate(p.a + (i % 2 ? 0.5 : -0.35) + i * 0.13); c.globalAlpha = al * 0.55; c.drawImage(puff('#2a0306'), -r * 1.9, -r * 1.5, r * 3.8, r * 3); c.globalAlpha = al;
+    for (let j = 0; j < 3 + i % 2; j++) { const x = (j - 1.2) * r * 0.62, h = r * (1 - 0.22 * abs(j - 1.3)), b = r * 0.22; for (const [col, w] of [['rgba(255,205,180,.5)', 0.36], ['#4a0708', 0.27], ['#d42a30', 0.15]] as const) { c.strokeStyle = col; c.lineWidth = max(0.5, r * w); c.beginPath(); c.moveTo(x, -h); c.quadraticCurveTo(x + b, 0, x - b * 0.4, h); c.stroke(); } }
+    c.restore();
+  }
+  c.restore();
+}
 function thorns(c: C2, g: Genome, L: Pt[], W: number, roll: number) { c.fillStyle = '#e9d9b4'; c.strokeStyle = 'rgba(40,20,10,.7)'; c.lineWidth = max(0.6, W * 0.004); for (let i = 0; i < 13; i++) for (const d of [-1, 1]) { const s = 0.08 + i * 0.068, p = flank(g, L, W, roll, s, d * 0.85), q = flank(g, L, W, roll, s + 0.03, d * 0.85), h = W * (0.055 + 0.03 * ((i * 7) % 3)), n = p.a + d * (roll < 0 ? -1 : 1) * PI * 0.62; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + cos(n) * h, p.y + sin(n) * h); c.lineTo(q.x, q.y); c.closePath(); c.fill(); c.stroke(); } }
 /** What a mutation leaves on the skin. */
 function marks(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number, has: (k: string) => boolean, t: number) {
@@ -154,8 +166,8 @@ const OUTWARD = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hairs', 'slim
 const ROOT: Record<string, [number, number]> = { p_hooks_1: [0.03, 0.5], p_hooks_2: [0.03, 0.5], p_mandible_1: [0.1, 0.5], p_spine_2: [0.5, 0.96], p_spine_1: [0.5, 0.96], p_stalk_2: [0.5, 0.95], p_chamber_2: [0.62, 0.9], p_probo_2: [0.03, 0.5], p_probo_1: [0.06, 0.5] };
 /** Pictures of a shape so unlike the plain one's that the same area reads too big or too small. */
 const GROW: Record<string, number> = { p_stalk_1: 1.35, p_stalk_2: 2, p_spine_1: 0.78, p_spine_2: 1.45, p_siphon_1: 1.3, p_siphon_2: 1.5, p_chamber_2: 1.5, p_gut_2: 1.2, p_probo_2: 0.8, p_hooks_1: 1.1 };
-export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: number; bite: number; dash?: number; charge?: number }) {
-  const u = W * SCALE[q.size], ph = p.phase, bite = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, mouth = PART[q.k].group === 'Mouths';
+export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: number; bite: number; dash?: number; charge?: number; life?: Life }, along = 0, roll = 1) {
+  const u = W * SCALE[q.size], ph = p.phase, mouth = PART[q.k].group === 'Mouths', L = p.life, snap = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, /** Before the bite it opens: jaws the other way, tubes outward. */ bite = snap > 0.05 || !L ? snap : L.gape * (['cone', 'probo', 'tentacle'].includes(q.k) ? 0.7 : -0.9), open = L && snap <= 0.05 ? L.gape : 0, fear = L?.fear ?? 1, eye = L ? lean(L.look, along, roll, q.side) : 0;
   const tint = dye.base, F = q.f ?? 0, own = `p_${q.k}_${F}`, form = F > 0 && PART_RATIO[own.slice(2)] && pic(own) ? own : '';
   /** Draws a picture of the part; a form's own picture takes the place of the plain one, with the same area and the same root. */
   const im = (n: string, x: number, y: number, w: number, h: number, t = 0.55, col?: string) => {
@@ -167,11 +179,12 @@ export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: numb
   if (!q.side) { const nose = q.s > 0.5; if (OUTWARD.has(q.k)) c.rotate(nose ? PI / 2 : -PI / 2); else if (mouth ? !nose : nose && q.k !== 'feeler' && q.k !== 'helmet' && PART[q.k].group !== 'Organs') c.scale(-1, 1); else if (q.k === 'feeler' && !nose) c.scale(-1, 1); }
   else if (mouth && q.k !== 'gnath' && q.k !== 'rasp' && q.s <= 0.8) c.rotate(q.side * 1.25);
   else if (q.side > 0 && !NATIVE.has(q.k)) c.scale(1, -1);
+  if (mouth && L) c.scale(1 + 0.14 * L.gape, 1 + 0.1 * L.gape);
   switch (q.k) {
-    case 'tentacle': { const w = u * 0.36 * (1 + bite * 0.45), h = w * PART_RATIO.tentacle; for (const k of [1, 0]) { c.save(); c.translate(0, k * -w * 0.03); c.rotate(q.rot + (k ? -0.14 : 0.08) + sin(ph * 0.55 + k * 1.4) * 0.09); c.scale(1, (k ? 0.8 : 1) * (1 + 0.09 * sin(ph * 0.8 + k)) * (1 - bite * 0.3)); im('p_tentacle', -w * 0.06, -h / 2, w, h, k ? 0.85 : 0.5); c.restore(); } break; }
+    case 'tentacle': { const w = u * 0.36 * (1 + bite * 0.45), h = w * PART_RATIO.tentacle; for (const k of [1, 0]) { c.save(); c.translate(0, k * -w * 0.03); c.rotate(q.rot + (k ? -0.14 : 0.08) * (1 + 2 * open) + sin(ph * 0.55 + k * 1.4) * 0.09); c.scale(1, (k ? 0.8 : 1) * (1 + 0.09 * sin(ph * 0.8 + k)) * (1 - bite * 0.3)); im('p_tentacle', -w * 0.06, -h / 2, w, h, k ? 0.85 : 0.5); c.restore(); } break; }
     case 'shears': { const w = u * 0.19, h = w * PART_RATIO.shears; c.rotate(q.rot); c.scale(1, 1 - bite * 0.5 - 0.04 * sin(ph * 0.7)); im('p_shears', -w * 0.14, -h / 2, w, h, 0.3); break; }
-    case 'pincer': { const w = u * 0.27, h = w * PART_RATIO.pincer; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.1, k * -w * 0.04); c.rotate(q.rot + (k ? -0.22 : 0.06) + bite * 0.35 + sin(ph * 0.5 + k * 1.7) * 0.07); im('p_pincer', -w * 0.06, -h * 0.72, w, h, k ? 0.85 : 0.5); c.restore(); } break; }
-    case 'stalk': { const h = u * 0.2, w = h / PART_RATIO.stalk; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.45, 0); c.rotate(q.rot + (k ? -0.2 : 0.12) + sin(ph * 0.4 + k * 2) * 0.06); im('p_stalk', -w / 2, -h * 0.95, w, h, k ? 0.8 : 0.4); c.restore(); } break; }
+    case 'pincer': { const w = u * 0.27, h = w * PART_RATIO.pincer; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.1, k * -w * 0.04); c.rotate(q.rot + (k ? -0.22 : 0.06) * (1 + 1.6 * open) + bite * 0.35 + sin(ph * 0.5 + k * 1.7) * 0.07); im('p_pincer', -w * 0.06, -h * 0.72, w, h, k ? 0.85 : 0.5); c.restore(); } break; }
+    case 'stalk': { const h = u * 0.2, w = h / PART_RATIO.stalk; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.45, 0); c.rotate(q.rot + (k ? -0.2 : 0.12) + eye + sin(ph * 0.4 + k * 2) * 0.06); im('p_stalk', -w / 2, -h * 0.95, w, h, k ? 0.8 : 0.4); c.restore(); } break; }
     case 'lateral': { const w = u * 0.32, h = w * PART_RATIO.lateral; c.rotate(q.rot); im('p_lateral', -w / 2, h * 0.35, w, h, 0.6); break; }
     case 'glow': { const w = u * 0.105, h = w * PART_RATIO.glow, k = 0.75 + 0.25 * sin(ph * 0.7); c.rotate(q.rot); im('p_glow', -w / 2, -h * 0.8, w, h, 0.4); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(0, -h * 0.5, 1, 0, -h * 0.5, w * 1.5); g.addColorStop(0, `rgba(150,255,226,${0.85 * k})`); g.addColorStop(0.3, `rgba(60,210,200,${0.4 * k})`); g.addColorStop(1, 'rgba(20,120,140,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, -h * 0.5, w * 1.5, 0, 7); c.fill(); c.restore(); break; }
     case 'paddle': { const h = u * 0.27, w = h / PART_RATIO.paddle; c.rotate(q.rot); for (const k of [1, 0]) { c.save(); c.translate(k * u * 0.05, -h * 0.07); c.rotate(0.45 + 0.6 * sin(ph * 1.1 - k * 1.1)); im('p_paddle', -w * 0.5, 0, w, h, k ? 0.85 : 0.55); c.restore(); } break; }
@@ -181,12 +194,12 @@ export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: numb
     case 'ink': { const w = u * 0.17, h = w * PART_RATIO.ink; c.rotate(q.rot); c.globalAlpha *= 0.92; im('p_ink', -w * 0.62, -h / 2, w, h, 0.8, '#5a4c78'); break; }
     case 'pouch': { const w = u * 0.18 * (1 + 0.03 * sin(ph * 0.5)), h = w * PART_RATIO.pouch; c.rotate(q.rot); im('p_pouch', -w / 2, -h * 0.16, w, h, 0.45); break; }
     case 'pore': { const w = u * 0.052; c.rotate(q.rot); const gr = c.createRadialGradient(0, 0, w * 0.3, 0, 0, w * 1.15); gr.addColorStop(0, '#1a0708'); gr.addColorStop(0.5, '#5a2320'); gr.addColorStop(0.72, tint); gr.addColorStop(1, '#3a1a14'); c.fillStyle = gr; c.strokeStyle = '#1c0c0a'; c.lineWidth = u * 0.005; c.beginPath(); c.ellipse(0, 0, w * (0.62 + 0.1 * sin(ph * 0.7)), w, 0, 0, 2 * PI); c.fill(); c.stroke(); break; }
-    case 'hooks': { const w = u * 0.2; for (const k of [1, 0]) { c.save(); c.translate(-w * 0.06 * k, k * w * 0.08); c.rotate(q.rot - 0.12 + (k ? -0.2 : 0.1) + bite * 0.5 + sin(ph * 0.5 + k) * 0.04); c.scale(1, 1 - bite * 0.45); im('p_hooks', -w * 0.06, -w * 0.2, w, w * PART_RATIO.hooks, k ? 0.8 : 0.35); c.restore(); } break; }
+    case 'hooks': { const w = u * 0.2; for (const k of [1, 0]) { c.save(); c.translate(-w * 0.06 * k, k * w * 0.08); c.rotate(q.rot - 0.12 + (k ? -0.2 : 0.1) * (1 + 1.6 * open) + bite * 0.5 + sin(ph * 0.5 + k) * 0.04); c.scale(1, 1 - bite * 0.45); im('p_hooks', -w * 0.06, -w * 0.2, w, w * PART_RATIO.hooks, k ? 0.8 : 0.35); c.restore(); } break; }
     case 'mandible': { const w = u * 0.15; c.rotate(q.rot); c.scale(1, 1 - bite * 0.42 - 0.04 * sin(ph * 0.6)); im('p_mandible', -w * 0.22, -w * PART_RATIO.mandible / 2, w, w * PART_RATIO.mandible, 0.5); break; }
     case 'gnath': { const w = u * 0.25; c.rotate(q.rot); c.transform(1, 0, sin(ph * 0.9) * 0.16 + bite * 0.3, 1, 0, 0); im('p_gnath', -w / 2, -w * 0.1, w, w * PART_RATIO.gnath, 0.5); break; }
     case 'spot': { const r = u * 0.024; const gr = c.createRadialGradient(-r * 0.2, r * 0.3, r * 0.1, 0, r * 0.5, r * 1.1); gr.addColorStop(0, '#5a1a14'); gr.addColorStop(0.55, '#1c0709'); gr.addColorStop(1, 'rgba(60,20,14,0)'); c.fillStyle = gr; c.beginPath(); c.arc(0, r * 0.5, r * 1.1, 0, 7); c.fill(); c.fillStyle = 'rgba(255,240,220,.7)'; c.beginPath(); c.arc(-r * 0.25, r * 0.2, r * 0.17, 0, 7); c.fill(); break; }
-    case 'hairs': { c.rotate(q.rot + sin(ph * 0.7) * 0.04); if (stand(u * 0.17, 0.1, 0.5)) break; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = (i - 4) * u * 0.016, l = u * (0.075 + 0.03 * ((i * 7) % 3)), b = sin(ph * 0.7 + i * 0.5) * l * 0.18 + (i - 4) * l * 0.08; for (const [cl, lw] of [['#1c100c', 0.0065], ['#efe0c2', 0.0034]] as const) { c.strokeStyle = cl; c.lineWidth = u * lw; c.beginPath(); c.moveTo(x, u * 0.006); c.quadraticCurveTo(x, -l * 0.6, x + b, -l); c.stroke(); } } break; }
-    case 'lens': { const w = u * 0.1, h = w * PART_RATIO.lens; c.rotate(q.rot); im('p_lens', -w / 2, -h * 0.82, w, h, 0.2); break; }
+    case 'hairs': { c.rotate(q.rot + sin(ph * 0.7) * 0.04 - (q.side ? 0.4 * (1 - fear) : 0)); if (stand(u * 0.17, 0.1, 0.5)) break; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = (i - 4) * u * 0.016, l = u * (0.075 + 0.03 * ((i * 7) % 3)), b = sin(ph * 0.7 + i * 0.5) * l * 0.18 + (i - 4) * l * 0.08; for (const [cl, lw] of [['#1c100c', 0.0065], ['#efe0c2', 0.0034]] as const) { c.strokeStyle = cl; c.lineWidth = u * lw; c.beginPath(); c.moveTo(x, u * 0.006); c.quadraticCurveTo(x, -l * 0.6, x + b, -l); c.stroke(); } } break; }
+    case 'lens': { const w = u * 0.1, h = w * PART_RATIO.lens; c.rotate(q.rot + eye * 0.5); im('p_lens', -w / 2, -h * 0.82, w, h, 0.2); break; }
     case 'cilia': { c.rotate(q.rot); c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const x = (i - 7.5) * u * 0.0125, l = u * 0.052, b = sin(ph * 2.6 - i * 0.62), tx = x + b * l * 0.7, ty = -l * (0.82 - 0.2 * abs(b)); for (const [cl, lw] of [['rgba(28,16,12,.85)', 0.007], ['#f6ead0', 0.0038]] as const) { c.strokeStyle = cl; c.lineWidth = u * lw; c.beginPath(); c.moveTo(x, u * 0.006); c.quadraticCurveTo(x - b * l * 0.15, ty * 0.6, tx, ty); c.stroke(); } } break; }
     case 'flagellum': { c.rotate(q.rot - (q.side ? q.side * 0.6 : 0)); c.lineCap = 'round'; const l = u * 0.44, f = (t: number): [number, number] => [-l * t, sin(ph * 2.2 - t * 7.5) * u * 0.05 * (0.25 + t * 0.9)]; for (const [cl, w0, w1] of [['#24130e', 0.026, 0.007], [tint, 0.018, 0.004], ['rgba(255,246,226,.55)', 0.006, 0.0015]] as const) { c.strokeStyle = cl; for (let i = 0; i < 30; i++) { const [x0, y0] = f(i / 30), [x1, y1] = f((i + 1) / 30); c.lineWidth = u * (w0 + (w1 - w0) * i / 30); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } } break; }
     case 'bristle': { const h = u * 0.14, w = h / PART_RATIO.bristle; c.rotate(q.rot); for (let i = 1; i >= -1; i--) { c.save(); c.translate(i * u * 0.055, -h * 0.06); c.rotate(0.1 + 0.42 * sin(ph * 1.3 - i * 0.9)); im('p_bristle', -w * 0.62, 0, w, h, 0.4); c.restore(); } break; }
@@ -194,17 +207,17 @@ export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: numb
     case 'ribbon': { const w = u * (F === 1 ? 0.4 : 0.32), h = F ? w * PART_RATIO[own.slice(2)] * (F === 1 ? 1.5 : 0.8) : w * PART_RATIO.ribbon * 1.5, i = dyed(form || 'p_ribbon', dye, 0.6, 0.5, 1); c.rotate(q.rot); if (i) for (let k = 0; k < 12; k++) { const d = h * (0.8 + 0.28 * sin(ph * 1.5 + k * 0.6)), sw = i.width / 12; c.drawImage(i, k * sw, 0, sw + 0.8, i.height, -w / 2 + k * w / 12, -d * 0.94, w / 12 + 0.4, d); } break; }
     case 'eye': {
       // A stalked compound eye: dark, wet, faceted. Not a cartoon eyeball.
-      const r = u * 0.05; c.rotate(q.rot + 0.12); if (stand(u * 0.12, 0.1, 0.4)) break; c.lineWidth = u * 0.006; c.strokeStyle = '#150c0a';
+      const r = u * 0.05; c.rotate(q.rot + 0.12 + eye); if (L) c.scale(1 + 0.16 * L.fear, 1 + 0.16 * L.fear); if (stand(u * 0.12, 0.1, 0.4)) break; c.lineWidth = u * 0.006; c.strokeStyle = '#150c0a';
       const s = c.createLinearGradient(-r * 0.5, 0, r * 0.5, 0); s.addColorStop(0, '#3a1d16'); s.addColorStop(0.4, tint); s.addColorStop(1, '#2a1410'); c.fillStyle = s; c.beginPath(); c.moveTo(-r * 0.52, r * 0.5); c.quadraticCurveTo(-r * 0.3, -r * 0.5, -r * 0.42, -r * 1.2); c.lineTo(r * 0.42, -r * 1.2); c.quadraticCurveTo(r * 0.3, -r * 0.5, r * 0.52, r * 0.5); c.fill(); c.stroke();
       c.translate(r * 0.1, -r * 1.75); const g = c.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.05, 0, 0, r * 1.15); g.addColorStop(0, '#b7c9b2'); g.addColorStop(0.16, '#5a6f64'); g.addColorStop(0.5, '#1c2c30'); g.addColorStop(0.86, '#07090f'); g.addColorStop(1, '#4b2a1a'); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, r * 1.14, r, 0, 0, 2 * PI); c.fill(); c.stroke();
       if (r > 9) { c.save(); c.clip(); c.strokeStyle = 'rgba(160,200,190,.17)'; c.lineWidth = 1; const d = r * 0.2; for (let y = -6; y <= 6; y++) for (let x = -7; x <= 7; x++) { c.beginPath(); c.arc((x + (y & 1) * 0.5) * d, y * d * 0.87, d * 0.5, 0, 7); c.stroke(); } c.restore(); }
       c.fillStyle = 'rgba(240,255,250,.75)'; c.beginPath(); c.ellipse(-r * 0.36, -r * 0.46, r * 0.2, r * 0.11, -0.6, 0, 2 * PI); c.fill(); break; }
-    case 'spine': { const h = u * 0.24; c.rotate(q.rot); im('p_spine', -h * 0.18, -h * 0.94, h * 0.368, h); break; }
+    case 'spine': { const h = u * 0.24 * (L ? 0.94 + 0.14 * fear : 1); c.rotate(q.rot - (q.side ? 0.5 * (1 - fear) : 0)); im('p_spine', -h * 0.18, -h * 0.94, h * 0.368, h); break; }
     case 'plate': { const w = u * 0.27; c.rotate(q.rot); im('p_plate', -w / 2, -w * 0.3, w, w * 0.415, 0.75); break; }
     case 'feeler': { const w = u * 0.34; c.rotate(q.rot + sin(ph * 0.6) * 0.1); im('p_feeler', -w * 0.04, -w * 0.67, w, w * 0.718); break; }
     case 'gill': { const w = u * 0.2; c.rotate(q.rot + 0.55 + sin(ph * 0.8) * 0.12); im('p_gill', -w * 0.95, -w * 0.5, w, w * 1.01, 0.4); break; }
     case 'tail': { const h = u * 0.27, far = !q.side; c.rotate(q.rot + (far ? 0 : -q.side * 0.5) ); c.scale(0.78 + 0.22 * cos(ph), 1); im('p_tail', -h * 0.84, -h / 2, h * 0.88, h); break; }
-    case 'grasp': { const w = u * 0.26; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.12, k * -w * 0.03); c.rotate(q.rot - 0.25 + bite * 0.9 + sin(ph * 0.5 + k) * 0.05); if (k) c.filter = 'brightness(0.6)'; im('p_claw', -w * 0.08, -w * 0.12, w, w * 0.944); c.restore(); } break; }
+    case 'grasp': { const w = u * 0.26; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.12, k * -w * 0.03); c.rotate(q.rot - 0.25 + bite * 0.9 + (k ? 0.75 : -0.1) * open + sin(ph * 0.5 + k) * 0.05); if (k) c.filter = 'brightness(0.6)'; im('p_claw', -w * 0.08, -w * 0.12, w, w * 0.944); c.restore(); } break; }
     case 'cone': { const w = u * 0.16 * (1 + bite * 0.35); c.rotate(q.rot); c.scale(0.62, 1); im('p_ring', -w * 0.5, -w * 0.6, w, w * 1.015); break; }
     case 'probo': { const w = u * 0.26 * (1 + bite * 0.7); c.rotate(q.rot + 0.12 + sin(ph * 0.5) * 0.08); im('p_dig', -w * 0.08, -w * 0.2, w, w * 0.4); break; }
     case 'rasp': { const h = u * 0.17, w = h / PART_RATIO.radula; if (q.side < 0) c.scale(1, -1); if (!q.side) c.rotate(-0.95); c.rotate(q.rot + sin(ph * 0.8) * 0.16); im('p_radula', -w * 0.35, -h * 0.12, w, h * (1 + 0.1 * sin(ph * 1.6)), 0.5); break; }
@@ -269,7 +282,7 @@ export class Scene {
   draw(s: Sim, dt: number, o: { still?: boolean } = {}) {
     const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = s.T; this.z = H / VIEW_H * this.mag; const z = this.z;
     if (this.tier !== s.tier) { this.old = this.tier >= 0 && this.last ? this.last : null; this.last = T.bg; this.tier = s.tier; this.fade = this.old ? 1 : 0; this.big = giants(s.tier).map((id, i) => ({ id, x: i * 1500 - 1800 + random() * 500, y: -300 + random() * 500, v: (random() < 0.5 ? -1 : 1) * (14 + random() * 16), s: 620 + random() * 420, t: random() * 9 })); const small = [...T.small, ...T.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); this.shoals = small.length ? [0, 1, 2].map((i) => ({ id: small[floor(random() * small.length)], x: i * 900 + random() * 400, y: -500 + random() * 700, v: (i % 2 ? -1 : 1) * (30 + random() * 24), n: 9 + floor(random() * 9), s: 26 + random() * 24 })) : []; }
-    this.now += dt; this.meX = me.spine[3].x; this.meY = me.spine[3].y;
+    this.sea = s; this.dt = dt; this.now += dt; this.meX = me.spine[3].x; this.meY = me.spine[3].y;
     this.fade = max(0, this.fade - dt / 3); this.flash = max(0, this.flash - dt * 3);
     if (!o.still) { const k = 1 - Math.pow(0.004, dt), mid = me.spine[5]; this.cam.x += (mid.x + me.vx * 0.28 - this.shift - this.cam.x) * k; this.cam.y += (mid.y + me.vy * 0.2 - this.cam.y) * k; if (hypot(mid.x - this.cam.x, mid.y - this.cam.y) > 1500) this.snap(s); }
     const hv = VIEW_H / 2 / this.mag; this.cam.y = clamp(this.cam.y, TOP + hv - 160, FLOOR - hv + 150);
@@ -324,7 +337,7 @@ export class Scene {
     const me = s.me, c = this.c; if (s.deadT > 0) return; let best: Npc | undefined, near = 1e9;
     for (const n of vis) { if (!s.unaware(n) || !(n.b.hunts ? !s.harmless(n) : s.wary(n))) continue; const d = hypot(n.x - me.x, n.y - me.y) - (n.b.hunts ? 190 : 0); if (d < near) { near = d; best = n; } }
     this.shows = ''; if (best !== this.looks) { this.looks = best; this.look = 0; } if (!best) return; const n = best, hunter = n.b.hunts;
-    this.look = min(1, this.look + 0.05); const R = hunter ? 330 : 215, a = this.look * clamp((390 - near) / 130, 0, 1) * (hunter ? 0.5 : 0.42); this.shows = a > 0.2 ? hunter ? 'hunter' : 'prey' : ''; if (a < 0.01) return;
+    this.look = min(1, this.look + 0.05); const R = hunter ? 330 : 215, a = this.look * clamp((390 - near) / 130, 0, 1) * (hunter ? 0.72 : 0.42); this.shows = a > 0.2 ? hunter ? 'hunter' : 'prey' : ''; if (a < 0.01) return;
     const i = beam(hunter ? '255,60,40' : '215,245,235'); c.save(); if (!hunter) c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.translate(n.spine[0].x, n.spine[0].y); c.rotate(n.a); c.drawImage(i, -R * 0.16, -R * 1.08, R * 1.35, R * 2.16); c.restore();
   }
   looks?: Npc; look = 0; /** Whose gaze can be seen now, for the hint. */ shows: '' | 'prey' | 'hunter' = '';
@@ -431,7 +444,12 @@ export class Scene {
   }
   /** The same drawing again, added on top: a flash exactly the shape of the animal. */
   glow(go: () => void) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; go(); c.restore(); }
-  kin(b: Body, tier: number, look?: ReadonlySet<string>) { drawBody(this.c, { look, gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier); }
+  private lives = new WeakMap<Body, Life>(); private sea?: Sim; private dt = 0;
+  /** An animal you built, as it feels now. */
+  kin(b: Body, tier: number, look?: ReadonlySet<string>) {
+    let life = this.lives.get(b); if (this.sea && !b.g.first) { const f = feel(this.sea, b); life = life ? ease(life, f, this.dt) : f; this.lives.set(b, life); }
+    drawBody(this.c, { look, life, hurts: wounds(b), gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier);
+  }
   arcs(b: Body) { const c = this.c, m = b.spine[6]; c.strokeStyle = `rgba(190,235,255,${b.shockT * 2})`; c.lineWidth = 2.5; for (let i = 0; i < 9; i++) { const a = random() * 6.28, r = 90 + random() * 170; c.beginPath(); c.moveTo(m.x, m.y); for (let k = 1; k <= 6; k++) c.lineTo(m.x + cos(a) * r * k / 6 + (random() - 0.5) * 34, m.y + sin(a) * r * k / 6 + (random() - 0.5) * 34); c.stroke(); } }
   particles(dt: number, L: number, R: number, U: number, D: number) {
     const c = this.c; for (const f of this.fx) {

@@ -52,7 +52,7 @@ test('animals turn without snapping', () => {
   const s = new Sim(newGenome('arrow'), 'normal'); s.tier = 5; s.npcs = []; s.populate(true); let worst = 0;
   for (let i = 0; i < 60 * 20; i++) {
     const was = new Map(s.npcs.map((n) => [n.id, n.spine.map((p) => ({ ...p }))])); s.me.hurt = 9; s.step(1 / 60, { dx: 0, dy: 0, dash: false, shock: false }); s.evs = [];
-    for (const n of s.npcs) { const o = was.get(n.id); if (!o || n.b.life === 'fixed' || s.zoomLeft < 1) continue; assert.equal(n.spine.length, 9); for (let k = 0; k < 9; k++) assert.ok(Number.isFinite(n.spine[k].x + n.spine[k].y)); if (n.b.life === 'swim') for (let k = 0; k < 9; k++) worst = Math.max(worst, Math.hypot(n.spine[k].x - o[k].x, n.spine[k].y - o[k].y) / n.len); }
+    for (const n of s.npcs) { const o = was.get(n.id); if (!o || n.b.life === 'fixed' || s.zoomLeft < 1) continue; const out = (x: number, y: number) => Math.abs(x - s.me.x) > s.half || Math.abs(y - s.me.y) > 480; if (out(o[4].x, o[4].y) && out(n.x, n.y)) continue; /* a far shoal may be set down out of sight: tests/shoal.test.ts */ assert.equal(n.spine.length, 9); for (let k = 0; k < 9; k++) assert.ok(Number.isFinite(n.spine[k].x + n.spine[k].y)); if (n.b.life === 'swim') for (let k = 0; k < 9; k++) worst = Math.max(worst, Math.hypot(n.spine[k].x - o[k].x, n.spine[k].y - o[k].y) / n.len); }
   }
   console.log('farthest any part of a swimmer moved in one frame, in body lengths:', worst.toFixed(3)); assert.ok(worst < 0.16, 'something snapped round');
 });

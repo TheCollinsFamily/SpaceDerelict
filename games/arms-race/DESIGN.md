@@ -245,3 +245,20 @@ The walk failed about one time in eight, later more often, on the choice of a se
 Two sessions each made a round 11. They fit together: plankton shaken from a shoal counts toward full flow. The other session's notes are in `notes/2026-12-20-personas-round-11a.md`; my round 11 had overwritten them.
 
 Guardrail: `tests/stalk.test.ts`.
+
+## Thirteenth round: a body that reacts (2026-12-20)
+
+Hourly round. Looked at every screen of the game side by side: the animal you build was the stiffest thing in it. Its parts moved with the water and knew nothing of what went on. Half the charm of Spore's cell is that it looks back at the world.
+
+- **It looks** (`src/life.ts`, `feel()`). Eyes and eye stalks lean toward what matters: a hunter that is after you first, then food, then a mate. The young look at you when there is nothing better. Eyes widen with fear.
+- **It opens its mouth** for what it can eat, in front of it, about a body length before it gets there: grasping arms part, tubes reach out.
+- **Spines and hairs lie back** at ease and stand up when something hunts you, quickly up and slowly down.
+- **Wounds show on the skin**, up to eight bites, always in the same places, and go as you heal. Health can be read off the animal.
+- The body narrows a little in a dash.
+- All of this is looks. `src/sim.ts` does not read it and did not change; a test holds that. In the editor and the gallery parts stand as before. The painted first animals have no parts and only follow the old motion.
+
+Also, left from round 12: a slow key (Shift, can be changed; a line of keys that already used Shift gets C), so that stalking works on the keyboard, and the light in front of a hunter is clearly red.
+
+The test on turning failed about once in twenty runs: it took a far shoal being set down out of sight (round 9) for an animal snapping round. It now judges only what can be on the screen.
+
+60 frames a second. Guardrail: `tests/life.test.ts`.

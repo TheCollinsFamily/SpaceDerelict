@@ -114,6 +114,7 @@ function input() {
   let dx = 0, dy = 0; if (down.has(keys.up)) dy--; if (down.has(keys.down)) dy++; if (down.has(keys.left)) dx--; if (down.has(keys.right)) dx++; const n = Math.hypot(dx, dy); if (n) { dx /= n; dy /= n; }
   else if (mouse.used) { const r = devicePixelRatio, p = scene.toWorld(mouse.x * r, mouse.y * r), X = p.x - sim.me.x, Y = p.y - sim.me.y, d = Math.hypot(X, Y), m = clamp((d - 26) / 150, 0, 1); if (d > 1) { dx = X / d * m; dy = Y / d * m; } }
   if (pad.on && !n) { mouse.used = false; dx = pad.x; dy = pad.y; if (pad.dash) dashQ = true; if (pad.shock) shockQ = true; pad.dash = pad.shock = false; }
+  if (down.has(keys.slow)) { dx *= 0.42; dy *= 0.42; }
   const i = { dx, dy, dash: dashQ, shock: shockQ }; dashQ = shockQ = false; return i;
 }
 
@@ -326,7 +327,7 @@ function advance(dt: number) {
   if (mode === 'play' && sim.time > 18 && sim.me.st.plant && !hinted.has('school') &&
       sim.npcs.some(n => sim.feeding(n) && Math.hypot(n.x - sim.me.x, n.y - sim.me.y) < 320))
     hint('school', 'Dash through the pale sparks in a shoal, then sweep back for plankton.');
-  if (mode === 'play' && sim.time > 25 && scene.shows === 'prey' && sim.me.st.hunts) hint('gaze', 'The pale light shows where it is looking. Come up slowly from behind, then dash.');
+  if (mode === 'play' && sim.time > 25 && scene.shows === 'prey' && sim.me.st.hunts) hint('gaze', `The pale light shows where it is looking. Come up slowly from behind (hold ${label(keys.slow)}), then dash.`);
   if (mode === 'play' && sim.time > 25 && scene.shows === 'hunter') hint('gaze2', 'Red light: a hunter that has not seen you yet. Stay behind it.');
   if (mode === 'play') { hud(); marks(); if ((saveT += dt) > 15) { saveT = 0; write(); } danger = sim.npcs.some((q) => q.b.hunts && (q.state === 'hunt' || q.state === 'coil' || q.state === 'lunge')) ? 1 : 0; au.setDanger(danger); if (sim.time > 40 && sim.gen === 1 && sim.dna > 24) hint('first', `You have DNA to spend. Call a mate with ${label(keys.mate)}, and your children get a body you design.`); if (sim.me.st.sight < 440 && sim.tier >= 1) hint('blind', 'You can barely see. Something here has real eyes: find it, eat it, take them.'); if (sim.tier === SHORE && sim.anoxia < 1500) hint('air', 'The violet water has no oxygen. Dive into it and you suffocate.'); if (sim.T.water.lid && sim.lid > -1400) hint('lid', sim.T.water.lid === 'ice' ? 'The ice comes down and goes back. Caught inside it, you cannot breathe.' : 'The surface is sinking. Above it there is only air, and you cannot breathe that.'); }
 }
