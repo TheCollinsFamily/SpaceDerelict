@@ -5,7 +5,7 @@ import { PLANS } from '../src/data';
 import { Bot, newGenome, Sim } from '../src/sim';
 import { MUTS, MutKey, newRun, Relict } from '../src/run';
 
-export interface Trip { plan: string; level: number; won: boolean; tier: number; min: number; deaths: number; muts: MutKey[]; pairs: string[]; by: string; feats: string[]; drafts: number; from: Record<string, number>; conds: string[]; tierMin: number[]; giants: number; met: boolean; by2: Record<string, number> }
+export interface Trip { plan: string; level: number; care: number; won: boolean; tier: number; min: number; deaths: number; muts: MutKey[]; pairs: string[]; by: string; feats: string[]; drafts: number; from: Record<string, number>; conds: string[]; tierMin: number[]; giants: number; met: boolean; by2: Record<string, number> }
 export interface Order { plan: string; level: number; care: number; only?: MutKey[]; relict?: Relict; maxMin?: number }
 export function trip(o: Order): Trip {
   const run = newRun(o.level, MUTS.map((m) => m.key), o.relict ?? null), s = new Sim(newGenome(o.plan), 'normal', 0, run), bot = new Bot(o.care), from: Record<string, number> = {}, by2: Record<string, number> = {}, tierMin: number[] = []; let drafts = 0, last = 0, giants = 0; s.populateFood(true);
@@ -16,7 +16,7 @@ export function trip(o: Order): Trip {
     for (const e of s.evs) { if (e.k === 'mate') s.hatch(bot.design(s)); if (e.k === 'grow') { tierMin.push((s.time - last) / 60); last = s.time; } if (e.k === 'die') by2[e.by] = (by2[e.by] ?? 0) + 1; if (e.k === 'kill' && e.apex && e.mine) giants++; } s.evs = [];
     assert.ok(Number.isFinite(s.me.x + s.me.hp + s.growth + s.dna), 'a number broke with ' + run.muts.join()); assert.ok(s.dna >= -0.001, 'spent DNA it did not have'); assert.ok(run.eggs >= 0 && run.eggs <= s.eggRoom + 1);
   }
-  return { plan: o.plan, level: o.level, won: run.over === 'won', tier: s.tier, min: s.time / 60, deaths: s.deaths, muts: run.muts, pairs: s.pairs.map((p) => p.name), by: run.by, feats: run.feats, drafts, from, conds: run.conds, tierMin, giants, met: run.met, by2 };
+  return { plan: o.plan, level: o.level, care: o.care, won: run.over === 'won', tier: s.tier, min: s.time / 60, deaths: s.deaths, muts: run.muts, pairs: s.pairs.map((p) => p.name), by: run.by, feats: run.feats, drafts, from, conds: run.conds, tierMin, giants, met: run.met, by2 };
 }
 if (!isMainThread && workerData?.trip) parentPort!.postMessage((workerData.trip as Order[]).map(trip));
 export const helper = !isMainThread;

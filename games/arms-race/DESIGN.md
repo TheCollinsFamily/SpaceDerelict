@@ -158,3 +158,16 @@ Hourly round. Weak after round 7, seen on screenshots: eating was numbers poppin
 Measured (bots): Fair careful 26 of 40, careless 18 of 40; Hard 8 careful 9 of 24; Gentle careless 24 of 24 without a death. Within luck of round 7. 60 frames a second.
 
 Guardrails: `tests/feed.test.ts`.
+
+## Ninth round: a sea with something in it (2026-12-20)
+
+Hourly round. Weak after round 8: about 90 animals were alive at any time, but over a circle 3800 across, so the part on the screen was often bare; and small swimmers spawned in a bunch that fell apart at once.
+
+- **Shoals.** Small swimmers follow one of their own, each with a place beside it. If it dies the next takes over. One that takes fright frightens them all, each on its own line, and they close up again when it is over. They flee what frightened them: before, prey chased by a hunter near the player fled the player.
+- **The sea comes to you.** When fewer than two animals move on the screen (or fewer than six, for two seconds), a calm shoal from far off is set down just outside the edge of the window, on the side you are heading for, and swims across. It is moved, not added, so there is no more life or food than before. `Sim.half` is told the real width of the window, so nothing pops up on a wide one.
+- Rejected: simply more animals. It costs frames and makes the crowded seabed worse.
+- The care check moved from `runs.test.ts` to `care.test.ts`, with 24 runs a side instead of 16 and 12. It failed once by luck; the limit (a third more deaths a minute) is the same.
+
+Measured, 8 minutes a sea in all eleven, four animals: fewer than two moving animals on the screen 11.5% of the time before, 2.5% after; animals alive in the whole sea about the same. Fair: careful 80 of 108, careless 48 of 108. Hard 8, careful: 8 of 24. 60 frames a second.
+
+Guardrails: `tests/shoal.test.ts`, `tests/care.test.ts`.

@@ -18,6 +18,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/walk.cjs`: every screen and every sea, real mouse, hidden muted browser, pictures into `notes/screens/` (about 35 s; name parts to run only those).
 - `node tools/play.cjs web` and `node tools/play.cjs desktop`: the first 50 seconds in real time through each launch path, mouse and keyboard only, no cheats.
 - `node tools/tune.cjs 16 1:1 9:1`: 16 whole Extinction runs by bots on ladder step 1 and on 9 (`step:care`). `node tools/tune.cjs worth 12 [keys]`: what each mutation and pair is worth by itself. Run both after touching a number in a mutation.
+- `node tools/shoal.cjs`: a shoal, the shoal bursting, and two seconds later. `node tools/live.cjs`: what a player really sees, sea by sea. `node tools/tune.cjs crowd 8`: how often the screen is nearly empty.
 - `node tools/feed.cjs`: food going in and down, and the brood new and grown. `node tools/seams.cjs [out]`: all 25 seas, photographed near where the backdrop repeats.
 - `python tools/art/tile.py <in> <out> [name]`: makes a new backdrop repeat without a seam or a mirror. Every `bg_` of a sea needs it once.
 - `node tools/shapes.cjs`: every shape, the editor wearing some, and a hunter's wind-up and rest. `node tools/tune.cjs reach`: how often each hunter's strike lands on a player who stands still and on one who steps aside.
@@ -55,6 +56,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Calling a mate, the body editor: 43 parts in 4 sizes on sockets, girth and length handles, copy, full refund | BUILT |
 | Forms: 39 of the parts come in three forms at one price, chosen as pictures in the bar over a part; each gains and loses something | BUILT |
 | Skins (24) and second colors (12), free; parts take the skin's color at the root and turn into the second color at the tip | BUILT |
+| Shoals: small swimmers travel together, burst when you or a hunter charges, close up again; when the water on the screen is empty one comes by | BUILT |
 | Feeding: a mouth pulls in what it can eat, the mouthful goes down the body as a swelling, mouthfuls in a row sound a rising note | BUILT |
 | Young hatch small and grow up beside you | BUILT |
 | Shapes: 9 outlines for the body, free, each gains and loses something; the handles still fatten or thin it | BUILT |

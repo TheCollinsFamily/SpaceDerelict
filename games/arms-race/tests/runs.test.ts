@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { fleet, helper, told, trips } from './counted';
 
 if (!helper) test('a counted run can be lost, can be won, and fits in an evening', async () => {
-  const set: [string, number, number][] = [['gentle', 0, 8], ['fair', 1, 16], ['hard 8', 9, 12]], [all, rash] = await Promise.all([trips(set.flatMap(([, l, n]) => fleet(n, l, 1)), 10), trips(fleet(12, 1, 0), 4)]), by = set.map(([, l]) => all.filter((t) => t.level === l)); told('fair, careless', rash); set.forEach(([n], i) => told(n, by[i]));
+  const set: [string, number, number][] = [['gentle', 0, 8], ['fair', 1, 16], ['hard 8', 9, 12]], all = await trips(set.flatMap(([, l, n]) => fleet(n, l, 1)), 12), by = set.map(([, l]) => all.filter((t) => t.level === l)); set.forEach(([n], i) => told(n, by[i]));
   const rate = (i: number) => by[i].filter((t) => t.won).length / by[i].length, fair = by[1].filter((t) => t.won); assert.equal(all.length, 36); assert.ok(rate(0) >= 0.75, 'gentle is not gentle: ' + rate(0)); assert.ok(rate(1) >= 0.25 && rate(1) < 1, 'fair: ' + rate(1)); 
   // Wins are few and lucky; deaths a minute are many and steady, so those are what is compared.
-  const toll = (ts: typeof all) => ts.reduce((a, t) => a + t.deaths, 0) / ts.reduce((a, t) => a + t.min, 0); console.log('deaths a minute: fair', toll(by[1]).toFixed(2), 'hard 8', toll(by[2]).toFixed(2), 'fair, careless', toll(rash).toFixed(2));
-  assert.ok(toll(by[2]) > toll(by[1]) * 1.3, 'the top of the ladder is not harder'); assert.ok(toll(rash) > toll(by[1]) * 1.3, 'care does not pay');
+  const toll = (ts: typeof all) => ts.reduce((a, t) => a + t.deaths, 0) / ts.reduce((a, t) => a + t.min, 0); console.log('deaths a minute: fair', toll(by[1]).toFixed(2), 'hard 8', toll(by[2]).toFixed(2));
+  assert.ok(toll(by[2]) > toll(by[1]) * 1.3, 'the top of the ladder is not harder'); // That care pays is measured in care.test.ts, on more runs.
   const avg = (f: (t: (typeof all)[0]) => number) => fair.reduce((a, t) => a + f(t), 0) / fair.length; assert.ok(avg((t) => t.min) > 14 && avg((t) => t.min) < 40, 'a won run takes ' + avg((t) => t.min)); assert.ok(avg((t) => t.drafts) >= 10 && avg((t) => t.drafts) < 20, 'choices in a won run: ' + avg((t) => t.drafts)); assert.ok(new Set(all.flatMap((t) => t.muts)).size > 28, 'most mutations never turn up');
 });
