@@ -1,4 +1,4 @@
-/** Arms Race: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
+/** Evolution: Cambrian Explosion: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
 import { FORMS, SKIN, SKINS, TRIMS } from './forms';
 import type { CondKey } from './run';

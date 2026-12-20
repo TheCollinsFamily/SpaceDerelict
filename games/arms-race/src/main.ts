@@ -1,4 +1,4 @@
-/** Arms Race: the screens, the input, the loop and the save. The rules are sim.ts, the pictures draw.ts, the editor editor.ts. */
+/** Evolution: Cambrian Explosion: the screens, the input, the loop and the save. The rules are sim.ts, the pictures draw.ts, the editor editor.ts. */
 import { ANSWER, AnswerKey, BEAST, BEASTS, Beast, costOf, Diet, DIETS, FIGHTS, KIN, LAST, NEED, PART, PARTS, PartKey, PLAN, RATIO, SHORE, SITES, START, STARTS, STYLE, Tier, TIERS, UNLOCK } from './data';
 import { addPart, began, Bot, clamp, cloneGenome, Difficulty, Ev, Genome, live, newGenome, oval, Save, Sim } from './sim';
 import { COND, FEATS, KIN_NAMES, LADDER, Meta, MUT, MutKey, MUTS, newMeta, newRun, opened, PAIRS, pairOf, Relict } from './run';

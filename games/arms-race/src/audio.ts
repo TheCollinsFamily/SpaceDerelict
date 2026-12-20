@@ -1,4 +1,4 @@
-/** Arms Race: every sound is made in code. Nothing is loaded, and nothing sounds until start(). */
+/** Evolution: Cambrian Explosion: every sound is made in code. Nothing is loaded, and nothing sounds until start(). */
 let ac: AudioContext | null = null, master: GainNode, fx: GainNode, music: GainNode, noise: AudioBuffer, low: BiquadFilterNode;
 export const vol = { fx: 0.7, music: 0.5 };
 export const muted = () => /[?&]mute/.test(location.search);

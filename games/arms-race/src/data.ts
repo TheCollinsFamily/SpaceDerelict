@@ -1,5 +1,5 @@
 /**
- * Arms Race: the animals, the body parts, the starting lines and the eleven stretches of time.
+ * Evolution: Cambrian Explosion: the animals, the body parts, the starting lines and the eleven stretches of time.
  * The first 81 animals, sizes and places come from the kids' game (Cambrian Monsters, where each was checked at a source); the species added
  * for this game were checked against their encyclopedia entries. Where the game departs from the record it says so in the note
  * (electric organs, venom outside jellyfish and their kin, rosters that outlive their rocks).

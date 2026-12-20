@@ -1,5 +1,5 @@
 /**
- * Arms Race: the rules and the sea. No drawing and no browser in here, so the bots in tests/ play exactly this game.
+ * Evolution: Cambrian Explosion: the rules and the sea. No drawing and no browser in here, so the bots in tests/ play exactly this game.
  * World units: the player's body is about 100 long at the start of a stretch of time and 150 at its end; then the world is
  * rescaled round it (grow()), and what hunted it becomes food.
  */

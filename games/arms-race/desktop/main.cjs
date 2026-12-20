@@ -1,11 +1,12 @@
-/** Arms Race as a desktop game: one full-screen window, no console, no browser. F11 or Alt+Enter: window or full screen. */
+/** Evolution: Cambrian Explosion as a desktop game: one full-screen window, no console, no browser. F11 or Alt+Enter: window or full screen. */
 const { app, BrowserWindow, Menu, ipcMain } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const G = path.join(__dirname, '..');
 const DIST = path.join(G, 'dist', 'index.html');
-app.setName('Arms Race');
+app.setName('Evolution Cambrian Explosion');
+app.setPath('userData', path.join(app.getPath('appData'), 'Arms Race')); // the game's first name: where everybody's saves are
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 const HIDDEN = !!process.env.ARMS_RACE_HIDDEN; // tools/play.cjs: the same game, muted, in a window off the edge of the screen that never takes focus (a window never shown at all is slowed to 1 frame a second)
 if (HIDDEN) app.commandLine.appendSwitch('mute-audio');

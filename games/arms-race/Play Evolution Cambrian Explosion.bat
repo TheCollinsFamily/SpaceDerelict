@@ -1,5 +1,5 @@
 @echo off
-REM Arms Race - double-click launcher. Opens the game in its own full-screen window
+REM Evolution: Cambrian Explosion - double-click launcher. Opens the game in its own full-screen window
 REM (desktop/main.cjs) and closes this one. F11 or Alt+Enter: full screen on/off. Alt+F4: quit.
 REM For the browser version, run "npm start" in this folder.
 

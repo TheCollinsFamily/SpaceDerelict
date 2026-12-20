@@ -1,4 +1,6 @@
-# Arms Race: design
+# Evolution: Cambrian Explosion: design
+
+(Called Arms Race until 2026-12-20.)
 
 The brief (Collins, Dec 2026): take the kids' "Spore stage one", keep the science and time-period theme, bring the mechanics
 back to the original Spore, make it for adults, take out the questions.

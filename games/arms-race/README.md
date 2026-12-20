@@ -1,4 +1,6 @@
-# Arms Race (working title)
+# Evolution: Cambrian Explosion
+
+Named by Collins on 2026-12-20. Until then it was called Arms Race: the folder, the save names and older notes still say so.
 
 Spore's cell stage, set in the real Cambrian, for adults. Swim, eat, steal parts, rebuild your body, outgrow what hunted you,
 from 545 to 445 million years ago (the Cambrian, then the Ordovician). No quiz, no mascot, no lesson screen.
@@ -9,7 +11,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 
 ## Start it
 
-- Double-click `Play Arms Race.bat`: the desktop game, full screen (F11 or Alt+Enter: window, Alt+F4: quit).
+- Double-click `Play Evolution Cambrian Explosion.bat`: the desktop game, full screen (F11 or Alt+Enter: window, Alt+F4: quit).
 - `npm start`: the browser version on http://127.0.0.1:5201 (`npm start -- --quiet` does not open a browser).
 
 ## Check it

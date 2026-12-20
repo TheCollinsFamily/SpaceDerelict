@@ -3,9 +3,8 @@
 Collins by phone, 2026-12-19: yes to the $100 fee; wants more names, leaning to "Cambrian ... evolution ..."; will come back with one. Eight on
 the cover: `C:\Users\Merry\dev\space-derelict\games\arms-race\notes\Names.html`. The Steam login was not covered on the call.
 
-Working name on the art: **First Teeth**. Collins has not chosen the name yet. "Arms Race" cannot be used: Steam already has
-`Arms Race` and `Arms Race 2` (store search, 2026-12-19). `First Teeth`, `Before Bones` and `Soft Bodies` had no store result that day.
-To change the name on all art: `python tools/art/capsules.py "New Name"`.
+Name: **Evolution: Cambrian Explosion**, chosen by Collins on 2026-12-20. The Steam store search gave no result for `cambrian explosion` or `evolution cambrian` that day.
+The art in `promo/covers/` carries the painted logo. Remake it with `python tools/art/capsules.py`.
 
 How the page is filled, reviewed and published, with every trap met so far: `C:\Users\Merry\dev\space-derelict\games\broodfall\promo\STEAM-PAGE.md`.
 
