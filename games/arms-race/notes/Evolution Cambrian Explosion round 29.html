@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion, rounds 28 and 29: a steadier test walk, and no sea offered twice</title>
+<style>
+body{margin:0;background:#071318;color:#e8dcc0;font:18px/1.55 Georgia,"Palatino Linotype",serif}
+main{max-width:1180px;margin:0 auto;padding:44px 28px 80px}h1{font-size:40px;line-height:1.15;margin:0 0 10px;font-weight:400}
+h2{font-size:28px;font-weight:400;margin:48px 0 12px;color:#f0b35a}p{max-width:860px;margin:10px 0}
+.lead{border:1px solid #f0b35a;border-radius:4px;padding:10px 22px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:16.5px}td,th{border-top:1px solid #2a4148;padding:9px 12px 9px 0;text-align:left;vertical-align:top}th{color:#f0b35a;font-weight:400}
+.ok{color:#9fdc8a}.no{color:#ff8c7a}.two{display:grid;gap:16px;grid-template-columns:1fr 1fr}img{width:100%;display:block;border-radius:4px}
+.cap{font-size:15px;opacity:.85;padding:5px 2px 0}.small{font-size:14px;opacity:.7;margin-top:50px}
+</style></head><body><main>
+<h1>Rounds 28 and 29: a steadier test walk, and no sea offered twice</h1>
+<div>December 21, 2026, morning.</div>
+
+<p class="lead"><b>Short version.</b> (28) The automatic screen walk kept stopping on a question that opened late; now it answers it, and four walks in a
+row ran clean. (29) The choice of seas offered the same sea with the same ruler twice in 35% of choices, differing only in its weather.
+Now it never does: when there is no third real option, it offers two.</p>
+
+<h2>Round 29: the same sea twice</h2>
+<table>
+<tr><th>Measured on 2,000 choices, 200 at every step of a run</th><th>Before</th><th>After</th></tr>
+<tr><td>Choices showing the same place and ruler twice</td><td class="no">700 (35%)</td><td class="ok">0</td></tr>
+<tr><td>Choices of three / of two</td><td>2,000 / 0</td><td>1,600 / 400</td></tr>
+</table>
+<div class="two" style="margin-top:16px">
+<figure style="margin:0"><img src="screens/round-29/ways-before.jpg"><div class="cap">BEFORE: The Substrate War twice, ruled by Capinatator both times.</div></figure>
+<figure style="margin:0"><img src="screens/round-29/ways-after.jpg"><div class="cap">AFTER: two real places, two rulers.</div></figure>
+</div>
+
+<h2>Round 28: the walk's flaky stops</h2>
+<table>
+<tr><th>Measured</th><th>Before</th><th>After</th></tr>
+<tr><td>Walks that stopped waiting for play while a mutation choice or the mate question had opened late</td><td class="no">3 of 6</td><td class="ok">0 of 4</td></tr>
+</table>
+<p>This was a fault in the test tool, not the game: a player answers those screens as they come.</p>
+
+<h2>Verdict</h2>
+<p class="ok">Both work. Tests 136 of 136; the walk ran with no page errors.</p>
+<p class="small">For an engineer or an AI: C:\Users\Merry\dev\space-derelict\games\arms-race\tests\ways.ts (node tools/tune.cjs ways), tools\walk.cjs, DESIGN.md (rounds 28 and 29), notes\HOURLY.md.</p>
+</main></body></html>

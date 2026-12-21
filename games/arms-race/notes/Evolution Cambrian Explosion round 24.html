@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion, round 24: does every run end with the same body?</title>
+<style>
+body{margin:0;background:#071318;color:#e8dcc0;font:18px/1.55 Georgia,"Palatino Linotype",serif}
+main{max-width:1180px;margin:0 auto;padding:44px 28px 80px}h1{font-size:40px;line-height:1.15;margin:0 0 10px;font-weight:400}
+h2{font-size:28px;font-weight:400;margin:48px 0 12px;color:#f0b35a}p{max-width:860px;margin:10px 0}
+.lead{border:1px solid #f0b35a;border-radius:4px;padding:10px 22px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:16.5px}td,th{border-top:1px solid #2a4148;padding:9px 12px 9px 0;text-align:left;vertical-align:top}th{color:#f0b35a;font-weight:400}
+.ok{color:#9fdc8a}.part{color:#f0d48a}.no{color:#ff8c7a}img{width:100%;display:block;border-radius:4px}.cap{font-size:15px;opacity:.85;padding:5px 2px 0}
+.small{font-size:14px;opacity:.7;margin-top:50px}
+</style></head><body><main>
+<h1>Round 24: does every run end with the same body?</h1>
+<div>December 21, 2026, small hours. Prompt V, from the reviews of Everything is Crab ("only three builds work").</div>
+
+<p class="lead"><b>Short version.</b> Partly yes. By the end of a run, an animal could carry almost every part it had found: about 29 kinds each,
+and the same ten on every body. Each extra part slowed it by only 0.3%, so nothing was ever given up. Now a body has room for
+<b>14 parts plus 2 for each sea</b> it has reached. Each part past that costs 3% speed, and the editor says so. Bodies came out a little
+less alike, and the game is about as winnable as before. <b>This is a first step, not a cure</b>: see "What it did not fix".</p>
+
+<h2>Measured: 18 whole runs by automatic players, two from each of the nine first animals</h2>
+<table>
+<tr><th></th><th>Before</th><th>After</th></tr>
+<tr><td>How alike two final bodies are (share of part kinds in common; 1 = identical)</td><td class="no">0.59</td><td class="part">0.52</td></tr>
+<tr><td>Kinds of part on a final body</td><td>28.7</td><td>27.8</td></tr>
+<tr><td>Parts on every one of the 18 bodies</td><td class="no">10 (eye, spot, slime, spines, plate, ram, tail, hairs, flagellum, ribbon)</td><td class="part">6</td></tr>
+<tr><td>Runs won of 18</td><td>13</td><td>14</td></tr>
+<tr><td>Test suite: the "fair" player's wins</td><td>15 of 16</td><td>14 of 16</td></tr>
+<tr><td>All tests</td><td>135 of 136 (the giant fight that fails by chance)</td><td class="ok">136 of 136</td></tr>
+</table>
+<p>A first, stricter version (room for 12 plus 2 per sea, 3.5% per part) made bodies less alike (0.48) but made the game clearly harder:
+the fair player won 10 of 16 and the careless player died nearly twice as often. I took it back to the gentler one above rather than change
+the game's difficulty overnight.</p>
+
+<h2>What the player sees</h2>
+<img src="screens/round-24/editor-room.jpg">
+<div class="cap">Under the line's memory, the editor now says how many parts the body holds against its room ("3 of 14 parts before the body is
+crowded"). Past the room it turns red and says how much slower the body is. The speed bar above shows it too.</div>
+
+<h2>What it did not fix</h2>
+<p class="part">Five or six parts still sit on every body. That partly reflects the automatic players' shopping list, which always buys the same few
+first, so it does not prove a human would do the same. Making a run's parts a real choice (parts that rule each other out, or seas whose parts
+can only be had there) is a bigger design change. It goes back on the list as prompt V2.</p>
+
+<h2>Verdict</h2>
+<p class="ok">Works as a first step. 136 of 136 tests and the full walk pass with no page errors. Bodies are a little less alike, winnability is
+unchanged, and carrying everything now has a visible cost.</p>
+<p class="small">For an engineer or an AI: C:\Users\Merry\dev\space-derelict\games\arms-race\tests\builds.ts (node tools/tune.cjs builds), DESIGN.md (twenty-fourth round), notes\HOURLY.md.</p>
+</main></body></html>

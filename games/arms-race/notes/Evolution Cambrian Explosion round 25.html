@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion, round 25: why every body ends up alike</title>
+<style>
+body{margin:0;background:#071318;color:#e8dcc0;font:18px/1.55 Georgia,"Palatino Linotype",serif}
+main{max-width:1180px;margin:0 auto;padding:44px 28px 80px}h1{font-size:40px;line-height:1.15;margin:0 0 10px;font-weight:400}
+h2{font-size:28px;font-weight:400;margin:48px 0 12px;color:#f0b35a}p{max-width:860px;margin:10px 0}
+.lead{border:1px solid #f0b35a;border-radius:4px;padding:10px 22px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:16.5px}td,th{border-top:1px solid #2a4148;padding:9px 12px 9px 0;text-align:left;vertical-align:top}th{color:#f0b35a;font-weight:400}
+.ok{color:#9fdc8a}.part{color:#f0d48a}.no{color:#ff8c7a}.small{font-size:14px;opacity:.7;margin-top:50px}
+</style></head><body><main>
+<h1>Round 25: why every body ends up alike</h1>
+<div>December 21, 2026, before dawn. Prompt V2, following round 24.</div>
+
+<p class="lead"><b>Short version.</b> I tested three explanations for why runs end with nearly the same body. Two were wrong. The real cause:
+<b>no part competes with another</b>. A body has room for about 34 parts by the last sea, which is more than every useful part, and they cost
+almost nothing next to what a run earns. So the answer is a design change, parts that rule each other out, and it is the next job.
+<b>No game rule changed this hour</b>: the one change I tried did nothing for the goal, so I took it back out.</p>
+
+<h2>Three explanations, tested on whole runs</h2>
+<table>
+<tr><th>Explanation</th><th>Test</th><th>Result</th><th>Verdict</th></tr>
+<tr><td>It is the automatic players' habit: they always buy parts in the same order.</td><td>27 runs with a shopper that buys in a random order.</td>
+<td>Bodies just as alike (0.50 against 0.52); the same four parts on all 27; 18 of 27 won.</td><td class="no">Wrong. The order makes no difference, because everything on the list gets bought anyway.</td></tr>
+<tr><td>DNA is too plentiful, so nobody has to choose.</td><td>Counted the DNA left at the end of 18 runs.</td>
+<td>A median of <b>13,590 DNA unspent</b>; a whole body costs about 1,000.</td><td class="part">True, but not the cause (next row).</td></tr>
+<tr><td>Cutting DNA would force choices.</td><td>DNA from food scaled down by sea (a fifth by the last sea), 18 runs.</td>
+<td>Still 5,056 unspent; bodies no less alike (0.55); 15 of 18 won.</td><td class="no">Wrong. Taken back out; nothing gained.</td></tr>
+<tr><td>Parts never compete.</td><td>Bodies end at exactly their room (median 34 parts) with DNA left over.</td>
+<td>The only limit is room, and every useful part fits.</td><td class="ok">The cause.</td></tr>
+</table>
+
+<h2>Also learned</h2>
+<p class="part">A run ends with thousands of DNA that can buy nothing. A player will see a big number in the corner and nothing to spend it on.
+That is its own fault, and it goes on the list (prompt U: give late DNA a use, or show less of it).</p>
+
+<h2>Next</h2>
+<p>Prompt V3: a first set of parts that rule each other out on one body, each pair a real trade-off from the animals of the time.
+Examples: heavy plates or a fast tail; venom or a crushing jaw; a big eye or burrowing. Measured the same way, with the "fair" player's wins
+held within 2 of 16.</p>
+
+<h2>Verdict</h2>
+<p class="part">Partly done: the cause is found, and the fix is a design change for the next round. The game is unchanged. The tools that
+measured this are kept: the random-order shopper and the DNA-left count in <code>node tools/tune.cjs builds [runs] [level] [wild]</code>.</p>
+<p>Tests: 135 of 136. The one failure is the giant fight that fails by chance (in the balance job); no game rule changed this hour.</p>
+<p class="small">For an engineer or an AI: C:\Users\Merry\dev\space-derelict\games\arms-race\tests\builds.ts, DESIGN.md (twenty-fifth round), notes\HOURLY.md.</p>
+</main></body></html>

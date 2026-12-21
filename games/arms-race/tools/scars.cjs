@@ -1,0 +1,34 @@
+/** Photograph a real mouth hit and the same swimmer returning after healing. */
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
+const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'notes', 'screens'), PRE = process.argv[3] || 'scars', DIST = process.argv[4] || path.join(G, 'dist/index.html'); fs.mkdirSync(OUT, { recursive: true });
+(async () => {
+  const b = await chromium.launch({ headless: true, executablePath: process.env.WALK_BROWSER || 'C:/Users/Merry/AppData/Local/ms-playwright/chromium-1243/chrome-win64/chrome.exe', args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1.5 }); let bad = 0; p.on('pageerror', (e) => { bad++; console.log('ERROR', e.message); }); await p.goto(pathToFileURL(DIST).href + '?mute&noblur'); await p.waitForSelector('body.ready');
+  await p.evaluate(() => { armsrace.begin('radio', 'normal'); armsrace.set.cards = false; const s = armsrace.sim; s.tier = 4; s.sites[4] = 0; const g = armsrace.clone(s.me.g); delete g.first; g.len = 1; g.girth = [1, 1, 1, 1, 1]; g.parts = [['grasp', 1, 0, 2], ['eye', 0.84, -1, 2], ['spine', 0.62, -1, 2], ['spine', 0.48, -1, 2], ['spine', 0.34, -1, 2], ['flaps', 0.5, 1, 2], ['tail', 0, 0, 2]].map(([k, at, side, size]) => ({ k, s: at, side, size, rot: 0 })); g.parts.forEach((q) => s.parts.add(q.k)); s.me = s.body(g, 0, 0, s.size()); return armsrace.art(['olenoides']); });
+  await p.waitForTimeout(3600); await p.mouse.move(860, 450);
+  await p.evaluate(() => {
+    const s = armsrace.sim;
+    s.step = () => {}; s.zoomLeft = 1; s.food = []; s.npcs = []; s.brood = [];
+    s.me = s.body(s.me.g, 0, 0, 220);
+    const n = s.spawn('olenoides', 140, 15);
+    n.a = Math.PI; n.len = 230; n.roll = -1; n.hp = n.max = 50; s.lay(n);
+    s.mouths(s.me, 1 / 60);
+    if (!n.scars) throw Error('mouth missed');
+    s.me.hurt = 0; s.evs = [];
+    s.hurt(s.me, 1, n.b.name, -95, -25, false, n);
+    if (!s.me.scars) throw Error('no player wound');
+    s.me.hurt = n.hurt = 0; n.x = 285; n.y = -50; s.lay(n);
+    armsrace.scene.snap(s);
+    document.querySelectorAll('.go').forEach(e => e.classList.remove('go'));
+    document.getElementById('toasts').innerHTML = '';
+  });
+  for (const stage of ['fresh', 'return']) {
+    if (stage === 'return') await p.evaluate(() => {
+      const s = armsrace.sim;
+      s.time += 8; s.me.hp = s.me.st.hp; s.npcs[0].seen = 0;
+    });
+    await p.waitForTimeout(450);
+    await p.screenshot({ path: path.join(OUT, PRE + '-' + stage + '.jpg'), type: 'jpeg', quality: 92 });
+  }
+  await b.close(); process.exitCode = bad ? 1 : 0;
+})().catch(e => { console.error(e); process.exit(1); });

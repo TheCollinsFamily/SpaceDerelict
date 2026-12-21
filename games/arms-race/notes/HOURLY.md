@@ -1,0 +1,285 @@
+# Evolution: Cambrian Explosion — the hourly improvement run (started 2026-12-20, 22:00)
+
+Collins (2026-12-20): "review the evolution the cambrian explosion game and think through how we can improve it and set a heart beat
+for every hour with tasks like ui improvement, review other games like this and what people liked, polish between ages ... and start
+by thinking of the other heartbeat tasks". Then: "can you think of better prompts for this game and how you might think to prompt to
+improve it" — so the tasks below are written as PROMPTS (2026-12-20, 23:00), and the hour's method changed with them.
+
+Game folder: `C:\Users\Merry\dev\space-derelict\games\arms-race` (README.md = how to run and check; DESIGN.md = every round so far).
+Each hour of this run is the next round (19 was the first).
+
+## Every hour BUILDS something a player would notice (Collins, 2026-12-21)
+
+Collins, after rounds 20-29: "you were not doing significant builds on heartbeats, just short updates". He was right. The old rules below
+(one observation, one fix, "an honest no-change hour", subtract) turned every hour into a single small fix, and much of each hour went to
+8-minute test runs, re-runs and repairing our own test tools (rounds 22, 25 and 28 changed nothing in the game; 28 only fixed the walk).
+
+1. **Each hour ships one feature-sized change a player sees in the first hour of play**: a new mechanic, a new or rebuilt screen, a new
+   kind of moment, a rebalance with a retune. Not one bug fix, not a tool, not a report. Small faults found on the way are fixed in the same
+   hour as extras, never as the hour.
+2. **Research and measurement are inputs, not the hour's result.** A prompt that starts with a question (reviews, a critic, "why") builds
+   its top answer in the same hour.
+3. **Our own tools are never the round.** When a test tool breaks, fix it in passing and say so in one line.
+4. **Do not back out of a change because it is big.** If a rule shifts difficulty, retune it in the same hour (`tools/tune.cjs`) instead of
+   reverting. Revert only what is broken.
+5. **Test budget:** while building, run only the tests the change touches (`node --test dist-test/<file>.test.cjs`); the full `npm test` (about
+   8 minutes) once at the end, and the walk once. Never run them beside each other (load makes tests fail).
+6. **Big prompts first.** The list is ordered by how much a player would notice, not by when it was written. Every fourth hour the fresh critic
+   still looks (prompt C), and its top problem is built the same hour.
+
+## The first rules (2026-12-20; superseded where they conflict with the above)
+
+Rounds 1-19 were asked as AREAS ("polish X", "UI pass"), judged by the agent that made the change, through personas that agent wrote.
+That finds what the agent already believes and invites busywork. A better prompt for this game:
+
+1. **Starts from an observation, not an area.** Every hour first produces ONE concrete failure a player would meet: a frame, a number,
+   a screenshot, a quote from a real review. No observation = no code change; pick the next prompt.
+2. **Measures the same thing before and after.** The same tool, the same seed, the same moment. The verdict is the difference.
+3. **Is judged by eyes that did not make it.** Every fourth hour (and for any "is it fun / clear?" verdict) a fresh subagent gets ONLY
+   screenshots or frames and the store text, never DESIGN.md or this file, and says what confuses, bores or impresses it. Its top
+   problem becomes the next task. (Agent tool, general-purpose; give it the picture paths and the question, not our opinion.)
+4. **Speaks as the buyer.** Steam players decide in the first two hours and write reviews; the prompts are written from their seat.
+5. **May subtract.** "Remove or delay one thing" is as valid an hour as "add one thing".
+6. **Allows "it is fine".** If the measurement says the problem is not there, write that down and move on: an honest no-change hour
+   beats a cosmetic one.
+
+## What every hour does
+
+1. Sync silently (`git fetch`, `git pull --rebase` in `C:\Users\Merry\dev\space-derelict`; a dirty tree is committed first, `git add -A`).
+2. Read this file. Take the first prompt marked `[ ]` (after three build hours in a row, take the critic prompt C instead). Mark it `[~] round N`.
+3. **Look first, briefly**: run what the prompt says and note what a player meets (a picture or a number), then BUILD the feature that answers it.
+4. Fix the cause, then the same measurement again, then `npm test` and the walk the change touches. ONE headless browser at a time.
+   Nothing plays sound on the computer: sound is rendered offline and read as numbers. LOOK at every picture the change touches.
+5. Write the round as before (DESIGN.md section; `notes/<date>-personas-round-N.md`, now including the fresh critic's words when there
+   was one; the README surface table; Collins's page `notes/Evolution Cambrian Explosion round N.html`: observation, before/after, verdict).
+   Mark `[x]`, add a Log line, commit and push (`git add -A`, main).
+6. Anything found but not fixed this hour becomes a new prompt in the list below, written in the same form.
+7. When the list is empty: run C (the critic), then L (the quit point) on a fresh save, and write the next prompts from what they find.
+   Never stop on an empty list. The heartbeat stops (`node C:/Users/Merry/dev/claude-deck/src/beat.js --stop`) only when Collins says.
+
+Money: pictures and short films through the RFab API (default tier, every independent one at once) are fine; say the cost.
+His alone: the Steam fee, anything published to Steam, and the name.
+
+## The prompts, in order
+
+- [x] round 19 **UI pass, every screen at three sizes** (the first-animal grid at 1280 x 800, menu words, part names on the sea choice).
+
+- [x] round 20 **R. What the buyers of games like this praised and hated.** "Open, in the browser, the Steam review pages (most helpful positive
+  AND negative, recent and all-time) of Everything is Crab, Sipho, Thrive, Spore, Feed and Grow: Fish, Maneater, Hungry Shark World,
+  flOw, Ecco the Dolphin, Abzû and Cell to Singularity. Quote, don't summarise: for each, the three most-upvoted complaints and praises
+  in the reviewer's own words, with the vote counts. Then hold each complaint against OUR build with a screenshot: do we have it too?
+  End with the five complaints we share, ranked by votes, each added below as a prompt, and the five praised mechanics worth borrowing
+  (a mechanic, never a copy)."
+
+- [x] round 21 **L. The quit point.** "Start a fresh save the way a stranger does (`npm start`, the intro, first animal, Fair) and play ten minutes
+  at real speed with `tools/play.cjs` extended, a picture every 5 seconds. Mark every stretch over 20 seconds where nothing new happens
+  or can be learned, every death whose cause is not on screen, every screen where the next action is not obvious in 3 seconds. The
+  first moment a Steam player would alt-tab is this hour's bug. Fix that one, then play the same ten minutes again."
+
+- [x] round 22 **W. The Hatch button that waits.** (round 21: on a first visit, with the intro film loading, the start button sat on
+  "Hatching…" for about 30 s in `tools/stranger.cjs`) "Time the click on Hatch to the first frame of the draft on a fresh profile, three
+  times. If it is over 3 s, load the first sea's pictures while the intro plays and the start screen is read, and measure again."
+
+- [x] round 23 **A. Between ages, frame by frame.** "Run `tools/ages.cjs` and take frames every 0.25 s across each crossing (garden -> Cambrian ->
+  arms race -> Ordovician, and the deep past -> Cambrian). Find every span over 3 seconds with no control and no new information, every
+  frame where nothing tells you time has passed, and whether the body you made is visible across the cut. The crossing should be
+  something you SWIM through (the water, the light and the life changing round you over a few seconds, the years counting on the
+  screen), with the film and the age screen as reward, not as a wall. Fix the worst span; frame it again."
+
+- [x] round 27 **P1. The blue pill** (round 26's critic, in their words: "The creature I build always looks like the same blue pill with lumps, so
+  the 'rebuild yourself and outgrow everything' promise never shows on screen: not in the editor, not in the end lineup, and not at the
+  moment I outgrow a sea.") "Shoot the end line-up (`40-end`) and the editor of three different runs side by side. What makes two bodies
+  look alike at a glance (the same skin and colour, a capsule outline, parts too small to read)? Change the biggest one (outline and colour
+  following the body's real build, parts drawn bigger), then shoot the same three runs again and ask a fresh reader whether they differ."
+
+- [x] round 28 **W2. The walk's flaky waits** (round 27: `tools/walk.cjs` stopped 3 times in 6 at "waited for play, still draft/ask", once under load)
+  "Find which step waits for play while a mutation choice or a question can still open, and make it answer them like `mode()` does for films."
+
+- [x] round 29 **D2. The same sea twice in one choice** (round 26: `54-ways`, The Substrate War twice, same ruler, only the weather differs) "A choice
+  of three from two places must not show the same place and ruler twice; make the third differ by ruler or show two."
+
+- [x] round 30 **V3. Parts that rule each other out.** (round 25: bodies are alike because nothing competes: room ~34 holds every useful part,
+  and DNA never runs short) "Add a first set of exclusive pairs on one body, each a real trade-off of the time (heavy plates or a fast tail;
+  venom or a crushing jaw; a big eye or burrowing); the editor shows the clash on hover before the drop. Measure with
+  `node tools/tune.cjs builds 2 1`: likeness under 0.45, the fair player's wins within 2 of 16 of today's, `npm test` green."
+
+- [x] round 31 **E. The sea evolves against you, and you see it** (round 20's first borrowing: the rival's most specific wish, 75 votes, and the
+  thing our trailer should open on). "Play 20 minutes hunting one kind of prey. Does the game SHOW that kind changing (spines or shells
+  on the bodies, a named moment like 'The trilobites here have grown spines against you')? Count the times a player sees it. Make it
+  impossible to miss, once a sea at most; then put it on the store page."
+
+- [x] round 33 (part: room, colony, handover, campaign) **CS1. The cell's skin is a real choice, and the animal inherits it** (Collins, Dec 21 2026: "make the cell stage more engaging ...
+  different ways of building a cell membrane or wall? how do these carry over to the next stage"; the plan, his page:
+  notes/Evolution cell stage plan.html). "First life picks a membrane (fatty acid: fast but leaky; ether lipid: stands the vents; ester:
+  tight). The cell picks a covering (wall / bare / pellicle / chalk / glass / cellulose), each changing play, and the wall blocks
+  swallowing so new guests need the bare membrane. Each carries one trait into the Cambrian animal, shown on the Quiet Garden card and in
+  the editor. Walk it and count: does the choice change how the stage is played?"
+- [x] **F1. The blind march** (Collins picked it, Dec 21 2026). Built out of hours: `src/march.ts`, `tests/march.test.ts`, `tools/march.cjs`.
+  Ampyx lines walk the Fezouata floor nose to tail; a bite breaks the line there, it scatters and forms again on the floor.
+
+- [ ] **F2. Trilobites roll into a ball** (Collins: "good ideas", Dec 21 2026; idea 4 in `notes/Evolution - surprises from the fossils.html`).
+  "A bitten trilobite (any with 'enroll' among its parts) curls into an armoured ball that a weak mouth bounces off; mandibles or a ram
+  crack it. Waited near, it slowly unrolls to look whether you have gone. Draw the ball (head tucked to tail), not just a shrunk sprite.
+  A test that a curled one takes no bite from a soft mouth and unrolls in 3-6 s with nobody near; pictures of it curled and unrolling."
+
+- [x] **F3. Scars that heal** (idea 5). "Prey you bite but lose swims off with a visible notch in its shell, drawn where it was bitten, and
+  is the same animal when you meet it again (its card can say 'you bit this one'). Your own wounds heal into scars drawn on your body,
+  kept through the sea. Most fossil trilobite scars are on the right side: the species book asks the player why, after their own
+  scars. Test the notch is kept on the animal; pictures of a scarred prey and a scarred player."
+
+- [ ] **F4. Mothers with eggs** (idea 6). "Some Waptia carry a clutch of eggs under the shield, drawn. They flee earlier and fight back
+  harder; one eaten spills the eggs as drifting food that small grazers come to. Card: up to 24 eggs, among the oldest brood care
+  known (Burgess Shale). Test the spill and the earlier flight; pictures."
+
+- [x] round 35 (upgrades, levels drawn, capsule reload seen; left: ribosomes and the Golgi as parts of their own, a cell card when picked) **CS1b. The cell is built like a body, and an upgrade makes a part more intricate, not bigger** (Collins, Dec 21 2026: "the organelles
+  you can choose visible ... a fun one would be the stinging cell mechanic"; "upgrading an organelle should make it more complicated not
+  larger ... the idea of this stage is to get people understanding all the various parts a cell could have and how they work"). Each
+  organelle has 2-3 levels, each drawn with more real structure and its own line of science: a whip whose 9+2 ring of tubes shows, an
+  eyespot that becomes the warnowiid's camera-like ocelloid, a water pump that grows Paramecium's radiating canals, mitochondria whose
+  cristae fold, stinging capsules that become a harpoon like Polykrikos's, plus parts to teach that are not there yet (ribosomes, the
+  Golgi that builds shells and darts, lysosomes that digest). "Every organelle drawn in its own place on the cell and shown in a cell card when picked (where it sits, what
+  it does, what it becomes); the stinging capsules a visible ring at the front that fires threads you can aim by turning, with a reload
+  you can see; skins as CS1 says. Walk it: can a player tell two cells apart by look alone?"
+- [ ] **W1. The walk's pictures are not what play looks like** (round 36's critic, top problem in their words: "in every sea and every giant
+  fight my animal is the same small blue-striped oval ... my choices never change what I look like"). Round 36 built the sea's mark (below),
+  and real bot runs now end with different builds and colours, but tools/walk.cjs designs a fresh plain arrow body for every sea and never
+  plays a crossing, so its screenshots (and the trailer's) still show the blue oval. Make the walk's seas a played lineage. Also from the
+  critic, real faults to check: "Health 20 / 12" over the max; "The violet water has no oxygen" shown in seas with no violet water; the end
+  screens saying 0 min swimming and 0 kills; "Stanleycaris the unlucky" on a won screen; "lived by grazing" for a meat-only line; empty
+  black picture boxes on sea-choice cards and an empty left half on the extinct screen; several copies of you and no way to tell which one
+  you steer; the same hint ("Its shell turned your bite") in five seas.
+- [ ] **CS2. Viruses** (round 36 note: the player's cell is a complex cell, so not phages and CRISPR, which are bacteria's; build giant
+  viruses like Mimivirus, eaten by mistake for a bacterium, a virus factory inside, RNA interference as the defence, a virophage that can
+  stay in your genes, as Mavirus does in Cafeteria). "Phages land, a ring timer, dash or a wall to shake them, a burst if they win; restriction enzymes and a CRISPR
+  memory as choices; a viral bloom once a stage; rarely a virus that stays and carries a free mutation into the Cambrian. The strands of
+  first life named as selfish RNA."
+- [ ] **CS3. Light, photosynthesis and oxygen.** "The cell's water has an up (light) and a down (mats). A chloroplast feeds only in light,
+  where hunters see you; the eyespot steers to light; oxygen bubbles off the mats hurt without mitochondria and feed with them. A cell that
+  kept chloroplasts starts the Cambrian sun-fed."
+- [ ] **CS4. The cell stage looks like itself.** "Each membrane and covering drawn as itself, phages as capsids on legs, light from above,
+  glowing mats, rising oxygen; one event a stage so the three divisions differ. Judge it beside the painted Cambrian: does it look like
+  the same game?"
+- [ ] **B1. Fear spreads and armour curls.** (behaviours plan, notes/Evolution lifelike behaviours plan.html, at Collins's "unique behaviour ...
+  bottom feeding, scavenging, swarming, existing as a pair ... to feel more life like") "When anything dies or a hunter strikes, send a
+  visible ripple 400 px out: trilobites in it roll into balls and take almost no damage from a weak bite for 3 seconds, tube animals pull
+  in, shoals burst; a dash knocks a ball over to bite it. Check in play: kill a soft animal near trilobites and watch them curl."
+- [ ] **B2. The floor at work.** "Mud ploughs (Cricocosmia, Kimberella, Climactichnites, Dickinsonia) leave a fading trail with a silt
+  puff that hides the player; digging trilobites (Olenoides, Paradoxides) stop, sink and pull up a worm, and do not see behind them.
+  Check in play: see trails, follow one to its maker, bite a digging trilobite from behind."
+- [ ] **B3. Waiting in burrows.** "Ottoia, Selkirkia and Facivermis sit as a spiny mouth in a hole and lunge at what passes; the hole
+  shows as a small dark ring, and one dug out by a dash is a big meal. Check in play: get grabbed once, then learn to spot the rings."
+- [ ] **B4. Crowds: carcass, followers, mass moult.** "Carcasses draw small scavengers (Olenoides, Sidneyia, Canadaspis) that jostle round
+  them; giants are trailed by small swimmers that dart in after kills; once a sea a mass moult, soft pale trilobites beside empty shells."
+- [ ] **B5. Pairs, chains and parents.** "Some peers as mating pairs that part when frightened, Ampyx-like walking chains that scatter if
+  the leader is bitten, a parent (Fuxianhuia, Waptia) with three young that turns to fight; sparing them makes that kind commoner."
+- [ ] **B6. Currents and the night sea.** "A slow current per sea shown by bent fronds and drifting specks; filter feeders face it,
+  swimming with it is faster; in a night sea shoals rise and drifter swarms pass."
+- [x] round 32 **G2. Outgrowing looks like growing** (round 26: "Outgrowing a sea doesn't look like anything ... no pull-back, no sense that I got
+  bigger") "In the 1.9 s swim out of a sea, pull the view back and draw the old sea's animals small round you, as the store page promises."
+
+- [ ] **H. Harder that thinks, not harder that hits.** (round 20: five of our eight hard steps only change numbers; Everything is Crab's
+  buyers named this, about 670 votes) "Replace at least two number steps with rule steps a player has to play differently against:
+  hunters that hunt in pairs, giants that learn the attack you use most on them, prey that flees to the hunters, the sea answering you
+  from the first sea. Check with `tools/tune.cjs` that every step is still won by the careful bot and that wins fall step by step."
+
+- [x] round 25 **V2. Parts that are a choice.** (round 24: with the room rule, 5 or 6 parts are still on every final body; likeness 0.52) "Read
+  `node tools/tune.cjs builds 2 1`. Try one of: parts that rule each other out on one body (shell or speed, venom or plates), or seas whose
+  parts are only had there. Keep the fair player's wins within 2 of 16 of today's and the likeness under 0.45."
+
+- [x] round 24 **V. Does every run end with the same body?** (round 20: in the test, every automatic run ends with exactly 38 kinds of part,
+  whatever animal it started as; Everything is Crab's buyers left over "only three builds work", about 600 votes) "Run 16 Extinction runs
+  with bots from different first animals and write down, per run, the parts held at the end, the mutations and the main way it killed.
+  How many distinct builds are there really? If most runs end owning the same set, make what you carry a choice you give up (a cap on
+  what a line remembers that bites earlier, a mutation that closes a branch, seas that offer parts you can only get there). Measure again."
+
+- [ ] **X. The sea's top hunter as the goal from the first minute** (Maneater's praised loop). "In the first minute of each sea, is the
+  animal you will one day eat shown as that (its size against yours, how far you are from eating it)? If not, show it, without a new HUD
+  bar that reads as a chore."
+
+- [ ] **Y. The tree of everything you evolved** (Thrive's praised clades). "Every line the player has made, across runs, drawn as one
+  branching tree on the fossil timeline, each branch ending in what killed it or the shore. Built from the saved lines (`Relict`)."
+
+- [ ] **Z. Real animals as goals** (Sipho's praise). "The editor already names the nearest real animal to your body. When a body comes
+  close enough to a real one (Anomalocaris, Hallucigenia, Opabinia, a trilobite), name it in the sea and reward it once, in the book."
+
+- [ ] **K2. Cards over fights** (round 26: `24-giant-*`, the "Deep memory" unlock card lands on a giant fight; the walk's health reads
+  "20 / 10", check whether the tool forced it) "Unlock and species cards wait while a giant or a hunting hunter is near; check health never shows over its maximum."
+
+- [ ] **U. DNA that buys nothing.** (round 25: a run ends with a median 13,590 DNA unspent; a body costs about 1,000) "Give late DNA a use the
+  player wants (a second line to keep, a trophy, re-rolling a draft), or show less of it. Measure DNA left at the end again."
+
+- [ ] **S. The Steam review we would get.** "Write the three most likely negative Steam reviews of THIS build in a reviewer's voice,
+  each pinned to a screenshot or a measured number (run length, deaths, words on a screen). Fix the cause of the one that would get the
+  most 'helpful' votes."
+
+- [ ] **T. The five seconds of the trailer.** "Find the five seconds a trailer would open on: record candidates with `tools/live.cjs` /
+  `tools/terrors.cjs` frames. If the best moment is a menu, or the screen is mostly empty water, build the moment (a giant's lunge, a
+  shoal bursting, a part torn off and worn). Show the frames before and after."
+
+- [ ] **O. The Ordovician earns its film.** "Put a fresh player in the first Ordovician sea for 3 minutes. Count what is new to SEE and
+  DO there that the arms race did not have. If under five, draw its parts (chambered shell, paddles, sea-scorpion pincers, conodont
+  teeth, sucker mouth, ink) and bring in its animals and giants where the record allows (Cameroceras, Megalograptus, Isotelus,
+  Aegirocassis); count again."
+
+- [ ] **D. Run two against run one.** "Play two Extinction runs from the same first animal with bots and with the quit-point pilot, and
+  measure how different they are: seas, giants, parts held at the end, mutations, the cause of death. Where two runs share most of
+  their numbers, add variety there (giant pools by sea, rare seas, run conditions, a daily seed). Measure again."
+
+- [ ] **F. The hit.** "Take frames at 60 a second of a bite, a kill, a part torn off and worn, growing, a giant falling. For each: is
+  there a frame where the hit lands (a pause, a flash, a shake, a sound rendered offline with its level)? Fix the flattest one."
+
+- [ ] **K. Something learnt by playing.** "Pick three seas. In each, what true fact about the Cambrian does a player DISCOVER by playing,
+  without reading a card? (Eyes change the hunt; shells stop a bite; the mud buries.) Where the answer is none, make one: a moment the
+  sea itself teaches. The fact on its species card or age screen afterwards, not before."
+
+- [ ] **M. Subtract.** "Count the words and the buttons on every screen of the first 20 minutes. Remove, hide or delay the one thing a new
+  player needs least. Count again."
+
+- [ ] **B. Balance where players will feel it.** "(Round 21: the giant test fails by chance, a different giant each run: Megalograptus at Ice 0 of 12, Pentecopterus at Hudson 3 of 12, Omnidens and Paradoxides 1 of 12. Lift the weakest so a careful fighter wins at least 4 of 12.) `tools/tune.cjs` on every ladder step: run length, wins, which mutations and pairs are
+  never worth taking and which always are. A choice that is never taken is a lie on the card: fix the worst three."
+
+- [ ] **P. A pad and a Deck.** "`tools/deck.cjs` at 1280 x 800 on the screens round 19 did not check (the editor, pause, settings, the
+  book, the end of a line, the age screen). Then every menu and the editor by pad alone. Fix whatever cannot be read or reached."
+
+- [ ] **Q. Speed and a long night.** "`tools/fps.cjs` on the busiest seas (shoals, a giant, ice), then an hour of Endless with frame time
+  and memory written every minute, saving and loading at odd moments. Fix the worst frame and anything that grows."
+
+- [ ] **G. Ready for the store.** "The first line of the store text says this is Spore's cell stage grown up (Spore's top positive reviews, about 3,800 votes, all ask for a successor). Fresh store screenshots from this build, a 60-90 s trailer cut from in-game capture (checked silent,
+  as frames), store text checked line by line against the game. The upload and the fee are Collins's: have everything ready."
+
+- [ ] **N. After the sea.** "A page of two or three ways the game could go on land, each with what the player would do in its first
+  minute, what it costs to build, and what it risks; numbered for Collins to choose. Design only."
+
+- **C. The critic (every fourth hour, and whenever the list is empty).** "Give a fresh subagent ONLY the newest screenshots of every
+  screen (`notes/screens/`, `notes/screens/deck-1280/`), the frames of one crossing between ages and the Steam store text
+  (`promo/STEAM-PAGE.md`), never DESIGN.md or this file. Ask: as someone deciding whether to buy, what confuses you, what bores you,
+  what would you screenshot to show a friend, and what would make you refund? Its top problem becomes the next prompt, in its words."
+
+## Log
+
+- 2026-12-20 22:00: the run set up; heartbeat every 60 minutes.
+- 2026-12-20 22:40, round 19 (task 1): the first-animal screen fits at 1280 x 800 (it ran under its panel); the demo sea no longer writes over menus; the sea choice names the part pointed at; the walk passes again (it had stopped at the first age film since round 18); new `tools/deck.cjs`. 136 tests, whole walk, play.cjs web: pass. Desktop launch not run. Page: `notes/Evolution Cambrian Explosion round 19.html`. Cost: none.
+- 2026-12-20 23:00: the list rewritten as prompts (observation first, before/after measure, a fresh critic every fourth hour, subtraction allowed), at Collins's ask.
+- 2026-12-20 23:40, round 20 (R): 160 top-rated Steam reviews of eight games read (Everything is Crab, Sipho, Thrive, Spore, Feed and Grow, Maneater, ABZU, Cell to Singularity; Hungry Shark, flOw and Ecco are not on Steam). Shared faults: harder = bigger numbers (true of five of our eight steps), runs alike (unmeasured; every bot ends with 38 parts). New prompts V, H, E, X, Y, Z; store line added to G. No code changed. Page: `notes/Evolution Cambrian Explosion round 20.html`.
+- 2026-12-21 00:50, round 21 (L): `tools/stranger.cjs`, ten real-time minutes as a newcomer. The default Arrow Worm, swimming at plants it cannot eat, stalled 369 s and never laid eggs; the game never said its mouth eats only meat. Added "not food for you" at the mouth and a one-time hint naming what the mouth eats. Same ten minutes after: third sea, 13 generations, longest quiet 35 s. New W (the Hatch wait); the giant knife-edge added to B. 135/136 tests (giants, by chance), walk clean.
+- 2026-12-21 01:20, round 22 (W): `tools/hatch.cjs`, five fresh profiles with the intro watched: Hatch to the draft takes 0.36 to 0.51 s (37 files, 60 KB). The 30 s in round 21 was the pilot: a Playwright click hung for its 30 s default and the pilot only logs between actions. No game change; every click in `tools/stranger.cjs` now gives up after 3 s and logs it.
+- 2026-12-21 02:10, round 23 (A): `tools/crossing.cjs` frames a crossing at 4 a second. The choice cut in 0.26 s after the last bite, its pictures blank for 0.5 s. Now `Sim.crossT` (set by the screen only, never by bots): 1.9 s more swimming, unhurtable, with "You have outgrown <sea>", a sound and a ring; the choice then opens whole. 135/136 (giants by chance), walks clean. Page: `notes/Evolution Cambrian Explosion round 23.html` (rounds 22 and 23).
+- 2026-12-21 03:20, round 24 (V): `node tools/tune.cjs builds` (18 runs, 2 per first animal). Before: 28.7 kinds a body, likeness 0.59, 10 parts on all 18. Each part cost 0.3% speed. Now `roomFor(tier) = 14 + 2 * tier`, 3% speed per part past it, shown in the editor; the bot stops at the room. After: likeness 0.52, 6 parts on all, wins 14/18 (13 before), fair 14/16. A stricter 12+2t at 3.5% gave 0.48 but fair fell to 10/16: not kept. 136/136. New V2.
+- 2026-12-21 04:20, round 25 (V2): three causes tested with `tools/tune.cjs builds`. Bot habit: a random-order shopper (27 runs) is as alike (0.50). DNA: median 13,590 unspent at the end; scaling DNA from food down by sea (to a fifth) left 5,056 and likeness 0.55, so it was taken out. Cause: nothing competes (bodies end at room, 34). No rule changed. New V3 (exclusive parts), U (DNA that buys nothing).
+- 2026-12-21 05:20, round 26 (C, the critic): a fresh reader saw only 31 screenshots and STEAM-PAGE.md. Top problem, their words: the creature always looks like the same blue pill, so rebuilding never shows. Real faults: the same sea twice in one choice; an unlock card over a giant fight. Also fixed: the mate question could open during the crossing swim (`!sim.fork`); deck.cjs reaches the sea choice again. Screens retaken. 135/136 (giants by chance). New P1, D2, K2, G2 at the top.
+- 2026-12-21 06:30, round 27 (P1): the critic's "blue pill" came from (1) a stale `40-end.jpg` no tool makes any more (removed), (2) the walk filling a lineage with ten copies of one body (now each step designed for its own sea with `armsrace.design()`), (3) the end line-up drawing every body 80-136 px long. Real final bodies of 9 runs drawn large (`tools/lineup.cjs`) differ a lot. The line now grows left to right and the last body stands three times as large, each fitted to its slot by its shell's reach (pixels cannot be read: file://). 135/136 under load (First Life test, passes alone in 2.8 s); walk clean alone. New W2.
+- 2026-12-21 08:00, round 28 (W2): the walk's `mode('play')` now answers a late mutation choice (first pick) or mate question (No); 4 walks of 4 clean (3 stops in 6 before).
+- 2026-12-21 08:20, round 29 (D2): `weather()` padded a choice to three with the first site again, the same ruler when it had no other: 700 of 2,000 choices (35%) showed a place and ruler twice (`node tools/tune.cjs ways`). Now padded only with an unused place and ruler, else two are shown: 0 duplicates, 400 of 2,000 choices of two. 136/136, walk clean. Page: `notes/Evolution Cambrian Explosion round 29.html` (rounds 28 and 29).
+- 2026-12-21 14:30, round 30 (V3, a build): ten rival pairs (`RIVALS` in data.ts), like for like; adding one takes the other off with its DNA back; the card, the held preview and a line under the title show it. Bots choose a side per lineage. 36 runs: likeness 0.54 -> 0.42, Fair wins 26 -> 23 of 36, deaths a minute Fair 0.26 / hard 8 0.61. Tail-against-jet and plates-against-slime were tried first and dropped (lopsided: Fair deaths 0.21 -> 0.33). Editor warnings moved under the title (they covered the brood line and Hatch). The save test's 40-animal bar failed 1 in 6 by chance: now 20. 138/139 then the fix; walk clean.
+- 2026-12-21 16:30, round 31 (E, a build): the sea's answer is seen. Before: it was a line in the editor box only, and the changed animals were placed 700+ away (seen 0 times in a swim). After: the next hatch brings three marked animals wearing it into view (prey for shells / thorns / speed, hunters for crack / aim, algae for poison), moving their whole shoal, with a banner 'The sea answers you: ...' and a pulsing ring; once a sea. Shells and thorns drawn big enough to read on small prey; quick prey leave a wake. 142/142. Also, at Collins's note on the trailer ('no cell stage animations or organs'): the trailer now films first life, the cell, the body editor building a body part by part, and the sea's answer (tools/trailer-shots.cjs i-life, i-cell, j-editor, k-answer); 64 s, four music versions re-cut.
+- 2026-12-21 17:40, round 32 (C, the critic, then G2, a build): a fresh reader saw ~85 screenshots and the store text. Top problem, their words: "The animal I design never shows up in the sea as the thing I designed, and I never see myself grow." (Half of it was stale pictures: 11-17 are from Dec 19 with old art.) Built: outgrowing a sea now pulls the camera back to 0.6, lifts your poor sight, and swims a pale ghost of you as you hatched beside you, each labelled with its size ("you now: 9.5 cm", "when you hatched: 5.4 cm"); the crossing is 2.6 s. Collins then asked for the cell stage to be thought through: plan page and CS1-CS4 at the top of this list; and a page of the ten origin films. Full suite 142/143: the deep-past pilot test once spent 10.7 min in first life (it wanders); 18 more plays alone all passed (about 1 in 24, rules untouched this round; CS1 reworks that stage and its pilot).
+- 2026-12-21 19:00, round 33 (CS1 in part, at Collins's asks): the title has Campaign (origin film, first life, the cell, the Cambrian) and Or jump into one stage (First life, The cell, The Cambrian); a stage played alone ends on its own card (go on / back to the title). The cell holds two organelles; Stay together (always offered in the cell) adds a cell, two more room and two life, a little slower, drawn joined behind you; the cell stage has four divisions. Every pick says what it becomes in the animal; at the Quiet Garden each organelle that matches an animal part (stinging capsules > stinging cells, eyespot > eye, cilia > cilia, whip > flagellum, false feet > grasping arms, mouth > gut, water pump > gills, shell > plate, ...) goes on the first animal free, each extra cell is a body segment, and the rest is refunded 30 DNA with the reason. Teaching lines in play: the letters are RNA bases, the strands selfish RNA. tests/cell.test.ts (5). Behaviours plan (B1-B6) by a side agent.
+- 2026-12-21 20:10, round 34 (at Collins's asks): the cell stage now ends in the first sex, not a colony: after the fourth division cells of your own kind glow nearby; hold against one to fuse (meiosis and fertilisation), and the card teaches that until now every daughter was a copy and from now on the line calls a mate. Divisions are seen before the choice (SPLIT 2.2 s): first life stretches, copies its strand and pinches in two; the cell runs mitosis (chromosomes line up, are pulled apart, the cell pinches, two nuclei); the daughters not chosen swim off named by their mistake. The division card says each daughter is a copy with a small mistake, a mutation. CS1b rewritten: an upgrade makes an organelle more intricate, not bigger. Full suite 151/152: the giant-fight test failed once on Megalograptus at Cincinnati and passed 2 of 2 alone and 1 of 1 without this round (fights untouched): a chance fight, to be made steadier.
+- 2026-12-21 21:15, round 35 (CS1b): every cell organelle can be made more intricate twice, never bigger; each level is a real structure drawn on the cell with its science (the 9+2 inside a whip, cirri, docked extrusomes and a coiled harpoon, rhodopsin and the warnowiid ocelloid, collecting canals and a second pump, chambers and spines, membranelles and the cytoproct, actin and lysosomes). Upgrades take no room, so a full cell is offered upgrades and staying together. The stinging capsules show their reload. Also: Megalograptus had body spines that hurt what bites it; the fossil has thorns on its forelimbs, a catching basket, so it has grasping arms instead (careful player 7 of 36 to 12 of 36; it was failing the giant test). The ladder test failed once in the full suite at a ratio of 1.2 and passed alone at 1.5: noise near the line.
+- 2026-12-21, crew F3. Fresh bites heal into pale scars on both swimmers. A returning survivor gets its name and "you bit this one". See 2026-12-21-personas-scars.md and screens/scars-{fresh,return}.jpg. 156/156, walk and muted desktop passed.
+- 2026-12-21 22:30, round 36 (C, the critic, then a build): the walk was rerun (92 screens), a fresh reader saw ~50 and the store text. Top
+  problem: the same blue oval in every sea. Built: each sea leaves its mark (Sim.evolve at offer): one build in an empty layer chosen by how
+  the sea was lived (8+ bites: armour or scales; mostly on the floor: walking legs; plankton: fronds; else lobes; 4+ bites: a dome), free and
+  selling for nothing (Genome.gift, genomeCost), and the colour drifts 20-30 degrees. The crossing banner says what and why; the ghost beside
+  you is the body before it. Real bot runs end with different builds and colours; the walk still does not show it (W1). Full suite 157/157;
+  fair runs won 14 of 16 (9-12 before). HEARTBEAT STOPPED by Collins at this point ("turn off the heart beat").

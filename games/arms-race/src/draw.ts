@@ -1,0 +1,704 @@
+/** Evolution: Cambrian Explosion: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
+import { guards } from './war';
+import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
+import { FORMS, SKIN, SKINS, TRIMS } from './forms';
+import type { CondKey } from './run';
+import { ease, feel, lean, Life, wounds } from './life';
+import { close, far, near, seen } from './dread';
+import { shapeOf } from './shapes';
+import { buildOf, BUILDS } from './bodies';
+import { ARMS, began, Body, Scar, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, rigOf, SEGS, shellBox, Sim, skin, TOP, V, VIEW_H } from './sim';
+
+const { PI, sin, cos, hypot, atan2, min, max, abs, floor, random } = Math;
+type C2 = CanvasRenderingContext2D;
+
+// ── Pictures ─────────────────────────────────────────────────────────────────
+const pics = new Map<string, HTMLImageElement>();
+export function pic(name: string): HTMLImageElement | null {
+  let i = pics.get(name); if (!i) { i = new Image(); i.src = 'art/' + name + '.webp'; i.decode?.().catch(() => {}); pics.set(name, i); }
+  return i.complete && i.naturalWidth ? i : null;
+}
+/** Fetches pictures and unpacks them, so that the first time one is drawn does not stop the game. */
+export function preload(names: string[]): Promise<void> {
+  return Promise.all([...new Set(names)].map((n) => { pic(n); return pics.get(n)!.decode().catch(() => {}); })).then(() => {});
+}
+/** Pictures every sea uses. */
+export const COMMON = ['f_algae', 'f_algae2', 'f_toxic', 'f_plankton', 'f_plankton2', 'f_mat', 'f_meat', 'f_meat2', 'u_puff', 'u_ice'];
+export const PARTS_ART = [...COMMON, ...BUILDS.filter((x) => x.layer === 'cover').map((x) => 'b_c' + x.key), 'p_eye', 'p_spine', 'p_plate', 'p_tail', 'p_feeler', 'p_gill', 'p_claw', 'p_ring', 'p_dig', ...Object.keys(PART_RATIO).map((k) => 'p_' + k)];
+export const BODY_ART = [...new Set(STARTS.flatMap((p) => ['b_' + p.key, 'a_' + p.beast, ...(ANIMS[p.beast] ? ['w_' + p.beast] : []), ...(BEAST[p.beast].hunts ? ['e_' + p.beast] : [])]))];
+/** Every skin there is, for the editor. */
+export const SKIN_ART = SKINS.map((x) => 'b_' + x.key);
+export const beastArt = (id: string) => ['a_' + id, ...(ANIMS[id] ? ['w_' + id] : []), ...(BEAST[id].hunts ? ['e_' + id] : [])];
+export function tierArt(t: number, site?: number): string[] {
+  if (site === undefined) return SITES[t].flatMap((_, i) => tierArt(t, i)); const T = SITES[t][site] ?? TIERS[t], ids = new Set([...T.small, ...T.peers, ...T.hunters, T.apex, ...T.fixed]);
+  const out = ['bg_' + T.bg, 'mi_' + T.bg, 'fl_' + T.bg, ...T.props.map((p) => 's_' + p)]; ids.forEach((i) => { out.push((ANIMS[i] ? 'w_' : 'a_') + i); }); T.giants.forEach((i) => ids.add(i)); [...T.hunters, ...T.giants].forEach((i) => out.push('e_' + i)); T.giants.forEach((i) => out.push((ANIMS[i] ? 'w_' : 'a_') + i)); giants(t).forEach((i) => out.push('a_' + i)); return out;
+}
+const made = new Map<string, HTMLCanvasElement>();
+function make(key: string, w: number, h: number, go: (c: C2) => void): HTMLCanvasElement {
+  let k = made.get(key); if (k) return k;
+  if (made.size > 420) made.clear();
+  k = document.createElement('canvas'); k.width = max(1, Math.ceil(w)); k.height = max(1, Math.ceil(h)); go(k.getContext('2d')!); made.set(key, k); return k;
+}
+function tinted(name: string, color: string, amount: number): HTMLCanvasElement | null {
+  const i = pic(name); if (!i) return null;
+  return make(name + color + amount, i.naturalWidth, i.naturalHeight, (c) => { c.drawImage(i, 0, 0); c.globalCompositeOperation = 'multiply'; c.globalAlpha = amount; c.fillStyle = color; c.fillRect(0, 0, i.naturalWidth, i.naturalHeight); c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0); });
+}
+/** The two colors of a body's parts: where they meet the skin, and where they end. */
+export interface Dye { base: string; trim: string }
+const turned = (hex: string, by: number) => { if (!by) return hex; const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = max(r, g, b), mn = min(r, g, b), d = mx - mn, l = (mx + mn) / 2, h = !d ? 0 : (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; return `hsl(${Math.round(h + by + 720) % 360},${Math.round(d / (1 - abs(2 * l - 1) || 1) * 100)}%,${Math.round(l * 100)}%)`; };
+export const dyeOf = (g: Genome): Dye => { const k = SKIN[g.skin ?? g.plan] ?? SKIN.arrow; return { base: turned(k.base, g.hue), trim: g.trim ? TRIMS[g.trim] : turned(k.trim, g.hue) }; };
+const BONE: Dye = { base: '#a87c54', trim: '#f2e4c8' };
+/** A part in its body's colors: the body's own at the root (rx, ry of the picture), so it grows out of the skin, turning into the second color at the tip. */
+function dyed(name: string, d: Dye, t: number, rx: number, ry: number): HTMLCanvasElement | null {
+  const i = pic(name); if (!i) return null; rx = Math.round(clamp(rx, 0, 1) * 20) / 20; ry = Math.round(clamp(ry, 0, 1) * 20) / 20; const w = i.naturalWidth, h = i.naturalHeight;
+  return make([name, d.base, d.trim, t, rx, ry].join(), w, h, (c) => {
+    const R = max(hypot(rx * w, ry * h), hypot((1 - rx) * w, ry * h), hypot(rx * w, (1 - ry) * h), hypot((1 - rx) * w, (1 - ry) * h)), fill = (op: GlobalCompositeOperation, al: number, stops: [number, string][]) => { const g = c.createRadialGradient(rx * w, ry * h, 0, rx * w, ry * h, R); for (const [k, col] of stops) g.addColorStop(k, col); c.globalCompositeOperation = op; c.globalAlpha = al; c.fillStyle = g; c.fillRect(0, 0, w, h); };
+    c.drawImage(i, 0, 0); const deep = t >= 0.8; fill('color', min(0.95, 0.62 + t * 0.5), [[0, d.base], [0.3, d.base], [0.85, d.trim], [1, d.trim]]); fill('multiply', 0.3 + t * 0.55, [[0, d.base], [0.22, d.base], [0.6, '#ffffff'], [1, '#ffffff']]); fill('multiply', 0.2 + t * 0.35, [[0, d.trim], [1, d.trim]]); if (deep) fill('multiply', 0.5, [[0, '#4a3a44'], [1, '#4a3a44']]);
+    c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(i, 0, 0);
+    // What stands on the skin sinks into it instead of ending in a line.
+    if (ry >= 0.6 && !PATCH.has(name)) { const g = c.createLinearGradient(0, h * (ry > 0.75 ? 0.84 : 0.7), 0, h); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    if (PATCH.has(name)) { c.setTransform(w / 2, 0, 0, h / 2, w / 2, h / 2); const g = c.createRadialGradient(0, 0, 0.45, 0, 0, 1.02); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); }
+  });
+}
+/** Patches of skin: they fade out at the edge instead of ending. */
+const PATCH = new Set(['p_pigment_0', 'p_pigment_1', 'p_lateral', 'p_lateral_1', 'p_lateral_2']);
+function skinPic(g: Genome): HTMLCanvasElement | null { const n = 'b_' + (SKIN[g.skin ?? ''] ? g.skin : g.plan), i = pic(n); if (!i) return null; const over = g.cover ? pic('b_c' + g.cover) : null;
+  if (over) return make(n + g.hue + g.cover, over.naturalWidth, over.naturalHeight, (c) => {
+    // The cover's own light and shade, in the colors and the pattern of the skin.
+    const w = over.naturalWidth, h = over.naturalHeight, goo = g.cover === 'goo', put = (op: GlobalCompositeOperation, a: number) => { c.globalCompositeOperation = op; c.globalAlpha = a; c.filter = g.hue ? `hue-rotate(${g.hue}deg)` : 'none'; c.drawImage(i, 0, 0, w, h); c.filter = 'none'; };
+    c.drawImage(over, 0, 0); put('color', goo ? 0.7 : 0.92); put('multiply', goo ? 0.12 : 0.34); put('overlay', goo ? 0.25 : 0.4); c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(over, 0, 0);
+    if (goo) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.24; c.fillRect(0, 0, w, h); }
+  });
+  return make(n + g.hue, i.naturalWidth, i.naturalHeight, (c) => { if (g.hue) c.filter = `hue-rotate(${g.hue}deg)`; c.drawImage(i, 0, 0); }); }
+
+// ── Your body ────────────────────────────────────────────────────────────────
+interface Pt { x: number; y: number; a: number }
+const M = 46;
+export interface Pose { scars?: Body['scars']; time?: number; spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; gulps?: { k: number; big: number }[]; amp?: number; dash?: number; hot?: number; charge?: number; /** How lately each weapon went off: 1 just now, 0 long ago. */ kick?: Partial<Record<PartKey, number>>; /** What it feels, and how many wounds it carries: src/life.ts. */ life?: Life; hurts?: number;
+  /** Mutations that show. */
+  look?: ReadonlySet<string> }
+export const straight = (g: Genome, x: number, y: number, len: number, phase = 0): Pose => ({ g, len: len * g.len, roll: 1, phase, bite: 0, spine: row(x, y, len * g.len, NODES) });
+const row = (x: number, y: number, len: number, n: number): V[] => Array.from({ length: n }, (_, i) => ({ x: x + len / 2 - i * len / (n - 1), y }));
+/** A chain of joints as a smooth line of M+1 points from snout (0) to tail (M), with the swimming wave in it. */
+function line(spine: V[], len: number, phase: number, ampl: number): Pt[] {
+  const out: Pt[] = [], n = spine.length, amp = ampl * len;
+  const cr = (a: number, b: number, c: number, d: number, t: number) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+  for (let i = 0; i <= M; i++) { const f = i / M * (n - 1), k = min(n - 2, floor(f)), t = f - k, A = spine[max(0, k - 1)], B = spine[k], C = spine[k + 1], D = spine[min(n - 1, k + 2)]; out.push({ x: cr(A.x, B.x, C.x, D.x, t), y: cr(A.y, B.y, C.y, D.y, t), a: 0 }); }
+  const ang = () => { for (let i = 0; i <= M; i++) { const q = out[max(0, i - 1)], r = out[min(M, i + 1)]; out[i].a = atan2(q.y - r.y, q.x - r.x); } };
+  ang(); if (amp) { for (let i = 0; i <= M; i++) { const u = i / M, w = sin(phase - u * 5.2) * amp * (0.12 + u * u * 1.3), o = out[i]; o.x += -sin(o.a) * w; o.y += cos(o.a) * w; } ang(); }
+  return out;
+}
+const on = (L: Pt[], s: number): Pt => { const f = clamp(1 - s, 0, 1) * M, i = min(M - 1, floor(f)), k = f - i, a = L[i], b = L[i + 1]; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, a: a.a }; };
+/** Like on(), but carries on in a straight line past either end. */
+const past = (L: Pt[], s: number): Pt => { const p = on(L, s), o = s > 1 ? s - 1 : s < 0 ? s : 0; if (!o) return p; const e = s > 1 ? 0 : M - 3, d = hypot(L[e].x - L[e + 3].x, L[e].y - L[e + 3].y) * M / 3, a = atan2(L[e].y - L[e + 3].y, L[e].x - L[e + 3].x); return { x: p.x + cos(a) * d * o, y: p.y + sin(a) * d * o, a: p.a }; };
+interface Cut { sx: number; sy: number; sw: number; sh: number; x0: number; x1: number; y0: number; h: number; roll: number; n: number; tall?: (s: number) => number; /** Back and belly by themselves, as shares of half the height. */ sides?: [(s: number) => number, (s: number) => number]; paddle?: number; phase?: number }
+/**
+ * Lays a picture along a line, strip by strip. The picture covers the line from x0 to x1 (0 tail, 1 snout) and stands y0 above its middle, h tall.
+ * roll 1 upright, -1 upside down; between the two the far side fades in, so a body rolls over instead of folding flat like a card.
+ */
+function lay(c: C2, img: CanvasImageSource, L: Pt[], o: Cut) {
+  const alpha = c.globalAlpha, r = abs(o.roll), squash = 0.62 + 0.38 * r, mix = clamp(1 - r / 0.45, 0, 1) * 0.5;
+  for (const pass of mix > 0.02 ? [0, 1] : [0]) {
+    const up = (o.roll < 0 ? -1 : 1) * (pass ? -1 : 1); c.globalAlpha = alpha * (pass ? mix : 1); const w = o.sw / o.n; let P = past(L, o.x0), an = 0;
+    for (let i = 0; i < o.n; i++) {
+      const s1 = o.x0 + (o.x1 - o.x0) * (i + 1) / o.n, Q = past(L, s1), dx = Q.x - P.x, dy = Q.y - P.y, d = hypot(dx, dy) || 1e-3, a = atan2(dy, dx), bend = i ? min(0.5, abs(sin(a - an))) : 0; an = a;
+      const sm = s1 - (o.x1 - o.x0) / o.n / 2, tt = o.sides?.[0](sm) ?? 1, bb = o.sides?.[1](sm) ?? 1, full = o.h * squash * (o.tall?.(sm) ?? 1), H = full * (tt + bb) / 2, nx = -dy / d * up, ny = dx / d * up, ex = min(w * 0.9, (0.7 + bend * H * 0.5) * w / d), y0 = o.sides ? -full * tt / 2 : o.y0 * H / o.h, sx = max(o.sx, o.sx + i * w - ex), ex1 = min(o.sx + o.sw, o.sx + (i + 1) * w + ex), k = H / o.sh;
+      c.save(); c.transform(dx / w, dy / w, nx * k, ny * k, P.x + nx * y0, P.y + ny * y0);
+      if (o.paddle) { const j = o.sh * 0.56; c.drawImage(img, sx, o.sy, ex1 - sx, j + 1, sx - o.sx - i * w, 0, ex1 - sx, j + 1); c.transform(1, 0, sin((o.phase ?? 0) * 7 + s1 * 17) * o.paddle, 1, -sin((o.phase ?? 0) * 7 + s1 * 17) * o.paddle * j, 0); c.drawImage(img, sx, o.sy + j, ex1 - sx, o.sh - j, sx - o.sx - i * w, j, ex1 - sx, o.sh - j); }
+      else c.drawImage(img, sx, o.sy, ex1 - sx, o.sh, sx - o.sx - i * w, 0, ex1 - sx, o.sh);
+      c.restore(); P = Q;
+    }
+  }
+  c.globalAlpha = alpha;
+}
+/** Skin offset in body lengths, as sim.skin. */
+const edge = (g: Genome, s: number, side: number, under = false) => skin(g, s, side, under);
+/** What is repeated along the body, or branches off it. far: the row on the other side, drawn first and darker. */
+function along(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number, ph: number, far: boolean, img: HTMLCanvasElement | null, H: number) {
+  const k = g.sides!, U = W / g.len, n = (k === 'lobe' ? 9 : k === 'leg' ? 8 : k === 'spike' ? 7 : 6) + (g.segs ?? 0);
+  if (k === 'branch') {
+    if (!far || !img) return; const arm = (x: number, y: number, a: number, len: number, w: number, i: number, deep: number) => {
+      const P: Pt[] = [], st = len / M; let h = a, q = { x, y }, at = q, ah = a;
+      for (let j = 0; j <= M; j++) { P.push({ x: q.x, y: q.y, a: h + PI }); if (j === 22) { at = q; ah = h; } h += sin(ph * 0.5 - j * 0.09 + i * 1.9) * 0.02 + (i % 2 ? 0.006 : -0.006); q = { x: q.x + cos(h) * st, y: q.y + sin(h) * st }; }
+      if (deep) for (const d of [-1, 1]) arm(at.x, at.y, ah + d * 0.62, len * 0.6, w * 0.66, i + d * 0.4, deep - 1);
+      lay(c, img, P, { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -w / 2, h: w, roll: 1, n: 22, tall: (s) => 0.4 + 0.62 * s });
+    };
+    for (let i = 0; i < 6; i++) { const s = 0.1 + 0.14 * i + (i % 2) * 0.03, d = i % 2 ? 1 : -1, p = on(L, s), e = edge(g, s, d, true) * W * wide * 0.5 * d * roll; arm(p.x - sin(p.a) * e, p.y + cos(p.a) * e, p.a + PI - d * (roll < 0 ? -1 : 1) * (0.95 + 0.1 * i), U * (0.3 + 0.1 * sin(PI * (i + 1) / 7)), H * 0.36, i, 1); } return;
+  }
+  const both = k === 'frond', i = dyed(`p_side_${k}`, dyeOf(g), both ? 0.45 : far ? 0.82 : k === 'lobe' ? 0.42 : 0.5, 0.5, 0); if (!i || (!far && both)) return; const R = PART_RATIO[`side_${k}`];
+  for (let j = 0; j < n; j++) for (const d of both ? [-1, 1] : [k === 'spike' ? -1 : 1]) {
+    const u = j / (n - 1), s = (k === 'lobe' ? 0.13 + 0.63 * u : k === 'leg' ? 0.16 + 0.56 * u : 0.14 + 0.64 * u) + (far && !both ? 0.022 : 0), q = on(L, s), big = k === 'lobe' ? 0.5 + 0.5 * sin(PI * (0.14 + 0.72 * u)) : 0.62 + 0.38 * sin(PI * (0.12 + 0.76 * u));
+    const h = U * (k === 'frond' || k === 'spike' ? 0.36 : 0.2) * big * (k === 'lobe' ? 1 : clamp(8 / n, 0.8, 1)), w = h / R * (k === 'lobe' ? 1.1 : k === 'spike' ? 1.5 : 1.2), e = edge(g, s, d, true) * W * wide * (k === 'lobe' ? far ? 0.6 : 0.42 : k === 'spike' && !far ? 0.4 : 0.82), beat = sin(ph * 1.15 + j * 0.75 + (far ? 1.2 : 0));
+    c.save(); c.transform(cos(q.a), sin(q.a), -sin(q.a) * roll, cos(q.a) * roll, q.x, q.y); c.translate(0, e * d); if (d < 0) c.scale(1, -1);
+    c.rotate(k === 'lobe' ? 0.22 + beat * 0.3 : k === 'leg' ? 0.1 + beat * 0.3 : k === 'frond' ? 0.5 - u * 0.75 + beat * 0.09 : 0.3 - 0.35 * u + beat * 0.03); if (k === 'lobe') c.scale(1, 0.92 + 0.14 * cos(ph * 1.15 + j * 0.75));
+    c.drawImage(i, -w / 2, -h * 0.04, w, h); c.restore();
+  }
+}
+/** The shell, in one stiff piece. */
+function shellOn(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number) {
+  const b = shellBox(g), i = b && dyed(`p_shell_${b.key}`, dyeOf(g), 0.34, 0.5, 1); if (!b || !i) return; const m = b.x + b.w / 2, a = past(L, m - b.w * 0.3), z = past(L, m + b.w * 0.3), q = past(L, m), an = atan2(z.y - a.y, z.x - a.x), w = b.w * W, h = b.h * W * wide, low = b.low * W * wide, al = c.globalAlpha;
+  c.save(); c.transform(cos(an), sin(an), -sin(an) * roll, cos(an) * roll, q.x, q.y); if (b.key === 'dome' || b.key === 'spiral') { c.globalAlpha = al * 0.55; c.drawImage(puff('#140806'), -w * 0.46, low - h * 0.16, w * 0.92, h * 0.24); c.globalAlpha = al; } c.drawImage(i, -w / 2, low - h, w, h); c.restore();
+}
+
+const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink', 'valve', 'nose', 'muscle', 'adrenal', 'leech', 'quills', 'boom']);
+/** How much a mouthful on its way down swells the body at s (0 tail, 1 snout). */
+export const swell = (gulps: Pose['gulps'], s: number) => { let k = 1; if (gulps) for (const q of gulps) { const u = (s - (0.9 - 0.55 * q.k)) / 0.075; k += q.big * Math.exp(-u * u) * min(1, (1 - q.k) * 3); } return min(k, 1.42); };
+export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
+  const g = p.g, has = (k: string) => !!p.look?.has(k);
+  if (g.first) { if (has('ghost')) c.globalAlpha *= 0.5; const b = began(g).beast; const track = line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03); beast(c, b, track, p.len, p.roll, p.phase * 0.16, p.bite > 0); scars(c, track, p.scars, p.time ?? 0, p.len, p.roll, () => p.len * RATIO[b] * 0.23, true); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
+  const L = line(p.spine, p.len, p.phase, (p.amp ?? 0.045) * (buildOf(g, 'cover')?.bend ?? 1) * (g.shell === 'cone' || g.shell === 'spiral' ? 0.6 : 1)), r = rigOf(g), W = p.len, dye = dyeOf(g), roll = abs(p.roll) < 0.3 ? 0.3 * (p.roll < 0 ? -1 : 1) : p.roll;
+  const wide = has('fat') ? 1.25 : 1; if (has('spite')) thorns(c, g, L, W * wide, roll);
+  const put = (q: Placed, i: number) => {
+    const a = on(L, q.s), e = edge(g, q.s, q.side) * W * wide;
+    c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, e * q.side * (PART[q.k].group === 'Organs' && q.k !== 'gill' ? 0.3 : 0.9));
+    if (i === hover) { c.shadowColor = '#ffe9a8'; c.shadowBlur = 18; }
+    if (PART[q.k].group === 'Mouths') { if (has('jaw')) c.scale(1.5, 1.5); if (has('reach')) c.scale(1.4, 1.05); }
+    // Where it meets the skin it presses a soft shadow into it.
+    if (q.side && FRONT.has(q.k) && PART[q.k].group !== 'Organs') { const u = W / g.len * SCALE[q.size] * 0.075, al = c.globalAlpha; c.globalAlpha = al * 0.5; c.drawImage(puff('#1a0a08'), -u, -u * 0.55 - q.side * u * 0.28, u * 2, u * 1.1); c.globalAlpha = al; }
+    drawPart(c, q, W / g.len, dye, p, a.a, roll, CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined); c.restore();
+  };
+  const img = skinPic(g), HH = r.h / r.w * W / g.len; if (g.sides) along(c, g, L, W, wide, roll, p.phase, true, img, HH);
+  g.parts.forEach((q, i) => { if (!FRONT.has(q.k)) put(q, i); });
+  if (img) {
+    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => (g.shell === 'cone' && s < 0.62 ? 0.72 : 1) * girthAt(g, s) * wide * swell(p.gulps, s) * (1 - 0.1 * (p.life?.dash ?? 0)) * (g.cover === 'goo' ? 1 + 0.05 * sin(p.phase * 1.4 - s * 9) : 1), sides: [shapeOf(g).top, shapeOf(g).bot] }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); if (g.sides) along(c, g, L, W, wide, roll, p.phase, false, img, HH); marks(c, g, L, W, wide, roll, has, p.phase); if (p.hurts) sores(c, g, L, W * wide, roll, p.hurts);
+    if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; lay(c, img, L, o); c.restore(); }
+  }
+  if (g.shell) shellOn(c, g, L, W, wide, roll);
+  scars(c, L, p.scars, p.time ?? 0, W, roll, q => edge(g, q.s, q.side) * W * wide);
+  // Out of the mouth of a straight shell comes the front of the body.
+  if (g.shell === 'cone' && img) { const H = r.h / r.w * W / g.len, f = 0.6; lay(c, img, L, { sx: img.width * f, sy: 0, sw: img.width * (1 - f), sh: img.height, x0: f, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 3), 20, 200), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s), sides: [shapeOf(g).top, shapeOf(g).bot] }); }
+  g.parts.forEach((q, i) => { if (FRONT.has(q.k)) put(q, i); });
+}
+/** A point of the flank: s from tail to snout, v from back (-1) to belly (1). */
+const flank = (g: Genome, L: Pt[], W: number, roll: number, s: number, v: number) => { const a = on(L, s), e = edge(g, s, v < 0 ? -1 : 1, true) * W * v * roll; return { x: a.x - sin(a.a) * e, y: a.y + cos(a.a) * e, a: a.a }; };
+/** Bites it has not got over: three or four short gashes side by side, as teeth leave them, always in the same place, so you can watch them come and heal. */
+/** Paired tooth cuts close to a pale, puckered seam. No new sprite or random roll per frame. */
+function scars(c: C2, L: Pt[], cuts: Body['scars'], time: number, len: number, roll: number, radius: (q: Scar) => number, painted = false) {
+  if (!cuts) return;
+  for (const cut of cuts) {
+    const p = on(L, painted ? clamp(cut.s, 0.29, 0.71) : cut.s), healed = clamp((time - cut.time) / 6, 0, 1);
+    const r = radius(cut), size = min(15, len * 0.062, r * 0.7);
+    c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(size, size * cut.side * (roll < 0 ? -1 : 1) * (0.62 + 0.38 * abs(roll)));
+    c.translate(0, r * 0.65 / (size || 1)); c.lineJoin = c.lineCap = 'round';
+    // A long tear and a shorter one beside it. The lips narrow as the tissue closes.
+    for (const offset of [-0.36, 0.22]) {
+      c.save(); c.translate(offset, 0); if (offset > 0) c.scale(0.78, 0.72);
+      c.scale(1 - 0.48 * healed, 1);
+      c.beginPath(); c.moveTo(-0.48, 0.78); c.quadraticCurveTo(-0.03, 0.16, 0.17, -0.9);
+      c.quadraticCurveTo(0.37, 0.06, -0.48, 0.78);
+      c.lineWidth = 0.17; c.strokeStyle = '#361c19'; c.stroke();
+      c.fillStyle = '#ff8960'; c.fill();
+      c.globalAlpha *= healed; c.fillStyle = '#fff2c9'; c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+}
+function sores(c: C2, g: Genome, L: Pt[], W: number, roll: number, n: number) {
+  const al = c.globalAlpha; c.save(); c.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const s = 0.2 + 0.62 * ((i * 0.618 + 0.45) % 1), v = (i % 2 ? 0.42 : -0.34) + 0.16 * sin(i * 2.4), p = flank(g, L, W, roll, s, v), r = W * 0.043 * clamp(edge(g, s, -1) * 9, 0.6, 1.2);
+    c.save(); c.translate(p.x, p.y); c.rotate(p.a + (i % 2 ? 0.5 : -0.35) + i * 0.13); c.globalAlpha = al * 0.55; c.drawImage(puff('#2a0306'), -r * 1.9, -r * 1.5, r * 3.8, r * 3); c.globalAlpha = al;
+    for (let j = 0; j < 3 + i % 2; j++) { const x = (j - 1.2) * r * 0.62, h = r * (1 - 0.22 * abs(j - 1.3)), b = r * 0.22; for (const [col, w] of [['rgba(255,205,180,.5)', 0.36], ['#4a0708', 0.27], ['#d42a30', 0.15]] as const) { c.strokeStyle = col; c.lineWidth = max(0.5, r * w); c.beginPath(); c.moveTo(x, -h); c.quadraticCurveTo(x + b, 0, x - b * 0.4, h); c.stroke(); } }
+    c.restore();
+  }
+  c.restore();
+}
+function thorns(c: C2, g: Genome, L: Pt[], W: number, roll: number) { c.fillStyle = '#e9d9b4'; c.strokeStyle = 'rgba(40,20,10,.7)'; c.lineWidth = max(0.6, W * 0.004); for (let i = 0; i < 13; i++) for (const d of [-1, 1]) { const s = 0.08 + i * 0.068, p = flank(g, L, W, roll, s, d * 0.85), q = flank(g, L, W, roll, s + 0.03, d * 0.85), h = W * (0.055 + 0.03 * ((i * 7) % 3)), n = p.a + d * (roll < 0 ? -1 : 1) * PI * 0.62; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + cos(n) * h, p.y + sin(n) * h); c.lineTo(q.x, q.y); c.closePath(); c.fill(); c.stroke(); } }
+/** What a mutation leaves on the skin. */
+function marks(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number, has: (k: string) => boolean, t: number) {
+  const band = (s: number, col: string, w: number, bend = 0.02) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (let i = 0; i <= 8; i++) { const v = -0.88 + i * 0.22, p = flank(g, L, W * wide, roll, s + bend * (1 - v * v), v); i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); } c.stroke(); };
+  const spots = (n: number, col: string, r: number, seed: number) => { c.fillStyle = col; for (let i = 0; i < n; i++) { const p = flank(g, L, W * wide, roll, 0.08 + 0.84 * hash(i * 3.7 + seed), (hash(i * 9.1 + seed) - 0.5) * 1.35); c.beginPath(); c.arc(p.x, p.y, W * r * (0.5 + hash(i * 5.3 + seed)), 0, 7); c.fill(); } };
+  c.save(); c.lineCap = 'round';
+  if (has('thick')) for (let i = 0; i < 9; i++) { band(0.12 + i * 0.085, 'rgba(24,14,10,.55)', W * 0.016, 0.03); band(0.13 + i * 0.085, 'rgba(255,235,200,.22)', W * 0.008, 0.03); }
+  if (has('warn')) for (let i = 0; i < 6; i++) { c.lineCap = 'butt'; c.globalCompositeOperation = 'hard-light'; band(0.14 + i * 0.13, 'rgba(255,200,20,.9)', W * 0.05); c.globalCompositeOperation = 'multiply'; band(0.2 + i * 0.13, 'rgba(30,16,10,.9)', W * 0.034); c.globalCompositeOperation = 'source-over'; }
+  if (has('ink')) { c.globalCompositeOperation = 'multiply'; spots(26, 'rgba(26,18,48,.85)', 0.024, 4); c.globalCompositeOperation = 'source-over'; }
+  if (has('toxin')) { c.globalCompositeOperation = 'lighter'; spots(16, 'rgba(255,50,30,.5)', 0.016, 9); c.globalCompositeOperation = 'source-over'; }
+  if (has('sun')) { c.globalCompositeOperation = 'hard-light'; spots(44, 'rgba(50,170,40,.6)', 0.03, 1); c.globalCompositeOperation = 'source-over'; spots(14, 'rgba(190,255,120,.6)', 0.008, 6); }
+  if (has('hot')) { c.globalCompositeOperation = 'lighter'; const k = 0.75 + 0.25 * sin(t * 1.3); for (const [w, a] of [[0.1, 0.16], [0.05, 0.24], [0.018, 0.5]]) { c.strokeStyle = `rgba(255,86,24,${a * k})`; c.lineWidth = W * w; c.beginPath(); for (let i = 0; i <= 10; i++) { const p = on(L, 0.14 + i * 0.072); i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); } c.stroke(); } }
+  if (has('static')) { c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(150,215,255,.85)'; c.lineWidth = max(1, W * 0.009); for (let i = 0; i < 3; i++) { const p = flank(g, L, W * wide, roll, random() * 0.9, random() * 1.8 - 0.9); if (random() < 0.5) zig(c, p.x, p.y, W * 0.16); } }
+  c.restore();
+}
+const OUTWARD = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hairs', 'slime', 'venom', 'pigment', 'spine', 'cilia', 'gill', 'shock', 'ribbon', 'stalk', 'lateral', 'glow', 'chamber', 'enroll', 'ram', 'club', 'lash', 'dart', 'quills', 'smash', 'popper', 'blade', 'spray', 'leech', 'boom', 'mine', 'guard', 'arc', 'valve', 'nose']), NATIVE = new Set<PartKey>(['tail', 'flagellum', 'grasp', 'hooks', 'mandible', 'cone', 'probo', 'pore', 'flaps', 'rasp', 'gnath', 'comb', 'leg', 'bristle', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'paddle', 'pouch', 'ink', 'muscle', 'adrenal']);
+/**
+ * One part in the body's own frame: +x forward, +y belly; the origin is the skin. W is the length of a body of normal proportions, so a part
+ * keeps its own size when the body is stretched.
+ */
+/** A picture a form's root sits in differently from the plain one's: the share of its width and height where it meets the skin. */
+const ROOT: Record<string, [number, number]> = { p_hooks_1: [0.03, 0.5], p_hooks_2: [0.03, 0.5], p_mandible_1: [0.1, 0.5], p_spine_2: [0.5, 0.96], p_spine_1: [0.5, 0.96], p_stalk_2: [0.5, 0.95], p_chamber_2: [0.62, 0.9], p_probo_2: [0.03, 0.5], p_probo_1: [0.06, 0.5] };
+/** Pictures of a shape so unlike the plain one's that the same area reads too big or too small. */
+const GROW: Record<string, number> = { p_stalk_1: 1.35, p_stalk_2: 2, p_spine_1: 0.78, p_spine_2: 1.45, p_siphon_1: 1.3, p_siphon_2: 1.5, p_chamber_2: 1.5, p_gut_2: 1.2, p_probo_2: 0.8, p_hooks_1: 1.1 };
+/** Parts that lie on the skin, or stand on it in a row: they follow its curve, round the end of the body too. */
+/** Of those, the ones that are one picture. */
+const SKINNED = new Set<PartKey>(['hairs', 'slime', 'pigment', 'venom', 'shock', 'lateral', 'ribbon', 'enroll', 'plate']);
+const CURVED = new Set<PartKey>(['cilia', 'hairs', 'slime', 'pigment', 'venom', 'shock', 'lateral', 'ribbon', 'enroll', 'plate', 'leg', 'bristle', 'flaps', 'paddle']);
+/** A point of the skin, so far along it from the part's own place: x along, y away from outward (outward is -y), a the way the skin runs there. */
+type Rim = (d: number) => { x: number; y: number; a: number };
+/** The outline of a body as one closed line, back from tail to snout, then belly from snout to tail, with the length walked so far. */
+const loops = new WeakMap<Genome, { key: string; P: [number, number, number][]; all: number }>(), HALF = 40;
+function loop(g: Genome) {
+  const key = `${g.girth}|${g.len}|${g.shape ?? ''}|${g.skin ?? ''}|${g.cover ?? ''}|${g.shell ?? ''}`, old = loops.get(g); if (old?.key === key) return old;
+  const P: [number, number, number][] = []; let all = 0; const add = (x: number, y: number) => { const q = P[P.length - 1]; if (q) all += hypot(x - q[0], y - q[1]); P.push([x, y, all]); };
+  // Closer together at the ends, where it turns.
+  const at = (i: number) => (1 - cos(PI * i / HALF)) / 2; for (let i = 0; i <= HALF; i++) add(at(i), -edge(g, at(i), -1)); for (let i = HALF; i >= 0; i--) add(at(i), edge(g, at(i), 1)); add(P[0][0], P[0][1]); const o = { key, P, all }; loops.set(g, o); return o;
+}
+function rimOf(g: Genome, q: Placed, W: number, fat: number): Rim {
+  const { P, all } = loop(g), walk = (t: number) => { t = ((t % all) + all) % all; let a = 0, b = P.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (P[m][2] <= t) a = m; else b = m; } const k = (t - P[a][2]) / max(1e-6, P[b][2] - P[a][2]); return [(P[a][0] + (P[b][0] - P[a][0]) * k) * W, (P[a][1] + (P[b][1] - P[a][1]) * k) * W * fat * 0.96]; };
+  const near = (side: number) => { const lo = side < 0 ? 0 : HALF + 1; let best = lo, bd = 9; for (let i = lo; i <= lo + HALF; i++) { const d = abs(P[i][0] - q.s); if (d < bd) { bd = d; best = i; } } const j = P[best][0] < q.s === side < 0 ? min(best + 1, lo + HALF) : max(best - 1, lo), w = P[j][0] - P[best][0]; return P[best][2] + (w ? (q.s - P[best][0]) / w : 0) * (P[j][2] - P[best][2]); };
+  const nose = q.s > 0.5, t0 = q.side ? near(q.side) : nose ? (P[HALF][2] + P[HALF + 1][2]) / 2 : (P[0][2] + P[0][2] + all + P[P.length - 2][2]) / 2, dir = q.side > 0 ? -1 : 1, ox = q.s * W, oy = edge(g, q.s, q.side || 1) * q.side * W * fat * 0.9;
+  const loc = (d: number): [number, number] => { const [x, y] = walk(t0 + d / W * dir), X = x - ox, Y = y - oy; return q.side > 0 ? NATIVE.has(q.k) ? [X, Y] : [X, -Y] : q.side < 0 ? [X, Y] : nose ? [Y, -X] : [-Y, X]; };
+  return (d) => { const e = W * 0.012, [x, y] = loc(d), a = loc(d - e), b = loc(d + e); return { x, y, a: atan2(b[1] - a[1], b[0] - a[0]) }; };
+}
+export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: number; bite: number; dash?: number; charge?: number; life?: Life; kick?: Partial<Record<PartKey, number>> }, along = 0, roll = 1, rim?: Rim) {
+  const u = W * SCALE[q.size], ph = p.phase, mouth = PART[q.k].group === 'Mouths', L = p.life, snap = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, /** Before the bite it opens: jaws the other way, tubes outward. */ bite = snap > 0.05 || !L ? snap : L.gape * (['cone', 'probo', 'tentacle'].includes(q.k) ? 0.7 : -0.9), open = L && snap <= 0.05 ? L.gape : 0, fear = L?.fear ?? 1, eye = L ? lean(L.look, along, roll, q.side) : 0;
+  const tint = dye.base, F = q.f ?? 0, own = `p_${q.k}_${F}`, form = F > 0 && PART_RATIO[own.slice(2)] && pic(own) ? own : '';
+  /** Draws a picture of the part; a form's own picture takes the place of the plain one, with the same area and the same root. */
+  const im = (n: string, x: number, y: number, w: number, h: number, t = 0.55, col?: string) => {
+    let rx = -x / w, ry = -y / h; if (form) { const R = PART_RATIO[form.slice(2)], k = clamp(Math.sqrt(h / w / R), 0.6, 1.75) * (GROW[form] ?? 1), nw = w * k, nh = nw * R; if (ROOT[form]) [rx, ry] = ROOT[form]; x = -rx * nw; y = -ry * nh; w = nw; h = nh; n = form; if (!t) t = 0.35; }
+    const i = t ? dyed(n, col ? { base: col, trim: col } : dye, t, rx, ry) : pic(n); if (i) bend(i, x, y, w, h);
+  };
+  /** A picture laid on the curve of the skin, strip by strip; a plain picture where there is no skin under it. */
+  const bend = (i: HTMLCanvasElement | HTMLImageElement, x: number, y: number, w: number, h: number, wave?: (k: number) => number) => {
+    const iw = i.width, ih = i.height, n = rim && SKINNED.has(q.k) ? clamp(Math.round(w / 2.2), 10, 36) : wave ? 12 : 1; if (n === 1) { c.drawImage(i, x, y, w, h); return; }
+    const sw = iw / n, dw = w / n; let last = rim?.(x + dw / 2).a ?? 0;
+    for (let k = 0; k < n; k++) { const m = x + (k + 0.5) * dw, f = wave?.(k / (n - 1) * 11) ?? 1, P = rim?.(m) ?? { x: m, y: 0, a: 0 }, turn = abs(atan2(sin(P.a - last), cos(P.a - last))), more = min(dw * 1.6, 0.35 + turn * max(abs(y), abs(y + h)) * 0.5); last = P.a; const a = max(0, k * sw - more / dw * sw), b = min(iw, (k + 1) * sw + more / dw * sw); c.save(); c.translate(P.x, P.y); c.rotate(P.a); c.drawImage(i, a, 0, b - a, ih, -dw / 2 - (k * sw - a) / sw * dw, y * f, (b - a) / sw * dw, h * f); c.restore(); }
+  };
+  /** One thing of a row on the skin, d along it. lean: how far it turns with the skin. */
+  const foot = (d: number, y: number) => { if (rim) { const P = rim(d); c.translate(P.x, P.y + y); c.rotate(P.a * 0.7 + q.rot); } else c.translate(d, y); };
+  const each = (d: number, go: () => void, turn = 1) => { c.save(); if (rim) { const P = rim(d); c.translate(P.x, P.y); c.rotate(P.a * turn); } else c.translate(d, 0); go(); c.restore(); };
+  /** A part whose plain picture stands on the skin by its lower edge. sunk: the share of it that is under the skin. */
+  const stand = (w: number, sunk: number, t: number, a = 1) => { const n = q.k + '_0', R = PART_RATIO[n]; if (!R || !pic('p_' + n)) return false; c.globalAlpha *= a; im('p_' + n, -w / 2, -w * R * (1 - sunk), w, w * R, t); return true; };
+  if (!q.side) { const nose = q.s > 0.5; if (OUTWARD.has(q.k)) c.rotate(nose ? PI / 2 : -PI / 2); else if (mouth ? !nose : nose && q.k !== 'feeler' && q.k !== 'helmet' && PART[q.k].group !== 'Organs') c.scale(-1, 1); else if (q.k === 'feeler' && !nose) c.scale(-1, 1); }
+  else if (mouth && q.k !== 'gnath' && q.k !== 'rasp' && q.s <= 0.8) c.rotate(q.side * 1.25);
+  else if (q.side > 0 && !NATIVE.has(q.k)) c.scale(1, -1);
+  if (mouth && L) c.scale(1 + 0.14 * L.gape, 1 + 0.1 * L.gape);
+  switch (q.k) {
+    case 'tentacle': { const w = u * 0.36 * (1 + bite * 0.45), h = w * PART_RATIO.tentacle; for (const k of [1, 0]) { c.save(); c.translate(0, k * -w * 0.03); c.rotate(q.rot + (k ? -0.14 : 0.08) * (1 + 2 * open) + sin(ph * 0.55 + k * 1.4) * 0.09); c.scale(1, (k ? 0.8 : 1) * (1 + 0.09 * sin(ph * 0.8 + k)) * (1 - bite * 0.3)); im('p_tentacle', -w * 0.06, -h / 2, w, h, k ? 0.85 : 0.5); c.restore(); } break; }
+    case 'shears': { const w = u * 0.19, h = w * PART_RATIO.shears; c.rotate(q.rot); c.scale(1, 1 - bite * 0.5 - 0.04 * sin(ph * 0.7)); im('p_shears', -w * 0.14, -h / 2, w, h, 0.3); break; }
+    case 'pincer': { const w = u * 0.27, h = w * PART_RATIO.pincer; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.1, k * -w * 0.04); c.rotate(q.rot + (k ? -0.22 : 0.06) * (1 + 1.6 * open) + bite * 0.35 + sin(ph * 0.5 + k * 1.7) * 0.07); im('p_pincer', -w * 0.06, -h * 0.72, w, h, k ? 0.85 : 0.5); c.restore(); } break; }
+    case 'stalk': { const h = u * 0.2, w = h / PART_RATIO.stalk; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.45, 0); c.rotate(q.rot + (k ? -0.2 : 0.12) + eye + sin(ph * 0.4 + k * 2) * 0.06); im('p_stalk', -w / 2, -h * 0.95, w, h, k ? 0.8 : 0.4); c.restore(); } break; }
+    case 'lateral': { const w = u * 0.32, h = w * PART_RATIO.lateral; if (!rim) c.rotate(q.rot); im('p_lateral', -w / 2, h * 0.35, w, h, 0.6); break; }
+    case 'glow': { const w = u * 0.105, h = w * PART_RATIO.glow, k = 0.75 + 0.25 * sin(ph * 0.7); c.rotate(q.rot); im('p_glow', -w / 2, -h * 0.8, w, h, 0.4); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(0, -h * 0.5, 1, 0, -h * 0.5, w * 1.5); g.addColorStop(0, `rgba(150,255,226,${0.85 * k})`); g.addColorStop(0.3, `rgba(60,210,200,${0.4 * k})`); g.addColorStop(1, 'rgba(20,120,140,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, -h * 0.5, w * 1.5, 0, 7); c.fill(); c.restore(); break; }
+    case 'paddle': { const h = u * 0.27, w = h / PART_RATIO.paddle; c.rotate(q.rot); for (const k of [1, 0]) { c.save(); foot(k * u * 0.05, -h * 0.07); c.rotate(0.45 + 0.6 * sin(ph * 1.1 - k * 1.1)); im('p_paddle', -w * 0.5, 0, w, h, k ? 0.85 : 0.55); c.restore(); } break; }
+    case 'chamber': { const h = u * 0.25, w = h / PART_RATIO.chamber; c.rotate(q.rot); im('p_chamber', -w / 2, -h * 0.92, w, h, 0.45); break; }
+    case 'enroll': { const w = u * 0.36, h = w * PART_RATIO.enroll; if (!rim) c.rotate(q.rot); im('p_enroll', -w / 2, -h * 0.42, w, h, 0.6); break; }
+    case 'helmet': { const nose = !q.side && q.s > 0.5, w = u * (nose ? 0.27 : 0.2), h = w * PART_RATIO.helmet; c.rotate(q.rot); if (nose) im('p_helmet', -w * 0.78, -h / 2, w, h, 0.6); else im('p_helmet', -w / 2, -h * 0.5, w, h, 0.6); break; }
+    case 'ink': { const w = u * 0.17, h = w * PART_RATIO.ink; c.rotate(q.rot); c.globalAlpha *= 0.92; im('p_ink', -w * 0.62, -h / 2, w, h, 0.8, '#5a4c78'); break; }
+    case 'pouch': { const w = u * 0.18 * (1 + 0.03 * sin(ph * 0.5)), h = w * PART_RATIO.pouch; c.rotate(q.rot); im('p_pouch', -w / 2, -h * 0.16, w, h, 0.45); break; }
+    case 'pore': { const w = u * 0.052; c.rotate(q.rot); const gr = c.createRadialGradient(0, 0, w * 0.3, 0, 0, w * 1.15); gr.addColorStop(0, '#1a0708'); gr.addColorStop(0.5, '#5a2320'); gr.addColorStop(0.72, tint); gr.addColorStop(1, '#3a1a14'); c.fillStyle = gr; c.strokeStyle = '#1c0c0a'; c.lineWidth = u * 0.005; c.beginPath(); c.ellipse(0, 0, w * (0.62 + 0.1 * sin(ph * 0.7)), w, 0, 0, 2 * PI); c.fill(); c.stroke(); break; }
+    case 'hooks': { const w = u * 0.2; for (const k of [1, 0]) { c.save(); c.translate(-w * 0.06 * k, k * w * 0.08); c.rotate(q.rot - 0.12 + (k ? -0.2 : 0.1) * (1 + 1.6 * open) + bite * 0.5 + sin(ph * 0.5 + k) * 0.04); c.scale(1, 1 - bite * 0.45); im('p_hooks', -w * 0.06, -w * 0.2, w, w * PART_RATIO.hooks, k ? 0.8 : 0.35); c.restore(); } break; }
+    case 'mandible': { const w = u * 0.15; c.rotate(q.rot); c.scale(1, 1 - bite * 0.42 - 0.04 * sin(ph * 0.6)); im('p_mandible', -w * 0.22, -w * PART_RATIO.mandible / 2, w, w * PART_RATIO.mandible, 0.5); break; }
+    case 'gnath': { const w = u * 0.25; c.rotate(q.rot); c.transform(1, 0, sin(ph * 0.9) * 0.16 + bite * 0.3, 1, 0, 0); im('p_gnath', -w / 2, -w * 0.1, w, w * PART_RATIO.gnath, 0.5); break; }
+    case 'spot': { const r = u * 0.024; const gr = c.createRadialGradient(-r * 0.2, r * 0.3, r * 0.1, 0, r * 0.5, r * 1.1); gr.addColorStop(0, '#5a1a14'); gr.addColorStop(0.55, '#1c0709'); gr.addColorStop(1, 'rgba(60,20,14,0)'); c.fillStyle = gr; c.beginPath(); c.arc(0, r * 0.5, r * 1.1, 0, 7); c.fill(); c.fillStyle = 'rgba(255,240,220,.7)'; c.beginPath(); c.arc(-r * 0.25, r * 0.2, r * 0.17, 0, 7); c.fill(); break; }
+    case 'hairs': { const back = sin(ph * 0.7) * 0.04 - (q.side ? 0.4 * (1 - fear) : 0); if (rim) c.transform(1, 0, -back, 1, 0, 0); else c.rotate(q.rot + back); if (stand(u * 0.17, 0.1, 0.5)) break; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = (i - 4) * u * 0.016, l = u * (0.075 + 0.03 * ((i * 7) % 3)), b = sin(ph * 0.7 + i * 0.5) * l * 0.18 + (i - 4) * l * 0.08; for (const [cl, lw] of [['#1c100c', 0.0065], ['#efe0c2', 0.0034]] as const) { c.strokeStyle = cl; c.lineWidth = u * lw; c.beginPath(); c.moveTo(x, u * 0.006); c.quadraticCurveTo(x, -l * 0.6, x + b, -l); c.stroke(); } } break; }
+    case 'lens': { const w = u * 0.1, h = w * PART_RATIO.lens; c.rotate(q.rot + eye * 0.5); im('p_lens', -w / 2, -h * 0.82, w, h, 0.2); break; }
+    case 'cilia': { if (!rim) c.rotate(q.rot); c.lineCap = 'round'; const n = 12 + q.size * 5, gap = u * 0.0125 * 16 / n * (rim ? 1.25 : 1); for (let i = 0; i < n; i++) { const l = u * 0.056 * (0.86 + 0.14 * sin(i * 2.7)), b = sin(ph * 2.6 - i * 0.35), tx = b * l * 0.75, ty = -l * (0.9 - 0.25 * abs(b)); each((i - (n - 1) / 2) * gap, () => { if (rim) c.rotate(q.rot * 0.7); for (const [cl, lw] of [['rgba(28,16,12,.85)', 0.007], ['#f6ead0', 0.0038]] as const) { c.strokeStyle = cl; c.lineWidth = u * lw; c.beginPath(); c.moveTo(0, u * 0.006); c.quadraticCurveTo(-b * l * 0.2, ty * 0.6, tx, ty); c.stroke(); } }); } break; }
+    case 'flagellum': { c.rotate(q.rot - (q.side ? q.side * 0.6 : 0)); c.lineCap = 'round'; const l = u * 0.44, f = (t: number): [number, number] => [-l * t, sin(ph * 2.2 - t * 7.5) * u * 0.05 * (0.25 + t * 0.9)]; for (const [cl, w0, w1] of [['#24130e', 0.026, 0.007], [tint, 0.018, 0.004], ['rgba(255,246,226,.55)', 0.006, 0.0015]] as const) { c.strokeStyle = cl; for (let i = 0; i < 30; i++) { const [x0, y0] = f(i / 30), [x1, y1] = f((i + 1) / 30); c.lineWidth = u * (w0 + (w1 - w0) * i / 30); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } } break; }
+    case 'bristle': { const h = u * 0.14, w = h / PART_RATIO.bristle; c.rotate(q.rot); for (let i = 1; i >= -1; i--) { c.save(); foot(i * u * 0.055, -h * 0.06); c.rotate(0.1 + 0.42 * sin(ph * 1.3 - i * 0.9)); im('p_bristle', -w * 0.62, 0, w, h, 0.4); c.restore(); } break; }
+    case 'leg': { const h = u * 0.17, w = h / PART_RATIO.leg; c.rotate(q.rot); for (let i = 1; i >= -1; i--) { c.save(); foot(i * u * 0.07, -h * 0.08); c.rotate(0.34 * sin(ph * 0.9 - i * 1.5)); im('p_leg', -w * 0.45, 0, w, h, 0.65); c.restore(); } break; }
+    case 'ribbon': { const w = u * (F === 1 ? 0.4 : 0.32), h = F ? w * PART_RATIO[own.slice(2)] * (F === 1 ? 1.5 : 0.8) : w * PART_RATIO.ribbon * 1.5, i = dyed(form || 'p_ribbon', dye, 0.6, 0.5, 1); if (!rim) c.rotate(q.rot); if (i && rim) bend(i, -w / 2, -h * 0.94, w, h, (k) => 0.8 + 0.28 * sin(ph * 1.5 + k * 0.6)); else if (i) for (let k = 0; k < 12; k++) { const d = h * (0.8 + 0.28 * sin(ph * 1.5 + k * 0.6)), sw = i.width / 12; c.drawImage(i, k * sw, 0, sw + 0.8, i.height, -w / 2 + k * w / 12, -d * 0.94, w / 12 + 0.4, d); } break; }
+    case 'eye': {
+      // A stalked compound eye: dark, wet, faceted. Not a cartoon eyeball.
+      const r = u * 0.05; c.rotate(q.rot + 0.12 + eye); if (L) c.scale(1 + 0.16 * L.fear, 1 + 0.16 * L.fear); if (stand(u * 0.12, 0.1, 0.4)) break; c.lineWidth = u * 0.006; c.strokeStyle = '#150c0a';
+      const s = c.createLinearGradient(-r * 0.5, 0, r * 0.5, 0); s.addColorStop(0, '#3a1d16'); s.addColorStop(0.4, tint); s.addColorStop(1, '#2a1410'); c.fillStyle = s; c.beginPath(); c.moveTo(-r * 0.52, r * 0.5); c.quadraticCurveTo(-r * 0.3, -r * 0.5, -r * 0.42, -r * 1.2); c.lineTo(r * 0.42, -r * 1.2); c.quadraticCurveTo(r * 0.3, -r * 0.5, r * 0.52, r * 0.5); c.fill(); c.stroke();
+      c.translate(r * 0.1, -r * 1.75); const g = c.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.05, 0, 0, r * 1.15); g.addColorStop(0, '#b7c9b2'); g.addColorStop(0.16, '#5a6f64'); g.addColorStop(0.5, '#1c2c30'); g.addColorStop(0.86, '#07090f'); g.addColorStop(1, '#4b2a1a'); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, r * 1.14, r, 0, 0, 2 * PI); c.fill(); c.stroke();
+      if (r > 9) { c.save(); c.clip(); c.strokeStyle = 'rgba(160,200,190,.17)'; c.lineWidth = 1; const d = r * 0.2; for (let y = -6; y <= 6; y++) for (let x = -7; x <= 7; x++) { c.beginPath(); c.arc((x + (y & 1) * 0.5) * d, y * d * 0.87, d * 0.5, 0, 7); c.stroke(); } c.restore(); }
+      c.fillStyle = 'rgba(240,255,250,.75)'; c.beginPath(); c.ellipse(-r * 0.36, -r * 0.46, r * 0.2, r * 0.11, -0.6, 0, 2 * PI); c.fill(); break; }
+    // Weapons, organs and shells that stand on the skin by their lower edge. hit: the jerk when it goes off.
+    case 'ram': case 'club': case 'lash': case 'dart': case 'quills': case 'smash': case 'popper': case 'blade': case 'spray': case 'leech': case 'boom': case 'mine': case 'guard': case 'arc': case 'valve': case 'nose': {
+      const hit = p.kick?.[q.k] ?? 0, W = { ram: 0.13, club: 0.12, lash: 0.12, dart: 0.085, quills: 0.22, smash: 0.17, popper: 0.17, blade: 0.13, spray: 0.11, leech: 0.1, boom: 0.13, mine: 0.12, guard: 0.11, arc: 0.12, valve: 0.2, nose: 0.1 }[q.k], sway = { lash: 0.16, club: 0.07, arc: 0.08, nose: 0.05, guard: 0.05, mine: 0.06 }[q.k as 'lash'] ?? 0.015;
+      c.rotate(q.rot + sin(ph * 0.6 + q.s * 9) * sway + (q.k === 'club' ? sin(hit * PI) * 1.5 : q.k === 'smash' ? sin(hit * PI) * 0.9 : q.k === 'lash' ? sin(hit * 9) * 0.5 * hit : 0)); const grow = q.k === 'smash' || q.k === 'dart' || q.k === 'blade' ? 1 + 0.3 * sin(hit * PI) : q.k === 'boom' || q.k === 'spray' || q.k === 'leech' || q.k === 'quills' ? 1 + 0.16 * sin(hit * PI) : 1; c.scale(q.k === 'boom' || q.k === 'spray' ? 2 - grow : 1, grow); stand(u * W, 0.1, 0.5);
+      if (q.k === 'arc') { const g = u * 0.16 * (1 + hit); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.4 + 0.25 * sin(ph * 2) + 0.35 * hit; c.drawImage(puff('#8fe0ff'), -g / 2, -u * 0.14 - g / 2, g, g); c.restore(); } break; }
+    case 'muscle': case 'adrenal': { const w = u * (q.k === 'muscle' ? 0.2 : 0.1), k = 1 + (q.k === 'muscle' ? 0.05 : 0.08) * sin(ph * 1.2), R = PART_RATIO[q.k + '_0'] ?? 1; c.globalAlpha *= 0.85; c.rotate(q.rot); im('p_' + q.k + '_0', -w / 2, -w * R / 2 * k, w, w * R * k, 0.75, q.k === 'muscle' ? '#c8504a' : '#e0a848'); break; }
+    case 'spine': { const h = u * 0.24 * (L ? 0.94 + 0.14 * fear : 1); c.rotate(q.rot - (q.side ? 0.5 * (1 - fear) : 0)); im('p_spine', -h * 0.18, -h * 0.94, h * 0.368, h); break; }
+    case 'plate': { const w = u * 0.27; if (!rim) c.rotate(q.rot); im('p_plate', -w / 2, -w * 0.3, w, w * 0.415, 0.75); break; }
+    case 'feeler': { const w = u * 0.34; c.rotate(q.rot + sin(ph * 0.6) * 0.1); im('p_feeler', -w * 0.04, -w * 0.67, w, w * 0.718); break; }
+    case 'gill': { const w = u * 0.2; c.rotate(q.rot + 0.55 + sin(ph * 0.8) * 0.12); im('p_gill', -w * 0.95, -w * 0.5, w, w * 1.01, 0.4); break; }
+    case 'tail': { const h = u * 0.27, far = !q.side; c.rotate(q.rot + (far ? 0 : -q.side * 0.5) ); c.scale(0.78 + 0.22 * cos(ph), 1); im('p_tail', -h * 0.84, -h / 2, h * 0.88, h); break; }
+    case 'grasp': { const w = u * 0.26; for (const k of [1, 0]) { c.save(); c.translate(k * -w * 0.12, k * -w * 0.03); c.rotate(q.rot - 0.25 + bite * 0.9 + (k ? 0.75 : -0.1) * open + sin(ph * 0.5 + k) * 0.05); if (k) c.filter = 'brightness(0.6)'; im('p_claw', -w * 0.08, -w * 0.12, w, w * 0.944); c.restore(); } break; }
+    case 'cone': { const w = u * 0.16 * (1 + bite * 0.35); c.rotate(q.rot); c.scale(0.62, 1); im('p_ring', -w * 0.5, -w * 0.6, w, w * 1.015); break; }
+    case 'probo': { const w = u * 0.26 * (1 + bite * 0.7); c.rotate(q.rot + 0.12 + sin(ph * 0.5) * 0.08); im('p_dig', -w * 0.08, -w * 0.2, w, w * 0.4); break; }
+    case 'rasp': { const h = u * 0.17, w = h / PART_RATIO.radula; if (q.side < 0) c.scale(1, -1); if (!q.side) c.rotate(-0.95); c.rotate(q.rot + sin(ph * 0.8) * 0.16); im('p_radula', -w * 0.35, -h * 0.12, w, h * (1 + 0.1 * sin(ph * 1.6)), 0.5); break; }
+    case 'comb': { const w = u * 0.27, h = w * PART_RATIO.comb; for (const k of [1, 0]) { c.save(); c.translate(-k * w * 0.14, -k * w * 0.02); c.rotate(q.rot + 0.06 + sin(ph * 0.5 + k * 0.6) * 0.13); im('p_comb', -w * 0.04, -h * 0.1, w, h, k ? 0.8 : 0.4); c.restore(); } break; }
+    case 'flaps': {
+      if (!rim) { c.rotate(q.rot); if (q.side < 0) c.scale(1, -1); } const h = u * 0.15, w = h / PART_RATIO.flap;
+      for (let i = -2; i <= 2; i++) { c.save(); foot(i * u * 0.058, -h * 0.07); if (rim && q.side < 0) { c.translate(0, h * 0.07); c.scale(1, -1); c.translate(0, -h * 0.07); } c.rotate(0.3 + 0.42 * sin(ph * 1.6 - i * 0.8)); im('p_flap', -w * 0.5, 0, w, h, 0.65); c.restore(); } break; }
+    case 'siphon': { c.rotate(q.rot + 0.4); const w = u * 0.16, h = w * PART_RATIO.siphon * 0.72 * ((p.dash ?? 0) > 0 ? 1.25 : 1 + 0.04 * sin(ph)); im('p_siphon', -w * 0.88, -h / 2, w, h, 0.6); break; }
+    case 'slime': { if (!rim) c.rotate(q.rot); c.scale(1, 1 + 0.05 * sin(ph * 0.5)); if (stand(u * 0.22, 0.4, 0.45, 0.93)) break; for (let i = 0; i < 6; i++) { const x = (i - 2.5) * u * 0.028, r = u * (0.015 + 0.007 * ((i * 5) % 3)), d = u * 0.012 * (1 + sin(ph * 0.5 + i * 1.7)); const gr = c.createRadialGradient(x - r * 0.3, -r * 0.5, r * 0.1, x, 0, r * 1.5); gr.addColorStop(0, 'rgba(250,255,240,.95)'); gr.addColorStop(0.4, 'rgba(196,222,180,.75)'); gr.addColorStop(1, 'rgba(120,150,110,.35)'); c.fillStyle = gr; c.strokeStyle = 'rgba(40,60,40,.45)'; c.lineWidth = u * 0.003; c.beginPath(); c.ellipse(x, -r * 0.2 + d * 0.3, r, r * 1.1 + d, 0, 0, 7); c.fill(); c.stroke(); } break; }
+    case 'pigment': { if (!rim) c.rotate(q.rot); if (stand(u * 0.24, F === 2 ? 0.35 : 0.8, 0.5)) break; for (let j = 0; j < 2; j++) for (let i = 0; i < 6 - j; i++) { const x = (i - 2.5 + j * 0.5) * u * 0.033, y = u * (0.012 + j * 0.026); c.fillStyle = `hsl(${(ph * 24 + i * 34 + j * 60) % 360},62%,58%)`; c.strokeStyle = 'rgba(20,12,30,.6)'; c.lineWidth = u * 0.003; c.beginPath(); c.ellipse(x, y, u * 0.018, u * 0.015, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(x - u * 0.005, y - u * 0.005, u * 0.006, u * 0.004, 0, 0, 7); c.fill(); } break; }
+    case 'gut': { const w = u * 0.12; c.globalAlpha *= 0.82; c.rotate(q.rot + 0.2); const k = 1 + 0.03 * sin(ph * 0.4); im('p_gut', -w / 2 * k, -w * PART_RATIO.gut / 2 * k, w * k, w * PART_RATIO.gut * k, 0.75, '#d9a060'); break; }
+    case 'heart': { const h = u * 0.15, k = 1 + 0.12 * max(0, sin(ph * 1.1)) ** 3, w = h / PART_RATIO.heart; c.globalAlpha *= 0.85; c.rotate(q.rot + PI / 2); im('p_heart', -w / 2 * k, -h / 2, w * k, h, 0.8, '#d8484a'); break; }
+    case 'venom': { if (!rim) c.rotate(q.rot); c.scale(1 + 0.03 * sin(ph * 0.6), 1); if (stand(u * 0.16, 0.12, 0.6)) break; for (let i = 0; i < 5; i++) { const x = (i - 2) * u * 0.034, r = u * (0.021 + 0.008 * (i % 2)), y = -r * 0.3 - (i % 2) * u * 0.012; const gr = c.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r); gr.addColorStop(0, '#f4ffd0'); gr.addColorStop(0.45, '#a6cf3f'); gr.addColorStop(1, '#3a5312'); c.fillStyle = gr; c.strokeStyle = '#1d2a08'; c.lineWidth = u * 0.004; c.beginPath(); c.arc(x, y, r, 0, 2 * PI); c.fill(); c.stroke(); } break; }
+    case 'shock': { if (!rim) c.rotate(q.rot); const k = p.charge ?? 1; if (stand(u * 0.26, 0.8, 0.45)) { c.save(); c.globalCompositeOperation = 'lighter'; const g = u * 0.11; for (let i = 0; i < 3; i++) { c.globalAlpha = k * (0.35 + 0.3 * sin(ph * 2.3 + i * 2)); c.drawImage(puff('#7fd4ff'), (i - 1) * u * 0.08 - g / 2, -g * 0.1, g, g); } c.restore(); break; } for (let i = 0; i < 6; i++) { const x = (i - 2.5) * u * 0.034; c.fillStyle = '#152634'; c.beginPath(); c.roundRect(x - u * 0.013, -u * 0.008, u * 0.026, u * 0.075, u * 0.01); c.fill(); c.fillStyle = `rgba(150,225,255,${0.25 + 0.7 * k * (0.7 + 0.3 * sin(ph * 2 + i))})`; c.beginPath(); c.roundRect(x - u * 0.007, 0, u * 0.014, u * 0.058, u * 0.007); c.fill(); } break; }
+  }
+}
+
+// ── Other animals ────────────────────────────────────────────────────────────
+const PADDLES = new Set(['Trilobite', 'Trilobite cousin', 'Great-arm arthropod', 'Spider kin', 'Early arthropod', 'Crustacean kin', 'Lobopodian', 'Radiodont', 'Opabiniid']), WAVES = new Set(['Arrow worm kin', 'Bristle worm', 'Mud worm', 'Our side of the family']);
+/** One painted animal along a line. t is its own time in seconds; a sheet plays, a single picture waves and paddles. */
+function beast(c: C2, id: string, L: Pt[], len: number, roll: number, t: number, open = false, tall?: (s: number) => number, wash?: string) {
+  const H = len * RATIO[id], an = ANIMS[id], o = open ? pic('e_' + id) : null, w = an ? pic('w_' + id) : null, n = clamp(Math.round(len / 9), 8, 34); let img: HTMLImageElement | null, k: Cut;
+  if (w && an && !o) { const f = floor((t / an.secs * 12) % 12 + 12) % 12, fw = w.naturalWidth / 4, fh = w.naturalHeight / 3; img = w; k = { sx: (f % 4) * fw, sy: floor(f / 4) * fh, sw: fw, sh: fh, x0: an.l, x1: an.l + an.w, y0: (an.t - 0.5) * H, h: an.h * H, roll, n, tall }; }
+  else { img = o ?? pic('a_' + id); if (!img) return; k = { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight, x0: 0, x1: 1, y0: -H / 2, h: H, roll, n, tall, phase: t, paddle: !an && PADDLES.has(KIN[id]?.name) ? 0.13 : 0 }; }
+  lay(c, (wash && tinted(img === w ? 'w_' + id : o ? 'e_' + id : 'a_' + id, wash, 0.55)) || img, L, k);
+}
+/** A picture of an animal in a card: level, alive, not going anywhere. */
+export function drawBeast(c: C2, id: string, x: number, y: number, len: number, t: number, open = false) {
+  if (BEAST[id].life === 'fixed') { standing(c, id, x, y + len * RATIO[id] / 2, len, t); return; }
+  beast(c, id, line(row(x, y, len, SEGS), len, t * 4, ANIMS[id] ? 0.006 : WAVES.has(KIN[id].name) ? 0.03 : 0.01), len, 1, t, open);
+}
+/** Things with roots. y is the sea floor under them. */
+function standing(c: C2, id: string, x: number, y: number, len: number, t: number) {
+  const an = ANIMS[id], w = an ? pic('w_' + id) : null, H = len * RATIO[id];
+  if (w && an) { const f = floor((t / an.secs * 12) % 12), fw = w.naturalWidth / 4, fh = w.naturalHeight / 3; c.drawImage(w, (f % 4) * fw, floor(f / 4) * fh, fw, fh, x - len / 2 + an.l * len, y - H + an.t * H, an.w * len, an.h * H); return; }
+  const i = pic('a_' + id); if (!i) return; const n = 14, sh = i.naturalHeight / n, kx = len / i.naturalWidth, ky = H / i.naturalHeight, at = (k: number) => { const up = 1 - k / n; return sin(t * 1.3 + x * 0.01 - up * 1.4) * up * up * H * 0.07; };
+  for (let k = 0; k < n; k++) { const a = at(k), b = at(k + 1), over = k < n - 1 ? 1 / ky : 0; c.save(); c.transform(kx, 0, (b - a) / sh, ky, x - len / 2 + a, y - H + k * H / n); c.drawImage(i, 0, k * sh, i.naturalWidth, min(sh + over, i.naturalHeight - k * sh), 0, 0, i.naturalWidth, min(sh + over, i.naturalHeight - k * sh)); c.restore(); }
+}
+
+// ── The scene ────────────────────────────────────────────────────────────────
+function giants(t: number): string[] { const a = TIERS[min(LAST, t + 1)], b = TIERS[min(LAST, t + 2)]; return [...new Set([a.apex, a.hunters[0], b.apex, a.peers[0]])].filter(Boolean).slice(0, 4); }
+/** One weapon going off, as it is drawn. */
+interface Blow { part: PartKey; x: number; y: number; a: number; r: number; to?: V[]; t: number; max: number; end?: boolean; f: number }
+interface Fx { wide?: number; a?: number; x: number; y: number; vx: number; vy: number; r: number; t: number; max: number; color: string; kind: 'blood' | 'bubble' | 'spark' | 'ring' | 'text' | 'bit' | 'wave'; text?: string }
+const hash = (n: number) => { const s = sin(n * 127.1 + 311.7) * 43758.5453; return s - floor(s); };
+
+/** A soft fan of light, pointing right: no edge anywhere. */
+const beam = (rgb: string) => make('beam' + rgb, 270, 432, (c) => { c.filter = 'blur(16px)'; const g = c.createRadialGradient(32, 216, 6, 32, 216, 205); g.addColorStop(0, `rgba(${rgb},.95)`); g.addColorStop(0.45, `rgba(${rgb},.5)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(32, 216); c.arc(32, 216, 205, -0.85, 0.85); c.closePath(); c.fill(); c.filter = 'none'; });
+export class Scene {
+  cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; pull = 1; lift = 0; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; meX = 0; meY = 0; now = 0; shoals: { id: string; x: number; y: number; v: number; n: number; s: number }[] = []; sightNow = 300; mag = 1.3; shift = 0;
+  constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { for (let i = 0; i < 130; i++) this.snow.push({ x: random() * 2400, y: random() * 1400, z: 0.4 + random() * 1 }); }
+  /** The mutations of the lost line that is about. */
+  ghost: ReadonlySet<string> = new Set();
+  snap(s: Sim) { this.ghost = new Set(s.run?.relict?.muts ?? []); this.cam.x = s.me.x; this.cam.y = s.me.y; this.fx = []; }
+  toWorld(px: number, py: number) { return { x: this.cam.x + (px - this.cv.width / 2) / this.z, y: this.cam.y + (py - this.cv.height / 2) / this.z }; }
+  toScreen(x: number, y: number) { return { x: (x - this.cam.x) * this.z + this.cv.width / 2, y: (y - this.cam.y) * this.z + this.cv.height / 2 }; }
+
+  blood(x: number, y: number, color: string, n: number, v = 60) { if (!this.gore) { color = '#cfe6e8'; } for (let i = 0; i < n; i++) { const a = random() * 6.28, s = random() * v; this.fx.push({ x, y, vx: cos(a) * s, vy: sin(a) * s, r: 5 + random() * 15, t: 0, max: 1.4 + random() * 2, color, kind: 'blood' }); } }
+  bits(x: number, y: number, color: string, n: number, v = 160) { for (let i = 0; i < n; i++) { const a = random() * 6.28, s = 40 + random() * v; this.fx.push({ x, y, vx: cos(a) * s, vy: sin(a) * s, r: 1.5 + random() * 3, t: 0, max: 0.5 + random() * 0.6, color, kind: 'bit' }); } }
+  bubbles(x: number, y: number, n: number) { for (let i = 0; i < n; i++) this.fx.push({ x: x + random() * 20 - 10, y: y + random() * 20 - 10, vx: random() * 40 - 20, vy: -20 - random() * 50, r: 2 + random() * 5, t: 0, max: 1 + random() * 1.4, color: '#d8f4ff', kind: 'bubble' }); }
+  blows: Blow[] = []; kick: Partial<Record<PartKey, number>> = {};
+  /** A weapon goes off. */
+  blow(e: { part: PartKey; x: number; y: number; a: number; r: number; to?: V[]; f?: number; end?: boolean }) { if (!e.end) this.kick[e.part] = 1; this.blows.push({ ...e, f: e.f ?? 0, t: 0, max: { boom: 0.55, arc: 0.22, lash: 0.26, spray: 0.7, mine: 0.5, popper: 0.4, quills: 0.36, blade: 0.22 }[e.part as 'boom'] ?? 0.28 }); if (e.part === 'spray') this.blood(e.x + cos(e.a) * 60, e.y + sin(e.a) * 60, '#b8c83a', 9, 190); if (e.part === 'mine' && e.end) { this.blood(e.x, e.y, '#c2a24a', 10, 200); this.bits(e.x, e.y, '#f2dd9a', 26, 340); } if (e.part === 'popper' && e.end) this.bubbles(e.x, e.y, 16); if (['ram', 'smash', 'club'].includes(e.part)) this.bubbles(e.x + cos(e.a) * 30, e.y + sin(e.a) * 30, 7); if (this.blows.length > 40) this.blows.shift(); }
+  /** A call through the water: faint all round, strong one way. */
+  wave(x: number, y: number, a: number, near: number, color = '#ffc07a', r = 330) { for (let i = 0; i < 3; i++) this.fx.push({ x, y, vx: 0, vy: 0, r: r * (1 + near * 0.2), t: -i * 0.17, max: 1.5, color, kind: 'wave', a, wide: 0.45 + near * 0.15 }); }
+  private war(s: Sim, dt: number) {
+    const c = this.c; for (const k in this.kick) this.kick[k as PartKey] = max(0, this.kick[k as PartKey]! - dt * 3.4);
+    for (const m of s.mines) { c.save(); c.translate(m.x, m.y + sin(this.now * 1.6 + m.x) * 4); c.globalAlpha = min(1, m.t / 2); const g = 34 + 5 * sin(this.now * 5); c.globalCompositeOperation = 'lighter'; c.drawImage(puff('#e8b040'), -g, -g, g * 2, g * 2); c.globalCompositeOperation = 'source-over'; icon(c, 'mine', 40, this.now * 2, m.f); c.restore(); }
+    if (s.deadT <= 0) for (const g of guards(s)) { const me = s.me.spine[6]; c.save(); c.translate(g.x, g.y); c.rotate(atan2(g.y - me.y, g.x - me.x) + PI / 2); const k = 1 + 0.35 * sin((this.kick.guard ?? 0) * PI); c.scale(k, k); icon(c, 'guard', 40 * SCALE[g.size], this.now * 4, g.f); c.restore(); }
+    for (const q of s.shots) { c.save(); c.translate(q.x, q.y); c.rotate(atan2(q.vy, q.vx)); if (q.part === 'popper') { const r = 13 + 2 * sin(this.now * 30); c.globalCompositeOperation = 'lighter'; c.drawImage(puff('#bfeaff'), -r * 1.8, -r * 1.8, r * 3.6, r * 3.6); c.strokeStyle = 'rgba(235,252,255,.9)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); } else { const L = q.f === 2 ? 46 : q.f === 1 ? 26 : 36; c.globalAlpha = 0.35; c.fillStyle = '#e8f6ff'; c.beginPath(); c.moveTo(0, -2); c.lineTo(-L * 3, 0); c.lineTo(0, 2); c.fill(); c.globalAlpha = 1; c.fillStyle = '#f1e6cc'; c.strokeStyle = '#2a1a10'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(L * 0.5, 0); c.lineTo(L * 0.1, -L * 0.14); c.lineTo(L * 0.16, -2); c.lineTo(-L * 0.5, -1.6); c.lineTo(-L * 0.5, 1.6); c.lineTo(L * 0.16, 2); c.lineTo(L * 0.1, L * 0.14); c.closePath(); c.fill(); c.stroke(); } c.restore(); }
+    for (const b of this.blows) {
+      b.t += dt; const k = b.t / b.max; if (k >= 1) continue; c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; const out = 1 - (1 - k) ** 2;
+      if (b.part === 'arc') { let p = { x: b.x, y: b.y }; for (const q of b.to ?? []) for (const [col, w] of [['rgba(80,170,255,.5)', 9], ['rgba(235,250,255,.95)', 2.6]] as const) { c.strokeStyle = col; c.lineWidth = w * (1 - k); c.beginPath(); c.moveTo(p.x, p.y); for (let i = 1; i < 7; i++) c.lineTo(p.x + (q.x - p.x) * i / 7 + (random() - 0.5) * 32, p.y + (q.y - p.y) * i / 7 + (random() - 0.5) * 32); c.lineTo(q.x, q.y); c.stroke(); if (w < 5) p = q; } }
+      else if (b.part === 'lash' || b.part === 'leech') { c.globalCompositeOperation = 'source-over'; for (const q of b.to ?? []) { const h = sin(min(1, k * 1.5) * PI), X = b.x + (q.x - b.x) * h, Y = b.y + (q.y - b.y) * h, n = hypot(q.x - b.x, q.y - b.y) * 0.3 * (1 - h), a = atan2(q.y - b.y, q.x - b.x) + PI / 2; for (const [col, w] of [['#2a1510', 9], [b.part === 'lash' ? '#e9c9d8' : '#d8a0a0', 5.5]] as const) { c.strokeStyle = col; c.lineWidth = w * (1 - k * 0.5); c.beginPath(); c.moveTo(b.x, b.y); c.quadraticCurveTo((b.x + X) / 2 + cos(a) * n, (b.y + Y) / 2 + sin(a) * n, X, Y); c.stroke(); } } }
+      else if (b.part === 'boom') { for (let i = 0; i < 5; i++) { const q = out - i * 0.13; if (q <= 0) continue; c.strokeStyle = `rgba(210,240,255,${0.75 * (1 - k)})`; c.lineWidth = 10 * (1 - k) + 2; c.beginPath(); c.arc(b.x, b.y, b.r * q, b.a - 0.7, b.a + 0.7); c.stroke(); } }
+      else if (b.part === 'club') { c.strokeStyle = `rgba(255,240,205,${0.7 * (1 - k)})`; c.lineWidth = 26 * (1 - k); c.beginPath(); c.arc(b.x, b.y, b.r * 0.75, b.a - 2 + out * 0.8, b.a - 2 + out * 4); c.stroke(); }
+      else if (b.part === 'quills') { c.globalCompositeOperation = 'source-over'; for (let i = 0; i < 22; i++) { const a = b.a + i / 22 * 6.283, r0 = b.r * (0.2 + 0.75 * out), r1 = r0 + 30 * (1 - k * 0.6); c.strokeStyle = `rgba(30,16,10,${1 - k})`; c.lineWidth = 4.5; c.beginPath(); c.moveTo(b.x + cos(a) * r0, b.y + sin(a) * r0); c.lineTo(b.x + cos(a) * r1, b.y + sin(a) * r1); c.stroke(); c.strokeStyle = `rgba(244,234,208,${1 - k})`; c.lineWidth = 2.4; c.stroke(); } }
+      else if (b.part === 'blade') { c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 7 * (1 - k); c.beginPath(); c.arc(b.x, b.y, 34, b.a - 1.5 + out, b.a + out); c.stroke(); }
+      else if (b.end) { const R = b.r * out; c.globalAlpha = (1 - k) * 0.8; c.drawImage(puff(b.part === 'mine' ? '#ffcf6a' : '#d8f4ff'), b.x - R, b.y - R, R * 2, R * 2); c.globalAlpha = 1; c.strokeStyle = `rgba(255,255,255,${0.9 * (1 - k)})`; c.lineWidth = 7 * (1 - k); c.beginPath(); c.arc(b.x, b.y, R, 0, 7); c.stroke(); if (k < 0.3) this.star(b.x, b.y, 70, 0.3 - k); }
+      else if (b.part === 'ram' || b.part === 'smash') { const X = b.x + cos(b.a) * b.r * 0.7, Y = b.y + sin(b.a) * b.r * 0.7; this.star(X, Y, b.part === 'smash' ? 78 : 60, (1 - k) * 0.9); c.strokeStyle = `rgba(255,250,230,${0.8 * (1 - k)})`; c.lineWidth = 6 * (1 - k); c.beginPath(); c.arc(X, Y, 52 * out + 8, 0, 7); c.stroke(); }
+      c.restore();
+    }
+    this.blows = this.blows.filter((b) => b.t < b.max);
+  }
+  /** A flash with points: where something hit very hard. */
+  star(x: number, y: number, r: number, a: number) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = clamp(a, 0, 1); c.fillStyle = '#fff6da'; c.beginPath(); for (let i = 0; i < 16; i++) { const q = i / 16 * 6.283, R = i % 2 ? r * 0.2 : r * (0.6 + 0.4 * hash(i + x)); c.lineTo(x + cos(q) * R, y + sin(q) * R); } c.closePath(); c.fill(); c.restore(); }
+  /** Smelled, not seen: thin red trails from what is bleeding to a nose that can follow them. */
+  trails(s: Sim, dt: number) {
+    const R = s.me.st.scent; if (!R || s.deadT > 0) return; const me = s.me.spine[0], c = this.c, go: V[] = [...s.npcs.filter((n) => n.hp > 0 && (n.hp < n.max * 0.99 || n.bleed > 0) && n.b.life !== 'fixed'), ...s.scents].filter((p) => { const d = hypot(p.x - me.x, p.y - me.y); return d < R && d > 150; }).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y)).slice(0, 4);
+    c.save(); for (const p of go) { const d = hypot(p.x - me.x, p.y - me.y), a = atan2(p.y - me.y, p.x - me.x), n = min(26, floor(d / 34)); for (let i = 1; i < n; i++) { const u = (i + (1 - (this.now * 0.9) % 1)) / n, q = u * min(d, 900), w = sin(u * 9 + this.now * 1.2 + p.x * 0.01) * 24 * u; c.globalAlpha = 0.34 * (1 - d / R * 0.6) * sin(min(1, u * 1.2) * PI); const r = 13 + 9 * sin(i * 1.7); c.drawImage(puff('#e0263a'), me.x + cos(a) * q - sin(a) * w - r, me.y + sin(a) * q + cos(a) * w - r, r * 2, r * 2); } } c.restore(); void dt;
+  }
+  ring(x: number, y: number, r: number, color: string) { this.fx.push({ x, y, vx: 0, vy: 0, r, t: 0, max: 0.5, color, kind: 'ring' }); }
+  text(x: number, y: number, text: string, color: string) { this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: 1.1, color, kind: 'text', text }); }
+
+  draw(s: Sim, dt: number, o: { still?: boolean } = {}) {
+    const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = s.T; /* In an ice wave the camera pulls back, so the ice above and the dead water below are both on screen: you see the trap close. */ const crossing = !!s.fork && s.deadT <= 0; this.pull += ((crossing ? 0.6 : s.ice && !s.ice.calm ? 0.72 : 1) - this.pull) * min(1, dt * (crossing ? 1.6 : 0.7)); const mag = this.mag * this.pull; this.z = H / VIEW_H * mag; const z = this.z;
+    if (this.tier !== s.tier) { this.old = this.tier >= 0 && this.last ? this.last : null; this.last = T.bg; this.tier = s.tier; this.fade = this.old ? 1 : 0; this.big = giants(s.tier).map((id, i) => ({ id, x: i * 1500 - 1800 + random() * 500, y: -300 + random() * 500, v: (random() < 0.5 ? -1 : 1) * (14 + random() * 16), s: 620 + random() * 420, t: random() * 9 })); const small = [...T.small, ...T.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); this.shoals = small.length ? [0, 1, 2].map((i) => ({ id: small[floor(random() * small.length)], x: i * 900 + random() * 400, y: -500 + random() * 700, v: (i % 2 ? -1 : 1) * (30 + random() * 24), n: 9 + floor(random() * 9), s: 26 + random() * 24 })) : []; }
+    this.sea = s; this.dt = dt; this.now += dt; this.meX = me.spine[3].x; this.meY = me.spine[3].y;
+    this.fade = max(0, this.fade - dt / 3); this.flash = max(0, this.flash - dt * 3);
+    if (!o.still) { const k = 1 - Math.pow(0.004, dt), mid = me.spine[5]; this.cam.x += (mid.x + me.vx * 0.28 - this.shift - this.cam.x) * k; this.cam.y += (mid.y + me.vy * 0.2 - this.cam.y) * k; if (hypot(mid.x - this.cam.x, mid.y - this.cam.y) > 1500) this.snap(s); }
+    const hv = VIEW_H / 2 / mag; this.cam.y = clamp(this.cam.y, TOP + hv - 160, FLOOR - hv + 150);
+    this.cam.shake = max(0, this.cam.shake - dt * 30); const sx = (random() - 0.5) * this.cam.shake, sy = (random() - 0.5) * this.cam.shake;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.imageSmoothingQuality = 'medium';
+    this.back(T.bg, 1, W, H); if (this.old && this.fade > 0) this.back(this.old, this.fade, W, H);
+    this.rays(W, H, 1 - T.murk * 1.1);
+    // Giants of the time to come, far off in the water.
+    const vw = W / z; c.save(); c.setTransform(z, 0, 0, z, W / 2, H / 2); const span = vw + 2600;
+    for (const b of this.big) { b.t += dt; b.x += b.v * dt; const i = this.far(b.id, T.tint); if (!i) continue; let X = (b.x - this.cam.x * 0.3) % span; if (X < 0) X += span; X -= span / 2; const Y = b.y - this.cam.y * 0.25 + sin(b.t * 0.3) * 30, w = b.s, h = w * RATIO[b.id]; c.save(); c.globalAlpha = 0.34 * (1 - this.fade); c.translate(X, Y); c.rotate(sin(b.t * 0.5) * 0.05); c.scale(b.v < 0 ? -1 : 1, 1); c.drawImage(i, -w / 2 - w * 0.07, -h / 2 - w * 0.07, w * 1.14, h + w * 0.14); c.restore(); }
+    this.school(dt, T.tint, span, vw); c.restore(); this.middle(T.bg, T.tint, 1 - this.fade, W, H); if (s.terror) { c.setTransform(1, 0, 0, 1, 0, 0); far(c, s.terror, W, H, this.now); }
+    c.setTransform(z, 0, 0, z, W / 2 - (this.cam.x + sx) * z, H / 2 - (this.cam.y + sy) * z);
+    const L = this.cam.x - vw / 2 - 60, R = this.cam.x + vw / 2 + 60, U = this.cam.y - hv - 60, D = this.cam.y + hv + 60;
+    this.floor(T.props, L, R, D, s);
+    if (U < TOP + 500) { const g = c.createLinearGradient(0, TOP - 100, 0, TOP + 480); g.addColorStop(0, 'rgba(235,255,250,.75)'); g.addColorStop(0.18, 'rgba(190,240,240,.28)'); g.addColorStop(1, 'rgba(190,240,240,0)'); c.fillStyle = g; c.fillRect(L, TOP - 300, R - L, 800); }
+    if (U < TOP + 130) this.ripple(L, R);
+    if (T.water.lid || s.ice) this.cover(s, T.water.lid || 'ice', L, R, U);
+    this.motes(dt, vw);
+    for (const f of s.food) if (f.x > L && f.x < R && f.y > U && f.y < D) this.food(f, s);
+    for (const k of s.clouds) if (!k.ink) { this.cloud(k.x, k.y, k.r, '#8fb82e', 0.3 * min(1, k.t)); this.cloud(k.x + 9, k.y - 7, k.r * 0.6, '#d2ee7a', 0.22 * min(1, k.t)); }
+    const vis = s.npcs.filter((n) => n.x > L - n.len && n.x < R + n.len && n.y > U - n.len && n.y < D + n.len).sort((a, b) => b.len - a.len);
+    if (D > FLOOR - 40) { for (const n of vis) if (n.b.life !== 'fixed' && !n.frozen) this.shade(n.x, n.y, n.len); this.shade(me.spine[6].x, me.spine[6].y, me.len); }
+    // The same painted plankton that drifts free when the swimmers scatter.
+    if (s.me.st.plant) for (const n of vis) if (s.feeding(n)) {
+      const i = pic(n.id % 2 ? 'f_plankton' : 'f_plankton2');
+      if (!i) continue;
+      const t = s.time * 2 + n.phase, x = n.x - cos(n.a) * n.len * 0.55, y = n.y - sin(n.a) * n.len * 0.55;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.globalAlpha = 0.42 + 0.2 * sin(t);
+      c.drawImage(puff('#59eac1'), x - 38, y - 26, 76, 52);
+      c.globalAlpha = 0.9;
+      c.drawImage(i, x - 12 + 6 * sin(t), y - 12 + 8 * cos(t), 24, 24);
+      c.restore();
+    }
+    this.gaze(s, vis);
+    for (const q of s.scents) if (q.big && q.t < 20) for (let i = 0; i < 5; i++) this.cloud(q.x + cos(i * 2.2) * (30 + q.t * 9), q.y + sin(i * 1.7) * (20 + q.t * 5), 60 + q.big * 16 + q.t * 8, this.gore ? '#8e1420' : '#9fc0c4', 0.3 * (1 - q.t / 20));
+    this.trails(s, dt);
+    for (const n of vis) this.npc(n);
+    // Only the returning individual gets a name. A crowded shoal gets at most one caption.
+    let named = false;
+    for (const n of vis) {
+      if (!n.scars || n.x < L || n.x > R || n.y < U || n.y > D || n.move === 'fade') continue;
+      const last = this.sightings.get(n) ?? { last: n.scars[0].time, until: 0 };
+      if (s.time - last.last > 2) last.until = s.time + 2.4;
+      last.last = s.time; this.sightings.set(n, last);
+      if (named || last.until <= s.time || s.deadT > 0) continue;
+      named = true;
+      const label = n.b.name + '  -  you bit this one';
+      c.save(); c.font = '600 17px "Segoe UI", sans-serif'; c.textAlign = 'center';
+      const half = c.measureText(label).width / 2 + 10;
+      const x = clamp(n.x, L + half, R - half), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 28;
+      c.globalAlpha *= min(1, (last.until - s.time) * 3);
+      c.lineWidth = 4; c.strokeStyle = '#051721'; c.strokeText(label, x, y);
+      c.fillStyle = '#ffedc1'; c.fillText(label, x, y); c.restore();
+    }
+    for (const k of s.clouds) if (k.ink) this.cloud(k.x, k.y, k.r * 1.3, '#0d0a1c', 0.95 * min(1, k.t / 2));
+    if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier, s.look); }
+    if (s.terror) near({ c, z, now: this.now, L, R, U, D, tier: s.tier }, s.terror);
+    for (const b of s.brood) this.kin(b, s.tier, s.look);
+    if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; if (me.shockT > 0) this.arcs(me); }
+    this.war(s, dt);
+    this.particles(dt, L, R, U, D);
+    this.front(T.props, L, R, D, s);
+    if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }
+    if (s.anoxia < D) { const g = c.createLinearGradient(0, s.anoxia - 70, 0, s.anoxia + 330); g.addColorStop(0, 'rgba(70,20,60,0)'); g.addColorStop(0.3, 'rgba(66,16,52,.55)'); g.addColorStop(1, 'rgba(18,4,18,.94)'); c.fillStyle = g; c.fillRect(L, s.anoxia - 70, R - L, FLOOR + 400 - s.anoxia); for (let k = floor(L / 170) - 1; k < R / 170 + 1; k++) this.cloud(k * 170 + sin(this.now * 0.3 + k) * 40, s.anoxia + 34 + sin(this.now * 0.5 + k * 2.1) * 22, 150, '#4a123c', 0.5); }
+    this.mood(s, W, H);
+    this.murk(s, T, W, H, dt); if (s.terror) close(c, s.terror, W, H, this.now);
+    if (s.me.st.glow && s.deadT <= 0) { const p = this.toScreen(me.spine[4].x, me.spine[4].y), r = 300 * z, g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, r); g.addColorStop(0, 'rgba(80,220,200,.2)'); g.addColorStop(1, 'rgba(40,150,170,0)'); c.setTransform(1, 0, 0, 1, 0, 0); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(p.x - r, p.y - r, r * 2, r * 2); c.restore(); }
+    if (this.flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(150,10,16,${this.flash * 0.34})`; c.fillRect(0, 0, W, H); }
+  }
+  /** Where the nearest animal that has not seen you is looking: pale for prey, red for one that would hunt you. It fades in as you come near. */
+  gaze(s: Sim, vis: Npc[]) {
+    const me = s.me, c = this.c; if (s.deadT > 0) return; let best: Npc | undefined, near = 1e9;
+    for (const n of vis) { if (!s.unaware(n) || !(n.b.hunts ? !s.harmless(n) : s.wary(n))) continue; const d = hypot(n.x - me.x, n.y - me.y) - (n.b.hunts ? 190 : 0); if (d < near) { near = d; best = n; } }
+    this.shows = ''; if (best !== this.looks) { this.looks = best; this.look = 0; } if (!best) return; const n = best, hunter = n.b.hunts;
+    this.look = min(1, this.look + 0.05); const R = hunter ? 330 : 215, a = this.look * clamp((390 - near) / 130, 0, 1) * (hunter ? 0.72 : 0.42); this.shows = a > 0.2 ? hunter ? 'hunter' : 'prey' : ''; if (a < 0.01) return;
+    const i = beam(hunter ? '255,60,40' : '215,245,235'); c.save(); if (!hunter) c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.translate(n.spine[0].x, n.spine[0].y); c.rotate(n.a); c.drawImage(i, -R * 0.16, -R * 1.08, R * 1.35, R * 2.16); c.restore();
+  }
+  looks?: Npc; look = 0; /** Whose gaze can be seen now, for the hint. */ shows: '' | 'prey' | 'hunter' = '';
+  back(bg: string, alpha: number, W: number, H: number) {
+    const i = pic('bg_' + bg), c = this.c; if (!i) { if (alpha === 1) { c.fillStyle = '#06222c'; c.fillRect(0, 0, W, H); } return; }
+    c.globalAlpha = alpha; const h = H * 1.5, w = h * i.naturalWidth / i.naturalHeight, f = clamp((this.cam.y - TOP) / (FLOOR - TOP), 0, 1), y = -(h - H) * f; let x = -((this.cam.x * 0.14 * this.z) % w); if (x > 0) x -= w;
+    for (; x < W; x += w) c.drawImage(i, x, y, w + 1, h); c.globalAlpha = 1; // the pictures are made to go on into themselves (tools/art/tile.py): never mirror them, a mirrored rock is a face
+  }
+  far(id: string, tint: string) { const i = pic('a_' + id); if (!i) return null; const w = 300, h = w * RATIO[id], m = 21; return make('far' + id + tint, w + m * 2, h + m * 2, (c) => { c.filter = 'blur(4px)'; c.drawImage(i, m, m, w, h); c.filter = 'none'; c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.72; c.fillStyle = tint; c.fillRect(0, 0, w + m * 2, h + m * 2); }); }
+  floor(props: string[], L: number, R: number, D: number, s: Sim) {
+    if (D < FLOOR - 420) return; const c = this.c;
+    for (const [par, gap, sc, dark] of [[0.72, 330, 0.8, 0.5], [1, 420, 0.95, 1]] as const) {
+      const off = this.cam.x * (1 - par), a = floor((L - off) / gap) - 1, b = floor((R - off) / gap) + 1;
+      for (let k = a; k <= b; k++) { const r = hash(k * 3.1 + par * 77 + s.tier * 13), im = pic('s_' + props[floor(hash(k * 7.7 + par) * props.length)]); if (!im || r < 0.22) continue; const h = (90 + 190 * r) * sc * (im.naturalHeight > im.naturalWidth ? 1.1 : 0.7), w = h * im.naturalWidth / im.naturalHeight, x = k * gap + r * gap * 0.7 + off; const y = FLOOR + (par < 1 ? -24 : 30); if (dark < 1) { const t = this.sil('s_' + props[floor(hash(k * 7.7 + par) * props.length)], s.T.tint); if (t) { c.globalAlpha = 0.85; c.drawImage(t, x - w / 2, y - h, w, h); c.globalAlpha = 1; } } else { const n = this.sil('s_' + props[floor(hash(k * 7.7 + par) * props.length)], s.T.tint, 0.3); if (n) c.drawImage(n, x - w / 2, y - h, w, h); } }
+      if (par < 1) { const g = c.createLinearGradient(0, FLOOR - 70, 0, FLOOR + 20); g.addColorStop(0, 'rgba(8,20,24,0)'); g.addColorStop(1, 'rgba(8,20,24,.5)'); c.fillStyle = g; c.fillRect(L, FLOOR - 70, R - L, 90); }
+    }
+    const t = s.T, im = pic('fl_' + t.bg);
+    if (im) {
+      const w = 1300, h = w * im.naturalHeight / im.naturalWidth, st = w * 0.86, i = make('floor' + t.bg, im.naturalWidth, im.naturalHeight, (c) => { c.drawImage(im, 0, 0); c.globalCompositeOperation = 'destination-in'; const W = im.naturalWidth, g = c.createLinearGradient(W * 0.86, 0, W, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, 9999); });
+      for (let k = floor(R / st); k * st + w > L; k--) c.drawImage(i, k * st, FLOOR - 12, w, h);
+      const g = c.createLinearGradient(0, FLOOR - 4, 0, FLOOR + 170); g.addColorStop(0, 'rgba(2,12,16,0)'); g.addColorStop(1, 'rgba(2,12,16,.72)'); c.fillStyle = g; c.fillRect(L, FLOOR - 4, R - L, 420);
+    } else { const g = c.createLinearGradient(0, FLOOR - 14, 0, FLOOR + 170); g.addColorStop(0, mix(SAND[t.bg] ?? '#9a8a5c', t.tint, 0.42, 1)); g.addColorStop(1, mix(SAND[t.bg] ?? '#9a8a5c', t.tint, 0.7, 0.16)); c.fillStyle = g; c.fillRect(L, FLOOR - 8, R - L, 420); }
+    if (t.murk < 0.3) this.net(L, R, FLOOR - 10, 150, 0.34 * (1 - t.murk * 2.4));
+  }
+  /** Light through the waves, sliding over the bottom. */
+  net(L: number, R: number, y: number, h: number, a: number) { const c = this.c, i = caustic(true), w = 420; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; for (const v of [17, -11]) { const o = this.now * v; for (let k = floor((L - o) / w); k * w + o < R; k++) c.drawImage(i, k * w + o, y, w + 1, h); } c.restore(); }
+  /** The underside of the waves. */
+  ripple(L: number, R: number) { const c = this.c, i = caustic(false), w = 620; c.save(); c.globalCompositeOperation = 'lighter'; for (const [v, a] of [[26, 0.5], [-15, 0.4]]) { const o = this.now * v; c.globalAlpha = a; for (let k = floor((L - o) / w); k * w + o < R; k++) c.drawImage(i, k * w + o, TOP - 190, w + 1, 300); } c.restore(); }
+  /** Shafts of light that lean and fade. */
+  rays(W: number, H: number, k: number) {
+    const c = this.c, i = make('ray', 128, 256, (c) => { const g = c.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(230,255,246,0)'); g.addColorStop(0.5, 'rgba(230,255,246,1)'); g.addColorStop(1, 'rgba(230,255,246,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 256); c.globalCompositeOperation = 'destination-in'; const v = c.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = v; c.fillRect(0, 0, 128, 256); }), f = clamp((this.cam.y - TOP) / (FLOOR - TOP), 0, 1), a = max(0.15, k) * (0.3 - 0.17 * f);
+    c.save(); c.globalCompositeOperation = 'lighter'; for (let n = 0; n < 8; n++) { const w = W * (0.07 + 0.09 * hash(n * 3.3)), span = W * 1.5; let x = (hash(n * 9.7) * span - this.cam.x * 0.2 * this.z + sin(this.now * 0.1 + n) * W * 0.03) % span; if (x < 0) x += span; c.globalAlpha = a * (0.45 + 0.55 * sin(this.now * (0.25 + 0.2 * hash(n)) + n * 2.4)) ** 2; c.setTransform(1, 0, -0.36, 1, x - W * 0.1, -H * 0.06); c.drawImage(i, 0, 0, w, H * (1.25 - 0.4 * f)); } c.restore(); c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  /** The painted middle distance: slower than the floor, quicker than the backdrop. */
+  middle(bg: string, tint: string, alpha: number, W: number, H: number) {
+    const im = pic('mi_' + bg); if (!im) return; const c = this.c, z = this.z, i = make('mid' + bg, im.naturalWidth, im.naturalHeight, (c) => { c.drawImage(im, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 0.46; c.fillStyle = tint; c.fillRect(0, 0, 9999, 9999); c.globalAlpha = 1; const W = im.naturalWidth, g = c.createLinearGradient(0, im.naturalHeight * 0.35, 0, im.naturalHeight); g.addColorStop(0, 'rgba(4,20,26,0)'); g.addColorStop(1, 'rgba(4,20,26,.6)'); c.fillStyle = g; c.fillRect(0, 0, 9999, 9999); c.globalCompositeOperation = 'destination-in'; const e = c.createLinearGradient(0, 0, W, 0); e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(0.16, '#000'); e.addColorStop(0.84, '#000'); e.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = e; c.fillRect(0, 0, W, 9999); });
+    const hv = VIEW_H / 2 / this.mag / this.pull, low = FLOOR - hv + 150, w = 1300 * z, st = w * 0.84, h = w * im.naturalHeight / im.naturalWidth * 0.82, y = H - 112 * z + (low - this.cam.y) * 0.55 * z - h; if (y > H) return; const o = -this.cam.x * 0.38 * z + W / 2;
+    c.save(); c.globalAlpha = alpha; for (let k = floor(-o / st) - 1; k * st + o < W; k++) { const q = 0.82 + 0.3 * hash(k * 1.9); c.drawImage(i, k * st + o, y + h * (1 - q), w, h * q); } c.restore();
+  }
+  /** Shoals of this sea's own animals, far behind the play. */
+  school(dt: number, tint: string, span: number, vw: number) {
+    const c = this.c; for (const q of this.shoals) { q.x += q.v * dt; const im = this.far(q.id, tint); if (!im) continue; let X = (q.x - this.cam.x * 0.5) % span; if (X < 0) X += span; X -= span / 2; if (abs(X) > vw / 2 + 400) continue; const Y = q.y - this.cam.y * 0.45, d = q.v < 0 ? -1 : 1; c.globalAlpha = 0.6 * (1 - this.fade); for (let i = 0; i < q.n; i++) { const a = hash(i * 5.1) * 6.28, r = 40 + 170 * hash(i * 2.3), w = q.s * (0.7 + 0.6 * hash(i)); c.save(); c.translate(X + cos(a) * r * 1.5 + sin(this.now * 0.7 + i) * 12, Y + sin(a) * r * 0.6 + sin(this.now * 1.1 + i * 2) * 8); c.rotate(sin(this.now + i) * 0.12); c.scale(d, 1); c.drawImage(im, -w / 2, -w * RATIO[q.id] / 2, w, w * RATIO[q.id]); c.restore(); } } c.globalAlpha = 1;
+  }
+  /** Things so near the eye that they are only dark shapes. */
+  front(props: string[], L: number, R: number, D: number, s: Sim) {
+    if (D < FLOOR - 60) return; const c = this.c, gap = 1250, off = -this.cam.x * 0.45; for (let k = floor((L - off) / gap) - 1; k * gap + off < R + 300; k++) { const r = hash(k * 5.3 + s.tier * 7); if (r < 0.35) continue; const n = 's_' + props[floor(hash(k * 3.9) * props.length)], im = pic(n); if (!im) continue; const i = make('near' + n, 260, 260 * im.naturalHeight / im.naturalWidth, (c) => { const w = c.canvas.width, h = c.canvas.height; c.filter = 'blur(5px)'; c.drawImage(im, 12, 12, w - 24, h - 12); c.filter = 'none'; c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(2,13,17,.9)'; c.fillRect(0, 0, w, h); }); const w = 250 + 170 * r, h = w * i.height / i.width, y = FLOOR + 190 + (FLOOR + 150 - D) * 0.4; c.globalAlpha = 0.88; c.drawImage(i, k * gap + off + r * 500, y - min(h, 210), w, h); } c.globalAlpha = 1;
+  }
+  /** A soft round cloud of one color. */
+  cloud(x: number, y: number, r: number, color: string, a: number) { const c = this.c; if (a <= 0) return; c.save(); c.globalAlpha = min(1, a); c.translate(x, y); c.rotate(x * 0.01 + this.now * 0.12); c.drawImage(puff(color), -r * 1.35, -r * 1.35, r * 2.7, r * 2.7); c.restore(); }
+  shade(x: number, y: number, len: number) { const up = FLOOR - y; if (up > 330 || up < 0) return; const c = this.c, w = len * (0.42 + up * 0.0006); c.fillStyle = `rgba(0,8,12,${0.34 * (1 - up / 330)})`; c.beginPath(); c.ellipse(x, FLOOR + 9, w, max(5, w * 0.11), 0, 0, 7); c.fill(); }
+  /** What closes the sea from above: glacier ice, or the air over a sea that is draining. */
+  cover(s: Sim, kind: 'ice' | 'air', L: number, R: number, U: number) {
+    if (s.lid < U - 60) return; const c = this.c;
+    if (kind === 'air') { const g = c.createLinearGradient(0, s.lid - 420, 0, s.lid); g.addColorStop(0, '#f3e2b0'); g.addColorStop(0.7, '#e9c98a'); g.addColorStop(1, '#fff3cf'); c.fillStyle = g; c.globalAlpha = 0.94; c.beginPath(); c.moveTo(L, TOP - 600); for (let x = L; x <= R + 24; x += 24) c.lineTo(x, s.lid + sin(x * 0.012 + this.now * 1.3) * 7 + sin(x * 0.031 - this.now * 2) * 3); c.lineTo(R + 24, TOP - 600); c.fill(); c.globalAlpha = 1; c.strokeStyle = 'rgba(255,255,240,.9)'; c.lineWidth = 4; c.beginPath(); for (let x = L; x <= R + 24; x += 24) c.lineTo(x, s.lid + sin(x * 0.012 + this.now * 1.3) * 7 + sin(x * 0.031 - this.now * 2) * 3); c.stroke(); const b = c.createLinearGradient(0, s.lid, 0, s.lid + 130); b.addColorStop(0, 'rgba(255,250,214,.5)'); b.addColorStop(1, 'rgba(255,250,214,0)'); c.fillStyle = b; c.fillRect(L, s.lid + 4, R - L, 130); return; }
+    const im = pic('u_ice'); if (!im) return; const w = 1300, h = w * im.naturalHeight / im.naturalWidth, y = s.lid + 46 - h; c.fillStyle = '#a9d3e6'; c.fillRect(L, TOP - 700, R - L, max(0, y + 6 - TOP + 700)); for (let k = floor(L / w); k * w < R; k++) { c.save(); if (k & 1) { c.translate((k + 1) * w, 0); c.scale(-1, 1); } else c.translate(k * w, 0); c.drawImage(im, -0.5, y, w + 1, h); c.restore(); }
+    const b = c.createLinearGradient(0, s.lid, 0, s.lid + 240); b.addColorStop(0, 'rgba(190,230,250,.34)'); b.addColorStop(1, 'rgba(190,230,250,0)'); c.fillStyle = b; c.fillRect(L, s.lid, R - L, 240);
+  }
+  sil(name: string, tint: string, k = 0.68) { const i = pic(name); if (!i) return null; return make('sil' + name + tint + k, i.naturalWidth, i.naturalHeight, (c) => { c.drawImage(i, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = k; c.fillStyle = tint; c.fillRect(0, 0, 999, 999); c.globalAlpha = k * 0.5; c.fillStyle = '#021014'; c.fillRect(0, 0, 999, 999); }); }
+  motes(dt: number, vw: number) { const c = this.c, w = vw + 100, h = VIEW_H + 100; c.fillStyle = '#dff5ee'; for (const p of this.snow) { p.y += dt * 8 * p.z; p.x += dt * 5; let x = (p.x * 1.3 - this.cam.x * p.z) % w, y = (p.y - this.cam.y * p.z) % h; if (x < 0) x += w; if (y < 0) y += h; c.globalAlpha = 0.1 + 0.2 * p.z; c.beginPath(); c.arc(this.cam.x - w / 2 + x, this.cam.y - h / 2 + y, 0.9 + p.z * 1.3, 0, 7); c.fill(); } const o = make('bokeh', 64, 64, (c) => { const g = c.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(225,250,240,.9)'); g.addColorStop(0.7, 'rgba(225,250,240,.55)'); g.addColorStop(1, 'rgba(225,250,240,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }); for (let i = 0; i < 16; i++) { const p = this.snow[i], r = 7 + 15 * hash(i * 4.4); let x = (p.x * 1.7 - this.cam.x * 1.6) % w, y = (p.y * 1.3 - this.cam.y * 1.6) % h; if (x < 0) x += w; if (y < 0) y += h; c.globalAlpha = 0.07 + 0.07 * sin(this.now * 0.6 + i); c.drawImage(o, this.cam.x - w / 2 + x - r, this.cam.y - h / 2 + y - r, r * 2, r * 2); } c.globalAlpha = 1; if (random() < dt * 0.5) this.bubbles(this.cam.x + (random() - 0.5) * vw, FLOOR - 10, 5); }
+  food(f: Food, s: Sim) {
+    const c = this.c, eats = f.kind === 'meat' ? s.me.st.meat : f.kind === 'part' ? true : s.me.st.plant; c.save(); c.translate(f.x, f.y); if (!eats) c.globalAlpha = 0.4;
+    if (f.kind === 'part') { const t = 1 + 0.08 * sin(s.time * 4); const g = c.createRadialGradient(0, 0, 4, 0, 0, 62 * t); g.addColorStop(0, 'rgba(255,226,140,.75)'); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 62 * t, 0, 7); c.fill(); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.5; c.fillStyle = '#ffdf90'; for (let i = 0; i < 8; i++) { const a = i * 0.785 + s.time * 0.5, w = 0.1, R = (i % 2 ? 96 : 130) * t; c.beginPath(); c.moveTo(0, 0); c.lineTo(cos(a - w) * R, sin(a - w) * R); c.lineTo(cos(a + w) * R, sin(a + w) * R); c.globalAlpha = 0.13; c.fill(); } c.restore(); icon(c, f.part!, 56, s.time); }
+    else if (f.kind === 'algae') { const i = pic(f.bad ? 'f_toxic' : f.id % 3 ? 'f_algae' : 'f_algae2'); c.rotate(f.a); if (i) c.drawImage(i, -f.r * 1.25, -f.r * 1.25, f.r * 2.5, f.r * 2.5); }
+    else if (f.kind === 'plankton') { const i = pic(f.id % 2 ? 'f_plankton' : 'f_plankton2'), r = f.r * 1.7; c.rotate(f.a); if (i) c.drawImage(i, -r, -r, r * 2, r * 2); }
+    else if (f.kind === 'mat') { const i = pic('f_mat'), k = 0.4 + 0.6 * (f.left ?? 5) / 5, w = 150 * k; if (i) { if (f.id % 2) c.scale(-1, 1); const h = w * i.naturalHeight / i.naturalWidth; c.drawImage(i, -w / 2, 24 - h, w, h); } }
+    else { const b = f.beast, w = b ? pic('a_' + b) ?? (ANIMS[b] ? pic('w_' + b) : null) : null; if (!w || !b) { const i = pic(f.id % 2 ? 'f_meat' : 'f_meat2'), r = f.r * 1.25; c.rotate(f.a); if (i) c.drawImage(i, -r, -r, r * 2, r * 2); } else { const pc = chunk(b, f.slice ?? 0, f.id % 5); c.rotate(f.a); const k = f.r * 3 / max(pc?.width ?? 1, pc?.height ?? 1); if (pc) c.drawImage(pc, -pc.width * k / 2, -pc.height * k / 2, pc.width * k, pc.height * k); } if (f.life < 4) c.globalAlpha = f.life / 4; }
+    c.restore();
+  }
+  npc(n: Npc) {
+    const c = this.c, id = n.b.id, t = n.phase;
+    if (n.frozen) { this.digging(n); return; }
+    // Yours for now: pale threads to you. Swims with you: a green shimmer. Comes for what bit you: cold light.
+    if (n.puppet || n.herd || n.after) { const R = n.len * 0.75, q = n.puppet ? '#e8e0ff' : n.herd ? '#9be07a' : '#6fc8ff'; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = n.after ? 0.6 : 0.34 + 0.1 * sin(t * 3); c.drawImage(puff(q), n.x - R, n.y - R * 0.7, R * 2, R * 1.4); if (n.puppet && this.sea) { const m = this.sea.me.spine[2]; c.globalAlpha = 0.5; c.strokeStyle = '#efe8ff'; c.lineWidth = 1.3; for (let i = 0; i < 3; i++) { const p = n.spine[1 + i * 2]; c.beginPath(); c.moveTo(p.x, p.y); c.quadraticCurveTo((p.x + m.x) / 2 + sin(this.now * 2 + i) * 40, (p.y + m.y) / 2 + 50 + i * 16, m.x, m.y); c.stroke(); } } c.restore(); }
+    // Drawing back to strike: the same warning light a giant gives. Spent: a slow pale ring, the moment to bite.
+    if (n.state === 'coil') { const h = n.spine[0], k = 1 - clamp(n.t / 0.5, 0, 1), R = clamp(n.len * 0.5, 60, 230) * (0.7 + 0.4 * k); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(h.x, h.y, 2, h.x, h.y, R); g.addColorStop(0, `rgba(255,120,50,${0.35 + 0.5 * k})`); g.addColorStop(1, 'rgba(255,70,30,0)'); c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, R, 0, 7); c.fill(); c.restore(); }
+    if (n.state === 'tired' && !n.apex && n.b.hunts) { const R = n.len * 0.62, g = c.createRadialGradient(n.x, n.y, R * 0.25, n.x, n.y, R), a = min(1, n.t) * (0.62 + 0.2 * sin(this.now * 7)); g.addColorStop(0, `rgba(255,224,130,${a})`); g.addColorStop(0.6, `rgba(255,214,110,${a * 0.4})`); g.addColorStop(1, 'rgba(255,210,100,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.fill(); c.restore(); if (random() < 0.12) this.bubbles(n.spine[0].x, n.spine[0].y, 1); }
+    if (n.apex && n.tell > 0) { const h = n.spine[0], R = n.len * 0.55, g = c.createRadialGradient(h.x, h.y, 4, h.x, h.y, R); g.addColorStop(0, `rgba(255,110,60,${0.35 + 0.3 * sin(t * 40)})`); g.addColorStop(1, 'rgba(255,80,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, R, 0, 7); c.fill(); }
+    if (n.move === 'suck') this.inhale(n); if (n.move === 'reach' || n.move === 'haul') this.arms(n);
+    if (n.g) { const R = n.len * 0.9, g = c.createRadialGradient(n.x, n.y, 10, n.x, n.y, R); g.addColorStop(0, 'rgba(255,120,90,.3)'); g.addColorStop(1, 'rgba(255,80,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.fill(); drawBody(c, { g: n.g, spine: n.spine, len: n.len, roll: n.roll, phase: t * 3, bite: n.state === 'lunge' ? 0.2 : 0, look: this.ghost }, 0); }
+    c.save(); if (n.move === 'burst') { c.beginPath(); c.rect(n.x - 2000, TOP - 400, 4000, FLOOR + 10 - TOP + 400); c.clip(); } if (n.move === 'fade') c.globalAlpha = 0.14; if (!n.g) this.animal(n, id, t); c.restore();
+    if (n.stun > 0) { c.strokeStyle = 'rgba(170,230,255,.8)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) zig(c, n.x + (random() - 0.5) * n.len * 0.7, n.y + (random() - 0.5) * n.len * 0.3, 40); }
+    if (n.hp < n.max && n.hp > 0 && n.seen > 0 && !n.apex) { const w = clamp(n.len * 0.5, 34, 130), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 16; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(n.x - w / 2, y, w, 4); c.fillStyle = '#e8dcc0'; c.fillRect(n.x - w / 2, y, w * clamp(n.hp / n.max, 0, 1), 4); }
+  }
+  /** Sand heaving over something under it. */
+  digging(n: Npc) { const c = this.c, hot = n.tell > 0, w = clamp(n.len * 0.5, 90, 260); for (let i = 0; i < 9; i++) { const u = (i - 4) / 4, h = (1 - u * u) * (hot ? 46 : 22) * (0.8 + 0.4 * random()); this.cloud(n.x + u * w, FLOOR - h * 0.3, w * 0.2 + h, hot ? '#d6aa6e' : '#968056', 0.75); } if (random() < 0.5) this.bits(n.x + (random() - 0.5) * w, FLOOR - 10, '#c8a86c', hot ? 4 : 1, hot ? 200 : 70); }
+  /** A cephalopod's arms, thrown out and hauling in. */
+  arms(n: Npc) {
+    const c = this.c, h = n.spine[0], haul = n.move === 'haul', k = haul ? 1 : clamp(1 - n.mt / 0.3, 0, 1), tx = haul ? this.meX : h.x + cos(n.a) * ARMS * k, ty = haul ? this.meY : h.y + sin(n.a) * ARMS * k, d = hypot(tx - h.x, ty - h.y) || 1, nx = -(ty - h.y) / d, ny = (tx - h.x) / d, col = n.b.id === 'endoceras' ? ['#2c0c12', '#8c2f3c', '#e6a08c'] : ['#1c1c0e', '#8a7a3c', '#e8dca0'], wide = n.len * 0.05; c.lineCap = 'round';
+    for (let i = 0; i < 6; i++) { const u = (i - 2.5) / 2.5, at = (f: number): [number, number] => { const w = (u * (1 - f * 0.75) * 70 + sin(this.now * 9 + i * 1.9 + f * 7) * 17 * (haul ? 0.5 : 1)) * sin(min(1, f * 1.25) * PI * 0.8 + 0.15); return [h.x + (tx - h.x) * f + nx * w, h.y + (ty - h.y) * f + ny * w]; }; for (const [cl, m] of [[col[0], 1.25], [col[1], 1], [col[2], 0.28]] as const) { c.strokeStyle = cl; for (let q = 0; q < 16; q++) { const [x0, y0] = at(q / 16), [x1, y1] = at((q + 1) / 16); c.lineWidth = max(1.2, wide * (1 - q / 17)) * m; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } } }
+  }
+  /** Water going into a mouth. */
+  inhale(n: Npc) { const c = this.c, h = n.spine[0]; c.lineWidth = 1.6; for (let i = 0; i < 22; i++) { const r0 = hash(i * 3.7), k = (hash(i * 9.1) + n.phase * (0.9 + r0)) % 1, a = n.a + (r0 - 0.5) * 2, R = 40 + (1 - k) * 600; c.strokeStyle = `rgba(214,244,244,${0.5 * sin(k * PI)})`; c.beginPath(); c.moveTo(h.x + cos(a) * R, h.y + sin(a) * R); c.lineTo(h.x + cos(a) * (R + 46 * (1 - k * 0.5)), h.y + sin(a) * (R + 46 * (1 - k * 0.5))); c.stroke(); } }
+  /** Quick prey (the sea's answer to chasing): a wake of streaks off its tail. Round 31. */
+  wake(n: Npc, L: Pt[]) { const c = this.c, tail = L[L.length - 1], sp = hypot(n.vx, n.vy); if (sp < 40) return; const a = atan2(n.vy, n.vx) + PI; c.save(); c.lineWidth = 1.4; for (let i = 0; i < 3; i++) { const o = (i - 1) * n.len * 0.06, k = (this.now * 2.4 + i * 0.33) % 1; c.strokeStyle = `rgba(220,246,240,${0.45 * (1 - k)})`; c.beginPath(); c.moveTo(tail.x - sin(a) * o, tail.y + cos(a) * o); c.lineTo(tail.x + cos(a) * n.len * (0.25 + 0.35 * k) - sin(a) * o, tail.y + sin(a) * n.len * (0.25 + 0.35 * k) + cos(a) * o); c.stroke(); } c.restore(); }
+  /** The ring on an animal that carries the sea's new answer, while you are shown it. */
+  mark(n: Npc) { const c = this.c, k = min(1, n.marked! / 1.5), r = n.len * 0.75 + 18 + sin(this.now * 5) * 5; c.save(); c.globalAlpha = 0.85 * k; c.strokeStyle = '#ffb060'; c.lineWidth = 3; c.setLineDash([10, 8]); c.lineDashOffset = -this.now * 30; c.beginPath(); c.arc(n.x, n.y, r, 0, PI * 2); c.stroke(); c.restore(); }
+  /** Shells and thorns its line has grown since you came. */
+  grown(n: Npc, L: Pt[]) {
+    const c = this.c, H = n.len * RATIO[n.b.id], roll = abs(n.roll) < 0.3 ? 0.3 * (n.roll < 0 ? -1 : 1) : n.roll, plate = tinted('p_plate', '#b9ad8c', 0.6), spine = pic('p_spine');
+    for (let i = 0; i < 4; i++) { const s = 0.24 + 0.17 * i, a = on(L, s); c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, -H * 0.27); if (n.wears.thorn && spine) { const h = max(n.len * 0.17, H * 0.34, 16); c.drawImage(spine, -h * 0.18, -h * 0.9, h * 0.368, h); } if (n.wears.shell && plate) { const w = max(n.len * 0.27, 22); // at least 22: on a small worm 27% of its length was a speck (round 31)
+ c.drawImage(plate, -w / 2, -w * 0.2, w, w * 0.415); } c.restore(); }
+  }
+  animal(n: Npc, id: string, t: number) {
+    const c = this.c;
+    if (n.b.life === 'fixed') { const H = n.len * RATIO[id]; n.y = FLOOR - H * 0.5; const go = () => standing(c, id, n.x, FLOOR + 8, n.len, t); go(); if (n.hurt > 0.12) this.glow(go); }
+    else {
+      let tall: ((s: number) => number) | undefined; const fish = !ANIMS[id] && WAVES.has(KIN[id]?.name), L = line(n.spine, n.len, t * (fish ? 5 : 4), (fish ? 0.035 : ANIMS[id] ? 0.008 : 0.014) + (n.state === 'tired' ? 0.02 : n.state === 'coil' ? 0.06 * (1 - clamp(n.t / 0.5, 0, 1)) : 0) + min(0.02, abs(n.w) * 0.008));
+      if (n.b.life === 'drift') { const k = 1 + 0.05 * sin(t * 3.4); tall = () => k; }
+      const open = !!n.b.hunts && (n.state === 'lunge' || n.state === 'coil' || n.bite > 0.75), go = () => beast(c, id, L, n.len, n.roll, t, open, tall, n.poison > 0 ? '#a6dc50' : undefined); go(); if (n.wears.shell || n.wears.thorn) this.grown(n, L); scars(c, L, n.scars, this.sea?.time ?? 0, n.len, n.roll, () => n.len * RATIO[id] * 0.23, true); if (n.quick) this.wake(n, L); if (n.marked) this.mark(n); if (n.hurt > 0.12) this.glow(go);
+    }
+  }
+  /** The same drawing again, added on top: a flash exactly the shape of the animal. */
+  glow(go: () => void) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; go(); c.restore(); }
+  private sightings = new WeakMap<Npc, { last: number; until: number }>();
+  private lives = new WeakMap<Body, Life>(); private sea?: Sim; private dt = 0;
+  /** An animal you built, as it feels now. */
+  /** Outgrowing a sea (round 32): a pale ghost of you as you hatched swims under you, each named with its size, so the growth is seen. */
+  grew(s: Sim) {
+    const me = s.me, c = this.c, t = clamp((2.6 - s.crossT) / 0.9, 0, 1); if (t <= 0) return;
+    const L = 100 * s.bulk, small = straight(s.mark?.before ?? me.g, 0, 0, L, this.now * 4), w = L * me.g.len, x = me.x - w / 2, y = me.y + me.len * 0.75 + 30;
+    const sz = (cm: number) => cm < 1 ? `${(cm * 10).toFixed(1)} mm` : cm < 10 ? `${cm.toFixed(1)} cm` : `${Math.round(cm)} cm`;
+    c.save(); c.globalAlpha = 0.6 * t; c.translate(x - small.spine[0].x + w, y - small.spine[0].y); c.filter = 'brightness(1.2)'; drawBody(c, small, s.tier); c.restore();
+    c.save(); c.globalAlpha = t; c.textAlign = 'left'; c.shadowColor = '#000'; c.shadowBlur = 8; c.fillStyle = '#f0e4c8'; const z = this.z, f = Math.round(15 / z * 1.6);
+    c.font = `${f}px Georgia, serif`; c.fillText('when you hatched: ' + sz(TIERS[s.tier].cm * s.bulk * me.g.len), me.x + w / 2 + 30, y + 0.35 * f);
+    c.font = `bold ${Math.round(f * 1.25)}px Georgia, serif`; c.fillStyle = '#ffe08a'; c.fillText('you now: ' + sz(s.cm() * me.g.len), me.x + me.len * 0.55 + 30, me.y + 0.4 * f); c.restore();
+  }
+  kin(b: Body, tier: number, look?: ReadonlySet<string>) {
+    let life = this.lives.get(b); if (this.sea && !b.g.first) { const f = feel(this.sea, b); life = life ? ease(life, f, this.dt) : f; this.lives.set(b, life); }
+    // Mates that never left: each a small body grown into your flank.
+    const own = this.sea?.me === b, mates = own ? this.sea!.run?.n.fused ?? 0 : 0; if (mates && !b.g.first) for (let i = 0; i < mates; i++) { const p = b.spine[5 + i], q = b.spine[6 + i], a = atan2(p.y - q.y, p.x - q.x), side = i % 2 ? -1 : 1, d = b.len * 0.1; this.c.save(); this.c.translate(p.x - sin(a) * d * side, p.y + cos(a) * d * side); this.c.rotate(a + side * 0.6 + 0.1 * sin(this.now * 1.4 + i)); drawBody(this.c, { ...straight({ ...b.g, parts: b.g.parts.filter((x) => PART[x.k].group === 'Mouths' || x.k === 'eye' || x.k === 'spot').slice(0, 2) }, 0, 0, b.len * 0.36, this.now * 4), roll: b.roll }, tier); this.c.restore(); }
+    drawBody(this.c, { look, kick: own ? this.kick : undefined, life, scars: b.scars, time: this.sea?.time, hurts: wounds(b), gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier);
+  }
+  arcs(b: Body) { const c = this.c, m = b.spine[6]; c.strokeStyle = `rgba(190,235,255,${b.shockT * 2})`; c.lineWidth = 2.5; for (let i = 0; i < 9; i++) { const a = random() * 6.28, r = 90 + random() * 170; c.beginPath(); c.moveTo(m.x, m.y); for (let k = 1; k <= 6; k++) c.lineTo(m.x + cos(a) * r * k / 6 + (random() - 0.5) * 34, m.y + sin(a) * r * k / 6 + (random() - 0.5) * 34); c.stroke(); } }
+  particles(dt: number, L: number, R: number, U: number, D: number) {
+    const c = this.c; for (const f of this.fx) {
+      f.t += dt; const k = f.t / f.max; if (k >= 1 || k < 0) continue;
+      if (f.kind === 'wave') { const r = 46 + f.r * (1 - (1 - k) ** 1.6); c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = f.color; c.globalAlpha = 0.22 * (1 - k); c.lineWidth = 4; c.beginPath(); c.arc(f.x, f.y, r * 0.7, 0, 7); c.stroke(); for (const [w, a] of [[34, 0.22], [10, 1]] as const) { c.globalAlpha = a * (1 - k) * min(1, k * 6); c.lineWidth = w * (1 - k * 0.5); c.beginPath(); c.arc(f.x, f.y, r, f.a! - f.wide!, f.a! + f.wide!); c.stroke(); } c.restore(); continue; } f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.25, dt); if (f.kind !== 'bubble' && f.kind !== 'text') f.vy *= Math.pow(0.25, dt); if (f.x < L || f.x > R || f.y < U || f.y > D) continue;
+      if (f.kind === 'blood') { c.globalAlpha = (f.color === '#cfd8c8' ? 0.26 : 0.42) * (1 - k) * min(1, 0.35 + k * 4); const r = f.r * (1 + k * 3.4) * 0.9; c.save(); c.translate(f.x, f.y); c.rotate(f.r * 5 + k); c.scale(1.35, 0.8); c.drawImage(puff(f.color), -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); c.restore(); }
+      else if (f.kind === 'bit') { c.globalAlpha = 1 - k; c.fillStyle = f.color; c.fillRect(f.x - f.r / 2, f.y - f.r / 2, f.r, f.r); }
+      else if (f.kind === 'bubble') { c.globalAlpha = 0.85 * (1 - k); const r = f.r * 1.15; c.drawImage(make('bubble', 48, 48, (c) => { const g = c.createRadialGradient(24, 24, 4, 24, 24, 22); g.addColorStop(0, 'rgba(210,245,255,.05)'); g.addColorStop(0.75, 'rgba(190,235,250,.2)'); g.addColorStop(0.94, 'rgba(235,252,255,.9)'); g.addColorStop(1, 'rgba(235,252,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48); c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.ellipse(17, 15, 5, 3, -0.7, 0, 7); c.fill(); }), f.x - r + sin(f.t * 9 + f.r) * 2, f.y - r, r * 2, r * 2); }
+      else if (f.kind === 'ring') { c.globalAlpha = 1 - k; c.strokeStyle = f.color; c.lineWidth = 5 * (1 - k) + 1; c.beginPath(); c.arc(f.x, f.y, f.r * (0.2 + 0.8 * k), 0, 7); c.stroke(); }
+      else { c.globalAlpha = 1 - k * k; c.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(2,12,16,.75)'; c.strokeText(f.text!, f.x, f.y); c.fillStyle = f.color; c.fillText(f.text!, f.x, f.y); }
+    } c.globalAlpha = 1; this.fx = this.fx.filter((f) => f.t < f.max); if (this.fx.length > 500) this.fx.splice(0, this.fx.length - 500);
+  }
+  /** The year this sea is having, as you see it in the water. */
+  mood(s: Sim, W: number, H: number) {
+    const m = MOOD[s.cond]; if (!m) return; const c = this.c, z = this.z, a = 1 - this.fade, t = this.now; c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+    for (const [op, col, al, at] of m.wash) { c.globalCompositeOperation = op; c.globalAlpha = al * a; if (at) { const g = c.createLinearGradient(0, at > 0 ? H : 0, 0, at > 0 ? 0 : H); g.addColorStop(0, col); g.addColorStop(1, op === 'multiply' ? '#ffffff' : 'rgba(0,0,0,0)'); c.fillStyle = g; } else c.fillStyle = col; c.fillRect(0, 0, W, H); }
+    c.globalCompositeOperation = 'source-over'; const spot = (i: number, par: number, vx: number, vy: number, pad: number): [number, number] => { let x = (hash(i * 3.1 + 5) * 9999 + t * vx * z - this.cam.x * par * z) % (W + pad * 2), y = (hash(i * 7.3 + 2) * 9999 + t * vy * z - this.cam.y * par * z) % (H + pad * 2); if (x < 0) x += W + pad * 2; if (y < 0) y += H + pad * 2; return [x - pad, y - pad]; };
+    if (m.puffs) { const im = puff(m.puffs[0]); for (let i = 0; i < 9; i++) { const R = (190 + 190 * hash(i * 2.9)) * z, [x, y] = spot(i, 0.7, (m.drift ?? 6) * (0.6 + hash(i)), 0, R); c.globalAlpha = m.puffs[1] * a * (0.7 + 0.3 * sin(t * 0.4 + i)); c.drawImage(im, x - R, y - R * 0.6, R * 2, R * 1.2); } }
+    if (m.skins) { const ids = s.T.hunters.length ? s.T.hunters : s.T.peers; for (let i = 0; i < 7; i++) { const im = this.sil('a_' + ids[i % ids.length], '#efe6cc', 0.82); if (!im) continue; const w = (90 + 90 * hash(i * 4.1)) * z, [x, y] = spot(i, 0.85, 5, 9, w); c.save(); c.globalAlpha = 0.62 * a; c.translate(x, y); c.rotate(sin(t * 0.25 + i * 2) * 0.9 + i); c.drawImage(im, -w / 2, -w * im.height / im.width / 2, w, w * im.height / im.width); c.restore(); } }
+    const q = m.bits; if (q) { c.fillStyle = c.strokeStyle = q.color; c.lineCap = 'round'; for (let i = 0; i < q.n; i++) { const k = 0.5 + hash(i * 1.7), [x, y] = spot(i, 0.5 + k * 0.6, q.vx * k, q.vy * k, 60), R = q.r * k * z, w = t * (0.4 + k) + i; c.globalAlpha = a * q.a * (0.55 + 0.45 * sin(w * 1.7)); c.beginPath(); if (q.kind === 'dot') { c.arc(x + sin(w) * 8 * z, y, R, 0, 7); c.fill(); } else if (q.kind === 'flake') { c.ellipse(x + sin(w) * 16 * z, y, R, R * (0.25 + 0.6 * abs(sin(w * 0.8))), w, 0, 7); c.fill(); } else if (q.kind === 'ice') { c.lineWidth = max(1, R * 0.22); for (let j = 0; j < 3; j++) { const b = w * 0.3 + j * PI / 3; c.moveTo(x - cos(b) * R, y - sin(b) * R); c.lineTo(x + cos(b) * R, y + sin(b) * R); } c.stroke(); } else { const v = s.T.water.tide ? sin(s.time * 0.16) : 1; c.lineWidth = max(1, 1.6 * k * z); c.moveTo(x, y); c.lineTo(x - v * 130 * k * z, y + 9 * z * k); c.stroke(); } } }
+    c.restore();
+  }
+  /** What your eyes cannot reach. */
+  murk(s: Sim, T: { murk: number }, W: number, H: number, dt: number) {
+    const k = 8, d = this.dark, w = Math.ceil(W / k), h = Math.ceil(H / k); if (d.width !== w || d.height !== h) { d.width = w; d.height = h; } const g = d.getContext('2d')!;
+    const deep = clamp((this.cam.y - TOP) / (FLOOR - TOP), 0, 1); this.sightNow += (s.me.st.sight * (1 - T.murk * 0.3) - this.sightNow) * min(1, dt * 1.5); const eyes = s.me.st.sight > 300, r = this.sightNow * this.z / k;
+    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); this.lift += ((s.fork && s.deadT <= 0 ? 0.8 : 0) - this.lift) * min(1, dt * 1.5); g.fillStyle = `rgba(2,12,17,${(eyes ? 0.8 + 0.08 * deep : 0.93) * (1 - this.lift)})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out';
+    const hole = (x: number, y: number, R: number, a: number) => { const p = this.toScreen(x, y), q = g.createRadialGradient(p.x / k, p.y / k, R * 0.2, p.x / k, p.y / k, R); q.addColorStop(0, `rgba(0,0,0,${a})`); q.addColorStop(0.55, `rgba(0,0,0,${a * 0.86})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(p.x / k, p.y / k, R, 0, 7); g.fill(); };
+    const m = s.me.spine[1]; hole(m.x, m.y, r * 1.18, 1); if (s.me.st.glow) hole(m.x, m.y, (430 + 90 * s.me.st.glow) * this.z / k, 0.92); if (s.me.st.feel) for (const n of s.npcs) if (n.b.life !== 'fixed' && hypot(n.x - m.x, n.y - m.y) < s.me.st.feel && hypot(n.vx, n.vy) > 14) hole(n.x, n.y, (n.len * 0.75 + 30) * this.z / k, 0.6); if (s.mate) hole(s.mate.x, s.mate.y, 200 * this.z / k, 0.8); if (s.terror) { for (const [x, y, R, a] of seen(s.terror)) hole(x, y, R * this.z / k, a); if (s.terror.k === 'stare') { const q = this.toWorld(W / 2, H * 0.4); hole(q.x, q.y, H * 1.1 / k, 0.9); } } for (const f of s.food) if (f.kind === 'part') hole(f.x, f.y, 110 * this.z / k, 0.9); if (s.me.shockT > 0) hole(m.x, m.y, 900 * this.z / k, 1);
+    // The ice lets the daylight through, and the dead water has a glow of its own: in a wave you see both close in, however dark it is.
+    if (s.ice) { const band = (y: number, up: number, down: number, a: number) => { const t = this.toScreen(0, y).y / k, q = g.createLinearGradient(0, t - up, 0, t + down); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(up / (up + down), `rgba(0,0,0,${a})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, t - up, w, up + down); }; band(s.lid, 260 * this.z / k, 220 * this.z / k, 0.85); if (!s.ice.calm) band(s.anoxia, 120 * this.z / k, 260 * this.z / k, 0.6); }
+    const c = this.c; c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(d, 0, 0, w * k, h * k);
+  }
+}
+/** wash: how, color, how much, and where from (1 below, -1 above, else everywhere). */
+interface Mood { wash: [GlobalCompositeOperation, string, number, number?][]; puffs?: [string, number]; drift?: number; skins?: boolean; bits?: { n: number; color: string; r: number; a: number; vx: number; vy: number; kind: 'dot' | 'flake' | 'ice' | 'streak' } }
+const MOOD: Partial<Record<CondKey, Mood>> = {
+  feast: { wash: [['soft-light', '#9be04a', 0.3]], puffs: ['#7fbf3a', 0.13], bits: { n: 110, color: '#c9f27a', r: 2.6, a: 0.6, vx: 8, vy: -5, kind: 'dot' } },
+  warm: { wash: [['soft-light', '#ffa64c', 0.6], ['lighter', '#7a3c10', 0.6, -1]], bits: { n: 26, color: '#ffe2b0', r: 1.8, a: 0.5, vx: 26, vy: -16, kind: 'dot' } },
+  away: { wash: [['soft-light', '#cfe9ff', 0.16]] },
+  glass: { wash: [['soft-light', '#e8ffff', 0.42], ['lighter', '#103a44', 0.45, -1]] },
+  molting: { wash: [['soft-light', '#e8d8a8', 0.2]], skins: true, bits: { n: 44, color: '#efe6cc', r: 4, a: 0.5, vx: 4, vy: 12, kind: 'flake' } },
+  lean: { wash: [['color', '#8a8a84', 0.6]] },
+  mating: { wash: [['soft-light', '#ff8aa8', 0.5], ['lighter', '#3a1424', 0.5, 1]], puffs: ['#ffb4c0', 0.12], bits: { n: 150, color: '#ffd0c4', r: 4, a: 0.85, vx: 5, vy: -12, kind: 'dot' } },
+  sick: { wash: [['multiply', '#c8c87a', 0.55], ['color', '#8a8a30', 0.28]], puffs: ['#a8a23a', 0.2] },
+  red: { wash: [['multiply', '#f08a70', 0.6, -1], ['soft-light', '#ff3a1c', 0.4]], puffs: ['#c22a18', 0.24], bits: { n: 70, color: '#ff8a5c', r: 2, a: 0.5, vx: 9, vy: 2, kind: 'dot' } },
+  night: { wash: [['color', '#56606c', 0.4], ['multiply', '#8a90a4', 0.6]], bits: { n: 130, color: '#b4b2ae', r: 3.2, a: 0.7, vx: -7, vy: 26, kind: 'flake' } },
+  thin: { wash: [['color', '#8a6a78', 0.5], ['multiply', '#b08a92', 0.7]], puffs: ['#6a4254', 0.34], drift: 3 },
+  hunted: { wash: [['multiply', '#b08078', 0.6], ['color', '#5a4a5a', 0.25]] },
+  cold: { wash: [['soft-light', '#b8e4ff', 0.45], ['lighter', '#16303e', 0.6, -1]], bits: { n: 60, color: '#e6f8ff', r: 5, a: 0.6, vx: 5, vy: 10, kind: 'ice' } },
+  old: { wash: [['multiply', '#94a09a', 0.35]] },
+  storm: { wash: [['multiply', '#9a9284', 0.5]], puffs: ['#a08a60', 0.34], drift: 60, bits: { n: 90, color: '#f0f4e4', r: 2, a: 0.6, vx: 30, vy: 3, kind: 'streak' } },
+};
+function zig(c: C2, x: number, y: number, r: number) { c.beginPath(); c.moveTo(x, y); for (let i = 0; i < 4; i++) c.lineTo(x + (random() - 0.5) * r, y + (random() - 0.5) * r); c.stroke(); }
+const puff = (color: string) => { const i = pic('u_puff'); return make('puff' + color + !!i, 128, 128, (c) => { if (!i) return; c.drawImage(i, 0, 0, 128, 128); c.globalCompositeOperation = 'source-in'; c.fillStyle = color; c.fillRect(0, 0, 128, 128); }); };
+/** The moving net of light that waves throw, as a tile. floor: for the sea bed; otherwise for the surface seen from below, bright at the top. */
+function caustic(floor: boolean) { return make('caustic' + floor, 256, 256, (c) => {
+  const d = c.createImageData(256, 256), T = 2 * PI; for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const px = x / 256 * T - 250, py = y / 256 * T - 250; let i = px, j = py, v = 1; for (let n = 0; n < 5; n++) { const t = 3.2 * (1 - 3.5 / (n + 1)), a = px + cos(t - i) + sin(t + j); j = py + sin(t - j) + cos(t + i); i = a; v += 1 / hypot(px / (sin(i + t) / 0.005), py / (cos(j + t) / 0.005)); } v = 1.17 - Math.pow(v / 5, 1.4); const b = clamp(Math.pow(abs(v), 8), 0, 1), f = y / 255, k = floor ? sin(min(1, f * 5) * PI / 2) * (1 - f) : min(1, f * 3) * Math.pow(1 - f, 1.3), o = (y * 256 + x) * 4; d.data[o] = 235; d.data[o + 1] = 255; d.data[o + 2] = 240; d.data[o + 3] = 255 * b * k; } c.putImageData(d, 0, 0); }); }
+const SAND: Record<string, string> = { garden: '#9a7a40', mud: '#a07f48', china: '#c8a860', greenland: '#7a8696', emu: '#d8bc82', burgess: '#5a6a7c', marble: '#6a7670', last: '#b98552', phosphate: '#c08a4c', qingjiang: '#6f6896', reef: '#dfe6dc', xiaoshiba: '#6e6a3a', kaili: '#9a8a5c', utah: '#4a4644' };
+function mix(a: string, b: string, k: number, dark: number) { const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round((v + (y[i] - v) * k) * dark)).join()})`; }
+/** A torn piece of a painted animal. */
+function chunk(id: string, slice: number, v: number) { const i = pic('a_' + id), an = ANIMS[id], w = an ? pic('w_' + id) : null; if (!i && !(w && an)) return null; const W = i ? i.naturalWidth : w!.naturalWidth / 4, H = i ? i.naturalHeight : w!.naturalHeight / 3, sz = min(W * 0.2, 110), hh = min(H, sz * 1.5);
+  return make('chunk' + id + floor(slice * 8) + v + !!i, sz, hh, (c) => { c.beginPath(); for (let k = 0; k < 11; k++) { const a = k / 11 * 6.28, r = 0.36 + 0.14 * hash(k * 5 + v * 31 + slice * 90); c.lineTo(sz / 2 + cos(a) * sz * r, hh / 2 + sin(a) * hh * r); } c.closePath(); c.save(); c.clip(); c.drawImage((i ?? w)!, min(W - sz, slice * W * 0.95), (H - hh) / 2, sz, hh, 0, 0, sz, hh); c.restore(); c.globalCompositeOperation = 'source-atop'; c.strokeStyle = 'rgba(190,50,60,.75)'; c.lineWidth = sz * 0.09; c.stroke(); }); }
+/** A part by itself: a pickup in the water, a card in the editor. The numbers fit each into a square (tools/icons.cjs measures them). */
+const FIT: Record<string, [number, number, number]> = { pore: [9.30, 0.012, 0.012], hooks: [4.71, -0.382, -0.194], hooks1: [4.21, -0.368, 0.068], hooks2: [2.74, -0.425, 0.051], rasp: [6.45, -0.355, -0.274], rasp1: [6.25, -0.391, -0.141], rasp2: [6.90, -0.397, -0.103], gnath: [4.00, -0.010, -0.135], gnath1: [5.00, -0.013, -0.219], gnath2: [5.33, -0.020, -0.247], probo: [3.88, -0.413, -0.015], probo1: [3.70, -0.435, -0.032], probo2: [4.04, -0.460, -0.005], comb: [3.42, -0.329, -0.308], comb1: [3.67, -0.317, -0.339], comb2: [3.70, -0.306, -0.380], mandible: [6.78, -0.280, 0.008], mandible1: [4.82, -0.392, 0.006], mandible2: [6.35, -0.278, 0.008], grasp: [3.13, -0.336, -0.195], grasp1: [3.15, -0.335, -0.197], grasp2: [3.15, -0.327, -0.185], cone: [6.67, 0.008, 0.133], cone1: [6.78, 0.008, 0.144], cone2: [6.78, 0.008, 0.144], tentacle: [2.60, -0.406, -0.039], tentacle1: [2.55, -0.398, -0.041], tentacle2: [2.55, -0.420, -0.041], shears: [5.26, -0.355, 0.007], shears1: [3.51, -0.360, 0.004], shears2: [5.06, -0.361, 0.006], pincer: [3.33, -0.350, 0.192], pincer1: [4.08, -0.286, 0.189], pincer2: [2.40, -0.368, 0.042], spine: [4.35, 0.000, 0.478], spine1: [3.85, 0.005, 0.500], spine2: [3.85, 0.005, 0.500], ram: [3.96, 0.005, 0.441], ram1: [4.82, 0.012, 0.440], ram2: [4.49, 0.017, 0.433], club: [3.36, 0.050, 0.433], club1: [3.64, 0.045, 0.427], club2: [3.15, 0.047, 0.429], lash: [2.42, 0.048, 0.421], lash1: [3.64, 0.123, 0.427], lash2: [2.55, 0.054, 0.424], dart: [3.15, 0.004, 0.437], dart1: [3.48, 0.004, 0.439], dart2: [3.23, 0.000, 0.435], quills: [4.55, 0.017, 0.443], quills1: [4.49, 0.017, 0.433], quills2: [4.55, 0.011, 0.432], smash: [3.39, 0.013, 0.432], smash1: [3.03, 0.004, 0.432], smash2: [3.25, 0.012, 0.435], popper: [3.28, 0.008, 0.434], popper1: [3.70, 0.014, 0.435], popper2: [3.33, 0.013, 0.433], blade: [2.82, 0.014, 0.437], blade1: [2.67, 0.003, 0.433], blade2: [3.33, 0.013, 0.433], spray: [5.80, 0.014, 0.442], spray1: [5.33, 0.007, 0.447], spray2: [6.25, 0.016, 0.438], leech: [5.48, 0.014, 0.445], leech1: [7.14, 0.018, 0.446], leech2: [6.35, 0.016, 0.437], boom: [4.82, 0.012, 0.440], boom1: [4.21, 0.005, 0.437], boom2: [4.65, 0.017, 0.442], mine: [6.78, 0.034, 0.449], mine1: [7.14, 0.018, 0.446], mine2: [6.35, 0.040, 0.437], guard: [8.70, 0.043, 0.435], guard1: [8.70, 0.043, 0.435], guard2: [6.67, 0.042, 0.433], arc: [4.88, 0.061, 0.439], arc1: [4.08, 0.031, 0.429], arc2: [4.94, 0.037, 0.451], venom: [6.15, 0.008, 0.377], venom1: [6.25, 0.008, 0.422], venom2: [5.88, 0.007, 0.426], shock: [3.88, 0.005, -0.112], shock1: [3.81, 0.005, -0.110], shock2: [4.55, 0.011, -0.119], spot: [21.05, 0.026, -0.211], hairs: [5.97, 0.007, 0.425], hairs1: [5.71, 0.000, 0.443], hairs2: [5.80, 0.007, 0.406], feeler: [2.88, -0.457, 0.306], feeler1: [3.42, -0.466, 0.432], feeler2: [3.39, -0.458, 0.428], nose: [7.84, 0.029, 0.441], nose1: [8.33, 0.042, 0.438], nose2: [9.09, 0.045, 0.443], eye: [5.80, -0.065, 0.413], eye1: [6.56, -0.041, 0.377], eye2: [5.13, -0.038, 0.410], lens: [10.26, 0.013, 0.321], lens1: [9.76, 0.012, 0.293], lens2: [10.81, 0.014, 0.351], stalk: [5.19, 0.032, 0.487], stalk1: [5.13, 0.064, 0.474], stalk2: [5.19, 0.058, 0.357], lateral: [3.48, 0.004, -0.143], lateral1: [4.40, 0.005, -0.231], lateral2: [4.60, 0.006, -0.259], glow: [5.33, 0.007, 0.253], glow1: [5.33, 0.007, 0.253], glow2: [5.33, 0.007, 0.253], cilia: [4.30, -0.059, 0.091], flagellum: [2.19, 0.473, -0.014], bristle: [4.00, 0.160, -0.235], bristle1: [4.00, 0.150, -0.210], bristle2: [4.00, 0.140, -0.210], leg: [3.70, -0.046, -0.255], leg1: [3.28, 0.000, -0.250], leg2: [3.54, -0.031, -0.261], ribbon: [3.15, 0.004, 0.173], ribbon1: [2.52, 0.003, 0.164], ribbon2: [3.15, 0.004, 0.185], flaps: [2.56, 0.071, -0.154], flaps1: [2.58, 0.113, -0.252], flaps2: [2.65, 0.056, -0.142], tail: [3.74, 0.393, 0.005], tail1: [3.54, 0.354, 0.004], tail2: [2.50, 0.456, 0.003], siphon: [6.35, 0.341, 0.079], siphon1: [5.33, 0.360, 0.127], siphon2: [5.06, 0.310, 0.032], paddle: [3.17, 0.206, -0.353], paddle1: [3.60, 0.167, -0.338], paddle2: [2.84, 0.223, -0.362], chamber: [4.17, 0.005, 0.458], chamber1: [5.33, 0.007, 0.413], chamber2: [2.90, 0.123, 0.156], slime: [4.60, 0.006, 0.075], slime1: [5.00, 0.013, 0.081], slime2: [4.40, 0.005, 0.066], plate: [3.74, 0.005, 0.112], plate1: [4.08, 0.010, 0.133], plate2: [3.67, 0.005, 0.106], pigment: [4.60, 0.006, -0.149], pigment1: [4.04, 0.005, -0.116], pigment2: [4.12, 0.005, 0.088], enroll: [2.80, 0.003, -0.031], enroll1: [2.92, 0.004, -0.033], enroll2: [2.84, 0.004, -0.032], helmet: [5.06, 0.006, 0.006], helmet1: [3.70, 0.009, 0.005], helmet2: [4.82, 0.006, 0.006], ink: [5.97, 0.127, 0.007], ink1: [6.15, 0.131, 0.008], ink2: [6.06, 0.121, 0.008], gut: [7.69, -0.010, 0.038], gut1: [7.14, 0.018, 0.000], gut2: [6.67, 0.008, 0.017], gill: [4.65, 0.390, 0.326], gill1: [4.35, 0.380, 0.283], gill2: [4.04, 0.242, 0.237], heart: [6.78, 0.008, 0.017], heart1: [8.89, 0.011, 0.011], heart2: [7.27, 0.009, 0.009], pouch: [5.48, 0.007, -0.322], pouch1: [4.94, 0.006, -0.340], pouch2: [5.33, 0.007, -0.300], muscle: [5.06, 0.006, 0.006], muscle1: [1.65, 0.002, 0.002], muscle2: [6.35, 0.008, 0.008], adrenal: [7.02, 0.009, 0.009], adrenal1: [7.55, 0.009, 0.009], adrenal2: [7.84, 0.010, 0.010], valve: [5.00, 0.013, 0.388], valve1: [5.26, 0.013, 0.421], valve2: [4.08, 0.005, 0.439] };
+export function icon(c: C2, k: PartKey, size: number, time = 0, form = 0, dye = BONE) {
+  const [f, x, y] = FIT[form ? k + form : k] ?? FIT[k] ?? [2.5, 0, 0], end = ['tail', 'flagellum'].includes(k) || (PART[k].group === 'Mouths' && k !== 'gnath'); c.save(); c.translate(x * size, y * size);
+  drawPart(c, { k, s: end ? (PART[k].group === 'Mouths' ? 1 : 0) : 0.5, side: end ? 0 : PART[k].belly || k === 'flaps' ? 1 : -1, rot: 0, size: 2, f: form }, size * f, dye, { phase: time, bite: 0, charge: 1 }); c.restore();
+}
+/** Draws every part at a plain size and finds its edges (tools/icons.cjs). Never called in play. */
+export function measure() {
+  const out: string[] = []; for (const k of Object.keys(PART) as PartKey[]) for (const fm of FORMS[k] ? [0, 1, 2] : [0]) {
+    const key = fm ? k + fm : k, N = 1000, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d')!, old = FIT[key]; FIT[key] = [1, 0, 0]; c.translate(N / 2, N / 2); icon(c, k, 400, 0.6, fm); if (old) FIT[key] = old; else delete FIT[key];
+    const d = c.getImageData(0, 0, N, N).data; let a = N, b = 0, e = N, f = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 50) { a = min(a, x); b = max(b, x); e = min(e, y); f = max(f, y); }
+    const z = 400 / max(b - a, f - e); out.push(`${key}: [${z.toFixed(2)}, ${(-((a + b) / 2 - N / 2) / 400 * z).toFixed(3)}, ${(-((e + f) / 2 - N / 2) / 400 * z).toFixed(3)}]`);
+  } return '{ ' + out.join(', ') + ' }';
+}
+export const partName = (k: PartKey) => PART[k].name;
+export type { Beast, V };
+void RANGE;

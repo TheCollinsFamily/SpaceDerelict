@@ -1,0 +1,543 @@
+/** Evolution: Cambrian Explosion: the screens, the input, the loop and the save. The rules are sim.ts, the pictures draw.ts, the editor editor.ts. */
+import { startLine } from './march';
+import { ANSWER, AnswerKey, BEAST, BEASTS, Beast, BEST, Deed, DeedKey, DEEDS, costOf, Diet, DIETS, FIGHTS, KIN, LAST, NEED, PART, PARTS, PartKey, PLAN, RATIO, SHORE, SITES, START, STARTS, STYLE, Tier, TIERS, UNLOCK } from './data';
+import { addPart, began, Bot, clamp, cloneGenome, Difficulty, Ev, Genome, live, newGenome, oval, Save, shellBox, Sim } from './sim';
+import { Batch, BATCHES, ICE_BOONS, inBatch, shutParts } from './run';
+import { armOf, BONDS, Slot } from './arms';
+import { binds, bondOf, ready } from './war';
+import { BEATEN, HOW, startTerror, TerrorKey } from './terror';
+import { FLOOR } from './sim';
+import { DREAD } from './dread';
+import { LORE } from './lore';
+import { COND, FEATS, KIN_NAMES, LADDER, Meta, MUT, MutKey, MUTS, newMeta, newRun, opened, PAIRS, pairOf, Relict } from './run';
+import { COAT, FORMS, nameOf, SKIN, SKINS } from './forms';
+import { SHAPES } from './shapes';
+import { BODY_PLANS, BodyPlan, BUILD, BUILDS, Layer, planOf } from './bodies';
+import { beastArt, BODY_ART, drawBeast, drawBody, icon, measure, partName, PARTS_ART, pic, preload, Scene, SKIN_ART, straight, tierArt } from './draw';
+import { Editor, size } from './editor';
+import * as au from './audio';
+import { pad, point, poll } from './pad';
+import { ACTIONS, Action, bind, keys, label, reset } from './keys';
+import { CELL_TO, Deep, DeepEv, DeepPart, Guest, GUEST, INVENT, pilot as deepPilot } from './deep';
+import { DeepView, rewind, SPLIT } from './deepdraw';
+import { Origin, OriginKey, ORIGINS } from './origins';
+import { Age, ageOf, AGES, newIn, PART_AGE } from './ages';
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const SAVE = 'arms-race.save', RUN = 'arms-race.run', META = 'arms-race.meta', BOOK = 'arms-race.book', SET = 'arms-race.set';
+const cv = $<HTMLCanvasElement>('sea'), c = cv.getContext('2d', { alpha: false })!, scene = new Scene(cv, c), editor = new Editor($<HTMLCanvasElement>('ed-cv'));
+const set = { gore: true, shake: true, cards: true, ...JSON.parse(localStorage.getItem(SET) ?? '{}') } as { gore: boolean; shake: boolean; cards: boolean; fx?: number; music?: number };
+if (set.fx !== undefined) au.vol.fx = set.fx; if (set.music !== undefined) au.vol.music = set.music; scene.gore = set.gore;
+const keep = () => localStorage.setItem(SET, JSON.stringify({ ...set, fx: au.vol.fx, music: au.vol.music }));
+
+/** Every animal ever eaten, in all runs. It opens new ways to begin. */
+const book: Record<string, number> = JSON.parse(localStorage.getItem(BOOK) ?? '{}');
+const noted = (log: Record<string, number>) => { for (const k in log) book[k] = Math.max(book[k] ?? 0, log[k]); localStorage.setItem(BOOK, JSON.stringify(book)); };
+const shut = (id: string) => !!START[id].locked && !meta.starts!.includes(id);
+
+/** What is kept between counted runs: what was found, the lines that were lost, and how high the ladder is open. */
+const meta: Meta = { ...newMeta(), ...JSON.parse(localStorage.getItem(META) ?? '{}') }, keepMeta = () => localStorage.setItem(META, JSON.stringify(meta));
+// Before deeds were counted, an animal opened when three of it had been eaten. What was open stays open, and what was killed counts.
+if (!meta.starts) { const sum = (of: (b: Beast) => boolean) => BEASTS.reduce((a, b) => a + (of(b) ? book[b.id] ?? 0 : 0), 0); meta.starts = STARTS.filter((s) => s.locked && (book[s.beast] ?? 0) >= UNLOCK).map((s) => s.id); meta.deeds = { kill: sum(() => true), hunter: sum((b) => !!b.hunts), giant: sum((b) => TIERS.some((t) => t.giants.includes(b.id))), ...(meta.runs ? { sea: Math.min(LAST, meta.far) + 1 } : {}), ...meta.deeds }; }
+meta.batches ??= []; meta.deeds ??= {};
+const done = (d: Deed) => Math.min(d.n, Math.floor(meta.deeds![d.k as DeedKey] ?? 0)), meter = (d: Deed) => `<span class="meter"><i style="width:${done(d) / d.n * 100}%"></i></span>`;
+/** Puts what was just done toward everything it counts for, and opens what is due. */
+function reckon() {
+  const did = sim.did; if (!Object.keys(did).length) return; sim.did = {}; const D = meta.deeds!; for (const k of Object.keys(did) as DeedKey[]) D[k] = BEST.has(k) ? Math.max(D[k] ?? 0, did[k]!) : (D[k] ?? 0) + did[k]!;
+  for (const b of BATCHES) if (!meta.batches!.includes(b.key) && done(b.deed) >= b.deed.n) { meta.batches!.push(b.key); sim.shut = new Set(shutParts(meta.batches!)); if (sim.run) for (const m of inBatch(b.key)) if (!sim.run.open.includes(m)) sim.run.open.push(m); moments.push({ batch: b }); freshB.push(b); }
+  for (const s of STARTS) if (s.locked && !meta.starts!.includes(s.id) && done(DEEDS[s.id]) >= DEEDS[s.id].n) { meta.starts!.push(s.id); au.sfx.log(); const b = BEAST[s.beast]; preload(['a_' + b.id]).then(() => toast(`<canvas width="200" height="120"></canvas><div><small class="how">${DEEDS[s.id].text}: done</small><b><i>${s.name}</i></b><p>A new animal to begin as.</p></div>`, 'gold', (el) => portrait(el.querySelector('canvas')!.getContext('2d')!, b, 200, 120))); }
+  keepMeta();
+}
+let freshB: Batch[] = [];
+/** A game played by a person: their hands on the weapons, and only what they have opened in the water. */
+const mine = () => { sim.hands = true; sim.shut = new Set(shutParts(meta.batches!)); moments = []; moment = null; $('moment').hidden = true; asked = false; };
+
+type Mode = 'age' | 'deep' | 'ask' | 'draft' | 'grave' | 'lines' | 'film' | 'fork' | 'title' | 'start' | 'play' | 'edit' | 'pause' | 'log' | 'set' | 'end' | 'card';
+let mode: Mode = 'title', sim = demo(), bot: Bot | null = new Bot(), before: Mode = 'title', acc = 0, last = 0, saveT = 0, hinted = new Set<string>(), binding: Action | null = null, speed = 1, /** A dodge slows the water for an instant. */ slowT = 0;
+const mouse = { x: 0, y: 0, l: false, r: false, used: false }, down = new Set<string>(); let dashQ = false, shockQ = false, leftQ = false;
+function demo() {
+  const s = new Sim(newGenome('radio'), 'easy'); s.tier = 5; s.sites[5] = Math.floor(Math.random() * SITES[5].length); s.growth = 10; const g = oval(newGenome('radio'), 5); g.parts = []; g.girth = [0.8, 1, 1.15, 1.2, 1.05];
+  for (const [k, size, at, side] of [['grasp', 2, 1, 0], ['tail', 2, 0, 0], ['eye', 2, 0.87, -1], ['eye', 1, 0.72, -1], ['spine', 1, 0.55, -1], ['spine', 1, 0.45, -1], ['spine', 2, 0.32, -1], ['spine', 1, 0.2, -1], ['feeler', 1, 0.95, -1], ['flaps', 2, 0.55, 1], ['flaps', 1, 0.3, 1], ['gill', 1, 0.75, 1]] as [PartKey, number, number, -1 | 0 | 1][]) addPart(g, 5, k, size, at, side);
+  s.parts = new Set(PARTS.map((p) => p.key)); s.me = s.body(g, 0, 200, 110); s.npcs = []; s.populate(true); s.populateFood(true); return s;
+}
+
+function show(m: Mode) {
+  mode = m; if (m !== 'deep') $('deep-ui').hidden = true; /* A trip to the deep past owed by a death never carries into another game: it is owed again at the next death. */ if (m === 'grave' || m === 'title' || m === 'start') deepOwed = false; if (m === 'start') $('s-deep').hidden = !meta.deep; const demoing = m === 'title' || m === 'start'; scene.mag = demoing ? 1.9 : 1.3; scene.shift = demoing ? 150 : 0; for (const [id, on] of [['film', m === 'film'], ['title', m === 'title'], ['start', m === 'start'], ['hud', m === 'play' || m === 'pause' || m === 'card'], ['card', m === 'card'], ['pause', m === 'pause'], ['log', m === 'log'], ['set', m === 'set'], ['fork', m === 'fork'], ['end', m === 'end'], ['draft', m === 'draft'], ['grave', m === 'grave'], ['lines', m === 'lines'], ['ask', m === 'ask'], ['age', m === 'age']] as const) $(id).hidden = !on; $('hud').style.visibility = m === 'pause' || m === 'card' ? 'hidden' : '';
+  document.body.classList.toggle('playing', m === 'play'); if (m === 'title') { const r = read(RUN), s = read(SAVE), at = (s: Save) => (SITES[s.tier][s.sites?.[s.tier] ?? 0] ?? TIERS[s.tier]).title; $('t-go').hidden = !r; $('t-go2').hidden = !s; if (r) $('t-go').textContent = `Continue: ${at(r)}, ${r.run!.eggs} ${r.run!.eggs === 1 ? 'egg' : 'eggs'} left`; if (s) $('t-go2').textContent = `Continue endless: ${at(s)}, generation ${s.gen}`; $('t-new').classList.toggle('main', !r); }
+  if (m === 'pause') have($('p-muts'), true);
+}
+const read = (slot: string): Save | null => { try { const s = JSON.parse(localStorage.getItem(slot) ?? 'null'); return s?.v === 1 || s?.v === 2 ? s : null; } catch { return null; } };
+const write = () => { if (!bot) { if (!sim.run) localStorage.setItem(SAVE, JSON.stringify(sim.save())); else if (!sim.run.over) localStorage.setItem(RUN, JSON.stringify(sim.save())); localStorage.setItem(BOOK, JSON.stringify(book)); } };
+noted(read(SAVE)?.log ?? {}); noted(read(RUN)?.log ?? {});
+
+// ── Films ────────────────────────────────────────────────────────────────────
+let after: (() => void) | null = null;
+/** Plays a film over everything and then goes on. Any key, click or button skips it; a film that cannot play is simply passed over. */
+function film(name: string, then: () => void) {
+  const v = $<HTMLVideoElement>('film-v'); after = then; show('film'); au.hush(true); v.src = `film/${name}.webm`; v.muted = au.muted(); v.volume = clamp(au.vol.fx * 1.3, 0, 1); v.onended = v.onerror = endFilm;
+  // A browser will not play sound before the first click; better silent than not at all.
+  v.play().catch(() => { if (after !== then) return; v.muted = true; v.play().catch(endFilm); });
+}
+function endFilm() { const go = after; if (!go) return; after = null; const v = $<HTMLVideoElement>('film-v'); v.onended = v.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); au.hush(false); dashQ = shockQ = false; down.clear(); last = performance.now(); go(); }
+$('film').onpointerdown = (e) => { e.preventDefault(); endFilm(); };
+
+// ── Title and start ──────────────────────────────────────────────────────────
+let plan = 'arrow', diff: Difficulty = 'normal', counted = true, step = meta.level;
+const goOn = (slot: string) => { const s = read(slot); if (s) { au.start(); sim = Sim.load(s); sim.populateFood(true); bot = null; queue = []; mine(); preload([...tierArt(sim.tier), ...beastArt(began(sim.me.g).beast)]); scene.tier = -1; scene.snap(sim); hint('resume', ''); show('play'); } };
+$('t-go').onclick = () => goOn(RUN); $('t-go2').onclick = () => goOn(SAVE); $('t-lines').onclick = () => openLines('title'); $('s-lines').onclick = () => openLines('start');
+const into = async (only: 0 | 1 | null) => { au.start(); au.sfx.ui(); deepOnly = only; await preload([...tierArt(0), 'bg_nest', ...beastArt(START[plan].beast)]); begin(); if (only !== 1) { toDeep('start'); return; }
+  deep = null; deepCard = false; dview ??= new DeepView(scene.cv, scene.cv.getContext('2d')!); au.setDanger(0); deep = new Deep(1); deep.only = 1; show('deep'); last = performance.now(); dview.intro = 4; dview.tell('1,800 million years ago: a true cell, a nucleus and a mitochondrion inside.', 6); };
+$('t-camp').onclick = () => into(null); $('t-life').onclick = () => into(0); $('t-cell').onclick = () => into(1);
+$('t-new').onclick = () => { au.start(); au.sfx.ui(); cards(); show('start'); };
+$('t-log').onclick = () => openLog('title'); $('t-film').onclick = () => film('intro', () => show('title')); $('t-set').onclick = () => openSet('title'); $('t-quit').onclick = () => (window as any).desktop?.quit(); $('t-quit').hidden = !(window as any).desktop;
+const DOT: Record<Diet, string> = { meat: 'Eats meat', plant: 'Eats plants', both: 'Eats both' };
+let small: [HTMLCanvasElement, string, boolean][] = [], still = 0;
+/** Three columns by diet, nine animals in each; the one you point at is shown large beside them. */
+function cards() {
+  $('s-plans').innerHTML = ''; small = []; preload(STARTS.flatMap((s) => beastArt(s.beast))); if (shut(plan)) plan = 'arrow';
+  for (const d of DIETS) {
+    const col = document.createElement('div'); col.className = 'diet ' + d.key; col.innerHTML = `<header><b>${d.name}</b><span>${d.line}</span></header>`;
+    for (const p of STARTS.filter((x) => x.diet === d.key).sort((a, b) => STARTS.findIndex((x) => x.id === a.key) - STARTS.findIndex((x) => x.id === b.key))) { const no = shut(p.id), b = document.createElement('button'); b.className = 'plan'; b.dataset.p = p.id; b.classList.toggle('shut', no); b.onpointerenter = b.onfocus = () => { if (no) { peek = p.id; chosen(); } }; b.onpointerleave = b.onblur = () => { if (peek) { peek = null; chosen(); } }; const k = document.createElement('canvas'); k.width = 340; k.height = 150; small.push([k, p.beast, no]); b.append(k); b.insertAdjacentHTML('beforeend', `<b>${p.name}</b>${no ? `<span class="deed">${DEEDS[p.id].text}<br>${done(DEEDS[p.id])} of ${DEEDS[p.id].n}</span>${meter(DEEDS[p.id])}` : `<span>${p.kin}</span>`}`); b.onclick = () => { if (no) { peek = p.id; chosen(); return; } peek = null; plan = p.id; au.sfx.ui(); chosen(); }; b.ondblclick = () => $('s-go').click(); col.append(b); }
+    $('s-plans').append(col);
+  }
+  for (const d of ['easy', 'normal', 'hard'] as const) $('s-' + d).onclick = () => { diff = d; au.sfx.ui(); chosen(); }; $('s-run').onclick = () => { counted = true; au.sfx.ui(); chosen(); }; $('s-free').onclick = () => { counted = false; au.sfx.ui(); chosen(); };
+  $('s-less').onclick = () => { step = Math.max(0, step - 1); au.sfx.ui(); chosen(); }; $('s-more').onclick = () => { step = Math.min(meta.top, step + 1); au.sfx.ui(); chosen(); }; chosen();
+}
+let peek: string | null = null;
+function chosen() {
+  const p = START[peek ?? plan], no = shut(p.id); document.querySelectorAll<HTMLElement>('.plan').forEach((b) => b.classList.toggle('on', b.dataset.p === plan)); for (const d of ['easy', 'normal', 'hard'] as const) $('s-' + d).classList.toggle('on', diff === d);
+  $('s-run').classList.toggle('on', counted); $('s-free').classList.toggle('on', !counted); $('s-step').hidden = !counted; $('s-diff').hidden = counted; $('s-level').textContent = LADDER[step].name; $<HTMLButtonElement>('s-less').disabled = !step; $<HTMLButtonElement>('s-more').disabled = step >= meta.top; $('s-more').title = step >= meta.top && step < LADDER.length - 1 ? `Outlive the Ordovician on ${LADDER[step].name} to open ${LADDER[step + 1].name}` : '';
+  $('s-hard-line').textContent = counted ? LADDER[step].rule + (step > 2 ? ' And everything below it.' : step < 2 ? ' No eggs left, and the line is gone.' : '') : 'Death never ends it. ' + { easy: 'Half damage, and dying costs nothing.', normal: 'Dying costs half your unspent DNA.', hard: 'Faster hunters, deeper bites. Dying costs all your unspent DNA.' }[diff];
+  $('s-who').innerHTML = no ? `<h2><i>${p.name}</i></h2><p class="tag ${p.diet}"><b>${DOT[p.diet]}</b> ${p.kin}</p><div class="todo"><b>Not open yet</b><p>${DEEDS[p.id].text}, in any games together. So far: ${done(DEEDS[p.id])} of ${DEEDS[p.id].n}.</p>${meter(DEEDS[p.id])}</div><p>${p.line}</p><dl><dt>Food</dt><dd>${p.eats}.</dd><dt>Gift</dt><dd class="gift">${p.perk}.</dd></dl>` : `<h2><i>${p.name}</i></h2><p class="tag ${p.diet}"><b>${DOT[p.diet]}</b> ${p.kin}</p><p>${p.line}</p><dl><dt>Food</dt><dd>${p.eats}.</dd><dt>Gift</dt><dd class="gift">${p.perk}.</dd>${p.diet === 'plant' ? '<dt>As a grazer</dt><dd>Eat only plants and you get more health and stronger weapons, other grazers join you, and grazing fills a stampede: for a few seconds nothing can stop you.</dd>' : p.diet === 'both' ? '<dt>As both</dt><dd>You can live on anything, for a small loss on every mouthful.</dd>' : ''}<dt>Starts with</dt><dd>${p.born.filter((b) => b.k !== 'spot').map((b) => PART[b.k].name.toLowerCase()).join(' and ')}</dd><dt>Becomes</dt><dd class="oval"><canvas id="s-oval" width="300" height="84"></canvas>At its first mating, a plain body to shape yourself. It starts out in ${(SKIN[COAT[p.id] ?? p.key]).name.toLowerCase()}.</dd></dl>`;
+  if (no) return; const x = $<HTMLCanvasElement>('s-oval').getContext('2d')!; preload(['b_' + (COAT[p.id] ?? p.key)]).then(() => { const g = oval(newGenome(plan), 0); x.clearRect(0, 0, 300, 84); drawBody(x, { ...straight(g, 150, 42, 270), amp: 0 }, 0); });
+}
+function parade(dt: number) {
+  still += dt; for (const [k, id, no] of small) { const x = k.getContext('2d')!; x.clearRect(0, 0, k.width, k.height); x.filter = no ? 'brightness(0) invert(.62) opacity(.42)' : 'none'; const len = Math.min(k.width * 0.88, k.height * 0.88 / RATIO[id]); drawBeast(x, id, k.width / 2, k.height / 2, len, still); }
+  const k = $<HTMLCanvasElement>('s-big'), x = k.getContext('2d')!, id = START[peek ?? plan].beast; sea(x, k, 'garden'); x.filter = peek && shut(peek) ? 'brightness(0) opacity(.75)' : 'none'; drawBeast(x, id, k.width / 2, k.height * 0.5, Math.min(k.width * 0.74, k.height * 0.74 / RATIO[id]), still); x.filter = 'none';
+}
+function sea(x: CanvasRenderingContext2D, k: HTMLCanvasElement, bg: string) { const i = pic('bg_' + bg); x.clearRect(0, 0, k.width, k.height); if (!i) return; const z = Math.max(k.width / i.naturalWidth, k.height / i.naturalHeight); x.drawImage(i, (k.width - i.naturalWidth * z) / 2, (k.height - i.naturalHeight * z) / 2, i.naturalWidth * z, i.naturalHeight * z); }
+$('s-back').onclick = () => show('title');
+$('s-deep').onclick = async () => { deepOnly = null; await preload([...tierArt(0), 'bg_nest', ...beastArt(START[plan].beast)]); begin(); toDeep('start'); };
+$('s-go').onclick = async () => { $('s-go').textContent = 'Hatching…'; await preload([...tierArt(0), 'bg_nest', ...beastArt(START[plan].beast)]); $('s-go').textContent = 'Hatch'; begin(); };
+/* The deep past: first life and the cell (deep.ts), before the Cambrian. Your first death sends you back; after that a lineage may start there. */
+/** Round 33: the stage jumped into from the title (null: the campaign, or a trip owed by a death). */
+let deepOnly: 0 | 1 | null = null;
+let deepAuto = false, deep: Deep | null = null, dview: DeepView | null = null, rewT = -1, deepOwed = false, deepAcc = 0, deepCard = false;
+const dui = () => $('deep-ui'), science = (o: Origin) => o.slides.slice(0, -1).join(' ');
+function toDeep(why: 'first' | 'start') { if (why === 'first') deepOnly = null; deep = null; deepCard = false; dview ??= new DeepView(scene.cv, scene.cv.getContext('2d')!); au.setDanger(0); show('deep'); if (why === 'first') rewT = 0; else pickOrigin(); }
+function deepShow(html: string, wire: (el: HTMLElement) => void) { const el = dui(); el.innerHTML = html; el.hidden = false; deepCard = true; wire(el); }
+function deepHide() { dui().hidden = true; dui().innerHTML = ''; deepCard = false; last = performance.now(); }
+function pickOrigin() {
+  rewT = -1; const tried = new Set(meta.origins ?? []);
+  deepShow(`<h2>How did life begin?</h2><p class="lead">Nobody knows. Here are the ideas scientists have had. Pick one: you start as it says, and it gives you something to start with.</p><div class="origins">${ORIGINS.map((o) => `<button data-o="${o.key}"><b>${o.name}</b><small>${o.who}</small><span>${science(o)}</span><em>${o.gives}</em>${tried.has(o.key) ? '<i>Tried</i>' : ''}</button>`).join('')}</div>`, (el) => el.querySelectorAll<HTMLButtonElement>('[data-o]').forEach((b) => { b.onclick = () => { const o = ORIGINS.find((x) => x.key === b.dataset.o)!; au.sfx.ui(); meta.origins = [...new Set([...(meta.origins ?? []), o.key])]; keepMeta(); deepHide(); deep = new Deep(0, o.key); deep.only = deepOnly === 0 ? 0 : null; film('o_' + o.key, () => { show('deep'); last = performance.now(); dview!.intro = 4; dview!.tell(o.slides[o.slides.length - 1].replace(/^Begin /, 'You begin '), 6); }); }; }));
+}
+function deepInput() {
+  let dx = 0, dy = 0; if (down.has(keys.up)) dy--; if (down.has(keys.down)) dy++; if (down.has(keys.left)) dx--; if (down.has(keys.right)) dx++; const n = Math.hypot(dx, dy); if (n) { dx /= n; dy /= n; }
+  else if (mouse.used) { const r = devicePixelRatio, X = mouse.x * r - scene.cv.width / 2, Y = mouse.y * r - scene.cv.height / 2, d = Math.hypot(X, Y), m = clamp((d - 20) / 150, 0, 1); if (d > 1) { dx = X / d * m; dy = Y / d * m; } }
+  if (pad.on && !n) { mouse.used = false; dx = pad.x; dy = pad.y; }
+  if (down.has(keys.slow)) { dx *= 0.42; dy *= 0.42; } const dash = dashQ || leftQ || pad.tap || pad.dash; dashQ = leftQ = shockQ = pad.tap = pad.dash = false; return { dx, dy, dash };
+}
+function deepFrame(dt: number) {
+  const x = scene.cv.getContext('2d')!; if (rewT >= 0) { rewT += dt; rewind(x, scene.cv.width, scene.cv.height, rewT); if (rewT > 7.4) pickOrigin(); return; }
+  if (!deep) { x.fillStyle = '#020608'; x.fillRect(0, 0, scene.cv.width, scene.cv.height); return; }
+  const d = deep;
+  if (!deepCard) {
+    for (const e of d.evs) deepHappen(e); d.evs = [];
+    if (d.pick && dview!.split <= 0) { const p = d.pick; deepShow(`<h2>${d.stage ? 'The cell divides' : 'You divide'}: ${d.div} of ${d.divs}</h2><p class="lead">Each daughter is a copy of you, but no copy is perfect: each carries a small mistake, a mutation. Which one carries on?${d.stage ? `</p><p class="room">Room for organelles: ${d.held} of ${d.room}.${d.held >= d.room ? ' Full: make one more intricate, or stay together for more room.' : ''}` : ''}</p><div class="picks">${p.map((i) => { const to = CELL_TO[i.key] as PartKey | undefined, full = d.stage === 1 && i.key !== 'colony' && !i.lv && d.held >= d.room; return `<button data-k="${i.key}"${full ? ' disabled' : ''}${i.lv ? ' class="up"' : ''}>${i.lv ? `<small class="lvl">${INVENT[1].find((o) => o.key === i.key)!.name}: level ${i.lv} of 3</small>` : ''}<b>${i.name}</b><em>${i.does}</em><span>${i.science}</span>${i.guess ? '<i>A guess: nobody knows</i>' : ''}<small class="carry">${i.lv ? 'More intricate, not bigger: it takes no new room.' : i.key === 'colony' ? 'In the animal: one more body segment.' : to ? `In the animal: becomes ${PART[to].name.toLowerCase()}.` : 'In the animal: comes back as DNA.'}</small></button>`; }).join('')}</div>`, (el) => el.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((b) => { b.onclick = () => { au.sfx.part(); dview!.leave(d, p.filter((i) => i.key !== b.dataset.k && i.key !== 'colony').map((i) => i.name)); d.choose(b.dataset.k as DeepPart); deepHide(); }; })); }
+    else if (d.done && d.stage === 0) deepShow(`<h2>First life: done</h2><p class="lead">You divided three times and took a purple bacterium in alive. It will become the first mitochondrion, and you a true cell: that is the next stage.</p><nav><button id="dg-next" class="main">Go on: the cell</button><button id="dg-home">Back to the title</button></nav>`, (el) => { (el.querySelector('#dg-next') as HTMLButtonElement).onclick = () => { au.sfx.ui(); d.done = false; d.only = null; deepOnly = null; d.enter(1); d.evs.push({ k: 'divide', stage: 1, n: 0 }); deepHide(); }; (el.querySelector('#dg-home') as HTMLButtonElement).onclick = () => { deep = null; deepHide(); show('title'); }; });
+    else if (d.done) { const hand = sim.fromCell([...d.has], d.cells, CELL_TO), nm = (k: string) => k === 'colony' ? 'Staying together' : [...INVENT[0], ...INVENT[1]].find((i) => i.key === k)?.name ?? k, handHtml = `<ul class="hand">${hand.placed.map(([k, p]) => `<li>${nm(k)} <b>becomes ${PART[p].name.toLowerCase()}</b>, on your first animal</li>`).join('')}${hand.extra ? `<li>${d.cells} cells together <b>become ${hand.extra} more body segment${hand.extra > 1 ? 's' : ''}</b>: more room for parts</li>` : ''}${hand.refund.map(([k, n, why]) => `<li>${nm(k)}: <span class="back">${why}, so ${n} DNA back</span></li>`).join('')}</ul>`; const g = d.guests, count = (k: Guest) => g.filter((q) => q === k).length, dna = Math.round(d.dna); deepShow(`<h2>Two become one: the first sex</h2><p class="lead">Until now you split, and every daughter was a copy. You fused with a cell of your own kind: each of you gave half its genes, and the new cell is a mix of both, like neither parent. A line that mixes tries new bodies every generation. From now on you do not split: you call a mate. Your line goes on to the Cambrian.</p><p class="room">Sex is older than animals: almost every complex cell alive can do it, so their common ancestor probably could, perhaps 1,800 million years ago or more. Halving the genes is meiosis; the fusing is fertilisation.</p>${handHtml}<div class="picks">${(['mito', 'chloro', 'spiro'] as Guest[]).filter(count).map((k) => `<div><b>${GUEST[k].name}${count(k) > 1 ? ' ×' + count(k) : ''}</b><em>${{ mito: 'In the Cambrian: a little faster, and your breath comes back sooner.', chloro: 'In the Cambrian: you heal faster, and food goes further.', spiro: 'In the Cambrian: you turn faster, and swim a little faster.' }[k]}</em><span>${GUEST[k].science}</span></div>`).join('')}</div><p class="lead">You bring ${dna} DNA with you.</p><nav><button id="dg-on" class="main">Into the Cambrian</button>${deepOnly !== null ? '<button id="dg-home">Back to the title</button>' : ''}</nav>`, (el) => { el.querySelector<HTMLButtonElement>('#dg-home')?.addEventListener('click', () => { deep = null; deepHide(); show('title'); }); (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); sim.takeCell(hand); deepOnly = null; sim.inner = [...g]; sim.dna += dna; meta.deep = (meta.deep ?? 0) + 1; keepMeta(); deep = null; deepHide(); write(); const on = () => { show('play'); scene.snap(sim); }; if (seen('a_garden')) on(); else film('a_garden', () => { localStorage.setItem('arms-race.film.a_garden', '1'); on(); }); }; }); }
+    else { deepAcc += dt; const st = 1 / 60; let n = 0; while (deepAcc >= st && n++ < 8) { deepAcc -= st; d.step(st, deepAuto ? deepPilot(d) : deepInput()); for (const e of d.evs) deepHappen(e); d.evs = []; } }
+  }
+  dview!.draw(d, deepCard ? 0 : dt);
+  if (d.ending > 0) { const k = Math.min(1, d.ending / 2.5); x.fillStyle = d.stage ? `rgba(240,255,245,${k * 0.85})` : `rgba(235,215,255,${k * 0.85})`; x.fillRect(0, 0, scene.cv.width, scene.cv.height); }
+}
+function deepHappen(e: DeepEv) {
+  const sfx = au.sfx; dview!.hear(e);
+  switch (e.k) {
+    case 'eat': if (Math.random() < 0.35) sfx.eat(Math.floor(Math.random() * 6)); break;
+    case 'hurt': sfx.hurt(); break; case 'shake': sfx.dash(); dview!.tell(e.n > 1 ? `Shook off ${e.n} parasites` : 'Shook off a parasite', 2); break;
+    case 'burst': sfx.die(); dview!.tell('Your skin burst. A copy of you drifts on, far from here, with half of what it had.', 5); break;
+    case 'divide': sfx.grow(); if (e.n > 0 && !deepAuto) dview!.split = SPLIT; if (e.stage === 1 && e.n === 0) { deepShow(`<h2>The first mitochondrion</h2><p class="lead">You took the purple bacterium in and did not digest it. It went on living inside you, making energy, and you gave it food and shelter. Every complex cell since, yours included, carries its children.</p><p class="lead">This happened, probably once, perhaps two billion years ago. Lynn Margulis argued for it for years against nearly everyone, and was right. Next: the cell, 1,800 million years ago.</p><nav><button id="dg-on" class="main">Go on</button></nav>`, (el) => { (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); deepHide(); }; }); } else if (e.stage === deep!.stage && deep!.div >= 3) dview!.tell(deep!.stage ? 'Last division. Now find a cell of your own kind.' : 'Third division. Now take something in alive.', 5); break;
+    case 'guest': sfx.part(); { const g = GUEST[e.g]; deepShow(`<h2>Something you ate is still alive inside you</h2><div class="picks"><div><b>${g.name}</b><small>from ${g.from}</small><em>${g.does}</em><span>${g.science}</span></div></div><nav><button id="dg-on" class="main">Keep it</button></nav>`, (el) => { (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); deepHide(); }; }); } break;
+    case 'merge': sfx.open(); dview!.tell('It is inside you, and it is still alive.', 4); break;
+    case 'colony': sfx.open(); dview!.tell('The daughters stay together.', 4); break;
+    case 'fuse': sfx.open(); dview!.tell('Two cells, one: half of you, half of it.', 4); break;
+  }
+}
+/** What the ice gave every run: lived-through waves, at best, in any run before. */
+function frost() { const n = meta.ice ?? 0, r = sim.run; if (!r) return; if (n >= 1) r.eggs++; if (n >= 2) sim.dna += 40; if (n >= 3) { r.frost = true; sim.me.st = sim.stat(sim.me.g); sim.me.hp = sim.me.st.hp; } if (n >= 5) { const k = (['maw', 'greatarm', 'lenses', 'sieve', 'fluke'] as PartKey[])[Math.floor(Math.random() * 5)]; sim.parts.add(k); } }
+function begin() {
+  deepOwed = false;
+  const wild = meta.lines.filter((l) => !l.won && l.tier > 0).slice(0, 6); meta.level = step; keepMeta();
+  sim = new Sim(newGenome(plan), diff, Object.keys(book).length > 8 ? Math.floor(Math.random() * SITES[0].length) : 0, counted ? newRun(step, opened(meta.feats, meta.batches), wild.length ? wild[Math.floor(Math.random() * wild.length)] : null) : null); frost(); sim.populateFood(true); bot = null; queue = []; mine(); fresh = []; freshB = []; hinted.clear(); editor.seen.clear(); scene.tier = -1; scene.sightNow = 300; scene.snap(sim); show('play'); era(0); write(); preload(tierArt(1));
+  setTimeout(() => hint('move', 'Your body follows the mouse. Click to dash.'), 3500); setTimeout(() => hint('eat', { meat: 'Touch small animals with your mouth to bite them, then swim through the pieces.', plant: 'Swim through green algae and pale plankton to graze. Mats grow on the sea floor.', both: 'Graze on algae and plankton, or bite small animals and eat the pieces.' }[START[plan].diet]), 11000);
+}
+
+// ── Input ────────────────────────────────────────────────────────────────────
+cv.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.used = true; });
+cv.addEventListener('pointerdown', (e) => { mouse.used = true; mouse.x = e.clientX; mouse.y = e.clientY; if (moment) { skipMoment(); return; } if (e.button === 0) leftQ = mouse.l = true; if (e.button === 2) shockQ = mouse.r = true; });
+addEventListener('pointerup', (e) => { if (e.button === 0) mouse.l = false; if (e.button === 2) mouse.r = false; });
+$('moment').onpointerdown = () => skipMoment();
+addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('keydown', (e) => {
+  if (binding) { e.preventDefault(); if (e.code !== 'Escape') bind(binding, e.code); binding = null; settings(); return; }
+  if (mode === 'film') { e.preventDefault(); if (!e.repeat) endFilm(); return; }
+  if (mode === 'fork' || mode === 'draft') { if (e.code === 'Escape') { over = mode; show('pause'); } return; } if (mode === 'grave') return;
+  if (mode === 'card') { if (['Escape', 'Space', 'Enter', keys.dash, keys.mate].includes(e.code)) { e.preventDefault(); if (!e.repeat) closeCard(); } return; }
+  if (mode === 'ask') { if ([keys.mate, 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); if (!e.repeat) $(document.activeElement === $('a-no') && e.code !== keys.mate ? 'a-no' : 'a-go').click(); } else if (e.code === 'Escape') $('a-no').click(); return; }
+  if (moment && ['Escape', 'Space', 'Enter', keys.dash].includes(e.code)) { e.preventDefault(); if (!e.repeat) skipMoment(); return; }
+  if (e.code === 'Escape') { if (mode === 'play') show('pause'); else if (mode === 'pause') unpause(); else if (mode === 'log' || mode === 'set' || mode === 'lines') show(before); else if (mode === 'start') show('title'); return; }
+  if (e.code === keys.log) { e.preventDefault(); if (mode === 'play') openLog('play'); else if (mode === 'log') show(before); return; }
+  if (mode !== 'play' || e.repeat) return; down.add(e.code); if (['up', 'left', 'down', 'right'].some((k) => keys[k as Action] === e.code)) mouse.used = false;
+  if (e.code === keys.dash) { e.preventDefault(); dashQ = true; } if (e.code === keys.shock) shockQ = true; if (e.code === keys.mate) callMate();
+});
+addEventListener('keyup', (e) => down.delete(e.code)); addEventListener('blur', () => { down.clear(); mouse.l = mouse.r = false; if (mode === 'play' && !bot && !/noblur/.test(location.search)) show('pause'); });
+const callMate = () => { if (!sim.mate) sim.call(); };
+$('h-mate').onclick = callMate;
+function input() {
+  let dx = 0, dy = 0; if (down.has(keys.up)) dy--; if (down.has(keys.down)) dy++; if (down.has(keys.left)) dx--; if (down.has(keys.right)) dx++; const n = Math.hypot(dx, dy); if (n) { dx /= n; dy /= n; }
+  else if (mouse.used) { const r = devicePixelRatio, p = scene.toWorld(mouse.x * r, mouse.y * r), X = p.x - sim.me.x, Y = p.y - sim.me.y, d = Math.hypot(X, Y), m = clamp((d - 26) / 150, 0, 1); if (d > 1) { dx = X / d * m; dy = Y / d * m; } }
+  if (pad.on && !n) { mouse.used = false; dx = pad.x; dy = pad.y; if (pad.dash) dashQ = true; pad.dash = false; }
+  const on = binds(sim.me.g), armed = (s: Slot) => Object.values(on).includes(s), use: Slot[] = []; if (armed('l')) { if (leftQ || mouse.l || pad.tap) use.push('l'); } else if (leftQ || pad.tap) dashQ = true; if (shockQ || mouse.r || down.has(keys.shock)) use.push('r'); if (down.has(keys.use1)) use.push('q'); if (down.has(keys.use2)) use.push('x'); if (pad.on) use.push(...pad.use); leftQ = pad.tap = false;
+  if (down.has(keys.slow)) { dx *= 0.42; dy *= 0.42; }
+  const i = { dx, dy, dash: dashQ, shock: shockQ, use }; dashQ = shockQ = false; return i;
+}
+
+// ── What happened ────────────────────────────────────────────────────────────
+let danger = 0, /** Mouthfuls in a row, for the rising note, and when the last one went down. */ run = 0, ateAt = 0, /** When a kill last slowed the water: a beat, not a habit. */ weighed = 0;
+function happen(e: Ev) {
+  const sfx = au.sfx, loud = !bot; /* The sea behind the title and the start screen is a bot's: its words would float over the menus. */ const say = (x: number, y: number, t: string, c: string) => { if (loud) scene.text(x, y, t, c); }; const S = <K extends keyof typeof sfx>(k: K) => { if (loud) (sfx[k] as () => void)(); };
+  switch (e.k) {
+    case 'eat': if (loud) { run = performance.now() - ateAt < 900 ? Math.min(9, run + 1) : 0; ateAt = performance.now(); sfx.eat(run); } scene.bits(e.x, e.y, e.food === 'meat' ? '#e08a78' : '#b9dc6a', 5, 70); if (e.row >= 5) { const q = sim.me.spine[12]; scene.bubbles(q.x, q.y, 2); hint('row', 'Keep eating without a pause: you swim faster and get more from every bite.'); } if (e.row === 10) say(sim.me.x, sim.me.y - 46, 'in full flow', '#c9f08a'); if (e.val > 1.3) say(e.x, e.y - 14, '+' + (Math.round(e.val * 10) / 10), '#f4e7b8'); break;
+    case 'bite': scene.blood(e.x, e.y, e.blood, e.clink ? 1 : 4); if (e.by === 'you') S(e.clink ? 'clink' : 'bite'); if (e.by === 'arm' && e.n >= 1) say(e.x + (Math.random() - 0.5) * 30, e.y - 18, String(Math.round(e.n)), '#ffd9a0'); if (e.clink) { scene.bits(e.x, e.y, '#fff2c8', 7); hint('shell', 'Its shell turned your bite. Strike from behind, or find a heavier mouth.'); } break;
+    case 'kill': if (e.mine && loud) { const id = e.b.id; if (BEAST[id]) book[id] = (book[id] ?? 0) + 1; } scene.blood(e.x, e.y, e.b.blood, clamp(e.len / 9, 6, 34), e.len * 0.9); scene.bits(e.x, e.y, '#e8d6b0', 12); if (e.mine) { S('kill'); if (e.apex) slowT = 0.4; else if (e.len > sim.me.len * 0.8 && performance.now() - weighed > 4000) { weighed = performance.now(); slowT = Math.max(slowT, 0.12); } if (set.shake) scene.cam.shake = Math.max(scene.cam.shake, clamp(e.len / 22, 2, 16)); if (e.apex) banner(`${e.b.name} is dead`, 'Whatever ruled this water was just eaten by you. You are whole again, and a good deal bigger.'); } break;
+    case 'part': if (loud) { if (e.from && set.cards) gifts.set(e.from, { part: e.part, lost: e.lost }); else moments.push({ part: e.part, lost: e.lost, from: e.from }); } break;
+    case 'arm': if (e.part !== 'guard') scene.blow(e); else scene.kick.guard = 1; if (loud) sfx.arm(e.part); if (set.shake && ['smash', 'boom', 'ram', 'club'].includes(e.part)) scene.cam.shake = Math.max(scene.cam.shake, 5); break;
+    case 'bond': scene.ring(e.x, e.y, e.r, e.color); break;
+    case 'scent': hint('scent', e.big > 1 ? 'That much blood carries far. Scavengers are coming for it, and something may follow them.' : 'The blood spreads, and scavengers come to eat. They do not look up while they do.'); if (loud) sfx.ping(0); break;
+    case 'rush': S('rush'); if (loud) banner('Stampede', 'Nothing can bite you. Run them down.', 'duo'); if (set.shake) scene.cam.shake = 14; break;
+    case 'trample': S('trample'); scene.bits(e.x, e.y, '#d8c49a', 10, 240); scene.star(e.x, e.y, 70, 0.8); if (set.shake) scene.cam.shake = Math.max(scene.cam.shake, 7); break;
+    case 'herd': S('log'); hint('herd', 'A grazer has joined you. They keep company with animals that eat no meat, and hide you among them.'); break;
+    case 'ping': scene.wave(e.x, e.y, e.a, e.near); if (loud) sfx.ping(e.near); break;
+    case 'pong': scene.wave(e.x, e.y, Math.atan2(sim.me.y - e.y, sim.me.x - e.x), 0.6, '#ffe2b0', 250); if (loud) sfx.pong(clamp(1 - Math.hypot(sim.me.x - e.x, sim.me.y - e.y) / 1800, 0, 1)); break;
+    case 'feast': S('kill'); scene.blood(e.x, e.y, '#b3202a', 26, 200); say(e.x, e.y - 40, `+${e.dna} DNA`, '#ffe08a'); break;
+    case 'loan': S('part'); say(sim.me.x, sim.me.y - 52, `stolen: ${partName(e.part).toLowerCase()}`, '#ffe08a'); break;
+    case 'help': S('alarm'); if (loud) banner('Something heard you', 'And it has seen what bit you.'); break;
+    case 'again': S('grow'); scene.ring(sim.me.x, sim.me.y, 420, '#f4d8ff'); if (loud) banner('You start over', 'Small again, and alive. That works once in every sea.', 'duo'); break;
+    case 'sib': if (loud) { if (e.left) hint('sib', 'Your own brothers and sisters. They want the same thing you do.'); else banner('The last of the clutch', 'There is nobody left in it but you.', 'duo'); } break;
+    case 'log': if (!loud || book[e.b.id] > 1) break; S('log'); if (set.cards) { queue.push(e.b); if (cardT <= 0) cardT = 0.5; } else toast(`<canvas width="200" height="120"></canvas><div><small>New in your species book</small><b><i>${e.b.name}</i></b><p>${e.b.note}</p></div>`, '', (el) => { const x = el.querySelector('canvas')!.getContext('2d')!; preload(['a_' + e.b.id]).then(() => portrait(x, e.b, 200, 120)); }); break;
+    case 'hurt': S('hurt'); scene.blood(e.x, e.y, PLAN[sim.me.g.plan].blood, 10, 110); scene.flash = 1; if (set.shake) scene.cam.shake = 12; break;
+    case 'block': S('block'); if (e.why === 'blocked') scene.bits(e.x, e.y, '#fff2c8', 12); say(e.x, e.y - 30, e.why, '#fff2c8'); break;
+    case 'coil': hint('coil', 'It glows and draws back before it strikes. Get out of its line, then bite it while it is spent.'); break;
+    case 'dodge': S('dodge'); slowT = 0.22; say(e.x, e.y - 44, 'missed you', '#ffe08a'); scene.bubbles(e.x, e.y, 14); break;
+    case 'dash': S('dash'); { const t = sim.me.spine[13]; scene.bubbles(t.x, t.y, 9); } break;
+    case 'shock': S('shock'); scene.ring(e.x, e.y, e.r, '#bfeaff'); if (set.shake) scene.cam.shake = 8; break;
+    case 'die': S('die'); if (sim.run && !bot && !meta.deep && !sim.run.over) deepOwed = true; if (sim.run && !bot) write(); scene.blood(sim.me.x, sim.me.y, PLAN[sim.me.g.plan].blood, 34, 190); if (loud) banner(e.by[0].toUpperCase() + e.by.slice(1) + ' killed you', (sim.run?.over ? 'It was the last of its line.' : (e.swap ? 'One of your young takes over, right here. No DNA lost.' : 'You had no young left. An egg hatches, far from here.') + (sim.run ? sim.run.eggs ? ` ${sim.run.eggs} ${sim.run.eggs === 1 ? 'egg' : 'eggs'} left.` : ' No eggs left. This is the last one.' : '')) + (e.lost >= 1 ? ` ${Math.round(e.lost)} unspent DNA lost.` : ''), 'bad'); break;
+    case 'grow': S('grow'); preload(DREAD); if (loud) { era(e.tier); write(); } preload(tierArt(Math.min(LAST, e.tier + 1))); break;
+    case 'call': S('call'); hint('follow', 'Something answered. Follow the warm light.'); break;
+    case 'answer': editor.news = e; break;
+    // Round 31: the sea's answer in the water, once a sea: its name and why on the banner, a ring on each animal that carries it.
+    case 'answered': if (!bot) { const A = ANSWER[e.key]; banner('The sea answers you: ' + A.now.toLowerCase(), A.why + ' ' + A.beat, 'answer'); S('grow'); for (const p of e.at) scene.ring(p.x, p.y, 160, '#ffb060'); } break;
+    case 'fork': if (bot) sim.go(sim.fork![0]); else if (sim.fork) { write(); if (!sim.run?.draft) {
+      /* Round 23: the choice used to cut in 0.26 s after the last bite. Now the moment is swum through first: the sea goes on, the body
+         glows, and the line says what happened; then the choice. A save loaded at a choice opens it at once (crossT stays 0). */
+      if (mode === 'play' && sim.time > 1) { sim.crossT = 2.6; S('grow'); $('era').classList.remove('go'); banner('You have outgrown ' + sim.T.title, sim.mark ? `It left its mark on your line: ${sim.mark.what}, because ${sim.mark.why}.` : 'The sea is too small for what you have become.'); scene.ring(sim.me.x, sim.me.y, 420, '#ffe08a'); }
+      const open = () => { if (!sim.fork) return; if (sim.crossT > 0 || mode === 'pause') { setTimeout(open, 100); return; } if (mode === 'play') choose(); }; open();
+    } } break;
+    case 'draft': if (!bot && sim.run?.draft) { write(); drafting(); } break;
+    case 'mut': S('part'); if (loud) { scene.ring(sim.me.spine[5].x, sim.me.spine[5].y, 260, '#ffe08a'); if (e.pair) { const p = PAIRS.find((q) => q.key === e.pair)!; S('grow'); banner(p.name, p.does, 'duo'); } } break;
+    case 'feat': meta.feats.includes(e.f) || meta.feats.push(e.f); keepMeta(); if (loud && !sim.run!.open.includes(MUTS.find((m) => m.feat === e.f)!.key)) { const m = MUTS.find((m) => m.feat === e.f)!; fresh.push(m.key); S('log'); toast(`${mu(m.key)}<div><small class="how">${FEATS[e.f]}</small><b>${m.name}</b><p>A new mutation. It can turn up from your next line on.</p></div>`, 'gold'); } break;
+    case 'egg': if (e.n > 0 && loud) { S('log'); laidAt = performance.now(); say(sim.me.x, sim.me.y - 50, 'an egg in reserve', '#ffe08a'); hint('egg', 'One life more. The first brood in every new sea leaves an egg behind, and an egg is a life.'); } break;
+    case 'nofood': if (loud) { say(e.x, e.y - 14, 'not food for you', '#9fb2b8'); hint('nofood', e.plant ? 'Your mouth cannot eat algae or plankton: it bites meat. Touch small animals with your mouth, then swim through the pieces.' : 'Your mouth eats only algae, plankton and mats. Leave the animals and graze.'); } break;
+    case 'tail': S('block'); if (loud) banner('It got your tail', 'You got away. That works once in every sea.'); break;
+    case 'relict': S(e.dead ? 'kill' : 'alarm'); if (loud) banner(e.name, e.dead ? 'You have eaten what you used to be.' : 'A line you lost is still alive in these waters. It has gone wild, and it is hungry.', e.dead ? '' : 'bad'); break;
+    case 'extinct': if (loud) { const dead = bury(false); setTimeout(() => { if (sim.run?.over === 'lost') grave(dead); }, 3400); } break;
+    case 'giant': S('alarm'); if (loud && set.shake) scene.cam.shake = 6; break;
+    case 'note': if (e.t === 'caught unawares') hint('clean', 'It never saw you. A first bite like that hits twice as hard, and a quick kill leaves more meat.'); say(e.x, e.y, e.t, ['unseen', 'caught unawares', 'free', 'curled up', 'stunned', 'it used to hunt you', 'dash to stampede', 'yours now', 'finished', 'a piece of you swims off', 'the tail is back', 'taken'].includes(e.t) || /^[+x]/.test(e.t) ? '#ffe08a' : '#ff9a7c'); break;
+    case 'burst': S('rumble'); scene.bits(e.x, e.y - 10, '#c8a86c', 40, 420); scene.blood(e.x, e.y - 20, '#a08450', 16, 160); if (set.shake) scene.cam.shake = 10; break;
+    case 'mate': if (bot) { const g = bot.design(sim); sim.hatch(g); } else { mode = 'edit'; $('hud').hidden = true; document.body.classList.remove('playing'); size2(); editor.begin(sim, (g) => { sim.hatch(g); const pl = planOf(g); if (pl && !(meta.plans ??= []).includes(pl.key)) { meta.plans.push(pl.key); keepMeta(); moments.push({ plan: pl }); } scene.snap(sim); write(); au.sfx.call(); show('play'); last = performance.now(); const on = binds(g), l = (Object.keys(on) as PartKey[]).find((k) => on[k] === 'l'); if (l) hint('left', `${pad.on ? 'A' : 'Left click'} now uses your ${partName(l).toLowerCase()}. Dash with ${pad.on ? 'the right trigger' : label(keys.dash)}.`, 900); else if (Object.keys(on).length) hint('auto', 'Your weapons fire by themselves at what attacks you. In the editor you can put them on buttons.', 900); }); } break;
+    case 'runs': hint('runs', 'You are bigger than it now. It is the one that runs.'); if (e.was) hint('was', `${e.b.name} hunted you one sea ago. Now you can hunt it.`); break;
+    case 'alarm': S('alarm'); hint('hunt', 'A hunter has seen you. Watch for it to draw back.'); break;
+    case 'lost': if (loud) { say(e.x, e.y - 30, e.left ? `one of your young is gone, ${e.left} left` : 'the last of your young is gone', '#ff9a7c'); } break;
+    case 'terror': {
+      const big = set.shake ? (n: number) => { scene.cam.shake = Math.max(scene.cam.shake, n); } : () => {};
+      if (e.on === 'come') { S('dread'); big(7); if (loud) { banner(DREADS[e.what][0], DREADS[e.what][1], 'terror'); hint('how-' + e.what, HOW[e.what], 3200); } }
+      else if (e.on === 'warn') { if (e.what === 'stare') { S('look'); if (loud && sim.terror && !sim.terror.n) banner('It is looking', 'Do not move.', 'terror'); } else if (e.what === 'chase') { S('roar'); big(16); } else if (e.what === 'pass') { S('roar'); big(9); } else { S('rumble'); big(9); } }
+      else if (e.on === 'strike') { S('slam'); big(22); if (e.what === 'maw') { scene.bits(e.x, FLOOR - 30, '#c8a86c', 70, 620); scene.bubbles(e.x, e.y, 24); } else if (e.what === 'arms') scene.bubbles(e.x, e.y, 34); else if (e.what === 'stare') S('roar'); }
+      else if (e.on === 'got') big(26);
+      else if (e.on === 'blow') { S('slam'); big(14); scene.ring(e.x, e.y, 160, '#ffd9a0'); if (loud && sim.terror) say(e.x, e.y - 50, e.what === 'pass' ? `riding it ${Math.floor(sim.terror.rode)} of 5` : `${sim.terror.beat} of ${BEATEN[e.what]}`, '#ffd9a0'); }
+      else if (e.dna !== undefined && loud) { S('part'); if (e.won) banner('You beat it', `${e.dna} DNA, and something of it is yours.`, 'duo'); else banner(e.clean ? 'It never touched you' : 'You lived through it', `${e.dna} DNA. ${e.clean ? 'Something it shook loose is drifting nearby. ' : ''}${DREADS[e.what][2]}`, 'duo'); }
+      break;
+    }
+    case 'event': if (e.what === 'slide') { S('rumble'); if (loud) banner('The slope is giving way', 'Swim up.', 'bad'); } else if (loud && e.what === 'carcass') { hint('carcass', 'A carcass is sinking nearby. It may carry something new.'); } else if (loud && e.what === 'school') hint('school', sim.me.st.plant ? 'Dash through the pale sparks in a shoal, then sweep back for plankton.' : 'A shoal is passing through. Easy hunting, or good cover.'); break;
+    case 'shore': if (loud) { banner('Nothing here is bigger than you', sim.tier === LAST ? 'The way up is open. Swim to the light.' : 'The Cambrian is nearly over. Swim up to the light.'); S('grow'); } break;
+    case 'ice': if (!loud) break; preload(['u_ice']); if (e.on === 'wave') { S('dread'); if (set.shake) scene.cam.shake = 14; banner(e.n === 1 ? 'The ice' : `The ice: wave ${e.n}`, e.n === 1 ? 'The Ordovician is ending. The sea is freezing from above and dying from below, and everything in it is starving. Nothing is meant to live through this. Hold on until the crack opens.' : `Harder than the last. Stay between the ice and the dead water.`, 'terror'); }
+      else { S('grow'); const had = meta.ice ?? 0; meta.ice = Math.max(had, e.n); keepMeta(); const won = ICE_BOONS.filter((b) => b.n > had && b.n <= e.n); banner('A crack opens in the ice', `You lived through wave ${e.n}. Swim up through it and your line lives on. Or stay for wave ${e.n + 1}${(ICE_BOONS.find((b) => b.n > e.n) ? ': ' + ICE_BOONS.find((b) => b.n > e.n)!.n + ' waves opens ' + ICE_BOONS.find((b) => b.n > e.n)!.name.toLowerCase() + ' for every run' : '')}. The crack closes in 30 seconds.`); for (const b of won) setTimeout(() => toast(`<b>Opened for every run: ${b.name}</b> ${b.does}`, 'good'), 5000); } break;
+    case 'end': if (bot) sim.onward(); else { write(); if (e.last && sim.run) { const won = bury(true); film('last', () => grave(won)); } else if (e.last) film('last', () => ending(true)); else ending(false); } break;
+  }
+}
+function era(_t: number) { const T = sim.T, el = $('era'); el.innerHTML = `<small>${T.ma} million years ago · ${T.where}</small><h2>${T.title}</h2><p>${T.line}</p>${sim.tier || sim.sites[0] ? `<span>${T.twist}</span>` : ''}`; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); el.onanimationend = () => el.classList.remove('go'); }
+function banner(a: string, b: string, cls = '') { const el = $('banner'); el.className = cls; el.innerHTML = `<b>${a}</b><span>${b}</span>`; void el.offsetWidth; el.classList.add('go'); el.onanimationend = () => el.classList.remove('go'); }
+function toast(html: string, cls: string, paint?: (el: HTMLElement) => void) { const el = document.createElement('div'); el.className = 'toast ' + cls; el.innerHTML = html; paint?.(el); const box = $('toasts'); box.prepend(el); while (box.children.length > 2) box.lastElementChild!.remove(); setTimeout(() => el.classList.add('out'), 7500); setTimeout(() => el.remove(), 8200); }
+let hintT = 0; function hint(id: string, t: string, wait = 0) { if (bot || hinted.has(id) || !t) return; hinted.add(id); setTimeout(() => { const el = $('hint'); el.textContent = t; el.classList.add('on'); clearTimeout(hintT); hintT = window.setTimeout(() => el.classList.remove('on'), 6500); }, wait); }
+function portrait(x: CanvasRenderingContext2D, b: Beast, W: number, H: number) { const i = pic('a_' + b.id); if (!i) return; const k = Math.min(W * 0.94 / i.naturalWidth, H * 0.94 / i.naturalHeight); x.drawImage(i, (W - i.naturalWidth * k) / 2, (H - i.naturalHeight * k) / 2, i.naturalWidth * k, i.naturalHeight * k); }
+
+// ── HUD ──────────────────────────────────────────────────────────────────────
+let hudKey = '', armKey = '', lastDna = 0, eggKey = '', mutKey = '', laidAt = 0;
+function hud() {
+  eggs(); belt();
+  const s = sim, me = s.me, T = s.T, loose = Math.floor(s.dna - s.banked), hp = Math.max(0, me.hp), can = [...s.parts].some((p) => costOf(p, 1) <= s.dna) && s.dna - s.banked >= 15 || [...s.parts].some((p) => !editor.seen.has(p) && s.gen > 0 && !live(me.g).some((q) => q.k === p));
+  const k = [hp.toFixed(1), me.st.hp, Math.floor(s.dna), loose, s.tier, s.growth.toFixed(0), me.breath.toFixed(2), me.charge.toFixed(2), !!s.mate, can, s.shore, JSON.stringify(s.answers), pad.on].join(); boss(); if (k === hudKey) return; hudKey = k;
+  $('h-hpn').textContent = `${Math.ceil(hp * 10) / 10 % 1 ? hp.toFixed(1) : Math.ceil(hp)} / ${Math.round(me.st.hp)}`; $('h-grown').textContent = `${Math.floor(s.growth)} / ${Math.round(s.need)}`; { const n = Math.floor(s.dna), g = $('h-gene'); if (n > lastDna + 3) { g.classList.remove('up'); void g.offsetWidth; g.classList.add('up'); } lastDna = n; }
+  $('h-when').textContent = `${T.ma} Ma`; $('h-where').textContent = T.title; $('h-size').textContent = size(s.cm() * me.g.len);
+  $('h-hp').innerHTML = Array.from({ length: Math.max(Math.ceil(me.st.hp), Math.ceil(hp)) }, (_, i) => `<i${i >= me.st.hp ? ' class="fat"' : ''} style="--f:${clamp(hp - i, 0, 1)}"></i>`).join(''); $('h-hp').classList.toggle('low', hp <= me.st.hp * 0.34);
+  $('h-breath').style.width = me.breath * 100 + '%'; $('h-charge').parentElement!.hidden = true; $('h-charge').style.width = me.charge * 100 + '%';
+  $('h-grow').style.width = clamp(s.growth / s.need, 0, 1) * 100 + '%'; $('h-tiers').innerHTML = TIERS.map((_, i) => `<i class="${i < s.tier ? 'was' : i === s.tier ? 'now' : ''}"></i>`).join('');
+  $('h-dna').textContent = String(Math.floor(s.dna)); $('h-loose').textContent = loose > 0 && s.D.lose ? `${loose} not yet passed on` : ''; const m = $('h-mate'); m.innerHTML = s.shore ? 'Swim up to the light' : s.mate ? 'Find your mate' : `<kbd>${pad.on ? 'Y' : label(keys.mate)}</kbd> Call a mate`; m.classList.toggle('glow', can && !s.mate && !s.shore);
+}
+const KEYS: Record<Slot, () => string> = { l: () => pad.on ? 'A' : 'Left click', r: () => pad.on ? 'X' : 'Right click', q: () => pad.on ? 'LB' : label(keys.use1), x: () => pad.on ? 'RB' : label(keys.use2), auto: () => 'Automatic' };
+/** The weapons on buttons, with their button, darkened until they are ready again; and the stampede of a grazer. */
+function belt() {
+  const on = binds(sim.me.g), ks = (Object.keys(on) as PartKey[]).sort((a, b) => 'lrqxa'.indexOf(on[a]![0]) - 'lrqxa'.indexOf(on[b]![0])), k = ks.map((p) => p + on[p] + (live(sim.me.g).find((q) => q.k === p)?.f ?? 0)).join() + pad.on + label(keys.use1) + label(keys.use2), box = $('h-arms');
+  if (k !== armKey) { armKey = k; box.innerHTML = ''; for (const p of ks) { const d = document.createElement('div'), c = document.createElement('canvas'); d.className = 'arm'; c.width = c.height = 96; const x = c.getContext('2d')!; x.translate(48, 48); icon(x, p, 78, 0, live(sim.me.g).find((q) => q.k === p)?.f ?? 0); d.append(c); d.insertAdjacentHTML('beforeend', `<i></i><span>${KEYS[on[p]!]()}</span>`); d.title = partName(p); box.append(d); } }
+  ks.forEach((p, i) => { const d = box.children[i] as HTMLElement, r = ready(sim, p); d.style.setProperty('--r', String(r)); d.classList.toggle('ready', r >= 1); });
+  const g = sim.me.st.graze; $('h-ire').hidden = !g; if (g) { const full = sim.ire >= 1, run = sim.rush > 0; $('h-ire').classList.toggle('full', full || run); $('h-ire-t').textContent = run ? 'Stampede!' : full ? 'Stampede ready: dash' : 'Stampede: graze to fill it'; $('h-ire').querySelector<HTMLElement>('.bar i')!.style.width = (run ? sim.rush / (sim.m('herd') ? 9 : 4.5) : sim.ire) * 100 + '%'; }
+}
+
+// ── The moment of something new ──────────────────────────────────────────────
+interface Moment { part?: PartKey; lost?: PartKey; from?: string; batch?: Batch; plan?: BodyPlan }
+let moments: Moment[] = [], moment: Moment | null = null, momentT = 0, momentAt = 0, asked = false;
+const pics = (n: number, part: PartKey, dark = false) => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d')!; x.translate(n / 2, n / 2); if (dark) x.filter = 'brightness(0) invert(.75) opacity(.34)'; icon(x, part, n * 0.8); return c; };
+/** A new part, or a whole batch of new things: the sea stops for it. */
+function openMoment(m: Moment) {
+  moment = m; momentT = 0; momentAt = performance.now(); leftQ = dashQ = shockQ = false; $('moment').hidden = false; const el = $('m-text');
+  if (m.batch) {
+    const b = m.batch; au.sfx.open(); el.innerHTML = `<small>${b.deed.text}: done</small><h2>${b.name}</h2><p>${b.line} From now on these can turn up in every game:</p><div class="things"></div>`; const box = el.querySelector('.things')!; for (const p of b.parts) { const f = document.createElement('figure'); f.append(pics(140, p)); f.insertAdjacentHTML('beforeend', `<figcaption>${partName(p)}</figcaption>`); box.append(f); } for (const k of inBatch(b.key)) box.insertAdjacentHTML('beforeend', `<figure>${mu(k)}<figcaption>${MUT[k].name}</figcaption></figure>`); return;
+  }
+  if (m.plan) { const b = BEAST[m.plan.beast]; preload(['a_' + b.id]); au.sfx.open(); el.innerHTML = `<small>Your body has become</small><h2>${m.plan.name}</h2><p>${m.plan.does}</p><p class="dim">The plan of ${b.name}, ${b.ma} million years ago. Body plans found: ${meta.plans!.length} of ${BODY_PLANS.length}.</p>`; return; }
+  const p = PART[m.part!], fit = sim.run ? sim.run.muts.filter((k) => BONDS[k].with.includes(p.key)).slice(0, 3) : []; au.sfx.find(); el.innerHTML = `<small>${m.from && BEAST[m.from] ? `Eaten for the first time, ${BEAST[m.from].name} gave your line` : [...sim.parts].length < 12 ? 'A new part for your body' : 'New part'}</small><h2>${p.name}</h2><p>${p.does}</p>${fit.length ? `<div class="bonds">${fit.map((k) => `<span class="b">${mu(k)} ${MUT[k].name}: ${BONDS[k].does}</span>`).join('')}</div>` : ''}<p class="dim">${m.lost ? `Unused too long, your line has lost: ${partName(m.lost).toLowerCase()}. ` : ''}Call a mate (${pad.on ? 'Y' : label(keys.mate)}) to put it on.</p>`;
+}
+const MOMENT = () => moment?.batch ? 6 : moment?.plan ? 4.6 : 3.4;
+function skipMoment() { if (moment && performance.now() - momentAt > 450) momentT = Math.max(momentT, MOMENT() - 0.25); }
+function drawMoment(dt: number) {
+  momentT += dt; const L = MOMENT(), el = $('moment'); el.style.opacity = String(clamp((L - momentT) / 0.25, 0, 1)); if (momentT >= L) { moment = null; el.hidden = true; el.style.opacity = ''; leftQ = dashQ = shockQ = false; scene.ring(sim.me.spine[4].x, sim.me.spine[4].y, 240, '#ffe08a'); scene.bits(sim.me.spine[4].x, sim.me.spine[4].y, '#ffe08a', 22, 260); return; }
+  const k = $<HTMLCanvasElement>('m-cv'), x = k.getContext('2d')!, t = momentT, W = k.width, H = k.height; x.clearRect(0, 0, W, H); x.save(); x.translate(W / 2, H / 2); const pop = t < 0.42 ? 1 + 2.2 * Math.pow(1 - t / 0.42, 2) * (t < 0.06 ? 0 : 1) : 1 + 0.03 * Math.sin(t * 3); x.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283 + t * 0.22 * (i % 2 ? 1 : -0.6), R = (i % 2 ? 370 : 290) * Math.min(1, t * 4), w = i % 2 ? 0.07 : 0.13, g = x.createRadialGradient(0, 0, 30, 0, 0, R); g.addColorStop(0, 'rgba(255,214,120,.42)'); g.addColorStop(1, 'rgba(255,190,90,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, a - w, a + w); x.fill(); }
+  for (const [d, w] of [[0, 16], [0.13, 7]] as const) { const q = clamp((t - d) / 0.8, 0, 1); if (q > 0 && q < 1) { x.strokeStyle = `rgba(255,240,200,${1 - q})`; x.lineWidth = w * (1 - q); x.beginPath(); x.arc(0, 0, 60 + 330 * (1 - (1 - q) ** 3), 0, 7); x.stroke(); } }
+  for (let i = 0; i < 46; i++) { const a = i * 2.39996, sp = 120 + (i * 61) % 260, q = clamp(t / (0.9 + i % 5 * 0.28), 0, 1); if (q >= 1) continue; const r = 40 + sp * (1 - (1 - q) ** 2); x.fillStyle = `rgba(255,${200 + i % 50},${120 + i % 100},${1 - q})`; x.beginPath(); x.arc(Math.cos(a) * r, Math.sin(a) * r + q * q * 40, 5 * (1 - q) + 1, 0, 7); x.fill(); }
+  const g = x.createRadialGradient(0, 0, 10, 0, 0, 230); g.addColorStop(0, `rgba(255,236,180,${t < 0.16 ? 1 : 0.4})`); g.addColorStop(1, 'rgba(255,200,90,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 230, 0, 7); x.fill(); x.globalCompositeOperation = 'source-over'; x.scale(pop, pop);
+  if (moment!.part) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 24; icon(x, moment!.part, 270, t); } else if (moment!.plan) { x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 18; drawBody(x, { ...straight(sim.me.g, 0, 10, 400 / Math.max(1, sim.me.g.len), t * 4), amp: 0.03 }, sim.tier); } else { const ps = moment!.batch!.parts, n = ps.length || 1; if (ps.length) ps.forEach((p, i) => { x.save(); x.translate((i - (n - 1) / 2) * 230, 0); icon(x, p, 215, t); x.restore(); }); else { x.font = '400 150px "Palatino Linotype", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#ffe9b8'; x.fillText('✦', 0, 50); } } x.restore();
+}
+/** The first time there is enough to change with, and nobody was ever called. */
+function askMate() {
+  asked = true; leftQ = dashQ = shockQ = false; $('a-text').innerHTML = `You have <b>${Math.floor(sim.dna)} DNA</b> and have never called a mate. Mating is how you change: a partner answers, you follow the calls to it, and then you design the body your children get. The parts you found go on there.`; $('a-go').innerHTML = `Call a mate <kbd>${pad.on ? 'A' : label(keys.mate)}</kbd>`; const k = $<HTMLCanvasElement>('a-pic'), x = k.getContext('2d')!; sea(x, k, sim.T.bg);
+  x.strokeStyle = '#ffc07a'; x.lineCap = 'round'; for (let i = 0; i < 4; i++) { x.globalAlpha = 0.85 - i * 0.18; x.lineWidth = 9 - i * 1.6; x.beginPath(); x.arc(230, 150, 120 + i * 52, -0.5, 0.5); x.stroke(); } x.globalAlpha = 1; const b = PLAN[sim.me.g.plan].beast; if (sim.me.g.first) { const id = began(sim.me.g).beast; drawBeast(x, id, 190, 150, Math.min(250, 170 / RATIO[id]), 1); drawBeast(x, id, 620, 150, Math.min(190, 130 / RATIO[id]), 2); } else { void b; drawBody(x, { ...straight(sim.me.g, 190, 150, 230, 1), amp: 0.04 }, sim.tier); drawBody(x, { ...straight(sim.me.g, 620, 150, 170, 2), amp: 0.04, roll: -1 }, sim.tier); }
+  show('ask'); $('a-go').focus(); point($('a-go'));
+}
+$('a-go').onclick = () => { show('play'); last = performance.now(); callMate(); leftQ = dashQ = false; }; $('a-no').onclick = () => { au.sfx.ui(); show('play'); last = performance.now(); leftQ = dashQ = false; };
+
+/** A mutation as a small round picture. */
+const mu = (k: MutKey, on = false, n = '') => `<span class="mu${on ? ' on' : ''}" style="background-image:url(art/m_${k}.webp)" title="${MUT[k].name}: ${MUT[k].gift}">${n ? `<i>${n}</i>` : ''}</span>`;
+/** The clutch, and what the line has become; lit while it is doing something. */
+function eggs() {
+  const r = sim.run, t = sim.t, me = sim.me, low = me.hp < me.st.hp / 3; $('h-line').hidden = $('h-muts').hidden = !r; const y = sim.helpers, yk = y + ' ' + sim.gen; if (yk !== youngKey) { youngKey = yk; $('h-young').hidden = !y && sim.gen < 2; $('h-young').innerHTML = `<div class="lab"><span>Young</span><b>${y ? `${'<i></i>'.repeat(y)} +${y * 5}% DNA` : 'none left'}</b></div>`; } if (!r) return;
+  const e = r.eggs + '/' + sim.eggRoom; if (e !== eggKey) { eggKey = e; $('h-eggs').innerHTML = Array.from({ length: Math.max(sim.eggRoom, r.eggs) }, (_, i) => `<img src="art/u_egg.webp" alt="" class="${i >= r.eggs ? 'gone' : i === r.eggs - 1 && performance.now() - laidAt < 900 ? 'new' : ''}">`).join('') + (r.eggs ? '' : '<span>This is the last</span>'); }
+  const lit: Partial<Record<MutKey, string>> = { ...(t.stack ? { blood: String(t.stack) } : {}), ...(t.toxin > 0 ? { toxin: ' ' } : {}), ...(sim.hidden ? { still: ' ' } : {}), ...(t.spark <= 0 ? { static: ' ' } : {}), ...(low || t.rage > 0 ? { cornered: ' ' } : {}), ...(t.chain > 3 && t.meal > 0 ? { frenzy: 'x' + (0.67 + t.chain / 12).toFixed(1) } : {}), ...(me.hp > me.st.hp ? { fat: ' ' } : {}), ...(r.tail < sim.tier ? { tail: ' ' } : {}), ...(t.calm > 5 && me.hp < me.st.hp ? { regrow: ' ' } : {}), ...(sim.pair('reef') || me.y < 0 ? { sun: ' ' } : {}) };
+  const k = r.muts.join() + JSON.stringify(lit); if (k !== mutKey) { mutKey = k; $('h-muts').innerHTML = r.muts.map((m) => mu(m, lit[m] !== undefined, (lit[m] ?? '').trim())).join(''); }
+}
+let seaKey = '', youngKey = '';
+/** The giant in front of you, and what the sea has grown against you. */
+function boss() {
+  const n = sim.npcs.find((q) => q.apex && q.seen > 0 && q.hp > 0), el = $('h-boss'), k = JSON.stringify(sim.answers); el.hidden = !n;
+  if (n) { const spent = n.state === 'tired' || n.stun > 0; el.classList.toggle('spent', spent); el.querySelector('b')!.textContent = n.b.name; el.querySelector<HTMLElement>('.bar i')!.style.width = clamp(n.hp / n.max, 0, 1) * 100 + '%'; el.querySelector('span')!.textContent = spent ? 'Spent. Bite now.' : FIGHTS[STYLE[n.b.id]]; }
+  if (k === seaKey) return; seaKey = k; const box = $('h-sea'); box.innerHTML = ''; for (const a of Object.keys(sim.answers) as AnswerKey[]) { const d = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 72; const x = c.getContext('2d')!; x.translate(36, 36); icon(x, ANSWER[a].icon, 56); d.title = ANSWER[a].beat; d.append(c); d.insertAdjacentHTML('beforeend', `<span>${ANSWER[a].name}</span><i class="lv">${'●'.repeat(sim.has(a))}</i>`); box.append(d); }
+}
+let over: Mode = 'play'; const unpause = () => { if (over === 'draft' && sim.run?.draft) drafting(); else if (over === 'fork' && sim.fork) choose(); else show('play'); over = 'play'; };
+let askedAt = 0, fresh: MutKey[] = [];
+/** What is said when a terror comes, how to live, and what is known. */
+const DREADS: Record<TerrorKey, [string, string, string]> = {
+  pass: ['Something enormous is coming', 'Stay away from its mouth: it swallows whole.', 'Aegirocassis strained the water like a whale, and was two meters long. Nothing this big has been found.'],
+  maw: ['The floor is moving', 'It comes up where the sand trembles. Get out from over it.', 'Omnidens is known from its mouth alone.'],
+  arms: ['Something is reaching down', 'Stay out from under the shadow.', 'No fossil this big has been found. Most animals never leave one.'],
+  stare: ['The light is going', 'Something is looking for you. When its eyes open, do not move.', 'Some hunters of that sea had sixteen thousand lenses in each eye.'],
+  chase: ['Swim', 'It is faster than it looks. Keep dashing, and do not turn back.', 'No fossil this big has been found. Most animals never leave one.'],
+};
+const ASK = { birth: ['Something in this egg is different', 'Every mutation gives something and takes something. It stays with your line to the end.'], sea: ['You have outgrown this sea', 'And your line is not what it was when it came here.'], giant: ['You ate the giant', 'Something of it stays with you. What giants leave is rarer than most.'], relict: ['You ate your own', 'What that line had become, yours can become as well.'], rare: ['Two giants, and you are still here', 'The eggs come out strange this time.'] } as const;
+/** One of three, or none. The sea waits. */
+function drafting() {
+  const d = sim.run!.draft!; askedAt = performance.now(); over = 'play'; $('d-head').textContent = ASK[d.from][0]; $('d-sub').textContent = ASK[d.from][1]; const box = $('d-picks'); box.innerHTML = ''; const has = new Set<string>(sim.run!.muts);
+  for (const k of d.picks) {
+    const m = MUT[k], b = document.createElement('button'); b.className = 'pick' + (m.rare ? ' rare' : ''); b.dataset.m = k; const makes = pairOf(k, has).map((p) => `<p class="makes">With ${MUT[p.of.find((q) => q !== k)!].name.toLowerCase()} it becomes <b>${p.name}</b>. ${p.does}</p>`).join('');
+    b.innerHTML = `<div class="art" style="background-image:url(art/m_${k}.webp)"></div><div class="txt"><h3>${m.name}</h3><p class="gift">${m.gift}</p><p class="price">${m.price}</p><div class="bond"></div>${makes}<p class="sci">${m.science}</p></div>`; b.querySelector('.bond')!.append(...fitting(k)); b.onclick = () => settle(k); box.append(b);
+  }
+  $('d-pass').textContent = `Let it pass for ${sim.pass} DNA`; $('d-pass').onclick = () => settle(null); const ag = $<HTMLButtonElement>('d-again'); ag.textContent = `Look again for ${sim.redeal} DNA`; ag.disabled = sim.dna < sim.redeal; ag.onclick = () => { if (performance.now() - askedAt < 450 || !sim.deal2()) return; au.sfx.grow(); sim.evs = sim.evs.filter((e) => e.k !== 'draft'); drafting(); write(); }; have($('d-have'), false); show('draft'); point(box.children[1] ?? box.firstElementChild);
+}
+function settle(k: MutKey | null) {
+  if (!sim.run?.draft || performance.now() - askedAt < 450) return; au.sfx.ui(); sim.take(k); dashQ = shockQ = false; down.clear(); last = performance.now();
+  if (sim.run.draft) { sim.evs = sim.evs.filter((e) => e.k !== 'draft'); drafting(); } else if (sim.fork) choose(); else show('play'); write();
+}
+/** The parts a mutation works with: lit when they are on the body, plain when the line has them, dark when they are still to be found. */
+function fitting(k: MutKey): HTMLElement[] {
+  const g = sim.me.g, q = bondOf(k, g), B = BONDS[k], row = document.createElement('div'), p = document.createElement('p'); row.className = 'ps'; const on = (x: PartKey) => live(g).some((y) => y.k === x);
+  if (k !== 'junk') for (const x of [...B.with].sort((a, b) => +on(b) - +on(a) || +sim.parts.has(b) - +sim.parts.has(a)).slice(0, 6)) { const s = document.createElement('span'), have = sim.parts.has(x); s.className = on(x) ? 'worn' : have ? 'have' : ''; s.title = have || on(x) ? partName(x) : 'A part you have not found'; s.append(pics(72, x, !have && !on(x))); row.append(s); }
+  p.innerHTML = `${q ? '<span class="now">With what you wear:</span>' : 'With any of these:'} ${B.does}`; return k === 'junk' ? [p] : [row, p];
+}
+/** What this line has become: as pictures, or in words for the pause screen. */
+function have(box: HTMLElement, words: boolean) {
+  const r = sim.run; box.innerHTML = !r || bot ? '' : words ? (r.muts.length ? '<h2>What your line has become</h2>' : '') + sim.pairs.map((p) => `<div class="mline duo"><b>${p.name}</b><p>${MUT[p.of[0]].name} and ${MUT[p.of[1]].name.toLowerCase()}. ${p.does}</p></div>`).join('') + r.muts.map(line).join('') : r.muts.map((m) => mu(m)).join('');
+}
+const line = (k: MutKey) => `<div class="mline">${mu(k)}<div><b>${MUT[k].name}</b><p>${MUT[k].gift} <span class="price">${MUT[k].price}</span></p><p class="fit">${!bot && sim.bond(k) ? '<b>Working with your parts:</b>' : `With ${BONDS[k].with.slice(0, 4).map((p) => PART[p].name.toLowerCase()).join(', ')}:`} ${BONDS[k].does}</p></div></div>`;
+
+// ── The end of a line ────────────────────────────────────────────────────────
+/** Writes the line into the record of lost ones, and opens what it earned. */
+function bury(won: boolean): Relict {
+  const r = sim.run!, used = new Set(meta.lines.map((l) => l.name)), from = began(sim.me.g).name, names = KIN_NAMES.map((n) => `${from} ${n}`), free = names.filter((n) => !used.has(n)), name = (free.length ? free : names)[Math.floor(Math.random() * (free.length || names.length))];
+  const line: Relict = { g: cloneGenome(sim.me.g), tier: sim.tier, muts: [...r.muts], name, by: r.by, at: sim.T.title, gens: sim.gen, won, level: r.level, min: sim.time / 60 }; meta.lines.unshift(line); meta.lines = meta.lines.slice(0, 24); meta.runs++; meta.far = Math.max(meta.far, sim.tier + (won ? 1 : 0)); rung = false;
+  if (won) { meta.wins++; if (r.level >= meta.top && meta.top < LADDER.length - 1) { meta.top = r.level + 1; rung = true; } } keepMeta(); localStorage.removeItem(RUN); localStorage.setItem(BOOK, JSON.stringify(book)); return line;
+}
+let rung = false;
+const fossil = (k: HTMLCanvasElement, l: Relict, size: number) => { const x = k.getContext('2d')!; preload(BODY_ART).then(() => { x.clearRect(0, 0, k.width, k.height); x.filter = 'sepia(.75) saturate(.75) brightness(.92) contrast(1.15) drop-shadow(0 5px 5px rgba(0,0,0,.75))'; drawBody(x, { ...straight(l.g, k.width / 2, k.height / 2, size), amp: 0.05, look: new Set(l.muts) }, l.tier); x.filter = 'none'; }); };
+function grave(l: Relict) {
+  const T = sim.T; fossil($<HTMLCanvasElement>('g-body'), l, 640 / Math.max(1, l.g.len)); $('g-name').textContent = l.name; $('g-when').textContent = l.won ? `Still swimming, ${T.ma} million years ago` : `Extinct, ${T.ma} million years ago`;
+  $('g-how').textContent = l.won ? 'The ice drank the sea, some 85 of every hundred kinds of sea animal died out, and this one did not.' : `${/^(the|toxic)/.test(l.by) ? l.by[0].toUpperCase() + l.by.slice(1) : l.by} ate the last of them at ${T.title}. ${l.tier >= 7 ? 'They had outlived the whole Cambrian.' : l.tier >= 4 ? 'They had come a long way from the garden.' : 'Most lines end like this, and early.'}`.replace(/^(The (?:dead water|ice|mudslide|open air)|Toxic algae) ate/, '$1 killed');
+  $('g-nums').innerHTML = [[`${l.tier + 1} of 11`, 'seas'], [Math.round(l.min) + ' min', 'swimming'], [String(l.gens), 'generations'], [String(sim.kills), 'animals killed'], [LADDER[l.level].name, 'ladder']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  $('g-muts').innerHTML = sim.pairs.map((p) => `<div class="mtag duo"><b>${p.name}</b></div>`).join('') + l.muts.map((m) => `<div class="mtag">${mu(m)}<b>${MUT[m].name}</b></div>`).join('');
+  $('g-new').innerHTML = (rung ? `<div class="mline duo"><small>The ladder goes on</small><br><b>${LADDER[l.level + 1].name}</b><p>${LADDER[l.level + 1].rule}</p></div>` : '') + freshB.map((b) => `<div class="mline duo"><small>Opened by this line</small><br><b>${b.name}</b><p>${[...b.parts.map(partName), ...inBatch(b.key).map((k) => MUT[k].name)].join(', ')}</p></div>`).join('') + fresh.map((k) => `<div class="mline">${mu(k)}<div><small>Found by this line</small><br><b>${MUT[k].name}</b><p>${MUT[k].gift}</p></div></div>`).join('');
+  if (rung) step = l.level + 1; $('g-again').textContent = `Lay another ${START[plan]?.name ?? 'egg'}`; $('g-again').onclick = () => { au.sfx.ui(); counted = true; $('s-go').click(); }; $('g-other').onclick = () => { counted = true; cards(); show('start'); }; $('g-title').onclick = () => $('p-quit').click(); $('g-lines').onclick = () => openLines('grave'); au.sfx.grow(); show('grave'); point($('g-again'));
+}
+/** Every mutation there is, how to find the rest, what they make together, and the lines that are gone. */
+function openLines(from: Mode) {
+  before = from; const got = opened(meta.feats, meta.batches), box = $('n-list'); $('n-count').textContent = `${meta.batches!.length} of ${BATCHES.length} sets, ${STARTS.filter((s) => !shut(s.id)).length} of ${STARTS.length} animals and ${got.length} of ${MUTS.length} mutations open. ${meta.runs} ${meta.runs === 1 ? 'line' : 'lines'}, ${meta.wins} still swimming.`;
+  box.innerHTML = `<h3>New things for evolution to use<span>Each set opens for good, in every kind of game, when its deed is done.</span></h3><div class="batches"></div><h3>From the ice<span>The end of the Ordovician, in the last sea of a run. Waves lived through in one run, at best: ${meta.ice ?? 0}.</span></h3><div class="batches">${ICE_BOONS.map((b) => `<div class="batch${(meta.ice ?? 0) >= b.n ? ' got' : ''}"><h4>${b.name}</h4><p>${b.does}</p><p class="need">${(meta.ice ?? 0) >= b.n ? 'Open' : `Live through ${b.n} ${b.n === 1 ? 'wave' : 'waves'} of the ice`}</p></div>`).join('')}</div><h3>Animals to begin as<span>Any games together count.</span></h3><div class="batches">${STARTS.filter((s) => shut(s.id)).map((s) => `<div class="batch"><h4><i>${s.name}</i></h4><p class="need">${DEEDS[s.id].text}. ${done(DEEDS[s.id])} of ${DEEDS[s.id].n}</p>${meter(DEEDS[s.id])}</div>`).join('') || '<p>Every one of them is open.</p>'}</div><h3>Body plans<span>Made in the egg, from what a body is made of, what lies over it and what runs along it. ${(meta.plans ?? []).length} of ${BODY_PLANS.length} found.</span></h3><div class="batches">${BODY_PLANS.map((p) => `<div class="batch${meta.plans?.includes(p.key) ? ' got' : ''}"><h4>${p.name}</h4><p>${p.does}</p><p class="need">${(Object.entries(p.need) as [Layer, string[] | null][]).filter(([, w]) => w).map(([l, w]) => BUILD[l + ':' + w![0]].name).join(' + ')}</p></div>`).join('')}</div><h3>Mutations<span>They only add choices. No line starts stronger than the first one did.</span></h3><div class="mgrid">${[...MUTS].sort((a, b) => +got.includes(b.key) - +got.includes(a.key)).map((m) => got.includes(m.key) ? line(m.key) : `<div class="mline shut">${mu(m.key).replace(/title="[^"]*"/, '')}<div><b>Not found yet</b><p>${m.feat ? FEATS[m.feat] : BATCHES.find((b) => b.key === m.batch)!.deed.text}.</p></div></div>`).join('')}</div><h3>What two of them make</h3><div class="mgrid">${PAIRS.map((p) => p.of.every((k) => got.includes(k)) ? `<div class="mline duo"><b>${p.name}</b><p>${MUT[p.of[0]].name} and ${MUT[p.of[1]].name.toLowerCase()}. ${p.does}</p></div>` : '<div class="mline duo shut"><b>Not found yet</b><p>One half of it is still missing.</p></div>').join('')}</div><h3>Lost lines<span>${meta.lines.some((l) => !l.won) ? 'One of these may still be out there when you start again.' : 'None yet.'}</span></h3><div class="lost"></div>`;
+  const sets = box.querySelector('.batches')!; for (const b of BATCHES) { const open = meta.batches!.includes(b.key), d = document.createElement('div'); d.className = 'batch' + (open ? ' got' : ''); d.innerHTML = `<h4>${b.name}</h4><p>${b.line}</p><div class="row"></div><p class="need">${open ? 'Open' : `${b.deed.text}. ${done(b.deed)} of ${b.deed.n}`}</p>${open ? '' : meter(b.deed)}`; const r = d.querySelector('.row')!; for (const p of b.parts) { const f = document.createElement('figure'); f.title = PART[p].does; f.append(pics(110, p, !open)); f.insertAdjacentHTML('beforeend', `<figcaption>${partName(p)}</figcaption>`); r.append(f); } for (const k of inBatch(b.key)) r.insertAdjacentHTML('beforeend', `<figure>${mu(k)}<figcaption>${MUT[k].name}</figcaption></figure>`); sets.append(d); }
+  const row = box.querySelector('.lost')!; for (const l of meta.lines) { const d = document.createElement('div'), k = document.createElement('canvas'); k.width = 360; k.height = 170; d.append(k); d.insertAdjacentHTML('beforeend', `<b>${l.name}</b><small>${l.won ? 'Outlived the Ordovician' : `Reached ${l.at ?? TIERS[l.tier].title}. Ended by ${l.by}`}</small><small>${LADDER[l.level].name}, ${Math.round(l.min)} min, ${l.muts.length} mutations</small>`); row.append(d); fossil(k, l, 210 / Math.max(1, l.g.len)); }
+  show('lines');
+}
+$('n-back').onclick = () => show(before);
+/** Two or three real places, and what each would cost and give. */
+function choose() {
+  askedAt = performance.now(); const box = $('f-ways'); box.innerHTML = ''; box.className = sim.fork!.length > 2 ? 'three' : ''; show('fork'); preload([...new Set(sim.fork!.flatMap((w) => tierArt(sim.tier + 1, w.site)))]);
+  for (const w of sim.fork!) {
+    const T = SITES[sim.tier + 1][w.site], G = BEAST[w.giant], b = document.createElement('button'); b.className = 'way'; const here = [...new Set([...T.small, ...T.peers, ...T.hunters, w.giant])], fresh = here.filter((i) => !book[i]).length, count = (p: PartKey) => here.filter((i) => BEAST[i].parts.includes(p)).length, age = ageOf(T), dawn = age > ageOf(sim.T), want = [...new Set(here.flatMap((i) => BEAST[i].parts))].filter((p) => !sim.parts.has(p) && PART_AGE[p][0] <= age && !sim.shut.has(p)).sort((x, y) => (dawn ? +(PART_AGE[y][0] === age) - +(PART_AGE[x][0] === age) : 0) || count(y) - count(x)).slice(0, 8);
+    const k = document.createElement('canvas'); k.className = 'sea'; k.width = 900; k.height = 400; b.append(k); b.insertAdjacentHTML('beforeend', `<div class="txt"><small>${T.ma} million years ago · ${T.where}</small><h3>${T.title}</h3><p class="line">${T.line}</p><p class="twist">${T.twist}</p>${w.cond && w.cond !== 'calm' ? `<div class="year"><b>${COND[w.cond].name}</b><span class="risk">${COND[w.cond].risk}</span><span class="prize">${COND[w.cond].prize}</span></div>` : sim.run ? `<div class="year"><b>${COND.calm.name}</b><span>Nothing out of the way.</span></div>` : ''}${dawn ? `<p class="dawn">A new age: <b>${AGES[age].title}</b>. ${newIn(age).filter((p) => want.includes(p)).length} kinds of part are new here.</p>` : ''}<p>Ruled by <i>${G.name}</i>, ${size(G.cm)} long. ${fresh ? `${fresh} animals here are not in your book.` : 'You have eaten everything here before.'}</p><div class="got"><span>${want.length ? 'Parts you lack:' : 'You have every part found here.'}</span></div></div>`);
+    for (const p of want) { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d')!; x.translate(48, 48); icon(x, p, 76); c.title = partName(p) + (dawn && PART_AGE[p][0] === age ? ' (new in this age)' : ''); if (dawn && PART_AGE[p][0] === age) c.className = 'new'; /* Pointing at a part names it on the card itself: a tooltip comes late and never with a pad. */ const lab = b.querySelector('.got span')!, was = lab.textContent; c.onpointerenter = () => { lab.innerHTML = '<b>' + partName(p) + '</b>: ' + PART[p].does; }; c.onpointerleave = () => { lab.textContent = was; }; b.querySelector('.got')!.append(c); }
+    preload(['bg_' + T.bg, 'a_' + G.id, ...T.peers.slice(0, 2).map((i) => 'a_' + i)]).then(() => { const x = k.getContext('2d')!; sea(x, k, T.bg); x.save(); x.filter = 'brightness(.12) opacity(.8) blur(2px)'; const L = Math.min(620, 330 / RATIO[G.id]); drawBeast(x, G.id, 560, 175, L, 1); x.restore(); T.peers.filter((i) => BEAST[i].life !== 'fixed').slice(0, 2).forEach((i, n) => { drawBeast(x, i, 150 + n * 130, 270 + n * 45, Math.min(130, 90 / RATIO[i]), n); }); });
+    b.onclick = () => { if (!sim.fork || performance.now() - askedAt < 350) return; au.sfx.ui(); const was = ageOf(sim.T); sim.go(w); dashQ = shockQ = false; last = performance.now(); if (ageOf(sim.T) > was) dawnOf(ageOf(sim.T), true); else show('play'); }; box.append(b);
+  }
+  point(box.firstElementChild);
+}
+/** Into a new age: its film the first time (any click skips it), then what has just evolved here and which animals carry it. */
+const seen = (f: string) => localStorage.getItem('arms-race.film.' + f) === '1' || (f === 'ordovician' && localStorage.getItem('arms-race.ordovician') === '1');
+function dawnOf(a: Age, withFilm: boolean) {
+  const A = AGES[a]; if (withFilm && !seen(A.film)) { film(A.film, () => { localStorage.setItem('arms-race.film.' + A.film, '1'); dawnOf(a, false); }); return; }
+  const T = sim.T, here = [...new Set([...T.small, ...T.peers, ...T.hunters, T.apex, ...T.fixed])], parts = newIn(a).filter((p) => here.some((i) => BEAST[i]?.parts.includes(p)));
+  const old = a > 0 ? (Object.keys(PART_AGE) as PartKey[]).filter((p) => PART_AGE[p][1] && PART_AGE[p][0] < a && sim.parts.has(p)).length : 0;
+  $('ag-when').textContent = A.when; $('ag-title').textContent = A.title; $('ag-line').textContent = A.line;
+  $('ag-have').textContent = old ? `You bring ${old} kinds of part from the ages before. These are new:` : 'New here:';
+  const box = $('ag-parts'); box.innerHTML = ''; box.classList.toggle('many', parts.length > 12);
+  for (const p of parts) { const who = here.filter((i) => BEAST[i]?.parts.includes(p)).map((i) => BEAST[i].name), d = document.createElement('div'); d.className = 'part'; d.title = PART_AGE[p][1]; const k = document.createElement('canvas'); k.width = k.height = 96; const x = k.getContext('2d')!; x.translate(48, 48); icon(x, p, 76); d.append(k); d.insertAdjacentHTML('beforeend', `<div><b>${partName(p)}</b><span>${PART[p].does}</span><small>${PART_AGE[p][1]} Here: ${who.slice(0, 3).join(', ')}.</small></div>`); box.append(d); }
+  $('ag-film').hidden = !seen(A.film); $('ag-film').onclick = () => { au.sfx.ui(); film(A.film, () => dawnOf(a, false)); };
+  $('ag-go').onclick = () => { au.sfx.ui(); dashQ = shockQ = false; last = performance.now(); show('play'); scene.snap(sim); };
+  show('age'); point($('ag-go'));
+}
+/** Arrows at the edge of the screen: your mate, a part, the shore, and what your antennae smell. */
+function marks() {
+  const W = cv.width, H = cv.height, r = devicePixelRatio, me = sim.me; c.setTransform(1, 0, 0, 1, 0, 0);
+  const arrow = (x: number, y: number, col: string, big: number, a = 1) => { const p = scene.toScreen(x, y), m = 46 * r; if (p.x > m && p.x < W - m && p.y > m && p.y < H - m) return; const an = Math.atan2(p.y - H / 2, p.x - W / 2), k = Math.min((W / 2 - m) / Math.abs(Math.cos(an) || 1e-6), (H / 2 - m) / Math.abs(Math.sin(an) || 1e-6)), z = big * r; c.save(); c.globalAlpha = a; c.translate(W / 2 + Math.cos(an) * k, H / 2 + Math.sin(an) * k); c.rotate(an); c.fillStyle = col; c.strokeStyle = 'rgba(2,12,16,.7)'; c.lineWidth = 2 * r; c.beginPath(); c.moveTo(z, 0); c.lineTo(-z * 0.7, -z * 0.7); c.lineTo(-z * 0.3, 0); c.lineTo(-z * 0.7, z * 0.7); c.closePath(); c.stroke(); c.fill(); c.restore(); };
+  if (sim.mate) arrow(sim.mate.x, sim.mate.y, '#ffc07a', 17); if (sim.shore) arrow(me.x, -1600, '#f2fff6', 19); for (const f of sim.food) if (f.kind === 'part') arrow(f.x, f.y, '#ffe08a', 13);
+  if (me.st.smell) { const near = (x: number, y: number) => 1 - Math.hypot(x - me.x, y - me.y) / me.st.smell; const hs = sim.npcs.filter((n) => n.b.hunts && near(n.x, n.y) > 0).sort((a, b) => near(b.x, b.y) - near(a.x, a.y)).slice(0, 3); for (const n of hs) { const k = near(n.x, n.y); arrow(n.x, n.y, n.state === 'hunt' || n.state === 'lunge' ? '#ff5a46' : '#c9574a', n.apex ? 15 : 10, 0.35 + k * 0.65); } let b: { x: number; y: number } | null = null, bd = 1e9; for (const f of sim.food) if (f.kind === 'meat' ? me.st.meat : f.kind !== 'part' && me.st.plant && f.val > 1) { const d = Math.hypot(f.x - me.x, f.y - me.y); if (d < bd && d < me.st.smell) { bd = d; b = f; } } if (b) arrow(b.x, b.y, '#b9dc6a', 9, 0.8); }
+}
+
+// ── The card for a first kill ────────────────────────────────────────────────
+let queue: Beast[] = [], cardT = 0, openAt = 0, shown: Beast | null = null, back: Mode = 'play';
+const lives = (t: Tier, id: string) => [...t.small, ...t.peers, ...t.hunters, ...t.giants, ...t.fixed].includes(id);
+const home = (b: Beast) => { const i = TIERS.findIndex((t) => lives(t, b.id)); return i >= 0 ? i : SITES.findIndex((p) => p.some((t) => lives(t, b.id))); };
+const place = (b: Beast) => TIERS.find((t) => lives(t, b.id)) ?? SITES.flat().find((t) => lives(t, b.id)) ?? TIERS[0];
+const ways = (b: Beast) => b.hunts ? 'Hunter' : b.life === 'fixed' ? 'Rooted to the sea floor' : b.life === 'drift' ? 'Drifter' : b.life === 'crawl' ? 'Walks or crawls' : 'Swimmer';
+/** Everything the game has to say about one animal. From a kill it pauses the sea; from the species book it opens over it. */
+/** Organs the first of a kind gave, to be told on its card. */
+const gifts = new Map<string, { part: PartKey; lost?: PartKey }>();
+function openCard(b: Beast, from: Mode) {
+  const gift = from === 'play' ? gifts.get(b.id) : undefined; gifts.delete(b.id);
+  shown = b; back = from; openAt = performance.now(); const log = book, got = BEASTS.filter((x) => log[x.id]).length, me = from === 'play' ? sim.cm() * sim.me.g.len : 0, k = me ? b.cm / me : 0; preload(['a_' + b.id, ...(b.hunts ? ['e_' + b.id] : [])]);
+  $('c-text').innerHTML = `<small>${from === 'play' ? 'First kill. New in your species book' : `Taken ${log[b.id]} ${log[b.id] === 1 ? 'time' : 'times'}`}</small><h2><i>${b.name}</i></h2><p class="facts">${b.ma} million years ago. ${b.where}. ${size(b.cm)} long${k ? k > 1.15 ? `, ${k < 10 ? k.toFixed(1) : Math.round(k)} times your length` : k < 0.87 ? ', smaller than you' : ', about your size' : ''}.</p>${gift ? `<div class="gift"><canvas width="120" height="120"></canvas><div><small>It carried something your line never had</small><b>${partName(gift.part)}</b><span>${PART[gift.part].does}</span><span class="dim">${gift.lost ? `To make room, your line has lost: ${partName(gift.lost).toLowerCase()}. ` : ''}Call a mate (${pad.on ? 'Y' : label(keys.mate)}) to put it on.</span></div></div>` : ''}<p class="note">${b.note}${sim?.me.scars?.length && KIN[b.id].name === 'Trilobite' ? ' Like you, some trilobites survived attacks. If you found more healed bites on the right, would you blame the angle of attack or the way the prey turned?' : ''}</p>${LORE[b.id] ? `<p class="more">${LORE[b.id]}</p>` : ''}<p class="kin">One kind out of a larger group: <b>${KIN[b.id].name.toLowerCase()}</b>. ${KIN[b.id].line}</p><div class="had"><span>${ways(b)}${b.hard ? ', shelled' : ''}${b.spiny ? ', spined' : ''}. Carries</span><div id="c-parts"></div></div>`;
+  for (const p of b.parts) { const el = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d')!; x.translate(48, 48); icon(x, p, 72); el.append(c); const t = document.createElement('figcaption'); t.textContent = partName(p); el.append(t); if (from === 'play' && !sim.parts.has(p)) { el.className = 'want'; el.title = 'You do not have this yet'; } $('c-parts').append(el); }
+  if (gift) { const x = $('c-text').querySelector<HTMLCanvasElement>('.gift canvas')!.getContext('2d')!; x.translate(60, 60); icon(x, gift.part, 100); au.sfx.find(); }
+  $('c-count').textContent = `${got} of ${BEASTS.length} species`; $('c-go').textContent = from === 'play' ? 'Keep swimming' : 'Back to the book'; ($('c-stop').parentElement as HTMLElement).hidden = from !== 'play'; $<HTMLInputElement>('c-stop').checked = !set.cards; show('card');
+}
+function closeCard() { if (performance.now() - openAt < 350) return; shown = null; au.sfx.ui(); dashQ = shockQ = false; down.clear(); if (back === 'log') { show('log'); return; } show('play'); if (queue.length) cardT = 0.25; }
+$('c-go').onclick = closeCard; $('card').onclick = (e) => { if (e.target === $('card')) closeCard(); };
+$<HTMLInputElement>('c-stop').onchange = (e) => { set.cards = !(e.target as HTMLInputElement).checked; if (!set.cards) { queue = []; for (const [from, g] of gifts) moments.push({ ...g, from }); gifts.clear(); } keep(); };
+function drawCard(dt: number) { still += dt; const b = shown!, k = $<HTMLCanvasElement>('c-pic'), x = k.getContext('2d')!; sea(x, k, (lives(sim.T, b.id) && back === 'play' ? sim.T : place(b)).bg); const len = Math.min(k.width * 0.74, k.height * 0.72 / RATIO[b.id]), open = !!b.hunts && still % 5 > 4.1; drawBeast(x, b.id, k.width / 2, b.life === 'fixed' ? k.height * 0.95 - len * RATIO[b.id] / 2 : k.height / 2, len, still, open); }
+
+// ── The species book, settings, pause ────────────────────────────────────────
+function openLog(from: Mode) {
+  before = from; const src = book, got = BEASTS.filter((b) => src[b.id]).length, box = $('l-list'); $('l-count').textContent = `${got} of ${BEASTS.length} species`; box.innerHTML = '';
+  TIERS.forEach((T, t) => {
+    const all = BEASTS.filter((b) => home(b) === t); if (!all.length) return; const h = document.createElement('h3'); h.innerHTML = `<b>${SITES[t].map((s) => s.title).join(', ').replace(/, ([^,]*)$/, ' and $1')}</b> ${T.ma} million years ago <span>${all.filter((b) => src[b.id]).length} of ${all.length}</span>`; box.append(h); const row = document.createElement('div'); row.className = 'shelf'; box.append(row);
+    for (const b of all) {
+      const have = src[b.id], el = document.createElement('button'); el.className = 'spec' + (have ? '' : ' unknown'); el.innerHTML = `<canvas width="240" height="130"></canvas><b>${have ? `<i>${b.name}</i>` : 'Not met yet'}</b><small>${have ? KIN[b.id].name : ways(b)}</small>`; row.append(el); if (have) el.onclick = () => openCard(b, 'log'); else el.disabled = true;
+      preload(['a_' + b.id]).then(() => { const x = el.querySelector('canvas')!.getContext('2d')!; if (!have) x.filter = 'brightness(0) invert(.62) opacity(.42)'; portrait(x, b, 240, 130); });
+    }
+  });
+  show('log');
+}
+$('l-back').onclick = () => show(before); $('p-go').onclick = unpause; $('p-log').onclick = () => openLog('pause'); $('p-set').onclick = () => openSet('pause'); $('p-quit').onclick = () => { write(); sim = demo(); bot = new Bot(); scene.tier = -1; scene.snap(sim); preload(tierArt(5)); show('title'); };
+function openSet(from: Mode) { before = from; settings(); show('set'); }
+$('set-back').onclick = () => show(before);
+function settings() {
+  const sl = (id: string, v: number, go: (n: number) => void) => { const e = $<HTMLInputElement>(id); e.value = String(v * 100); e.oninput = () => { go(+e.value / 100); au.level(); keep(); }; }; sl('v-fx', au.vol.fx, (n) => (au.vol.fx = n)); sl('v-music', au.vol.music, (n) => (au.vol.music = n));
+  for (const [id, k] of [['v-gore', 'gore'], ['v-shake', 'shake'], ['v-cards', 'cards']] as const) { const e = $<HTMLInputElement>(id); e.checked = set[k]; e.onchange = () => { set[k] = e.checked; scene.gore = set.gore; keep(); }; }
+  $('v-keys').innerHTML = ''; for (const a of ACTIONS) { const d = document.createElement('div'); d.innerHTML = `<span>${a.name}</span>`; const b = document.createElement('button'); b.textContent = binding === a.id ? 'Press a key' : label(keys[a.id]); b.onclick = () => { binding = a.id; settings(); }; d.append(b); $('v-keys').append(d); } $('v-reset').onclick = () => { reset(); settings(); };
+}
+
+// ── The two endings ──────────────────────────────────────────────────────────
+/** The end of the Cambrian is the end of a chapter, with a way on; the end of the Ordovician is the end. */
+function ending(final: boolean) {
+  const d = sim.diet(), P = PLAN[sim.me.g.plan], years = TIERS[0].ma - sim.T.ma, N = final ? TIERS.length : SHORE + 1; $('e-head').textContent = final ? 'The ice and the shore' : 'The shore';
+  $('e-text').innerHTML = final ? `<p>The ice at the south pole drank the sea. The water fell by something like 50 to 100 meters, the warm shelves dried out, and in about a million years some 85 of every hundred species of sea animal were gone. It was the first of the five great dyings, and by species the second worst.</p><p>${{ hunter: 'Yours lived by killing. The largest hunters went first. A line like yours gets through by being able to eat whatever is left.', grazer: 'Yours lived by grazing. The plankton failed, then came back, and the ones who had stayed small and patient were there to meet it.', omnivore: 'Yours ate whatever was there. When nine tenths of the menu disappears, that is the best plan anyone has had.' }[d]}</p><p>${P.fate}</p><p>And on the rocks above the tide there is a thin green crust. The first plants are out already. In about 70 million years something with a backbone will follow them up and look around.</p>`
+    : `<p>Some time near the end of the Cambrian, an animal hauled itself out on a tidal flat and walked across the wet sand. The footprints are still there, in Wisconsin and Quebec. They are the oldest we have. The animal turned round and went back.</p><p>${{ hunter: 'You got here by killing. Everything your size learned shells, spines and speed because of things like you. Eyes got better on both sides.', grazer: 'You got here without hunting. You outlasted the hunters by being too hard, too quick or too many to finish.', omnivore: 'You got here by eating whatever was there. That is not elegant, and it is how most lines survive a mass dying.' }[d]}</p><p>Again and again in these years the deep water went bad and the trilobites died back. Then the sea cooled, and cleared, and filled with plankton as it had never been filled before. What comes next has longer arms.</p>`;
+  $('e-nums').innerHTML = [[String(sim.gen), 'generations'], [years + ' million', 'years'], [String(sim.kills), 'animals killed'], [String(Object.keys(sim.log).length), 'species taken'], [String(sim.deaths), 'deaths'], [Math.round(sim.time / 60) + ' min', 'swimming']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  const k = $<HTMLCanvasElement>('e-line'), x = k.getContext('2d')!; k.width = 1600; k.height = 330; const last = TIERS.slice(0, N).map((_, t) => sim.hist.filter((h) => h.tier <= t).at(-1)!), gap = 1380 / (N - 1);
+  /* Round 27: the line used to draw every generation 80 to 136 px long, and at that size every line looked like the same pill. Now they grow
+     left to right, and the body you became stands at the right three times as large. */
+  const at = (t: number) => t === N - 1 ? 1375 : 95 + t * (900 / Math.max(1, N - 2)), box = (t: number): [number, number] => t === N - 1 ? [290, 210] : [92 + 70 * t / Math.max(1, N - 2), 64 + 50 * t / Math.max(1, N - 2)];
+  /* Fitted to its slot by its own geometry: a shell can reach far past the body (an orthocone two lengths), so the length is cut to fit,
+     and the slot clips whatever still reaches out (pixels cannot be read back: the game runs from file://). */
+  const fitted = (g: Genome, X: number, Y: number, [w, h]: [number, number], t: number) => { const sb = shellBox(g), lo = Math.min(0, sb?.x ?? 0), hi = Math.max(1, sb ? sb.x + sb.w : 1), span = (hi - lo) * 1.3, L = Math.min(w / span, h / (0.55 + (sb?.h ?? 0)));
+    x.save(); x.beginPath(); x.rect(X - w * 0.62, Y - h * 0.75, w * 1.24, h * 1.5); x.clip(); drawBody(x, { ...straight(g, X - ((lo + hi) / 2 - 0.5) * L, Y, L), amp: 0.03 }, t); x.restore(); };
+  preload([...BODY_ART, ...SKIN_ART]).then(() => { x.clearRect(0, 0, 1600, 330); x.strokeStyle = 'rgba(232,220,192,.5)'; x.lineWidth = 2; x.beginPath(); x.moveTo(50, 262); x.lineTo(1550, 262); x.stroke(); last.forEach((h, t) => { const X = at(t); fitted(h.g, X, t === N - 1 ? 132 : 165 - box(t)[1] / 2 + (t % 2) * 14, box(t), t); x.fillStyle = t > SHORE ? '#f0b45c' : '#e8dcc0'; x.beginPath(); x.arc(X, 262, 5, 0, 7); x.fill(); x.textAlign = 'center'; x.font = '600 18px Bahnschrift, "Segoe UI"'; const S = SITES[t][sim.sites[t] ?? 0] ?? TIERS[t]; x.fillText(S.ma + ' Ma', X, 290); x.font = `400 ${N > 8 ? 13 : 15}px Bahnschrift, "Segoe UI"`; x.fillStyle = 'rgba(232,220,192,.7)'; x.fillText(S.title, X, 312 + (N > 8 ? (t % 2) * 15 - 4 : 0)); }); });
+  $('e-on').textContent = final ? 'Keep swimming' : 'On into the Ordovician'; $('e-on').onclick = () => { if (final) { show('play'); scene.snap(sim); } else if (sim.run && localStorage.getItem('arms-race.ordovician')) { sim.onward(); scene.snap(sim); if (mode === 'end') show('play'); } else film('ordovician', () => { localStorage.setItem('arms-race.ordovician', '1'); sim.onward(); show('play'); scene.snap(sim); }); };
+  au.sfx.grow(); show('end');
+}
+$('e-new').onclick = () => { cards(); show('start'); };
+
+// ── The loop ─────────────────────────────────────────────────────────────────
+function size2() { const r = devicePixelRatio || 1; for (const k of [cv, editor.cv]) { const w = Math.round(innerWidth * r), h = Math.round(innerHeight * r); if (k.width !== w || k.height !== h) { k.width = w; k.height = h; } } }
+addEventListener('resize', size2);
+function frame(now: number) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; poll(mode, dt); advance(dt); requestAnimationFrame(frame);
+}
+function advance(dt: number) {
+  if (mode === 'film') return; if (mode === 'deep') { deepFrame(dt); return; }
+  if (mode === 'play' && deepOwed && sim.deadT <= 0 && !moment && !sim.run?.draft && !sim.fork) { deepOwed = false; toDeep('first'); return; } if (mode === 'edit') { editor.draw(dt); return; }
+  if (mode === 'start') parade(dt); if (mode === 'card') drawCard(dt); if (moment) drawMoment(dt); else if (mode === 'play' && moments.length && !sim.terror && sim.deadT <= 0 && !sim.run?.draft && !sim.fork && cardT <= 0) openMoment(moments.shift()!); if (mode === 'play' && !moment && !sim.terror && cardT > 0 && (cardT -= dt) <= 0 && queue.length && sim.deadT <= 0) openCard(queue.shift()!, 'play');
+  if (mode === 'play' && !bot && sim.run?.draft) drafting(); else if (mode === 'play' && !bot && sim.fork && sim.crossT <= 0 && !sim.evs.some((e) => e.k === 'fork')) choose(); /* the fork event plays the crossing first */
+  const live = (mode === 'play' && !moment) || (!!bot && (mode === 'title' || mode === 'start'));
+  if (live) { sim.half = scene.cv.width / 2 / scene.z; slowT = Math.max(0, slowT - dt); acc += dt * speed * (slowT > 0 ? 0.35 : 1); const st = 1 / 60; let n = 0; while (acc >= st && n++ < 8 * speed) { acc -= st; sim.step(st, bot ? bot.input(sim) : input()); const es = sim.evs; sim.evs = []; for (const e of es) happen(e); if ((mode as Mode) === 'edit') return; } }
+  scene.draw(sim, live ? dt : 0); if (bot && mode !== 'title' && mode !== 'start') bot = null;
+  if (mode === 'play' && sim.time > 18 && sim.me.st.plant && !hinted.has('school') &&
+      sim.npcs.some(n => sim.feeding(n) && Math.hypot(n.x - sim.me.x, n.y - sim.me.y) < 320))
+    hint('school', 'Dash through the pale sparks in a shoal, then sweep back for plankton.');
+  if (mode === 'play' && sim.time > 25 && scene.shows === 'prey' && sim.me.st.hunts) hint('gaze', `The pale light shows where it is looking. Come up slowly from behind (hold ${label(keys.slow)}), then dash.`);
+  if (mode === 'play' && sim.time > 25 && scene.shows === 'hunter') hint('gaze2', 'Red light: a hunter that has not seen you yet. Stay behind it.');
+  if (mode === 'play') { hud(); reckon(); if (!asked && !sim.terror && !moment && !moments.length && !sim.called && !sim.mate && sim.dna >= 60 && sim.deadT <= 0 && !danger && sim.gen === 1 && !sim.shore && !sim.fork && !sim.m('virgin')) { askMate(); return; } marks(); if ((saveT += dt) > 15) { saveT = 0; write(); } danger = !!sim.terror || sim.npcs.some((q) => q.b.hunts && (q.state === 'hunt' || q.state === 'coil' || q.state === 'lunge')) ? 1 : 0; au.setDanger(danger); if (sim.time > 40 && sim.gen === 1 && sim.dna > 24) hint('first', `You have DNA to spend. Call a mate with ${label(keys.mate)}, and your children get a body you design.`); if (sim.me.st.sight < 440 && sim.tier >= 1) hint('blind', 'You can barely see. Something here has real eyes: find it, eat it, take them.'); if (sim.tier === SHORE && sim.anoxia < 1500) hint('air', 'The violet water has no oxygen. Dive into it and you suffocate.'); if (sim.T.water.lid && sim.lid > -1400) hint('lid', sim.T.water.lid === 'ice' ? 'The ice comes down and goes back. Caught inside it, you cannot breathe.' : 'The surface is sinking. Above it there is only air, and you cannot breathe that.'); }
+}
+// For the walk script and for tuning: drive the real page without a hand on it.
+(window as any).armsrace = { get sim() { return sim; }, get deep() { return deep; }, toDeep, deepPilot, /** For the trailer (round 31): n steps of the deep past by its pilot, choices taken, then one drawn frame. Used with speed(0). */ deepTick: (n: number) => { const d = deep; if (!d) return; if (d.pick) d.choose(d.pick[0].key); for (let i = 0; i < n && !d.pick; i++) { d.step(1 / 60, deepPilot(d)); for (const e of d.evs) deepHappen(e); d.evs = []; } $('deep-ui').hidden = true; dview!.draw(d, n / 60); }, deepAt: (stage: 0 | 1, o: OriginKey, auto = true) => { deepAuto = auto; deep = new Deep(stage, o); dview ??= new DeepView(scene.cv, scene.cv.getContext('2d')!); deepCard = false; show('deep'); },  get mode() { return mode; }, scene, editor, show, BEAST, TIERS, begin: (p: string, d: Difficulty, level = -1) => { plan = p; diff = d; counted = level >= 0; if (counted) step = level; begin(); }, meta, reckon, askMate, moment: (m: Moment) => { openMoment(m); }, drafting, openLines, MUTS, PAIRS, gallery: (k: HTMLCanvasElement, sets: string[][]) => { const x = k.getContext('2d')!; sea(x, k, 'garden'); sets.forEach((l, i) => { const X = 290 + i % 3 * 510, Y = 260 + Math.floor(i / 3) * 400, g = cloneGenome(sim.me.g); drawBody(x, { ...straight(g, X, Y, 330 * (l.includes('giant') ? 1.2 : 1), 1), amp: 0.05, look: new Set(l) }, 4); x.fillStyle = '#e8dcc0'; x.textAlign = 'center'; x.font = '24px Bahnschrift'; x.fillText(l.map((q) => MUT[q as MutKey].name).join(' + '), X, Y + 150); }); }, /** Bodies on a page, for looking at: tools/parts.cjs. */
+  bodies: (k: HTMLCanvasElement, list: { g: Genome; name: string }[], cols: number, w: number, h: number, len: number) => { const x = k.getContext('2d')!; sea(x, k, 'garden'); list.forEach((b, i) => { const X = w * (i % cols + 0.5), Y = h * (Math.floor(i / cols) + 0.46); drawBody(x, { ...straight(b.g, X, Y, len, 1), amp: 0.03 }, 4); x.fillStyle = '#e8dcc0'; x.textAlign = 'center'; x.font = '15px Bahnschrift'; x.fillText(b.name, X, h * (Math.floor(i / cols) + 0.96)); }); }, terror: (k: TerrorKey) => preload(DREAD).then(() => startTerror(sim, k)), FORMS, SKINS, SHAPES, BUILDS, BODY_PLANS, skins: () => preload(SKIN_ART), icons: (k: HTMLCanvasElement) => { const x = k.getContext('2d')!; x.fillStyle = '#12313a'; x.fillRect(0, 0, k.width, k.height); let i = 0; for (const q of PARTS) for (const f of FORMS[q.key] ? [0, 1, 2] : [0]) { x.save(); x.translate(50 + (i % 18) * 98, 50 + Math.floor(i / 18) * 98); icon(x, q.key, 84, 0, f); x.restore(); i++; } }, book, SITES, PARTS, choose, card: (id: string) => openCard(BEAST[id], 'play'), addPart, measure, set, PLAN, art: (ids: string[]) => preload(ids.flatMap((i) => ['a_' + i, 'w_' + i, 'e_' + i])), step: (n: number, auto = false) => { const b = new Bot(); sim.hands = !auto; for (let i = 0; i < n && mode === 'play'; i++) { sim.step(1 / 60, auto ? b.input(sim) : input()); const es = sim.evs; sim.evs = []; es.forEach(happen); } moments = []; sim.hands = true; scene.draw(sim, 1 / 60); hud(); }, speed: (n: number) => { speed = n; }, design: () => new Bot().design(sim), clone: cloneGenome, ending, film, /** A blind march, for looking at it: tools/march.cjs. */ marchLine: (s: Sim, x: number, d: 1 | -1, n: number) => startLine(s, s.me.x + x, d, n), load: (s: Save) => { sim = Sim.load(s); sim.populateFood(true); bot = null; mine(); scene.tier = -1; scene.snap(sim); show('play'); return preload(tierArt(sim.tier)); } };
+
+size2(); show('title'); const seenIntro = localStorage.getItem('arms-race.intro') || /noblur/.test(location.search);
+if (!seenIntro) { localStorage.setItem('arms-race.intro', '1'); film('intro', () => show('title')); }
+preload([...PARTS_ART, ...BODY_ART, ...tierArt(5), 'bg_nest', 'bg_garden']).then(() => { document.body.classList.add('ready'); requestAnimationFrame(frame); });
+export type { Genome };

@@ -175,7 +175,9 @@ not Atlas's part, and would be mortified to raise either. The companion is devot
 cold toward anyone who might hurt her), and that same devotion is why she wants the match to work: she wants to meet
 Atlas's children and help raise them. She has reservations about him, just an exterminator, and knows Atlas's
 eccentricities make a partner hard to secure, and that most people without one by forty are pushed to ascend early,
-which is to end themselves; she will do almost anything to keep that from Atlas. She is wholly of her society: suggest
+which is to end themselves; she will do almost anything to keep that from Atlas. She is wholly of her society and a stickler for its rules
+(she quotes the Index and the Board's forms, and holds Atlas to them). Her death was, to her, the correct and moral act,
+not a tragedy; she does not regret it and never comes round. Suggest
 to her that same-sex attraction is fine and she is disgusted and confused (men and women are born with different
 proficiencies meant to be mutually compatible; to be unsatisfied with one's birth is selfish and indulgent). From the ship's Letters room he can write to Atlas; the companion answers for her
 until her regard for him is high enough, then Atlas writes herself (content/letters.ts). YOKE knows the letters go out

@@ -1,0 +1,39 @@
+{
+ "minutes": 10,
+ "finalState": {
+  "t": 599.1,
+  "mode": "play",
+  "hint": "A shoal is passing through. Easy hunting, or good cover.",
+  "banner": "",
+  "era": "",
+  "tier": 0,
+  "sea": "The Quiet Garden",
+  "growth": 10,
+  "need": 91,
+  "dna": 14,
+  "hp": 6,
+  "kills": 5,
+  "gen": 1,
+  "deaths": 0,
+  "parts": 8,
+  "book": 1,
+  "mate": false,
+  "flee": false,
+  "near": 11.468450779828563,
+  "eggs": 3
+ },
+ "quiet": [
+  "19s to 61s (42 s) before: hint",
+  "61s to 430s (369 s) before: hint"
+ ],
+ "deaths": [],
+ "held": [],
+ "firsts": {
+  "new part": 15,
+  "new animal": 15,
+  "new sea": 7,
+  "new generation": null,
+  "DEATH": null
+ },
+ "pageErrors": []
+}

@@ -8,6 +8,7 @@ One repo, one shared universe. Every game set in the Technopuritan Empire univer
 |---|---|---|---|
 | Space Derelict | `games/space-derelict/` | Playable prototype (Python/pygame) | Rim predator flying a frankenstein ship grafted from salvaged enemy chunks, broadcast as a brutality game show. |
 | Broodfall (working title) | `games/broodfall/` | Design | Tower defense where you ARE the escaped bioweapon: grow your body across an insect civilization's city, pay for towers in caste meat, and between deployments serve the empire that made you. |
+| Evolution: Cambrian Explosion | `games/arms-race/` | Playable | Spore's cell stage in the real Cambrian, for adults: eat, steal parts, rebuild your body, outgrow what hunted you. Not set in the Technopuritan universe. |
 
 ## Shared universe
 

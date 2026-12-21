@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Arms Race round 17</title><style>
+body{margin:0;background:#071318;color:#e8dcc0;font:18px/1.55 Georgia,"Palatino Linotype",serif}
+main{max-width:1320px;margin:0 auto;padding:48px 28px 80px}h1{font-size:50px;margin:0;font-weight:400}h2{font-size:30px;font-weight:400;margin:60px 0 10px}h3{font-size:21px;font-weight:400;color:#f0b35a;margin:30px 0 0}
+p{max-width:800px;margin:10px 0}img,video{width:100%;display:block;border-radius:4px}.two,.three{display:grid;gap:18px;grid-template-columns:1fr 1fr;margin-top:16px}.three{grid-template-columns:1fr 1fr 1fr}
+figure{margin:0}figcaption{font-size:16px;opacity:.85;padding:6px 2px}b.k{display:block;color:#f0b35a;font-size:17px;margin-bottom:6px;font-weight:600}b.o{color:#9fb3b5}
+table{border-collapse:collapse;width:100%;font-size:17px}td,th{border-top:1px solid #2a4148;padding:10px 14px 10px 0;text-align:left;vertical-align:top}th{color:#f0b35a;font-weight:400}code{font:15px Consolas,monospace}
+ a{color:#f0b35a} li{max-width:800px;margin:8px 0}</style><main><h1>Evolution: Cambrian Explosion, round 17</h1>
+<p>A bug found by playing the whole game through: <b>Endless could open on the deep past</b>. If you died once in an Extinction run and quit to the title in the few seconds before the rewind, your next game, even Endless, opened on "4,000 million years ago" instead of the sea. A new lineage after a lost one did the same. Now the trip to the deep past is only ever taken in the game that earned it, and it is offered again at the next first death.</p>
+<p>Play: <code>C:\Users\Merry\dev\space-derelict\games\arms-race\Play Evolution Cambrian Explosion.bat</code>.</p>
+<h2>Scoreboard</h2><table><tr><th>Check</th><th>Verdict</th></tr>
+<tr><td>Endless after quitting mid-death opens the sea</td><td>Fixed</td></tr>
+<tr><td>A new lineage after a lost one opens its first sea</td><td>Fixed</td></tr>
+<tr><td>The deep past still comes at the first death of an Extinction run</td><td>Works</td></tr>
+<tr><td>Whole-game walk (start, eggs, mutations, pause, lost line, quit and come back, four deaths, grave, a won line)</td><td>Passes again, no page errors</td></tr>
+<tr><td>Tests</td><td>Pass</td></tr></table>
+<h2>Die once, quit to the title, start Endless: what opens</h2><div class="two"><figure><b class="k">OLD</b><a href="screens/98-endless-old.jpg"><img src="screens/98-endless-old.jpg"></a><figcaption>Before: the rewind to the deep past, in Endless</figcaption></figure><figure><b class="k">NEW</b><a href="screens/98-endless-new.jpg"><img src="screens/98-endless-new.jpg"></a><figcaption>Now: the first sea</figcaption></figure></div>
+<p>Nothing else changed this round: after the deep past and the ice were fixed in rounds 15 and 16, the walk turned up this bug as the thing most worth fixing.</p>
+<p>Money this round: $0. Sound not heard.</p><p>For an engineer or an AI: <code>C:\Users\Merry\dev\space-derelict\games\arms-race\DESIGN.md</code>.</p></main></html>

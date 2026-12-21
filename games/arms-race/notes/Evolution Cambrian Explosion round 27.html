@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion, round 27: the blue pill</title>
+<style>
+body{margin:0;background:#071318;color:#e8dcc0;font:18px/1.55 Georgia,"Palatino Linotype",serif}
+main{max-width:1180px;margin:0 auto;padding:44px 28px 80px}h1{font-size:40px;line-height:1.15;margin:0 0 10px;font-weight:400}
+h2{font-size:28px;font-weight:400;margin:48px 0 12px;color:#f0b35a}p{max-width:860px;margin:10px 0}
+.lead{border:1px solid #f0b35a;border-radius:4px;padding:10px 22px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:16.5px}td,th{border-top:1px solid #2a4148;padding:9px 12px 9px 0;text-align:left;vertical-align:top}th{color:#f0b35a;font-weight:400}
+.ok{color:#9fdc8a}.part{color:#f0d48a}.no{color:#ff8c7a}.two{display:grid;gap:16px;grid-template-columns:1fr 1fr}img{width:100%;display:block;border-radius:4px}
+.cap{font-size:15px;opacity:.85;padding:5px 2px 0}.small{font-size:14px;opacity:.7;margin-top:50px}
+</style></head><body><main>
+<h1>Round 27: the blue pill</h1>
+<div>December 21, 2026, morning. The critic's top problem from round 26.</div>
+
+<p class="lead"><b>Short version.</b> The critic said every creature looks like "the same blue pill". Half of that was our own pictures: the
+end-screen shot they saw was a stale file, and the test walk filled a lineage with ten copies of one body. The other half was real: the end
+screen drew every generation too small to tell apart. It is fixed. The line now grows from small to large, every age shows its own body, and
+the animal you became stands large at the right. A fresh reader, shown only before and after, said the new one makes them want to play.</p>
+
+<h2>Before and after: the end of a run</h2>
+<div class="two">
+<figure style="margin:0"><img src="screens/round-27/end-before.jpg"><div class="cap">BEFORE: eight generations at the same small size. The reader's words: "the same blue fish eight times".</div></figure>
+<figure style="margin:0"><img src="screens/round-27/end-after.jpg"><div class="cap">AFTER: growing left to right, each age its own body, the last one large. The reader's words: "these look like different animals ... it clearly grows".</div></figure>
+</div>
+
+<h2>The bodies the game really makes</h2>
+<img src="screens/round-27/lineup-before.jpg">
+<div class="cap">The final bodies of nine whole runs, one from each first animal, drawn large with the game's own drawing (no change this hour).
+They are very different animals: tiger-banded hunters, a purple grazer, a trilobite-like plated one, a pink domed one. They only looked alike
+because they were drawn small and the screenshots always used the default first animal.</div>
+
+<h2>What was wrong, and what was done</h2>
+<table>
+<tr><th>Cause</th><th>Verdict</th></tr>
+<tr><td>The end-screen screenshot the critic saw was a stale file from yesterday that no tool makes any more</td><td class="ok">Removed</td></tr>
+<tr><td>The test walk built a lineage from ten copies of one body</td><td class="ok">Now each age's body is designed for that sea</td></tr>
+<tr><td>The end screen drew every generation 80 to 136 pixels long, so they all looked alike</td><td class="ok">Fixed: they grow left to right, the last body about three times larger, each fitted so a long shell cannot spill onto its neighbour</td></tr>
+<tr><td>The first fix let the last two bodies overlap (the fresh reader caught it)</td><td class="ok">Fixed: the final body has its own room</td></tr>
+</table>
+
+<h2>Checks</h2>
+<p>Screen walk: no page errors. Tests: 135 of 136 with the walk running at the same time. The one failure was the First Life test running
+slow under load; alone it passes in 2.8 seconds. The walk itself sometimes stops waiting on a question that opens late. That is a flaw in the
+test tool, not the game, and is now on the list.</p>
+<p class="ok">Verdict: works.</p>
+<p class="small">For an engineer or an AI: C:\Users\Merry\dev\space-derelict\games\arms-race\tools\lineup.cjs, DESIGN.md (twenty-seventh round), notes\HOURLY.md.</p>
+</main></body></html>

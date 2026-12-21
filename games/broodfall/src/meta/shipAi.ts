@@ -134,13 +134,18 @@ export class RfabShipAi implements ShipAiProvider {
     }
     let body: { lines?: unknown; tokensCharged?: number; model?: unknown; code?: string; error?: string; persona?: unknown; regard?: unknown } | null = null;
     try { body = await res.json(); } catch { /* not JSON: a proxy page or an HTML 404 */ }
-    const lines = Array.isArray(body?.lines) ? (body!.lines as unknown[]).filter((l): l is string => typeof l === 'string' && !!l.trim()) : [];
+    const raw = Array.isArray(body?.lines) ? (body!.lines as unknown[]).filter((l): l is string => typeof l === 'string' && !!l.trim()) : [];
+    // The model sometimes writes its REGARD line first, not last (live letter, Dec 21 2026): rfab.ai then leaves it in the
+    // letter. Take it out wherever it is, and read it when rfab.ai did not.
+    let strayRegard: number | null = null;
+    const lines = raw.filter((l) => { const m = /^\W*regard\s*[:=]\s*([+-]?\d+)\W*$/i.exec(l.trim()); if (m) strayRegard ??= Number(m[1]); return !m; });
     if (!res.ok || !lines.length) throw new ShipAiError(res.ok ? 502 : res.status, body?.code, body?.error ?? '');
     // A backend from before the letters answers as YOKE whatever is asked: those lines are not the letter wanted.
     if (ctx.persona && body?.persona !== ctx.persona.name) throw new ShipAiError(502, 'NO_PERSONA', 'rfab.ai does not write letters yet');
     this.lastCharge = Number(body?.tokensCharged) || 0;
     this.lastModel = typeof body?.model === 'string' ? body.model : '';
-    this.lastRegard = ctx.persona && typeof body?.regard === 'number' ? Math.max(-2, Math.min(2, body.regard)) : null;
+    const regard = typeof body?.regard === 'number' ? body.regard : strayRegard;
+    this.lastRegard = ctx.persona && regard !== null ? Math.max(-2, Math.min(2, regard)) : null;
     return lines;
   }
 }
