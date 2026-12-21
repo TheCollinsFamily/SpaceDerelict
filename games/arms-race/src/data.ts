@@ -469,6 +469,23 @@ export const SPREAD = [0, 0.35, 0.6, 0.85];
 export type KitKey = 'sniper' | 'juggler' | 'thunder' | 'bully' | 'field' | 'riot' | 'trail' | 'lantern' | 'ghost' | 'grapple' | 'fortress' | 'ambush' | 'coat' | 'ram' | 'mill' | 'sweep' | 'wire' | 'larder' | 'nerve' | 'low' | 'drive' | 'wound' | 'bell' | 'picture' | 'cradle' | 'compost' | 'lance';
 /** need: one part out of each group. */
 export interface Kit { key: KitKey; name: string; need: PartKey[][]; does: string }
+/**
+ * Rival parts (round 30): two ways of doing one job, and a body is built round one of them. Adding one takes the other off, DNA back.
+ * Round 25 found every body ending alike because nothing competed for a place: the room held every useful part. No pair here is a kit.
+ */
+export const RIVALS: [PartKey, PartKey, string][] = [
+  ['tail', 'siphon', 'A body drives with a tail fin or a jet, never both: the muscle round the gut is one or the other.'],
+  ['plate', 'slime', 'Hard plates or a slick skin. Slime will not hold on plates, and plates crack a skin that has to stay soft.'],
+  ['glow', 'pigment', 'A lantern or camouflage. You cannot hide and shine at once.'],
+  ['eye', 'lens', 'A compound eye or a camera eye. The brain behind the eye is wired for one kind.'],
+  ['gill', 'chamber', 'Feathered gills or a chambered shell: the shell walls off the water the gills would breathe.'],
+  ['muscle', 'adrenal', 'Steady strength or panic strength. The panic gland burns what the striking muscle would grow on.'],
+  ['enroll', 'valve', 'Curl up or snap shut. Hinged armor and a hinged shell both need the same hinge.'],
+  ['spray', 'ink', 'One gland at the back: acid or ink.'],
+  ['leg', 'flaps', 'A walker or a swimmer. Legs drag in open water and flaps are torn on the floor.'],
+];
+export const rivalsOf = (k: PartKey) => RIVALS.filter((r) => r[0] === k || r[1] === k).map((r) => ({ k: r[0] === k ? r[1] : r[0], why: r[2] }));
+
 export const KITS: Kit[] = [
   { key: 'ambush', name: 'Ambush', need: [['pigment'], ['hooks', 'grasp', 'probo', 'cone']], does: 'The first bite on an animal that has not noticed you does triple, not double.' },
   { key: 'coat', name: 'Poison coat', need: [['slime'], ['venom']], does: 'Whatever bites you is poisoned, even when the bite slips off, and for twice as long.' },

@@ -24,6 +24,39 @@ How the page is filled, reviewed and published, with every trap met so far: `C:\
   App ID 5933860, store item 1545106** (packages 2038136 Developer Comp, 2038137 Beta Testing, 2038138 main), on The Pragmatist Foundation.
   Store page editor: https://partner.steamgames.com/admin/game/edit/1545106 . Landing: https://partner.steamgames.com/apps/landing/5933860 .
   Future wishlist page: https://store.steampowered.com/app/5933860
+- Dec 21 2026: **store page filled and SUBMITTED FOR VALVE REVIEW** (queue says 3-5 business days; the answer comes by email and at
+  https://help.steampowered.com). The name is now final (the review dialog asked for that; changing it later needs Valve).
+  What is on it:
+  - Basic Info: developer/publisher The Pragmatist Foundation, Windows only, English interface, single-player, genres Action
+    (primary) + Indie + Simulation, support email Partners@pragmatistfoundation.com, minimum Windows 10 64-bit / dual-core 2.5 GHz /
+    4 GB / "any GPU from the last ten years with WebGL 2" / DirectX 11 / 1 GB (estimates).
+  - Release date: placeholder Jul 13 2027; customers see "Coming Soon".
+  - Controller: mouse and keyboard only (pad support exists in src/pad.ts but was only tried with a simulated pad; rerun the wizard
+    after a real pad is tried).
+  - Short and long description: this file's copy, unchanged.
+  - Store art: all 5 store images and the 4 library images (logo placed bottom-left) from promo/covers.
+  - Screenshots: 11 (all but 02-mud and 11-crater), in this order: 07, 06, 09, 12, 03, 10, 01, 05, 08, 13, 04 (the drop order, not
+    the planned one; drag to reorder in the editor if wanted). Gameplay: 03 04 05 06 07 08 10 12; In-game menu: 01 09 13. All ages:
+    everything except 06 (red cloud) and 13 (the "Bloodlust" card shows blood).
+  - Tags (20, Steam's suggested order): Exploration, Roguelite, Education, Nature, Science, Survival, Underwater, Animals, Physics,
+    Life Sim, Character Customization, 2D, Action, Simulation, Colorful, Casual, Atmospheric, Singleplayer, Gore, Indie.
+    **Steam has no "Evolution" or "Prehistoric" tag**; Animals, Roguelite and Physics took those places.
+  - Content survey, PUBLISHED: violence = unrealistic blood colour + realistic blood/violent acts/corpses + killing (red blood clouds
+    and sinking carcasses); nothing else. Generated ratings: Brazil 14, Germany "Drastische Gewalt". AI: yes, pre-generated only
+    (pictures, the short films and their sound, store art; code and text written with AI help); live generation: no.
+  - Icons: shortcut icon `promo/covers/steam-shortcut-icon.ico` (made by tools/art/capsules.py), app icon converted from it.
+  After approval: "Post as Coming Soon..." on https://partner.steamgames.com/apps/landing/5933860 makes it public and wishlistable.
+  Agent notes from this run (Steamworks, Dec 2026):
+  - The image drop zone has a hidden multi-file input: put the files on a visible input created by script, then dispatch
+    dragenter/dragover/drop with a DataTransfer of them on `.drag_and_drop_contents`. Staged images then need their type picked and
+    the "Graphical Asset Rules" confirm boxes ticked before "Confirm and Upload".
+  - Each uploaded screenshot's id is `ss_<sha1 of the file>`: `sha1sum` the files to know which row is which.
+  - The screenshot all-ages box only saves when CLICKED with the mouse (setting it by script shows ticked but saves nothing).
+  - The logo placement tool and the tag wizard open as pop-up windows the browser tool cannot see: open
+    https://partner.steamgames.com/admin/game/librarylogoeditorpopup/5933860 and https://partner.steamgames.com/taxonomy/tagwizard/5933860
+    in a tab of their own instead.
+  - The long description's visual editor is ProseMirror: untick "Use visual editor", set the plain textarea by script, type a space
+    and a backspace at the end, then Save.
 
 ## Basic info
 

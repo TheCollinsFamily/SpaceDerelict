@@ -3,7 +3,7 @@
  * World units: the player's body is about 100 long at the start of a stretch of time and 150 at its end; then the world is
  * rescaled round it (grow()), and what hunted it becomes food.
  */
-import { ANSWERS, AnswerKey, BASIC, BEAST, Beast, BODIES, BEST, costOf, DeedKey, KIN, KitKey, kitsOf, LAST, MEMORY, NEED, PART, PartKey, Placed, PlanKey, POWER, PART_RATIO, RATIO, SCALE, SHORE, SITES, SPREAD, Start, START, STYLE, Tier, TIERS } from './data';
+import { RIVALS, rivalsOf, ANSWERS, AnswerKey, BASIC, BEAST, Beast, BODIES, BEST, costOf, DeedKey, KIN, KitKey, kitsOf, LAST, MEMORY, NEED, PART, PartKey, Placed, PlanKey, POWER, PART_RATIO, RATIO, SCALE, SHORE, SITES, SPREAD, Start, START, STYLE, Tier, TIERS } from './data';
 import { biteOf, COAT, eats, formOf, FORMS, powerOf, StatKey, tag } from './forms';
 import { ARMS as GUNS, Slot } from './arms';
 import { bondFx, bondOf, bondStats, driven, follow, help, Mine, Scent, Shot, stepArms, stepScent } from './war';
@@ -38,6 +38,10 @@ export const began = (g: Genome): Start => START[g.as ?? g.plan] ?? START[g.plan
 /** What a body can do: its parts, or for the first animal the ones it was born with. */
 export const live = (g: Genome): Placed[] => g.first ? g.parts.length ? [...began(g).born, ...g.parts] : began(g).born : g.parts;
 /** Without the organs it has only borrowed. */
+/** The rivals of k that this body carries (not lent ones). */
+export const rivalsOn = (g: Genome, k: PartKey) => rivalsOf(k).filter((r) => g.parts.some((p) => p.k === r.k && !p.loan));
+/** The body as it would be once k goes on: its rivals taken off. */
+export const clearFor = (g: Genome, k: PartKey): Genome => { const off = new Set(rivalsOn(g, k).map((r) => r.k)), n = cloneGenome(g); if (off.size) n.parts = n.parts.filter((p) => p.loan || !off.has(p.k)); return n; };
 export const bare = (g: Genome): Genome => { const n = cloneGenome(g); n.parts = n.parts.filter((p) => !p.loan); return n; };
 /** Segments: how many a body can have, and what so many cost. */
 /** Round 24: how many parts a body carries before each one more costs real speed; past it you give something up. */
@@ -1063,10 +1067,13 @@ export class Bot {
     }
     return { dx: (x - me.x) / d, dy: (y - me.y) / d, dash: me.st.hunts && d < 190 && d > 60 && me.breath > 0.8 && random() < 0.04, shock: false };
   }
+  /** Which side of each rival pair this line is built round, chosen once, as a player would (round 30). */
+  sides?: Set<PartKey>;
   /** Buys what the line can afford, in a sensible order for its size and diet. */
   design(s: Sim): Genome {
+    const no = this.sides ??= new Set(RIVALS.map((r) => r[random() < 0.5 ? 0 : 1]));
     const t = s.tier, g = oval(s.me.g, t), bites = stats(g, t).hunts; let left = s.dna; const have = (k: PartKey) => g.parts.filter((p) => p.k === k).length;
-    const swap = (from: PartKey[], to: PartKey, size: number) => { if (!s.parts.has(to) || have(to)) return; const i = g.parts.findIndex((p) => from.includes(p.k)), o = g.parts[i]; if (!o) return; const cost = costOf(to, size) - costOf(o.k, o.size); if (cost > left) return; g.parts.splice(i, 1); if (addPart(g, t, to, size, o.s, o.side)) left -= cost; else g.parts.push(o); };
+    const swap = (from: PartKey[], to: PartKey, size: number) => { if (!s.parts.has(to) || have(to) || no.has(to) || rivalsOn(g, to).length) return; const i = g.parts.findIndex((p) => from.includes(p.k)), o = g.parts[i]; if (!o) return; const cost = costOf(to, size) - costOf(o.k, o.size); if (cost > left) return; g.parts.splice(i, 1); if (addPart(g, t, to, size, o.s, o.side)) left -= cost; else g.parts.push(o); };
     if (t >= 3) swap(['flagellum', 'cilia'], 'tail', 2); if (bites && s.has('shell')) { swap(['hooks', 'grasp'], 'cone', 2); swap(['hooks', 'grasp'], 'mandible', 2); } if (bites && t >= 2) swap(['hooks'], 'grasp', 2);
     const order: [PartKey, number, number, number, -1 | 0 | 1][] = [['eye', 1, 0.86, 1, -1], t < 2 ? ['flagellum', 1, 0.1, 1, -1] : ['tail', 1, 0.1, 1, -1], ['plate', 2, 0.45, 1, -1], ['spine', 2, 0.25, 1, -1], ['slime', 1, 0.4, 1, 1], ['heart', 1, 0.5, 1, 1], ['ribbon', 1, 0.4, 1, 1], ['flaps', 2, 0.5, 1, 1], ['gut', 1, 0.6, 1, 1], ['eye', 2, 0.8, 2, -1], ['spine', 2, 0.6, 2, -1], ['gill', 1, 0.68, 1, 1], ['hairs', 1, 0.7, 1, -1], ['feeler', 1, 0.93, 1, -1], ['shock', 2, 0.4, 1, 1], ['spine', 3, 0.15, 3, -1], ['siphon', 1, 0.2, 1, 1], ['venom', 1, 0.5, 1, 1], ['plate', 3, 0.7, 2, -1], ['paddle', 2, 0.3, t > 4 ? 1 : 0, 1], ['lateral', 1, 0.5, 1, -1], ['helmet', 2, 0.85, 1, -1], ['enroll', 1, 0.4, 1, -1], ['pouch', 1, 0.45, 1, 1], ['ink', 1, 0.2, 1, 1], ['chamber', 1, 0.4, 1, -1], ['spine', 2, 0.3, 4, 1]];
     if (bites) order.splice(3, 0, ['hooks', 1, 0.9, 2, 1], ['mandible', 1, 0.85, 1, 1], ['shears', 1, 0.8, 1, 1], ['pincer', 1, 0.75, 1, 1]);
@@ -1076,8 +1083,9 @@ export class Bot {
     // Room first when there is plenty to put in it, then something to fight with: whatever the line has found.
     while ((g.segs ?? 0) < segCap(t) && left > 80 + 35 * (g.segs ?? 0)) { const n = g.segs ?? 0; left -= segCost(n + 1) - segCost(n); g.segs = n + 1; g.len += 0.06; }
     const guns = (Object.keys(GUNS) as PartKey[]).filter((k) => s.parts.has(k) && !have(k)).sort(() => random() - 0.5).slice(0, 2); order.splice(4, 0, ...guns.map((k): [PartKey, number, number, number, -1 | 0 | 1] => [k, t < 2 ? 1 : 2, k === 'club' ? 0.1 : 0.7, 1, PART[k].belly ? 1 : -1])); order.splice(9, 0, ['muscle', 1, 0.5, 1, 1], ['valve', 1, 0.5, 1, -1]);
+    for (const [a, b] of RIVALS) for (const [x, y] of [[a, b], [b, a]] as const) { const i = order.findIndex((o) => o[0] === x); if (i >= 0 && no.has(x) && !order.some((o) => o[0] === y)) order.splice(i, 1, [y, order[i][1], PART[y].belly ? 0.5 : order[i][2], order[i][3], PART[y].belly ? 1 : order[i][4]]); }
     if (this.wild) order.sort(() => random() - 0.5);
-    for (const [k, size, at, n, side] of order) if (g.parts.length < roomFor(t) && s.parts.has(k) && left >= costOf(k, size) && have(k) < n && addPart(g, t, k, size, at, side)) { left -= costOf(k, size); if (FORMS[k]) g.parts[g.parts.length - 1].f = floor(random() * 3); }
+    for (const [k, size, at, n, side] of order) if (g.parts.length < roomFor(t) && s.parts.has(k) && !no.has(k) && !rivalsOn(g, k).length && left >= costOf(k, size) && have(k) < n && addPart(g, t, k, size, at, side)) { left -= costOf(k, size); if (FORMS[k]) g.parts[g.parts.length - 1].f = floor(random() * 3); }
     return g;
   }
   /** A mutation it can use at once: one that completes a pair first, else any of them. */

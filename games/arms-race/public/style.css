@@ -172,3 +172,10 @@ nav { display: grid; gap: .5em; justify-items: start; } nav button { min-width: 
 /* At the Steam Deck's 1280 x 800 the nine columns of first animals were wider than their half of the screen and ran under the detail panel: let every column shrink and the words wrap instead. */
 #s-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } .diet { grid-template-columns: repeat(3, minmax(0, 1fr)); } .plan { min-width: 0; container-type: inline-size; } .plan b { white-space: nowrap; font-size: clamp(11.5px, 13.2cqi, .98em); } .plan span { overflow-wrap: break-word; font-size: clamp(11px, 11.5cqi, .84em); }
 @media (max-width: 1500px) { .pickup { grid-template-columns: minmax(0, 2.75fr) minmax(0, 1fr); gap: .8em 1em; } #s-plans { gap: .6em; } .diet { gap: .35em; } }
+
+/* Rival parts (round 30): the card names what a part rules out; red when it would take one of yours off. */
+#ed-info .rival { color: #e8c98a; border-left: 2px solid #e8c98a; padding-left: 8px; margin-top: 8px; }
+#ed-info .rival.on { color: #ff9a84; border-color: #ff9a84; }
+/* A warning in the editor stands where the brood line was, never over it (round 30). */
+#ed-right > #ed-warn:not(:empty) + #ed-brood { display: none; }
+#ed-right > #ed-warn { color: #ffb49c; }

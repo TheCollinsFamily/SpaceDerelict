@@ -28,4 +28,6 @@ cover('steam-library-capsule', 'tall-face.jpg', 600, 900, (.5, .13), .94, cx=.5)
 cut('hero.jpg', 3840, 1240, cy=.42).save(os.path.join(O, 'steam-library-hero-3840x1240.jpg'), quality=90)
 bg = cut('hero.jpg', 1438, 810); bg = Image.blend(bg, Image.new('RGB', bg.size, (3, 14, 22)), .55); bg.save(os.path.join(O, 'steam-page-background-1438x810.jpg'), quality=90)
 cut('tall-face.jpg', 184, 184, cx=.505, cy=.43, zoom=1.35).save(os.path.join(O, 'steam-community-icon-184x184.jpg'), quality=95)
+# Steam's shortcut icon (and the desktop app icon): the same face, as a multi-size .ico.
+cut('tall-face.jpg', 256, 256, cx=.505, cy=.43, zoom=1.35).save(os.path.join(O, 'steam-shortcut-icon.ico'), sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)])
 L = logo(1180); c = Image.new('RGBA', (1280, 720), (0, 0, 0, 0)); c.paste(L, ((1280 - L.width) // 2, (720 - L.height) // 2), L); c.save(os.path.join(O, 'steam-library-logo-1280x720.png'))
