@@ -167,7 +167,7 @@ export type Ev =
   | { k: 'grow'; tier: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
   | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'burst'; x: number; y: number }
   | { k: 'arm'; part: PartKey; x: number; y: number; a: number; r: number; to?: V[]; f?: number; end?: boolean } | { k: 'bond'; m: MutKey; x: number; y: number; r: number; color: string } | { k: 'scent'; x: number; y: number; big: number } | { k: 'rush' } | { k: 'trample'; x: number; y: number } | { k: 'herd'; n: number } | { k: 'ping'; x: number; y: number; a: number; near: number } | { k: 'pong'; x: number; y: number } | { k: 'feast'; x: number; y: number; dna: number } | { k: 'loan'; part: PartKey } | { k: 'help'; x: number; y: number } | { k: 'again' } | { k: 'sib'; left: number }
-  | { k: 'draft' } | { k: 'mut'; m: MutKey; pair?: PairKey } | { k: 'feat'; f: FeatKey } | { k: 'egg'; n: number } | { k: 'extinct'; by: string } | { k: 'relict'; name: string; dead?: boolean } | { k: 'tail' };
+  | { k: 'draft' } | { k: 'mut'; m: MutKey; pair?: PairKey } | { k: 'feat'; f: FeatKey } | { k: 'egg'; n: number } | { k: 'extinct'; by: string } | { k: 'relict'; name: string; dead?: boolean } | { k: 'tail' } | { k: 'nofood'; x: number; y: number; plant: boolean };
 export type Happening = 'carcass' | 'slide' | 'bloom' | 'school';
 export interface Snap { tier: number; gen: number; g: Genome }
 export type Difficulty = 'easy' | 'normal' | 'hard';
@@ -189,7 +189,7 @@ const BENDY = new Set(['Arrow worm kin', 'Bristle worm', 'Mud worm', 'Our side o
 export const flex = (b: Beast) => b.hard ? 0.07 : BENDY.has(KIN[b.id]?.name) ? 0.26 : SOME.has(KIN[b.id]?.name) ? 0.17 : 0.11;
 
 export class Sim {
-  tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; plant = 0; meat = 0; kills = 0; deaths = 0; done = false; diff: Difficulty = 'normal';
+  tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; noFoodAt = -9; plant = 0; meat = 0; kills = 0; deaths = 0; done = false; diff: Difficulty = 'normal';
   parts = new Set<PartKey>(); log: Record<string, number> = {}; hist: Snap[] = [];
   me: Body; mate: Body | null = null; brood: Body[] = []; npcs: Npc[] = []; food: Food[] = []; clouds: Cloud[] = []; evs: Ev[] = [];
   /** Which of the sites each step was spent in, the giant of this one, and the choice in front of the player, if any (the sea waits for it). */
@@ -471,6 +471,9 @@ export class Sim {
         if (f.kind === 'part' ? d < r + f.r + 16 : (plant ? eats(p, 'plant') : eats(p, 'meat')) && d < r + f.r * 0.8 + ((comb || tag(p, 'wide')) && (f.kind === 'plankton' || (f.kind === 'algae' && !f.bad && st.kits.has('sweep'))) ? (st.kits.has('sweep') ? 105 : 58) * (comb && tag(p, 'wide') ? 1.5 : comb ? 1 : 0.6) * size * SCALE[p.size] : 0)) {
           if (f.kind === 'mat') { if (comb || (c.cool[100] ?? 0) > 0) continue; c.cool[100] = p.k === 'rasp' ? 0.22 : 0.45; f.left!--; if (f.left! <= 0) f.life = 0; } else f.life = 0;
           this.eat(c, f);
+        } else if (c === this.me && f.kind !== 'mat' && f.kind !== 'part' && d < r + f.r && !(plant ? eats(p, 'plant') : eats(p, 'meat')) && this.time - this.noFoodAt > 2.5) {
+          /* A stranger's first animal could nose food it cannot eat for minutes with nothing happening: the mouth says no. */
+          this.noFoodAt = this.time; this.evs.push({ k: 'nofood', x: f.x, y: f.y, plant });
         }
       }
       if (!B || (c.cool[i] ?? 0) > 0) return;

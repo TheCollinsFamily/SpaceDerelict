@@ -53,10 +53,14 @@ His alone: the Steam fee, anything published to Steam, and the name.
   End with the five complaints we share, ranked by votes, each added below as a prompt, and the five praised mechanics worth borrowing
   (a mechanic, never a copy)."
 
-- [ ] **L. The quit point.** "Start a fresh save the way a stranger does (`npm start`, the intro, first animal, Fair) and play ten minutes
+- [x] round 21 **L. The quit point.** "Start a fresh save the way a stranger does (`npm start`, the intro, first animal, Fair) and play ten minutes
   at real speed with `tools/play.cjs` extended, a picture every 5 seconds. Mark every stretch over 20 seconds where nothing new happens
   or can be learned, every death whose cause is not on screen, every screen where the next action is not obvious in 3 seconds. The
   first moment a Steam player would alt-tab is this hour's bug. Fix that one, then play the same ten minutes again."
+
+- [ ] **W. The Hatch button that waits.** (round 21: on a first visit, with the intro film loading, the start button sat on
+  "Hatching…" for about 30 s in `tools/stranger.cjs`) "Time the click on Hatch to the first frame of the draft on a fresh profile, three
+  times. If it is over 3 s, load the first sea's pictures while the intro plays and the start screen is read, and measure again."
 
 - [ ] **A. Between ages, frame by frame.** "Run `tools/ages.cjs` and take frames every 0.25 s across each crossing (garden -> Cambrian ->
   arms race -> Ordovician, and the deep past -> Cambrian). Find every span over 3 seconds with no control and no new information, every
@@ -117,7 +121,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - [ ] **M. Subtract.** "Count the words and the buttons on every screen of the first 20 minutes. Remove, hide or delay the one thing a new
   player needs least. Count again."
 
-- [ ] **B. Balance where players will feel it.** "`tools/tune.cjs` on every ladder step: run length, wins, which mutations and pairs are
+- [ ] **B. Balance where players will feel it.** "(Round 21: the giant test fails by chance, a different giant each run: Megalograptus at Ice 0 of 12, Pentecopterus at Hudson 3 of 12, Omnidens and Paradoxides 1 of 12. Lift the weakest so a careful fighter wins at least 4 of 12.) `tools/tune.cjs` on every ladder step: run length, wins, which mutations and pairs are
   never worth taking and which always are. A choice that is never taken is a lie on the card: fix the worst three."
 
 - [ ] **P. A pad and a Deck.** "`tools/deck.cjs` at 1280 x 800 on the screens round 19 did not check (the editor, pause, settings, the
@@ -143,3 +147,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - 2026-12-20 22:40, round 19 (task 1): the first-animal screen fits at 1280 x 800 (it ran under its panel); the demo sea no longer writes over menus; the sea choice names the part pointed at; the walk passes again (it had stopped at the first age film since round 18); new `tools/deck.cjs`. 136 tests, whole walk, play.cjs web: pass. Desktop launch not run. Page: `notes/Evolution Cambrian Explosion round 19.html`. Cost: none.
 - 2026-12-20 23:00: the list rewritten as prompts (observation first, before/after measure, a fresh critic every fourth hour, subtraction allowed), at Collins's ask.
 - 2026-12-20 23:40, round 20 (R): 160 top-rated Steam reviews of eight games read (Everything is Crab, Sipho, Thrive, Spore, Feed and Grow, Maneater, ABZU, Cell to Singularity; Hungry Shark, flOw and Ecco are not on Steam). Shared faults: harder = bigger numbers (true of five of our eight steps), runs alike (unmeasured; every bot ends with 38 parts). New prompts V, H, E, X, Y, Z; store line added to G. No code changed. Page: `notes/Evolution Cambrian Explosion round 20.html`.
+- 2026-12-21 00:50, round 21 (L): `tools/stranger.cjs`, ten real-time minutes as a newcomer. The default Arrow Worm, swimming at plants it cannot eat, stalled 369 s and never laid eggs; the game never said its mouth eats only meat. Added "not food for you" at the mouth and a one-time hint naming what the mouth eats. Same ten minutes after: third sea, 13 generations, longest quiet 35 s. New W (the Hatch wait); the giant knife-edge added to B. 135/136 tests (giants, by chance), walk clean.

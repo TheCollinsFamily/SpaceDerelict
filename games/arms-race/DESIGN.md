@@ -363,3 +363,16 @@ Steam's review endpoint refuses scripts, so the community pages were read in the
   (Crab, Maneater's narrator), growing to eat the hunter you hid from (Maneater), real biology and the clade tree (Thrive).
 - New prompts in `notes/HOURLY.md`: V (same body every run?), H (harder that thinks), E (the sea evolving, seen), X (the top hunter as
   the goal), Y (the tree of every line), Z (real animals as goals); and the store's first line in G.
+
+## Twenty-first round: where a stranger would quit (2026-12-21)
+
+`tools/stranger.cjs` plays ten real-time minutes the way a newcomer does (`npm start`, a fresh profile so the intro plays, the default
+first animal, a few seconds on every card, chasing what is near, fleeing what comes) and reports the stretches with nothing new.
+
+- **Observation:** the default Arrow Worm is a hunter, but a newcomer swims at the green bits first. Its mouth passed over algae and
+  plankton for six minutes (369 s with nothing new; 10 of 91 eaten; never laid eggs) and nothing in the game said why.
+- **Fix:** a mouth touching food it cannot eat sends `nofood` (player only, at most every 2.5 s, `Sim.noFoodAt`): "not food for you" at
+  the mouth, and once a game a hint naming what this mouth eats. No rule changed.
+- **Measured the same way after:** third sea, 13 generations, 17 animals in the book, longest quiet 35 s (the start screen).
+- Also seen: Hatch waits about 30 s on "Hatching…" on a first visit (prompt W). The giant test fails by chance on a different giant each run
+  (weakest at 0 to 3 of 12; prompt B). Page: `notes/Evolution Cambrian Explosion round 21.html`.

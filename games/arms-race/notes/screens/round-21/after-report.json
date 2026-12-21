@@ -1,0 +1,46 @@
+{
+ "minutes": 10,
+ "finalState": {
+  "t": 599,
+  "mode": "deep",
+  "hint": "",
+  "banner": "",
+  "era": "",
+  "tier": 2,
+  "sea": "Chengjiang",
+  "growth": 92,
+  "need": 442,
+  "dna": 469,
+  "hp": 8,
+  "kills": 228,
+  "gen": 13,
+  "deaths": 1,
+  "parts": 26,
+  "book": 17,
+  "mate": false,
+  "flee": false,
+  "near": 115.8855295387048,
+  "eggs": 2
+ },
+ "quiet": [
+  "22s to 57s (35 s) before: screen draft, new sea"
+ ],
+ "deaths": [
+  "434s: banner \"Facivermis killed youOne of your young takes over, right here. No DNA lost. 2 eggs left.\""
+ ],
+ "held": [
+  "film -> title after 19.5 s",
+  "start -> draft after 34.7 s",
+  "film -> age after 13 s",
+  "film -> age after 13.1 s",
+  "film -> deep after 12.6 s"
+ ],
+ "firsts": {
+  "new part": 63.1,
+  "new animal": 63.1,
+  "new sea": 57,
+  "new generation": 85.1,
+  "DEATH": 434
+ },
+ "pageErrors": []
+}

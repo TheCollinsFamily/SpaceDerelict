@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion, round 21: where a stranger would quit</title>
+<style>
+body{margin:0;background:#071318;color:#e8dcc0;font:18px/1.55 Georgia,"Palatino Linotype",serif}
+main{max-width:1180px;margin:0 auto;padding:44px 28px 80px}h1{font-size:40px;line-height:1.15;margin:0 0 10px;font-weight:400}
+h2{font-size:28px;font-weight:400;margin:48px 0 12px;color:#f0b35a}p{max-width:860px;margin:10px 0}
+.lead{border:1px solid #f0b35a;border-radius:4px;padding:10px 22px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:16.5px}td,th{border-top:1px solid #2a4148;padding:9px 12px 9px 0;text-align:left;vertical-align:top}th{color:#f0b35a;font-weight:400}
+.ok{color:#9fdc8a}.part{color:#f0d48a}.no{color:#ff8c7a}.n{font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:14px;grid-template-columns:140px 1fr 1fr;align-items:start}.grid .h{color:#f0b35a;font-size:15px}
+img{width:100%;display:block;border-radius:4px}.cap{font-size:15px;opacity:.85;padding:5px 2px 0}.small{font-size:14px;opacity:.7;margin-top:50px}
+</style></head><body><main>
+<h1>Round 21: where a stranger would quit</h1>
+<div>December 21, 2026, after midnight. Ten minutes of real play, started the way a buyer starts it, before and after one change.</div>
+
+<p class="lead"><b>Short version.</b> A new player who takes the first animal offered (Arrow Worm, a hunter) and does the obvious thing, swimming at the
+green bits and nosing everything, <b>ate nothing for six minutes and quit-level bored</b>: in ten minutes it never laid eggs and never left the first sea.
+The game never told it that a hunter's mouth cannot eat plants. Now it does: <b>"not food for you"</b> appears at the mouth, and once, a line says
+what this mouth eats. The same player, on the same ten minutes, <b>reached the third sea with 13 generations</b>.</p>
+
+<h2>The same ten minutes, before and after</h2>
+<table>
+<tr><th>Measured by the same pilot</th><th>Before</th><th>After</th></tr>
+<tr><td>Longest stretch with nothing new happening</td><td class="no n">369 seconds</td><td class="ok n">35 seconds (the start screen, see below)</td></tr>
+<tr><td>Food eaten toward the next sea, after 10 minutes</td><td class="no n">10 of 91</td><td class="ok n">sea 3, 92 of 442</td></tr>
+<tr><td>Generations (eggs laid and hatched)</td><td class="no n">1 (never)</td><td class="ok n">13</td></tr>
+<tr><td>Animals met in the book</td><td class="no n">1</td><td class="ok n">17</td></tr>
+<tr><td>First new part / first new sea</td><td class="n">15 s / never</td><td class="n">63 s / 57 s</td></tr>
+<tr><td>Deaths</td><td class="n">0</td><td class="n">1 (at 7 min, to Facivermis; a young took over)</td></tr>
+<tr><td>Page errors</td><td class="ok">none</td><td class="ok">none</td></tr>
+</table>
+<p>Fair test? The pilot is the same in both runs. It eats only what the game has told it its mouth eats, and before the change the game
+never told it. It played a little like a real newcomer: it watched the intro, waited a few seconds on every card, ran from hunters that came for it.</p>
+
+<h2>What it looked like</h2>
+<div class="grid">
+<div class="h"></div><div class="h">BEFORE</div><div class="h">AFTER</div>
+<div class="h">About 1 to 5 minutes in</div>
+<div><img src="screens/round-21/before-5min.jpg"><div class="cap">Five minutes in: 10 / 91 eaten, nosing plants it cannot eat. Nothing on screen says why.</div></div>
+<div><img src="screens/round-21/after-1min.jpg"><div class="cap">About a minute in: told what it eats, it hunts. 34 / 91, young already following it, a hunter named at the top.</div></div>
+<div class="h">Ten minutes in</div>
+<div><img src="screens/round-21/before-10min.jpg"><div class="cap">Still 10 / 91, still the first sea, still one generation.</div></div>
+<div><img src="screens/round-21/after-10min.jpg"><div class="cap">The third sea behind it, inside the First Life interlude.</div></div>
+</div>
+
+<h2>Also seen, not yet fixed</h2>
+<table>
+<tr><th>What</th><th>Verdict</th></tr>
+<tr><td><b>The Hatch button can sit on "Hatching…" for about 30 seconds</b> on a first visit (it loads the first sea's pictures; the intro film was loading at the same time). A stranger would think it broke.</td><td class="part">Next hour's job: measure it alone, then load the first sea during the intro.</td></tr>
+<tr><td><b>One giant test fails by chance</b>: 135 of 136 tests pass; the failing check wants every giant beaten at least once in 12 careful fights. Several giants are beaten in only 0 to 3 of 12 careful fights (Megalograptus at Ice, Pentecopterus at Hudson, Omnidens at the Last sea), so which one fails changes from run to run. This change cannot cause it: it only shows words.</td><td class="part">Added to the balance prompt (B).</td></tr>
+</table>
+
+<h2>Verdict</h2>
+<p class="ok">Works: the stall is gone for a hunter that starts out grazing, measured on the same ten minutes. The other way round, a grazer biting animals,
+gets the same signal ("Your mouth eats only algae, plankton and mats").</p>
+<p>Checks: 135 of 136 tests (the one is the chance failure above), the screen walk with no page errors, and the ten-minute stranger run twice.</p>
+<p class="small">For an engineer or an AI: C:\Users\Merry\dev\space-derelict\games\arms-race\tools\stranger.cjs (the ten-minute run), DESIGN.md (twenty-first round), notes\HOURLY.md.</p>
+</main></body></html>
