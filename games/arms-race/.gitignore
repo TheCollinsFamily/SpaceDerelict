@@ -4,3 +4,4 @@ dist/
 dist-test/
 # The films' stills and clips (about 58 MB): remade by tools/art/films.cjs. The finished films are in public/film/.
 tools/art/raw/film/
+tools/art/raw/voice/
