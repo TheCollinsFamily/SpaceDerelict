@@ -434,3 +434,15 @@ Fixed on the way: `askMate` no longer opens while `sim.fork` (the 1.9 s crossing
 - 29: `Sim.weather` padded every run's choice to three by repeating the first place, with the same ruler when that place had no other; 35% of
   choices showed one place and ruler twice (`tests/ways.ts`, `node tools/tune.cjs ways`). Now it pads only with a place and ruler not yet
   offered, from any of the next places, and otherwise shows two (20% of choices). 136/136.
+
+## Round 30: rival parts (2026-12-21)
+
+- Round 25 found bodies ending alike because nothing competed for a place. Ten pairs (`RIVALS`, data.ts) are two ways of doing one job, of
+  about the same worth, none of them a kit: jet / paddles, plates / hinged shell, lantern / pigment, compound / camera eye, gills / chambered
+  shell, striking muscle / panic gland, acid / ink, legs / flaps, gut / brood pouch, touch bristles / pressure line. Adding one takes the other
+  off (`clearFor`), DNA back. The editor names the rival on the card (red when it is on the body), shows the body without it while held, and
+  says it on a line under the title. The first complete pair comes in age 1.
+- Bots (`Bot.sides`) pick one side of each pair per lineage. 36 runs (`node tools/tune.cjs builds 4 1`): likeness 0.54 -> 0.42, Fair wins
+  26 -> 23 of 36, deaths a minute Fair 0.26 / hard 8 0.61 (before 0.21 / 0.41). Tail / jet and plates / slime were tried first and dropped:
+  lopsided, the bots on the weak side died half again as often (Fair 0.33).
+- Editor warnings stand on their own line under the title (they had covered the brood line, then Hatch).
