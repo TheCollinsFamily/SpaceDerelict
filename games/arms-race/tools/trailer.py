@@ -1,7 +1,7 @@
 """Cuts the Steam trailer from real game frames (tools/trailer-shots.cjs) and the game's own films.
     node tools/build.cjs && node tools/trailer-shots.cjs && python tools/trailer.py
-Writes promo/trailer/evolution-trailer.mp4 (1080p30 master) and evolution-trailer-steam-upload-720p.mp4 (under 10 MB).
-Sound: the films' own sea ambience (they were made with no music and no voices). Nothing is played aloud."""
+Writes promo/trailer/evolution-trailer-<music>.mp4 (1080p30) and evolution-trailer-<music>-steam-upload-720p.mp4 (under 10 MB),
+one pair per piece in promo/trailer/music/ (or only those named: python tools/trailer.py d-tiny-to-giant). Nothing is played aloud."""
 import os, subprocess, json
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -53,43 +53,49 @@ def still(name, png, secs, zoom=False):
     vf = (f"scale=3840:-1,zoompan=z='1+0.06*on/{secs * FPS}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={secs * FPS}:s=1920x1080:fps={FPS}," if zoom else 'scale=1920:1080,') + f'fade=t=in:st=0:d=0.5,fade=t=out:st={secs - 0.5}:d=0.5'
     run('-loop', '1', '-i', png, '-vf', vf, '-t', str(secs), *ENC, out); segs.append(out)
 
-INTRO = 11.0
-def intro():
-    out = os.path.join(W, f'{len(segs):02d}-intro.mp4')
-    run('-i', os.path.join(FILM, 'intro.webm'), '-t', str(INTRO), '-vf', f'scale=1920:1080:flags=lanczos,fps={FPS},fade=t=in:st=0:d=0.8,fade=t=out:st={INTRO - 0.5}:d=0.5', *ENC, out); segs.append(out)
+def film(name, src, start, secs, text):
+    """A stretch of one of the game's own films, with a caption."""
+    out = os.path.join(W, f'{len(segs):02d}-{name}.mp4'); cap = caption(text, f'cap-{name}'); fo = secs - 0.6
+    run('-ss', str(start), '-i', os.path.join(FILM, src), '-loop', '1', '-i', cap, '-filter_complex',
+        f'[0:v]scale=1920:1080:flags=lanczos,fps={FPS}[v];[1:v]format=rgba,fade=t=in:st=0.3:d=0.5:alpha=1,fade=t=out:st={fo}:d=0.5:alpha=1[c];[v][c]overlay=0:0:shortest=1,fade=t=in:st=0:d=0.25,fade=t=out:st={secs - 0.25}:d=0.25',
+        '-t', str(secs), *ENC, out); segs.append(out)
 
-intro()
-still('title', card('title', ['545 million years ago, something grew teeth.']), 3.5)
-clip('a-chengjiang', 0, 4.5, 'Start as a real Cambrian animal.')
-clip('b-emu', 20, 4.5, 'Eat what you can catch.')
-clip('h-giant-pass', 140, 5.5, 'Hide from what can catch you.')
-clip('c-burgess', 40, 4.5, 'Take the parts of what you kill.')
-editor = caption('Rebuild your body.', 'cap-editor'); ed = Image.open(os.path.join(G, 'promo', 'screenshots', '08-editor.jpg')).convert('RGBA'); ed.alpha_composite(Image.open(editor)); ep = os.path.join(W, 'editor.png'); ed.convert('RGB').save(ep)
-still('editor', ep, 4.5, zoom=True)
-clip('d-marble', 30, 4.5, 'The sea evolves back.')
-clip('e-last-sea', 20, 4.5, '25 real fossil seas.')
-clip('f-fezouata', 10, 4.5, '204 real species.')
-clip('h-giant-chase', 170, 5.5, 'Outgrow your hunters.')
-clip('g-ice', 30, 4.5, 'Until the ice.')
-still('end', card('end', ['Wishlist now on Steam']), 5)
+import glob, sys
+for f in glob.glob(os.path.join(W, '[0-9][0-9]-*.mp4')): os.remove(f)
+# Collins (Dec 21 2026): music; into gameplay sooner; lay out the inspiration clearly and early.
+clip('a-chengjiang', 0, 4.5, 'As a kid, I played the first stage of Spore again and again.')
+clip('b-emu', 20, 4.5, 'I always wanted it to be a whole game.')
+still('title', card('title', ['So I made one.']), 3)
+clip('c-burgess', 40, 4, 'Start as a real Cambrian animal.')
+clip('f-fezouata', 10, 4, 'Eat what you can catch.')
+clip('h-giant-pass', 145, 5, 'Hide from what can catch you.')
+editor = caption('Rebuild your body from what you kill.', 'cap-editor'); ed = Image.open(os.path.join(G, 'promo', 'screenshots', '08-editor.jpg')).convert('RGBA'); ed.alpha_composite(Image.open(editor)); ep = os.path.join(W, 'editor.png'); ed.convert('RGB').save(ep)
+still('editor', ep, 4, zoom=True)
+clip('d-marble', 30, 4, 'The sea evolves back.')
+clip('h-giant-arms', 190, 4.5, 'Survive the giants.')
+clip('e-last-sea', 20, 4, '25 real fossil seas. 204 real species.')
+film('ordovician', 'ordovician.webm', 2, 4, '100 million years.')
+clip('h-giant-chase', 170, 5, 'Outgrow your hunters.')
+clip('g-ice', 30, 4, 'Until the ice.')
+still('end', card('end', ['Wishlist now on Steam']), 6)
 
 lst = os.path.join(W, 'list.txt'); open(lst, 'w').write(''.join(f"file '{s.replace(os.sep, '/')}'\n" for s in segs))
 video = os.path.join(W, 'video.mp4'); run('-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', video)
 total = dur(video)
 
-# Sound: the intro film's own sound, then a bed of the other films' sea ambience, crossfaded; faded out at the end.
+# Sound: the music (promo/trailer/music/<id>.mp3, tools/trailer-music.mjs) over a low bed of the films' own sea ambience.
 bed = [os.path.join(FILM, n) for n in ['a_eyes.webm', 'ordovician.webm', 'a_garden.webm', 'a_burrow.webm', 'last.webm']]
-ins = ['-i', os.path.join(FILM, 'intro.webm')]; [ins.extend(['-i', b]) for b in bed]
 chain = '[1:a][2:a]acrossfade=d=2[b1];[b1][3:a]acrossfade=d=2[b2];[b2][4:a]acrossfade=d=2[b3];[b3][5:a]acrossfade=d=2[bed]'
-rest = total - INTRO + 1
-fc = (f'[0:a]atrim=0:{INTRO + 1},afade=t=out:st={INTRO - 0.5}:d=1.5[in];{chain};'
-      f'[bed]atrim=0:{rest},asetpts=PTS-STARTPTS,volume=0.8,afade=t=in:st=0:d=1.5,afade=t=out:st={rest - 3}:d=3,adelay={int((INTRO - 1) * 1000)}|{int((INTRO - 1) * 1000)}[b];'
-      f'[in][b]amix=inputs=2:normalize=0,atrim=0:{total},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[a]')
-audio = os.path.join(W, 'audio.m4a'); run(*ins, '-filter_complex', fc, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', audio)
-
-master = os.path.join(T, 'evolution-trailer.mp4'); run('-i', video, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-shortest', '-movflags', '+faststart', master)
-# Upload copy for the browser tool's 10 MB cap: 720p, two-pass to about 9.3 MB.
-kb = int(9.3 * 8 * 1024 / dur(master)) - 96; up = os.path.join(T, 'evolution-trailer-steam-upload-720p.mp4'); nul = 'NUL' if os.name == 'nt' else '/dev/null'
-run('-i', master, '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-b:v', f'{kb}k', '-pass', '1', '-passlogfile', os.path.join(W, 'p'), '-an', '-f', 'mp4', nul)
-run('-i', master, '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-b:v', f'{kb}k', '-pass', '2', '-passlogfile', os.path.join(W, 'p'), '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', up)
-print(json.dumps({'master': master, 'seconds': round(dur(master), 2), 'MB': round(os.path.getsize(master) / 1e6, 1), 'upload': up, 'uploadMB': round(os.path.getsize(up) / 1e6, 2)}))
+nul = 'NUL' if os.name == 'nt' else '/dev/null'; made = {}
+for m in (sys.argv[1:] or sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(T, 'music')) if f.endswith('.mp3'))):
+    ins = ['-i', os.path.join(T, 'music', m + '.mp3')]; [ins.extend(['-i', b]) for b in bed]
+    fc = (f'[0:a]atrim=0:{total},afade=t=out:st={total - 3}:d=3[m];{chain};[bed]atrim=0:{total},volume=0.25,afade=t=out:st={total - 3}:d=3[b];'
+          f'[m][b]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]')
+    audio = os.path.join(W, f'audio-{m}.m4a'); run(*ins, '-filter_complex', fc, '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', audio)
+    master = os.path.join(T, f'evolution-trailer-{m}.mp4'); run('-i', video, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-shortest', '-movflags', '+faststart', master)
+    # Upload copy for the browser tool's 10 MB cap: 720p, two-pass to about 9.3 MB.
+    kb = int(9.3 * 8 * 1024 / dur(master)) - 128; up = os.path.join(T, f'evolution-trailer-{m}-steam-upload-720p.mp4')
+    run('-i', master, '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-b:v', f'{kb}k', '-pass', '1', '-passlogfile', os.path.join(W, 'p'), '-an', '-f', 'mp4', nul)
+    run('-i', master, '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-b:v', f'{kb}k', '-pass', '2', '-passlogfile', os.path.join(W, 'p'), '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', up)
+    made[m] = {'seconds': round(dur(master), 2), 'uploadMB': round(os.path.getsize(up) / 1e6, 2)}
+print(json.dumps(made))
