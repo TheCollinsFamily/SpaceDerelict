@@ -95,6 +95,8 @@ export function spotFor(g: Genome, tier: number, k: PartKey, size: number, s: nu
   for (let i = 0; i + size <= n; i++) { let ok = true; for (let j = 0; j < size; j++) if (t[i + j] >= 0) ok = false; if (ok && abs(i - want) < bd) { bd = abs(i - want); best = i; } }
   return best < 0 ? null : { s: centre(n, best, size), side };
 }
+/** Where a part from the cell goes on the first animal: along the body (0 tail, 1 head), and which side (round 33). */
+const CELL_SPOT: Record<string, [number, -1 | 0 | 1]> = { venom: [0.5, -1], eye: [0.86, -1], cilia: [0.3, 1], flagellum: [0.1, -1], grasp: [1, 0], gut: [0.6, 1], gill: [0.55, 1], plate: [0.45, -1], feeler: [0.9, -1], spray: [0.1, 1], hairs: [0.7, -1] };
 export function addPart(g: Genome, tier: number, k: PartKey, size: number, s: number, side: -1 | 0 | 1) { const q = spotFor(g, tier, k, size, s, side); if (!q) return false; g.parts.push({ k, size, rot: 0, ...q }); if (!q.side && size > 1) settle(g, tier); return true; }
 
 /**
@@ -227,6 +229,15 @@ export class Sim {
   /** How hard a giant hits. Their fights are long and fair, so their blows grow more slowly than the hunters' do. */
   get weight() { const r = this.run; return r ? r.level === 0 ? DIFF.easy.hurt : (r.level >= 8 ? 1.9 : 1.5) * (0.95 + 0.14 * this.tier) : DIFF[this.diff].hurt * 0.88; }
   get D(): { hurt: number; speed: number; lose: number } { const r = this.run; if (!r) return this.diff === 'easy' ? DIFF.easy : { ...DIFF[this.diff], hurt: DIFF[this.diff].hurt * (1 + 0.2 * this.tier) }; return r.level === 0 ? DIFF.easy : { hurt: (r.level >= 8 ? 2.4 : 1.75) * (0.95 + 1.4 * this.tier), speed: r.level >= 2 ? 1.12 : 1.04, lose: r.level >= 6 ? 1 : 0.5 }; }
+  /** Round 33: the cell's organelles become the animal's organs where one matches (CELL_TO), the rest come back as DNA, and every cell that
+   *  stayed together is one more body segment. Worked out first, so the card can say it; takeCell then does it. */
+  fromCell(has: string[], cells: number, to: Partial<Record<string, string>>) {
+    const g = cloneGenome(this.me.g), t = this.tier, placed: [string, PartKey][] = [], refund: [string, number][] = [];
+    for (const k of has) { const p = to[k] as PartKey | undefined, at = p && CELL_SPOT[p]; if (p && at && PART[p] && !g.parts.some((q) => q.k === p) && ([[at[0], at[1]], [at[0], (at[1] === -1 ? 1 : -1) as -1 | 1], [0.5, -1], [0.5, 1]] as [number, -1 | 0 | 1][]).some(([s, side]) => addPart(g, t, p, 1, s, side))) placed.push([k, p]); else refund.push([k, 30]); }
+    const extra = Math.max(0, Math.min(cells - 1, segCap(t) - (g.segs ?? 0))); if (extra) { g.segs = (g.segs ?? 0) + extra; g.len += 0.06 * extra; }
+    return { g, placed, refund, extra };
+  }
+  takeCell(h: ReturnType<Sim['fromCell']>) { for (const [, k] of h.placed) this.parts.add(k); this.dna += h.refund.reduce((a, [, n]) => a + n, 0); this.banked = this.dna; const m = this.me; this.me = this.body(cloneGenome(oval(h.g, this.tier)), m.x, m.y, this.size()); }
   /** Food needed to outgrow this sea. */
   get need() { return NEED[this.tier] * (this.run ? PACE[this.tier] * (this.m('hurry') ? 0.8 : 1) * (this.cond === 'thin' ? 0.75 : 1) : 1); }
   get memory() { return MEMORY + (this.m('junk') ? 8 : 0); }

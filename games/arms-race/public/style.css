@@ -11,6 +11,9 @@ button.main { background: var(--bone); color: #10202a; border-color: var(--bone)
 input[type=range] { accent-color: var(--amber); width: 100%; } label { display: grid; gap: .2em; margin-top: .8em; } label.chk { display: flex; gap: .6em; align-items: center; } label.chk input { accent-color: var(--amber); width: 1.1em; height: 1.1em; }
 .screen { position: fixed; inset: 0; display: flex; } .dim { background: rgba(2, 11, 15, .8); align-items: center; justify-content: center; }
 nav { display: grid; gap: .5em; justify-items: start; } nav button { min-width: 15em; }
+nav .jump { font-size: .85em; opacity: .7; margin: .6em 0 -.2em; }
+#deep-ui .picks button:disabled { opacity: .4; cursor: default; } #deep-ui .carry { display: block; color: #9fdc8a; font-size: .85em; margin-top: .5em; font-style: normal; } #deep-ui .room { opacity: .85; }
+#deep-ui .hand { list-style: none; padding: 0; margin: .4em 0; } #deep-ui .hand li { margin: .25em 0; } #deep-ui .hand b { color: #9fdc8a; font-weight: 400; } #deep-ui .hand i { opacity: .7; }
 #title { background: linear-gradient(90deg, rgba(2, 11, 15, .82), rgba(2, 11, 15, .25) 45%, transparent 65%); align-items: center; } #title .left { padding-left: 8vw; } #title .sub { font: italic 1.35em/1.4 var(--old); margin: .5em 0 2em; color: var(--dim); }
 .box { width: min(30em, 90vw); max-height: 92vh; overflow: auto; } .box h2 { margin-bottom: .7em; } .wide { width: min(80em, 94vw); max-height: 94vh; overflow: auto; padding: .4em; } .foot { display: flex; gap: .7em; margin-top: 1.3em; align-items: center; justify-content: space-between; } .foot.top { margin: 0 0 1em; } .foot.top span { margin-right: auto; padding-left: 1em; color: var(--dim); }
 :root { --meat: #ef7a55; --plant: #b9dc6a; --both: #f0b45c; } button.on { border-color: var(--amber) !important; background: rgba(240, 180, 92, .16) !important; }

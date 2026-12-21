@@ -85,6 +85,7 @@ export class DeepView {
     if (h.has('toxin')) { c.fillStyle = `rgba(190,90,255,${0.1 + 0.05 * sin(t * 3)})`; c.beginPath(); c.arc(0, 0, r * 1.5, 0, TAU); c.fill(); }
     if (me.wrap > 0) { c.strokeStyle = '#e6c8ff'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, r + 14, -PI / 2, -PI / 2 + TAU * min(1, me.wrap / 2.2)); c.stroke(); }
     c.rotate(me.a);
+    for (let i = 1; i < d.cells; i++) { const a = PI + (i % 2 ? 1 : -1) * (0.5 + 0.45 * Math.ceil(i / 2) - 0.45), q = r * (1.5 + 0.35 * floor((i - 1) / 2)), x = cos(a) * q, y = sin(a) * q, w = 0.05 * sin(t * 1.3 + i); c.fillStyle = 'rgba(160,215,220,.18)'; c.strokeStyle = 'rgba(215,245,250,.7)'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, r * (0.82 + w), r * (0.82 - w), 0, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = 'rgba(215,245,250,.35)'; c.beginPath(); c.moveTo(x * 0.62, y * 0.62); c.lineTo(x * 0.4, y * 0.4); c.stroke(); c.fillStyle = 'rgba(150,120,200,.45)'; c.beginPath(); c.arc(x, y, r * 0.22, 0, TAU); c.fill(); }
     // Tails and hairs first, so the body sits over them.
     if (h.has('motor')) { c.strokeStyle = 'rgba(230,250,255,.8)'; c.lineWidth = 2.4; c.beginPath(); for (let i = 0; i <= 26; i++) { const x = -r - i * 2.4, y = sin(i * 0.55 - me.spin * 8) * (2 + i * 0.25); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
     if (h.has('whip')) { c.strokeStyle = 'rgba(240,250,255,.85)'; c.lineWidth = 2.6; c.beginPath(); for (let i = 0; i <= 34; i++) { const x = r + i * 2.6, y = sin(i * 0.35 - me.spin * 10) * i * 0.35; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
@@ -108,7 +109,7 @@ export class DeepView {
   hud(d: Deep, dt: number) {
     const { c, cv } = this, W = cv.width, H = cv.height, u = H / 900, S = STAGES[d.stage], me = d.me; c.save(); c.textAlign = 'center'; c.fillStyle = '#e8dcc0'; c.font = `600 ${26 * u}px Georgia, serif`; c.fillText(`${S.title}`, W / 2, 46 * u); c.font = `${15 * u}px Georgia, serif`; c.fillStyle = 'rgba(232,220,192,.7)'; const o = ORIGINS.find((x) => x.key === d.origin); c.fillText(`${S.ma.toLocaleString('en')} million years ago \u00b7 ${!d.stage && o ? o.name + ', one idea of how it began' : S.where}`, W / 2, 70 * u);
     const bw = 360 * u, bx = W / 2 - bw / 2, by = 86 * u; c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(bx, by, bw, 10 * u); c.fillStyle = d.open ? '#e6c8ff' : '#9ff0ff'; c.fillRect(bx, by, bw * (d.open ? 1 : min(1, me.got / d.need)), 10 * u);
-    c.font = `${14 * u}px Georgia, serif`; c.fillStyle = '#e8dcc0'; c.fillText(d.open ? (d.stage ? 'The daughters stay together\u2026' : 'Ready: now take in a purple bacterium alive') : `Divide ${d.div + 1} of 3`, W / 2, by + 30 * u);
+    c.font = `${14 * u}px Georgia, serif`; c.fillStyle = '#e8dcc0'; c.fillText(d.open ? (d.stage ? 'The daughters stay together\u2026' : 'Ready: now take in a purple bacterium alive') : `Divide ${d.div + 1} of ${d.divs}`, W / 2, by + 30 * u);
     // Life and breath, low left.
     c.textAlign = 'left'; for (let i = 0; i < me.max; i++) { c.fillStyle = i < me.hp ? '#ff8a7a' : 'rgba(255,255,255,.15)'; c.beginPath(); c.arc(40 * u + i * 22 * u, H - 60 * u, 7 * u, 0, TAU); c.fill(); } c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(32 * u, H - 40 * u, 160 * u, 6 * u); c.fillStyle = '#bfeaff'; c.fillRect(32 * u, H - 40 * u, 160 * u * me.breath, 6 * u);
     // What you have, low right.
@@ -120,8 +121,8 @@ export class DeepView {
   }
   tell(s: string, t = 4) { this.say = s; this.sayT = t; }
   tip(d: Deep) {
-    if (d.stage === 0) return d.open ? 'A purple bacterium glows nearby. Hold it against you for a moment to take it in alive.' : d.things.some((q) => q.stuck) ? 'A parasite strand is stuck to you, eating your letters. Dash (click) to shake it off.' : 'Eat the coloured letters. Red strands are parasites. Bubbles bigger than you take your fat; smaller ones lose theirs to you.';
-    return d.open ? '' : 'Swallow what is smaller than you. Eaten bacteria sometimes stay alive inside you. Ringed hunters strike: dash away.';
+    if (d.stage === 0) return d.open ? 'A purple bacterium glows nearby. Hold it against you for a moment to take it in alive.' : d.things.some((q) => q.stuck) ? 'A parasite strand is stuck to you, eating your letters. Dash (click) to shake it off.' : 'Eat the coloured letters: the bases RNA is written in. Red strands are selfish RNA, maybe the first viruses. Bigger bubbles take your fat.';
+    return d.open ? '' : `Swallow what is smaller than you. Eaten bacteria may stay alive inside you. Ringed hunters strike: dash away. Room for organelles: ${d.held} of ${d.room}.`;
   }
 }
 

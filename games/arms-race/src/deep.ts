@@ -10,7 +10,7 @@
  */
 import type { OriginKey } from './origins';
 export type Stage = 0 | 1;
-export type DeepPart = 'copy' | 'motor' | 'wall' | 'dna' | 'pump' | 'pili' | 'sense' | 'toxin' | 'cilia' | 'whip' | 'pseudo' | 'eyespot' | 'vacuole' | 'darts' | 'shell' | 'mouth';
+export type DeepPart = 'copy' | 'motor' | 'wall' | 'dna' | 'pump' | 'pili' | 'sense' | 'toxin' | 'cilia' | 'whip' | 'pseudo' | 'eyespot' | 'vacuole' | 'darts' | 'shell' | 'mouth' | 'colony';
 /** What lives inside: mitochondria, chloroplasts, and a spirochete that stayed. */
 export type Guest = 'mito' | 'chloro' | 'spiro';
 export interface Invention { key: DeepPart; name: string; does: string; science: string; guess?: boolean }
@@ -37,6 +37,10 @@ export const INVENT: Record<Stage, Invention[]> = {
     I('mouth', 'A mouth', 'Everything you eat counts for more.', 'Ciliates have a fixed mouth, the cytostome, with a funnel of cilia sweeping food into it.'),
   ],
 };
+/** Round 33 (Collins: "one upgrade should be to add a cell to become multicellular and add more for more hard points"). */
+export const COLONY: Invention = I('colony', 'Stay together', 'A daughter does not let go: one more cell, room for two more organelles, and more life. A little slower.', 'Choanoflagellates, the closest living relatives of animals, sometimes stay joined after dividing, in rosettes of cells. Animals may have begun that way.');
+/** What each part of a cell becomes in the first animal, where one matches (round 33). The rest comes back as DNA. */
+export const CELL_TO: Partial<Record<DeepPart, string>> = { darts: 'venom', eyespot: 'eye', cilia: 'cilia', whip: 'flagellum', motor: 'flagellum', pseudo: 'grasp', mouth: 'gut', vacuole: 'gill', shell: 'plate', sense: 'feeler', toxin: 'spray', pili: 'hairs' };
 export const GUEST: Record<Guest, { name: string; from: string; does: string; science: string }> = {
   mito: { name: 'Mitochondria', from: 'purple bacteria', does: 'Energy: you swim faster and dash sooner.', science: 'Every mitochondrion in you was once a free bacterium. It still has its own small ring of DNA, passed down only from mothers.' },
   chloro: { name: 'A chloroplast', from: 'blue-green bacteria', does: 'You feed on light near the surface.', science: 'A cell swallowed a cyanobacterium and did not digest it. Every plant and seaweed descends from that meal.' },
@@ -44,7 +48,7 @@ export const GUEST: Record<Guest, { name: string; from: string; does: string; sc
 };
 export const STAGES = [
   { title: 'First life', ma: 4000, where: 'A warm pore in a vent chimney, by one idea of it', need: [40, 56, 72], line: 'Nobody knows how life began. This is one guess, and the game tells you where it guesses.' },
-  { title: 'The cell', ma: 1800, where: 'Shallow water over the microbial mats', need: [60, 78, 96], line: 'The cells here are modern stand-ins. Fossil cells this old show little more than outlines.' },
+  { title: 'The cell', ma: 1800, where: 'Shallow water over the microbial mats', need: [55, 66, 78, 90], line: 'The cells here are modern stand-ins. Fossil cells this old show little more than outlines.' },
 ];
 
 export type Kind = 'base' | 'fat' | 'bact' | 'alga' | 'blue' | 'purple' | 'spiro' | 'cheat' | 'rival' | 'prey' | 'didi' | 'amoeba';
@@ -63,13 +67,18 @@ export class Deep {
   stage: Stage = 0; div = 0; has = new Set<DeepPart>(); guests: Guest[] = []; things: Thing[] = []; vents: Vent[] = []; evs: DeepEv[] = []; time = 0; dna = 0; deaths = 0;
   /** The crossing: after the last division of a stage, its way out is open. ending: seconds into the film of it. */
   open = false; ending = 0; done = false; pick: Invention[] | null = null; origin: OriginKey | null = null;
+  /** Played alone (jumped into from the title), the stage ends at its own end. cells: the cell stage's colony, each one room for two organelles. */
+  only: Stage | null = null; cells = 1;
   me: Cell = { x: 0, y: 0, vx: 0, vy: 0, a: 0, r: 16, hp: 5, max: 5, got: 0, breath: 1, dashT: 0, hurt: 0, cool: 0, wrap: 0, spin: 0 };
   constructor(stage: Stage = 0, origin: OriginKey | null = null) { this.origin = origin; const give = ({ rna: 'copy', vent: 'pump', pyrite: 'wall' } as Partial<Record<OriginKey, DeepPart>>)[origin ?? 'soup'];
     if (give) this.has.add(give); if (origin === 'space') this.has.add(INVENT[0][floor(random() * INVENT[0].length)].key); this.enter(stage); }
   /** The origin's gift, while still in first life. */
   is(o: OriginKey) { return this.origin === o && this.stage === 0; }
-  get need() { return Math.round(STAGES[this.stage].need[min(2, this.div)] * (this.is('pond') ? 0.8 : 1)); }
-  get speed() { const h = this.has, m = this.guests.filter((g) => g === 'mito').length; return (this.stage ? 150 : 95) * (h.has('motor') ? 2 : 1) * (h.has('cilia') ? 1.3 : 1) * (h.has('whip') ? 1.55 : 1) * (1 + 0.1 * m) * (this.guests.includes('spiro') ? 1.12 : 1); }
+  get divs() { return this.stage ? 4 : 3; }
+  get room() { return this.stage ? 2 * this.cells : 99; }
+  get held() { return INVENT[1].filter((i) => this.has.has(i.key)).length; }
+  get need() { return Math.round(STAGES[this.stage].need[min(this.divs - 1, this.div)] * (this.is('pond') ? 0.8 : 1)); }
+  get speed() { const h = this.has, m = this.guests.filter((g) => g === 'mito').length; return (this.stage ? 150 : 95) * (h.has('motor') ? 2 : 1) * (h.has('cilia') ? 1.3 : 1) * (h.has('whip') ? 1.55 : 1) * (1 + 0.1 * m) * (this.guests.includes('spiro') ? 1.12 : 1) * (1 - 0.06 * (this.cells - 1)); }
   get turn() { return this.has.has('cilia') || this.guests.includes('spiro') ? 9 : 4.5; }
   /** The biggest thing you can swallow, beside your own size. */
   get gulp() { return this.has.has('pseudo') ? 1.05 : 0.7; }
@@ -95,7 +104,7 @@ export class Deep {
 
   step(dt: number, inp: DeepInput) {
     if (this.pick || this.done) return; this.time += dt; const me = this.me, h = this.has;
-    if (this.ending > 0) { this.ending += dt; me.vx *= 0.95; me.vy *= 0.95; if (this.ending > 5.5) { if (this.stage === 0) { this.enter(1); this.evs.push({ k: 'divide', stage: 1, n: 0 }); } else this.done = true; } return; }
+    if (this.ending > 0) { this.ending += dt; me.vx *= 0.95; me.vy *= 0.95; if (this.ending > 5.5) { if (this.stage === 0 && this.only !== 0) { this.enter(1); this.evs.push({ k: 'divide', stage: 1, n: 0 }); } else this.done = true; } return; }
     // You.
     const want = hypot(inp.dx, inp.dy); let off = 0; if (want > 0.05) { const t = atan2(inp.dy, inp.dx); let d = t - me.a; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; off = abs(d); me.a += clamp(d, -this.turn * dt, this.turn * dt); }
     if (inp.dash && me.breath >= 0.35 && me.dashT <= 0) { me.dashT = h.has('pili') ? 0.45 : 0.3; me.breath -= 0.35; const shaken = this.things.filter((t) => t.stuck); for (const t of shaken) { t.stuck = false; t.hp = 0; this.addLetters(t.x, t.y, 2); } if (shaken.length) this.evs.push({ k: 'shake', n: shaken.length }); }
@@ -144,9 +153,9 @@ export class Deep {
   feed(v: number, fat: boolean) { const me = this.me; me.got += v; this.dna += v * 0.5; if (fat) me.hp = min(me.max, me.hp + v * 0.3); if (me.got >= this.need && !this.open && !this.pick && !this.ending) this.divide(); }
   divide() {
     const me = this.me; this.div++; me.got = 0; me.hp = me.max; this.dna += 10; this.evs.push({ k: 'divide', stage: this.stage, n: this.div });
-    if (this.div >= 3) { this.open = true; return; } const left = INVENT[this.stage].filter((i) => !this.has.has(i.key)); this.pick = left.sort(() => random() - 0.5).slice(0, 3);
+    if (this.div >= this.divs) { this.open = true; return; } const left = INVENT[this.stage].filter((i) => !this.has.has(i.key)).sort(() => random() - 0.5); this.pick = this.stage ? [...left.slice(0, 2), COLONY] : left.slice(0, 3);
   }
-  choose(k: DeepPart) { this.has.add(k); this.pick = null; if (k === 'wall' || k === 'shell') this.me.max += 2; }
+  choose(k: DeepPart) { if (this.stage && k !== 'colony' && this.held >= this.room) k = 'colony'; this.pick = null; if (k === 'colony') { this.cells++; this.me.max += 2; this.me.hp = this.me.max; return; } this.has.add(k); if (k === 'wall' || k === 'shell') this.me.max += 2; }
   harm(n: number, x: number, y: number, blow: boolean) {
     const me = this.me; if (blow && me.hurt > 0) return; n *= this.has.has('shell') && blow ? 0.5 : 1; me.hp -= n; if (blow) { me.hurt = 0.8; const a = atan2(me.y - y, me.x - x); me.vx += cos(a) * 260; me.vy += sin(a) * 260; this.evs.push({ k: 'hurt', x: me.x, y: me.y }); }
     if (me.hp <= 0) { this.deaths++; me.got *= 0.5; me.hp = me.max; for (const t of this.things) t.stuck = false; me.x += rnd(-1, 1) * 1200; me.y += rnd(-1, 1) * 1200; this.things = []; this.vents = []; this.fill(true); this.evs.push({ k: 'burst' }); }
