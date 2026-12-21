@@ -8,7 +8,26 @@ improve it" — so the tasks below are written as PROMPTS (2026-12-20, 23:00), a
 Game folder: `C:\Users\Merry\dev\space-derelict\games\arms-race` (README.md = how to run and check; DESIGN.md = every round so far).
 Each hour of this run is the next round (19 was the first).
 
-## Why the prompts changed
+## Every hour BUILDS something a player would notice (Collins, 2026-12-21)
+
+Collins, after rounds 20-29: "you were not doing significant builds on heartbeats, just short updates". He was right. The old rules below
+(one observation, one fix, "an honest no-change hour", subtract) turned every hour into a single small fix, and much of each hour went to
+8-minute test runs, re-runs and repairing our own test tools (rounds 22, 25 and 28 changed nothing in the game; 28 only fixed the walk).
+
+1. **Each hour ships one feature-sized change a player sees in the first hour of play**: a new mechanic, a new or rebuilt screen, a new
+   kind of moment, a rebalance with a retune. Not one bug fix, not a tool, not a report. Small faults found on the way are fixed in the same
+   hour as extras, never as the hour.
+2. **Research and measurement are inputs, not the hour's result.** A prompt that starts with a question (reviews, a critic, "why") builds
+   its top answer in the same hour.
+3. **Our own tools are never the round.** When a test tool breaks, fix it in passing and say so in one line.
+4. **Do not back out of a change because it is big.** If a rule shifts difficulty, retune it in the same hour (`tools/tune.cjs`) instead of
+   reverting. Revert only what is broken.
+5. **Test budget:** while building, run only the tests the change touches (`node --test dist-test/<file>.test.cjs`); the full `npm test` (about
+   8 minutes) once at the end, and the walk once. Never run them beside each other (load makes tests fail).
+6. **Big prompts first.** The list is ordered by how much a player would notice, not by when it was written. Every fourth hour the fresh critic
+   still looks (prompt C), and its top problem is built the same hour.
+
+## The first rules (2026-12-20; superseded where they conflict with the above)
 
 Rounds 1-19 were asked as AREAS ("polish X", "UI pass"), judged by the agent that made the change, through personas that agent wrote.
 That finds what the agent already believes and invites busywork. A better prompt for this game:
@@ -28,8 +47,7 @@ That finds what the agent already believes and invites busywork. A better prompt
 
 1. Sync silently (`git fetch`, `git pull --rebase` in `C:\Users\Merry\dev\space-derelict`; a dirty tree is committed first, `git add -A`).
 2. Read this file. Take the first prompt marked `[ ]` (after three build hours in a row, take the critic prompt C instead). Mark it `[~] round N`.
-3. **Observe first**: run what the prompt says and write the ONE observation (with its picture or number) at the top of the round's notes
-   before touching code.
+3. **Look first, briefly**: run what the prompt says and note what a player meets (a picture or a number), then BUILD the feature that answers it.
 4. Fix the cause, then the same measurement again, then `npm test` and the walk the change touches. ONE headless browser at a time.
    Nothing plays sound on the computer: sound is rendered offline and read as numbers. LOOK at every picture the change touches.
 5. Write the round as before (DESIGN.md section; `notes/<date>-personas-round-N.md`, now including the fresh critic's words when there
@@ -80,19 +98,23 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - [x] round 29 **D2. The same sea twice in one choice** (round 26: `54-ways`, The Substrate War twice, same ruler, only the weather differs) "A choice
   of three from two places must not show the same place and ruler twice; make the third differ by ruler or show two."
 
-- [ ] **K2. Cards over fights** (round 26: `24-giant-*`, the "Deep memory" unlock card lands on a giant fight; the walk's health reads
-  "20 / 10", check whether the tool forced it) "Unlock and species cards wait while a giant or a hunting hunter is near; check health never shows over its maximum."
-
-- [ ] **G2. Outgrowing looks like growing** (round 26: "Outgrowing a sea doesn't look like anything ... no pull-back, no sense that I got
-  bigger") "In the 1.9 s swim out of a sea, pull the view back and draw the old sea's animals small round you, as the store page promises."
-
 - [ ] **V3. Parts that rule each other out.** (round 25: bodies are alike because nothing competes: room ~34 holds every useful part,
   and DNA never runs short) "Add a first set of exclusive pairs on one body, each a real trade-off of the time (heavy plates or a fast tail;
   venom or a crushing jaw; a big eye or burrowing); the editor shows the clash on hover before the drop. Measure with
   `node tools/tune.cjs builds 2 1`: likeness under 0.45, the fair player's wins within 2 of 16 of today's, `npm test` green."
 
-- [ ] **U. DNA that buys nothing.** (round 25: a run ends with a median 13,590 DNA unspent; a body costs about 1,000) "Give late DNA a use the
-  player wants (a second line to keep, a trophy, re-rolling a draft), or show less of it. Measure DNA left at the end again."
+- [ ] **E. The sea evolves against you, and you see it** (round 20's first borrowing: the rival's most specific wish, 75 votes, and the
+  thing our trailer should open on). "Play 20 minutes hunting one kind of prey. Does the game SHOW that kind changing (spines or shells
+  on the bodies, a named moment like 'The trilobites here have grown spines against you')? Count the times a player sees it. Make it
+  impossible to miss, once a sea at most; then put it on the store page."
+
+- [ ] **G2. Outgrowing looks like growing** (round 26: "Outgrowing a sea doesn't look like anything ... no pull-back, no sense that I got
+  bigger") "In the 1.9 s swim out of a sea, pull the view back and draw the old sea's animals small round you, as the store page promises."
+
+- [ ] **H. Harder that thinks, not harder that hits.** (round 20: five of our eight hard steps only change numbers; Everything is Crab's
+  buyers named this, about 670 votes) "Replace at least two number steps with rule steps a player has to play differently against:
+  hunters that hunt in pairs, giants that learn the attack you use most on them, prey that flees to the hunters, the sea answering you
+  from the first sea. Check with `tools/tune.cjs` that every step is still won by the careful bot and that wins fall step by step."
 
 - [x] round 25 **V2. Parts that are a choice.** (round 24: with the room rule, 5 or 6 parts are still on every final body; likeness 0.52) "Read
   `node tools/tune.cjs builds 2 1`. Try one of: parts that rule each other out on one body (shell or speed, venom or plates), or seas whose
@@ -104,16 +126,6 @@ His alone: the Steam fee, anything published to Steam, and the name.
   How many distinct builds are there really? If most runs end owning the same set, make what you carry a choice you give up (a cap on
   what a line remembers that bites earlier, a mutation that closes a branch, seas that offer parts you can only get there). Measure again."
 
-- [ ] **H. Harder that thinks, not harder that hits.** (round 20: five of our eight hard steps only change numbers; Everything is Crab's
-  buyers named this, about 670 votes) "Replace at least two number steps with rule steps a player has to play differently against:
-  hunters that hunt in pairs, giants that learn the attack you use most on them, prey that flees to the hunters, the sea answering you
-  from the first sea. Check with `tools/tune.cjs` that every step is still won by the careful bot and that wins fall step by step."
-
-- [ ] **E. The sea evolves against you, and you see it** (round 20's first borrowing: the rival's most specific wish, 75 votes, and the
-  thing our trailer should open on). "Play 20 minutes hunting one kind of prey. Does the game SHOW that kind changing (spines or shells
-  on the bodies, a named moment like 'The trilobites here have grown spines against you')? Count the times a player sees it. Make it
-  impossible to miss, once a sea at most; then put it on the store page."
-
 - [ ] **X. The sea's top hunter as the goal from the first minute** (Maneater's praised loop). "In the first minute of each sea, is the
   animal you will one day eat shown as that (its size against yours, how far you are from eating it)? If not, show it, without a new HUD
   bar that reads as a chore."
@@ -123,6 +135,12 @@ His alone: the Steam fee, anything published to Steam, and the name.
 
 - [ ] **Z. Real animals as goals** (Sipho's praise). "The editor already names the nearest real animal to your body. When a body comes
   close enough to a real one (Anomalocaris, Hallucigenia, Opabinia, a trilobite), name it in the sea and reward it once, in the book."
+
+- [ ] **K2. Cards over fights** (round 26: `24-giant-*`, the "Deep memory" unlock card lands on a giant fight; the walk's health reads
+  "20 / 10", check whether the tool forced it) "Unlock and species cards wait while a giant or a hunting hunter is near; check health never shows over its maximum."
+
+- [ ] **U. DNA that buys nothing.** (round 25: a run ends with a median 13,590 DNA unspent; a body costs about 1,000) "Give late DNA a use the
+  player wants (a second line to keep, a trophy, re-rolling a draft), or show less of it. Measure DNA left at the end again."
 
 - [ ] **S. The Steam review we would get.** "Write the three most likely negative Steam reviews of THIS build in a reviewer's voice,
   each pinned to a screenshot or a measured number (run length, deaths, words on a screen). Fix the cause of the one that would get the
