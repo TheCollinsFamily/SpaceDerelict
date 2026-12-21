@@ -495,7 +495,7 @@ export class CampaignUi {
         <div class="cp-talk" data-act="${this.greeting ? 'icom-skip' : ''}" title="${this.greeting ? 'Click to skip ahead' : ''}">${lines}${pend}</div>
         ${this.greeting ? '<div class="cp-icom-hint">click her words to skip ahead</div>' : ''}
         ${go}
-        <div class="cp-say"><input id="icom-input" placeholder="Say something to her, or just walk away" autocomplete="off"${this.waiting ? ' disabled' : ''}/><button data-act="icom-send"${this.waiting ? ' disabled' : ''}>SAY</button></div>
+        <div class="cp-say"><input id="icom-input" placeholder="Say something to her, or just walk away" autocomplete="off" spellcheck="false"${this.waiting ? ' disabled' : ''}/><button data-act="icom-send"${this.waiting ? ' disabled' : ''}>SAY</button></div>
         ${this.mindHtml()}
       </div></div>`;
   }
@@ -947,7 +947,7 @@ export class CampaignUi {
     const compose = !t ? '' : awaiting(t)
       ? `<p class="cp-note cp-letter-wait">Sent. The reply comes with your next report.</p>`
       : spent ? `<p class="cp-note cp-letter-wait">That is every written letter. More replies need YOKE's live mind: turn it on in Settings.</p>`
-      : `<div class="cp-compose"><textarea id="letter-text" maxlength="600" rows="4" placeholder="Write to ${esc(t.direct && c?.direct ? c.direct.name : c?.via.name ?? '')}. It goes when you deploy; the answer comes with the report." aria-label="Your letter"></textarea><button class="screen-btn" data-act="letter-send">SEND</button></div>`;
+      : `<div class="cp-compose"><textarea id="letter-text" maxlength="600" rows="4" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Write to ${esc(t.direct && c?.direct ? c.direct.name : c?.via.name ?? '')}. It goes when you deploy; the answer comes with the report." aria-label="Your letter"></textarea><button class="screen-btn" data-act="letter-send">SEND</button></div>`;
     const note = this.letterNote ? `<p class="cp-note">${esc(this.letterNote)}</p>` : '';
     return `<div class="cp-cols cp-letters"><div><div class="cp-label">LETTERS</div>${list}<p class="cp-note">Between deployments only: a letter of yours is answered when you come back from the next one.</p></div>
       <div>${t && c ? `<div class="cp-label">${esc(c.name.toUpperCase())} · ${esc(letterStanding(t))}</div><div class="cp-letters-thread">${pic}${turns}</div>${compose}${note}<div class="cp-mind-slot">${this.mindHtml()}</div>` : '<p class="cp-note">Nobody to write to yet.</p>'}</div></div>`;

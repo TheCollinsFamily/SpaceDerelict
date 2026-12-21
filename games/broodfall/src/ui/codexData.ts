@@ -165,3 +165,15 @@ export function codexEntries(): CodexEntry[] {
 }
 
 export { CLASS_INFO };
+
+/**
+ * Other words a player searches for what a limb does (a playtester, Dec 21 2026: a goal said "restore limb tissue", and
+ * "regenerate" found nothing in the codex). Each is added to an entry whose own words match the key.
+ */
+const ALSO: Array<[RegExp, string]> = [[/heal|regrow/, 'heal regenerate regeneration regrow restore tissue repair']];
+
+/** What the search box looks through: the entry's words, what it teaches when eaten, and the words of ALSO. */
+export function codexSearchText(e: CodexEntry): string {
+  const own = `${e.name} ${e.family} ${e.desc} ${e.traits.join(' ')} ${e.donor ?? ''} ${e.unlockedBy}`.toLowerCase();
+  return `${own} ${ALSO.filter(([re]) => re.test(own)).map(([, w]) => w).join(' ')}`;
+}

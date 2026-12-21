@@ -431,6 +431,7 @@ export class IsoRenderer extends Renderer {
     this.keep = unproject(this.geo, mid.x, mid.y);
     this.turned = ((((this.turned + Math.round(quarters)) % 4) + 4) % 4) as Turn;
     this.setGeo(sim);
+    this.fates.endFalls();
     this.mapSig = '';
     this.camInit = false;
   }
@@ -832,7 +833,7 @@ export class IsoRenderer extends Renderer {
     this.drawGroundFx(this.groundG, sim);
     this.syncCore(sim, dtReal);
     this.syncNodes(sim);
-    this.syncLimbs(sim, dt);
+    this.syncLimbs(sim, dt, dtReal);
     this.drawHitRings();
     this.throwers = [];
     this.syncUnits(sim, dt);
@@ -1987,7 +1988,7 @@ export class IsoRenderer extends Renderer {
     return t.facing ?? was ?? 'S';
   }
 
-  private syncLimbs(sim: Sim, dt: number): void {
+  private syncLimbs(sim: Sim, dt: number, dtReal: number): void {
     const g = this.geo;
     this.fates.observe(sim);
     this.mawStruck = [];
@@ -2225,7 +2226,7 @@ export class IsoRenderer extends Renderer {
       const to = thief ? project(g, thief.pos.x, thief.pos.y, this.heightAt(sim, thief.pos.x, thief.pos.y)) : null;
       this.fates.bury(v.ent, v.sprite, v.shade, v.art, v.atlas, v.back, to ? { x: to.x, y: to.y - 20 } : null);
     }
-    this.fates.step(dt);
+    this.fates.step(Math.min(0.25, dtReal));
   }
 
   /**

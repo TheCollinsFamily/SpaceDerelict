@@ -1588,6 +1588,21 @@ describe('conduit cap, TWINNING GLAND, MARROW TAP', () => {
     s2.towers.push(t2);
     expect(s2.statsOf(g).rate).toBeLessThan(sped);
   });
+
+  it('a tap milked hundreds of times never gives a limb an endless reach (a playtester, Dec 21 2026)', () => {
+    // Each bombard pip doubles reach. Milked 600 times, it was 2^600 and then Infinity, and its reach ring hung the page.
+    const s = freshSim(1505);
+    const gun = mk(s, 1, 'spitter', 400, 300, [{ family: 'bombard' }]);
+    const tap = mk(s, 2, 'tap', 300, 300); tap.facing = 'E';
+    s.towers.push(gun, tap);
+    for (let i = 0; i < 600; i++) s.issue({ kind: 'butcher', towerId: tap.id });
+    const fed = mk(s, 3, 'spitter', 500, 400, [...s.pendingPips]);
+    const st = towerStats(fed);
+    expect(Number.isFinite(st.range)).toBe(true);
+    expect(st.reach).toBe(B.maxReach);
+    // Far past the largest board (70 x 50 cells) all the same: the cap takes nothing away in play.
+    expect(towerSpec('spitter').range * 64).toBeGreaterThan(Math.hypot(70, 50) * CFG.cellPx);
+  });
 });
 
 describe('MITOSIS, CAPACITOR, BOOMERANG, MEAT PRESS, RELIQUARY', () => {

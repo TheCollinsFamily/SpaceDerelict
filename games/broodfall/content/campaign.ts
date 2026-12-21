@@ -39,7 +39,7 @@ export const REQUISITIONS: GoalDef[] = [
   { id: 'quota-any', title: 'Form 7-A · Aggregate Clearance', text: 'Neutralize {n} specimens of any rank.', measure: 'kills:any', target: 120, pays: 1 },
   { id: 'aerial', title: 'Form 7-F · Aerial Nuisance', text: 'Down {n} fliers.', measure: 'kills:flier', target: 8, pays: 2 },
   { id: 'sappers', title: 'Form 7-S · Structural Pests', text: 'Neutralize {n} sappers.', measure: 'kills:sapper', target: 4, pays: 2 },
-  { id: 'tissue', title: 'Form 12-A · Tissue Maintenance', text: 'Restore {n} hp of limb tissue.', measure: 'stat:healed', target: 600, pays: 2 },
+  { id: 'tissue', title: 'Form 12-A · Tissue Maintenance', text: 'Restore {n} hp of limb tissue. A limb grown from an eaten Broodmother Den or Brood Pit regrows after each wave.', measure: 'stat:healed', target: 600, pays: 2 },
   { id: 'density', title: 'Form 3-F · Deployment Density', text: 'Grow {n} limbs this deployment.', measure: 'stat:limbsGrown', target: 12, pays: 1 },
   { id: 'evolve', title: 'Form 3-E · Asset Refinement', text: 'Evolve limbs {n} times.', measure: 'stat:evolutions', target: 3, pays: 2 },
   { id: 'preserve-core', title: 'Form 9-B · Asset Preservation', text: 'Finish with the core above {n}%.', measure: 'coreEnd', target: 70, tierScale: 0, needsWin: true, pays: 2 },

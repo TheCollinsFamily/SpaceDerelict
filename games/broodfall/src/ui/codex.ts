@@ -14,7 +14,7 @@ import './codex.css';
 import { artUrl, loadManifest, type Clip, type LimbArt, type LimbSide } from '../render/art';
 import { idleFrames, phaseOf } from '../render/idleClock';
 import { CLASS_INFO, LOOK_CLASSES, SUPERS, type LookClass, type SuperKey } from '../../content/upgradeLooks';
-import { ROLES, ROLE_INFO, codexEntries, type CodexEntry, type Role } from './codexData';
+import { ROLES, ROLE_INFO, codexEntries, type CodexEntry, type Role, codexSearchText } from './codexData';
 import type { TowerFamily } from '../sim/types';
 import { typing } from '../meta/keys';
 
@@ -95,7 +95,7 @@ function shown(): CodexEntry[] {
   return entries.filter((e) => (!filter.role || e.role === filter.role)
     && (!filter.cls || e.pipClass === filter.cls)
     && (!filter.size || e.size === filter.size)
-    && (!t || `${e.name} ${e.family} ${e.desc} ${e.traits.join(' ')} ${e.unlockedBy}`.toLowerCase().includes(t)));
+    && (!t || codexSearchText(e).includes(t)));
 }
 
 // ------------------------------------------------------------------ pictures
@@ -194,7 +194,7 @@ function render(): void {
       <div class="cx-frow"><span class="cx-flabel">ROLE</span>${chip('role', '', 'ALL', !filter.role, entries.length)}${ROLES.map((r) => chip('role', r, ROLE_INFO[r].name.toUpperCase(), filter.role === r, count((e) => e.role === r))).join('')}</div>
       <div class="cx-frow"><span class="cx-flabel">TEACHES</span>${chip('cls', '', 'ANY', !filter.cls, entries.length)}${LOOK_CLASSES.map((c) => chip('cls', c, CLASS_INFO[c].name.toUpperCase(), filter.cls === c, count((e) => e.pipClass === c), ` c-${c}`)).join('')}
         <span class="cx-flabel gap">GROUND</span>${chip('size', '', 'ANY', !filter.size, entries.length)}${chip('size', 'one', '1 CELL', filter.size === 'one', count((e) => e.size === 'one'))}${chip('size', 'big', 'BIG 2×2', filter.size === 'big', count((e) => e.size === 'big'))}${chip('size', 'long', 'LONG 1×2', filter.size === 'long', count((e) => e.size === 'long'))}
-        <input class="cx-search" placeholder="search: poison, fliers, Bone Forge…" value="${esc(filter.text)}"/></div>
+        <input class="cx-search" spellcheck="false" placeholder="search: poison, fliers, Bone Forge…" value="${esc(filter.text)}"/></div>
     </div>
     <div class="cx-main">
       <div class="cx-grid">${list.length ? list.map((e, i) => tileHtml(e, i)).join('') : '<div class="cx-empty">No limb fits all of that.</div>'}</div>

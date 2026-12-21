@@ -63,10 +63,15 @@ export function sends(cfg: Partial<SimConfig>): Sent {
   return out;
 }
 
+/** The limbs this deployment can deal. */
+function dealt(cfg: Partial<SimConfig>): typeof TOWERS {
+  const organs = new Set<string>(['core', ...(cfg.organPool ?? []), ...(cfg.startOrgans ?? [])]);
+  return TOWERS.filter((t) => t.weight > 0 && (!cfg.organPool || organs.has(themeOf(t.family))));
+}
+
 /** The kinds of limb this deployment can deal. */
 function limbKinds(cfg: Partial<SimConfig>): number {
-  const organs = new Set<string>(['core', ...(cfg.organPool ?? []), ...(cfg.startOrgans ?? [])]);
-  return TOWERS.filter((t) => t.weight > 0 && (!cfg.organPool || organs.has(themeOf(t.family)))).length;
+  return dealt(cfg).length;
 }
 
 /** Can a deployment with these orders meet the goal? True for every goal that is only a matter of how he plays. */
@@ -95,6 +100,9 @@ export function canMeet(g: GoalInstance, cfg: Partial<SimConfig>): boolean {
     case 'earlyCalls': return s.waves >= g.target;
     case 'pacifistWaves': return s.waves > g.target;
     case 'maxLimbs': return g.target <= s.waves * LIMBS_A_WAVE;
+    // Only a limb grown from an eaten Den or Brood Pit regrows, at a wave's clear (src/sim/sim.ts waveHeal; a playtester,
+    // Dec 21 2026: "some of the level goals are regenerating ... limb tissue. So far I haven't found a way to do this").
+    case 'healed': return s.waves >= 2 && dealt(cfg).some((t) => t.family === 'brood' || t.family === 'hatch');
     default: return true;
   }
 }

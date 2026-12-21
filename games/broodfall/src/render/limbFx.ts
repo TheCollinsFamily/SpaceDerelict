@@ -151,6 +151,20 @@ export class LimbFates {
     this.grafts.delete(id);
   }
 
+  /**
+   * The view turned: every limb that is playing its end goes at once (a playtester, Dec 21 2026: "phantom limbs ...
+   * often moves to a random place on the grid"). A fall is drawn at the screen point where its limb stood when it
+   * died; after a turn that point is somewhere else on the board, off the creep or over another limb.
+   */
+  endFalls(): void {
+    for (const f of this.falls) this.destroyFall(f);
+    this.falls = [];
+  }
+
+  /**
+   * `dt`: REAL seconds, not the sim's. A limb is eaten by a click, and the player eats limbs with the game paused:
+   * on the sim's clock its end stood still at its first frame, and the eaten limb looked as if it still stood there.
+   */
   step(dt: number): void {
     const keep: Fall[] = [];
     for (const f of this.falls) {

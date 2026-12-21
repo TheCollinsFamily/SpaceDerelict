@@ -122,7 +122,7 @@ export const ORDERS: OrderDef[] = [
   },
   {
     id: 'tissue', form: 'SO 12-A', title: 'Tissue Maintenance, Serial',
-    text: 'Restore {n} hp of limb tissue across deployments.', measure: 'stat:healed', target: 3000, pays: 3,
+    text: 'Restore {n} hp of limb tissue across deployments. A limb grown from an eaten Broodmother Den or Brood Pit regrows after each wave.', measure: 'stat:healed', target: 3000, pays: 3,
     contribution: 'Fewer requisitions for replacement tissue. The warehouse thanks you. The warehouse is an algorithm.',
     ack: 'Tissue maintained. The asset has been described as "well kept" by a surveyor who has not seen it.',
   },

@@ -8,7 +8,7 @@ import { TOWERS } from '../content/data';
 import { CARD_DESC, PIP_DESC } from '../content/limbText';
 import { UPGRADES } from '../content/upgrades';
 import { LOOK_CLASSES } from '../content/upgradeLooks';
-import { ROLES, codexEntries } from '../src/ui/codexData';
+import { ROLES, codexEntries, codexSearchText } from '../src/ui/codexData';
 
 const entries = codexEntries();
 const manifest = JSON.parse(readFileSync('public/art/manifest.json', 'utf8')) as { limbs: Record<string, { variants?: Record<string, unknown> }> };
@@ -48,5 +48,14 @@ describe('limb codex', () => {
 
   it('only the Trap Cage and the Seedling are given rather than drawn', () => {
     expect(entries.filter((e) => !e.drawn).map((e) => e.family).sort()).toEqual(['cage', 'sprout']);
+  });
+});
+
+describe('the codex search finds healing by the words a player types (a playtester, Dec 21 2026)', () => {
+  it('"regenerate", "tissue" and "heal" find the Broodmother Den and the Brood Pit', () => {
+    for (const word of ['regenerate', 'tissue', 'heal']) {
+      const found = entries.filter((e) => codexSearchText(e).includes(word)).map((e) => e.family);
+      expect(found).toEqual(expect.arrayContaining(['brood', 'hatch']));
+    }
   });
 });

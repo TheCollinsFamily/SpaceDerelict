@@ -142,7 +142,9 @@ describe('the briefing offers only what the landing can meet', () => {
   });
 
   it('every form, dare and experiment can still be met somewhere', () => {
-    const plans = TERRITORIES.map((t) => plan(sited(), t.id));
+    // The tissue form needs the Brood Womb (its Den and Brood Pit heal), so a campaign that holds it is tried too (Dec 21 2026).
+    const womb = sited({ lineages: [...sited().lineages, 'womb'] });
+    const plans = TERRITORIES.flatMap((t) => [plan(sited(), t.id), plan(womb, t.id)]);
     const tier = (id: string) => TERRITORIES.find((t) => t.id === id)!.tier;
     for (const d of [...REQUISITIONS, ...DARES]) expect(plans.some((p) => canMeet(instance(d, tier(p.territory)), p.config)), d.id).toBe(true);
     for (const e of EXPERIMENTS) expect(TERRITORIES.some((t) => experimentsFor(sited(), t.id).some((x) => x.id === e.id)), e.id).toBe(true);

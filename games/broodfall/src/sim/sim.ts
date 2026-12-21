@@ -210,7 +210,7 @@ function towerStatsFresh(t: Tower, pipsResolved: boolean) {
   // A seedling's pip is a little of a spitter's: it is free, so eating it should be worth a little.
   const tempo = (1 + B.pipRate * pips('spitter') + B.pipRate * 0.4 * pips('sprout')) * upMul('tempo');
   const potency = (1 + B.pipDamage * pips('lasher')) * upMul('potency');
-  const reach = (1 + B.pipRange * pips('choir')) * B.pipRangeDouble ** pips('bombard') * upMul('reach');
+  const reach = Math.min(B.maxReach, (1 + B.pipRange * pips('choir')) * B.pipRangeDouble ** pips('bombard') * upMul('reach'));
   const layer = spec.hits ?? 'both';
   const s = {
     tempo,

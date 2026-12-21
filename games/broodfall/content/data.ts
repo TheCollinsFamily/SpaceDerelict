@@ -583,6 +583,13 @@ export const BALANCE = {
   pipShield: 60,             // membrane pip: a PERMANENT personal shield on the new limb, per pip
   /** Bombard pip: sacrificing a bombard DOUBLES the new limb's range (once). */
   pipRangeDouble: 2,         // EVERY bombard pip doubles range again (x2, x4, x8...)
+  /**
+   * The most a limb's reach multiplies (Dec 21 2026). A playtester milked a Marrow Tap on a bombard-pipped limb some
+   * hundreds of times: its reach doubled per pip to 1e153 and then to Infinity, and its reach ring (PixiJS draws a
+   * circle with 2.3 x sqrt(radius) points) hung the page until the screen went black. At x64 every limb already
+   * reaches across the largest board (70 x 50 cells), so this cap changes nothing in play.
+   */
+  maxReach: 1024,
   pipOcularDmg: 0.25,        // ocular pip: +25% damage vs support castes, per pip
   /** Science cannons join study parties past this interest. */
   dartgunInterestMin: 14,

@@ -302,8 +302,27 @@ export function smokeSprites() {
     const pad = 20;
     const c = crop(alpha, bx.x0 - pad, bx.y0 - pad, bx.x1 - bx.x0 + 2 * pad, bx.y1 - bx.y0 + 2 * pad);
     const w = Math.min(320, c.w);
-    return { id: `smoke-${i}`, img: resize(c, w, Math.round((c.h / c.w) * w)), extra: { anchor: [0.5, 0.5] } };
+    return { id: `smoke-${i}`, img: featherEdges(resize(c, w, Math.round((c.h / c.w) * w))), extra: { anchor: [0.5, 0.5] } };
   });
+}
+
+/**
+ * A wisp's alpha falls to nothing at the edge of its frame (a playtester, Dec 21 2026: "Fog/cloud asset has a hard
+ * edge"). A lump's box holds what is thick enough, and the thin smoke round it ran on past the box: every frame was cut
+ * off in a straight line, up to a quarter of its thickest alpha. `share`: how much of the frame the fade takes, each side.
+ */
+export function featherEdges(img, share = 0.14) {
+  const f = Math.max(2, Math.round(Math.min(img.w, img.h) * share));
+  for (let y = 0; y < img.h; y++) {
+    for (let x = 0; x < img.w; x++) {
+      const d = Math.min(x, y, img.w - 1 - x, img.h - 1 - y);
+      if (d >= f) continue;
+      const u = d / f;
+      const i = (y * img.w + x) * 4 + 3;
+      img.data[i] = Math.round(img.data[i] * u * u * (3 - 2 * u));
+    }
+  }
+  return img;
 }
 
 // ---------------------------------------------------------------- review and entry
