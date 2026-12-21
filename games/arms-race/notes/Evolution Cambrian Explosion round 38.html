@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion, round 38</title>
+<style>
+body { margin: 0; background: #0b1418; color: #e8e2d2; font: 17px/1.5 Georgia, serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 32px 28px 80px; }
+h1 { font-size: 2.1em; margin: 0 0 .2em; } h2 { font-size: 1.45em; margin: 2.2em 0 .5em; border-top: 1px solid #2c3b40; padding-top: 1em; } h3 { margin: 1.2em 0 .4em; }
+.lead { font-size: 1.12em; background: #14252b; border-left: 5px solid #ffd36e; padding: 14px 18px; border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; } td, th { border: 1px solid #2c3b40; padding: 8px 10px; vertical-align: top; text-align: left; } th { background: #14252b; }
+.yes { color: #9fe39a; font-weight: bold; } .part { color: #ffd36e; font-weight: bold; } .no { color: #ff9a8a; font-weight: bold; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .pair figure, .row figure { margin: 0; } img { width: 100%; border-radius: 6px; border: 1px solid #2c3b40; display: block; }
+figcaption { font-size: .88em; color: #b9b2a2; margin-top: 4px; } .tag { display: inline-block; font: bold 13px Arial, sans-serif; padding: 2px 8px; border-radius: 4px; margin-bottom: 5px; }
+.before .tag { background: #4a3a3a; color: #ffc9c0; } .after .tag { background: #2d4a35; color: #c9ffd0; }
+.row { display: grid; grid-template-columns: 170px 1fr 1fr; gap: 12px; align-items: center; margin: 10px 0; } .row .words { font-size: .95em; }
+.decide { background: #2a2414; border: 1px solid #6b5a2a; border-radius: 8px; padding: 12px 18px; } .decide li { margin: .4em 0; }
+.kid { background: #14252b; border-radius: 8px; padding: 10px 16px; margin: 8px 0; } .kid b { color: #ffd36e; } small, .dim { color: #9d978a; }
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion, round 38</h1>
+<p class="dim">21 December 2026. Your six points from this afternoon, then everything else you asked for along the way.</p>
+<div class="lead">
+<b>The short version.</b> At every crossing the game now <b>shows</b> natural selection: your babies swim, a hunter eats the ones that do not fit
+(labelled, so you can see which), and the ones that lived become your animal, wearing the change, with one short line a 7-year-old can read. It never
+says the sea or anyone "chose" or "gave" it. The free body parts show up for a kid who mostly swims: half of all crossings give one. Before this round the
+change was invisible on an animal that had never mated, which was most of a kid's first game. That is fixed. The end of the Cambrian shows the line's
+ancestors, with what helped each one live, under the sea where it happened.
+<br><br>Also done: the campaign opens in the Cambrian for a first-time player, then goes to the past ("How did we get here?"). The origin cards have
+pictures. Escape now pauses the past. The cell stage is rebuilt the way you described. A narrator reads the origins, every sea and every species.
+SUITE_LINE
+</div>
+
+<h2>Scoreboard</h2>
+<table>
+<tr><th>Your point</th><th>Verdict</th><th>In one line</th></tr>
+<tr><td>1. Free parts for a kid who builds little</td><td class="yes">Works</td><td>Half of a kid's crossings give a part (48 in 96). It pops on the animal with a "your babies were born with this" moment. Before, it was invisible until the first mating.</td></tr>
+<tr><td>2. The "why" line at each crossing</td><td class="yes">Works</td><td>One short line for each way of living (bitten, open water, plankton, hunted, floor), shown with a scene of the hunter eating the babies that did not fit.</td></tr>
+<tr><td>3. Row of ancestors at the end</td><td class="yes">Works</td><td>Drawn from a real played life (24 minutes, 18 generations). Gold labels say what helped, under the sea where it happened.</td></tr>
+<tr><td>4. Played as a 7- and a 10-year-old</td><td>KID_VERDICT</td><td>KID_LINE</td></tr>
+<tr><td>5. The trip to the past and the mate question</td><td class="yes">Works, retuned</td><td>50 DNA came after 17 seconds, too soon. It is now 150 DNA, about 40 s for a good player and longer for a kid. The mate question comes 60 DNA after the return.</td></tr>
+<tr><td>6. Full suite twice in a row</td><td>SUITE_VERDICT</td><td>SUITE_SHORT</td></tr>
+</table>
+
+<h2>1. Do the free parts show up for a kid?</h2>
+<p>I played 36 Fair games each with two bots. One is the full bot. The other is a "kid" bot, which adds at most two parts each time it mates, never picks
+a cover or a shell, and mostly swims. I counted every crossing.</p>
+<table>
+<tr><th></th><th>Kid bot</th><th>Full bot</th></tr>
+<tr><td>Crossings</td><td>96</td><td>290</td></tr>
+<tr><td>Free parts given</td><td><b>48 (half of all crossings)</b></td><td>38 (13%: it fills its own body first)</td></tr>
+<tr><td>Which</td><td>swimming lobes 18, fronds 12, dome 8, leaf scales 7, armour 3</td><td>dome 21, fronds 12, lobes 3, armour 2</td></tr>
+<tr><td>Games with none</td><td>1 of 36</td><td>8 of 36</td></tr>
+<tr><td>Seas reached (of 8)</td><td>3.7 on average; 1 of 36 reached the 7th</td><td>9.3; 28 of 36 reached the 7th</td></tr>
+</table>
+<p><b>So the parts do show up. The kid just never saw them.</b> An animal that has never mated is drawn from its painting, and the painting ignores both the
+new part and the new colour. A kid who mostly swims plays most of the early game like that, so the change happened only in the numbers. Now a free part
+turns the painted animal into the built body (the one the first mating would make), wearing the part, and the painting takes the line's colour.
+The part then pops on with its own moment (section 2).</p>
+<p class="dim">Worth knowing: the kid bot never finished the Cambrian on Fair (0 of 36 games). The game's own Gentle level is there for that.</p>
+
+<h2>2. The "why" at each crossing: the words for each kind of sea</h2>
+<p>A real crossing for each way of living. Left: the scene, where the hunter eats the babies it can catch and a label under each baby says what it
+has. Right: the moment after, with the line a child reads. The words under each pair are exactly what the game prints.</p>
+KINDS_ROWS
+<h3>Before and after: a crossing</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE (round 37)</span><img src="round 38/before/L03-crossing.jpg"><figcaption>No reason a child would read: a small grey line, half hidden under the score pops.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/bitten-2-scene.jpg"><figcaption>The hunter eats the soft babies ("no leaf scales"); the tough ones ("leaf scales") swim on.</figcaption></figure>
+</div>
+<h3>Before and after: the "where now?" screen</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/before/20-choose-sea.jpg"><figcaption>Nothing about what just happened to your line.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/bitten-1-fork.jpg"><figcaption>"What happened in The Substrate War": the same animal before and after, the change in gold, the short line first.</figcaption></figure>
+</div>
+
+<h2>3. The row of ancestors at the end of the Cambrian</h2>
+<p>Both screens come from a real life played start to finish by the walk tool. Nothing was set by hand.</p>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/before/L-end-end.jpg"><figcaption>The ancestors and their colours, with no reason for any change.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="END_AFTER"><figcaption>Under each sea: what helped your babies live there ("now blue / hid in blue water", "+ dome / bitten 9 times"). Above: "Nobody picked it, not even you."</figcaption></figure>
+</div>
+
+<h2>4. Played as a 7-year-old and as a 10-year-old</h2>
+<p>A separate reader, who had not seen my reasoning, read the learning-games playbook, then the before and after screens. It played a typical 7-year-old
+and a typical 10-year-old, asked each "why did your animal turn green?" and "who decided?", and wrote down their answers.</p>
+KIDS_SECTION
+
+<h2>5. The trip to the past, and the mate question</h2>
+<p>Measured with the game's bot swimming and eating but never mating, 27 games across all 9 starting animals:</p>
+<table>
+<tr><th>What</th><th>Measured</th><th>Now</th></tr>
+<tr><td>Time to 50 DNA</td><td>median 17 s (7 to 33 s)</td><td rowspan="2">Too soon to learn to steer. The trip is now at <b>150 DNA</b>: about 40 s for the bot, which gathers ~106 DNA in its first 30 s and ~220 in a minute. A child gathers more slowly, so expect a minute or two.</td></tr>
+<tr><td>Died before 50 DNA</td><td>0 of 27</td></tr>
+<tr><td>Mate question after the return</td><td>60 DNA more: median 12 s (3 to 34 s)</td><td>Not straight away: only once 60 DNA more than at the return is gathered. Checked in the browser: at +59 no question; at +60 it comes.</td></tr>
+</table>
+<p>The campaign now runs as you described. A first-time player starts in the Cambrian and plays a short while. At 150 DNA the rewind asks "How did we
+get here?", keeps the DNA, and goes back to the origin of life. Later campaigns start straight in the past. If a player calls a mate before 150 DNA, the
+trip still comes.</p>
+<div class="pair">
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/rewind.jpg"><figcaption>At 150 DNA in a first campaign: "How did we get here?"</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/cell-4-unlock.jpg"><figcaption>The rebuilt cell stage: eating a kind of cell gives you its genes.</figcaption></figure>
+</div>
+
+<h2>6. Tests</h2>
+SUITE_SECTION
+
+<h2>Everything else you asked for this afternoon</h2>
+<h3>The origin cards have pictures</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE (your screenshot)</span><img src="round 38/before/origins.png"></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/origins.jpg"><figcaption>Each card wears a still from its own origin film.</figcaption></figure>
+</div>
+<h3>The cell stage, rebuilt</h3>
+<p><b>First life is now short.</b> You eat purple bacteria, drawn as mitochondria. A row of ten pips counts them. The tenth is not digested: it glows
+inside you and becomes the first mitochondrion, and that starts the cell stage. The divide cards before it are gone.</p>
+<p><b>The cell plays more like the main game.</b> What you eat gives you its genes, which is horizontal gene transfer:
+3 Paramecia give cilia, 3 Euglenas an eyespot, 2 Forams a shell, 2 Amoebas false feet, 2 Didinia darts. Eating more of a kind brings its part to
+level 2, then 3. At each of the 4 divisions a fitting screen shows your cell drawn big, with a picture card for each part you have. You tap to put
+parts on or take them off, and room is limited. The ending is unchanged: fusion, the garden film, then back to the Cambrian with your DNA.</p>
+<p><b>The graphics are new:</b> painted backdrops (a white vent chimney, a microbial mat in sunlight), a shaded cell with a nucleus, glowing mitochondria
+and chloroplasts, a red eyespot and whip on the Euglena, and chambered Forams.</p>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/before/cell-divide-card.jpg"><figcaption>Three divide cards before the mitochondrion, on a plain background.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/cell-2-tenth.jpg"><figcaption>The tenth purple bacterium stays alive inside you.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/cell-3-play.jpg"><figcaption>The cell: "Eat these to take their genes".</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/cell-5-fit.jpg"><figcaption>Fitting parts at a division.</figcaption></figure>
+</div>
+<p class="dim">Still weak: the backdrops are mirrored so they have no seam, and when the camera sits on the mirror line they look like an inkblot. Paramecia
+flee, so cilia take some chasing. On the fitting screen, a colony's extra cell is drawn plain.</p>
+<h3>The narrator</h3>
+<p>A calm documentary narrator now speaks over: each origin film, running on into the game; each sea when you start swimming in it; each species the
+first time it enters your book; and each new body plan. That is 251 lines, 46 minutes in all. The voice is RFab's own "Charon" voice, not an imitation
+of anyone. Every line was checked by transcribing it back and comparing it word for word with the script; nine were rewritten and remade. The music
+drops under the voice, and there is a Narrator slider in Settings (far left turns it off).</p>
+<h3>Escape</h3>
+<p>Escape now pauses the past (first life, the cell, the origin choice) the way it pauses the sea, and a second Escape brings back the card you were on.
+Checked with real key presses.</p>
+<h3>The giants check</h3>
+<p>The suite also failed now and then on "every giant can be beaten if you fight it well". Two sea scorpions were close to unbeatable even when fought
+properly: Megalograptus in the Ice won 0 to 2 of 12 duels. They now have less health, and the check fights 24 duels instead of 12. The hardest giant is
+won 31 to 45% of the time, so losing all 24 by chance happens about once in 7,000 runs.</p>
+
+<div class="decide"><b>Yours to decide</b><ol>
+<li><b>Listen to the narrator.</b> No one has heard it: the voice, its pace and how loud the music is under it need your ear. Open the game and pick an
+origin. To change the voice, say which.</li>
+<li><b>The 150 DNA trip.</b> You said "maybe 50"; 50 came after 17 seconds. If 150 feels too long or too short when you play it, give me a number.</li>
+</ol></div>
+<p class="dim" style="margin-top:2em">Technical write-up for an engineer or an AI: C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md (round 38).</p>
+</main></body></html>

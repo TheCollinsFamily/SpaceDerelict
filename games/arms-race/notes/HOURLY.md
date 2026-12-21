@@ -309,3 +309,19 @@ His alone: the Steam fee, anything published to Steam, and the name.
   nucleus with nucleolus, glowing mitochondria inside, Euglena with its red spot and whip, Forams as chambered shells, a closer camera.
   Walk: tools/deep.cjs (10 purple -> the cell, 2 unlock cards, 3 fittings clicked, fusion, garden film, back in play with mito, mate at
   +60). deep.test 6/6, cell.test 9/9. Not done: the backdrop tiles are mirrored, so a mirror line can show when the camera sits on it.
+- **Round 38** (2026-12-21, Collins's six points + mid-turn asks). The why of change, shown: select.ts (camouflage: the colour matches the
+  water or floor of where the line lived in ONE sea, so the words never contradict the picture; builtLine: bites/floor/plankton/open/hunt,
+  each with a one-line `kid` text a 7-year-old reads). sim.ts evolve(): a hunter (meat >= 60% of food, off the floor) is told as a hunter;
+  a gift on a never-mated (painted) animal makes it oval() (the built body), because the painting wears no build and a kid who mostly swims
+  saw nothing change; marks carry tier; draw.ts beast() takes the line's hue on the painting. main.ts: the 'sea' Moment after each crossing
+  (SCENE 4.4 s: six babies, three like before and three like now, labelled "leaf scales" / "no leaf scales" or by colour name, a hunter
+  from the sea swims through and eats the ones like before; then the survivors wearing it, "Your babies were born with this", the kid
+  lines, "Nobody picked it"); it waits for the sea's title (#era.go); the play hint hides under a moment. Fork panel "What happened in X",
+  before drawn as oval(before) so it is the same animal. End row: labels under the sea that did it (were one sea right), bigger, a dark
+  backdrop. No "chose / gave" in any child-facing words (a blind 7/10-year-old reading caught "Your sea gave you this").
+  Campaign: first campaign opens in the Cambrian (campTrip), the trip at TRIP_DNA 150 (50 came in a median 17 s for a non-mating bot),
+  meta.tasted so later campaigns start in the past; askMate at sexAt + 60. Origin cards wear a still of their film (art/op_*.webp).
+  Escape pauses the deep past (over = 'deep'). Tests: Hard vs Fair 64 runs each (16/12 failed ~1 suite in 10 by bootstrap; now ~1 in 370);
+  giants check 24 wise duels (12 failed ~1 in 30), Megalograptus 0.7 / Pentecopterus 0.75 health (Megalograptus in the Ice won 0-2 of 12).
+  Measures: kid bot 48 free parts in 96 crossings (lobes 18, fronds 12, dome 8, scales 7, armor 3), 0 of 36 Fair wins, 3.7 seas.
+  Page: notes/Evolution Cambrian Explosion round 38.html.
