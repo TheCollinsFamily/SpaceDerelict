@@ -10,9 +10,9 @@ const run = (s: Sim, secs: number, how: (s: Sim) => { dx: number; dy: number }, 
 const hold = (s: Sim) => { s.me.hp = s.me.st.hp; s.me.breath = 1; s.me.hurt = 5; };
 
 test('the last sea grown, the ice comes instead of the way out, and presses in from both sides', () => {
-  const s = at(); const lid0 = s.lid, h0 = s.npcs.filter((n) => n.b.hunts).length; const evs = run(s, 30, () => ({ dx: 0.3, dy: 0 }), hold);
+  const s = at(); const lid0 = s.lid, h0 = s.npcs.filter((n) => n.b.hunts).length, starve = s.starving.bind(s); let came = 0; s.starving = () => { came++; starve(); }; const evs = run(s, 30, () => ({ dx: 0.3, dy: 0 }), hold);
   assert.ok(evs.some((e) => e.k === 'ice' && e.on === 'wave' && e.n === 1)); assert.ok(!evs.some((e) => e.k === 'shore')); assert.ok(!s.shore);
-  assert.ok(s.lid > TOP + 200 && s.lid > lid0, 'ice ' + s.lid); assert.ok(s.anoxia < 2000 + 400, 'dead water ' + s.anoxia); assert.ok(s.npcs.filter((n) => n.b.hunts).length >= h0 + 3, 'starving hunters');
+  assert.ok(s.lid > TOP + 200 && s.lid > lid0, 'ice ' + s.lid); assert.ok(s.anoxia < 2000 + 400, 'dead water ' + s.anoxia); /* counted as they come: some are eaten or swim off before the end, so the count at the end alone failed 5 in 300 (net gain 1 or 2 of 5) */ assert.ok(came >= 4 && s.npcs.filter((n) => n.b.hunts).length > h0, 'starving hunters ' + came);
 });
 test('after a wave a crack opens: swimming up through it wins, and the waves count for every run', () => {
   const s = at(); let evs = run(s, 47, () => ({ dx: 0.3, dy: 0 }), hold); assert.ok(evs.some((e) => e.k === 'ice' && e.on === 'calm' && e.n === 1)); assert.ok(s.shore); assert.equal(s.run!.ice, 1);

@@ -325,3 +325,10 @@ His alone: the Steam fee, anything published to Steam, and the name.
   giants check 24 wise duels (12 failed ~1 in 30), Megalograptus 0.7 / Pentecopterus 0.75 health (Megalograptus in the Ice won 0-2 of 12).
   Measures: kid bot 48 free parts in 96 crossings (lobes 18, fronds 12, dome 8, scales 7, armor 3), 0 of 36 Fair wins, 3.7 seas.
   Page: notes/Evolution Cambrian Explosion round 38.html.
+  Round 38, later: three kid readings (persona agents). Lines lead with babies born different ("Some babies were born tougher. Hunters bit
+  the soft ones. The tough ones grew up."), never "You did X"; one moment per change; scene babies differ only in that change; hunter on the
+  loser row for bites/open, hunger (grey, sinking) for food kinds; colour scene panel in the matching water hue; "Your babies are born
+  different" is the scene h2; closing line names who picked what. Words that said parts are earned/learned removed (run.ts, data.ts).
+  End labels wrap per column. Editor closes on end/grave/title/start. Suite flakes fixed at cause: populate redraws a harmless hunter while
+  none can hurt you (fear test 1/60 -> 0/60); Hard 8 keeps whole giants and +2 hunters (0.53 deaths/min vs Fair 0.25-0.37); marks-fade test
+  counts only npcs still in the sea (1/40 -> 0/40). Cell: backdrop blur removed (it drew a line on every tile seam).
