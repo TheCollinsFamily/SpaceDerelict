@@ -210,7 +210,7 @@ export const ICE_BOONS = [
   { n: 3, name: 'Frost-hardened', does: 'Every animal of every run has 15% more health.' },
   { n: 5, name: 'Last of the Ordovician', does: 'Every run starts with a trophy part, as if a terror had been beaten.' },
 ] as const;
-export interface Meta { runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number; /** What has been counted toward the deeds so far, the batches opened, and the animals opened to begin as. */ deeds?: Partial<Record<DeedKey, number>>; /** Body plans built at least once. */ plans?: string[]; batches?: BatchKey[]; starts?: string[]; /** Times through the deep past, and the origins of life tried. */ deep?: number; origins?: string[]; /** The most waves of the ice lived through in one run. */ ice?: number }
+export interface Meta { runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number; /** What has been counted toward the deeds so far, the batches opened, and the animals opened to begin as. */ deeds?: Partial<Record<DeedKey, number>>; /** Body plans built at least once. */ plans?: string[]; batches?: BatchKey[]; starts?: string[]; /** Times through the deep past, and the origins of life tried. */ deep?: number; /** Round 38: this player has had the campaign's taste of the Cambrian once; later campaigns start in the past. */ tasted?: 1; origins?: string[]; /** The most waves of the ice lived through in one run. */ ice?: number }
 /** Cards in a choice. */
 export const DEAL = 4;
 export const newMeta = (): Meta => ({ runs: 0, wins: 0, top: 1, feats: [], lines: [], far: 0, level: 1 });
