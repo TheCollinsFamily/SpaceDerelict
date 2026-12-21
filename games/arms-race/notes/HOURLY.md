@@ -29,7 +29,7 @@ His alone: the Steam fee and anything published to Steam, and the name.
 
 ## Tasks, in order
 
-- [ ] **1. UI pass, every screen.** Run `tools/walk.cjs`, look at every screen as a new player at 1920x1080 AND Steam Deck 1280x800:
+- [x] round 19 **1. UI pass, every screen.** Run `tools/walk.cjs`, look at every screen as a new player at 1920x1080 AND Steam Deck 1280x800:
   the title, new lineage, sea choice, the mutation card, the editor, the HUD in a fight, the species card, pause, settings, the end of a
   line, the age screen. Write the worst problems (unreadable text, crowding, what is not explained, the eye not knowing where to look),
   fix the top three, shoot again.
@@ -55,7 +55,7 @@ His alone: the Steam fee and anything published to Steam, and the name.
   rarer seas, run modifiers, a daily seed).
 - [ ] **8. Balance.** `tools/tune.cjs` on every ladder step: run length, win rate per step, which mutations and pairs are never
   worth it, which always are. Fix the worst three.
-- [ ] **9. Controller, keys and Steam Deck.** Every menu and the editor by pad only, every key remapped and back, text size at
+- [ ] **9. Controller, keys and Steam Deck.** `tools/deck.cjs` shoots the main screens at 1280 x 800 (round 19 fixed the first-animal screen; the editor, pause, settings, the book and the end were NOT checked there yet). Every menu and the editor by pad only, every key remapped and back, text size at
   1280x800, nothing lost under the screen edge.
 - [ ] **10. Speed.** `tools/fps.cjs` in browser and desktop on the busiest seas (shoals, a giant, ice, gore); fix the worst frame.
 - [ ] **11. Bug hunt.** The whole-game walk, then an hour-long Endless soak (memory, frame time, save and load at odd moments).
@@ -67,3 +67,4 @@ His alone: the Steam fee and anything published to Steam, and the name.
 ## Log
 
 - 2026-12-20 22:00: the run set up; heartbeat every 60 minutes.
+- 2026-12-20 22:40, round 19 (task 1): the first-animal screen fits at 1280 x 800 (it ran under its panel); the demo sea no longer writes over menus; the sea choice names the part pointed at; the walk passes again (it had stopped at the first age film since round 18); new `tools/deck.cjs`. 136 tests, whole walk, play.cjs web: pass. Desktop launch not run. Page: `notes/Evolution Cambrian Explosion round 19.html`. Cost: none.

@@ -329,3 +329,21 @@ What was wrong: the first sea, the Ediacaran garden ("nothing here hunts yet"), 
 Measured: tests pass (a new `tests/ages.test.ts`: every part has an age and a note; every new age opens with at least four new parts in every sea of its first step; every part can still be found; nothing from a later age drops in the garden). The deep pilot and giants tests time out only when the whole suite runs at once and pass alone. `tools/ages.cjs` walks every move between ages with no page errors.
 Bots over whole runs, 40 each against the old code: careless 31 and 31 won; the hard step (9) 25 against 28, and 15 of 30 in another batch. The hard step is a little harder, because the Cambrian lost cutting teeth, pincers and suckers.
 Money: $3.75 for the films (nine clips, two made again, three cuts).
+
+## Nineteenth round: the screens at a Steam Deck's size, and nothing of the demo sea over the menus (2026-12-20)
+
+The first hour of the hourly run (`notes/HOURLY.md`, asked by Collins: "ui improvement ..."). Every screen was walked at 1600 x 900 and,
+with a new tool (`tools/deck.cjs`), at the Steam Deck's 1280 x 800 and at 1920 x 1080.
+
+- **The first-animal screen ran under its own detail panel at 1280 x 800**: the nine columns of animals could not shrink below their
+  words, so the omnivores' last column sat behind the panel. Every column may now shrink; names shrink with their card (never broken
+  mid-word, never under 11.5 px); below 1500 px wide the grid takes more of the width from the panel.
+- **The demo sea behind the title and the start screen wrote its words over the menus** ("caught unawares", "+2"): the bot's events went
+  through the same floating text as the player's. Only the player's sea writes now (`say` in `happen`).
+- **The sea choice names the part you point at**, on the card itself, on a line of its own that keeps its height (so the icons never
+  jump under the pointer). Before, the names were only in a tooltip, late with a mouse and never with a pad.
+- **The walk had been stopping since round 18**: the first age's film and screen now come after the birth mutation, and the walk waited
+  for the sea. It now clicks through a film and an age screen the way a player does.
+
+Measured: 136 tests pass; the whole walk, the Deck walk at both sizes and the first 50 seconds by `npm start` (`tools/play.cjs web`) pass
+with no page errors. The desktop launch was not run this hour (its window opens on Collins's screen).

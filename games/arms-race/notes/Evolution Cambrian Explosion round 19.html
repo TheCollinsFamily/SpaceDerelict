@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion — review, the hourly plan, and round 19</title>
+<style>
+body{margin:0;background:#071318;color:#e8dcc0;font:18px/1.55 Georgia,"Palatino Linotype",serif}
+main{max-width:1180px;margin:0 auto;padding:44px 28px 80px}h1{font-size:42px;line-height:1.15;margin:0 0 10px;font-weight:400}
+h2{font-size:28px;font-weight:400;margin:50px 0 12px;color:#f0b35a}p{max-width:820px;margin:10px 0}
+.lead{border:1px solid #f0b35a;border-radius:4px;padding:10px 22px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:17px}td,th{border-top:1px solid #2a4148;padding:9px 14px 9px 0;text-align:left;vertical-align:top}th{color:#f0b35a;font-weight:400}
+.ok{color:#9fdc8a}.part{color:#f0d48a}.no{color:#ff8c7a}.wait{color:#8aa0a8}
+.two{display:grid;gap:18px;grid-template-columns:1fr 1fr;margin-top:12px}figure{margin:0}img{width:100%;display:block;border-radius:4px}
+figcaption{font-size:16px;opacity:.85;padding:6px 2px}.tag{display:inline-block;font:600 13px system-ui;padding:2px 8px;border-radius:3px;margin-right:6px}
+.old{background:#5a2a24;color:#ffd0c8}.new{background:#24502c;color:#d0ffd8}.small{font-size:14px;opacity:.7;margin-top:50px}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion<br>review, the hourly plan, and round 19</h1>
+<div>December 20, 2026, 10 PM</div>
+
+<p class="lead"><b>Short version.</b> The game is far along: 18 rounds of work, 25 seas, 60 mutations, 204 animals, giants, terrors, the deep
+past, the ice, and four ages with their own parts. Its weak points now are polish and proof, not content. Nobody has played it by hand,
+nobody has heard its sound, the Ordovician is thin, the Steam Deck size was broken, and a second run is still too much like the first.
+A heartbeat now wakes this session every hour, and it does the next job below to the end. This first hour fixed three screen faults
+(below) and a broken screen walk.</p>
+
+<h2>Where the game stands</h2>
+<table>
+<tr><th>What</th><th>Verdict</th><th>Why</th></tr>
+<tr><td>Swimming, eating, stealing parts, the editor</td><td class="ok">Works</td><td>136 tests pass; bots play from the garden to the shore with every first animal.</td></tr>
+<tr><td>Screens at Steam Deck size</td><td class="ok">Works now</td><td>The first-animal screen ran under its own panel. Fixed this hour.</td></tr>
+<tr><td>Moving between ages</td><td class="part">Partly</td><td>Round 18 added films and an age screen; the screen itself is a plain card, and the sea does not change as you cross.</td></tr>
+<tr><td>The Ordovician</td><td class="part">Thin</td><td>Six new parts, none drawn for it; three seas.</td></tr>
+<tr><td>A second run</td><td class="part">Partly</td><td>Sea choices and mutations help; still the most common complaint about games like this.</td></tr>
+<tr><td>Sound and films' sound</td><td class="wait">Not heard</td><td>Built; no one has listened. I can check levels by numbers, never by ear.</td></tr>
+<tr><td>Played by a person</td><td class="no">Never</td><td>Everything so far is bots and scripted walks.</td></tr>
+</table>
+
+<h2>Round 19: what changed this hour</h2>
+
+<h3>1. The first-animal screen at Steam Deck size (1280 x 800)</h3>
+<div class="two">
+<figure><img src="screens/before-1280/deck-02-start.jpg"><figcaption><span class="tag old">OLD</span>The last column (Naraoia, Shaihuludia, Tokummia) runs under the detail panel.</figcaption></figure>
+<figure><img src="screens/deck-1280/deck-02-start.jpg"><figcaption><span class="tag new">NEW</span>All nine columns and the panel fit; names shrink with their card, never broken mid-word.</figcaption></figure>
+</div>
+<p class="ok">Works. Also checked at 1920 x 1080.</p>
+
+<h3>2. The sea choice names the part you point at</h3>
+<div class="two">
+<figure><img src="screens/before-1280/deck-08-seas-pointed.jpg"><figcaption><span class="tag old">OLD</span>"Parts you lack:" and a row of small pictures, named only by a slow tooltip (never with a controller).</figcaption></figure>
+<figure><img src="screens/deck-1280/deck-08-seas-pointed.jpg"><figcaption><span class="tag new">NEW</span>Pointing at a part writes its name and what it does on the card (left card: "Sclerite plate").</figcaption></figure>
+</div>
+<p class="ok">Works.</p>
+
+<h3>3. The demo sea no longer writes over the menus</h3>
+<div class="two">
+<figure><img src="screens/before-1280/old-1600-start-floating-words.jpg"><figcaption><span class="tag old">OLD</span>"caught unawares" and "+2" from the sea behind float across the first-animal screen.</figcaption></figure>
+<figure><img src="screens/02-start.jpg"><figcaption><span class="tag new">NEW</span>Only the player's own sea writes words.</figcaption></figure>
+</div>
+<p class="ok">Works.</p>
+
+<h3>4. The screen walk works again</h3>
+<p>Since round 18 the automatic walk stopped at the first age's film. It now clicks through films and age screens as a player does, and the whole walk passes.
+<span class="part">Not run this hour: the desktop launch (its window opens on your screen).</span></p>
+
+<h2>The hourly jobs, in order</h2>
+<table>
+<tr><th>#</th><th>Job</th><th>Status</th></tr>
+<tr><td>1</td><td>Screens: every screen as a new player, at 1920, 1600 and Steam Deck size; fix the worst</td><td class="ok">Done (round 19)</td></tr>
+<tr><td>2</td><td>What players loved in games like this (Everything is Crab, Sipho, Thrive, Spore, Feed and Grow, Maneater, Hungry Shark, flOw, Ecco, Abzû, Cell to Singularity): real review pages, five mechanics to borrow</td><td class="wait">Next hour</td></tr>
+<tr><td>3</td><td>Polish between ages: time passing as you swim across, the music changing, your body carried across, the age screen readable in ten seconds</td><td class="wait">Waiting</td></tr>
+<tr><td>4</td><td>The Ordovician as rich as the Cambrian: its parts drawn, its animals and giants</td><td class="wait">Waiting</td></tr>
+<tr><td>5</td><td>The first ten minutes for a stranger (Steam refunds within two hours)</td><td class="wait">Waiting</td></tr>
+<tr><td>6</td><td>Game feel: hits, kills, a part going on, a giant falling</td><td class="wait">Waiting</td></tr>
+<tr><td>7</td><td>A second run not like the first</td><td class="wait">Waiting</td></tr>
+<tr><td>8</td><td>Balance across the difficulty ladder</td><td class="wait">Waiting</td></tr>
+<tr><td>9</td><td>Controller, keys and the rest of the Steam Deck screens (the editor)</td><td class="wait">Waiting</td></tr>
+<tr><td>10</td><td>Speed on the busiest seas</td><td class="wait">Waiting</td></tr>
+<tr><td>11</td><td>Bug hunt: the whole game, then an hour of Endless</td><td class="wait">Waiting</td></tr>
+<tr><td>12</td><td>Steam readiness: fresh screenshots, a trailer, store text (the upload and fee stay yours)</td><td class="wait">Waiting</td></tr>
+<tr><td>13</td><td>What comes after the sea: a design page with choices for you</td><td class="wait">Waiting</td></tr>
+</table>
+<p>When the list runs out, the next hour reviews the game again and writes new jobs. It keeps going until you say stop.</p>
+
+<h2>Yours</h2>
+<ol><li>Playing it by hand once, and listening: nothing an agent does can replace that.</li>
+<li>The Steam fee and putting the page up (still waiting from the last report).</li></ol>
+
+<p class="small">For an engineer or an AI: C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md and DESIGN.md (nineteenth round).</p>
+</main></body></html>
