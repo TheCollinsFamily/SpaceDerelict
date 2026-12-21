@@ -1,10 +1,12 @@
 /**
  * The deep past: the two stages before the Cambrian. No drawing and no browser in here (deepdraw.ts draws it), so tests can play it.
  *   0  First life (4,000 million years ago, by one idea of it): a bubble of fat with RNA inside, in a warm pore of a vent chimney.
- *      Parasite strands copy themselves off you; neighbor bubbles with more RNA swell and take your fat. Three divisions, an
- *      invention at each, and then the crossing: a purple bacterium swallowed that stays alive inside, the first mitochondrion.
- *   1  The cell: what that merger made. Cilia, whips, darts and shells; hunting cells; and anything eaten may stay and become an
- *      organ. Until now every daughter is a copy (mitosis). After four divisions a cell of your own kind comes near, and the way out is
+ *      Short and bare (Collins, Dec 21 2026): purple bacteria are the food; you eat them, and the tenth one does not die. It stays alive
+ *      inside you, the first mitochondrion, and that is the crossing to the cell. No divisions, no choices here.
+ *   1  The cell: what that merger made. It plays like the Cambrian with its own spin: what you EAT decides what you can grow. Each kind
+ *      of cell you eat carries genes (horizontal gene transfer, a shortcut the game says is one): eat enough Paramecia and their cilia
+ *      are yours to use, Euglenas give the eyespot and the whip, Didinia the darts. At each division you fit the parts you have taken on
+ *      the daughter, as the Cambrian's mate fits the body. After four divisions a cell of your own kind comes near, and the way out is
  *      to fuse with it: half of each, mixed (meiosis and fertilisation), the first sex. From then on a line calls a mate.
  * Much of this is speculation, and says so: nobody knows how life began. The cells of stage 1 are modern stand-ins: the fossils of
  * single cells this old show little more than outlines.
@@ -73,24 +75,46 @@ export const STAGES = [
   { title: 'The cell', ma: 1800, where: 'Shallow water over the microbial mats', need: [55, 66, 78, 90], line: 'The cells here are modern stand-ins. Fossil cells this old show little more than outlines.' },
 ];
 
-export type Kind = 'base' | 'fat' | 'bact' | 'alga' | 'blue' | 'purple' | 'spiro' | 'cheat' | 'rival' | 'prey' | 'didi' | 'amoeba' | 'kin';
+/** First life ends on the tenth purple bacterium eaten: it stays. */
+export const PURPLES = 10;
+/** Round 39: the cells of stage 1 whose genes you can take by eating them, what each gives in order, and how many to eat for each. */
+export interface Source { name: string; many: string; gives: DeepPart[]; n: number; what: Partial<Record<DeepPart, string>> }
+export const SOURCE: Partial<Record<Kind, Source>> = {
+  prey: { name: 'Paramecium', many: 'Paramecia', gives: ['cilia', 'vacuole'], n: 3, what: { cilia: 'beating hairs', vacuole: 'a water pump' } },
+  alga: { name: 'Euglena', many: 'Euglenas', gives: ['eyespot', 'whip'], n: 3, what: { eyespot: 'a red eyespot', whip: 'a long whip' } },
+  foram: { name: 'Foram', many: 'Forams', gives: ['shell'], n: 2, what: { shell: 'a shell' } },
+  amoeba: { name: 'Amoeba', many: 'Amoebas', gives: ['pseudo'], n: 2, what: { pseudo: 'false feet' } },
+  didi: { name: 'Didinium', many: 'Didinia', gives: ['darts', 'mouth'], n: 2, what: { darts: 'poison darts', mouth: 'a mouth' } },
+};
+export const GENE_SCIENCE = 'A shortcut, but not made up: cells really do take in genes from what they eat and touch. It is called horizontal gene transfer. Bacteria do it all the time, and some of the genes in complex cells came that way.';
+/** What a source gives, in order: every part at level 1, then every part at 2, then at 3. */
+export const queue = (s: Source) => [1, 2, 3].flatMap((lv) => s.gives.map((k) => ({ k, lv })));
+/** The name of a part at a level: its own name at 1, the upgrade's after. */
+export const partName = (k: DeepPart, lv = 1) => lv > 1 ? UPGRADE[k]![lv - 2].name : [...INVENT[0], ...INVENT[1]].find((i) => i.key === k)!.name;
+export const partDoes = (k: DeepPart, lv = 1) => lv > 1 ? UPGRADE[k]![lv - 2].does : INVENT[1].find((i) => i.key === k)?.does ?? '';
+export type Kind = 'base' | 'fat' | 'bact' | 'alga' | 'blue' | 'purple' | 'spiro' | 'cheat' | 'rival' | 'prey' | 'didi' | 'amoeba' | 'kin' | 'foram';
 export interface Thing { id: number; k: Kind; x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; t: number; got: number; stuck: boolean; c: number }
 export interface Vent { x: number; y: number; r: number }
 export interface Cell { x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; max: number; got: number; breath: number; dashT: number; hurt: number; cool: number; wrap: number; spin: number }
-export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'fuse' } | { k: 'burst' } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } };
+export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'fuse' } | { k: 'burst' } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } } | { k: 'purple'; n: number } | { k: 'gene'; part: DeepPart; lv: number; from: Kind; n: number };
 export interface DeepInput { dx: number; dy: number; dash: boolean }
 
 const { abs, atan2, cos, floor, hypot, max, min, random, sin, PI } = Math, rnd = (a: number, b: number) => a + random() * (b - a), clamp = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v;
 /** How far around you the world is kept: a little more than the screen, so that it is full. */
-const SPAN = 950, FOOD: Partial<Record<Kind, number>> = { base: 1, fat: 1.4, bact: 1.5, alga: 2, blue: 1.6, purple: 1.6, spiro: 2, prey: 4, rival: 3, didi: 6, amoeba: 9, cheat: 0.6 };
+const SPAN = 950, FOOD: Partial<Record<Kind, number>> = { base: 1, fat: 1.4, bact: 1.5, alga: 2, blue: 1.6, purple: 1.6, spiro: 2, prey: 4, rival: 3, didi: 6, amoeba: 9, cheat: 0.6, foram: 2.2 };
 let ids = 1;
 
 export class Deep {
   stage: Stage = 0; div = 0; has = new Set<DeepPart>(); guests: Guest[] = []; things: Thing[] = []; vents: Vent[] = []; evs: DeepEv[] = []; time = 0; dna = 0; deaths = 0;
-  /** The crossing: after the last division of a stage, its way out is open. ending: seconds into the film of it. */
-  open = false; ending = 0; done = false; pick: Invention[] | null = null; origin: OriginKey | null = null;
+  /** The crossing: after the last division of the cell, its way out is open. ending: seconds into the film of it. */
+  open = false; ending = 0; done = false; origin: OriginKey | null = null;
   /** Played alone (jumped into from the title), the stage ends at its own end. cells: the cell stage's colony, each one room for two organelles. */
-  only: Stage | null = null; cells = 1; /** How intricate each organelle has been made: 1 when picked, up to 3. */ lvs: Partial<Record<DeepPart, number>> = {};
+  only: Stage | null = null; cells = 1; /** How intricate each organelle on you is: 1 when fitted, up to 3. */ lvs: Partial<Record<DeepPart, number>> = {};
+  /** First life: purple bacteria eaten. The tenth stays. */
+  purples = 0;
+  /** Round 39, the cell: how many of each kind you have eaten, how many unlocks each has given, the level of each part you have the genes
+   *  for, and the ones taken since the last division. fit: a division waits for you to fit the daughter. */
+  ate: Partial<Record<Kind, number>> = {}; took: Partial<Record<Kind, number>> = {}; ulv: Partial<Record<DeepPart, number>> = {}; fresh: DeepPart[] = []; fit = false;
   lv(k: DeepPart) { return this.has.has(k) ? this.lvs[k] ?? 1 : 0; }
   up(k: DeepPart, a: number) { return 1 + a * max(0, this.lv(k) - 1); }
   me: Cell = { x: 0, y: 0, vx: 0, vy: 0, a: 0, r: 16, hp: 5, max: 5, got: 0, breath: 1, dashT: 0, hurt: 0, cool: 0, wrap: 0, spin: 0 };
@@ -98,15 +122,17 @@ export class Deep {
     if (give) this.has.add(give); if (origin === 'space') this.has.add(INVENT[0][floor(random() * INVENT[0].length)].key); this.enter(stage); }
   /** The origin's gift, while still in first life. */
   is(o: OriginKey) { return this.origin === o && this.stage === 0; }
-  get divs() { return this.stage ? 4 : 3; }
+  get divs() { return this.stage ? 4 : 0; }
   get room() { return this.stage ? 2 * this.cells : 99; }
   get held() { return INVENT[1].filter((i) => this.has.has(i.key)).length; }
-  get need() { return Math.round(STAGES[this.stage].need[min(this.divs - 1, this.div)] * (this.is('pond') ? 0.8 : 1)); }
+  /** Parts of the cell you have the genes for, in the order you took them. */
+  get unlocked() { return INVENT[1].map((i) => i.key).filter((k) => this.ulv[k]); }
+  get need() { return Math.round(STAGES[this.stage].need[min(STAGES[this.stage].need.length - 1, this.div)] * (this.is('pond') ? 0.8 : 1)); }
   get speed() { const h = this.has, m = this.guests.filter((g) => g === 'mito').length; return (this.stage ? 150 : 95) * (h.has('motor') ? 2 : 1) * (h.has('cilia') ? 1.3 * this.up('cilia', 0.08) : 1) * (h.has('whip') ? 1.55 * this.up('whip', 0.1) : 1) * (1 + 0.1 * m) * (this.guests.includes('spiro') ? 1.12 : 1) * (1 - 0.06 * (this.cells - 1)); }
   get turn() { return this.lv('cilia') >= 3 ? 11 : this.has.has('cilia') || this.guests.includes('spiro') ? 9 : 4.5; }
-  /** The biggest thing you can swallow, beside your own size. */
   /** Seconds between darts. */
   get reload() { return 1.1 - 0.3 * max(0, min(1, this.lv('darts') - 1)); }
+  /** The biggest thing you can swallow, beside your own size. */
   get gulp() { return this.has.has('pseudo') ? 1.05 + 0.1 * (this.lv('pseudo') > 1 ? 1 : 0) : 0.7; }
   sight() { return (this.stage ? 560 : 420) * (this.has.has('eyespot') ? 1.6 * this.up('eyespot', 0.15) : 1); }
   enter(stage: Stage) {
@@ -114,23 +140,28 @@ export class Deep {
     if (stage === 1 && !this.guests.includes('mito')) this.guests.push('mito'); this.fill(true);
   }
   fill(all = false) {
-    const me = this.me, near = (n: number, k: (t: Thing) => boolean) => this.things.filter(k).length < n, put = (k: Kind, r: number, hp = 1) => { const a = random() * 2 * PI, d = all ? rnd(90, SPAN) : rnd(560, SPAN); this.things.push({ id: ids++, k, x: me.x + cos(a) * d, y: me.y + sin(a) * d, vx: 0, vy: 0, a: random() * 7, r, hp, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4) }); };
+    const me = this.me, near = (n: number, k: (t: Thing) => boolean) => this.things.filter(k).length < n, put = (k: Kind, r: number, hp = 1, far = 0) => { const a = random() * 2 * PI, d = far || (all ? rnd(90, SPAN) : rnd(560, SPAN)); this.things.push({ id: ids++, k, x: me.x + cos(a) * d, y: me.y + sin(a) * d, vx: 0, vy: 0, a: random() * 7, r, hp, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4) }); };
     this.things = this.things.filter((t) => t.hp > 0 && hypot(t.x - me.x, t.y - me.y) < SPAN * 1.3); this.vents = this.vents.filter((v) => hypot(v.x - me.x, v.y - me.y) < SPAN * 1.5);
     if (this.stage === 0) {
-      for (let i = 0; i < 4; i++) if (near(this.is('soup') ? 150 : 100, (t) => t.k === 'base')) this.clump('base', 5, 4 + floor(random() * 5), put); for (let i = 0; i < 4; i++) if (near(18, (t) => t.k === 'fat')) put('fat', 7);
-      if (near(4 + this.div * 2, (t) => t.k === 'cheat')) put('cheat', 6); if (near(5 + this.div, (t) => t.k === 'rival')) put('rival', rnd(10, 18 + 6 * this.div));
-      if (this.open && near(4, (t) => t.k === 'purple')) { put('purple', 9, 1); const p = this.things[this.things.length - 1], a = random() * 7, q = rnd(250, 650); p.x = me.x + cos(a) * q; p.y = me.y + sin(a) * q; }
+      for (let i = 0; i < 4; i++) if (near(this.is('soup') ? 120 : 80, (t) => t.k === 'base')) this.clump('base', 5, 4 + floor(random() * 5), put); for (let i = 0; i < 4; i++) if (near(14, (t) => t.k === 'fat')) put('fat', 7);
+      // The food that matters: always a few purple bacteria in sight, never right on top of you.
+      while (near(6, (t) => t.k === 'purple')) put('purple', 9, 1, rnd(all ? 180 : 420, 700));
+      const w = min(3, floor(this.purples / 3)); if (near(2 + w, (t) => t.k === 'cheat')) put('cheat', 6); if (near(3 + w, (t) => t.k === 'rival')) put('rival', rnd(10, 18 + 4 * w));
       while (this.vents.length < 3) { const a = random() * 7, d = all ? rnd(350, SPAN * 1.2) : SPAN * 1.3; this.vents.push({ x: me.x + cos(a) * d, y: me.y + sin(a) * d, r: rnd(150, 260) }); }
     } else {
-      for (let i = 0; i < 3; i++) if (near(56, (t) => t.k === 'bact')) this.clump('bact', 6, 3 + floor(random() * 4), put); for (let i = 0; i < 4; i++) if (near(16, (t) => t.k === 'alga')) put('alga', 9);
-      for (const k of ['blue', 'purple', 'spiro'] as const) if (near(5, (t) => t.k === k)) put(k, 7);
+      for (let i = 0; i < 3; i++) if (near(48, (t) => t.k === 'bact')) this.clump('bact', 6, 3 + floor(random() * 4), put); for (let i = 0; i < 4; i++) if (near(12, (t) => t.k === 'alga')) put('alga', 9);
+      for (const k of ['blue', 'purple', 'spiro'] as const) if (near(4, (t) => t.k === k)) put(k, 7);
+      if (near(5, (t) => t.k === 'foram')) put('foram', rnd(8, 12), 1);
       if (this.open && near(3, (t) => t.k === 'kin')) { put('kin', me.r * 0.95, 1); const p = this.things[this.things.length - 1], a = random() * 7, q = rnd(260, 620); p.x = me.x + cos(a) * q; p.y = me.y + sin(a) * q; }
-      if (near(4 + this.div, (t) => t.k === 'prey')) put('prey', rnd(11, 16 + 3 * this.div), 2); if (near(2 + this.div, (t) => t.k === 'didi')) put('didi', rnd(24, 30 + 6 * this.div), 6 + this.div * 2); if (near(1 + floor(this.div / 2), (t) => t.k === 'amoeba')) put('amoeba', rnd(46, 60), 14);
+      if (near(5 + this.div, (t) => t.k === 'prey')) put('prey', rnd(11, 16 + 3 * this.div), 2);
+      // Hunters, and small ones you can eat: a young Didinium or a small amoeba is food, and carries the same genes.
+      if (near(2 + this.div, (t) => t.k === 'didi')) put('didi', random() < 0.5 ? rnd(13, 17) : rnd(24, 30 + 6 * this.div), 6 + this.div * 2);
+      if (near(3 + floor(this.div / 2), (t) => t.k === 'amoeba')) put('amoeba', random() < 0.6 ? rnd(13, 18) : rnd(46, 60), 14);
     }
   }
 
   step(dt: number, inp: DeepInput) {
-    if (this.pick || this.done) return; this.time += dt; const me = this.me, h = this.has;
+    if (this.fit || this.done) return; this.time += dt; const me = this.me, h = this.has;
     if (this.ending > 0) { this.ending += dt; me.vx *= 0.95; me.vy *= 0.95; if (this.ending > 5.5) { if (this.stage === 0 && this.only !== 0) { this.enter(1); this.evs.push({ k: 'divide', stage: 1, n: 0 }); } else this.done = true; } return; }
     // You.
     const want = hypot(inp.dx, inp.dy); let off = 0; if (want > 0.05) { const t = atan2(inp.dy, inp.dx); let d = t - me.a; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; off = abs(d); me.a += clamp(d, -this.turn * dt, this.turn * dt); }
@@ -142,11 +173,11 @@ export class Deep {
     for (const v of this.vents) { const d = hypot(me.x - v.x, me.y - v.y); if (d > v.r + me.r) continue; if (h.has('pump')) { this.feed(dt * 1.3, false); me.hp = min(me.max, me.hp + dt * 0.3); } else this.harm(dt * (h.has('dna') ? 0.25 : 0.5) * (h.has('wall') ? 0.7 : 1), v.x, v.y, false); }
     // Everything else.
     for (const t of this.things) this.move(t, dt);
-    if (h.has('darts') && me.cool <= 0) { const q = this.things.filter((t) => t.hp > 0 && ['prey', 'didi', 'amoeba', 'rival', 'cheat'].includes(t.k) && hypot(t.x - me.x, t.y - me.y) < 210 + 40 * (this.lv('darts') - 1) + t.r && cos(atan2(t.y - me.y, t.x - me.x) - me.a) > 0.5).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q) { me.cool = this.reload; q.hp -= this.lv('darts') >= 3 ? 2.4 : 1.4; q.t = -1.2; this.evs.push({ k: 'dart', x: me.x, y: me.y, to: { x: q.x, y: q.y } }); if (q.hp <= 0) this.drop(q); } }
+    if (h.has('darts') && me.cool <= 0) { const q = this.things.filter((t) => t.hp > 0 && ['prey', 'didi', 'amoeba', 'rival', 'cheat'].includes(t.k) && hypot(t.x - me.x, t.y - me.y) < 210 + 40 * (this.lv('darts') - 1) + t.r && cos(atan2(t.y - me.y, t.x - me.x) - me.a) > 0.5).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q) { me.cool = this.reload; q.hp -= this.lv('darts') >= 3 ? 2.4 : 1.4; q.t = -1.2; this.evs.push({ k: 'dart', x: me.x, y: me.y, to: { x: q.x, y: q.y } }); if (q.hp <= 0) { this.drop(q); this.gene(q.k); } } }
     this.things = this.things.filter((t) => t.hp > 0); if (floor(this.time * 2) !== floor((this.time - dt) * 2)) this.fill();
-    // The way out.
-    if (this.open && !this.ending) { const want = this.stage ? 'kin' : 'purple', p = this.things.find((t) => t.k === want && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + (me.wrap > 0 ? 60 : 24)); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * min(1, dt * 4); p.y += (me.y - p.y) * min(1, dt * 4); if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; me.wrap = 0; this.evs.push({ k: this.stage ? 'fuse' : 'merge' }); } } else me.wrap = max(0, me.wrap - dt * 0.5); }
-    me.r += ((this.stage ? 22 : 16) * (1 + 0.6 * me.got / this.need) - me.r) * min(1, dt * 2);
+    // The way out of the cell: a cell of your own kind.
+    if (this.open && !this.ending && this.stage === 1) { const p = this.things.find((t) => t.k === 'kin' && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + (me.wrap > 0 ? 60 : 24)); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * min(1, dt * 4); p.y += (me.y - p.y) * min(1, dt * 4); if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; me.wrap = 0; this.evs.push({ k: 'fuse' }); } } else me.wrap = max(0, me.wrap - dt * 0.5); }
+    const grow = this.stage ? 0.6 * me.got / this.need : 0.5 * this.purples / PURPLES + 0.15 * min(1, me.got / this.need); me.r += ((this.stage ? 22 : 16) * (1 + grow) - me.r) * min(1, dt * 2);
   }
   /** A thing's life: food drifts, parasites home in, rivals and hunters go after what they can eat. */
   move(t: Thing, dt: number) {
@@ -156,37 +187,58 @@ export class Deep {
     const flee = (r: number, s: number) => { if (d < r) { ax -= dx / d * s; ay -= dy / d * s; } }, chase = (r: number, s: number) => { if (d < r) { ax += dx / d * s; ay += dy / d * s; } };
     switch (t.k) {
       case 'cheat': if (t.t > 0) chase(460, 170); if (touch) { if (h.has('toxin') || h.has('wall')) { t.vx -= dx / d * 300; t.vy -= dy / d * 300; t.t = -3; if (h.has('toxin')) { t.hp = 0; this.addLetters(t.x, t.y, 1); } } else { t.stuck = true; t.a = atan2(-dy, -dx) + PI; } } sp = 1; break;
-      case 'rival': { const food = this.near(t, ['base', 'fat'], 260); if (food) { ax += (food.x - t.x) * 0.6; ay += (food.y - t.y) * 0.6; if (hypot(food.x - t.x, food.y - t.y) < t.r + food.r) { food.hp = 0; t.got += 1; t.r = min(40, t.r + 0.3); } } sp = 0.6;
+      case 'rival': { const food = this.near(t, ['base', 'fat', 'purple'], 260); if (food) { ax += (food.x - t.x) * 0.6; ay += (food.y - t.y) * 0.6; if (hypot(food.x - t.x, food.y - t.y) < t.r + food.r) { food.hp = 0; t.got += 1; t.r = min(40, t.r + 0.3); } } sp = 0.6;
         if (touch) { const mine = me.r + (this.is('lipid') ? 5 : 0) >= t.r || h.has('toxin'), k = dt * 3; if (mine) { t.r -= k; this.feed(k * 0.6, true); if (t.r < 6) { t.hp = 0; this.drop(t); } } else { me.got = max(0, me.got - k * 0.8); this.harm(dt * 0.25, t.x, t.y, false); } if (floor(t.t * 4) !== floor((t.t - dt) * 4)) this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine }); } break; }
       case 'prey': flee(300, 230); sp = 1; break;
       case 'kin': if (d < 520 && d > me.r + t.r + 10) chase(520, 60); sp = 0.35; break;
-      case 'bact': case 'blue': case 'purple': case 'spiro': flee(120, 40); sp = 0.4; if (t.k === 'purple' && this.open) { sp = 0.25; } break;
-      case 'didi': { const target = me.r < t.r * 1.25 && d < 380 && t.t % 8 < 4 ? me : this.near(t, ['prey', 'alga', 'bact'], 400); if (target) { const tx = target.x - t.x, ty = target.y - t.y, q = hypot(tx, ty) || 1, lunge = t.t % 3 < 0.5 && t.t > 0, wind = t.t % 3 > 2.2, f = lunge ? 640 : wind ? 20 : 140; ax += tx / q * f; ay += ty / q * f; if (target !== me && q < t.r + target.r) { (target as Thing).hp = 0; t.got++; } } sp = 1; if (touch && me.r < t.r * 1.25 && t.t > 0) { this.harm(1, t.x, t.y, true); t.t = -1; t.vx -= dx / d * 300; t.vy -= dy / d * 300; } break; }
+      case 'foram': sp = 0.15; break;
+      case 'bact': case 'blue': case 'spiro': flee(120, 40); sp = 0.4; break;
+      case 'purple': if (this.stage === 0) { flee(170, 70 + 6 * this.purples); sp = 0.55; } else { flee(120, 40); sp = 0.4; } break;
+      case 'didi': { const big = t.r > 20, target = big && me.r < t.r * 1.25 && d < 380 && t.t % 8 < 4 ? me : this.near(t, ['prey', 'alga', 'bact'], 400); if (!big) flee(200, 160); if (target) { const tx = target.x - t.x, ty = target.y - t.y, q = hypot(tx, ty) || 1, lunge = t.t % 3 < 0.5 && t.t > 0, wind = t.t % 3 > 2.2, f = lunge ? 640 : wind ? 20 : 140; ax += tx / q * f; ay += ty / q * f; if (target !== me && q < t.r + target.r) { (target as Thing).hp = 0; t.got++; } } sp = 1; if (big && touch && me.r < t.r * 1.25 && t.t > 0) { this.harm(1, t.x, t.y, true); t.t = -1; t.vx -= dx / d * 300; t.vy -= dy / d * 300; } break; }
       case 'amoeba': if (me.r < t.r * 0.95) chase(380, 40); sp = 0.25; if (touch && me.r < t.r * 0.95) this.harm(dt * 1.3, t.x, t.y, false); break;
     }
     const k = 1 - Math.pow(0.05, dt); t.vx += (ax * (sp || 0.3) - t.vx) * k; t.vy += (ay * (sp || 0.3) - t.vy) * k; t.x += t.vx * dt; t.y += t.vy * dt; if (hypot(t.vx, t.vy) > 5) t.a = atan2(t.vy, t.vx);
     // Eaten.
-    if (touch && t.hp > 0 && !t.stuck && t.k !== 'cheat' && t.k !== 'rival' && !(t.k === 'purple' && this.stage === 0) && t.k !== 'kin' && t.r <= me.r * this.gulp) this.eat(t);
+    if (touch && t.hp > 0 && !t.stuck && t.k !== 'cheat' && t.k !== 'rival' && t.k !== 'kin' && !this.ending && t.r <= me.r * this.gulp) this.eat(t);
   }
   /** Food comes in patches: one put, then a few more beside it. */
   clump(k: Kind, r: number, n: number, put: (k: Kind, r: number) => void) { put(k, r); const a = this.things[this.things.length - 1]; for (let i = 1; i < n; i++) { put(k, r); const b = this.things[this.things.length - 1]; b.x = a.x + rnd(-70, 70); b.y = a.y + rnd(-70, 70); } }
   near(t: Thing, ks: Kind[], r: number) { let b: Thing | undefined, bd = r; for (const o of this.things) if (o !== t && o.hp > 0 && ks.includes(o.k)) { const d = hypot(o.x - t.x, o.y - t.y); if (d < bd) { bd = d; b = o; } } return b; }
   eat(t: Thing) {
-    t.hp = 0; this.feed((FOOD[t.k] ?? 1) * (this.has.has('copy') && (t.k === 'base' || t.k === 'fat') ? 1.5 : 1) * (this.has.has('mouth') ? 1.3 * this.up('mouth', 0.1) : 1) * (this.lv('pseudo') >= 3 ? 1.12 : 1), t.k === 'fat'); this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: t.r, c: t.c });
+    t.hp = 0;
+    // First life: the tenth purple bacterium is not digested. It stays.
+    if (this.stage === 0 && t.k === 'purple') { this.purples++; if (this.purples >= PURPLES) { this.ending = 0.01; this.me.wrap = 0; this.evs.push({ k: 'merge' }); return; } this.evs.push({ k: 'purple', n: this.purples }); }
+    this.feed((FOOD[t.k] ?? 1) * (this.has.has('copy') && (t.k === 'base' || t.k === 'fat') ? 1.5 : 1) * (this.has.has('mouth') ? 1.3 * this.up('mouth', 0.1) : 1) * (this.lv('pseudo') >= 3 ? 1.12 : 1), t.k === 'fat'); this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: t.r, c: t.c });
+    if (this.stage === 1) this.gene(t.k);
     // Something eaten that stays.
     const g: Guest | undefined = this.stage === 1 ? ({ purple: 'mito', blue: 'chloro', spiro: 'spiro' } as Partial<Record<Kind, Guest>>)[t.k] : undefined;
     if (g && random() < 0.1 && (g === 'mito' ? this.guests.filter((x) => x === 'mito').length < 4 : !this.guests.includes(g))) { this.guests.push(g); this.evs.push({ k: 'guest', g }); }
   }
-  feed(v: number, fat: boolean) { const me = this.me; me.got += v; this.dna += v * 0.5; if (fat) me.hp = min(me.max, me.hp + v * 0.3); if (me.got >= this.need && !this.open && !this.pick && !this.ending) this.divide(); }
+  /** Round 39: a cell eaten (or killed by your darts) gives its genes. Every n of a kind unlock the next part that kind carries. */
+  gene(k: Kind) {
+    const s = SOURCE[k]; if (!s || this.stage !== 1) return; const n = this.ate[k] = (this.ate[k] ?? 0) + 1, q = queue(s), i = this.took[k] ?? 0;
+    if (i < q.length && n >= s.n * (i + 1)) { const { k: part, lv } = q[i]; this.took[k] = i + 1; this.unlock(part, lv); this.evs.push({ k: 'gene', part, lv, from: k, n }); }
+  }
+  /** The genes for a part at a level: it waits for the next division to be fitted. */
+  unlock(k: DeepPart, lv = 1) { this.ulv[k] = max(this.ulv[k] ?? 0, lv); if (!this.fresh.includes(k)) this.fresh.push(k); }
+  /** How many more of a kind to eat for its next part, and that part; null when it has given all it has. */
+  next(k: Kind) { const s = SOURCE[k]; if (!s) return null; const q = queue(s), i = this.took[k] ?? 0; if (i >= q.length) return null; return { ...q[i], left: s.n * (i + 1) - (this.ate[k] ?? 0), of: s.n, got: s.n - (s.n * (i + 1) - (this.ate[k] ?? 0)) }; }
+  feed(v: number, fat: boolean) { const me = this.me; me.got += v; this.dna += v * 0.5; if (fat) me.hp = min(me.max, me.hp + v * 0.3); if (this.stage === 0) me.got = min(me.got, this.need); else if (me.got >= this.need && !this.open && !this.fit && !this.ending) this.divide(); }
+  /** The cell divides (only the cell: first life has no divisions now). The daughter waits to be fitted. */
   divide() {
     const me = this.me; this.div++; me.got = 0; me.hp = me.max; this.dna += 10; this.evs.push({ k: 'divide', stage: this.stage, n: this.div });
-    if (this.div >= this.divs) { this.open = true; return; } const left = INVENT[this.stage].filter((i) => !this.has.has(i.key)).sort(() => random() - 0.5);
-    // In the cell: a new organelle (while there is room) and a way to make one you have more intricate, then staying together.
-    const ups = this.stage ? INVENT[1].filter((i) => this.has.has(i.key) && this.lv(i.key) < 3).map((i) => UPGRADE[i.key]![this.lv(i.key) - 1]).sort(() => random() - 0.5) : [], fresh = this.held < this.room ? left : [];
-    this.pick = !this.stage ? left.slice(0, 3) : [...(fresh.length && ups.length ? [fresh[0], ups[0]] : [...fresh, ...ups].slice(0, 2)), COLONY];
+    if (this.div >= this.divs) this.open = true; this.fit = true;
   }
-  choose(k: DeepPart) { if (this.stage && this.has.has(k) && UPGRADE[k] && this.lv(k) < 3) { this.pick = null; this.lvs[k] = this.lv(k) + 1; if (k === 'shell' && this.lvs[k] === 2) { this.me.max += 2; this.me.hp += 2; } return; }
-    if (this.stage && k !== 'colony' && this.held >= this.room) k = 'colony'; this.pick = null; if (k === 'colony') { this.cells++; this.me.max += 2; this.me.hp = this.me.max; return; } this.has.add(k); if (k === 'wall' || k === 'shell') this.me.max += 2; }
+  /** Fit the daughter: these parts of the cell on her (as many as there is room for, each at the level you have the genes for), and
+   *  whether she stays joined to you (one more cell, room for two more). The first life's parts stay as they were. */
+  apply(parts: DeepPart[], colony = false) {
+    if (colony) this.cells++; for (const i of INVENT[1]) this.has.delete(i.key);
+    for (const k of parts.filter((k) => this.ulv[k] && INVENT[1].some((i) => i.key === k)).slice(0, this.room)) { this.has.add(k); this.lvs[k] = this.ulv[k]; }
+    const me = this.me; me.max = 6 + 2 * (this.cells - 1) + (this.has.has('shell') ? 2 + (this.lv('shell') >= 2 ? 2 : 0) : 0); me.hp = me.max; this.fresh = []; this.fit = false;
+    if (colony) this.evs.push({ k: 'colony' });
+  }
+  /** What a player who does not think about it would fit: what is on, then what is new, and staying together when there is more than room. */
+  autoFit() { const want = [...INVENT[1].map((i) => i.key).filter((k) => this.has.has(k)), ...this.unlocked.filter((k) => !this.has.has(k))], colony = want.length > this.room && this.cells < 4; this.apply(want, colony); }
   harm(n: number, x: number, y: number, blow: boolean) {
     const me = this.me; if (blow && me.hurt > 0) return; n *= this.has.has('shell') && blow ? this.lv('shell') >= 3 ? 0.38 : 0.5 : 1; me.hp -= n; if (blow) { me.hurt = 0.8; const a = atan2(me.y - y, me.x - x); me.vx += cos(a) * 260; me.vy += sin(a) * 260; this.evs.push({ k: 'hurt', x: me.x, y: me.y }); }
     if (me.hp <= 0) { this.deaths++; me.got *= 0.5; me.hp = me.max; for (const t of this.things) t.stuck = false; me.x += rnd(-1, 1) * 1200; me.y += rnd(-1, 1) * 1200; this.things = []; this.vents = []; this.fill(true); this.evs.push({ k: 'burst' }); }
@@ -195,14 +247,17 @@ export class Deep {
   drop(t: Thing) { if (this.stage === 0) this.addLetters(t.x, t.y, 4); else for (let i = 0; i < 3; i++) this.things.push({ id: ids++, k: 'bact', x: t.x + rnd(-20, 20), y: t.y + rnd(-20, 20), vx: rnd(-40, 40), vy: rnd(-40, 40), a: 0, r: 6, hp: 1, t: 0, got: 0, stuck: false, c: 0 }); }
 }
 
-/** A pilot for the tests: food it can take, away from what can hurt it, and the way out once it is open. */
+/** A pilot for the tests: food it can take, away from what can hurt it, and the way out once it is open. It fits each daughter as autoFit does. */
 const was = new WeakMap<Deep, { got: number; t: number }>();
 export function pilot(d: Deep, care = 1): DeepInput {
-  const me = d.me, w = was.get(d) ?? { got: -1, t: d.time }; if (abs(me.got - w.got) > 0.5) { w.got = me.got; w.t = d.time; } was.set(d, w); if (d.time - w.t > 20) care = 0.2; if (d.time - w.t > 26) w.t = d.time; if (d.pick) d.choose(d.pick[0].key); let fx = 0, fy = 0, dash = d.things.some((t) => t.stuck);
-  for (const t of d.things) { const x = t.x - me.x, y = t.y - me.y, q = hypot(x, y) || 1; if (q > d.sight()) continue; const bad = (t.k === 'didi' && me.r < t.r * 1.25 && t.t % 8 < 4.5) || (t.k === 'amoeba' && me.r < t.r * 0.95) || (t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin')); if (bad && q < (t.k === 'rival' ? me.r + t.r + 25 : 260) * care) { fx -= x / q * (300 / q); fy -= y / q * (300 / q); if (q < 90 && t.k === 'didi') dash = true; } }
+  const me = d.me, prog = me.got + d.purples * 10, w = was.get(d) ?? { got: -1, t: d.time }; if (abs(prog - w.got) > 0.5) { w.got = prog; w.t = d.time; } was.set(d, w); if (d.time - w.t > 20) care = 0.2; if (d.time - w.t > 26) w.t = d.time; if (d.fit) d.autoFit(); let fx = 0, fy = 0, dash = d.things.some((t) => t.stuck);
+  const bad = (t: Thing) => (t.k === 'didi' && t.r > 20 && me.r < t.r * 1.25 && t.t % 8 < 4.5) || (t.k === 'amoeba' && me.r < t.r * 0.95) || (t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin'));
+  for (const t of d.things) { const x = t.x - me.x, y = t.y - me.y, q = hypot(x, y) || 1; if (q > d.sight()) continue; if (bad(t) && q < (t.k === 'rival' ? me.r + t.r + 25 : 260) * care) { fx -= x / q * (300 / q); fy -= y / q * (300 / q); if (q < 90 && t.k === 'didi') dash = true; } }
   if (!d.has.has('pump')) for (const v of d.vents) { const x = v.x - me.x, y = v.y - me.y, q = hypot(x, y) || 1; if (q < v.r + me.r + 6) { fx -= x / q; fy -= y / q; } }
   if (hypot(fx, fy) > 0.4) return { dx: fx, dy: fy, dash };
-  let best: Thing | undefined, bd = 1e9; for (const t of d.things) { const ok = d.open ? t.k === (d.stage ? 'kin' : 'purple') : t.r <= me.r * d.gulp && !['cheat', 'didi', 'amoeba'].includes(t.k) && !(t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin')); if (!ok || (!d.has.has('pump') && d.vents.some((v) => hypot(t.x - v.x, t.y - v.y) < v.r + me.r + 10))) continue; const q = hypot(t.x - me.x, t.y - me.y) / (FOOD[t.k] ?? 1); if (q < bd) { bd = q; best = t; } }
+  // In first life it goes for the purple bacteria; in the cell for what gives genes, a little before plain food.
+  const worth = (t: Thing) => (FOOD[t.k] ?? 1) * (d.stage === 0 && t.k === 'purple' ? 4 : 1) * (d.stage === 1 && d.next(t.k) ? 1.6 : 1);
+  let best: Thing | undefined, bd = 1e9; for (const t of d.things) { const ok = d.open ? t.k === 'kin' : t.r <= me.r * d.gulp && !['cheat', 'kin'].includes(t.k) && !bad(t) && !(t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin')); if (!ok || (!d.has.has('pump') && d.vents.some((v) => hypot(t.x - v.x, t.y - v.y) < v.r + me.r + 10))) continue; const q = hypot(t.x - me.x, t.y - me.y) / worth(t); if (q < bd) { bd = q; best = t; } }
   if (!best) return { dx: cos(d.time * 0.05 + 1), dy: sin(d.time * 0.07), dash };
-  const x = best.x - me.x, y = best.y - me.y, q = hypot(x, y) || 1; return { dx: x / q, dy: y / q, dash: dash || (best.k === 'prey' && q < 140 && me.breath > 0.5) };
+  const x = best.x - me.x, y = best.y - me.y, q = hypot(x, y) || 1; return { dx: x / q, dy: y / q, dash: dash || ((best.k === 'prey' || best.k === 'purple') && q < 140 && me.breath > 0.5) };
 }

@@ -202,3 +202,20 @@ nav .jump { font-size: .85em; opacity: .7; margin: .6em 0 -.2em; }
 
 /* Round 38: the one short line a 7-year-old reads first; the longer line under it is for whoever wants more. */
 #m-text p.kid { font-size: 1.5em; color: #ffe9b8; margin: .25em 0; } #f-chose p.kid { font-size: 1.2em; color: #ffe9b8; margin: .2em 0; } #f-chose p.long { font-size: .85em; opacity: .75; }
+/* Round 39: the cell divides and the daughter is fitted (fitScreen in main.ts): the cell as it will be, left; the parts as picture cards, right. */
+#deep-ui .fit { display: flex; gap: 1.6em; align-items: flex-start; justify-content: center; width: 100%; max-width: 1400px; }
+#deep-ui .fit-me { display: flex; flex-direction: column; align-items: center; gap: .5em; flex: none; }
+#deep-ui .fit-me canvas { width: 360px; height: 360px; border-radius: 50%; border: 2px solid rgba(160, 230, 240, .35); box-shadow: 0 0 40px rgba(120, 220, 240, .15); }
+#deep-ui .fit-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .7em; flex: 1; max-height: 64vh; overflow-y: auto; }
+#deep-ui .fit-parts > * { position: relative; display: flex; flex-direction: column; align-items: center; gap: .3em; text-align: center; padding: .6em; border-radius: 10px; border: 2px solid rgba(160, 230, 240, .22); background: rgba(10, 40, 46, .85); color: inherit; font: inherit; }
+#deep-ui .fit-parts canvas { width: 110px; height: 110px; border-radius: 50%; }
+#deep-ui .fit-parts button { cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
+#deep-ui .fit-parts button:hover { border-color: #9ff0ff; transform: translateY(-2px); }
+#deep-ui .fit-parts button.on { border-color: #ffe680; background: rgba(60, 70, 30, .8); box-shadow: 0 0 18px rgba(255, 230, 128, .25); }
+#deep-ui .fit-parts button.on::after { content: 'On your cell'; position: absolute; top: .5em; left: .6em; font-size: .7rem; color: #ffe680; }
+#deep-ui .fit-parts button i { top: .5em; right: .6em; color: #9dff86; font-weight: 600; }
+#deep-ui .fit-parts .locked { opacity: .5; filter: grayscale(.85); border-style: dashed; }
+#deep-ui .fit-parts .none { grid-column: 1 / -1; text-align: center; opacity: .8; }
+#deep-ui .why { font-size: .8rem; max-width: 60em; text-align: center; }
+#deep-ui .shake { animation: fitshake .35s; color: #ffb080; }
+@keyframes fitshake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
