@@ -29,9 +29,10 @@ export interface Tally { unfair: string[]; W: number; R: number; N: number }
 function everyGiant(k0: number, n: number): Tally {
   let turn = 0;
   const unfair: string[] = []; let W = 0, R = 0, N = 0; for (const [t, pair] of SITES.entries()) pair.forEach((site, k) => { for (const g of site.giants) { if (turn++ % n !== k0) continue;
-    const runs = Array.from({ length: 12 }, () => duel(g, t, k, wise)), dumb = Array.from({ length: 12 }, () => duel(g, t, k, rash)), won = runs.filter((r) => r.won), rw = dumb.filter((x) => x.won), r = dumb.filter((x) => x.won).length;
-    console.log(`${site.key.padEnd(10)} ${g.padEnd(14)} ${STYLE[g].padEnd(7)} wise ${won.length}/12 in ${(won.reduce((a, x) => a + x.time, 0) / (won.length || 1)).toFixed(0)}s with ${(100 * won.reduce((a, x) => a + x.hp, 0) / (won.length || 1)).toFixed(0)}% left, rash ${r}/12 in ${(rw.reduce((a, x) => a + x.time, 0) / (r || 1)).toFixed(0)}s with ${(100 * rw.reduce((a, x) => a + x.hp, 0) / (r || 1)).toFixed(0)}%, moves ${[...new Set(runs.flatMap((x) => [...x.moves]))].filter(Boolean).join(' ')}`);
-    W += won.length; R += r; N += 12; if (!won.length) unfair.push(g + ' at ' + site.key); } });
+    /* Round 38: 24 duels fought well (12 failed about one suite in thirty by chance for the hardest giants, won 31-45% of the time); W counts in twelves. */
+    const runs = Array.from({ length: 24 }, () => duel(g, t, k, wise)), dumb = Array.from({ length: 12 }, () => duel(g, t, k, rash)), won = runs.filter((r) => r.won), rw = dumb.filter((x) => x.won), r = dumb.filter((x) => x.won).length;
+    console.log(`${site.key.padEnd(10)} ${g.padEnd(14)} ${STYLE[g].padEnd(7)} wise ${won.length}/24 in ${(won.reduce((a, x) => a + x.time, 0) / (won.length || 1)).toFixed(0)}s with ${(100 * won.reduce((a, x) => a + x.hp, 0) / (won.length || 1)).toFixed(0)}% left, rash ${r}/12 in ${(rw.reduce((a, x) => a + x.time, 0) / (r || 1)).toFixed(0)}s with ${(100 * rw.reduce((a, x) => a + x.hp, 0) / (r || 1)).toFixed(0)}%, moves ${[...new Set(runs.flatMap((x) => [...x.moves]))].filter(Boolean).join(' ')}`);
+    W += won.length / 2; R += r; N += 12; if (!won.length) unfair.push(g + ' at ' + site.key); } });
   return { unfair, W, R, N };
 }
 if (!isMainThread && workerData?.share !== undefined) parentPort!.postMessage(everyGiant(workerData.share, workerData.of));
