@@ -376,3 +376,9 @@ first animal, a few seconds on every card, chasing what is near, fleeing what co
 - **Measured the same way after:** third sea, 13 generations, 17 animals in the book, longest quiet 35 s (the start screen).
 - Also seen: Hatch waits about 30 s on "Hatching…" on a first visit (prompt W). The giant test fails by chance on a different giant each run
   (weakest at 0 to 3 of 12; prompt B). Page: `notes/Evolution Cambrian Explosion round 21.html`.
+
+## Twenty-second round: the Hatch wait was the tool's (2026-12-21)
+
+Round 21's stranger run showed Hatch sitting on "Hatching…" for 30 s. `tools/hatch.cjs` timed it on five fresh profiles (intro watched,
+start screen read, a real pointer click): 0.36 to 0.51 s, 37 files, 60 KB. The 30 s was a Playwright click hanging for its default timeout
+while the pilot, which logs only between actions, wrote nothing. No game change. Every click in `tools/stranger.cjs` now gives up after 3 s.

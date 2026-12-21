@@ -45,21 +45,21 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     try {
       if (s.mode === 'film') { /* a stranger watches the intro */ }
       else if (reading) { await p.mouse.move(W / 2 + Math.sin(t) * 40, H / 2); }
-      else if (s.mode === 'title') await p.click('#t-new');
-      else if (s.mode === 'start') await p.click('#s-go');
-      else if (s.mode === 'draft') await p.locator('.pick').first().click();
-      else if (s.mode === 'fork') await p.locator('.way').first().click();
-      else if (s.mode === 'age') await p.click('#ag-go');
+      else if (s.mode === 'title') await p.click('#t-new', { timeout: 3000 });
+      else if (s.mode === 'start') await p.click('#s-go', { timeout: 3000 });
+      else if (s.mode === 'draft') await p.locator('.pick').first().click({ timeout: 3000 });
+      else if (s.mode === 'fork') await p.locator('.way').first().click({ timeout: 3000 });
+      else if (s.mode === 'age') await p.click('#ag-go', { timeout: 3000 });
       else if (s.mode === 'card') await p.keyboard.press('Space');
-      else if (s.mode === 'ask') await p.click('#a-go');
+      else if (s.mode === 'ask') await p.click('#a-go', { timeout: 3000 });
       else if (s.mode === 'pause') await p.keyboard.press('Escape');
-      else if (s.mode === 'deep') { const bt = p.locator('#deep-ui button:visible').first(); if (await bt.count()) await bt.click(); else await p.mouse.move(W / 2 + 200 * Math.cos(t), H / 2 + 200 * Math.sin(t)); }
+      else if (s.mode === 'deep') { const bt = p.locator('#deep-ui button:visible').first(); if (await bt.count()) await bt.click({ timeout: 3000 }); else await p.mouse.move(W / 2 + 200 * Math.cos(t), H / 2 + 200 * Math.sin(t)); }
       else if (s.mode === 'edit') {
         const k = await p.evaluate(() => { const s = armsrace.sim; return ['eye', 'spine', 'plate', 'hairs', 'slime', 'gill', 'flaps', 'tail', 'feeler'].find((k) => s.parts.has(k) && document.querySelector(`.card[data-k=${k}]`)); });
         if (k && (await p.evaluate(() => armsrace.editor.g.parts.length)) < 6) { const r = await p.locator(`.card[data-k=${k}]`).boundingBox(); if (r) { await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(W * 0.45, H * 0.5, { steps: 6 }); await p.mouse.move(W * 0.5, H * 0.415, { steps: 6 }); await p.mouse.up(); } }
-        await sleep(800); const go = p.locator('#ed-go'); if (await go.isVisible()) await go.click();
+        await sleep(800); const go = p.locator('#ed-go'); if (await go.isVisible()) await go.click({ timeout: 3000 });
       }
-      else if (s.mode === 'grave' || s.mode === 'end') { log({ t, over: s.mode }); const g = p.locator('#g-again:visible, #e-on:visible').first(); if (await g.count()) await g.click(); }
+      else if (s.mode === 'grave' || s.mode === 'end') { log({ t, over: s.mode }); const g = p.locator('#g-again:visible, #e-on:visible').first(); if (await g.count()) await g.click({ timeout: 3000 }); }
       else if (s.mode === 'play' && s.to) {
         if (s.dna >= 25 && !s.mate && t - calledAt > 20) { calledAt = t; await p.keyboard.press('KeyE'); }
         const dx = s.to.x - W / 2, dy = s.to.y - H / 2, k = Math.min(1, 380 / Math.max(1, Math.hypot(dx, dy)));

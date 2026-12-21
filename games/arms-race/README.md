@@ -19,6 +19,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `npm test`: the rules, played start to shore by bots (about a minute, files run side by side); `node tools/test-one.cjs giants answers` runs only those files.
 - `node tools/deck.cjs [out] [w] [h]`: the screens a player meets most at the Steam Deck's 1280 x 800 (or the size given), pictures as `deck-*.jpg`.
 - `node tools/stranger.cjs [minutes] [out]`: ten real-time minutes as a newcomer (intro, default animal); reports every stretch with nothing new, deaths and screens that held.
+- `node tools/hatch.cjs [times] [watch|skip]`: time from the Hatch click to the draft on fresh profiles.
 - `node tools/walk.cjs`: every screen and every sea, real mouse, hidden muted browser, pictures into `notes/screens/` (about 35 s; name parts to run only those).
 - `node tools/play.cjs web` and `node tools/play.cjs desktop`: the first 50 seconds in real time through each launch path, mouse and keyboard only, no cheats.
 - `node tools/tune.cjs 16 1:1 9:1`: 16 whole Extinction runs by bots on ladder step 1 and on 9 (`step:care`). `node tools/tune.cjs worth 12 [keys]`: what each mutation and pair is worth by itself. Run both after touching a number in a mutation.

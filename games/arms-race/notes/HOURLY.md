@@ -58,7 +58,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
   or can be learned, every death whose cause is not on screen, every screen where the next action is not obvious in 3 seconds. The
   first moment a Steam player would alt-tab is this hour's bug. Fix that one, then play the same ten minutes again."
 
-- [ ] **W. The Hatch button that waits.** (round 21: on a first visit, with the intro film loading, the start button sat on
+- [x] round 22 **W. The Hatch button that waits.** (round 21: on a first visit, with the intro film loading, the start button sat on
   "Hatching…" for about 30 s in `tools/stranger.cjs`) "Time the click on Hatch to the first frame of the draft on a fresh profile, three
   times. If it is over 3 s, load the first sea's pictures while the intro plays and the start screen is read, and measure again."
 
@@ -148,3 +148,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - 2026-12-20 23:00: the list rewritten as prompts (observation first, before/after measure, a fresh critic every fourth hour, subtraction allowed), at Collins's ask.
 - 2026-12-20 23:40, round 20 (R): 160 top-rated Steam reviews of eight games read (Everything is Crab, Sipho, Thrive, Spore, Feed and Grow, Maneater, ABZU, Cell to Singularity; Hungry Shark, flOw and Ecco are not on Steam). Shared faults: harder = bigger numbers (true of five of our eight steps), runs alike (unmeasured; every bot ends with 38 parts). New prompts V, H, E, X, Y, Z; store line added to G. No code changed. Page: `notes/Evolution Cambrian Explosion round 20.html`.
 - 2026-12-21 00:50, round 21 (L): `tools/stranger.cjs`, ten real-time minutes as a newcomer. The default Arrow Worm, swimming at plants it cannot eat, stalled 369 s and never laid eggs; the game never said its mouth eats only meat. Added "not food for you" at the mouth and a one-time hint naming what the mouth eats. Same ten minutes after: third sea, 13 generations, longest quiet 35 s. New W (the Hatch wait); the giant knife-edge added to B. 135/136 tests (giants, by chance), walk clean.
+- 2026-12-21 01:20, round 22 (W): `tools/hatch.cjs`, five fresh profiles with the intro watched: Hatch to the draft takes 0.36 to 0.51 s (37 files, 60 KB). The 30 s in round 21 was the pilot: a Playwright click hung for its 30 s default and the pilot only logs between actions. No game change; every click in `tools/stranger.cjs` now gives up after 3 s and logs it.
