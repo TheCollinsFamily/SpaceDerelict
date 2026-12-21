@@ -293,3 +293,19 @@ His alone: the Steam fee, anything published to Steam, and the name.
   once. A gold marker, ring and halo over the one you steer when a mate or brood is near (draw.ts you()). Difficulty: 64 fair runs each,
   no marks 35 won, full-strength gifts 46, half 43, GIFT = 0.3 won 35 and 40 (59%, deaths a minute back to 0.30): gifts are "the first
   rough" build at 30% strength (bodies.ts GIFT). Page: notes/Evolution Cambrian Explosion round 36.html. Suite 161/161.
+- Round 39 (Collins: "the cell stage is very very borring ... more like the main game with ... unlockable things you can pick between and
+  configer on cell division ... the mitchondria shaped things be what you eat near the begining and like on your tenth one it stays inside
+  you"; then "graphics at that stage need to be way better"). First life is bare and short: purple bacteria (now drawn as mitochondria, an
+  oval with folds) are the food, ten pips at the top count them, an arrow points to the nearest when none is on screen, and the tenth is not
+  digested: the camera closes in, it glows inside you for three seconds, then the light, the first-mitochondrion card and the cell. No
+  divisions or choice cards in first life any more (the origin's gift stays). The cell: what you EAT gives you its genes (deep.ts SOURCE):
+  3 Paramecia = cilia, then a water pump; 3 Euglenas = eyespot, then whip; 2 Forams = shell; 2 small Amoebas = false feet; 2 young Didinia
+  (or kills by darts) = darts, then a mouth; more of the same kind gives level 2 and 3. A gold card drops in when a part is taken ("You ate
+  3 Euglenas, and kept their genes for a red eyespot. Fit it on your cell when you next divide."), and a panel low left shows each kind,
+  dots to its next part and the part's name. Each division opens the fitting screen (main.ts fitScreen): the cell drawn big as it will be,
+  every part you have the genes for as a picture card (tap on / off), Stay together for two more room, and the parts not yet taken greyed
+  with "Eat 2 more Didinia to get it"; the line under it says horizontal gene transfer is a shortcut, not made up. Look: painted backdrops
+  under the play (tools/art/deepbg.cjs: a vent pore, a microbial mat; 2,800 tokens), a shaded cell with double membrane, granules, ER and a
+  nucleus with nucleolus, glowing mitochondria inside, Euglena with its red spot and whip, Forams as chambered shells, a closer camera.
+  Walk: tools/deep.cjs (10 purple -> the cell, 2 unlock cards, 3 fittings clicked, fusion, garden film, back in play with mito, mate at
+  +60). deep.test 6/6, cell.test 9/9. Not done: the backdrop tiles are mirrored, so a mirror line can show when the camera sits on it.

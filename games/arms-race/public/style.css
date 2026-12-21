@@ -221,3 +221,4 @@ nav .jump { font-size: .85em; opacity: .7; margin: .6em 0 -.2em; }
 @keyframes fitshake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 /* Round 38: a moment holds the screen; the play hint waits under it instead of lying across its words. */
 #moment:not([hidden]) ~ #hint, body:has(#moment:not([hidden])) #hint { visibility: hidden; }
+#deep-ui:has(.fit) { background: rgba(2, 8, 10, .94); justify-content: flex-start; }

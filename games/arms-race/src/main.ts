@@ -151,7 +151,7 @@ function fitScreen(d: Deep) {
   const locked = (Object.keys(SOURCE) as Kind[]).map((q) => ({ q, n: d.next(q) })).filter(({ n }) => n && !d.ulv[n.k]);
   const carry = (k: DeepPart) => { const to = CELL_TO[k] as PartKey | undefined; return to ? `In the animal: ${PART[to].name.toLowerCase()}` : ''; };
   deepShow(`<h2>The cell divides: ${d.div} of ${d.divs}</h2><p class="lead">Your daughter cell gets the parts you put on her. Tap a part to put it on or take it off.</p>
-    <div class="fit"><div class="fit-me"><canvas id="fit-cv" width="360" height="360"></canvas><p class="room" id="fit-room"></p></div><div class="fit-parts">${all.map((k) => `<button data-k="${k}"><canvas width="132" height="132"></canvas><b>${cellPart(k, d.ulv[k])}</b><em>${partDoes(k, d.ulv[k])}</em><small>Genes from ${src(k).many}. ${carry(k)}</small>${d.fresh.includes(k) ? '<i>New</i>' : ''}</button>`).join('')}
+    <div class="fit"><div class="fit-me"><canvas id="fit-cv" width="360" height="360"></canvas><p class="room" id="fit-room"></p></div><div class="fit-parts">${all.map((k) => `<button data-k="${k}"><canvas width="132" height="132"></canvas>${(d.ulv[k] ?? 1) > 1 ? `<small class="lvl">${cellPart(k)} · level ${d.ulv[k]}</small>` : ''}<b>${cellPart(k, d.ulv[k])}</b><em>${partDoes(k, d.ulv[k])}</em><small>Genes from ${src(k).many}. ${carry(k)}</small>${d.fresh.includes(k) ? '<i>New</i>' : ''}</button>`).join('')}
     ${d.cells < 6 ? `<button data-k="colony" class="colony"><canvas width="132" height="132"></canvas><b>Stay together</b><em>Your daughter does not let go: room for two more parts. A little slower.</em><small>${COLONY.science.split('. ')[0]}.</small></button>` : ''}
     ${locked.map(({ q, n }) => `<div class="locked" data-l="${n!.k}"><canvas width="132" height="132"></canvas><b>${cellPart(n!.k)}</b><small>Eat ${n!.left} more ${n!.left === 1 ? SOURCE[q]!.name : SOURCE[q]!.many} to get it</small></div>`).join('')}
     ${all.length ? '' : '<p class="none">No parts yet. Eat the cells on the left of the screen: each kind gives you its genes.</p>'}</div></div><p class="room why">${GENE_SCIENCE}</p><nav><button id="dg-on" class="main">Divide</button></nav>`, (el) => {
@@ -185,7 +185,7 @@ function deepFrame(dt: number) {
     else { deepAcc += dt; const st = 1 / 60; let n = 0; while (deepAcc >= st && n++ < 8) { deepAcc -= st; d.step(st, deepAuto ? deepPilot(d) : deepInput()); for (const e of d.evs) deepHappen(e); d.evs = []; } }
   }
   dview!.draw(d, deepCard ? 0 : dt);
-  if (d.ending > 0) { const k = Math.min(1, d.ending / 2.5); x.fillStyle = d.stage ? `rgba(240,255,245,${k * 0.85})` : `rgba(235,215,255,${k * 0.85})`; x.fillRect(0, 0, scene.cv.width, scene.cv.height); }
+  if (d.ending > 0) { /* round 39: the tenth swallow is seen for three seconds before the light takes it */ const k = Math.min(1, d.stage ? d.ending / 2.5 : Math.max(0, (d.ending - 3.2) / 2.3)); x.fillStyle = d.stage ? `rgba(240,255,245,${k * 0.85})` : `rgba(235,215,255,${k * 0.85})`; x.fillRect(0, 0, scene.cv.width, scene.cv.height); }
 }
 function deepHappen(e: DeepEv) {
   const sfx = au.sfx; dview!.hear(e);

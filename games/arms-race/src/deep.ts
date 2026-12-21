@@ -145,7 +145,7 @@ export class Deep {
     if (this.stage === 0) {
       for (let i = 0; i < 4; i++) if (near(this.is('soup') ? 120 : 80, (t) => t.k === 'base')) this.clump('base', 5, 4 + floor(random() * 5), put); for (let i = 0; i < 4; i++) if (near(14, (t) => t.k === 'fat')) put('fat', 7);
       // The food that matters: always a few purple bacteria in sight, never right on top of you.
-      while (near(6, (t) => t.k === 'purple')) put('purple', 9, 1, rnd(all ? 180 : 420, 700));
+      while (near(6, (t) => t.k === 'purple')) put('purple', 9, 1, all ? rnd(110, 420) : rnd(380, 650));
       const w = min(3, floor(this.purples / 3)); if (near(2 + w, (t) => t.k === 'cheat')) put('cheat', 6); if (near(3 + w, (t) => t.k === 'rival')) put('rival', rnd(10, 18 + 4 * w));
       while (this.vents.length < 3) { const a = random() * 7, d = all ? rnd(350, SPAN * 1.2) : SPAN * 1.3; this.vents.push({ x: me.x + cos(a) * d, y: me.y + sin(a) * d, r: rnd(150, 260) }); }
     } else {
@@ -189,7 +189,7 @@ export class Deep {
       case 'cheat': if (t.t > 0) chase(460, 170); if (touch) { if (h.has('toxin') || h.has('wall')) { t.vx -= dx / d * 300; t.vy -= dy / d * 300; t.t = -3; if (h.has('toxin')) { t.hp = 0; this.addLetters(t.x, t.y, 1); } } else { t.stuck = true; t.a = atan2(-dy, -dx) + PI; } } sp = 1; break;
       case 'rival': { const food = this.near(t, ['base', 'fat', 'purple'], 260); if (food) { ax += (food.x - t.x) * 0.6; ay += (food.y - t.y) * 0.6; if (hypot(food.x - t.x, food.y - t.y) < t.r + food.r) { food.hp = 0; t.got += 1; t.r = min(40, t.r + 0.3); } } sp = 0.6;
         if (touch) { const mine = me.r + (this.is('lipid') ? 5 : 0) >= t.r || h.has('toxin'), k = dt * 3; if (mine) { t.r -= k; this.feed(k * 0.6, true); if (t.r < 6) { t.hp = 0; this.drop(t); } } else { me.got = max(0, me.got - k * 0.8); this.harm(dt * 0.25, t.x, t.y, false); } if (floor(t.t * 4) !== floor((t.t - dt) * 4)) this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine }); } break; }
-      case 'prey': flee(300, 230); sp = 1; break;
+      case 'prey': flee(240, 170); sp = 1; break;
       case 'kin': if (d < 520 && d > me.r + t.r + 10) chase(520, 60); sp = 0.35; break;
       case 'foram': sp = 0.15; break;
       case 'bact': case 'blue': case 'spiro': flee(120, 40); sp = 0.4; break;
