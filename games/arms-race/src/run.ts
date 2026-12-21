@@ -183,7 +183,7 @@ export const LADDER: { name: string; rule: string }[] = [
   { name: 'Hard 5', rule: 'Dying costs all the DNA you have not passed on.' },
   { name: 'Hard 6', rule: 'No quiet seas on offer.' },
   { name: 'Hard 7', rule: 'Bites go deeper.' },
-  { name: 'Hard 8', rule: 'Two giants in every sea.' },
+  { name: 'Hard 8', rule: 'Two giants in every sea, and two more hunters.' },
 ];
 
 /** A line of the player's that died out, kept as a body. It can turn up again, gone wild. */

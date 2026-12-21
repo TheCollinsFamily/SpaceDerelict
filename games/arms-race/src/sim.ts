@@ -53,7 +53,7 @@ export const bare = (g: Genome): Genome => { const n = cloneGenome(g); n.parts =
 export const roomFor = (tier: number) => 14 + 2 * tier, CROWD = 0.03;
 export const segCap = (tier: number) => min(8, 3 + tier), segCost = (n: number) => 18 * n + 6 * n * (n - 1);
 /** The plain oval that follows the first animal, with the same abilities, now as parts. */
-/** Round 38: the sea scorpions were near unbeatable even fought well (Megalograptus in the Ice won 0 to 1 of 12 duels, Pentecopterus 1 to 3), so the giants check failed by chance. Less health for them. */
+/** Round 38: the sea scorpions were near unbeatable even fought well (Megalograptus in the Ice won 0 to 1 of 12 duels, Pentecopterus 1 to 3), so the giants check failed by chance. Less health for them, except at the top of the ladder (Hard 8), which kept them whole: with them weakened there too, Hard 8 came within chance of Fair (deaths a minute 0.38 against 0.31). */
 const GIANT_HP: Record<string, number> = { megalograptus: 0.7, pentecopterus: 0.75 };
 export const oval = (g: Genome, tier: number): Genome => { if (!g.first) return settle(bare(g), tier); const n = bare(g); delete n.first; n.parts = JSON.parse(JSON.stringify(began(g).born)); const coat = COAT[began(g).id]; if (coat) n.skin = coat; return settle(n, tier); };
 /** Builds a sea gave the line (round 36) cost nothing, so they sell for nothing. */
@@ -385,7 +385,7 @@ export class Sim {
     const ang = rnd(0, 2 * PI), d = rnd(RANGE * 0.62, RANGE * 0.95);
     const X = x ?? this.me.x + cos(ang) * d, low = b.life === 'crawl' || b.life === 'fixed';
     const Y = y ?? (low ? FLOOR - len * (b.life === 'fixed' ? 0.35 : RATIO[id] * 0.4) : clamp(this.me.y + sin(ang) * d, max(TOP, this.lid) + 150, FLOOR - 160));
-    const hp = apex ? (14 + t * 12 - max(0, t - 7) * 14) * (GIANT_HP[id] ?? 1) * (this.cond === 'old' ? 1.5 : 1) * ((this.run?.level ?? 0) >= 4 ? 1.33 : 1) * (this.cond === 'sick' ? 0.67 : 1) : b.life === 'fixed' ? 3 + t * 0.6 : max(1, Math.round(pow(len / 100, 1.5) * (2.6 + t * 0.55) * (b.hunts ? 1.2 + 0.2 * t : 1) * (b.hunts && this.cond === 'sick' ? 0.67 : 1)));
+    const hp = apex ? (14 + t * 12 - max(0, t - 7) * 14) * ((this.run?.level ?? 0) >= 9 ? 1 : GIANT_HP[id] ?? 1) * (this.cond === 'old' ? 1.5 : 1) * ((this.run?.level ?? 0) >= 4 ? 1.33 : 1) * (this.cond === 'sick' ? 0.67 : 1) : b.life === 'fixed' ? 3 + t * 0.6 : max(1, Math.round(pow(len / 100, 1.5) * (2.6 + t * 0.55) * (b.hunts ? 1.2 + 0.2 * t : 1) * (b.hunts && this.cond === 'sick' ? 0.67 : 1)));
     const n: Npc = { id: ids++, b, x: X, y: Y, a: random() < 0.5 ? 0 : PI, vx: 0, vy: 0, roll: 1, len, hp, max: hp, phase: rnd(0, 9), state: 'calm', t: rnd(0, 3), hurt: 0, stun: 0, poison: 0, bite: 0, apex, tx: X, ty: Y, peace: 0, seen: 0, frozen: false, slow: 0, held: 0, bleed: 0, hard: !!b.hard, spiny: !!b.spiny, quick: false, wears: { shell: false, thorn: false }, move: '', mt: 0, left: 0, rest: 1.5, tell: 0, cling: 0, spine: [], w: 0, d: 1, mx: X, my: Y };
     n.d = n.roll = cos(n.a) >= 0 ? 1 : -1; this.lay(n); this.adapt(n); this.npcs.push(n); return n;
   }
@@ -411,7 +411,7 @@ export class Sim {
     if (open.length) for (let i = 0, have = count((n) => swims(n.b)); have < 42 && i < (all ? 30 : 2); i++) { const id = pick(open), n = put(id); have += this.shoal(n, t.small.includes(id) ? floor(rnd(5, 10)) : floor(rnd(0, 2))); }
     if (open.length) this.company(open);
     keepLine(this, all);
-    want(this.tier === 0 ? 0 : Math.round((2 + min(5, Math.ceil(this.tier / 2)) + (this.tier >= 3 ? 1 : 0) + (w.hunters ?? 0) + (this.me.st.hunts ? 2 : 0) + (this.run && this.run.level ? floor(this.tier * 0.8) + (this.run.level >= 2 ? 1 : 0) : 0)) * (this.cond === 'refuge' ? 0.5 : 1)), max(count((n) => t.hunters.includes(n.b.id) && !n.apex && !this.harmless(n)), count((n) => t.hunters.includes(n.b.id) && !n.apex) - 4), () => put(pick(t.hunters)));
+    want(this.tier === 0 ? 0 : Math.round((2 + min(5, Math.ceil(this.tier / 2)) + (this.tier >= 3 ? 1 : 0) + (w.hunters ?? 0) + (this.me.st.hunts ? 2 : 0) + (this.run && this.run.level ? floor(this.tier * 0.8) + (this.run.level >= 9 ? 3 : this.run.level >= 2 ? 1 : 0) : 0)) * (this.cond === 'refuge' ? 0.5 : 1)), max(count((n) => t.hunters.includes(n.b.id) && !n.apex && !this.harmless(n)), count((n) => t.hunters.includes(n.b.id) && !n.apex) - 4), () => { /* A sea is never left with nothing to fear: while no hunter here can hurt you, one that rolls too small for you is drawn again (up to 3 times). The suite found a full-grown animal in a sea of harmless hunters about 1 time in 50. */ for (let k = 0; ; k++) { const n = put(pick(t.hunters)); if (k === 3 || !this.harmless(n) || this.dread > 0 || this.npcs.some((o) => o !== n && t.hunters.includes(o.b.id) && !o.apex && !this.harmless(o))) return; this.npcs.splice(this.npcs.indexOf(n), 1); } });
     want(18, count((n) => n.b.life === 'fixed'), () => put(pick(t.fixed)));
     want(this.cond === 'away' ? 0 : this.cond === 'two' || (this.run && this.run.level >= 9) ? 2 : 1, count((n) => n.apex), () => { if (this.growth < this.need * 0.18 && this.quiet <= 0) return; if (this.quiet <= 0) this.spawn(this.giant, undefined, undefined, true); });
   }
