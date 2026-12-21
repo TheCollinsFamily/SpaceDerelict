@@ -68,7 +68,15 @@ His alone: the Steam fee, anything published to Steam, and the name.
   something you SWIM through (the water, the light and the life changing round you over a few seconds, the years counting on the
   screen), with the film and the age screen as reward, not as a wall. Fix the worst span; frame it again."
 
-- [ ] **V2. Parts that are a choice.** (round 24: with the room rule, 5 or 6 parts are still on every final body; likeness 0.52) "Read
+- [ ] **V3. Parts that rule each other out.** (round 25: bodies are alike because nothing competes: room ~34 holds every useful part,
+  and DNA never runs short) "Add a first set of exclusive pairs on one body, each a real trade-off of the time (heavy plates or a fast tail;
+  venom or a crushing jaw; a big eye or burrowing); the editor shows the clash on hover before the drop. Measure with
+  `node tools/tune.cjs builds 2 1`: likeness under 0.45, the fair player's wins within 2 of 16 of today's, `npm test` green."
+
+- [ ] **U. DNA that buys nothing.** (round 25: a run ends with a median 13,590 DNA unspent; a body costs about 1,000) "Give late DNA a use the
+  player wants (a second line to keep, a trophy, re-rolling a draft), or show less of it. Measure DNA left at the end again."
+
+- [x] round 25 **V2. Parts that are a choice.** (round 24: with the room rule, 5 or 6 parts are still on every final body; likeness 0.52) "Read
   `node tools/tune.cjs builds 2 1`. Try one of: parts that rule each other out on one body (shell or speed, venom or plates), or seas whose
   parts are only had there. Keep the fair player's wins within 2 of 16 of today's and the likeness under 0.45."
 
@@ -155,3 +163,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - 2026-12-21 01:20, round 22 (W): `tools/hatch.cjs`, five fresh profiles with the intro watched: Hatch to the draft takes 0.36 to 0.51 s (37 files, 60 KB). The 30 s in round 21 was the pilot: a Playwright click hung for its 30 s default and the pilot only logs between actions. No game change; every click in `tools/stranger.cjs` now gives up after 3 s and logs it.
 - 2026-12-21 02:10, round 23 (A): `tools/crossing.cjs` frames a crossing at 4 a second. The choice cut in 0.26 s after the last bite, its pictures blank for 0.5 s. Now `Sim.crossT` (set by the screen only, never by bots): 1.9 s more swimming, unhurtable, with "You have outgrown <sea>", a sound and a ring; the choice then opens whole. 135/136 (giants by chance), walks clean. Page: `notes/Evolution Cambrian Explosion round 23.html` (rounds 22 and 23).
 - 2026-12-21 03:20, round 24 (V): `node tools/tune.cjs builds` (18 runs, 2 per first animal). Before: 28.7 kinds a body, likeness 0.59, 10 parts on all 18. Each part cost 0.3% speed. Now `roomFor(tier) = 14 + 2 * tier`, 3% speed per part past it, shown in the editor; the bot stops at the room. After: likeness 0.52, 6 parts on all, wins 14/18 (13 before), fair 14/16. A stricter 12+2t at 3.5% gave 0.48 but fair fell to 10/16: not kept. 136/136. New V2.
+- 2026-12-21 04:20, round 25 (V2): three causes tested with `tools/tune.cjs builds`. Bot habit: a random-order shopper (27 runs) is as alike (0.50). DNA: median 13,590 unspent at the end; scaling DNA from food down by sea (to a fifth) left 5,056 and likeness 0.55, so it was taken out. Cause: nothing competes (bodies end at room, 34). No rule changed. New V3 (exclusive parts), U (DNA that buys nothing).

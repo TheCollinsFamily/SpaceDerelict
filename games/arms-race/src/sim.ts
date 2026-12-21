@@ -1034,6 +1034,8 @@ export class Sim {
 // ── A player made of rules, for the tests, the title screen and tuning ───────
 export class Bot {
   t = 0; tx = 0; ty = 0;
+  /** A shopper with its own taste: buys in a shuffled order (tests/builds.ts), to tell the game's favourites from the bot's habits. */
+  wild = false;
   constructor(readonly care = 1) {}
   input(s: Sim): Input {
     const me = s.me; let fx = 0, fy = 0; if (s.terror && (this.care >= 1 || s.terror.heed > 0.45)) { const q = sense(s); if (q) return q; }
@@ -1073,6 +1075,7 @@ export class Bot {
     // Room first when there is plenty to put in it, then something to fight with: whatever the line has found.
     while ((g.segs ?? 0) < segCap(t) && left > 80 + 35 * (g.segs ?? 0)) { const n = g.segs ?? 0; left -= segCost(n + 1) - segCost(n); g.segs = n + 1; g.len += 0.06; }
     const guns = (Object.keys(GUNS) as PartKey[]).filter((k) => s.parts.has(k) && !have(k)).sort(() => random() - 0.5).slice(0, 2); order.splice(4, 0, ...guns.map((k): [PartKey, number, number, number, -1 | 0 | 1] => [k, t < 2 ? 1 : 2, k === 'club' ? 0.1 : 0.7, 1, PART[k].belly ? 1 : -1])); order.splice(9, 0, ['muscle', 1, 0.5, 1, 1], ['valve', 1, 0.5, 1, -1]);
+    if (this.wild) order.sort(() => random() - 0.5);
     for (const [k, size, at, n, side] of order) if (g.parts.length < roomFor(t) && s.parts.has(k) && left >= costOf(k, size) && have(k) < n && addPart(g, t, k, size, at, side)) { left -= costOf(k, size); if (FORMS[k]) g.parts[g.parts.length - 1].f = floor(random() * 3); }
     return g;
   }

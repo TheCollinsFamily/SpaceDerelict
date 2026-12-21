@@ -401,3 +401,11 @@ while the pilot, which logs only between actions, wrote nothing. No game change.
   before the body is crowded", red with the speed lost when over. `Bot.design` stops at the room.
 - **After:** likeness 0.52, six parts on every body, 14 of 18 runs won (13 before); tests 136/136, fair 14/16 (15/16 before).
   12 + 2t at 0.035 reached 0.48 but the fair player fell to 10/16, so it was not kept. Still open: V2 (parts that are a real choice).
+
+## Twenty-fifth round: why bodies end alike (2026-12-21)
+
+Measurement only. `Bot.wild` (shuffled shopping, tests only) and `Trip.dnaLeft` were added to `tests/builds.ts` / `tests/counted.ts`.
+- A random-order shopper (27 runs) ends as alike as the usual one (0.50 vs 0.52), same four parts on all: not the bot's habit.
+- A run ends with a median 13,590 DNA unspent. DNA from food scaled by `1 / (1 + 0.35 * tier)` still left 5,056 and likeness 0.55, so it
+  was removed: scarcity of DNA is not what would diversify bodies.
+- Bodies end at exactly `roomFor(10)` = 34 parts: room is the only limit and every useful part fits. The fix is parts that exclude each other (V3).
