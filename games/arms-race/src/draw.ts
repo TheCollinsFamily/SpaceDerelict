@@ -616,7 +616,7 @@ export class Scene {
     c.save(); c.globalAlpha = 0.6 * t; c.translate(x - small.spine[0].x + w, y - small.spine[0].y); c.filter = 'brightness(1.2)'; drawBody(c, small, s.tier); c.restore();
     c.save(); c.globalAlpha = t; c.textAlign = 'left'; c.shadowColor = '#000'; c.shadowBlur = 8; c.fillStyle = '#f0e4c8'; const z = this.z, f = Math.round(15 / z * 1.6);
     c.font = `${f}px Georgia, serif`; c.fillText('when you hatched: ' + sz(TIERS[s.tier].cm * s.bulk * me.g.len), me.x + w / 2 + 30, y + 0.35 * f);
-    /* Round 38: what the sea chose, on the animal that carries it. */ const ch = s.mark?.changes ?? []; if (ch.length) { c.fillStyle = '#ffd36e'; c.font = `600 ${Math.round(f * 1.05)}px Georgia, serif`; c.fillText('the sea chose: ' + ch.map((q) => q.short).join(', '), me.x - w / 2, me.y - me.len * 0.7 - f); }
+    /* Round 38: what the sea chose, on the animal that carries it. */ const ch = s.mark?.changes ?? []; if (ch.length) { c.fillStyle = '#ffd36e'; c.font = `600 ${Math.round(f * 1.05)}px Georgia, serif`; c.fillText('the ones that lived: ' + ch.map((q) => q.short).join(', '), me.x - w / 2, me.y - me.len * 0.7 - f); }
     c.font = `bold ${Math.round(f * 1.25)}px Georgia, serif`; c.fillStyle = '#ffe08a'; c.fillText('you now: ' + sz(s.cm() * me.g.len), me.x + me.len * 0.55 + 30, me.y + 0.4 * f); c.restore();
   }
   kin(b: Body, tier: number, look?: ReadonlySet<string>) {

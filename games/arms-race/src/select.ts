@@ -37,11 +37,11 @@ export interface Picked { hue: number; moved: number; place: string; colour: str
  */
 export function camouflage(g: Genome, bg: string, floor: boolean, bites: number): Picked {
   const s = SEA[bg] ?? [195, 40, 0.3], onFloor = floor && s[2] >= 0.08, target = onFloor ? s[1] : s[0], now = seenHue(g), d = arc(now, target);
-  const place = onFloor ? `the ${hueName(target)} floor` : `the ${hueName(target)} water`, step = Math.abs(d) < 12 ? 0 : Math.sign(d) * Math.min(Math.abs(d), 30 + 4 * Math.min(bites, 10));
-  const hue = ((g.hue + step + 540) % 360) - 180, colour = hueName(now + step), seen = bites ? `Hunters found you ${bites} ${bites === 1 ? 'time' : 'times'} here.` : 'Hunters here hunt by sight.';
-  if (!step) return { hue: g.hue, moved: 0, place, colour, short: 'colour kept', why: `already matched ${place}`, kid: `You already matched ${place}, so you hid well.`, line: `${seen} Your colour already matched ${place}, so the young that kept it lived, and it stayed.` };
+  const place = onFloor ? `the ${hueName(target)} floor` : `the ${hueName(target)} water`, step = Math.abs(d) < 12 ? 0 : d;
+  const hue = ((g.hue + step + 540) % 360) - 180, colour = hueName(now + step), seen = 'Hunters hunt by sight.';
+  if (!step) return { hue: g.hue, moved: 0, place, colour, short: 'colour kept', why: `already matched ${place}`, kid: `You already matched ${place}, so you hid from hunters.`, line: `${seen} Your colour already matched ${place}, so the young that kept it lived, and it stayed.` };
   const to = hueName(target), there = Math.abs(d - step) < 12;
-  return { hue, moved: step, place, colour, short: `now ${colour}`, why: (onFloor ? 'hid on ' : 'hid in ') + place.replace(/^the /, ''), kid: there ? `The babies most like ${place} hid best. Now you match it.` : `The babies most like ${place} hid best. Now you are ${colour}, closer to it.`, line: `${seen} Your young that looked more like ${place} were seen less, and lived. Your line ${there ? `now matches ${place}` : `is getting ${MORE[to]}`}.` };
+  return { hue, moved: step, place, colour, short: `now ${colour}`, why: (onFloor ? 'hid on ' : 'hid in ') + place.replace(/^the /, ''), kid: there ? `Hunters ate the babies they could see. The ones that matched ${place} lived.` : `Hunters ate the babies they could see. The ${colour} ones lived.`, line: `${seen} Your young that looked like ${place} were seen less, and lived to have young. Your line ${there ? `now matches ${place}` : `is getting ${MORE[to]}`}.` };
 }
 
 /** What a gift of a build says: who lived, then what the whole line has now. */

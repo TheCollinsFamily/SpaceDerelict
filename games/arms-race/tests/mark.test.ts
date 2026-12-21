@@ -27,15 +27,13 @@ test('round 38: the colour is camouflage: toward the water for an open-water lif
   const { seenHue } = await import('../src/select'); const arc = (a: number, b: number) => Math.abs(((b - a + 540) % 360) - 180);
   // Sea 2's first site is the Mud: its water is blue (184), its floor sandy (43). The radiodont starts red (14).
   let s = at(1, { floor: 5, open: 90, meat: 40 }); Object.assign(s.me.g, { sides: 'leg', shell: 'dome', cover: 'rings' }); const d0 = arc(seenHue(s.me.g), 184);
-  for (let i = 0; i < 6; i++) { Object.assign(s.lifeIn, { bit: 0, floor: 5, open: 90, plant: 0, meat: 40 }); s.evolve(); }
-  assert.ok(arc(seenHue(s.me.g), 184) < 12, 'six open-water seas with no bites bring it from red to the colour of the water: ' + seenHue(s.me.g) + ' from ' + d0);
+  s.evolve(); assert.ok(arc(seenHue(s.me.g), 184) < 12, 'one open-water sea brings it from red to the colour of the water: ' + seenHue(s.me.g) + ' from ' + d0);
+  Object.assign(s.lifeIn, { bit: 0, floor: 5, open: 90, plant: 0, meat: 40 }); s.evolve();
   assert.match(s.marks[0].lines.join(' '), /lived/); assert.match(s.marks[0].changes[0].why, /^hid in blue water$/); assert.match(s.marks[0].changes[0].short, /^now [a-z ]+$/);
-  const last = s.marks.at(-1)!; assert.ok(/already matched/.test(last.lines.join(' ')) || arc(seenHue(s.me.g), 184) < 12);
+  const last = s.marks.at(-1)!; assert.match(last.lines.join(' '), /already matched/, 'a second sea of the same water keeps it');
   s = at(1, { floor: 90, open: 5, meat: 40 }); Object.assign(s.me.g, { sides: 'leg', shell: 'dome', cover: 'rings' }); const f0 = arc(seenHue(s.me.g), 43); s.evolve();
   assert.ok(arc(seenHue(s.me.g), 43) < f0, 'a floor life moves it toward the sandy floor'); assert.match(s.mark!.lines.join(' '), /sandy brown floor/);
-  // More bites, a bigger step: hunters found the ones that stood out.
-  const step = (bit: number) => { const q = at(3, { floor: 5, open: 90, meat: 40, bit }); Object.assign(q.me.g, { sides: 'leg', shell: 'dome', cover: 'rings' }); const h = q.me.g.hue; q.evolve(); return arc(h, q.me.g.hue); };
-  assert.ok(step(10) > step(0), 'bitten often, the colour moves faster');
+  assert.ok(arc(seenHue(s.me.g), 43) < 12, 'and matches it'); assert.doesNotMatch(s.mark!.changes.map((c) => c.kid).join(' '), /closer|chose|gave/, 'nobody chooses or gives in the words a child reads');
   // Kept through a save, for the row of ancestors.
   const { Sim: S2 } = await import('../src/sim'); const back = S2.load(s.save()); assert.equal(back.marks.length, 1); assert.equal(back.marks[0].changes.length, s.marks[0].changes.length);
 });
