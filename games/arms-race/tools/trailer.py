@@ -77,7 +77,7 @@ clip('i-editor', 10, 5, 'Build from what you kill: shells, eyes, a heart.', y=73
 clip('d-marble', 30, 4, 'The sea evolves back.')
 clip('k-answer', 0, 4, 'Bite the soft ones, and the hard ones breed.')
 clip('h-giant-arms', 190, 4.5, 'Survive the giants.')
-clip('e-last-sea', 20, 4, '25 real fossil seas. 204 real species.')
+clip('e-last-sea', 20, 4, '204 real species. 25 historic environments.')
 film('ordovician', 'ordovician.webm', 2, 3.5, '100 million years.')
 clip('h-giant-chase', 170, 4, 'Outgrow your hunters.')
 clip('g-ice', 30, 4, 'From the first cells to the first mass extinction.')  # Collins (Dec 21 2026): the end-Ordovician ice, the first of the five great dyings, as the game's ending names it
