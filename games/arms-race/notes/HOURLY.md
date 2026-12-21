@@ -114,6 +114,23 @@ His alone: the Steam fee, anything published to Steam, and the name.
   tight). The cell picks a covering (wall / bare / pellicle / chalk / glass / cellulose), each changing play, and the wall blocks
   swallowing so new guests need the bare membrane. Each carries one trait into the Cambrian animal, shown on the Quiet Garden card and in
   the editor. Walk it and count: does the choice change how the stage is played?"
+- [x] **F1. The blind march** (Collins picked it, Dec 21 2026). Built out of hours: `src/march.ts`, `tests/march.test.ts`, `tools/march.cjs`.
+  Ampyx lines walk the Fezouata floor nose to tail; a bite breaks the line there, it scatters and forms again on the floor.
+
+- [ ] **F2. Trilobites roll into a ball** (Collins: "good ideas", Dec 21 2026; idea 4 in `notes/Evolution - surprises from the fossils.html`).
+  "A bitten trilobite (any with 'enroll' among its parts) curls into an armoured ball that a weak mouth bounces off; mandibles or a ram
+  crack it. Waited near, it slowly unrolls to look whether you have gone. Draw the ball (head tucked to tail), not just a shrunk sprite.
+  A test that a curled one takes no bite from a soft mouth and unrolls in 3-6 s with nobody near; pictures of it curled and unrolling."
+
+- [ ] **F3. Scars that heal** (idea 5). "Prey you bite but lose swims off with a visible notch in its shell, drawn where it was bitten, and
+  is the same animal when you meet it again (its card can say 'you bit this one'). Your own wounds heal into scars drawn on your body,
+  kept through the sea. Most fossil trilobite scars are on the right side: the species book asks the player why, after their own
+  scars. Test the notch is kept on the animal; pictures of a scarred prey and a scarred player."
+
+- [ ] **F4. Mothers with eggs** (idea 6). "Some Waptia carry a clutch of eggs under the shield, drawn. They flee earlier and fight back
+  harder; one eaten spills the eggs as drifting food that small grazers come to. Card: up to 24 eggs, among the oldest brood care
+  known (Burgess Shale). Test the spill and the earlier flight; pictures."
+
 - [ ] **CS1b. The cell is built like a body** (Collins, Dec 21 2026: "the organelles you can choose visible ... a fun one would be the
   stinging cell mechanic"). "Every organelle drawn in its own place on the cell and shown in a cell card when picked (where it sits, what
   it does, what it becomes); the stinging capsules a visible ring at the front that fires threads you can aim by turning, with a reload
