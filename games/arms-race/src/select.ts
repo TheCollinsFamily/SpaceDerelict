@@ -41,7 +41,7 @@ export function camouflage(g: Genome, bg: string, floor: boolean, bites: number)
   const hue = ((g.hue + step + 540) % 360) - 180, colour = hueName(now + step), seen = 'Hunters hunt by sight.';
   if (!step) return { hue: g.hue, moved: 0, place, colour, short: 'colour kept', why: `already matched ${place}`, kid: `You already matched ${place}, so you hid from hunters.`, line: `${seen} Your colour already matched ${place}, so the young that kept it lived, and it stayed.` };
   const to = hueName(target), there = Math.abs(d - step) < 12;
-  return { hue, moved: step, place, colour, short: `now ${colour}`, why: (onFloor ? 'hid on ' : 'hid in ') + place.replace(/^the /, ''), kid: there ? `Hunters ate the babies they could see. The ones that matched ${place} lived.` : `Hunters ate the babies they could see. The ${colour} ones lived.`, line: `${seen} Your young that looked like ${place} were seen less, and lived to have young. Your line ${there ? `now matches ${place}` : `is getting ${MORE[to]}`}.` };
+  return { hue, moved: step, place, colour, short: `now ${colour}`, why: (onFloor ? 'hid on ' : 'hid in ') + place.replace(/^the /, ''), kid: there ? `Babies were born in different colours. Hunters ate the ones they could see. The ones that matched ${place} grew up.` : `Babies were born in different colours. Hunters ate the ones they could see. The ${colour} ones grew up.`, line: `${seen} Your young that looked like ${place} were seen less, and lived to have young. Your line ${there ? `now matches ${place}` : `is getting ${MORE[to]}`}.` };
 }
 
 /** What a gift of a build says: who lived, then what the whole line has now. */
@@ -54,10 +54,10 @@ export function builtLine(build: string, why: Lived, bites: number) {
     open: 'You swam the open water. Your young that swam best got away from hunters, and lived.',
     hunt: 'You hunted. Your young that swam fastest caught more food, and lived.',
   }[why], kid = {
-    bites: 'Hunters bit you a lot. The tough babies lived.', floor: 'You lived on the floor. The walking babies found more food.',
-    plankton: 'You ate plankton. The branchy babies caught more.', open: 'You swam a lot. The fast babies got away.', hunt: 'You hunted. The fast babies caught more food.',
-  }[why];
-  return { line: `${first} Now your whole line has the start of ${n}.`, short: `+ ${n}`, kid, why: { bites: `bitten ${bites} times`, floor: 'lived on the floor', plankton: 'ate plankton', open: 'swam open water', hunt: 'hunted' }[why] };
+    bites: 'Some babies were born tougher. Hunters bit the soft ones. The tough ones grew up.', floor: 'Some babies were born with legs. On the floor they found more food and grew up.',
+    plankton: 'Some babies were born branchier. They caught more plankton and grew up.', open: 'Some babies were born faster. The slow ones got caught. The fast ones grew up.', hunt: 'Some babies were born faster. They caught more food and grew up.',
+  }[why], how: 'eat' | 'starve' = why === 'bites' || why === 'open' ? 'eat' : 'starve';
+  return { line: `${first} Now your whole line has the start of ${n}.`, short: `+ ${n}`, kid, how, why: { bites: `bitten ${bites} times`, floor: 'lived on the floor', plankton: 'ate plankton', open: 'swam open water', hunt: 'hunted' }[why] };
 }
 
 /** The rule, the same words every time, so a child learns the pattern. */

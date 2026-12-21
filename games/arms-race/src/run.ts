@@ -154,7 +154,7 @@ export const CONDS: Cond[] = [
   { key: 'refuge', name: 'A quiet corner', risk: 'A third less DNA from food.', prize: 'Half as many hunters.', easy: true },
   { key: 'feast', name: 'The great bloom', risk: 'Three more hunters than usual.', prize: 'Twice as much algae and plankton, and shoals everywhere.', easy: true },
   { key: 'warm', name: 'Warm current', risk: 'Hunters are a little faster too.', prize: 'You swim 12% faster.', easy: true },
-  { key: 'away', name: 'The giant is away', risk: 'No giant to kill, and so no mutation to win from one.', prize: 'Nothing rules this sea.', easy: true },
+  { key: 'away', name: 'The giant is away', risk: 'No giant here: nothing hunts your size.', prize: 'Nothing rules this sea.', easy: true },
   { key: 'glass', name: 'Clear water', risk: 'Hunters notice you from a quarter farther.', prize: 'You see half again as far.' },
   { key: 'molting', name: 'Moulting season', risk: 'The hunters are hungry after it: bites do 20% more.', prize: 'Every shell is soft. Your bites always go in.' },
   { key: 'lean', name: 'A lean year', risk: 'Half as much algae and plankton.', prize: 'Everything you eat is worth 40% more.' },

@@ -14,7 +14,7 @@ import { BODY_PLANS, BUILD, buildCost, buildOf, buildStats, guardAt, Layer } fro
 import type { Guest } from './deep';
 import { builtLine, camouflage, type Lived } from './select';
 /** One change a sea selected: what it is (short, for the row of ancestors), why, and the build it gave, if one. */
-export interface Change { short: string; why: string; part?: string; /** Round 38: one short line a 7-year-old can read. */ kid?: string }
+export interface Change { short: string; why: string; part?: string; /** Round 38: one short line a 7-year-old can read. */ kid?: string; /** How the ones without it died: caught, or went hungry. */ how?: 'eat' | 'starve'; /** A colour change: how far the hue moved. */ moved?: number }
 export interface SeaMark { tier: number; sea: string; changes: Change[]; lines: string[] }
 import { ageOf, PART_AGE } from './ages';
 import { COND, CondKey, CONDS, DEAL, FeatKey, From, MUT, MutKey, PACE, PAIRS, PairKey, pairOf, Relict, Run } from './run';
@@ -876,7 +876,7 @@ export class Sim {
     const c = camouflage(this.me.g, this.T.bg, on >= 0.55, L.bit);
     for (const b of [this.me, ...this.brood]) { b.g.hue = c.hue; if (w) { b.g[w[0]] = w[1]; b.g.gift = [...(b.g.gift ?? []).filter((x) => !x.startsWith(w[0] + ':')), w[0] + ':' + w[1]]; } b.st = this.stat(b.g); }
     const built = w && builtLine(BUILD[w[0] + ':' + w[1]].name, w[3], L.bit), name = w && BUILD[w[0] + ':' + w[1]].name.toLowerCase();
-    const changes: Change[] = [...(built ? [{ short: built.short, why: built.why, part: w![0] + ':' + w![1], kid: built.kid }] : []), ...(c.moved ? [{ short: c.short, why: c.why, kid: c.kid }] : [])];
+    const changes: Change[] = [...(built ? [{ short: built.short, why: built.why, part: w![0] + ':' + w![1], kid: built.kid, how: built.how }] : []), ...(c.moved ? [{ short: c.short, why: c.why, kid: c.kid, how: 'eat' as const, moved: c.moved }] : [])];
     this.mark = { what: built ? 'the first rough ' + name + (c.moved ? ' and a ' + c.colour + ' colour' : '') : c.moved ? 'a ' + c.colour + ' colour' : 'no change: it already fitted', why: built ? w![2] : c.moved ? 'hunters found the ones that stood out' : c.why, before, lines: [...(built ? [built.line] : []), c.line], changes, sea: this.T.title, tier: T };
     this.marks.push({ tier: T, sea: this.T.title, changes, lines: this.mark.lines });
   }

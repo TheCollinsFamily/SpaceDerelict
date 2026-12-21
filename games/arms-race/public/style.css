@@ -225,3 +225,5 @@ nav .jump { font-size: .85em; opacity: .7; margin: .6em 0 -.2em; }
 
 /* Round 38: the end of the Cambrian is read, not glanced at: the sea's floating numbers no longer run across the row of ancestors. */
 #end.screen { background: radial-gradient(ellipse at 50% 45%, rgba(6, 18, 24, .9), rgba(3, 9, 12, .96)); }
+
+#end.screen { background: rgba(3, 9, 12, .97); }
