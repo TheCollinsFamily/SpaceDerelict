@@ -1,7 +1,7 @@
 /**
  * The terrors: things so much bigger than anything else in the water that nobody fights them. One comes in every sea after the first, and later
  * seas may bring a second. Each has one rule, says it out loud, and can be lived through unhurt. What it leaves behind is worth having.
- *   pass   a colossal filter feeder swims past and draws in the water in front of its mouth: keep away from the mouth, then follow in its wake
+ *   pass   a colossal filter feeder swims past and draws in the water in front of its mouth: keep away from the mouth (it swallows you whole), then follow in its wake
  *   maw    a mouth under the floor: the sand trembles where it will come up, three times
  *   arms   the same from above, under a shadow
  *   stare  the light goes, and a face looks for you: while its eyes are open, be still
@@ -45,6 +45,8 @@ function got(s: Sim, q: Terror, a: number) {
   s.hurt(me, n / (s.D.hurt * (me.st.hunts ? 1 : 0.75)), NAME[q.k], me.x - cos(a) * 60, me.y - sin(a) * 60, false); if (me.hurt <= 0) return;
   q.hurts++; me.hurt = max(me.hurt, 1.3); me.vx += cos(a) * 700; me.vy += sin(a) * 700; s.evs.push({ k: 'terror', what: q.k, on: 'got', x: me.x, y: me.y });
 }
+/** Into the mouth of the passing one: nothing comes back out. */
+function swallow(s: Sim, q: Terror) { const me = s.me; if (s.deadT > 0 || !me.alive) return; q.struck = true; q.hurts++; s.evs.push({ k: 'terror', what: q.k, on: 'got', x: me.x, y: me.y }); me.hurt = 0; s.hurt(me, me.st.hp * 1000, NAME[q.k], me.x, me.y, false); }
 export const NAME: Record<TerrorKey, string> = { pass: 'the enormous mouth', maw: 'the thing under the sand', arms: 'the arms from above', stare: 'the thing in the dark', chase: 'the enormous hunter' };
 
 /** When the next one may come: never into a birth, a giant's fight, a mudslide or a swim ashore. */
@@ -71,7 +73,9 @@ function pass(s: Sim, q: Terror, dt: number, go: Go) {
   // Riding it: on its back, behind the head, it cannot reach you.
   const along = (me.x - q.x) * q.side, top = me.y - q.y; if (q.w === 'hit' && along > -LONG * 0.42 && along < LONG * 0.1 && top > -520 && top < -110) { q.rode += dt; const k = q.side * 330 * dt; me.x += k; for (const p of me.spine) p.x += k; if (q.rode >= BEATEN.pass) won(s, q, go); else if (q.rode - dt < Math.floor(q.rode)) blow(s, q); }
   const m = mouthOf(q), dx = m.x - me.x, dy = m.y - me.y, d = hypot(dx, dy) || 1; if (q.w === 'come' && d < 1500) { go('hit'); s.evs.push({ k: 'terror', what: 'pass', on: 'warn', x: m.x, y: m.y }); }
-  if (d < PULL && !q.struck && -dx * q.side > -200) { const f = 1500 * (1 - d / PULL) ** 1.2; me.vx += dx / d * f * dt; me.vy += dy / d * f * dt; if (d < 190) got(s, q, atan2(me.y - q.y + (me.y > q.y ? 400 : -400), -q.side * 500)); }
+  // Its mouth swallows whole (Collins, Dec 21 2026: "if that giant is covering the entire screen you would be dead ... the point of those
+  // sorts of encounters is avoiding them"). It used to take a third of your health once and then let you sit in its mouth unhurt.
+  if (d < PULL && -dx * q.side > -200) { const f = 1500 * (1 - d / PULL) ** 1.2; me.vx += dx / d * f * dt; me.vy += dy / d * f * dt; if (d < 190) swallow(s, q); }
   for (const n of s.npcs) { const e = hypot(n.x - m.x, n.y - m.y); if (n.b.life === 'fixed' || n.apex || e > PULL) continue; if (e < 200) { n.hp = 0; n.len *= 0.01; } else { n.vx += (m.x - n.x) / e * 1300 * dt; n.vy += (m.y - n.y) / e * 1300 * dt; } }
   for (const f of s.food) { const e = hypot(f.x - m.x, f.y - m.y); if (f.kind === 'part' || f.kind === 'mat' || e > PULL) continue; if (e < 150) f.life = 0; else { f.x += (m.x - f.x) / e * 420 * dt; f.y += (m.y - f.y) / e * 420 * dt; } }
   // What a mouth that size lets slip.

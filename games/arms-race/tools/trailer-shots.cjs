@@ -35,8 +35,40 @@ const PARTS = ['hooks', 'grasp', 'mandible', 'comb', 'eye', 'lens', 'feeler', 's
   // Giants: the terrors, started the way tools/terrors.cjs starts them.
   for (const [k, tier] of [['chase', 9], ['pass', 5], ['arms', 3]].filter(([k]) => !ONLY.length || ONLY.includes('h-giant-' + k))) jobs.push(async () => {
     const p = await open();
-    await p.evaluate(async ([k, tier]) => { const A = armsrace; A.begin('arrow', 'normal', -1); A.set.cards = false; A.show('play'); A.speed(0); const s = A.sim; s.tier = tier; s.sites[tier] = 0; s.called = true; s.growth = s.need * 0.5; s.me.x = 0; s.me.y = 300; s.npcs = []; s.populate(true); s.npcs = s.npcs.filter((n) => !n.b.hunts); s.quiet = 99; s.me.g.parts.push({ k: 'eye', size: 3, s: 0.8, side: -1, rot: 0 }); for (let i = 0; i < 45; i++) A.step(2, true); await A.terror(k); }, [k, tier]);
+    await p.evaluate(async ([k, tier]) => { const A = armsrace; A.begin('arrow', 'normal', -1); A.set.cards = false; A.show('play'); A.speed(0); const s = A.sim; s.tier = tier; s.sites[tier] = 0; s.called = true; s.growth = s.need * 0.5; s.me.x = 0; s.me.y = 300; s.npcs = []; s.populate(true); s.npcs = s.npcs.filter((n) => !n.b.hunts); s.quiet = 99; s.me.g.parts.push({ k: 'eye', size: 3, s: 0.8, side: -1, rot: 0 }); for (let i = 0; i < 45; i++) A.step(2, true); await A.terror(k); if (k === 'pass') { const kin = A.scene.kin.bind(A.scene); A.scene.kin = (b, ...r) => (b === A.sim.me ? undefined : kin(b, ...r)); } /* Collins (Dec 21 2026): the player's animal, held still in front of the passing giant, twisted in the middle of the shot: leave it out of this one */ }, [k, tier]);
     await film(p, 'h-giant-' + k, (k) => { const A = armsrace, s = A.sim; for (let j = 0; j < 2; j++) { if (k === 'chase' && s.terror) s.me.vx = s.terror.side * s.me.st.speed; s.step(1 / 60, { dx: k === 'chase' && s.terror && s.terror.t < 4 ? s.terror.side : 0, dy: 0, dash: false, shock: false }); s.me.hp = s.me.st.hp; } A.scene.draw(s, 1 / 30); }, k, 13 * FPS); // giants take their time: the editor picks the stretch
+    await p.close();
+  });
+  // Round 31 (Collins, watching the trailer: "no cell stage animations or organs or anything, did we not build those"): the deep past,
+  // the body built part by part in the editor, and the sea answering you, filmed from the real game like the rest.
+  // CSS animations (the banner) are paused and moved on one frame per captured frame, so they last as long as they do in play.
+  const tick = () => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = (a.currentTime ?? 0) + 1000 / 30; });
+  for (const [name, stage] of [['i-cell', 0], ['i-life', 1]].filter(([n]) => !ONLY.length || ONLY.includes(n))) jobs.push(async () => {
+    const p = await open(); await p.evaluate((stage) => { localStorage.setItem('arms-race.intro', '1'); const A = armsrace; A.deepAt(stage, 'soup'); A.speed(0); for (let i = 0; i < 40; i++) A.deepTick(30); }, stage);
+    await film(p, name, () => armsrace.deepTick(2)); await p.close();
+  });
+  if (!ONLY.length || ONLY.includes('j-editor')) jobs.push(async () => {
+    const p = await open();
+    await p.evaluate(async () => {
+      const A = armsrace; A.set.cards = false; A.begin('radio', 'easy'); const v = A.sim.save(); v.tier = 4; v.dna = 1400; v.gen = 6; delete v.g.first; await A.load(v); A.speed(0); const s = A.sim;
+      ['hooks', 'grasp', 'mandible', 'eye', 'lens', 'feeler', 'spine', 'plate', 'tail', 'flaps', 'gill', 'heart', 'gut', 'muscle', 'pouch', 'cone', 'hairs'].forEach((k) => s.parts.add(k));
+      const full = A.design(), E = A.editor; E.begin(s, () => {}); E.morph = 0; document.getElementById('hud').hidden = true;
+      // Organs first among the rest, so the card shows what an organ does while the body fills.
+      const order = full.parts.slice().sort((x, y) => (['gill', 'heart', 'gut', 'muscle', 'pouch'].includes(y.k) ? 1 : 0) - (['gill', 'heart', 'gut', 'muscle', 'pouch'].includes(x.k) ? 1 : 0));
+      E.g = A.clone(full); E.g.parts = []; window.__ed = { order, i: 0, f: 0 }; E.refresh(); E.draw(1 / 30);
+    });
+    await film(p, 'j-editor', (tick) => { const E = armsrace.editor, q = window.__ed; if (q.f++ % 9 === 0 && q.i < q.order.length) { const part = q.order[q.i++]; E.g.parts.push(part); E.sel = E.g.parts.length - 1; E.show(part.k, part.size, part.f); E.refresh(); } E.draw(1 / 30); new Function(tick)(); }, '(' + tick.toString() + ')()', 240);
+    await p.close();
+  });
+  if (!ONLY.length || ONLY.includes('k-answer')) jobs.push(async () => {
+    const p = await open();
+    await p.evaluate(async () => {
+      const A = armsrace; A.set.cards = false; A.begin('radio', 'easy'); const v = A.sim.save(); v.tier = 4; v.growth = 60; v.dna = 900; v.gen = 8; delete v.g.first; await A.load(v); A.speed(0);
+      const s = A.sim; ['hooks', 'grasp', 'eye', 'spine', 'tail', 'flaps'].forEach((k) => s.parts.add(k)); s.hatch(A.design()); s.me.hp = s.me.st.hp;
+      for (let i = 0; i < 40; i++) { A.step(30, true); s.me.hp = s.me.st.hp; }
+      s.owedAnswer = 'shell'; s.shownAnswer = -1; s.hatch(s.me.g); s.me.hp = s.me.st.hp;
+    });
+    await film(p, 'k-answer', (tick) => { const A = armsrace, s = A.sim; for (let j = 0; j < 2; j++) s.step(1 / 60, { dx: 0.25, dy: 0, dash: false, shock: false }); s.me.hp = s.me.st.hp; new Function(tick)(); }, '(' + tick.toString() + ')()');
     await p.close();
   });
   await Promise.all([0, 1, 2, 3].map(async () => { for (let f; (f = jobs.shift());) await f(); })); await b.close();

@@ -837,8 +837,9 @@ export class Sim {
     else {
       const hunters = k === 'crack' || k === 'aim', pool = this.npcs.filter((n) => n.hp > 0 && !n.g && !n.apex && n.b.life !== 'fixed' && n.b.life !== 'drift' && !!n.b.hunts === hunters && n.b.id !== this.giant).sort((p, q) => near(p) * (!hunters && p.len > me.len * 1.2 ? 4 : 1) - near(q) * (!hunters && q.len > me.len * 1.2 ? 4 : 1)).slice(0, 3); // prey you could eat first, not a grazer twice your size
       pool.forEach((n, i) => {
-        if (near(n) > 400) { const a = (n.x < me.x ? PI : 0) + (i - 1) * 0.55, R = 290 + 45 * i, // within the screen: 470 to 550 was off its edge (round 31)
-  dx = me.x + cos(a) * R - n.x, dy = clamp(me.y + sin(a) * R, -1400, FLOOR - 40) - n.y; n.x += dx; n.y += dy; for (const p of n.spine) { p.x += dx; p.y += dy; } }
+        // Its whole shoal comes with it: a member steers back to its leader, so one moved alone swam straight home, off screen (round 31).
+        if (near(n) > 400) { const a = (n.x < me.x ? PI : 0) + (i - 1) * 0.55, R = 290 + 45 * i, dx = me.x + cos(a) * R - n.x, dy = clamp(me.y + sin(a) * R, TOP + 120, FLOOR - 60) - n.y, head = n.lead ?? n;
+          for (const o of this.npcs) if (o === head || o.lead === head || o === n) { o.x += dx; o.y += dy; if (o.mx !== undefined) o.mx += dx; if (o.my !== undefined) o.my += dy; for (const p of o.spine) { p.x += dx; p.y += dy; } } }
         if (k === 'shell') n.hard = n.wears.shell = true; else if (k === 'thorn') n.spiny = n.wears.thorn = true; else if (k === 'swift') n.quick = true;
         n.marked = 9;
       });
