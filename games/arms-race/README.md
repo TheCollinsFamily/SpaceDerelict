@@ -31,6 +31,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/parts.cjs`: every form on a body, every skin, every icon, as pages to look at. `node tools/years.cjs`: one sea in every kind of year.
 - `node tools/turns.cjs out.png anomalocaris,olenoides,me`: animals turning round, frame by frame. Look at it after any change to movement or drawing.
 - `node tools/store-shots.cjs`: the Steam screenshots. `python tools/art/capsules.py "Name"`: the Steam pictures. Store text and status: `promo/STEAM-PAGE.md`.
+- `node tools/ages.cjs [out]`: the moves between ages as a player meets them, films and age screens included.
 - `node tools/cell.cjs [out] [prefix]`: both deep stages played in real time at the game's own speed, a picture every 1.5 s, with the frame rate.
 - `node tools/deep.cjs [out] [origin]`: the deep past as a player meets it, from the first death to the Cambrian. `node tools/ice.cjs [out]`: the ice waves. `node tools/terrors.cjs`: every terror.
 - `node tools/art/films.cjs clips o_rna1 ...` and `cut o_rna ...`: the ten origin films.
@@ -56,6 +57,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Ice that comes down, a sea that drains away: water you cannot breathe from above | BUILT |
 | The deep past: a first death plays the rewind; you choose one of 10 ideas of how life began, watch its film (any key skips), and play first life and the cell, with inventions at each division and things eaten that stay alive inside you; back in the Cambrian with them. Later lineages may start there (From the first life) | BUILT, sound not heard |
 | The ice at the end of a run: waves of ice from above, dead water from below and starving hunters; a crack after each wave to leave by; waves lived through open four boons for every run (Unlocks screen) | BUILT |
+| Four ages with their own parts: an animal gives only what its age has (the Ediacaran garden has no weapons to give); the sea choice marks parts new to an age in gold; crossing into an age plays its film the first time, then a screen of what has just evolved, with the fossil date of each | BUILT, film sound not heard |
 | Terrors: five giant events (the pass, the maw, the arms, the stare, the chase), each with a way to beat it for a trophy part | BUILT |
 | Every sea painted in layers: backdrop, middle distance, floor, out-of-focus front; light rays, caustics, shoals, drifting motes | BUILT |
 | The sea answers how you play: 7 adaptations, 3 levels, shown in the water and in the editor | BUILT |

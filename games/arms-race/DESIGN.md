@@ -312,3 +312,20 @@ The whole-game walk (`tools/walk.cjs run`) had stopped passing since the deep pa
 - The walk's waits now say which screen they found instead of a bare timeout.
 
 Checked: `walk.cjs run` passes again with no page errors; the deep walk still goes first death, rewind, origins, film, both stages, and back. The long run test (`runs`) passed alone in 106 seconds; run beside the other long tests it once timed out at 210, from load, not from this change.
+
+## Eighteenth round: four ages, each with its own parts, and films between them (2026-12-20)
+
+Asked by Collins: "parts differences between ages and how those transitions work, and probably transition videos".
+
+What was wrong: the first sea, the Ediacaran garden ("nothing here hunts yet"), offered 26 parts, among them harpoons, mines, clubs, blades and stinging lashes, because the weapon parts had been spread over every animal. Three quarters of all parts were on offer by the third sea, and the three Ordovician seas brought nothing new. Moving from sea to sea was the same card every time.
+
+- **Four ages** (`src/ages.ts`): the Ediacaran garden (before 539 Ma), the Cambrian begins (539 to 521), the arms race (521 to 485), the Ordovician (485 to 443). Every part has the age it first turns up in the rocks and a one-line note saying what the record shows, or "a guess", or "the game's invention".
+- **An animal gives only the parts its age has** (`Sim.closed`): kills, moults, carcasses, lost lines and the thief mutation all go through it. Parts you already have are never taken away. New parts by sea, before and after: 26, 15, 10, 6, 1, 1, 0, 1, 0, 0, 0 became 12, 11, 22, 4, 2, 2, 0, 1, 4, 1, 0.
+- **The Ordovician has its own parts now**: chambered shells, swimming paddles and pincers (sea scorpions), shearing teeth (conodonts), sucker mouths and ink. They were Cambrian before; they are not any more.
+- **The sea choice says when an age begins**: "A new age: ...", and the parts new to it come first, outlined in gold.
+- **Crossing into an age**: its film the first time (any click skips it), then the age screen: what the age was, and each new part with what it does, its fossil date and the animals here that carry it. Seen once, the film is offered as a button instead of forced. Out of the deep past, a film of cells staying together and becoming the first animals.
+- **Three new films** (`tools/art/films.cjs`: a_garden, a_burrow, a_eyes; 13 seconds each, wordless). Two shots were made again: a trilobite eye drawn as a cartoon eyeball, and a starfish 535 million years ago.
+
+Measured: tests pass (a new `tests/ages.test.ts`: every part has an age and a note; every new age opens with at least four new parts in every sea of its first step; every part can still be found; nothing from a later age drops in the garden). The deep pilot and giants tests time out only when the whole suite runs at once and pass alone. `tools/ages.cjs` walks every move between ages with no page errors.
+Bots over whole runs, 40 each against the old code: careless 31 and 31 won; the hard step (9) 25 against 28, and 15 of 30 in another batch. The hard step is a little harder, because the Cambrian lost cutting teeth, pincers and suckers.
+Money: $3.75 for the films (nine clips, two made again, three cuts).

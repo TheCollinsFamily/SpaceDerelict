@@ -11,6 +11,7 @@ import { sense, startTerror, stepTerror, Terror, TerrorEv, TerrorKey } from './t
 import { shapeOf, SHAPES } from './shapes';
 import { BODY_PLANS, BUILD, buildCost, buildOf, buildStats, guardAt, Layer } from './bodies';
 import type { Guest } from './deep';
+import { ageOf, PART_AGE } from './ages';
 import { COND, CondKey, CONDS, DEAL, FeatKey, From, MUT, MutKey, PACE, PAIRS, PairKey, pairOf, Relict, Run } from './run';
 export type { Placed };
 
@@ -255,6 +256,8 @@ export class Sim {
   hands = false; use: ReadonlySet<Slot> = new Set(); aim: number | null = null; dashed = false;
   /** Parts nothing drops yet (they come in batches, run.ts). */
   shut: ReadonlySet<PartKey> = new Set();
+  /** A part that cannot be found here: shut in this run, or not yet evolved in this sea's age. */
+  closed(p: PartKey) { return this.shut.has(p) || PART_AGE[p][0] > ageOf(this.T); }
   /** What was done since the page last looked, toward everything that can be opened. */
   did: Partial<Record<DeedKey, number>> = {};
   tell(k: DeedKey, n = 1) { this.did[k] = BEST.has(k) ? max(this.did[k] ?? 0, n) : (this.did[k] ?? 0) + n; }
@@ -528,7 +531,7 @@ export class Sim {
     if (this.me.st.graze && n.b.life !== 'fixed') for (let i = 0; i < min(7, c + 1); i++) this.addFood('plankton', n.x + rnd(-50, 50), n.y + rnd(-40, 40), { r: 11, val: n.apex ? 6 : 2.4, life: 40 });
     if (n.was) { this.dna += 4; this.evs.push({ k: 'note', x: n.x, y: n.y - 30, t: 'it used to hunt you' }); }
     this.kills++; if (this.run) this.killed(n); if (how && !n.b.hunts && n.b.life !== 'fixed') this.push(how);
-    const fresh = n.b.parts.filter((p) => !this.parts.has(p) && !this.shut.has(p) && !this.food.some((f) => f.part === p)), first = !this.log[n.b.id];
+    const fresh = n.b.parts.filter((p) => !this.parts.has(p) && !this.closed(p) && !this.food.some((f) => f.part === p)), first = !this.log[n.b.id];
     // The first of a kind always gives its own organ, if the line lacks one of them.
     if (first) { const gift = fresh.shift(); this.dna += gift ? 5 : 15; this.evs.push({ k: 'log', b: n.b, gift }); if (gift) this.learn(gift, n.x, n.y, n.b.id); }
     this.log[n.b.id] = (this.log[n.b.id] ?? 0) + 1;
@@ -763,7 +766,7 @@ export class Sim {
   /** Arthropods outgrow their skins and leave them behind. A shed one is how a grazer, who kills nothing, finds new parts. */
   moult() {
     if (this.food.some((f) => f.kind === 'part')) return; const t = this.T;
-    const all = [...new Set([...t.small, ...t.peers, ...t.hunters].flatMap((i) => BEAST[i].parts))].filter((p) => !this.parts.has(p) && !this.shut.has(p)); if (!all.length) return;
+    const all = [...new Set([...t.small, ...t.peers, ...t.hunters].flatMap((i) => BEAST[i].parts))].filter((p) => !this.parts.has(p) && !this.closed(p)); if (!all.length) return;
     this.addFood('part', this.me.x + (random() < 0.5 ? -1 : 1) * (this.me.st.hunts ? rnd(600, 1000) : rnd(380, 640)), clamp(this.me.y + rnd(-250, 250), TOP + 200, min(FLOOR - 60, this.anoxia - 150)), { part: pick(all), vy: 6, life: 55 });
   }
   event(kind?: Happening) {
@@ -772,7 +775,7 @@ export class Sim {
     if (k === 'carcass') {
       const next = TIERS[min(LAST, this.tier + 1)], ids = [this.giant, ...next.hunters, next.apex], b = BEAST[pick(ids)], y = clamp(me.y - 380, TOP + 100, FLOOR - 500);
       for (let i = 0; i < 9; i++) this.addFood('meat', x + (i - 4) * 46, y + rnd(-26, 26), { beast: b.id, slice: i / 9, r: 25, vy: 26, life: 60, val: 3, a: 0 });
-      const all = [...new Set([...ids, ...t.peers, ...t.hunters, ...t.small].flatMap((i) => BEAST[i].parts))].filter((p) => !this.parts.has(p) && !this.shut.has(p)); if (all.length) this.addFood('part', x, y, { part: pick(all), vy: 20, life: 70 });
+      const all = [...new Set([...ids, ...t.peers, ...t.hunters, ...t.small].flatMap((i) => BEAST[i].parts))].filter((p) => !this.parts.has(p) && !this.closed(p)); if (all.length) this.addFood('part', x, y, { part: pick(all), vy: 20, life: 70 });
       if (t.hunters.length) this.spawn(pick(t.hunters), x + 700, y);
     } else if (k === 'slide') this.slide = { t: 0, top: FLOOR };
     else if (k === 'school') { const open = [...t.small, ...t.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); const id = pick(open.length ? open : t.small), side = x > me.x ? 1 : -1, y = clamp(me.y, TOP + 300, FLOOR - 400); for (let i = 0; i < 3; i++) { const n = this.spawn(id, me.x + side * rnd(760, 1100), y + (i - 1) * 150 + rnd(-40, 40)); n.a = side > 0 ? PI : 0; n.roll = n.d = -side as 1 | -1; n.len *= 0.85; this.lay(n); n.mx = n.x; n.my = n.y; n.tx = me.x - side * 900; n.ty = n.y; n.t = 9; this.shoal(n, i === 1 ? 8 : 6); } }
@@ -937,7 +940,7 @@ export class Sim {
   }
   /** One organ of what you killed, on loan. It sits where there is room or none, and goes before the next generation. */
   lend(n: Npc) {
-    const me = this.me, k = pick(n.b.parts.filter((p) => !live(me.g).some((q) => q.k === p))); if (!k) return; this.unloan(); const q = this.bond('klepto'), g = cloneGenome(me.g); g.parts.push({ k, size: 1 + min(3, Math.round(this.tier / 4 + q * 0.5)), s: 0.62, side: PART[k].belly ? 1 : -1, rot: 0, loan: true });
+    const me = this.me, k = pick(n.b.parts.filter((p) => !live(me.g).some((q) => q.k === p) && !this.closed(p))); if (!k) return; this.unloan(); const q = this.bond('klepto'), g = cloneGenome(me.g); g.parts.push({ k, size: 1 + min(3, Math.round(this.tier / 4 + q * 0.5)), s: 0.62, side: PART[k].belly ? 1 : -1, rot: 0, loan: true });
     me.g = g; me.st = this.stat(g); this.t.loan = 45 + 12 * q; this.evs.push({ k: 'loan', part: k });
   }
   unloan() { const me = this.me; this.t.loan = 0; if (!me.g.parts.some((p) => p.loan)) return; me.g = bare(me.g); me.st = this.stat(me.g); me.hp = min(me.hp, max(1, me.st.hp)); }
@@ -1016,7 +1019,7 @@ export class Sim {
   }
   lostLine(n: Npc) {
     this.evs.push({ k: 'kill', x: n.x, y: n.y, b: n.b, len: n.len, a: n.a, mine: false, apex: false }, { k: 'relict', name: n.b.name, dead: true }); for (let i = 0; i < 6; i++) this.addFood('meat', n.x + (i - 2.5) * 24, n.y, { r: 18, life: 40, val: 4 });
-    const fresh = n.b.parts.find((p) => !this.parts.has(p)); if (fresh) this.addFood('part', n.x, n.y - 20, { part: fresh, life: 60 }); this.kills++; this.feat('relict'); this.run!.owed.push('relict'); this.dealT = 1.4;
+    const fresh = n.b.parts.find((p) => !this.parts.has(p) && !this.closed(p)); if (fresh) this.addFood('part', n.x, n.y - 20, { part: fresh, life: 60 }); this.kills++; this.feat('relict'); this.run!.owed.push('relict'); this.dealT = 1.4;
   }
   diet(): 'hunter' | 'grazer' | 'omnivore' { const t = this.plant + this.meat || 1; return this.meat / t > 0.72 ? 'hunter' : this.meat / t < 0.28 ? 'grazer' : 'omnivore'; }
 }

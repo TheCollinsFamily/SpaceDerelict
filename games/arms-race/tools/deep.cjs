@@ -30,6 +30,7 @@ const path = require('path'), { chromium } = require('playwright'), out = path.r
       await p.waitForTimeout(500); const st = await p.evaluate(() => armsrace.deep?.stage); if (st === 1 && !cards.includes('stage1-shot')) { cards.push('stage1-shot'); await p.waitForTimeout(1500); await shot('the-cell-play'); }
     } else if (r === 'play') break; else { console.log('drive ->', r); if (r !== 'pick') break; await p.waitForTimeout(300); }
   }
+  if (await p.evaluate(() => armsrace.mode === 'film')) { const src = await p.evaluate(() => document.getElementById('film-v').src); console.log('film after the garden card', src.split('/').pop()); if (!src.includes('a_garden')) fail('the film after the deep past is ' + src); await p.waitForTimeout(4000); await shot('garden-film'); await p.mouse.click(800, 450); await p.waitForFunction(() => armsrace.mode !== 'film', null, { timeout: 5000 }); }
   const end = await p.evaluate(() => ({ mode: armsrace.mode, inner: armsrace.sim.inner, dna: armsrace.sim.dna }));
   console.log('cards', JSON.stringify(cards), 'picks', picks, 'end', JSON.stringify(end)); if (!['play', 'ask'].includes(end.mode) || !end.inner.includes('mito')) fail('did not come back to the Cambrian with a mitochondrion'); await p.waitForTimeout(1200); await shot('back-in-the-cambrian');
   console.log('errors', errs); if (errs) process.exitCode = 1; await b.close();
