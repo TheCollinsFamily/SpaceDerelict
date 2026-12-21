@@ -21,19 +21,28 @@ test('the mark is free and sells for nothing, the colour drifts, and the body be
 });
 test('when every layer is taken, the sea leaves only its colour', () => {
   const s = at(3, { bit: 20, floor: 90 }); Object.assign(s.me.g, { cover: 'armor', shell: 'dome', sides: 'lobe' }); s.evolve();
-  assert.equal(s.me.g.sides, 'lobe'); assert.equal(s.mark!.what, 'a new colour');
+  assert.equal(s.me.g.sides, 'lobe'); assert.match(s.mark!.what, /^a [a-z -]+ colour$/);
 });
-test('round 37: the colour follows the life, far enough to see, the same way each sea', () => {
-  const turned = (life: Partial<Sim['lifeIn']>) => { const s = at(1, life), h0 = s.me.g.hue; s.me.g.sides = 'leg'; s.me.g.shell = 'dome'; s.evolve(); Object.assign(s.lifeIn, life); s.evolve(); return ((s.me.g.hue - h0 + 540) % 360) - 180; };
-  const floor = turned({ floor: 90, open: 10, meat: 40 }), open = turned({ floor: 5, open: 90, meat: 40 });
-  assert.ok(floor >= 90 && floor <= 110, 'two floor seas turn the colour 90 to 110 degrees one way: ' + floor);
-  assert.ok(open <= -90 && open >= -110, 'two open-water seas turn it as far the other way: ' + open);
-  const s = at(1, { floor: 5, open: 90, meat: 40 }); s.me.g.sides = 'leg'; s.me.g.shell = 'dome'; s.evolve(); assert.equal(s.mark!.what, 'a new colour'); assert.match(s.mark!.why, /open water/);
+test('round 38: the colour is camouflage: toward the water for an open-water life, toward the floor for a floor life, and told as who lived', async () => {
+  const { seenHue } = await import('../src/select'); const arc = (a: number, b: number) => Math.abs(((b - a + 540) % 360) - 180);
+  // Sea 2's first site is the Mud: its water is blue (184), its floor sandy (43). The radiodont starts red (14).
+  let s = at(1, { floor: 5, open: 90, meat: 40 }); Object.assign(s.me.g, { sides: 'leg', shell: 'dome', cover: 'rings' }); const d0 = arc(seenHue(s.me.g), 184);
+  for (let i = 0; i < 6; i++) { Object.assign(s.lifeIn, { bit: 0, floor: 5, open: 90, plant: 0, meat: 40 }); s.evolve(); }
+  assert.ok(arc(seenHue(s.me.g), 184) < 12, 'six open-water seas with no bites bring it from red to the colour of the water: ' + seenHue(s.me.g) + ' from ' + d0);
+  assert.match(s.marks[0].lines.join(' '), /lived/); assert.match(s.marks[0].changes[0].why, /hid in the blue water/);
+  const last = s.marks.at(-1)!; assert.ok(/already matched/.test(last.lines.join(' ')) || arc(seenHue(s.me.g), 184) < 12);
+  s = at(1, { floor: 90, open: 5, meat: 40 }); Object.assign(s.me.g, { sides: 'leg', shell: 'dome', cover: 'rings' }); const f0 = arc(seenHue(s.me.g), 43); s.evolve();
+  assert.ok(arc(seenHue(s.me.g), 43) < f0, 'a floor life moves it toward the sandy floor'); assert.match(s.mark!.lines.join(' '), /sandy brown floor/);
+  // More bites, a bigger step: hunters found the ones that stood out.
+  const step = (bit: number) => { const q = at(3, { floor: 5, open: 90, meat: 40, bit }); Object.assign(q.me.g, { sides: 'leg', shell: 'dome', cover: 'rings' }); const h = q.me.g.hue; q.evolve(); return arc(h, q.me.g.hue); };
+  assert.ok(step(10) > step(0), 'bitten often, the colour moves faster');
+  // Kept through a save, for the row of ancestors.
+  const { Sim: S2 } = await import('../src/sim'); const back = S2.load(s.save()); assert.equal(back.marks.length, 1); assert.equal(back.marks[0].changes.length, s.marks[0].changes.length);
 });
 test('round 37: a sea\'s gift is a rough first version, weaker than the same build made in the editor (fair runs went from 35 to 46 wins of 64 with gifts at full strength)', async () => {
   const { guardAt, buildStats, GIFT } = await import('../src/bodies');
   assert.ok(GIFT > 0 && GIFT < 0.5);
   assert.equal(guardAt({ shell: 'dome' }, 0.5), 0.5); assert.ok(Math.abs(guardAt({ shell: 'dome', gift: ['shell:dome'] }, 0.5) - 0.5 * GIFT) < 1e-9);
   assert.equal(buildStats({ cover: 'armor', gift: ['cover:armor'] })[0].hp, 4 * GIFT);
-  const s = at(2, { bit: 12, open: 90, meat: 40 }); s.evolve(); assert.match(s.mark!.what, /^the first rough jointed armor and a new colour$/);
+  const s = at(2, { bit: 12, open: 90, meat: 40 }); s.evolve(); assert.match(s.mark!.what, /^the first rough jointed armor( and a [a-z -]+ colour)?$/); assert.match(s.mark!.lines[0], /^Hunters bit you 12 times\. Your young with tougher bodies lived more often/);
 });

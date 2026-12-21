@@ -12,6 +12,10 @@ import { sense, startTerror, stepTerror, Terror, TerrorEv, TerrorKey } from './t
 import { shapeOf, SHAPES } from './shapes';
 import { BODY_PLANS, BUILD, buildCost, buildOf, buildStats, guardAt, Layer } from './bodies';
 import type { Guest } from './deep';
+import { builtLine, camouflage } from './select';
+/** One change a sea selected: what it is (short, for the row of ancestors), why, and the build it gave, if one. */
+export interface Change { short: string; why: string; part?: string }
+export interface SeaMark { tier: number; sea: string; changes: Change[]; lines: string[] }
 import { ageOf, PART_AGE } from './ages';
 import { COND, CondKey, CONDS, DEAL, FeatKey, From, MUT, MutKey, PACE, PAIRS, PairKey, pairOf, Relict, Run } from './run';
 export type { Placed };
@@ -207,7 +211,7 @@ export interface Snap { tier: number; gen: number; g: Genome }
 export type Difficulty = 'easy' | 'normal' | 'hard';
 /** use: the buttons with weapons on them that are down. */
 export interface Input { dx: number; dy: number; dash: boolean; shock: boolean; use?: Slot[] }
-export interface Save { v: 2; g: Genome; tier: number; growth: number; dna: number; banked: number; gen: number; parts: PartKey[]; log: Record<string, number>; hist: Snap[]; diff: Difficulty; time: number; plant: number; meat: number; kills: number; deaths: number; done: boolean; sites?: number[]; giant?: string; answers?: Partial<Record<AnswerKey, number>>; press?: Partial<Record<AnswerKey, number>>; fork?: Way[]; run?: Run; /** What lives inside the line's cells since the deep past: mitochondria, a chloroplast, a spirochete. */ inner?: Guest[] }
+export interface Save { v: 2; marks?: SeaMark[]; sexAt?: number; g: Genome; tier: number; growth: number; dna: number; banked: number; gen: number; parts: PartKey[]; log: Record<string, number>; hist: Snap[]; diff: Difficulty; time: number; plant: number; meat: number; kills: number; deaths: number; done: boolean; sites?: number[]; giant?: string; answers?: Partial<Record<AnswerKey, number>>; press?: Partial<Record<AnswerKey, number>>; fork?: Way[]; run?: Run; /** What lives inside the line's cells since the deep past: mitochondria, a chloroplast, a spirochete. */ inner?: Guest[] }
 export interface Way { site: number; giant: string; cond?: CondKey }
 
 const DIFF = { easy: { hurt: 0.5, speed: 0.88, lose: 0 }, normal: { hurt: 1.5, speed: 1.04, lose: 0.5 }, hard: { hurt: 2, speed: 1.12, lose: 1 } } as const;
@@ -225,7 +229,7 @@ export const flex = (b: Beast) => b.hard ? 0.07 : BENDY.has(KIN[b.id]?.name) ? 0
 export class Sim {
   tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; noFoodAt = -9; crossT = 0; plant = 0; meat = 0; kills = 0; deaths = 0;
   /** Round 36: how this sea was lived (bites taken, seconds on the floor and in open water, food of each kind), and the mark it left. */
-  lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; mark: { what: string; why: string; before: Genome } | null = null; done = false; diff: Difficulty = 'normal';
+  lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; mark: { what: string; why: string; before: Genome; lines: string[]; changes: Change[]; sea: string } | null = null; /** Round 38: what each sea selected, kept for the row of ancestors at the end of the Cambrian. */ marks: SeaMark[] = []; /** Round 38: the DNA the line had when it became sexual (back from the cell's first fusion); -1 if it never went. The mate question waits for 60 more. */ sexAt = -1; done = false; diff: Difficulty = 'normal';
   parts = new Set<PartKey>(); log: Record<string, number> = {}; hist: Snap[] = [];
   me: Body; mate: Body | null = null; brood: Body[] = []; npcs: Npc[] = []; food: Food[] = []; clouds: Cloud[] = []; evs: Ev[] = [];
   /** Which of the sites each step was spent in, the giant of this one, and the choice in front of the player, if any (the sea waits for it). */
@@ -337,11 +341,11 @@ export class Sim {
   static load(old: Save): Sim {
     const s = upgrade(old);
     const m = new Sim(s.g, s.diff);
-    Object.assign(m, { run: s.run ?? null, tier: s.tier, growth: s.growth, dna: s.dna, banked: s.banked, gen: s.gen, log: s.log, hist: s.hist, time: s.time, plant: s.plant, meat: s.meat, kills: s.kills, deaths: s.deaths, done: s.done && s.tier >= LAST, sites: s.sites ?? [], answers: s.answers ?? {}, press: s.press ?? {}, inner: s.inner ?? [] }); m.giant = s.giant ?? m.T.giants[0]; m.tally(); m.called = s.gen > 1; s.g = bare(s.g); if (!s.g.first) for (let i = 0; i < 14 && !fits(s.g, m.tier); i++) s.g.more = (s.g.more ?? 0) + 1;
+    Object.assign(m, { run: s.run ?? null, tier: s.tier, growth: s.growth, dna: s.dna, banked: s.banked, gen: s.gen, log: s.log, hist: s.hist, time: s.time, plant: s.plant, meat: s.meat, kills: s.kills, deaths: s.deaths, done: s.done && s.tier >= LAST, sites: s.sites ?? [], answers: s.answers ?? {}, press: s.press ?? {}, inner: s.inner ?? [], marks: s.marks ?? [], sexAt: s.sexAt ?? -1 }); m.giant = s.giant ?? m.T.giants[0]; m.tally(); m.called = s.gen > 1; s.g = bare(s.g); if (!s.g.first) for (let i = 0; i < 14 && !fits(s.g, m.tier); i++) s.g.more = (s.g.more ?? 0) + 1;
     m.parts = new Set(s.parts); m.me = m.body(s.g, 0, 300, m.size()); m.npcs = []; m.food = []; m.populate(true); m.shore = !m.done && m.growth >= m.need && (m.tier === SHORE || m.tier === LAST);
     if (s.fork) { m.fork = s.fork; m.evs.push({ k: 'fork' }); } if (m.run?.draft) m.evs.push({ k: 'draft' }); else m.deal(); return m;
   }
-  save(): Save { return { v: 2, g: bare(this.me.g), tier: this.tier, growth: this.growth, dna: this.dna, banked: this.banked, gen: this.gen, parts: [...this.parts], log: this.log, hist: this.hist, diff: this.diff, time: this.time, plant: this.plant, meat: this.meat, kills: this.kills, deaths: this.deaths, done: this.done, sites: this.sites, giant: this.giant, answers: this.answers, press: this.press, ...(this.fork ? { fork: this.fork } : {}), ...(this.run ? { run: this.run } : {}), ...(this.inner.length ? { inner: this.inner } : {}) }; }
+  save(): Save { return { v: 2, g: bare(this.me.g), tier: this.tier, growth: this.growth, dna: this.dna, banked: this.banked, gen: this.gen, parts: [...this.parts], log: this.log, hist: this.hist, diff: this.diff, time: this.time, plant: this.plant, meat: this.meat, kills: this.kills, deaths: this.deaths, done: this.done, sites: this.sites, giant: this.giant, answers: this.answers, press: this.press, ...(this.fork ? { fork: this.fork } : {}), ...(this.run ? { run: this.run } : {}), ...(this.inner.length ? { inner: this.inner } : {}), ...(this.marks.length ? { marks: this.marks } : {}), ...(this.sexAt >= 0 ? { sexAt: this.sexAt } : {}) }; }
 
   /** How hard things bite at this step. It stops climbing so steeply once the Cambrian is over. */
   get might() { return min(7, this.tier) + max(0, this.tier - 7) * 0.35; }
@@ -861,10 +865,14 @@ export class Sim {
     if (L.bit >= 8) want.push(['cover', 'armor', `you were bitten ${L.bit} times`], ['cover', 'scales', `you were bitten ${L.bit} times`]);
     if (on >= 0.55) want.push(['sides', 'leg', 'most of your time there was on the floor']); else if (L.plant / food >= 0.7) want.push(['sides', 'frond', 'you lived on plankton']); else want.push(['sides', 'lobe', 'you swam the open water']);
     if (L.bit >= 4) want.push(['shell', 'dome', `you were bitten ${L.bit} times`]);
-    /* Round 37: the colour follows the life, 50 degrees a sea, always the same way for the same life (the walk's played lines showed a random 20 to 30 degrees mostly cancelling out: still blue after seven seas). Floor and wounds turn it one way, open water and plankton the other. */
-    const w = want.find(([l, k]) => !g[l] && BUILD[l + ':' + k] && BUILD[l + ':' + k].tier <= T), low = on >= 0.55 || L.bit >= 8, turn = (low ? 1 : -1) * (45 + 5 * floor(random() * 3)), hue = ((g.hue + turn + 540) % 360) - 180, life = L.bit >= 8 ? `you were bitten ${L.bit} times` : on >= 0.55 ? 'most of your time there was on the floor' : L.plant / food >= 0.7 ? 'you lived on plankton' : 'you swam the open water';
-    for (const b of [this.me, ...this.brood]) { b.g.hue = hue; if (w) { b.g[w[0]] = w[1]; b.g.gift = [...(b.g.gift ?? []).filter((x) => !x.startsWith(w[0] + ':')), w[0] + ':' + w[1]]; } b.st = this.stat(b.g); }
-    this.mark = { what: w ? 'the first rough ' + BUILD[w[0] + ':' + w[1]].name.toLowerCase() + ' and a new colour' : 'a new colour', why: w ? w[2] : life, before };
+    /* Round 38: the colour is camouflage (select.ts): toward the colour of where the line lived, faster the more hunters found it. Every
+       change is told as who lived (Collins: "tell the player in one short line what their sea selected for"). */
+    const w = want.find(([l, k]) => !g[l] && BUILD[l + ':' + k] && BUILD[l + ':' + k].tier <= T), c = camouflage(g, this.T.bg, on >= 0.55, L.bit);
+    for (const b of [this.me, ...this.brood]) { b.g.hue = c.hue; if (w) { b.g[w[0]] = w[1]; b.g.gift = [...(b.g.gift ?? []).filter((x) => !x.startsWith(w[0] + ':')), w[0] + ':' + w[1]]; } b.st = this.stat(b.g); }
+    const built = w && builtLine(BUILD[w[0] + ':' + w[1]].name, w[0] !== 'sides' ? 'bites' : w[1] === 'leg' ? 'floor' : w[1] === 'frond' ? 'plankton' : 'open', L.bit), name = w && BUILD[w[0] + ':' + w[1]].name.toLowerCase();
+    const changes = [...(built ? [{ short: built.short, why: built.why, part: w![0] + ':' + w![1] }] : []), ...(c.moved ? [{ short: c.short, why: c.why }] : [])];
+    this.mark = { what: built ? 'the first rough ' + name + (c.moved ? ' and a ' + c.colour + ' colour' : '') : c.moved ? 'a ' + c.colour + ' colour' : 'no change: it already fitted', why: built ? w![2] : c.moved ? 'hunters found the ones that stood out' : c.why, before, lines: [...(built ? [built.line] : []), c.line], changes, sea: this.T.title };
+    this.marks.push({ tier: T, sea: this.T.title, changes, lines: this.mark.lines });
   }
   /** From the end of the Cambrian into the next age. */
   onward() { if (!this.ashore) return; this.ashore = false; this.offer(); }
