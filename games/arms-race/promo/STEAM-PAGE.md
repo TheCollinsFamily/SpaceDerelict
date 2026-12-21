@@ -20,7 +20,10 @@ How the page is filled, reviewed and published, with every trap met so far: `C:\
   "You have no app credits" (Broodfall is the only app), so the $100 fee is owed. "Pay Steam Direct Fee" sends you to the Steam STORE
   checkout, which is a separate sign-in (store.steampowered.com/login; Chrome offers `merrymilkman` there): Collins signs the store in as
   `pragmatistfoundation` and enters the card (Steam Wallet funds cannot pay it). After that the agent creates the app and fills the page.
-- App: NOT created. Store page: NOT started on Steam.
+- Dec 21 2026: Collins paid the fee (the credit showed on /apps/ about two minutes later). **App created: Evolution: Cambrian Explosion,
+  App ID 5933860, store item 1545106** (packages 2038136 Developer Comp, 2038137 Beta Testing, 2038138 main), on The Pragmatist Foundation.
+  Store page editor: https://partner.steamgames.com/admin/game/edit/1545106 . Landing: https://partner.steamgames.com/apps/landing/5933860 .
+  Future wishlist page: https://store.steampowered.com/app/5933860
 
 ## Basic info
 
