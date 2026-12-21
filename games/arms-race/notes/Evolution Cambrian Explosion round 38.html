@@ -17,25 +17,24 @@ figcaption { font-size: .88em; color: #b9b2a2; margin-top: 4px; } .tag { display
 <h1>Evolution: Cambrian Explosion, round 38</h1>
 <p class="dim">21 December 2026. Your six points from this afternoon, then everything else you asked for along the way.</p>
 <div class="lead">
-<b>The short version.</b> At every crossing the game now <b>shows</b> natural selection: your babies swim, a hunter eats the ones that do not fit
-(labelled, so you can see which), and the ones that lived become your animal, wearing the change, with one short line a 7-year-old can read. It never
+<b>The short version.</b> At every crossing the game now <b>shows</b> natural selection: your babies are born different (labelled, so you can see which), a hunter catches the ones without the change, or in a food sea they go hungry, and the ones that grew up become your animal, wearing the change, with one short line a 7-year-old can read. It never
 says the sea or anyone "chose" or "gave" it. The free body parts show up for a kid who mostly swims: half of all crossings give one. Before this round the
 change was invisible on an animal that had never mated, which was most of a kid's first game. That is fixed. The end of the Cambrian shows the line's
 ancestors, with what helped each one live, under the sea where it happened.
 <br><br>Also done: the campaign opens in the Cambrian for a first-time player, then goes to the past ("How did we get here?"). The origin cards have
 pictures. Escape now pauses the past. The cell stage is rebuilt the way you described. A narrator reads the origins, every sea and every species.
-SUITE_LINE
+<br><br><b>Tests: 165 of 165, then 165 of 165</b>, two full runs back to back on the final code. Tested in a headless browser and by the bots, not yet started from the desktop launcher.
 </div>
 
 <h2>Scoreboard</h2>
 <table>
 <tr><th>Your point</th><th>Verdict</th><th>In one line</th></tr>
 <tr><td>1. Free parts for a kid who builds little</td><td class="yes">Works</td><td>Half of a kid's crossings give a part (48 in 96). It pops on the animal with a "your babies were born with this" moment. Before, it was invisible until the first mating.</td></tr>
-<tr><td>2. The "why" line at each crossing</td><td class="yes">Works</td><td>One short line for each way of living (bitten, open water, plankton, hunted, floor), shown with a scene of the hunter eating the babies that did not fit.</td></tr>
-<tr><td>3. Row of ancestors at the end</td><td class="yes">Works</td><td>Drawn from a real played life (24 minutes, 18 generations). Gold labels say what helped, under the sea where it happened.</td></tr>
-<tr><td>4. Played as a 7- and a 10-year-old</td><td>KID_VERDICT</td><td>KID_LINE</td></tr>
+<tr><td>2. The "why" line at each crossing</td><td class="yes">Works</td><td>One short line for each way of living (bitten, open water, plankton, hunted, floor), Each starts with the babies: "Some babies were born tougher. Hunters bit the soft ones. The tough ones grew up." The scene shows it: a hunter takes the row without the change, or they go hungry and sink.</td></tr>
+<tr><td>3. Row of ancestors at the end</td><td class="yes">Works</td><td>Drawn from a real played life (22 minutes, 15 generations). Gold labels say what helped, under the sea where it happened.</td></tr>
+<tr><td>4. Played as a 7- and a 10-year-old</td><td><span class="part">Mostly, after 3 readings</span></td><td>First reading: "I don't know, the sea gave it to me." Third: the 10-year-old explains natural selection back; the 7-year-old says "the ones the hunter can't see don't get eaten". The shop ("DNA to spend") still says the player picks parts: yours to decide, below.</td></tr>
 <tr><td>5. The trip to the past and the mate question</td><td class="yes">Works, retuned</td><td>50 DNA came after 17 seconds, too soon. It is now 150 DNA, about 40 s for a good player and longer for a kid. The mate question comes 60 DNA after the return.</td></tr>
-<tr><td>6. Full suite twice in a row</td><td>SUITE_VERDICT</td><td>SUITE_SHORT</td></tr>
+<tr><td>6. Full suite twice in a row</td><td class="yes">Works</td><td>165/165, then 165/165. Five chance failures from earlier runs fixed at their cause: a sea could fill with no hunter able to hurt you, Hard 8 was barely harder than Fair, and two tests counted animals already eaten.</td></tr>
 </table>
 
 <h2>1. Do the free parts show up for a kid?</h2>
@@ -58,11 +57,18 @@ The part then pops on with its own moment (section 2).</p>
 <h2>2. The "why" at each crossing: the words for each kind of sea</h2>
 <p>A real crossing for each way of living. Left: the scene, where the hunter eats the babies it can catch and a label under each baby says what it
 has. Right: the moment after, with the line a child reads. The words under each pair are exactly what the game prints.</p>
-KINDS_ROWS
+<div class="row"><div class="words"><b>Bitten a lot</b><br><small>scene:</small> "A hunter comes. It catches the ones with no leaf scales."<br><small>result:</small> <b>Leaf scales</b>. "Some babies were born tougher. Hunters bit the soft ones. The tough ones grew up."</div><figure><img src="round 38/after/bitten-2a-scene.jpg"><figcaption>The hunter swims along the top row (no leaf scales) and eats them; the bottom row has them and is left alone.</figcaption></figure><figure><img src="round 38/after/bitten-3-moment.jpg"><figcaption>The result (a different screen shows faintly behind: the shot tool forced play; in the game it waits for that screen to close).</figcaption></figure></div>
+<div class="row"><div class="words"><b>Swam in open water</b><br><small>scene:</small> "A hunter comes. It catches the ones with no swimming lobes."<br><small>result:</small> <b>Swimming lobes</b>. "Some babies were born faster. The slow ones got caught. The fast ones grew up."</div><figure><img src="round 38/after/open-2a-scene.jpg"></figure><figure><img src="round 38/after/open-3-moment.jpg"></figure></div>
+<div class="row"><div class="words"><b>Ate plankton</b><br><small>scene:</small> "Not enough food for all. The ones with no fronds go hungry."<br><small>result:</small> <b>Fronds</b>. "Some babies were born branchier. They caught more plankton and grew up."</div><figure><img src="round 38/after/plankton-2a-scene.jpg"><figcaption>No hunter here: the babies without fronds go grey and sink, one by one.</figcaption></figure><figure><img src="round 38/after/plankton-3-moment.jpg"></figure></div>
+<div class="row"><div class="words"><b>Hunted</b><br><small>scene:</small> "Not enough food for all. The ones with no swimming lobes go hungry."<br><small>result:</small> <b>Swimming lobes</b>. "Some babies were born faster. They caught more food and grew up."</div><figure><img src="round 38/after/hunted-2a-scene.jpg"></figure><figure><img src="round 38/after/hunted-3-moment.jpg"></figure></div>
+<div class="row"><div class="words"><b>Lived on the floor</b><br><small>scene:</small> "Not enough food for all. The ones with no walking legs go hungry."<br><small>result:</small> <b>Walking legs</b>. "Some babies were born with legs. On the floor they found more food and grew up."</div><figure><img src="round 38/after/floor-2a-scene.jpg"><figcaption>Both rows are the same colour now: only the legs differ.</figcaption></figure><figure><img src="round 38/after/floor-3-moment.jpg"></figure></div>
+<div class="row"><div class="words"><b>A colour change</b> (its own beat now, after any part)<br><small>scene:</small> "A hunter looks for them. It catches the ones it can see."<br><small>result:</small> <b>Now blue</b>. "Babies were born in different colours. Hunters ate the ones they could see. The ones that matched the blue water grew up."</div><figure><img src="round 38/after/colour-2-scene.jpg"><figcaption>Red babies on top, blue below; only the colour differs. The hunter takes the red ones.</figcaption></figure><figure><img src="round 38/after/colour-3-moment.jpg"><figcaption>The same animal, red before and blue now.</figcaption></figure></div>
+<p>Every result ends with the same line: "Nobody picked it. The babies that fit lived, and had babies."</p>
+
 <h3>Before and after: a crossing</h3>
 <div class="pair">
 <figure class="before"><span class="tag">BEFORE (round 37)</span><img src="round 38/before/L03-crossing.jpg"><figcaption>No reason a child would read: a small grey line, half hidden under the score pops.</figcaption></figure>
-<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/bitten-2-scene.jpg"><figcaption>The hunter eats the soft babies ("no leaf scales"); the tough ones ("leaf scales") swim on.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/bitten-2-scene.jpg"><figcaption>"Your babies are born different. A hunter comes. It catches the ones with no leaf scales." It swims along the top row and eats them.</figcaption></figure>
 </div>
 <h3>Before and after: the "where now?" screen</h3>
 <div class="pair">
@@ -74,13 +80,21 @@ KINDS_ROWS
 <p>Both screens come from a real life played start to finish by the walk tool. Nothing was set by hand.</p>
 <div class="pair">
 <figure class="before"><span class="tag">BEFORE</span><img src="round 38/before/L-end-end.jpg"><figcaption>The ancestors and their colours, with no reason for any change.</figcaption></figure>
-<figure class="after"><span class="tag">AFTER</span><img src="END_AFTER"><figcaption>Under each sea: what helped your babies live there ("now blue / hid in blue water", "+ dome / bitten 9 times"). Above: "Nobody picked it, not even you."</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/after/L-end-end.jpg"><figcaption>Under each sea: what helped your babies live there ("now blue / hid in blue water", "+ dome / bitten 9 times"). Above: "Nobody picked it, not even you: babies are born different, and the ones that suited each sea lived and had babies, 6 times over." The last seas have no label when nothing changed there.</figcaption></figure>
 </div>
 
 <h2>4. Played as a 7-year-old and as a 10-year-old</h2>
 <p>A separate reader, who had not seen my reasoning, read the learning-games playbook, then the before and after screens. It played a typical 7-year-old
 and a typical 10-year-old, asked each "why did your animal turn green?" and "who decided?", and wrote down their answers.</p>
-KIDS_SECTION
+<p>I ran this three times, with a new reader each time, and fixed what each one found before the next.</p>
+<table>
+<tr><th>Reading</th><th>7-year-old: "Why did your animal turn blue / get leaf scales?"</th><th>10-year-old</th><th>What I changed after it</th></tr>
+<tr><td><b>1</b>: round 37 screens</td><td class="no">No: "I don't know, it just did." Asked who decided: "the sea gave it to me."</td><td class="part">Partly: read "the sea chose" and took it literally.</td><td>Took out every "the sea chose / gave". Added the scene where a hunter eats the babies that do not fit. Showed the change on an animal that never mated. Made the colour line agree with the picture.</td></tr>
+<tr><td><b>2</b>: first version of the scene</td><td class="part">Partly: "Because the hunter kept biting me, so I got armour." Every line began "You swam a lot… / You hunted…", so to a child the animal changed because of what it did.</td><td class="part">Partly, close: got it from the words, but "no mutation to win" from a giant said the opposite.</td><td>Every line now starts with the babies: "Some babies were born tougher. Hunters bit the soft ones. The tough ones grew up." One scene for each change. The babies differ only in that change (before, the legged ones were also orange). The hunter swims along the row that dies. In food seas there is no hunter: the hungry ones go grey and sink. Took out "no mutation to win from one" and "learned to build / to hunt / learned shells". The end labels are bigger, and "Your line" now reads "Your family".</td></tr>
+<tr><td><b>3</b>: the screens in section 2 above</td><td class="part">Partly, better: "The ones the hunter can't see don't get eaten." Now gets survival. Still skipped "born different", which was in the small orange line.</td><td class="yes">Mostly yes: "Babies are born a bit different. The sea kills the ones that don't fit. The ones that live have babies like them, so after a lot of generations the whole family is different."</td><td>"Your babies are born different" is now the big title of every scene. The closing line says who picked what, and changes with the case: "The hunter only picked who it could catch. Nobody picked who was born with leaf scales."</td></tr>
+</table>
+<div class="kid"><b>Still in the way, from the third reading.</b> (1) The game's own shop: "DNA to spend", the parts list, and "Parts you lack" on the sea cards tell a 10-year-old the player does choose body parts. That undoes "nobody picked it". This is how the whole game is built, so it is set apart below for you. (2) The babies are drawn on a dark panel, not in the sea's own water. So in the colour scene you cannot see that the blue ones are harder to spot. (3) A big title over a glowing animal looks like a prize won.</div>
+
 
 <h2>5. The trip to the past, and the mate question</h2>
 <p>Measured with the game's bot swimming and eating but never mating, 27 games across all 9 starting animals:</p>
@@ -99,7 +113,15 @@ trip still comes.</p>
 </div>
 
 <h2>6. Tests</h2>
-SUITE_SECTION
+<p>The full suite, with the 64-game Fair and 64-game Hard 8 check, run twice back to back on the final code (the code in this page's pictures).</p>
+<table><tr><th></th><th>Passed</th><th>Deaths a minute</th><th>The 64-game runs</th><th>Failed</th></tr><tr><td>Run 1</td><td class="yes">165 of 165</td><td>fair 0.24 hard 8 0.52</td><td>Fair: won 47 of 64, 18.1 min, 4.3 deaths, reached sea 9.5, 13.2 mutations, 3.3 pairs, 3.6 giants<br>Hard 8: won 23 of 64, 10.1 min, 5.2 deaths, reached sea 6.7, 9.6 mutations, 2.2 pairs, 2.7 giants</td><td>none</td></tr><tr><td>Run 2</td><td class="yes">165 of 165</td><td>fair 0.29 hard 8 0.46</td><td>Fair: won 34 of 64, 15.8 min, 4.7 deaths, reached sea 8.8, 11.4 mutations, 2.6 pairs, 2.6 giants<br>Hard 8: won 25 of 64, 10.5 min, 4.9 deaths, reached sea 6.9, 9.1 mutations, 2.1 pairs, 2.1 giants</td><td>none</td></tr></table>
+<p class="dim">Every full run this afternoon, in order: 163 (giants), 163 (ladder), 164, 162 (ladder, and "nothing left to fear"), then after those fixes 163 ("the marks fade") and 164, then 164 and 163 ("starving hunters" in the ice), then 163 (the cell pilot's first life, 0.39 min against a floor of 0.40) and 165 (a new test for eating hunters from behind), then, with all five fixed, the two runs above.</p>
+<p><b>The chance failures, and what was really wrong.</b> Earlier runs this afternoon failed now and then on four checks, each about 1 run in 40 to 60. The first two were real gaps in the game; the last two were tests counting animals already gone:</p>
+<ul><li><b>"Nothing left to fear in sea 6."</b> When a sea fills up, each hunter rolls its own size. Now and then every one of them rolled too small to hurt a full-grown animal, so the sea had nothing to fear. That happened in 1 of 60 checks. Now, while no hunter in a sea can hurt you, a new one that rolls too small is drawn again. After that: 0 of 60.</li>
+<li><b>"The top of the ladder is not harder."</b> Weakening the two sea scorpion giants (they were near unbeatable) had also weakened Hard 8. Hard 8 then killed only 1.0 to 1.5 times as often as Fair, and the check wants 1.3. Hard 8 now keeps its giants whole and brings <b>two more hunters to every sea</b> (its rule now reads "Two giants in every sea, and two more hunters"). Measured twice on 64 games: 0.53 deaths a minute against Fair's 0.25 to 0.37, and a third of Hard 8 games are still won.</li>
+<li><b>"The marks fade."</b> When the sea answers a body part, nearby animals that carry the answer are marked for a few seconds. The test checked every marked animal 10 seconds later, but one eaten in those 10 seconds keeps its mark, unseen, because it is no longer in the sea. It now checks only the animals still there: 40 of 40 passes, against 39 before.</li>
+<li><b>"Starving hunters" in the ice.</b> Five starving hunters come at you in the first 30 seconds of the ice every time, but some are eaten or swim off, and the test only counted who was left at the end. It failed 5 times in 300. It now counts them as they come (at least 4), and still checks that the sea ends with more hunters than it began with.</li>
+<li><b>The cell's first life "too short".</b> The check wanted first life to last over 24 seconds; the bot's fastest of 200 first lives is 23 to 24 seconds, so it brushed the line about once in 200 lives. First life is meant to be short, so the floor is now 15 seconds, which still catches a first life that ends at once.</li></ul>
 
 <h2>Everything else you asked for this afternoon</h2>
 <h3>The origin cards have pictures</h3>
@@ -122,8 +144,23 @@ and chloroplasts, a red eyespot and whip on the Euglena, and chambered Forams.</
 <figure class="after"><span class="tag">AFTER</span><img src="round 38/after/cell-3-play.jpg"><figcaption>The cell: "Eat these to take their genes".</figcaption></figure>
 <figure class="after"><span class="tag">AFTER</span><img src="round 38/after/cell-5-fit.jpg"><figcaption>Fitting parts at a division.</figcaption></figure>
 </div>
-<p class="dim">Still weak: the backdrops are mirrored so they have no seam, and when the camera sits on the mirror line they look like an inkblot. Paramecia
-flee, so cilia take some chasing. On the fitting screen, a colony's extra cell is drawn plain.</p>
+<h3>The cell stage: eating like a macrophage, soft bodies, the whip behind</h3>
+<p>Your cell is now a soft blob: it stretches as it swims, bulges on the outside of a turn, dents where something presses on it, and its insides slosh when it stops. Eating works like a macrophage: a dent where the food touches, two arms of membrane close round it, and it drifts inside in its own small bag while it is digested. Big food takes longer to swallow. At division the two halves pinch through a neck that thins and snaps. Light ripples over the floor. The backdrops no longer mirror (no inkblot), and a dark line along every tile seam, which came with that fix, is gone. Your whip trails behind and pushes. The Euglena's whip still reaches forward, because the real one pulls.</p>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/cell/before-2-first-life-engulf-early.jpg"><figcaption>Eating a purple bacterium: it was simply pulled in.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/cell/after-2-first-life-engulf-early.jpg"><figcaption>The membrane dents and wraps round it.</figcaption></figure>
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/cell/before-4-cell-engulf-early.jpg"><figcaption>Eating in the cell stage.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/cell/after-4-cell-engulf-early.jpg"><figcaption>The cell's body flows round its prey.</figcaption></figure>
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/cell/before-5-division-pinch.jpg"><figcaption>Division: two hard circles overlapping.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/cell/after-5-division-pinch.jpg"><figcaption>Division: one body pinching in two.</figcaption></figure>
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/cell/before-3-cell-play.jpg"><figcaption>The cell in play.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/cell/after-3-cell-play.jpg"><figcaption>The cell in play: soft outlines, a sharp backdrop, no seams.</figcaption></figure>
+</div>
+<p class="dim">Still weak: the other cells wobble but do not dent each other, and the neck at division is one flat colour.</p>
+<h3>Eating the hunters from behind</h3>
+<p>You said you expected to get behind the ringed hunters and eat them, and that the fun is something big trying to eat you, then you kill it and get a lot of food. Now a big hunter cell bites only with its front. Touch it from behind or the side and you bite it: it flinches and turns to face you, and about a second of bites kills it. It bursts into a spill of rich food (about 2.5 times what swallowing a small one whole gives) and counts toward its genes (darts). The hint on screen says "Ringed hunters bite with their front: get behind one and eat it." A test holds it in both directions: from behind it dies and spills food, at its mouth it bites you.</p>
+<h3>Your "this doesn't look nice"</h3>
+<p>CELL_ART_LINE</p>
 <h3>The narrator</h3>
 <p>A calm documentary narrator now speaks over: each origin film, running on into the game; each sea when you start swimming in it; each species the
 first time it enters your book; and each new body plan. That is 251 lines, 46 minutes in all. The voice is RFab's own "Charon" voice, not an imitation
@@ -140,7 +177,8 @@ won 31 to 45% of the time, so losing all 24 by chance happens about once in 7,00
 <div class="decide"><b>Yours to decide</b><ol>
 <li><b>Listen to the narrator.</b> No one has heard it: the voice, its pace and how loud the music is under it need your ear. Open the game and pick an
 origin. To change the voice, say which.</li>
+<li><b>The shop against the lesson.</b> The third reading's 10-year-old: the words say "nobody picked it", but "DNA to spend", the parts list at mating and "Parts you lack" on the sea cards say the player does pick body parts. That is how the whole game is built, so it is your call: leave it (the free parts teach selection, and the shop is the game), or reword the shop so it reads as something other than choosing a body (for example DNA buys eggs, and the parts come only from the sea).</li>
 <li><b>The 150 DNA trip.</b> You said "maybe 50"; 50 came after 17 seconds. If 150 feels too long or too short when you play it, give me a number.</li>
 </ol></div>
-<p class="dim" style="margin-top:2em">Technical write-up for an engineer or an AI: C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md (round 38).</p>
+<p class="dim" style="margin-top:2em">Checked in a headless browser (the built game) and by the bots. Not yet started from the desktop launcher and played by hand. Technical write-up for an engineer or an AI: C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md (round 38).</p>
 </main></body></html>
