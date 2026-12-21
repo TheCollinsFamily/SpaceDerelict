@@ -227,6 +227,8 @@ function happen(e: Ev) {
     case 'grow': S('grow'); preload(DREAD); if (loud) { era(e.tier); write(); } preload(tierArt(Math.min(LAST, e.tier + 1))); break;
     case 'call': S('call'); hint('follow', 'Something answered. Follow the warm light.'); break;
     case 'answer': editor.news = e; break;
+    // Round 31: the sea's answer in the water, once a sea: its name and why on the banner, a ring on each animal that carries it.
+    case 'answered': if (!bot) { const A = ANSWER[e.key]; banner('The sea answers you: ' + A.now.toLowerCase(), A.why + ' ' + A.beat, 'answer'); S('grow'); for (const p of e.at) scene.ring(p.x, p.y, 160, '#ffb060'); } break;
     case 'fork': if (bot) sim.go(sim.fork![0]); else if (sim.fork) { write(); if (!sim.run?.draft) {
       /* Round 23: the choice used to cut in 0.26 s after the last bite. Now the moment is swum through first: the sea goes on, the body
          glows, and the line says what happened; then the choice. A save loaded at a choice opens it at once (crossT stays 0). */

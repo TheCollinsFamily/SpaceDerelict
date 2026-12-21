@@ -542,10 +542,15 @@ export class Scene {
   }
   /** Water going into a mouth. */
   inhale(n: Npc) { const c = this.c, h = n.spine[0]; c.lineWidth = 1.6; for (let i = 0; i < 22; i++) { const r0 = hash(i * 3.7), k = (hash(i * 9.1) + n.phase * (0.9 + r0)) % 1, a = n.a + (r0 - 0.5) * 2, R = 40 + (1 - k) * 600; c.strokeStyle = `rgba(214,244,244,${0.5 * sin(k * PI)})`; c.beginPath(); c.moveTo(h.x + cos(a) * R, h.y + sin(a) * R); c.lineTo(h.x + cos(a) * (R + 46 * (1 - k * 0.5)), h.y + sin(a) * (R + 46 * (1 - k * 0.5))); c.stroke(); } }
+  /** Quick prey (the sea's answer to chasing): a wake of streaks off its tail. Round 31. */
+  wake(n: Npc, L: Pt[]) { const c = this.c, tail = L[L.length - 1], sp = hypot(n.vx, n.vy); if (sp < 40) return; const a = atan2(n.vy, n.vx) + PI; c.save(); c.lineWidth = 1.4; for (let i = 0; i < 3; i++) { const o = (i - 1) * n.len * 0.06, k = (this.now * 2.4 + i * 0.33) % 1; c.strokeStyle = `rgba(220,246,240,${0.45 * (1 - k)})`; c.beginPath(); c.moveTo(tail.x - sin(a) * o, tail.y + cos(a) * o); c.lineTo(tail.x + cos(a) * n.len * (0.25 + 0.35 * k) - sin(a) * o, tail.y + sin(a) * n.len * (0.25 + 0.35 * k) + cos(a) * o); c.stroke(); } c.restore(); }
+  /** The ring on an animal that carries the sea's new answer, while you are shown it. */
+  mark(n: Npc) { const c = this.c, k = min(1, n.marked! / 1.5), r = n.len * 0.75 + 18 + sin(this.now * 5) * 5; c.save(); c.globalAlpha = 0.85 * k; c.strokeStyle = '#ffb060'; c.lineWidth = 3; c.setLineDash([10, 8]); c.lineDashOffset = -this.now * 30; c.beginPath(); c.arc(n.x, n.y, r, 0, PI * 2); c.stroke(); c.restore(); }
   /** Shells and thorns its line has grown since you came. */
   grown(n: Npc, L: Pt[]) {
     const c = this.c, H = n.len * RATIO[n.b.id], roll = abs(n.roll) < 0.3 ? 0.3 * (n.roll < 0 ? -1 : 1) : n.roll, plate = tinted('p_plate', '#b9ad8c', 0.6), spine = pic('p_spine');
-    for (let i = 0; i < 4; i++) { const s = 0.24 + 0.17 * i, a = on(L, s); c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, -H * 0.27); if (n.wears.thorn && spine) { const h = max(n.len * 0.17, H * 0.34); c.drawImage(spine, -h * 0.18, -h * 0.9, h * 0.368, h); } if (n.wears.shell && plate) { const w = n.len * 0.27; c.drawImage(plate, -w / 2, -w * 0.2, w, w * 0.415); } c.restore(); }
+    for (let i = 0; i < 4; i++) { const s = 0.24 + 0.17 * i, a = on(L, s); c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, -H * 0.27); if (n.wears.thorn && spine) { const h = max(n.len * 0.17, H * 0.34, 16); c.drawImage(spine, -h * 0.18, -h * 0.9, h * 0.368, h); } if (n.wears.shell && plate) { const w = max(n.len * 0.27, 22); // at least 22: on a small worm 27% of its length was a speck (round 31)
+ c.drawImage(plate, -w / 2, -w * 0.2, w, w * 0.415); } c.restore(); }
   }
   animal(n: Npc, id: string, t: number) {
     const c = this.c;
@@ -553,7 +558,7 @@ export class Scene {
     else {
       let tall: ((s: number) => number) | undefined; const fish = !ANIMS[id] && WAVES.has(KIN[id]?.name), L = line(n.spine, n.len, t * (fish ? 5 : 4), (fish ? 0.035 : ANIMS[id] ? 0.008 : 0.014) + (n.state === 'tired' ? 0.02 : n.state === 'coil' ? 0.06 * (1 - clamp(n.t / 0.5, 0, 1)) : 0) + min(0.02, abs(n.w) * 0.008));
       if (n.b.life === 'drift') { const k = 1 + 0.05 * sin(t * 3.4); tall = () => k; }
-      const open = !!n.b.hunts && (n.state === 'lunge' || n.state === 'coil' || n.bite > 0.75), go = () => beast(c, id, L, n.len, n.roll, t, open, tall, n.poison > 0 ? '#a6dc50' : undefined); go(); if (n.wears.shell || n.wears.thorn) this.grown(n, L); if (n.hurt > 0.12) this.glow(go);
+      const open = !!n.b.hunts && (n.state === 'lunge' || n.state === 'coil' || n.bite > 0.75), go = () => beast(c, id, L, n.len, n.roll, t, open, tall, n.poison > 0 ? '#a6dc50' : undefined); go(); if (n.wears.shell || n.wears.thorn) this.grown(n, L); if (n.quick) this.wake(n, L); if (n.marked) this.mark(n); if (n.hurt > 0.12) this.glow(go);
     }
   }
   /** The same drawing again, added on top: a flash exactly the shape of the animal. */

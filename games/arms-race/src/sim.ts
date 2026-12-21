@@ -158,6 +158,8 @@ export interface Npc { id: number; b: Beast; x: number; y: number; a: number; vx
   held: number; bleed: number;
   /** Its own armor: what its kind has, or what its line has grown in answer to the player (wears). */
   hard: boolean; spiny: boolean; quick: boolean; wears: { shell: boolean; thorn: boolean };
+  /** Seconds left of the mark the sea's answer puts on it, when you are shown the answer (round 31). */
+  marked?: number;
   /** A giant's fight: which move, how long is left of it, how many strikes are left in it, the pause before the next, and the warning light. */
   move: '' | 'wind' | 'rush' | 'suck' | 'under' | 'burst' | 'fade' | 'reach' | 'haul'; mt: number; left: number; rest: number; tell: number; cling: number;
   /** The body as a chain from snout to tail. w: how fast it is turning. d: the side a walker or drifter faces. */
@@ -171,7 +173,7 @@ export type Ev =
   | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey; from?: string } | { k: 'log'; b: Beast; gift?: PartKey }
   | { k: 'hurt'; x: number; y: number; n: number; by: string } | { k: 'block'; x: number; y: number; why: string } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
   | { k: 'grow'; tier: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
-  | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'burst'; x: number; y: number }
+  | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'answered'; key: AnswerKey; at: { x: number; y: number }[] } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'burst'; x: number; y: number }
   | { k: 'arm'; part: PartKey; x: number; y: number; a: number; r: number; to?: V[]; f?: number; end?: boolean } | { k: 'bond'; m: MutKey; x: number; y: number; r: number; color: string } | { k: 'scent'; x: number; y: number; big: number } | { k: 'rush' } | { k: 'trample'; x: number; y: number } | { k: 'herd'; n: number } | { k: 'ping'; x: number; y: number; a: number; near: number } | { k: 'pong'; x: number; y: number } | { k: 'feast'; x: number; y: number; dna: number } | { k: 'loan'; part: PartKey } | { k: 'help'; x: number; y: number } | { k: 'again' } | { k: 'sib'; left: number }
   | { k: 'draft' } | { k: 'mut'; m: MutKey; pair?: PairKey } | { k: 'feat'; f: FeatKey } | { k: 'egg'; n: number } | { k: 'extinct'; by: string } | { k: 'relict'; name: string; dead?: boolean } | { k: 'tail' } | { k: 'nofood'; x: number; y: number; plant: boolean };
 export type Happening = 'carcass' | 'slide' | 'bloom' | 'school';
@@ -278,6 +280,8 @@ export class Sim {
   /** How much harder you hit because of the state you are in. */
   get heat() { const me = this.me, low = clamp(1 - me.hp / (me.st.hp * 0.5), 0, 1); return (1 + 0.16 * me.st.panic * low) * (this.m('cornered') && (me.hp < me.st.hp / 3 || this.t.rage > 0) ? 2 : 1) * (this.m('blood') && this.t.stack ? 1 + 0.08 * this.t.stack : 1); }
   has(k: AnswerKey) { return this.answers[k] ?? 0; }
+  /** The sea's newest answer, still to be shown in the water, and the sea it was last shown in (once a sea at most). Round 31. */
+  owedAnswer: AnswerKey | null = null; shownAnswer = -1;
   push(k: AnswerKey, n = 1) { this.press[k] = (this.press[k] ?? 0) + n; }
   /** Rescaling after growing: what is still to be shrunk (1 = nothing). */
   inner: Guest[] = []; /** The end of the Ordovician: the ice comes in waves, and after each a crack opens to leave by. */ ice: { wave: number; t: number; calm: boolean; spawn: number; lid: number; floor: number } | null = null; zoomLeft = 1; anoxia = FLOOR + 400; /** What presses down from above in the last seas (the ice, or the open air): nothing can breathe over this line. */ lid = TOP - 400; unseen = false; slide: { t: number; top: number } | null = null; nextEvent = 45; moultT = 30; deadT = 0; shore = false; spawnT = 0; foodT = 0; quiet = 0;
@@ -623,7 +627,7 @@ export class Sim {
   stepNpc(n: Npc, dt: number) {
     const b = n.b, me = this.me;
     if (abs(n.x - n.mx) + abs(n.y - n.my) > 0.01) { for (const p of n.spine) { p.x += n.x - n.mx; p.y += n.y - n.my; } }
-    n.phase += dt * (0.6 + hypot(n.vx, n.vy) / 130); n.hurt = max(0, n.hurt - dt); n.bite = max(0, n.bite - dt); n.stun = max(0, n.stun - dt); n.slow = max(0, n.slow - dt); n.t -= dt; n.seen = max(0, n.seen - dt); n.peace = max(0, n.peace - dt);
+    n.phase += dt * (0.6 + hypot(n.vx, n.vy) / 130); n.hurt = max(0, n.hurt - dt); n.bite = max(0, n.bite - dt); if (n.marked) n.marked = max(0, n.marked - dt); n.stun = max(0, n.stun - dt); n.slow = max(0, n.slow - dt); n.t -= dt; n.seen = max(0, n.seen - dt); n.peace = max(0, n.peace - dt);
     if (n.poison > 0) { n.poison -= dt; n.hp -= dt * 0.9 * (b.hunts ? 1 : 1 - 0.27 * this.has('hardy')); if (n.hp <= 0) { n.hp = 0.01; this.harm(n, 1, true, 0, 'hardy'); return; } }
     n.held = max(0, n.held - dt); if (n.bleed > 0) { n.bleed -= dt; n.hp -= dt * (n.apex ? 0.5 : 0.75) * (this.m('dirty') ? 1 + this.tier * 0.22 : 1); if (this.pair('thread') && this.deadT <= 0 && this.me.hp < this.me.st.hp) this.me.hp += dt * 0.22; if (random() < dt * 5) this.evs.push({ k: 'bite', x: n.x, y: n.y, n: 0, by: 'other', blood: b.blood }); if (n.hp <= 0) { n.hp = 0.01; this.harm(n, 1, true, 0); return; } }
     if (b.life === 'fixed') { n.mx = n.x; n.my = n.y; return; }
@@ -819,8 +823,28 @@ export class Sim {
   respond() {
     const up = ANSWERS.map((a) => a.key).filter((k) => this.has(k) < 3 && (this.press[k] ?? 0) >= 7 + 5 * this.has(k)).sort((a, b) => (this.press[b] ?? 0) / (7 + 5 * this.has(b)) - (this.press[a] ?? 0) / (7 + 5 * this.has(a)))[0];
     const total = Object.values(this.press).reduce((a, v) => a + v, 0), down = total < 5 ? undefined : (Object.keys(this.answers) as AnswerKey[]).find((k) => k !== up && this.has(k) > 0 && (this.press[k] ?? 0) < 2.5);
-    if (up) { this.answers[up] = this.has(up) + 1; this.press = {}; } if (down) { this.answers[down] = this.has(down) - 1; if (!this.answers[down]) delete this.answers[down]; if (!up) this.press = {}; }
+    if (up) { this.answers[up] = this.has(up) + 1; this.press = {}; if (this.shownAnswer !== this.tier) this.owedAnswer = up; } if (down) { this.answers[down] = this.has(down) - 1; if (!this.answers[down]) delete this.answers[down]; if (!up) this.press = {}; }
     if (up || down) { this.evs.push({ k: 'answer', up, down }); for (const n of this.npcs) if (hypot(n.x - this.me.x, n.y - this.me.y) > 700) { n.hard = !!n.b.hard; n.spiny = !!n.b.spiny; n.quick = false; n.wears = { shell: false, thorn: false }; this.adapt(n); } }
+  }
+  /**
+   * Round 31: the answer was only a box in the editor, and the animals that grew it were put more than 700 away, so nobody saw the sea change.
+   * Now, back in the water, the nearest animals that carry it are within sight and marked, and the screen names it. Once a sea at most.
+   */
+  showAnswer() {
+    const k = this.owedAnswer; if (!k) return; this.owedAnswer = null; this.shownAnswer = this.tier; const me = this.me, near = (o: { x: number; y: number }) => hypot(o.x - me.x, o.y - me.y);
+    let at: { x: number; y: number }[];
+    if (k === 'toxin') { const a = this.food.filter((f) => f.kind === 'algae').sort((p, q) => near(p) - near(q)).slice(0, 4); for (const f of a) f.bad = true; at = a.map((f) => ({ x: f.x, y: f.y })); }
+    else {
+      const hunters = k === 'crack' || k === 'aim', pool = this.npcs.filter((n) => n.hp > 0 && !n.g && !n.apex && n.b.life !== 'fixed' && n.b.life !== 'drift' && !!n.b.hunts === hunters && n.b.id !== this.giant).sort((p, q) => near(p) * (!hunters && p.len > me.len * 1.2 ? 4 : 1) - near(q) * (!hunters && q.len > me.len * 1.2 ? 4 : 1)).slice(0, 3); // prey you could eat first, not a grazer twice your size
+      pool.forEach((n, i) => {
+        if (near(n) > 400) { const a = (n.x < me.x ? PI : 0) + (i - 1) * 0.55, R = 290 + 45 * i, // within the screen: 470 to 550 was off its edge (round 31)
+  dx = me.x + cos(a) * R - n.x, dy = clamp(me.y + sin(a) * R, -1400, FLOOR - 40) - n.y; n.x += dx; n.y += dy; for (const p of n.spine) { p.x += dx; p.y += dy; } }
+        if (k === 'shell') n.hard = n.wears.shell = true; else if (k === 'thorn') n.spiny = n.wears.thorn = true; else if (k === 'swift') n.quick = true;
+        n.marked = 9;
+      });
+      at = pool.map((n) => ({ x: n.x, y: n.y }));
+    }
+    this.evs.push({ k: 'answered', key: k, at });
   }
   /** Water that runs one way and then the other, less near the floor. */
   tide(dt: number) { const v = this.T.water.tide! * sin(this.time * 0.16), low = (y: number) => clamp((FLOOR - y) / 300, 0.15, 1); for (const c of [this.me, ...this.brood]) { const d = v * low(c.y) * dt; c.x += d; for (const p of c.spine) p.x += d; } for (const f of this.food) if (f.kind !== 'mat') f.x += v * low(f.y) * dt; for (const k of this.clouds) k.x += v * dt; }
@@ -881,6 +905,7 @@ export class Sim {
     this.dna -= genomeCost(g) - genomeCost(this.me.g); this.banked = this.dna; this.gen++; this.called = true;
     const m = this.me; g = oval(g, this.tier); this.me = this.body(cloneGenome(g), m.x, m.y, this.size()); this.me.hurt = 2.5; this.mate = null;
     const young = this.clutch().n; const rivals = this.m('cannibal'); this.kin = rivals ? 0 : young; this.brood = rivals ? [] : Array.from({ length: max(0, young) }, (_, i) => this.young(i)); if (rivals) this.rivals(max(2, young));
+    this.showAnswer();
     this.tell('gen', this.gen); this.tell('young', young); this.tell('mate'); this.tell('segs', g.segs ?? 0); this.tell('kits', this.me.st.kits.size);
     if (this.run) { if (young >= 6) this.feat('six'); if (this.me.st.kits.size >= 3) this.feat('kits'); this.t.alone = 0; if (this.gen >= 6) this.feat('old'); if (this.run.laid < this.tier && !this.m('cuckoo')) { this.run.laid = this.tier; this.lay1(); } }
     this.hist.push({ tier: this.tier, gen: this.gen, g: cloneGenome(g) }); for (const p of g.parts) if (this.parts.delete(p.k)) this.parts.add(p.k);
