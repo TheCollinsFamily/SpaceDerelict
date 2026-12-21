@@ -140,7 +140,17 @@ His alone: the Steam fee, anything published to Steam, and the name.
   Golgi that builds shells and darts, lysosomes that digest). "Every organelle drawn in its own place on the cell and shown in a cell card when picked (where it sits, what
   it does, what it becomes); the stinging capsules a visible ring at the front that fires threads you can aim by turning, with a reload
   you can see; skins as CS1 says. Walk it: can a player tell two cells apart by look alone?"
-- [ ] **CS2. Viruses.** "Phages land, a ring timer, dash or a wall to shake them, a burst if they win; restriction enzymes and a CRISPR
+- [ ] **W1. The walk's pictures are not what play looks like** (round 36's critic, top problem in their words: "in every sea and every giant
+  fight my animal is the same small blue-striped oval ... my choices never change what I look like"). Round 36 built the sea's mark (below),
+  and real bot runs now end with different builds and colours, but tools/walk.cjs designs a fresh plain arrow body for every sea and never
+  plays a crossing, so its screenshots (and the trailer's) still show the blue oval. Make the walk's seas a played lineage. Also from the
+  critic, real faults to check: "Health 20 / 12" over the max; "The violet water has no oxygen" shown in seas with no violet water; the end
+  screens saying 0 min swimming and 0 kills; "Stanleycaris the unlucky" on a won screen; "lived by grazing" for a meat-only line; empty
+  black picture boxes on sea-choice cards and an empty left half on the extinct screen; several copies of you and no way to tell which one
+  you steer; the same hint ("Its shell turned your bite") in five seas.
+- [ ] **CS2. Viruses** (round 36 note: the player's cell is a complex cell, so not phages and CRISPR, which are bacteria's; build giant
+  viruses like Mimivirus, eaten by mistake for a bacterium, a virus factory inside, RNA interference as the defence, a virophage that can
+  stay in your genes, as Mavirus does in Cafeteria). "Phages land, a ring timer, dash or a wall to shake them, a burst if they win; restriction enzymes and a CRISPR
   memory as choices; a viral bloom once a stage; rarely a virus that stays and carries a free mutation into the Cambrian. The strands of
   first life named as selfish RNA."
 - [ ] **CS3. Light, photosynthesis and oxygen.** "The cell's water has an up (light) and a down (mats). A chloroplast feeds only in light,
@@ -267,3 +277,9 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - 2026-12-21 20:10, round 34 (at Collins's asks): the cell stage now ends in the first sex, not a colony: after the fourth division cells of your own kind glow nearby; hold against one to fuse (meiosis and fertilisation), and the card teaches that until now every daughter was a copy and from now on the line calls a mate. Divisions are seen before the choice (SPLIT 2.2 s): first life stretches, copies its strand and pinches in two; the cell runs mitosis (chromosomes line up, are pulled apart, the cell pinches, two nuclei); the daughters not chosen swim off named by their mistake. The division card says each daughter is a copy with a small mistake, a mutation. CS1b rewritten: an upgrade makes an organelle more intricate, not bigger. Full suite 151/152: the giant-fight test failed once on Megalograptus at Cincinnati and passed 2 of 2 alone and 1 of 1 without this round (fights untouched): a chance fight, to be made steadier.
 - 2026-12-21 21:15, round 35 (CS1b): every cell organelle can be made more intricate twice, never bigger; each level is a real structure drawn on the cell with its science (the 9+2 inside a whip, cirri, docked extrusomes and a coiled harpoon, rhodopsin and the warnowiid ocelloid, collecting canals and a second pump, chambers and spines, membranelles and the cytoproct, actin and lysosomes). Upgrades take no room, so a full cell is offered upgrades and staying together. The stinging capsules show their reload. Also: Megalograptus had body spines that hurt what bites it; the fossil has thorns on its forelimbs, a catching basket, so it has grasping arms instead (careful player 7 of 36 to 12 of 36; it was failing the giant test). The ladder test failed once in the full suite at a ratio of 1.2 and passed alone at 1.5: noise near the line.
 - 2026-12-21, crew F3. Fresh bites heal into pale scars on both swimmers. A returning survivor gets its name and "you bit this one". See 2026-12-21-personas-scars.md and screens/scars-{fresh,return}.jpg. 156/156, walk and muted desktop passed.
+- 2026-12-21 22:30, round 36 (C, the critic, then a build): the walk was rerun (92 screens), a fresh reader saw ~50 and the store text. Top
+  problem: the same blue oval in every sea. Built: each sea leaves its mark (Sim.evolve at offer): one build in an empty layer chosen by how
+  the sea was lived (8+ bites: armour or scales; mostly on the floor: walking legs; plankton: fronds; else lobes; 4+ bites: a dome), free and
+  selling for nothing (Genome.gift, genomeCost), and the colour drifts 20-30 degrees. The crossing banner says what and why; the ghost beside
+  you is the body before it. Real bot runs end with different builds and colours; the walk still does not show it (W1). Full suite 157/157;
+  fair runs won 14 of 16 (9-12 before). HEARTBEAT STOPPED by Collins at this point ("turn off the heart beat").

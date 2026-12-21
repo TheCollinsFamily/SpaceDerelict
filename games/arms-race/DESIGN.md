@@ -498,3 +498,8 @@ appearance briefly tells you which individual you bit. Only one name appears at 
 - After you have been bitten, the trilobite card asks how a survivor could have got its scar.
 - Tests in tests/scars.test.ts and two views in notes/screens/scars-{fresh,return}.jpg. Existing paintings,
   procedural marks, no art spend.
+
+## Round 36: each sea leaves its mark (2026-12-21)
+
+- `Sim.lifeIn` counts bites taken, seconds on the floor and in open water, plant and meat food in this sea; reset in go().
+- `Sim.evolve()` (called by offer) gives one build in an empty layer, free (`Genome.gift`, subtracted by `gifted()` in genomeCost), and drifts the hue; `Sim.mark` keeps what, why and the body before, which the crossing ghost (draw.ts grew) draws and the banner names.

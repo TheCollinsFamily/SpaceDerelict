@@ -609,9 +609,9 @@ export class Scene {
   /** Outgrowing a sea (round 32): a pale ghost of you as you hatched swims under you, each named with its size, so the growth is seen. */
   grew(s: Sim) {
     const me = s.me, c = this.c, t = clamp((2.6 - s.crossT) / 0.9, 0, 1); if (t <= 0) return;
-    const L = 100 * s.bulk, small = straight(me.g, 0, 0, L, this.now * 4), w = L * me.g.len, x = me.x - w / 2, y = me.y + me.len * 0.75 + 30;
+    const L = 100 * s.bulk, small = straight(s.mark?.before ?? me.g, 0, 0, L, this.now * 4), w = L * me.g.len, x = me.x - w / 2, y = me.y + me.len * 0.75 + 30;
     const sz = (cm: number) => cm < 1 ? `${(cm * 10).toFixed(1)} mm` : cm < 10 ? `${cm.toFixed(1)} cm` : `${Math.round(cm)} cm`;
-    c.save(); c.globalAlpha = 0.6 * t; c.translate(x - small.spine[0].x + w, y - small.spine[0].y); c.filter = 'grayscale(0.6) brightness(1.6)'; drawBody(c, small, s.tier); c.restore();
+    c.save(); c.globalAlpha = 0.6 * t; c.translate(x - small.spine[0].x + w, y - small.spine[0].y); c.filter = 'brightness(1.2)'; drawBody(c, small, s.tier); c.restore();
     c.save(); c.globalAlpha = t; c.textAlign = 'left'; c.shadowColor = '#000'; c.shadowBlur = 8; c.fillStyle = '#f0e4c8'; const z = this.z, f = Math.round(15 / z * 1.6);
     c.font = `${f}px Georgia, serif`; c.fillText('when you hatched: ' + sz(TIERS[s.tier].cm * s.bulk * me.g.len), me.x + w / 2 + 30, y + 0.35 * f);
     c.font = `bold ${Math.round(f * 1.25)}px Georgia, serif`; c.fillStyle = '#ffe08a'; c.fillText('you now: ' + sz(s.cm() * me.g.len), me.x + me.len * 0.55 + 30, me.y + 0.4 * f); c.restore();

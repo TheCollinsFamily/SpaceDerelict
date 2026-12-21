@@ -29,7 +29,7 @@ export const angDiff = (a: number, b: number) => { let d = (a - b) % (2 * PI); i
  * sockets it covers. rot is added to the way the skin faces there.
  * first: the painted animal of the first generation. It carries no visible parts; it can do what its START says. as: which start, if not the plan's own.
  */
-export interface Genome { plan: PlanKey; as?: string; first?: boolean; hue: number; len: number; girth: number[]; parts: Placed[]; /** The skin it wears, if not its plan's own, and how far its parts' second color is turned. */ skin?: string; trim?: number; /** Its outline, if not the oval. */ shape?: string; /** What covers it, what lies over it, what repeats along it: bodies.ts. */ cover?: string; shell?: string; sides?: string; /** Sockets beyond the usual, on each side. */ more?: number; /** Body segments bought: each is longer by a little, and has a socket on the back and one on the belly. */ segs?: number; /** Which button each part that can be fired by hand is on, where the player has chosen. */ keys?: Partial<Record<PartKey, Slot>> }
+export interface Genome { plan: PlanKey; as?: string; first?: boolean; hue: number; len: number; girth: number[]; parts: Placed[]; /** The skin it wears, if not its plan's own, and how far its parts' second color is turned. */ skin?: string; trim?: number; /** Its outline, if not the oval. */ shape?: string; /** What covers it, what lies over it, what repeats along it: bodies.ts. */ cover?: string; shell?: string; sides?: string; /** Builds given by a sea, as layer:key (round 36). */ gift?: string[]; /** Sockets beyond the usual, on each side. */ more?: number; /** Body segments bought: each is longer by a little, and has a socket on the back and one on the belly. */ segs?: number; /** Which button each part that can be fired by hand is on, where the player has chosen. */ keys?: Partial<Record<PartKey, Slot>> }
 /** The outline of the painted skin. */
 export const rigOf = (g: Genome) => (g.cover && BODIES['c' + g.cover]) || (BODIES[g.skin ?? g.plan] ?? BODIES[g.plan]);
 export const newGenome = (start: string): Genome => ({ plan: START[start].key, ...(START[start].id === START[start].key ? {} : { as: start }), first: true, hue: 0, len: 1, girth: [1, 1, 1, 1, 1], parts: [] });
@@ -50,7 +50,9 @@ export const roomFor = (tier: number) => 14 + 2 * tier, CROWD = 0.03;
 export const segCap = (tier: number) => min(8, 3 + tier), segCost = (n: number) => 18 * n + 6 * n * (n - 1);
 /** The plain oval that follows the first animal, with the same abilities, now as parts. */
 export const oval = (g: Genome, tier: number): Genome => { if (!g.first) return settle(bare(g), tier); const n = bare(g); delete n.first; n.parts = JSON.parse(JSON.stringify(began(g).born)); const coat = COAT[began(g).id]; if (coat) n.skin = coat; return settle(n, tier); };
-export const genomeCost = (g: Genome) => live(g).reduce((a, p) => a + (p.loan ? 0 : costOf(p.k, p.size)), 0) + segCost(g.segs ?? 0) + buildCost(g);
+/** Builds a sea gave the line (round 36) cost nothing, so they sell for nothing. */
+export const gifted = (g: Genome) => (g.gift ?? []).reduce((a, x) => { const [l, k] = x.split(':') as [Layer, string]; return a + (g[l] === k ? BUILD[x]?.cost ?? 0 : 0); }, 0);
+export const genomeCost = (g: Genome) => live(g).reduce((a, p) => a + (p.loan ? 0 : costOf(p.k, p.size)), 0) + segCost(g.segs ?? 0) + buildCost(g) - gifted(g);
 /** Where the shell lies, in body lengths: its left end, width, height, and how far its lower edge is under the middle line. */
 export function shellBox(g: Genome) {
   const o = g.first ? undefined : buildOf(g, 'shell'); if (!o?.lie || !o.top) return null; const [mid, w, low] = o.lie, m = clamp(mid, 0.2, 0.85), h = w * PART_RATIO['shell_' + o.key] * clamp(pow(skin(g, m, -1, true) / 0.12, 0.8), 0.7, 1.7);
@@ -221,7 +223,9 @@ const BENDY = new Set(['Arrow worm kin', 'Bristle worm', 'Mud worm', 'Our side o
 export const flex = (b: Beast) => b.hard ? 0.07 : BENDY.has(KIN[b.id]?.name) ? 0.26 : SOME.has(KIN[b.id]?.name) ? 0.17 : 0.11;
 
 export class Sim {
-  tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; noFoodAt = -9; crossT = 0; plant = 0; meat = 0; kills = 0; deaths = 0; done = false; diff: Difficulty = 'normal';
+  tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; noFoodAt = -9; crossT = 0; plant = 0; meat = 0; kills = 0; deaths = 0;
+  /** Round 36: how this sea was lived (bites taken, seconds on the floor and in open water, food of each kind), and the mark it left. */
+  lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; mark: { what: string; why: string; before: Genome } | null = null; done = false; diff: Difficulty = 'normal';
   parts = new Set<PartKey>(); log: Record<string, number> = {}; hist: Snap[] = [];
   me: Body; mate: Body | null = null; brood: Body[] = []; npcs: Npc[] = []; food: Food[] = []; clouds: Cloud[] = []; evs: Ev[] = [];
   /** Which of the sites each step was spent in, the giant of this one, and the choice in front of the player, if any (the sea waits for it). */
@@ -453,7 +457,7 @@ export class Sim {
   step(dt: number, inp: Input) {
     /* Outgrowing a sea is swum through: for crossT seconds (set by the screen, never by bots) the sea goes on and nothing can hurt you. */
     if ((this.fork && this.crossT <= 0) || this.ashore || this.run?.draft) return;
-    if (this.fork) this.crossT -= dt;
+    if (this.fork) this.crossT -= dt; else { const me = this.me; if (me.y > FLOOR - 230) this.lifeIn.floor += dt; else if (hypot(me.vx, me.vy) > 60) this.lifeIn.open += dt; }
     this.time += dt;
     if (this.quiet > 0) this.quiet -= dt;
     if (this.run?.owed.length && !this.terror && this.deadT <= 0 && this.zoomLeft >= 1 && (this.dealT -= dt) <= 0) this.deal();
@@ -550,7 +554,7 @@ export class Sim {
     const v = (1 - c.st.split) * (floats ? 0.65 + 0.25 * this.flow : 1) * f.val * c.st.food * (f.kind === 'plankton' && c.st.kits.has('lantern') ? 2 : 1) * (f.kind === 'mat' && c.st.kits.has('mill') ? 2 : 1) * ((f.kind === 'algae' || f.kind === 'mat') && c.st.kits.has('compost') ? 1.33 : 1) * (this.run ? this.worth(f) * (c === this.me ? 1 : 0.35) : 1); this.gain(v, f.kind === 'meat'); (c.gulps ??= []).push({ k: 0, big: clamp(f.r / c.len * 3.2, 0.14, 0.5) }); if (c.gulps.length > 5) c.gulps.shift(); this.evs.push({ k: 'eat', x: f.x, y: f.y, food: f.kind, val: v, row: floats ? this.row : 0 });
     if (this.m('drink') || this.m('regrow')) return; const room = c.st.hp + (this.m('fat') && c === this.me ? 6 : 0); if (c.hp < room) c.hp = min(room, c.hp + f.val * (c.st.kits.has('larder') ? 0.36 : c.st.graze ? 0.24 : 0.12) * (this.cond === 'sick' ? 0.5 : 1));
   }
-  gain(v: number, meat: boolean) { const r = this.run; if (this.cond === 'lean') v *= 1.4; this.dna += v * (1 + YOUNG * this.helpers) * (this.m('hoard') ? 0.9 : 1) * (this.m('decor') ? 0.9 : 1) * (r ? 0.9 * (this.m('junk') ? 1.25 : 1) * (this.m('twin') ? 0.7 : 1) * (this.cond === 'red' ? 1.4 : this.cond === 'refuge' ? 0.67 : 1) : 1); if (r && !meat) this.count('grazer', v, 250); if (meat) this.meat += v; else this.plant += v; this.tell(meat ? 'meat' : 'plant', v); if (this.zoomLeft >= 1) this.growth += v * (this.me.st.hunts ? 1 : 1.2) * (this.m('eggs') ? 0.9 : 1) * (this.m('junk') ? 0.92 : 1) * (this.m('nurse') ? 0.93 : 1); this.checkGrow(); }
+  gain(v: number, meat: boolean) { if (meat) this.lifeIn.meat += v; else this.lifeIn.plant += v; const r = this.run; if (this.cond === 'lean') v *= 1.4; this.dna += v * (1 + YOUNG * this.helpers) * (this.m('hoard') ? 0.9 : 1) * (this.m('decor') ? 0.9 : 1) * (r ? 0.9 * (this.m('junk') ? 1.25 : 1) * (this.m('twin') ? 0.7 : 1) * (this.cond === 'red' ? 1.4 : this.cond === 'refuge' ? 0.67 : 1) : 1); if (r && !meat) this.count('grazer', v, 250); if (meat) this.meat += v; else this.plant += v; this.tell(meat ? 'meat' : 'plant', v); if (this.zoomLeft >= 1) this.growth += v * (this.me.st.hunts ? 1 : 1.2) * (this.m('eggs') ? 0.9 : 1) * (this.m('junk') ? 0.92 : 1) * (this.m('nurse') ? 0.93 : 1); this.checkGrow(); }
   learn(p: PartKey, x: number, y: number, from?: string) { if (this.parts.has(p)) { this.dna += 8; return; } if (this.pair('nest')) this.dna += 25; else if (this.m('decor')) this.dna += 10; this.parts.add(p); this.tell('part'); this.evs.push({ k: 'part', part: p, x, y, lost: this.forget(p), from }); }
   /** The next kind of part to be lost when the line is full: the one longest unused. */
   fading(not?: PartKey): PartKey | undefined { const worn = new Set(live(this.me.g).map((p) => p.k)); return [...this.parts].find((k) => !BASIC.includes(k) && !worn.has(k) && k !== not); }
@@ -604,7 +608,7 @@ export class Sim {
       if (why) { c.hurt = 0.45; if (mine) { this.count('blocks', 1, 20); this.tell('block'); this.riot(); } if (c.st.kits.has('bell')) c.breath = min(1, c.breath + 0.34); if (mine && why !== 'flinched') this.push('crack', 1.3); if (mine) this.evs.push({ k: 'block', x: c.x, y: c.y, why }); return; }
     }
     // A line that eats only plants is not smelled from as far, and is built to be bitten.
-    const d = n * (biter?.sib ? 0.45 : 1) * (mine ? (biter?.apex ? this.weight : this.D.hurt) * (c.st.hunts ? 1 : 0.75) * (this.m('thick') ? 0.75 : 1) * (biter && this.cond === 'molting' ? 1.2 : 1) * (this.m('school') ? this.brood.filter((b) => b.alive).length >= 2 ? this.pair('shoal') ? 0.5 : 0.7 : 1.12 : 1) * (this.pair('leviathan') && biter && !biter.apex && biter.state !== 'lunge' ? 0.5 : 1) : 1); c.hp -= d; c.hurt = 0.75 + (c.st.enroll ? min(1.6, 0.6 + 0.2 * c.st.enroll) : 0);
+    const d = n * (biter?.sib ? 0.45 : 1) * (mine ? (biter?.apex ? this.weight : this.D.hurt) * (c.st.hunts ? 1 : 0.75) * (this.m('thick') ? 0.75 : 1) * (biter && this.cond === 'molting' ? 1.2 : 1) * (this.m('school') ? this.brood.filter((b) => b.alive).length >= 2 ? this.pair('shoal') ? 0.5 : 0.7 : 1.12 : 1) * (this.pair('leviathan') && biter && !biter.apex && biter.state !== 'lunge' ? 0.5 : 1) : 1); c.hp -= d; if (c === this.me) this.lifeIn.bit++; c.hurt = 0.75 + (c.st.enroll ? min(1.6, 0.6 + 0.2 * c.st.enroll) : 0);
     if (c.st.kits.has('fortress') && c.hp > 0) { c.hp = min(c.st.hp, c.hp + d * 0.3); if (biter && !biter.apex) biter.stun = max(biter.stun, 1.2); } if (mine && c.st.enroll && c.hp > 0) this.evs.push({ k: 'note', x: c.x, y: c.y - 44, t: 'curled up' });
     const a = atan2(c.y - y, c.x - x); c.vx += cos(a) * 190; c.vy += sin(a) * 190;
     if (mine && biter && d > 0 && c.hp > 0) scar(c, x, y, this.time);
@@ -845,16 +849,28 @@ export class Sim {
   }
   /** The ways on. Not the giant just left behind, and not the same one twice, or the choice is not a choice. */
   offer() {
+    this.evolve();
     const opts: Way[] = []; SITES[this.tier + 1].forEach((t, site) => { const near = t.giants.filter((g) => g !== this.giant && !opts.some((o) => o.giant === g)), far = t.giants.filter((g) => !opts.some((o) => o.giant === g)); opts.push({ site, giant: pick(near.length ? near : far.length ? far : t.giants) }); });
     if (this.run) this.weather(opts);
     if (opts.length > 1) { this.fork = opts; if (this.run) { this.run.owed.push(this.cond === 'two' ? 'rare' : 'sea'); this.deal(); } this.evs.push({ k: 'fork' }); } else this.go(opts[0]);
+  }
+  /** What the sea just left leaves on the line: one build in an empty layer, chosen by how it was lived, free (a gift: it costs nothing and
+   *  sells for nothing), and the colour drifting. The crossing shows the body before it beside the body now. */
+  evolve() {
+    const L = this.lifeIn, g = this.me.g, T = this.tier, before = cloneGenome(g), food = L.plant + L.meat || 1, on = L.floor / (L.floor + L.open || 1), want: [Layer, string, string][] = [];
+    if (L.bit >= 8) want.push(['cover', 'armor', `you were bitten ${L.bit} times`], ['cover', 'scales', `you were bitten ${L.bit} times`]);
+    if (on >= 0.55) want.push(['sides', 'leg', 'most of your time there was on the floor']); else if (L.plant / food >= 0.7) want.push(['sides', 'frond', 'you lived on plankton']); else want.push(['sides', 'lobe', 'you swam the open water']);
+    if (L.bit >= 4) want.push(['shell', 'dome', `you were bitten ${L.bit} times`]);
+    const w = want.find(([l, k]) => !g[l] && BUILD[l + ':' + k] && BUILD[l + ':' + k].tier <= T), turn = (random() < 0.5 ? -1 : 1) * (20 + 5 * floor(random() * 3)), hue = ((g.hue + turn + 540) % 360) - 180;
+    for (const b of [this.me, ...this.brood]) { b.g.hue = hue; if (w) { b.g[w[0]] = w[1]; b.g.gift = [...(b.g.gift ?? []).filter((x) => !x.startsWith(w[0] + ':')), w[0] + ':' + w[1]]; } b.st = this.stat(b.g); }
+    this.mark = { what: w ? BUILD[w[0] + ':' + w[1]].name.toLowerCase() : 'a new colour', why: w ? w[2] : 'small changes nobody chose, passed down', before };
   }
   /** From the end of the Cambrian into the next age. */
   onward() { if (!this.ashore) return; this.ashore = false; this.offer(); }
   /** On into the next sea. What answered the player mostly stays behind with the animals that grew it. */
   go(w: Way) {
     this.me.scars = undefined; this.fork = null; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
-    this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier });
+    this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier });
   }
   /** A generation has passed for the sea as well: the strongest habit since the last one is answered, and an answer nobody needs any more fades. */
   respond() {
