@@ -3,6 +3,7 @@
  * World units: the player's body is about 100 long at the start of a stretch of time and 150 at its end; then the world is
  * rescaled round it (grow()), and what hunted it becomes food.
  */
+import { keepLine, marchStep, struck, type Line } from './march';
 import { RIVALS, rivalsOf, ANSWERS, AnswerKey, BASIC, BEAST, Beast, BODIES, BEST, costOf, DeedKey, KIN, KitKey, kitsOf, LAST, MEMORY, NEED, PART, PartKey, Placed, PlanKey, POWER, PART_RATIO, RATIO, SCALE, SHORE, SITES, SPREAD, Start, START, STYLE, Tier, TIERS } from './data';
 import { biteOf, COAT, eats, formOf, FORMS, powerOf, StatKey, tag } from './forms';
 import { ARMS as GUNS, Slot } from './arms';
@@ -155,6 +156,7 @@ export interface Body { x: number; y: number; a: number; vx: number; vy: number;
   gulps?: { k: number; big: number }[] }
 export interface Npc { id: number; b: Beast; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; hp: number; max: number; phase: number; state: 'calm' | 'flee' | 'hunt' | 'coil' | 'lunge' | 'tired'; t: number; hurt: number; stun: number; poison: number; bite: number; apex: boolean; tx: number; ty: number; peace: number; prey?: Npc; seen: number; frozen: boolean; slow: number;
   /** A shoal: the one it follows and its place beside that one. The one in front has none. kin: it belongs to a shoal. alarm: until when the whole shoal is in fright, and of what (nothing: of you). */
+  /** The blind march (march.ts): its line, and the one whose tail it follows. */ line?: Line; chain?: Npc;
   lead?: Npc; ox?: number; oy?: number; kin?: boolean; feedingAt?: number; /** Surprised: until when it has not understood yet. */ late?: number; /** First bitten when it had not seen you: until when its death is a clean kill. */ clean?: number; brisk?: number; /** A hunter that has once run from you, and one that hunted you a sea ago. */ cowed?: boolean; was?: boolean; /** It came for blood: whose, and that it did. It swims with you. Seconds it fights for you. What it came to eat, and seconds it takes to leave. A brother. Blows in a row, and until when the next one counts. Last run over. */ nose?: Scent; came?: boolean; herd?: boolean; puppet?: number; after?: Npc; leave?: number; sib?: boolean; ramp?: number; rampT?: number; ranAt?: number; alarm?: number; from?: V;
   /** Seconds it is still gripped by your tentacles, and seconds a wound goes on bleeding. */
   held: number; bleed: number;
@@ -232,8 +234,8 @@ export class Sim {
   /** Round 33: the cell's organelles become the animal's organs where one matches (CELL_TO), the rest come back as DNA, and every cell that
    *  stayed together is one more body segment. Worked out first, so the card can say it; takeCell then does it. */
   fromCell(has: string[], cells: number, to: Partial<Record<string, string>>) {
-    const g = cloneGenome(this.me.g), t = this.tier, placed: [string, PartKey][] = [], refund: [string, number][] = [];
-    for (const k of has) { const p = to[k] as PartKey | undefined, at = p && CELL_SPOT[p]; if (p && at && PART[p] && !g.parts.some((q) => q.k === p) && ([[at[0], at[1]], [at[0], (at[1] === -1 ? 1 : -1) as -1 | 1], [0.5, -1], [0.5, 1]] as [number, -1 | 0 | 1][]).some(([s, side]) => addPart(g, t, p, 1, s, side))) placed.push([k, p]); else refund.push([k, 30]); }
+    const t = this.tier, g = oval(cloneGenome(this.me.g), t), placed: [string, PartKey][] = [], refund: [string, number, string][] = []; /* the real first animal's own parts, then the cell's */
+    for (const k of has) { const p = to[k] as PartKey | undefined, at = p && CELL_SPOT[p]; if (p && at && PART[p] && !g.parts.some((q) => q.k === p) && ([[at[0], at[1]], [at[0], (at[1] === -1 ? 1 : -1) as -1 | 1], [0.5, -1], [0.5, 1]] as [number, -1 | 0 | 1][]).some(([s, side]) => addPart(g, t, p, 1, s, side))) placed.push([k, p]); else refund.push([k, 30, !p ? 'it has no organ to become' : g.parts.some((q) => q.k === p) ? `your animal already has ${PART[p].name.toLowerCase()}` : `no room on your animal for ${PART[p].name.toLowerCase()}`]); }
     const extra = Math.max(0, Math.min(cells - 1, segCap(t) - (g.segs ?? 0))); if (extra) { g.segs = (g.segs ?? 0) + extra; g.len += 0.06 * extra; }
     return { g, placed, refund, extra };
   }
@@ -378,6 +380,7 @@ export class Sim {
     if (all) this.lonely = 0; const swims = (b: Beast) => b.life !== 'crawl' && b.life !== 'fixed' && !b.hunts, open = [...t.small, ...t.peers].filter((i) => swims(BEAST[i]));
     if (open.length) for (let i = 0, have = count((n) => swims(n.b)); have < 42 && i < (all ? 30 : 2); i++) { const id = pick(open), n = put(id); have += this.shoal(n, t.small.includes(id) ? floor(rnd(5, 10)) : floor(rnd(0, 2))); }
     if (open.length) this.company(open);
+    keepLine(this, all);
     want(this.tier === 0 ? 0 : Math.round((2 + min(5, Math.ceil(this.tier / 2)) + (this.tier >= 3 ? 1 : 0) + (w.hunters ?? 0) + (this.me.st.hunts ? 2 : 0) + (this.run && this.run.level ? floor(this.tier * 0.8) + (this.run.level >= 2 ? 1 : 0) : 0)) * (this.cond === 'refuge' ? 0.5 : 1)), max(count((n) => t.hunters.includes(n.b.id) && !n.apex && !this.harmless(n)), count((n) => t.hunters.includes(n.b.id) && !n.apex) - 4), () => put(pick(t.hunters)));
     want(18, count((n) => n.b.life === 'fixed'), () => put(pick(t.fixed)));
     want(this.cond === 'away' ? 0 : this.cond === 'two' || (this.run && this.run.level >= 9) ? 2 : 1, count((n) => n.apex), () => { if (this.growth < this.need * 0.18 && this.quiet <= 0) return; if (this.quiet <= 0) this.spawn(this.giant, undefined, undefined, true); });
@@ -542,6 +545,7 @@ export class Sim {
     return false;
   }
   harm(n: Npc, dmg: number, mine: boolean, dir: number, how?: AnswerKey) {
+    if (n.line) struck(this, n, { x: n.x - Math.cos(dir) * 120, y: n.y - Math.sin(dir) * 120 });
     if (n.hp <= 0) return; // Dead already this instant: it dies, and pays, once.
     if (n.apex && mine) dmg *= n.state === 'tired' ? 1.5 : n.stun > 0 ? 0.9 : 0.06; else if (mine && n.b.hunts && n.state === 'tired') dmg *= OPEN; if (n.sib && mine) dmg *= 1.5; n.hp -= dmg; n.hurt = 0.25; if (mine && n.herd) n.herd = false; n.peace = 0; n.seen = 3;
     if (n.b.life !== 'fixed') { const push = 60 / (n.len / 90); n.vx += cos(dir) * push; n.vy += sin(dir) * push; if (n.b.hunts) { if (n.state !== 'lunge' && n.state !== 'coil' && n.state !== 'tired' && !n.move) { n.state = n.hp < n.max * 0.22 && !n.apex ? 'flee' : 'hunt'; n.t = 4; } } else { n.state = 'flee'; n.t = 4; } }
@@ -646,7 +650,7 @@ export class Sim {
     const D = this.D, alive = this.deadT <= 0 && !(this.hidden && n.state !== 'hunt' && n.state !== 'coil' && n.state !== 'lunge'), dx = me.x - n.x, dy = me.y - n.y, d = hypot(dx, dy), sight = (n.apex ? 620 : 470) * (me.st.hunts ? 1 : 0.8) * me.st.hide * (1 - 0.06 * this.crowd) * (me.st.stalk && me.y > FLOOR - 280 ? me.st.kits.has('low') ? 0.4 : 0.62 : 1) * (me.st.glow ? 1.1 : 1) * (this.T.water.notice ?? 1) * (1 + 0.13 * this.has('aim')) * (n.apex || n.state !== 'calm' ? 1 : 0.4 + 0.6 * this.shown(n)), mine = me.len / n.len;
     const base = clamp(95 + 45 * pow(n.len / 100, 0.3) + this.tier * 4, 70, 190) * (this.cond === 'cold' && b.hunts ? 0.78 : 1) * (this.cond === 'warm' && b.hunts ? 1.05 : 1);
     if (this.m('stench') && b.hunts && !n.apex && !n.g && alive && d < 380 && mine > 0.87 && n.state !== 'flee' && n.state !== 'lunge') { n.state = 'flee'; n.t = 2; }
-    let tx = n.tx, ty = n.ty, sp = base * 0.45, turn = b.hunts ? 2.9 : 2.2;
+    let tx = n.tx, ty = n.ty, sp = base * 0.45, turn = b.hunts ? 2.9 : 2.2, march: ReturnType<typeof marchStep> = null;
     const g = n.apex ? this.fight(n, dt, d, alive, base) : null; if (g === 'held') { n.mx = n.x; n.my = n.y; return; }
     const own = driven(this, n, dt); if (own) { tx = own.x; ty = own.y; sp = own.sp; turn = 4; n.state = 'calm'; }
     else if (g) ({ tx, ty, sp, turn } = g);
@@ -668,7 +672,7 @@ export class Sim {
         if (to) { /* at the carcass */ } else if (n.prey) { tx = n.prey.x; ty = n.prey.y; sp = base * 1.05; n.prey.state = 'flee'; n.prey.t = 1; n.prey.from = { x: n.x, y: n.y }; n.prey.tx = n.prey.x * 2 - n.x; n.prey.ty = n.prey.y * 2 - n.y; if (this.touch(n.prey, n.x + cos(n.a) * n.len * 0.45, n.y + sin(n.a) * n.len * 0.45, n.len * 0.13) && n.bite <= 0) { n.bite = 0.8; this.evs.push({ k: 'bite', x: n.prey.x, y: n.prey.y, n: 1, by: 'other', blood: n.prey.b.blood }); this.harm(n.prey, 2.5, false, n.a); n.peace = 3; } }
         else if (n.t <= 0) this.wander(n);
       }
-    } else {
+    } else if (n.line && (march = marchStep(this, n, base))) { ({ tx, ty, sp, turn } = march); /* blind: what it cannot touch, it does not run from */ } else {
       // A grazer cuts a lane through the shoal. Only swimmers in that lane
       // surrender their feeding patch. The rest can be taken on a second pass.
       if (alive && me.st.plant && me.dashT > 0 && d < 115 && this.feeding(n)) {

@@ -462,3 +462,11 @@ Fixed on the way: `askMate` no longer opens while `sim.fork` (the 1.9 s crossing
 - While `sim.fork` is open (the crossing, 2.6 s, then the choice) the camera pulls to 0.6, the sight dark lifts (`lift`), and `grew()`
   draws a pale ghost of the body at hatching length (100 * bulk) under you, with "you now" and "when you hatched" sizes.
 - The critic's "same blue sliver" came partly from stale seas pictures (11-17, Dec 19).
+
+## Round 33: the campaign, and the cell hands its body on (2026-12-21)
+
+- Title: Campaign (begin(), then the origin pick, first life, the cell, the Cambrian) and one stage alone (`deepOnly`, `Deep.only`).
+- The cell: `room` = 2 a cell, `held` = organelles of stage 1; `COLONY` is always the third pick and adds a cell (+2 room, +2 life, 6% slower);
+  four divisions (`divs`). Drawn as joined cells behind you.
+- `CELL_TO` (deep.ts) maps organelles to animal parts; `Sim.fromCell` places them on the real first body (oval, then addPart, both sides
+  tried), extra cells become segments, the rest 30 DNA back with a reason; `takeCell` is a gift (no cost, no generation).
