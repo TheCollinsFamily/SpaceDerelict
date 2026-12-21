@@ -31,7 +31,7 @@ export const INVENT: Record<Stage, Invention[]> = {
   ],
   1: [
     I('cilia', 'Cilia', 'Rows of beating hairs all round you: you turn on the spot and swim faster.', 'A Paramecium has thousands, beating in waves like wind over grass. Your windpipe is lined with the same.'),
-    I('whip', 'A whip', 'One long beating flagellum: the fastest a cell can go.', 'Not the bacterial motor: a different whip, bent from inside by protein motors. Your sperm swim with one.'),
+    I('whip', 'A whip', 'One long beating flagellum: the fastest a cell can go.', 'Not the bacterial motor: a different whip, bent from inside by protein motors. Yours trails behind and pushes, as a sperm does. Euglena is the odd one out: its whip reaches forward and pulls.'),
     I('pseudo', 'False feet', 'You can flow round cells as big as you and swallow them.', 'An amoeba pours itself out in arms and wraps its food. Swallowing whole is what the merger made possible.'),
     I('eyespot', 'An eyespot', 'You see much farther, and you feel where the light is.', 'Euglena has a red spot that shades a light sensor as it spins, and steers toward the sun.'),
     I('vacuole', 'A water pump', 'You heal by yourself.', 'Fresh water floods into a cell. A contractile vacuole fills and empties every few seconds, so the cell does not burst.'),
