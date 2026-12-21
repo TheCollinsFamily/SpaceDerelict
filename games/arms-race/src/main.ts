@@ -227,7 +227,12 @@ function happen(e: Ev) {
     case 'grow': S('grow'); preload(DREAD); if (loud) { era(e.tier); write(); } preload(tierArt(Math.min(LAST, e.tier + 1))); break;
     case 'call': S('call'); hint('follow', 'Something answered. Follow the warm light.'); break;
     case 'answer': editor.news = e; break;
-    case 'fork': if (bot) sim.go(sim.fork![0]); else if (sim.fork) { write(); if (!sim.run?.draft) choose(); } break;
+    case 'fork': if (bot) sim.go(sim.fork![0]); else if (sim.fork) { write(); if (!sim.run?.draft) {
+      /* Round 23: the choice used to cut in 0.26 s after the last bite. Now the moment is swum through first: the sea goes on, the body
+         glows, and the line says what happened; then the choice. A save loaded at a choice opens it at once (crossT stays 0). */
+      if (mode === 'play' && sim.time > 1) { sim.crossT = 1.9; S('grow'); $('era').classList.remove('go'); banner('You have outgrown ' + sim.T.title, 'The sea is too small for what you have become.'); scene.ring(sim.me.x, sim.me.y, 420, '#ffe08a'); }
+      const open = () => { if (!sim.fork) return; if (sim.crossT > 0 || mode === 'pause') { setTimeout(open, 100); return; } if (mode === 'play') choose(); }; open();
+    } } break;
     case 'draft': if (!bot && sim.run?.draft) { write(); drafting(); } break;
     case 'mut': S('part'); if (loud) { scene.ring(sim.me.spine[5].x, sim.me.spine[5].y, 260, '#ffe08a'); if (e.pair) { const p = PAIRS.find((q) => q.key === e.pair)!; S('grow'); banner(p.name, p.does, 'duo'); } } break;
     case 'feat': meta.feats.includes(e.f) || meta.feats.push(e.f); keepMeta(); if (loud && !sim.run!.open.includes(MUTS.find((m) => m.feat === e.f)!.key)) { const m = MUTS.find((m) => m.feat === e.f)!; fresh.push(m.key); S('log'); toast(`${mu(m.key)}<div><small class="how">${FEATS[e.f]}</small><b>${m.name}</b><p>A new mutation. It can turn up from your next line on.</p></div>`, 'gold'); } break;
@@ -499,7 +504,7 @@ function advance(dt: number) {
   if (mode === 'film') return; if (mode === 'deep') { deepFrame(dt); return; }
   if (mode === 'play' && deepOwed && sim.deadT <= 0 && !moment && !sim.run?.draft && !sim.fork) { deepOwed = false; toDeep('first'); return; } if (mode === 'edit') { editor.draw(dt); return; }
   if (mode === 'start') parade(dt); if (mode === 'card') drawCard(dt); if (moment) drawMoment(dt); else if (mode === 'play' && moments.length && !sim.terror && sim.deadT <= 0 && !sim.run?.draft && !sim.fork && cardT <= 0) openMoment(moments.shift()!); if (mode === 'play' && !moment && !sim.terror && cardT > 0 && (cardT -= dt) <= 0 && queue.length && sim.deadT <= 0) openCard(queue.shift()!, 'play');
-  if (mode === 'play' && !bot && sim.run?.draft) drafting(); else if (mode === 'play' && !bot && sim.fork) choose();
+  if (mode === 'play' && !bot && sim.run?.draft) drafting(); else if (mode === 'play' && !bot && sim.fork && sim.crossT <= 0 && !sim.evs.some((e) => e.k === 'fork')) choose(); /* the fork event plays the crossing first */
   const live = (mode === 'play' && !moment) || (!!bot && (mode === 'title' || mode === 'start'));
   if (live) { sim.half = scene.cv.width / 2 / scene.z; slowT = Math.max(0, slowT - dt); acc += dt * speed * (slowT > 0 ? 0.35 : 1); const st = 1 / 60; let n = 0; while (acc >= st && n++ < 8 * speed) { acc -= st; sim.step(st, bot ? bot.input(sim) : input()); const es = sim.evs; sim.evs = []; for (const e of es) happen(e); if ((mode as Mode) === 'edit') return; } }
   scene.draw(sim, live ? dt : 0); if (bot && mode !== 'title' && mode !== 'start') bot = null;

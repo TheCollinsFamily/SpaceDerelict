@@ -1,0 +1,15 @@
+{
+ "tier": 0,
+ "phases": [
+  "play+fork 2.08s",
+  "fork+fork 3.38s",
+  "film 13.07s",
+  "age 4.41s",
+  "play 4.19s"
+ ],
+ "spans": [
+  "2.08s to 5.46s (3.4 s) in fork: \"Your mouth cannot eat algae or plankton: it bites meat. Touch small animals with your mout\"",
+  "18.53s to 22.94s (4.4 s) in age: \"535 million years ago · Siberia and NewfoundlandThe Substrate WarWorms are tearing up the \""
+ ],
+ "pageErrors": []
+}

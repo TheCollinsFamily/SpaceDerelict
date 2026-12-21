@@ -382,3 +382,13 @@ first animal, a few seconds on every card, chasing what is near, fleeing what co
 Round 21's stranger run showed Hatch sitting on "Hatching…" for 30 s. `tools/hatch.cjs` timed it on five fresh profiles (intro watched,
 start screen read, a real pointer click): 0.36 to 0.51 s, 37 files, 60 KB. The 30 s was a Playwright click hanging for its default timeout
 while the pilot, which logs only between actions, wrote nothing. No game change. Every click in `tools/stranger.cjs` now gives up after 3 s.
+
+## Twenty-third round: outgrowing a sea is swum through (2026-12-21)
+
+- **Observation** (`tools/crossing.cjs`, 4 frames a second from the last bite): the choice of sea replaced the sea 0.26 s after the bite,
+  with its pictures blank for about 0.5 s; nothing in the sea marked the moment.
+- **Fix:** `Sim.crossT`. The screen (never a bot, so the tests' runs are unchanged) sets 1.9 s when a choice comes in play: the sea steps on,
+  the player cannot be hurt (`hurt` returns while `fork`), a banner "You have outgrown <sea>", the grow sound and a ring; then the choice.
+  The frame loop's catch-all waits for it. A save loaded at a choice still opens it at once.
+- **After:** 2.1 s of swimming; the choice opens with its pictures loaded. The new sea's background still crossfades from the old one over 3 s
+  (by design, kept). Page: `notes/Evolution Cambrian Explosion round 23.html`.

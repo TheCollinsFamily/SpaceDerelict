@@ -189,7 +189,7 @@ const BENDY = new Set(['Arrow worm kin', 'Bristle worm', 'Mud worm', 'Our side o
 export const flex = (b: Beast) => b.hard ? 0.07 : BENDY.has(KIN[b.id]?.name) ? 0.26 : SOME.has(KIN[b.id]?.name) ? 0.17 : 0.11;
 
 export class Sim {
-  tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; noFoodAt = -9; plant = 0; meat = 0; kills = 0; deaths = 0; done = false; diff: Difficulty = 'normal';
+  tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; noFoodAt = -9; crossT = 0; plant = 0; meat = 0; kills = 0; deaths = 0; done = false; diff: Difficulty = 'normal';
   parts = new Set<PartKey>(); log: Record<string, number> = {}; hist: Snap[] = [];
   me: Body; mate: Body | null = null; brood: Body[] = []; npcs: Npc[] = []; food: Food[] = []; clouds: Cloud[] = []; evs: Ev[] = [];
   /** Which of the sites each step was spent in, the giant of this one, and the choice in front of the player, if any (the sea waits for it). */
@@ -407,7 +407,9 @@ export class Sim {
 
   // ── One step ──────────────────────────────────────────────────────────────
   step(dt: number, inp: Input) {
-    if (this.fork || this.ashore || this.run?.draft) return;
+    /* Outgrowing a sea is swum through: for crossT seconds (set by the screen, never by bots) the sea goes on and nothing can hurt you. */
+    if ((this.fork && this.crossT <= 0) || this.ashore || this.run?.draft) return;
+    if (this.fork) this.crossT -= dt;
     this.time += dt;
     if (this.quiet > 0) this.quiet -= dt;
     if (this.run?.owed.length && !this.terror && this.deadT <= 0 && this.zoomLeft >= 1 && (this.dealT -= dt) <= 0) this.deal();
@@ -543,7 +545,7 @@ export class Sim {
   }
 
   hurt(c: Body, n: number, by: string, x: number, y: number, blockable = true, biter?: Npc) {
-    if (c.hurt > 0 || !c.alive || (c === this.me && (this.deadT > 0 || this.zoomLeft < 1))) return;
+    if (c.hurt > 0 || !c.alive || (c === this.me && (this.deadT > 0 || this.zoomLeft < 1 || this.fork))) return;
     const mine = c === this.me;
     if (mine && this.rush > 0 && blockable && !biter?.apex) { if (biter) { biter.state = 'flee'; biter.t = 3; } return; }
     if (blockable) {

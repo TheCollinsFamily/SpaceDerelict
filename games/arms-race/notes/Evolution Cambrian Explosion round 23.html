@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion, rounds 22 and 23: the Hatch wait, and outgrowing a sea</title>
+<style>
+body{margin:0;background:#071318;color:#e8dcc0;font:18px/1.55 Georgia,"Palatino Linotype",serif}
+main{max-width:1180px;margin:0 auto;padding:44px 28px 80px}h1{font-size:40px;line-height:1.15;margin:0 0 10px;font-weight:400}
+h2{font-size:28px;font-weight:400;margin:48px 0 12px;color:#f0b35a}p{max-width:860px;margin:10px 0}
+.lead{border:1px solid #f0b35a;border-radius:4px;padding:10px 22px;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:16.5px}td,th{border-top:1px solid #2a4148;padding:9px 12px 9px 0;text-align:left;vertical-align:top}th{color:#f0b35a;font-weight:400}
+.ok{color:#9fdc8a}.part{color:#f0d48a}.no{color:#ff8c7a}
+.grid{display:grid;gap:14px;grid-template-columns:150px 1fr 1fr;align-items:start}.grid .h{color:#f0b35a;font-size:15px}
+img{width:100%;display:block;border-radius:4px}.cap{font-size:15px;opacity:.85;padding:5px 2px 0}.small{font-size:14px;opacity:.7;margin-top:50px}
+</style></head><body><main>
+<h1>Rounds 22 and 23: the Hatch wait, and outgrowing a sea</h1>
+<div>December 21, 2026, small hours.</div>
+
+<p class="lead"><b>Short version.</b> (22) The 30-second wait on Hatch seen last hour was my test tool, not the game: Hatch takes half a second.
+(23) Outgrowing a sea used to throw you out of the water and onto a menu a quarter of a second after the last bite. Now you keep swimming
+for two seconds while the game says <b>"You have outgrown The Quiet Garden"</b>; then the choice opens, with its pictures already loaded.</p>
+
+<h2>Round 22: is Hatch slow?</h2>
+<table>
+<tr><th>Measured</th><th>Result</th></tr>
+<tr><td>Click on Hatch to the first choice, five fresh profiles, intro watched</td><td class="ok">0.36 to 0.51 seconds</td></tr>
+<tr><td>Where the 30 seconds came from</td><td>The test pilot's click hung for 30 seconds (the testing library's default limit), and the pilot writes nothing while it waits. Fixed in the tool: a click now gives up after 3 seconds.</td></tr>
+</table>
+<p class="ok">Verdict: nothing wrong with the game. No game change.</p>
+
+<h2>Round 23: the moment you outgrow a sea</h2>
+<table>
+<tr><th>Measured at 4 frames a second, from the last bite</th><th>Before</th><th>After</th></tr>
+<tr><td>Time still swimming after the last bite</td><td class="no">0.26 s</td><td class="ok">2.1 s, and nothing can hurt you in it</td></tr>
+<tr><td>What tells you why the sea ended</td><td class="no">only the menu's heading</td><td class="ok">a line in the sea, a sound and a ring of light first</td></tr>
+<tr><td>Choice screen's pictures when it opens</td><td class="no">empty dark boxes for about half a second</td><td class="ok">already there (they load during the swim)</td></tr>
+<tr><td>Then: choice, film, age screen, new sea</td><td>3.4 s, 13 s, 4.4 s</td><td>unchanged</td></tr>
+</table>
+<div class="grid" style="margin-top:18px">
+<div class="h"></div><div class="h">BEFORE</div><div class="h">AFTER</div>
+<div class="h">Just after the last bite</div>
+<div><img src="screens/round-23/before-0.25s.jpg"><div class="cap">0.25 s: already a menu, its pictures not yet drawn.</div></div>
+<div><img src="screens/round-23/after-1s.jpg"><div class="cap">1 s: still swimming in the old sea, told what just happened.</div></div>
+<div class="h">The choice</div>
+<div><img src="screens/round-23/before-0.75s.jpg"><div class="cap">0.75 s: the pictures pop in.</div></div>
+<div><img src="screens/round-23/after-2.5s.jpg"><div class="cap">2.5 s: the choice opens whole.</div></div>
+</div>
+
+<h2>Also seen</h2>
+<p>Entering the new sea, its painted background fades in from the old one over 3 seconds under the new sea's name. This was designed as a
+crossfade, and it reads as swimming into the new place, so I left it. The other crossings (into the arms race, the Ordovician) go through the
+same code and passed the ages walk.</p>
+
+<h2>Verdict</h2>
+<p class="ok">Works. 135 of 136 tests pass. The one failure is the giant fight that fails by chance (this time Megalograptus at Ice), already
+in the balance job; the automatic players never use the new two seconds. The full walk, the ages walk and the crossing framing ran with no page errors.</p>
+<p class="small">For an engineer or an AI: C:\Users\Merry\dev\space-derelict\games\arms-race\tools\crossing.cjs, tools\hatch.cjs, DESIGN.md (rounds 22 and 23), notes\HOURLY.md.</p>
+</main></body></html>
