@@ -4,7 +4,8 @@
  *      Parasite strands copy themselves off you; neighbor bubbles with more RNA swell and take your fat. Three divisions, an
  *      invention at each, and then the crossing: a purple bacterium swallowed that stays alive inside, the first mitochondrion.
  *   1  The cell: what that merger made. Cilia, whips, darts and shells; hunting cells; and anything eaten may stay and become an
- *      organ. Three divisions, and then the daughters do not let go: a colony, and the Quiet Garden.
+ *      organ. Until now every daughter is a copy (mitosis). After four divisions a cell of your own kind comes near, and the way out is
+ *      to fuse with it: half of each, mixed (meiosis and fertilisation), the first sex. From then on a line calls a mate.
  * Much of this is speculation, and says so: nobody knows how life began. The cells of stage 1 are modern stand-ins: the fossils of
  * single cells this old show little more than outlines.
  */
@@ -51,11 +52,11 @@ export const STAGES = [
   { title: 'The cell', ma: 1800, where: 'Shallow water over the microbial mats', need: [55, 66, 78, 90], line: 'The cells here are modern stand-ins. Fossil cells this old show little more than outlines.' },
 ];
 
-export type Kind = 'base' | 'fat' | 'bact' | 'alga' | 'blue' | 'purple' | 'spiro' | 'cheat' | 'rival' | 'prey' | 'didi' | 'amoeba';
+export type Kind = 'base' | 'fat' | 'bact' | 'alga' | 'blue' | 'purple' | 'spiro' | 'cheat' | 'rival' | 'prey' | 'didi' | 'amoeba' | 'kin';
 export interface Thing { id: number; k: Kind; x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; t: number; got: number; stuck: boolean; c: number }
 export interface Vent { x: number; y: number; r: number }
 export interface Cell { x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; max: number; got: number; breath: number; dashT: number; hurt: number; cool: number; wrap: number; spin: number }
-export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'burst' } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } };
+export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'fuse' } | { k: 'burst' } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } };
 export interface DeepInput { dx: number; dy: number; dash: boolean }
 
 const { abs, atan2, cos, floor, hypot, max, min, random, sin, PI } = Math, rnd = (a: number, b: number) => a + random() * (b - a), clamp = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v;
@@ -98,6 +99,7 @@ export class Deep {
     } else {
       for (let i = 0; i < 3; i++) if (near(56, (t) => t.k === 'bact')) this.clump('bact', 6, 3 + floor(random() * 4), put); for (let i = 0; i < 4; i++) if (near(16, (t) => t.k === 'alga')) put('alga', 9);
       for (const k of ['blue', 'purple', 'spiro'] as const) if (near(5, (t) => t.k === k)) put(k, 7);
+      if (this.open && near(3, (t) => t.k === 'kin')) { put('kin', me.r * 0.95, 1); const p = this.things[this.things.length - 1], a = random() * 7, q = rnd(260, 620); p.x = me.x + cos(a) * q; p.y = me.y + sin(a) * q; }
       if (near(4 + this.div, (t) => t.k === 'prey')) put('prey', rnd(11, 16 + 3 * this.div), 2); if (near(2 + this.div, (t) => t.k === 'didi')) put('didi', rnd(24, 30 + 6 * this.div), 6 + this.div * 2); if (near(1 + floor(this.div / 2), (t) => t.k === 'amoeba')) put('amoeba', rnd(46, 60), 14);
     }
   }
@@ -118,8 +120,7 @@ export class Deep {
     if (h.has('darts') && me.cool <= 0) { const q = this.things.filter((t) => t.hp > 0 && ['prey', 'didi', 'amoeba', 'rival', 'cheat'].includes(t.k) && hypot(t.x - me.x, t.y - me.y) < 210 + t.r && cos(atan2(t.y - me.y, t.x - me.x) - me.a) > 0.5).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q) { me.cool = 1.1; q.hp -= 1.4; q.t = -1.2; this.evs.push({ k: 'dart', x: me.x, y: me.y, to: { x: q.x, y: q.y } }); if (q.hp <= 0) this.drop(q); } }
     this.things = this.things.filter((t) => t.hp > 0); if (floor(this.time * 2) !== floor((this.time - dt) * 2)) this.fill();
     // The way out.
-    if (this.open && this.stage === 0) { const p = this.things.find((t) => t.k === 'purple' && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + (me.wrap > 0 ? 60 : 24)); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * min(1, dt * 4); p.y += (me.y - p.y) * min(1, dt * 4); if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; this.evs.push({ k: 'merge' }); } } else me.wrap = max(0, me.wrap - dt * 0.5); }
-    if (this.open && this.stage === 1 && !this.ending) { this.ending = 0.01; this.evs.push({ k: 'colony' }); }
+    if (this.open && !this.ending) { const want = this.stage ? 'kin' : 'purple', p = this.things.find((t) => t.k === want && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + (me.wrap > 0 ? 60 : 24)); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * min(1, dt * 4); p.y += (me.y - p.y) * min(1, dt * 4); if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; me.wrap = 0; this.evs.push({ k: this.stage ? 'fuse' : 'merge' }); } } else me.wrap = max(0, me.wrap - dt * 0.5); }
     me.r += ((this.stage ? 22 : 16) * (1 + 0.6 * me.got / this.need) - me.r) * min(1, dt * 2);
   }
   /** A thing's life: food drifts, parasites home in, rivals and hunters go after what they can eat. */
@@ -133,13 +134,14 @@ export class Deep {
       case 'rival': { const food = this.near(t, ['base', 'fat'], 260); if (food) { ax += (food.x - t.x) * 0.6; ay += (food.y - t.y) * 0.6; if (hypot(food.x - t.x, food.y - t.y) < t.r + food.r) { food.hp = 0; t.got += 1; t.r = min(40, t.r + 0.3); } } sp = 0.6;
         if (touch) { const mine = me.r + (this.is('lipid') ? 5 : 0) >= t.r || h.has('toxin'), k = dt * 3; if (mine) { t.r -= k; this.feed(k * 0.6, true); if (t.r < 6) { t.hp = 0; this.drop(t); } } else { me.got = max(0, me.got - k * 0.8); this.harm(dt * 0.25, t.x, t.y, false); } if (floor(t.t * 4) !== floor((t.t - dt) * 4)) this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine }); } break; }
       case 'prey': flee(300, 230); sp = 1; break;
+      case 'kin': if (d < 520 && d > me.r + t.r + 10) chase(520, 60); sp = 0.35; break;
       case 'bact': case 'blue': case 'purple': case 'spiro': flee(120, 40); sp = 0.4; if (t.k === 'purple' && this.open) { sp = 0.25; } break;
       case 'didi': { const target = me.r < t.r * 1.25 && d < 380 && t.t % 8 < 4 ? me : this.near(t, ['prey', 'alga', 'bact'], 400); if (target) { const tx = target.x - t.x, ty = target.y - t.y, q = hypot(tx, ty) || 1, lunge = t.t % 3 < 0.5 && t.t > 0, wind = t.t % 3 > 2.2, f = lunge ? 640 : wind ? 20 : 140; ax += tx / q * f; ay += ty / q * f; if (target !== me && q < t.r + target.r) { (target as Thing).hp = 0; t.got++; } } sp = 1; if (touch && me.r < t.r * 1.25 && t.t > 0) { this.harm(1, t.x, t.y, true); t.t = -1; t.vx -= dx / d * 300; t.vy -= dy / d * 300; } break; }
       case 'amoeba': if (me.r < t.r * 0.95) chase(380, 40); sp = 0.25; if (touch && me.r < t.r * 0.95) this.harm(dt * 1.3, t.x, t.y, false); break;
     }
     const k = 1 - Math.pow(0.05, dt); t.vx += (ax * (sp || 0.3) - t.vx) * k; t.vy += (ay * (sp || 0.3) - t.vy) * k; t.x += t.vx * dt; t.y += t.vy * dt; if (hypot(t.vx, t.vy) > 5) t.a = atan2(t.vy, t.vx);
     // Eaten.
-    if (touch && t.hp > 0 && !t.stuck && t.k !== 'cheat' && t.k !== 'rival' && !(t.k === 'purple' && this.stage === 0) && t.r <= me.r * this.gulp) this.eat(t);
+    if (touch && t.hp > 0 && !t.stuck && t.k !== 'cheat' && t.k !== 'rival' && !(t.k === 'purple' && this.stage === 0) && t.k !== 'kin' && t.r <= me.r * this.gulp) this.eat(t);
   }
   /** Food comes in patches: one put, then a few more beside it. */
   clump(k: Kind, r: number, n: number, put: (k: Kind, r: number) => void) { put(k, r); const a = this.things[this.things.length - 1]; for (let i = 1; i < n; i++) { put(k, r); const b = this.things[this.things.length - 1]; b.x = a.x + rnd(-70, 70); b.y = a.y + rnd(-70, 70); } }
@@ -171,7 +173,7 @@ export function pilot(d: Deep, care = 1): DeepInput {
   for (const t of d.things) { const x = t.x - me.x, y = t.y - me.y, q = hypot(x, y) || 1; if (q > d.sight()) continue; const bad = (t.k === 'didi' && me.r < t.r * 1.25 && t.t % 8 < 4.5) || (t.k === 'amoeba' && me.r < t.r * 0.95) || (t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin')); if (bad && q < (t.k === 'rival' ? me.r + t.r + 25 : 260) * care) { fx -= x / q * (300 / q); fy -= y / q * (300 / q); if (q < 90 && t.k === 'didi') dash = true; } }
   if (!d.has.has('pump')) for (const v of d.vents) { const x = v.x - me.x, y = v.y - me.y, q = hypot(x, y) || 1; if (q < v.r + me.r + 6) { fx -= x / q; fy -= y / q; } }
   if (hypot(fx, fy) > 0.4) return { dx: fx, dy: fy, dash };
-  let best: Thing | undefined, bd = 1e9; for (const t of d.things) { const ok = d.open && d.stage === 0 ? t.k === 'purple' : t.r <= me.r * d.gulp && !['cheat', 'didi', 'amoeba'].includes(t.k) && !(t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin')); if (!ok || (!d.has.has('pump') && d.vents.some((v) => hypot(t.x - v.x, t.y - v.y) < v.r + me.r + 10))) continue; const q = hypot(t.x - me.x, t.y - me.y) / (FOOD[t.k] ?? 1); if (q < bd) { bd = q; best = t; } }
+  let best: Thing | undefined, bd = 1e9; for (const t of d.things) { const ok = d.open ? t.k === (d.stage ? 'kin' : 'purple') : t.r <= me.r * d.gulp && !['cheat', 'didi', 'amoeba'].includes(t.k) && !(t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin')); if (!ok || (!d.has.has('pump') && d.vents.some((v) => hypot(t.x - v.x, t.y - v.y) < v.r + me.r + 10))) continue; const q = hypot(t.x - me.x, t.y - me.y) / (FOOD[t.k] ?? 1); if (q < bd) { bd = q; best = t; } }
   if (!best) return { dx: cos(d.time * 0.05 + 1), dy: sin(d.time * 0.07), dash };
   const x = best.x - me.x, y = best.y - me.y, q = hypot(x, y) || 1; return { dx: x / q, dy: y / q, dash: dash || (best.k === 'prey' && q < 140 && me.breath > 0.5) };
 }

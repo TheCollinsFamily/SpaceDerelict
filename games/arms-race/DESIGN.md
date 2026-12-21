@@ -470,3 +470,10 @@ Fixed on the way: `askMate` no longer opens while `sim.fork` (the 1.9 s crossing
   four divisions (`divs`). Drawn as joined cells behind you.
 - `CELL_TO` (deep.ts) maps organelles to animal parts; `Sim.fromCell` places them on the real first body (oval, then addPart, both sides
   tried), extra cells become segments, the rest 30 DNA back with a reason; `takeCell` is a gift (no cost, no generation).
+
+## Round 34: from splitting to sex (2026-12-21)
+
+- The cell stage ends like first life: when open, `kin` cells (your own kind) come near; holding against one for 2.2 s fuses (`fuse`).
+  First life ends by taking a bacterium in (the mitochondrion), the cell by the first sex; in the Cambrian a line calls a mate.
+- `DeepView.split` (SPLIT s) shows a division before its choice: `dividing()` draws mitosis or a fat bubble pinching; `leave()` sends the
+  daughters not chosen away, named. A division's events are handled before the choice is shown.

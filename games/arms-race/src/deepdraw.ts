@@ -9,9 +9,14 @@ const motes = Array.from({ length: 90 }, () => ({ x: random() * 3000, y: random(
 /** Life too far off to touch: dim shapes drifting behind the play, so the water is full. */
 const far = Array.from({ length: 46 }, (_, i) => ({ x: random() * 4000, y: random() * 3000, z: 0.25 + random() * 0.35, a: random() * 7, k: i % 4, s: 0.6 + random() }));
 
+/** How long a division is seen, in seconds (round 34). */
+export const SPLIT = 2.2;
 export class DeepView {
   /** What is being swallowed (pulled in and shrinking), and what is being digested inside you (little bubbles that fade). */
   gulps: { k: Thing; t: number }[] = []; vac: { a: number; d: number; r: number; t: number; c: string }[] = [];
+  /** Seconds left of a division being seen (SPLIT long), and the daughters that did not carry on, swimming off. */
+  dt0 = 0; split = 0; gone: { x: number; y: number; a: number; t: number; name: string; st: number; r: number }[] = [];
+  leave(d: Deep, names: string[]) { names.forEach((name, i) => this.gone.push({ x: d.me.x, y: d.me.y, a: d.me.a + PI + (i ? 0.7 : -0.7), t: 0, name, st: d.stage, r: d.me.r })); }
   fx: Fx[] = []; cam = { x: 0, y: 0 }; z = 1; shake = 0; say = ''; sayT = 0; /** Seconds left of the move out from the film's last frame, where the cell fills the middle of the screen. */ intro = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) {}
   /** What happened in the cell's world, drawn. */
@@ -25,6 +30,7 @@ export class DeepView {
     }
   }
   draw(d: Deep, dt: number) {
+    this.dt0 = dt;
     const { c, cv } = this, W = cv.width, H = cv.height, me = d.me, st = d.stage, t = d.time; const play = H * (st ? 0.055 : 0.056) / max(12, me.r), close = H * 0.17 / me.r, k = this.intro > 0 ? (this.intro -= dt, max(0, this.intro) / 4) : 0, e = k * k * (3 - 2 * k); this.z = play + (close - play) * e; if (k > 0) { this.cam.x = me.x; this.cam.y = me.y; }
     this.cam.x += (me.x - this.cam.x) * min(1, dt * 5); this.cam.y += (me.y - this.cam.y) * min(1, dt * 5); this.shake = max(0, this.shake - dt * 30);
     // Water.
@@ -40,6 +46,9 @@ export class DeepView {
     for (const q of d.things) if (!q.stuck) this.thing(q, d);
     // Swallowed: pulled into you, shrinking, then a bubble inside where it is digested.
     this.gulps = this.gulps.filter((g) => { g.t += dt; const k = min(1, g.t / 0.32), q = g.k; if (k >= 1) { if (q.k !== 'base') this.vac.push({ a: random() * TAU, d: random() * 0.5, r: min(me.r * 0.28, q.r * 0.55), t: 0, c: q.k === 'alga' || q.k === 'blue' ? '120,210,120' : q.k === 'fat' ? '250,220,140' : '210,180,150' }); return false; } c.save(); c.globalAlpha = 1 - k * 0.5; const x = q.x + (me.x - q.x) * k * k, y = q.y + (me.y - q.y) * k * k; c.translate(x, y); c.scale(1 - k * 0.6, 1 - k * 0.6); c.translate(-q.x, -q.y); this.thing(q, d); c.restore(); return true; });
+    this.gone = this.gone.filter((q) => (q.t += dt) < 3.2); for (const q of this.gone) { const k = q.t / 3.2, x = q.x + cos(q.a) * q.t * 70, y = q.y + sin(q.a) * q.t * 70; c.save(); c.globalAlpha = 0.75 * (1 - k); c.translate(x, y);
+      if (q.st === 0) this.bubble(q.r * 0.9, d.time, '#ffc860', 0); else { c.fillStyle = 'rgba(160,215,220,.18)'; c.strokeStyle = 'rgba(215,245,250,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, q.r * 0.9, 0, TAU); c.fill(); c.stroke(); c.fillStyle = 'rgba(150,120,200,.5)'; c.beginPath(); c.arc(0, 0, q.r * 0.28, 0, TAU); c.fill(); }
+      c.font = `${Math.round(13 / this.z)}px Georgia, serif`; c.textAlign = 'center'; c.fillStyle = '#f0e4c8'; c.fillText(q.name, 0, q.r + 18 / this.z); c.restore(); }
     this.cell(d);
     this.vac = this.vac.filter((v) => (v.t += dt) < 3.2); for (const v of this.vac) { const k = v.t / 3.2, x = me.x + cos(v.a + t * 0.3) * v.d * me.r, y = me.y + sin(v.a + t * 0.3) * v.d * me.r; c.fillStyle = `rgba(${v.c},${0.55 * (1 - k)})`; c.strokeStyle = `rgba(230,250,255,${0.5 * (1 - k)})`; c.lineWidth = 1; c.beginPath(); c.arc(x, y, v.r * (1 - k * 0.7) + 1, 0, TAU); c.fill(); c.stroke(); }
     for (const q of d.things) if (q.stuck) this.thing(q, d);
@@ -52,6 +61,24 @@ export class DeepView {
     if (d.has.has('sense')) this.sense(d);
     this.hud(d, dt);
   }
+  /** A division, seen. Progress e runs 0 to 1 over SPLIT seconds. */
+  dividing(d: Deep) {
+    const c = this.c, r = d.me.r, k = 1 - this.split / SPLIT, e = k * k * (3 - 2 * k), t = d.time, pull = max(0, (e - 0.45) / 0.55), sep = pull * r * 1.05, w = 1 - 0.22 * pull;
+    if (d.stage === 0) {
+      // A bubble of fat grows long, its strand copied, and pinches in two: as fatty-acid bubbles do in the lab.
+      c.save(); c.scale(1 + 0.5 * min(1, e / 0.45) * (1 - pull), 1 - 0.2 * min(1, e / 0.45) * (1 - pull)); if (pull <= 0) this.bubble(r, t, '#ffc860', d.me.got); c.restore();
+      if (pull > 0) for (const s of [-1, 1]) { c.save(); c.translate(s * sep, 0); this.bubble(r * w, t, '#ffc860', 6); c.restore(); }
+      return;
+    }
+    // Mitosis: the chromosomes line up in the middle, are pulled to the two ends along the spindle, the cell pinches, two nuclei form.
+    c.fillStyle = 'rgba(160,215,220,.2)'; c.strokeStyle = 'rgba(215,245,250,.85)'; c.lineWidth = 2.4;
+    if (pull <= 0) { c.beginPath(); c.ellipse(0, 0, r * (1 + 0.25 * e / 0.45), r * (1 - 0.1 * e / 0.45), 0, 0, TAU); c.fill(); c.stroke(); }
+    else for (const s of [-1, 1]) { c.beginPath(); c.arc(s * sep, 0, r * w, 0, TAU); c.fill(); c.stroke(); }
+    const lined = min(1, e / 0.3), apart = min(1, max(0, (e - 0.3) / 0.35)), pole = r * 0.62 + sep;
+    c.strokeStyle = 'rgba(205,185,255,.35)'; c.lineWidth = 1; if (e > 0.2 && e < 0.85) for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(-pole, 0); c.quadraticCurveTo(0, i * r * 0.16, pole, 0); c.stroke(); }
+    if (e < 0.8) { c.fillStyle = '#c8a0ff'; for (let i = 0; i < 4; i++) { const y = (i - 1.5) * r * 0.16 * lined + (1 - lined) * sin(i * 2.1) * r * 0.25, x = (1 - lined) * cos(i * 1.7) * r * 0.25; for (const s of [-1, 1]) { c.save(); c.translate(x + s * (apart * pole * 0.85 + 2), y); c.rotate(0.3 * (1 - apart)); c.fillRect(-r * 0.09, -r * 0.03, r * 0.18, r * 0.06); c.restore(); } } }
+    else { c.fillStyle = 'rgba(150,120,200,.55)'; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * sep, 0, r * 0.28 * min(1, (e - 0.8) / 0.2 + 0.4), 0, TAU); c.fill(); } }
+  }
   sense(d: Deep) { const { c, cv } = this, me = d.me, food = d.things.filter((q) => (q.k === 'base' || q.k === 'fat' || q.k === 'bact' || q.k === 'alga') && !d.vents.some((v) => hypot(q.x - v.x, q.y - v.y) < v.r)).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y)).slice(0, 3); c.save(); c.translate(cv.width / 2, cv.height / 2); for (const q of food) { const a = Math.atan2(q.y - me.y, q.x - me.x), R = (me.r + 34) * this.z; c.fillStyle = 'rgba(180,255,200,.5)'; c.beginPath(); c.moveTo(cos(a) * (R + 14), sin(a) * (R + 14)); c.lineTo(cos(a + 0.12) * R, sin(a + 0.12) * R); c.lineTo(cos(a - 0.12) * R, sin(a - 0.12) * R); c.fill(); } c.restore(); }
   thing(q: Thing, d: Deep) {
     const c = this.c, t = d.time + q.id; c.save(); c.translate(q.x, q.y); c.rotate(q.a);
@@ -60,6 +87,7 @@ export class DeepView {
       case 'fat': { const g = this.c.createRadialGradient(-2, -2, 0, 0, 0, q.r); g.addColorStop(0, '#fff6c8'); g.addColorStop(1, 'rgba(230,190,80,.5)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, q.r, 0, TAU); c.fill(); break; }
       case 'cheat': { c.strokeStyle = '#ff4a5a'; c.shadowColor = '#ff2040'; c.shadowBlur = 8; c.lineWidth = 3; c.beginPath(); for (let i = 0; i <= 10; i++) { const x = -12 + i * 2.6, y = sin(i * 1.2 + t * 9) * 4; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.fillStyle = '#ffb0b8'; c.beginPath(); c.arc(14, 0, 3, 0, TAU); c.fill(); break; }
       case 'rival': this.bubble(q.r, t, '#ffb08a', q.got); break;
+      case 'kin': { const p = 0.5 + 0.5 * sin(t * 4); c.strokeStyle = `rgba(255,220,140,${0.35 + 0.35 * p})`; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.arc(0, 0, q.r * 1.8, 0, TAU); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(200,215,160,.22)'; c.strokeStyle = 'rgba(255,235,180,.9)'; c.lineWidth = 2.4; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = q.r * (1 + 0.04 * sin(a * 3 + t * 1.5)); i ? c.lineTo(cos(a) * r, sin(a) * r) : c.moveTo(cos(a) * r, sin(a) * r); } c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(190,150,230,.6)'; c.beginPath(); c.arc(0, 0, q.r * 0.3, 0, TAU); c.fill(); break; }
       case 'purple': { const glow = d.open && d.stage === 0; if (glow) { c.strokeStyle = `rgba(220,160,255,${0.4 + 0.3 * sin(t * 4)})`; c.lineWidth = 2; c.setLineDash([5, 6]); c.beginPath(); c.arc(0, 0, q.r * 2.4, 0, TAU); c.stroke(); c.setLineDash([]); } this.rod(q.r, '#b874ff', '#e6c8ff'); break; }
       case 'bact': this.rod(q.r, '#7f9a4a', '#c8dc90'); break;
       case 'blue': { c.fillStyle = '#3fc6b0'; for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(i * q.r * 0.9, sin(i + t) * 2, q.r * 0.5, 0, TAU); c.fill(); } break; }
@@ -85,6 +113,7 @@ export class DeepView {
     if (h.has('toxin')) { c.fillStyle = `rgba(190,90,255,${0.1 + 0.05 * sin(t * 3)})`; c.beginPath(); c.arc(0, 0, r * 1.5, 0, TAU); c.fill(); }
     if (me.wrap > 0) { c.strokeStyle = '#e6c8ff'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, r + 14, -PI / 2, -PI / 2 + TAU * min(1, me.wrap / 2.2)); c.stroke(); }
     c.rotate(me.a);
+    if (this.split > 0) { this.split = max(0, this.split - this.dt0); this.dividing(d); c.restore(); return; }
     for (let i = 1; i < d.cells; i++) { const a = PI + (i % 2 ? 1 : -1) * (0.5 + 0.45 * Math.ceil(i / 2) - 0.45), q = r * (1.5 + 0.35 * floor((i - 1) / 2)), x = cos(a) * q, y = sin(a) * q, w = 0.05 * sin(t * 1.3 + i); c.fillStyle = 'rgba(160,215,220,.18)'; c.strokeStyle = 'rgba(215,245,250,.7)'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, r * (0.82 + w), r * (0.82 - w), 0, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = 'rgba(215,245,250,.35)'; c.beginPath(); c.moveTo(x * 0.62, y * 0.62); c.lineTo(x * 0.4, y * 0.4); c.stroke(); c.fillStyle = 'rgba(150,120,200,.45)'; c.beginPath(); c.arc(x, y, r * 0.22, 0, TAU); c.fill(); }
     // Tails and hairs first, so the body sits over them.
     if (h.has('motor')) { c.strokeStyle = 'rgba(230,250,255,.8)'; c.lineWidth = 2.4; c.beginPath(); for (let i = 0; i <= 26; i++) { const x = -r - i * 2.4, y = sin(i * 0.55 - me.spin * 8) * (2 + i * 0.25); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
@@ -109,7 +138,7 @@ export class DeepView {
   hud(d: Deep, dt: number) {
     const { c, cv } = this, W = cv.width, H = cv.height, u = H / 900, S = STAGES[d.stage], me = d.me; c.save(); c.textAlign = 'center'; c.fillStyle = '#e8dcc0'; c.font = `600 ${26 * u}px Georgia, serif`; c.fillText(`${S.title}`, W / 2, 46 * u); c.font = `${15 * u}px Georgia, serif`; c.fillStyle = 'rgba(232,220,192,.7)'; const o = ORIGINS.find((x) => x.key === d.origin); c.fillText(`${S.ma.toLocaleString('en')} million years ago \u00b7 ${!d.stage && o ? o.name + ', one idea of how it began' : S.where}`, W / 2, 70 * u);
     const bw = 360 * u, bx = W / 2 - bw / 2, by = 86 * u; c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(bx, by, bw, 10 * u); c.fillStyle = d.open ? '#e6c8ff' : '#9ff0ff'; c.fillRect(bx, by, bw * (d.open ? 1 : min(1, me.got / d.need)), 10 * u);
-    c.font = `${14 * u}px Georgia, serif`; c.fillStyle = '#e8dcc0'; c.fillText(d.open ? (d.stage ? 'The daughters stay together\u2026' : 'Ready: now take in a purple bacterium alive') : `Divide ${d.div + 1} of ${d.divs}`, W / 2, by + 30 * u);
+    c.font = `${14 * u}px Georgia, serif`; c.fillStyle = '#e8dcc0'; c.fillText(d.open ? (d.stage ? 'Ready: find a cell of your own kind' : 'Ready: now take in a purple bacterium alive') : `Divide ${d.div + 1} of ${d.divs}`, W / 2, by + 30 * u);
     // Life and breath, low left.
     c.textAlign = 'left'; for (let i = 0; i < me.max; i++) { c.fillStyle = i < me.hp ? '#ff8a7a' : 'rgba(255,255,255,.15)'; c.beginPath(); c.arc(40 * u + i * 22 * u, H - 60 * u, 7 * u, 0, TAU); c.fill(); } c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(32 * u, H - 40 * u, 160 * u, 6 * u); c.fillStyle = '#bfeaff'; c.fillRect(32 * u, H - 40 * u, 160 * u * me.breath, 6 * u);
     // What you have, low right.
@@ -122,7 +151,7 @@ export class DeepView {
   tell(s: string, t = 4) { this.say = s; this.sayT = t; }
   tip(d: Deep) {
     if (d.stage === 0) return d.open ? 'A purple bacterium glows nearby. Hold it against you for a moment to take it in alive.' : d.things.some((q) => q.stuck) ? 'A parasite strand is stuck to you, eating your letters. Dash (click) to shake it off.' : 'Eat the coloured letters: the bases RNA is written in. Red strands are selfish RNA, maybe the first viruses. Bigger bubbles take your fat.';
-    return d.open ? '' : `Swallow what is smaller than you. Eaten bacteria may stay alive inside you. Ringed hunters strike: dash away. Room for organelles: ${d.held} of ${d.room}.`;
+    return d.open ? 'A cell of your own kind glows nearby. Hold against it: you fuse, half of each, mixed. Until now every daughter was a copy.' : `Swallow what is smaller than you. Eaten bacteria may stay alive inside you. Ringed hunters strike: dash away. Room for organelles: ${d.held} of ${d.room}.`;
   }
 }
 
