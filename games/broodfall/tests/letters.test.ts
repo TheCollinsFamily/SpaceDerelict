@@ -114,6 +114,19 @@ describe('rfab.ai writes as the correspondent', () => {
     expect(body.trigger).toBe('letter');
     expect(ai.lastRegard).toBe(2);
   });
+  it('a REGARD line the model wrote first, and rfab.ai left in, is taken out and read (live letter, Dec 21 2026)', async () => {
+    const ai = new RfabShipAi({ base: '', key: 'k', campaignId: 'c1' }, async () =>
+      new Response(JSON.stringify({ lines: ['Regard: -2', 'You do not understand what you speak of.'], persona: 'Mirelle', regard: null }), { status: 200 }));
+    expect(await ai.reply(ctx, [], 'Hello.')).toEqual(['You do not understand what you speak of.']);
+    expect(ai.lastRegard).toBe(-2);
+  });
+  it('Atlas\'s companion is the Empire\'s, and stays so (Collins, Dec 21 2026: a live letter of hers "getting all woke")', () => {
+    const who = correspondent('atlas').via.who;
+    expect(who).toMatch(/stickler for the rules of the Empire/);
+    expect(who).toMatch(/never come round/);
+    expect(who).toMatch(/not a tragedy/);
+    expect(who.length).toBeLessThanOrEqual(8000); // rfab.ai keeps the first 8,000 characters of a persona
+  });
   it('a backend from before the letters (no persona echoed) fails the call, so the scripted letter is used instead', async () => {
     const ai = new RfabShipAi({ base: '', campaignId: 'c1' }, async () => new Response(JSON.stringify({ lines: ['I am YOKE.'] }), { status: 200 }));
     let err: unknown;
