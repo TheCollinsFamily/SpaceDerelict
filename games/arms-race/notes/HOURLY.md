@@ -46,7 +46,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
 
 - [x] round 19 **UI pass, every screen at three sizes** (the first-animal grid at 1280 x 800, menu words, part names on the sea choice).
 
-- [ ] **R. What the buyers of games like this praised and hated.** "Open, in the browser, the Steam review pages (most helpful positive
+- [x] round 20 **R. What the buyers of games like this praised and hated.** "Open, in the browser, the Steam review pages (most helpful positive
   AND negative, recent and all-time) of Everything is Crab, Sipho, Thrive, Spore, Feed and Grow: Fish, Maneater, Hungry Shark World,
   flOw, Ecco the Dolphin, Abzû and Cell to Singularity. Quote, don't summarise: for each, the three most-upvoted complaints and praises
   in the reviewer's own words, with the vote counts. Then hold each complaint against OUR build with a screenshot: do we have it too?
@@ -63,6 +63,32 @@ His alone: the Steam fee, anything published to Steam, and the name.
   frame where nothing tells you time has passed, and whether the body you made is visible across the cut. The crossing should be
   something you SWIM through (the water, the light and the life changing round you over a few seconds, the years counting on the
   screen), with the film and the age screen as reward, not as a wall. Fix the worst span; frame it again."
+
+- [ ] **V. Does every run end with the same body?** (round 20: in the test, every automatic run ends with exactly 38 kinds of part,
+  whatever animal it started as; Everything is Crab's buyers left over "only three builds work", about 600 votes) "Run 16 Extinction runs
+  with bots from different first animals and write down, per run, the parts held at the end, the mutations and the main way it killed.
+  How many distinct builds are there really? If most runs end owning the same set, make what you carry a choice you give up (a cap on
+  what a line remembers that bites earlier, a mutation that closes a branch, seas that offer parts you can only get there). Measure again."
+
+- [ ] **H. Harder that thinks, not harder that hits.** (round 20: five of our eight hard steps only change numbers; Everything is Crab's
+  buyers named this, about 670 votes) "Replace at least two number steps with rule steps a player has to play differently against:
+  hunters that hunt in pairs, giants that learn the attack you use most on them, prey that flees to the hunters, the sea answering you
+  from the first sea. Check with `tools/tune.cjs` that every step is still won by the careful bot and that wins fall step by step."
+
+- [ ] **E. The sea evolves against you, and you see it** (round 20's first borrowing: the rival's most specific wish, 75 votes, and the
+  thing our trailer should open on). "Play 20 minutes hunting one kind of prey. Does the game SHOW that kind changing (spines or shells
+  on the bodies, a named moment like 'The trilobites here have grown spines against you')? Count the times a player sees it. Make it
+  impossible to miss, once a sea at most; then put it on the store page."
+
+- [ ] **X. The sea's top hunter as the goal from the first minute** (Maneater's praised loop). "In the first minute of each sea, is the
+  animal you will one day eat shown as that (its size against yours, how far you are from eating it)? If not, show it, without a new HUD
+  bar that reads as a chore."
+
+- [ ] **Y. The tree of everything you evolved** (Thrive's praised clades). "Every line the player has made, across runs, drawn as one
+  branching tree on the fossil timeline, each branch ending in what killed it or the shore. Built from the saved lines (`Relict`)."
+
+- [ ] **Z. Real animals as goals** (Sipho's praise). "The editor already names the nearest real animal to your body. When a body comes
+  close enough to a real one (Anomalocaris, Hallucigenia, Opabinia, a trilobite), name it in the sea and reward it once, in the book."
 
 - [ ] **S. The Steam review we would get.** "Write the three most likely negative Steam reviews of THIS build in a reviewer's voice,
   each pinned to a screenshot or a measured number (run length, deaths, words on a screen). Fix the cause of the one that would get the
@@ -100,7 +126,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - [ ] **Q. Speed and a long night.** "`tools/fps.cjs` on the busiest seas (shoals, a giant, ice), then an hour of Endless with frame time
   and memory written every minute, saving and loading at odd moments. Fix the worst frame and anything that grows."
 
-- [ ] **G. Ready for the store.** "Fresh store screenshots from this build, a 60-90 s trailer cut from in-game capture (checked silent,
+- [ ] **G. Ready for the store.** "The first line of the store text says this is Spore's cell stage grown up (Spore's top positive reviews, about 3,800 votes, all ask for a successor). Fresh store screenshots from this build, a 60-90 s trailer cut from in-game capture (checked silent,
   as frames), store text checked line by line against the game. The upload and the fee are Collins's: have everything ready."
 
 - [ ] **N. After the sea.** "A page of two or three ways the game could go on land, each with what the player would do in its first
@@ -116,3 +142,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - 2026-12-20 22:00: the run set up; heartbeat every 60 minutes.
 - 2026-12-20 22:40, round 19 (task 1): the first-animal screen fits at 1280 x 800 (it ran under its panel); the demo sea no longer writes over menus; the sea choice names the part pointed at; the walk passes again (it had stopped at the first age film since round 18); new `tools/deck.cjs`. 136 tests, whole walk, play.cjs web: pass. Desktop launch not run. Page: `notes/Evolution Cambrian Explosion round 19.html`. Cost: none.
 - 2026-12-20 23:00: the list rewritten as prompts (observation first, before/after measure, a fresh critic every fourth hour, subtraction allowed), at Collins's ask.
+- 2026-12-20 23:40, round 20 (R): 160 top-rated Steam reviews of eight games read (Everything is Crab, Sipho, Thrive, Spore, Feed and Grow, Maneater, ABZU, Cell to Singularity; Hungry Shark, flOw and Ecco are not on Steam). Shared faults: harder = bigger numbers (true of five of our eight steps), runs alike (unmeasured; every bot ends with 38 parts). New prompts V, H, E, X, Y, Z; store line added to G. No code changed. Page: `notes/Evolution Cambrian Explosion round 20.html`.

@@ -347,3 +347,19 @@ with a new tool (`tools/deck.cjs`), at the Steam Deck's 1280 x 800 and at 1920 x
 
 Measured: 136 tests pass; the whole walk, the Deck walk at both sizes and the first 50 seconds by `npm start` (`tools/play.cjs web`) pass
 with no page errors. The desktop launch was not run this hour (its window opens on Collins's screen).
+
+## Twentieth round: what buyers of games like this praise and hate (2026-12-20)
+
+Research, no code. The ten most helpful positive and ten most helpful negative English Steam reviews of Everything is Crab, Sipho,
+Thrive, Spore, Feed and Grow: Fish, Maneater, ABZU and Cell to Singularity (Hungry Shark, flOw and the original Ecco are not on Steam;
+Steam's review endpoint refuses scripts, so the community pages were read in the browser). Page: `notes/Evolution Cambrian Explosion round 20.html`.
+
+- **The nearest rival is dropped for sameness**: six of Everything is Crab's ten most helpful negative reviews say every run is the same
+  (one map, the same enemies, three builds that work, harder = bigger numbers). Its most specific wish: enemies that evolve from their
+  own pressures. That is this game's idea; it should lead the store page and the trailer.
+- **Two of their faults are ours**: five of our eight hard steps only change numbers; and every bot run in `npm test` ends holding exactly
+  38 kinds of part whatever animal it began as, which needs measuring before it is called a fault.
+- **What buyers praise**: a Spore successor (Spore's top positive reviews are all "make Spore 2"), beauty and music (ABZU), charm and facts
+  (Crab, Maneater's narrator), growing to eat the hunter you hid from (Maneater), real biology and the clade tree (Thrive).
+- New prompts in `notes/HOURLY.md`: V (same body every run?), H (harder that thinks), E (the sea evolving, seen), X (the top hunter as
+  the goal), Y (the tree of every line), Z (real animals as goals); and the store's first line in G.
