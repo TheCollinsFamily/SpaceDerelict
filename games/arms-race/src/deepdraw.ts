@@ -289,7 +289,7 @@ export class DeepView {
   tell(s: string, t = 4) { this.say = s; this.sayT = t; }
   tip(d: Deep) {
     if (d.stage === 0) return d.ending > 0 ? '' : d.things.some((q) => q.stuck) ? 'A parasite strand is stuck to you, eating your letters. Dash (click) to shake it off.' : d.purples ? 'Eat the purple bacteria. Something happens on the tenth.' : 'Swim into the glowing purple bacteria to eat them. Watch out: red strands stick, bigger bubbles take your fat.';
-    return d.open ? 'A cell of your own kind glows nearby. Hold against it: you fuse, half of each, mixed. Until now every daughter was a copy.' : 'Swallow what is smaller than you. What you eat gives you its genes. Ringed hunters strike: dash away.';
+    return d.open ? 'A cell of your own kind glows nearby. Hold against it: you fuse, half of each, mixed. Until now every daughter was a copy.' : 'Swallow what is smaller than you. What you eat gives you its genes. Ringed hunters bite with their front: get behind one and eat it.';
   }
 }
 

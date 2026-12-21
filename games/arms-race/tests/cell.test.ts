@@ -60,3 +60,12 @@ test('a level from more genes takes no room and makes the organelle work better'
   d.unlock('whip', 2); d.unlock('darts', 2); d.apply(['whip', 'darts']); assert.equal(d.lv('whip'), 2); assert.equal(d.held, 2); assert.ok(d.speed > fast); assert.ok(d.reload < reload);
   d.unlock('whip', 3); d.apply(['whip', 'darts']); assert.equal(d.lv('whip'), 3);
 });
+
+test('a big hunter bites with its front; got from behind, it is killed and spills a lot of food', () => {
+  // Collins (Dec 21 2026): "what makes the other game fun is getting something big trying to eat you, then you kill it and get a lot of food".
+  const at = (d: Deep, a: number) => { const t = { id: 7, k: 'didi' as Kind, x: 0, y: 0, vx: 0, vy: 0, a, r: 28, hp: 1, t: 1, got: 0, stuck: false, c: 0 }; d.things = [t]; return t; };
+  const hold = (d: Deep, t: ReturnType<typeof at>, a: number, secs: number) => { for (let i = 0; i < secs * 60 && t.hp > 0; i++) { t.x = d.me.x + d.me.r + t.r - 4; t.y = d.me.y; t.a = a; t.t = 1; t.vx = t.vy = 0; d.move(t, 1 / 60); } };
+  const back = new Deep(1), b = at(back, 0); hold(back, b, 0, 3); assert.equal(b.hp, 0, 'not killed from behind: ' + b.bit);
+  assert.ok(back.things.filter((t) => t.k === 'fat' || t.k === 'base').length >= 8, 'no spill of food'); assert.ok(back.evs.some((e) => e.k === 'kill'));
+  const front = new Deep(1), f = at(front, Math.PI), hp = front.me.hp; hold(front, f, Math.PI, 1); assert.ok(f.hp > 0 && !f.bit, 'bitten through its mouth'); assert.ok(front.me.hp < hp, 'its mouth does not bite');
+});

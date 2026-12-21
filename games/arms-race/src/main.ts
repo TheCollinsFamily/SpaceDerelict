@@ -193,6 +193,7 @@ function deepFrame(dt: number) {
 function deepHappen(e: DeepEv) {
   const sfx = au.sfx; dview!.hear(e);
   switch (e.k) {
+    case 'kill': sfx.eat(5); dview!.tell('You got behind a hunter and ate it. Its insides spill out: eat them.', 3); break;
     case 'eat': if (Math.random() < 0.35) sfx.eat(Math.floor(Math.random() * 6)); break;
     case 'hurt': sfx.hurt(); break; case 'shake': sfx.dash(); dview!.tell(e.n > 1 ? `Shook off ${e.n} parasites` : 'Shook off a parasite', 2); break;
     case 'burst': sfx.die(); dview!.tell('Your skin burst. A copy of you drifts on, far from here, with half of what it had.', 5); break;
