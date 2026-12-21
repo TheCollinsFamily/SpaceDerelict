@@ -14,7 +14,7 @@ export type Stage = 0 | 1;
 export type DeepPart = 'copy' | 'motor' | 'wall' | 'dna' | 'pump' | 'pili' | 'sense' | 'toxin' | 'cilia' | 'whip' | 'pseudo' | 'eyespot' | 'vacuole' | 'darts' | 'shell' | 'mouth' | 'colony';
 /** What lives inside: mitochondria, chloroplasts, and a spirochete that stayed. */
 export type Guest = 'mito' | 'chloro' | 'spiro';
-export interface Invention { key: DeepPart; name: string; does: string; science: string; guess?: boolean }
+export interface Invention { key: DeepPart; name: string; does: string; science: string; guess?: boolean; /** An upgrade: the level it brings its organelle to. */ lv?: number }
 const I = (key: DeepPart, name: string, does: string, science: string, guess = false): Invention => ({ key, name, does, science, guess });
 export const INVENT: Record<Stage, Invention[]> = {
   0: [
@@ -37,6 +37,27 @@ export const INVENT: Record<Stage, Invention[]> = {
     I('shell', 'A shell', 'Bites on you do half.', 'Foraminifera build shells of chalk and glued sand grains. The pyramids of Giza are built of their skeletons.'),
     I('mouth', 'A mouth', 'Everything you eat counts for more.', 'Ciliates have a fixed mouth, the cytostome, with a funnel of cilia sweeping food into it.'),
   ],
+};
+/** Round 35: each organelle of the cell can be made more intricate twice, never bigger. Each level is a real structure, drawn, with its
+ *  science. An upgrade takes no new room. */
+const U = (key: DeepPart, lv: number, name: string, does: string, science: string, guess = false): Invention => ({ key, name, does, science, guess, lv });
+export const UPGRADE: Partial<Record<DeepPart, [Invention, Invention]>> = {
+  cilia: [U('cilia', 2, 'Cilia beating in waves', 'Faster still.', 'Each cilium stands on a basal body, and each beats a moment after its neighbour, so waves run over the cell like wind over grass: metachronal waves.'),
+    U('cilia', 3, 'Cirri: cilia fused into legs', 'Faster still, and you turn quicker.', 'Euplotes fuses tufts of cilia into stiff cirri and walks on them over the bottom, like a tiny many-legged animal.')],
+  whip: [U('whip', 2, 'Inside the whip: nine pairs and two', 'Faster.', 'Cut a whip across and there are nine pairs of tubes round two in the middle. Dynein motors walk along them and bend it. Your sperm and the cilia in your windpipe are built the same way.'),
+    U('whip', 3, 'Hairs on the whip', 'Faster still.', 'Some algae grow stiff hairs, mastigonemes, along their whip. They turn the push around, so the whip in front pulls the cell along.')],
+  pseudo: [U('pseudo', 2, 'A skeleton that builds itself', 'You can swallow bigger things.', 'Threads of actin grow at the front edge and push it out, and myosin squeezes the back forward. Your white blood cells crawl the same way.'),
+    U('pseudo', 3, 'Lysosomes', 'Everything you swallow counts for more.', 'Small sacs of digestive enzymes fuse with each food vacuole and break the meal down inside you.')],
+  eyespot: [U('eyespot', 2, 'A light sensor beside the spot', 'You see farther.', 'The red spot is only a shade. The sensor beside it is made of rhodopsin, the same family of protein your own eyes see with.'),
+    U('eyespot', 3, 'An eye in one cell', 'You see much farther.', 'Warnowiid dinoflagellates grow an ocelloid: a lens, a cornea-like layer and a dark retina-like cup, in a single cell. What it watches is not known.', true)],
+  vacuole: [U('vacuole', 2, 'Collecting canals', 'You heal faster.', 'In Paramecium a star of canals gathers water from all over the cell and feeds it into the vacuole, which squeezes it out.'),
+    U('vacuole', 3, 'A second pump', 'You heal faster still.', 'A Paramecium has two water pumps, one near each end, taking turns.')],
+  darts: [U('darts', 2, 'Loaded and docked', 'Your darts reload faster and reach farther.', 'Each capsule is packed in the Golgi and waits docked under the skin, ready to fire at a touch. They are called extrusomes.'),
+    U('darts', 3, 'A coiled harpoon', 'Your darts hit much harder.', 'Polykrikos, a single cell, fires coiled harpoons much like a jellyfish\'s stinging cells. A jellyfish\'s capsule fires at over five million times gravity: one of the fastest movements in life.')],
+  shell: [U('shell', 2, 'Chamber by chamber', 'More life.', 'A foraminiferan adds one chamber at a time, each bigger than the last, in a spiral. The shell is the story of its life.'),
+    U('shell', 3, 'Spines and threads', 'Bites on you do even less.', 'Floating forams grow long spines and spread sticky threads of their cell along them, a net that catches food.')],
+  mouth: [U('mouth', 2, 'A funnel of beating plates', 'Food counts for more.', 'Rows of cilia fused into plates, membranelles, beat round the mouth and pour food into it.'),
+    U('mouth', 3, 'A way out', 'Food counts for more still.', 'Paramecium even has a fixed spot where waste leaves the cell: the cytoproct.')],
 };
 /** Round 33 (Collins: "one upgrade should be to add a cell to become multicellular and add more for more hard points"). */
 export const COLONY: Invention = I('colony', 'Stay together', 'A daughter does not let go: one more cell, room for two more organelles, and more life. A little slower.', 'Choanoflagellates, the closest living relatives of animals, sometimes stay joined after dividing, in rosettes of cells. Animals may have begun that way.');
@@ -69,7 +90,9 @@ export class Deep {
   /** The crossing: after the last division of a stage, its way out is open. ending: seconds into the film of it. */
   open = false; ending = 0; done = false; pick: Invention[] | null = null; origin: OriginKey | null = null;
   /** Played alone (jumped into from the title), the stage ends at its own end. cells: the cell stage's colony, each one room for two organelles. */
-  only: Stage | null = null; cells = 1;
+  only: Stage | null = null; cells = 1; /** How intricate each organelle has been made: 1 when picked, up to 3. */ lvs: Partial<Record<DeepPart, number>> = {};
+  lv(k: DeepPart) { return this.has.has(k) ? this.lvs[k] ?? 1 : 0; }
+  up(k: DeepPart, a: number) { return 1 + a * max(0, this.lv(k) - 1); }
   me: Cell = { x: 0, y: 0, vx: 0, vy: 0, a: 0, r: 16, hp: 5, max: 5, got: 0, breath: 1, dashT: 0, hurt: 0, cool: 0, wrap: 0, spin: 0 };
   constructor(stage: Stage = 0, origin: OriginKey | null = null) { this.origin = origin; const give = ({ rna: 'copy', vent: 'pump', pyrite: 'wall' } as Partial<Record<OriginKey, DeepPart>>)[origin ?? 'soup'];
     if (give) this.has.add(give); if (origin === 'space') this.has.add(INVENT[0][floor(random() * INVENT[0].length)].key); this.enter(stage); }
@@ -79,11 +102,13 @@ export class Deep {
   get room() { return this.stage ? 2 * this.cells : 99; }
   get held() { return INVENT[1].filter((i) => this.has.has(i.key)).length; }
   get need() { return Math.round(STAGES[this.stage].need[min(this.divs - 1, this.div)] * (this.is('pond') ? 0.8 : 1)); }
-  get speed() { const h = this.has, m = this.guests.filter((g) => g === 'mito').length; return (this.stage ? 150 : 95) * (h.has('motor') ? 2 : 1) * (h.has('cilia') ? 1.3 : 1) * (h.has('whip') ? 1.55 : 1) * (1 + 0.1 * m) * (this.guests.includes('spiro') ? 1.12 : 1) * (1 - 0.06 * (this.cells - 1)); }
-  get turn() { return this.has.has('cilia') || this.guests.includes('spiro') ? 9 : 4.5; }
+  get speed() { const h = this.has, m = this.guests.filter((g) => g === 'mito').length; return (this.stage ? 150 : 95) * (h.has('motor') ? 2 : 1) * (h.has('cilia') ? 1.3 * this.up('cilia', 0.08) : 1) * (h.has('whip') ? 1.55 * this.up('whip', 0.1) : 1) * (1 + 0.1 * m) * (this.guests.includes('spiro') ? 1.12 : 1) * (1 - 0.06 * (this.cells - 1)); }
+  get turn() { return this.lv('cilia') >= 3 ? 11 : this.has.has('cilia') || this.guests.includes('spiro') ? 9 : 4.5; }
   /** The biggest thing you can swallow, beside your own size. */
-  get gulp() { return this.has.has('pseudo') ? 1.05 : 0.7; }
-  sight() { return (this.stage ? 560 : 420) * (this.has.has('eyespot') ? 1.6 : 1); }
+  /** Seconds between darts. */
+  get reload() { return 1.1 - 0.3 * max(0, min(1, this.lv('darts') - 1)); }
+  get gulp() { return this.has.has('pseudo') ? 1.05 + 0.1 * (this.lv('pseudo') > 1 ? 1 : 0) : 0.7; }
+  sight() { return (this.stage ? 560 : 420) * (this.has.has('eyespot') ? 1.6 * this.up('eyespot', 0.15) : 1); }
   enter(stage: Stage) {
     this.stage = stage; this.div = 0; this.open = false; this.ending = 0; this.things = []; this.vents = []; const me = this.me; me.got = 0; me.r = stage ? 22 : 16; me.max = me.hp = stage ? 6 : this.is('lipid') ? 6 : 4; if (this.has.has('wall') && !stage) me.hp = me.max += 2; me.wrap = 0;
     if (stage === 1 && !this.guests.includes('mito')) this.guests.push('mito'); this.fill(true);
@@ -112,12 +137,12 @@ export class Deep {
     if (inp.dash && me.breath >= 0.35 && me.dashT <= 0) { me.dashT = h.has('pili') ? 0.45 : 0.3; me.breath -= 0.35; const shaken = this.things.filter((t) => t.stuck); for (const t of shaken) { t.stuck = false; t.hp = 0; this.addLetters(t.x, t.y, 2); } if (shaken.length) this.evs.push({ k: 'shake', n: shaken.length }); }
     const sp = this.speed * min(1, want) * (me.dashT > 0 ? 2.6 : max(0.2, cos(min(off, PI / 2)))), k = 1 - Math.pow(0.03, dt); me.vx += (cos(me.a) * sp - me.vx) * k; me.vy += (sin(me.a) * sp - me.vy) * k; me.x += me.vx * dt; me.y += me.vy * dt;
     me.dashT -= dt; me.hurt -= dt; me.cool -= dt; me.spin += dt * (1 + hypot(me.vx, me.vy) / 60); me.breath = min(1, me.breath + dt * (h.has('pili') ? 0.42 : 0.28) * (this.is('tide') ? 1.7 : 1) * (1 + 0.15 * this.guests.filter((g) => g === 'mito').length));
-    if (h.has('vacuole')) me.hp = min(me.max, me.hp + dt * 0.12); if (this.guests.includes('chloro')) this.feed(dt * 0.35, false); if (this.is('metab')) this.feed(dt * 0.12, false);
+    if (h.has('vacuole')) me.hp = min(me.max, me.hp + dt * 0.12 * this.up('vacuole', 0.6)); if (this.guests.includes('chloro')) this.feed(dt * 0.35, false); if (this.is('metab')) this.feed(dt * 0.12, false);
     // Warm water.
     for (const v of this.vents) { const d = hypot(me.x - v.x, me.y - v.y); if (d > v.r + me.r) continue; if (h.has('pump')) { this.feed(dt * 1.3, false); me.hp = min(me.max, me.hp + dt * 0.3); } else this.harm(dt * (h.has('dna') ? 0.25 : 0.5) * (h.has('wall') ? 0.7 : 1), v.x, v.y, false); }
     // Everything else.
     for (const t of this.things) this.move(t, dt);
-    if (h.has('darts') && me.cool <= 0) { const q = this.things.filter((t) => t.hp > 0 && ['prey', 'didi', 'amoeba', 'rival', 'cheat'].includes(t.k) && hypot(t.x - me.x, t.y - me.y) < 210 + t.r && cos(atan2(t.y - me.y, t.x - me.x) - me.a) > 0.5).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q) { me.cool = 1.1; q.hp -= 1.4; q.t = -1.2; this.evs.push({ k: 'dart', x: me.x, y: me.y, to: { x: q.x, y: q.y } }); if (q.hp <= 0) this.drop(q); } }
+    if (h.has('darts') && me.cool <= 0) { const q = this.things.filter((t) => t.hp > 0 && ['prey', 'didi', 'amoeba', 'rival', 'cheat'].includes(t.k) && hypot(t.x - me.x, t.y - me.y) < 210 + 40 * (this.lv('darts') - 1) + t.r && cos(atan2(t.y - me.y, t.x - me.x) - me.a) > 0.5).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q) { me.cool = this.reload; q.hp -= this.lv('darts') >= 3 ? 2.4 : 1.4; q.t = -1.2; this.evs.push({ k: 'dart', x: me.x, y: me.y, to: { x: q.x, y: q.y } }); if (q.hp <= 0) this.drop(q); } }
     this.things = this.things.filter((t) => t.hp > 0); if (floor(this.time * 2) !== floor((this.time - dt) * 2)) this.fill();
     // The way out.
     if (this.open && !this.ending) { const want = this.stage ? 'kin' : 'purple', p = this.things.find((t) => t.k === want && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + (me.wrap > 0 ? 60 : 24)); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * min(1, dt * 4); p.y += (me.y - p.y) * min(1, dt * 4); if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; me.wrap = 0; this.evs.push({ k: this.stage ? 'fuse' : 'merge' }); } } else me.wrap = max(0, me.wrap - dt * 0.5); }
@@ -147,7 +172,7 @@ export class Deep {
   clump(k: Kind, r: number, n: number, put: (k: Kind, r: number) => void) { put(k, r); const a = this.things[this.things.length - 1]; for (let i = 1; i < n; i++) { put(k, r); const b = this.things[this.things.length - 1]; b.x = a.x + rnd(-70, 70); b.y = a.y + rnd(-70, 70); } }
   near(t: Thing, ks: Kind[], r: number) { let b: Thing | undefined, bd = r; for (const o of this.things) if (o !== t && o.hp > 0 && ks.includes(o.k)) { const d = hypot(o.x - t.x, o.y - t.y); if (d < bd) { bd = d; b = o; } } return b; }
   eat(t: Thing) {
-    t.hp = 0; this.feed((FOOD[t.k] ?? 1) * (this.has.has('copy') && (t.k === 'base' || t.k === 'fat') ? 1.5 : 1) * (this.has.has('mouth') ? 1.3 : 1), t.k === 'fat'); this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: t.r, c: t.c });
+    t.hp = 0; this.feed((FOOD[t.k] ?? 1) * (this.has.has('copy') && (t.k === 'base' || t.k === 'fat') ? 1.5 : 1) * (this.has.has('mouth') ? 1.3 * this.up('mouth', 0.1) : 1) * (this.lv('pseudo') >= 3 ? 1.12 : 1), t.k === 'fat'); this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: t.r, c: t.c });
     // Something eaten that stays.
     const g: Guest | undefined = this.stage === 1 ? ({ purple: 'mito', blue: 'chloro', spiro: 'spiro' } as Partial<Record<Kind, Guest>>)[t.k] : undefined;
     if (g && random() < 0.1 && (g === 'mito' ? this.guests.filter((x) => x === 'mito').length < 4 : !this.guests.includes(g))) { this.guests.push(g); this.evs.push({ k: 'guest', g }); }
@@ -155,11 +180,15 @@ export class Deep {
   feed(v: number, fat: boolean) { const me = this.me; me.got += v; this.dna += v * 0.5; if (fat) me.hp = min(me.max, me.hp + v * 0.3); if (me.got >= this.need && !this.open && !this.pick && !this.ending) this.divide(); }
   divide() {
     const me = this.me; this.div++; me.got = 0; me.hp = me.max; this.dna += 10; this.evs.push({ k: 'divide', stage: this.stage, n: this.div });
-    if (this.div >= this.divs) { this.open = true; return; } const left = INVENT[this.stage].filter((i) => !this.has.has(i.key)).sort(() => random() - 0.5); this.pick = this.stage ? [...left.slice(0, 2), COLONY] : left.slice(0, 3);
+    if (this.div >= this.divs) { this.open = true; return; } const left = INVENT[this.stage].filter((i) => !this.has.has(i.key)).sort(() => random() - 0.5);
+    // In the cell: a new organelle (while there is room) and a way to make one you have more intricate, then staying together.
+    const ups = this.stage ? INVENT[1].filter((i) => this.has.has(i.key) && this.lv(i.key) < 3).map((i) => UPGRADE[i.key]![this.lv(i.key) - 1]).sort(() => random() - 0.5) : [], fresh = this.held < this.room ? left : [];
+    this.pick = !this.stage ? left.slice(0, 3) : [...(fresh.length && ups.length ? [fresh[0], ups[0]] : [...fresh, ...ups].slice(0, 2)), COLONY];
   }
-  choose(k: DeepPart) { if (this.stage && k !== 'colony' && this.held >= this.room) k = 'colony'; this.pick = null; if (k === 'colony') { this.cells++; this.me.max += 2; this.me.hp = this.me.max; return; } this.has.add(k); if (k === 'wall' || k === 'shell') this.me.max += 2; }
+  choose(k: DeepPart) { if (this.stage && this.has.has(k) && UPGRADE[k] && this.lv(k) < 3) { this.pick = null; this.lvs[k] = this.lv(k) + 1; if (k === 'shell' && this.lvs[k] === 2) { this.me.max += 2; this.me.hp += 2; } return; }
+    if (this.stage && k !== 'colony' && this.held >= this.room) k = 'colony'; this.pick = null; if (k === 'colony') { this.cells++; this.me.max += 2; this.me.hp = this.me.max; return; } this.has.add(k); if (k === 'wall' || k === 'shell') this.me.max += 2; }
   harm(n: number, x: number, y: number, blow: boolean) {
-    const me = this.me; if (blow && me.hurt > 0) return; n *= this.has.has('shell') && blow ? 0.5 : 1; me.hp -= n; if (blow) { me.hurt = 0.8; const a = atan2(me.y - y, me.x - x); me.vx += cos(a) * 260; me.vy += sin(a) * 260; this.evs.push({ k: 'hurt', x: me.x, y: me.y }); }
+    const me = this.me; if (blow && me.hurt > 0) return; n *= this.has.has('shell') && blow ? this.lv('shell') >= 3 ? 0.38 : 0.5 : 1; me.hp -= n; if (blow) { me.hurt = 0.8; const a = atan2(me.y - y, me.x - x); me.vx += cos(a) * 260; me.vy += sin(a) * 260; this.evs.push({ k: 'hurt', x: me.x, y: me.y }); }
     if (me.hp <= 0) { this.deaths++; me.got *= 0.5; me.hp = me.max; for (const t of this.things) t.stuck = false; me.x += rnd(-1, 1) * 1200; me.y += rnd(-1, 1) * 1200; this.things = []; this.vents = []; this.fill(true); this.evs.push({ k: 'burst' }); }
   }
   addLetters(x: number, y: number, n: number) { for (let i = 0; i < n; i++) this.things.push({ id: ids++, k: 'base', x: x + rnd(-20, 20), y: y + rnd(-20, 20), vx: rnd(-40, 40), vy: rnd(-40, 40), a: 0, r: 5, hp: 1, t: 0, got: 0, stuck: false, c: floor(random() * 4) }); }

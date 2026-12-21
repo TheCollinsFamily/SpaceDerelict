@@ -477,3 +477,10 @@ Fixed on the way: `askMate` no longer opens while `sim.fork` (the 1.9 s crossing
   First life ends by taking a bacterium in (the mitochondrion), the cell by the first sex; in the Cambrian a line calls a mate.
 - `DeepView.split` (SPLIT s) shows a division before its choice: `dividing()` draws mitosis or a fat bubble pinching; `leave()` sends the
   daughters not chosen away, named. A division's events are handled before the choice is shown.
+
+## Round 35: organelles more intricate, not bigger (2026-12-21)
+
+- `UPGRADE` (deep.ts): two levels for each cell organelle, each an Invention with `lv`. `Deep.lvs`, `lv(k)`, `up(k, a)`; effects in speed, turn, gulp, sight, heal, `reload`, dart reach and damage, food, shell guard.
+- Picks in the cell: a new organelle while there is room and an upgrade, then Stay together; when full, two upgrades and Stay together. An upgrade takes no room.
+- deepdraw.ts draws each level as structure; darts are capsules along the front that refill with the reload.
+- data.ts: Megalograptus has grasp (its catching basket) in place of spine.

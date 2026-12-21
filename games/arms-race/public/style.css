@@ -182,3 +182,5 @@ nav .jump { font-size: .85em; opacity: .7; margin: .6em 0 -.2em; }
 /* Editor warnings (round 30): a line of their own under the title, over the body's open water, never over the panel's buttons or lines. */
 #ed-right > #ed-warn { position: fixed; top: 6.2em; bottom: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: 34em; margin: 0; padding: .45em 1.1em; z-index: 6; background: rgba(6, 26, 34, .92); border: 1px solid #ff9a7c; border-radius: 4px; color: #ffd2c2; text-align: center; pointer-events: none; }
 #ed-right > #ed-warn:empty { display: none; }
+#deep-ui button.up { border-color: rgba(200,170,255,.55); }
+#deep-ui button .lvl { display: block; color: #c8a8ff; font-size: .78em; letter-spacing: .04em; margin-bottom: .2em; }

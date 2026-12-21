@@ -5,7 +5,7 @@ import { Bot, Input, newGenome, Sim } from '../src/sim';
 
 const { hypot } = Math;
 /** Keeps its distance, steps out of the line of a strike, and goes in while the giant is spent. */
-function wise(s: Sim): Input {
+export function wise(s: Sim): Input {
   const me = s.me, n = s.npcs.find((x) => x.apex); if (!n) return { dx: 0, dy: 0, dash: false, shock: false }; const dx = n.x - me.x, dy = n.y - me.y, d = hypot(dx, dy) || 1;
   if (n.state === 'tired' || n.stun > 0) { const t = n.spine[6], x = t.x - me.x, y = t.y - me.y, q = hypot(x, y) || 1; return { dx: x / q, dy: y / q, dash: q > 220 && me.breath > 0.6, shock: d < 200 }; }
   const side = (dx * Math.sin(n.a) - dy * Math.cos(n.a)) > 0 ? 1 : -1;
@@ -17,8 +17,8 @@ function wise(s: Sim): Input {
   if (n.move === 'rush' || n.state === 'lunge' || (n.move === 'wind' && n.mt < 0.3)) return { dx: Math.sin(n.a) * -side, dy: Math.cos(n.a) * side, dash: n.state === 'lunge' && d < 420, shock: false };
   const want = 250 + n.len * 0.3; return { dx: (d < want ? -dx : dx) / d, dy: (d < want ? -dy : dy) / d + (me.y > 900 ? -0.5 : 0), dash: false, shock: false };
 }
-const rash = (s: Sim): Input => { const n = s.npcs.find((x) => x.apex)!, d = hypot(n.x - s.me.x, n.y - s.me.y) || 1; return { dx: (n.x - s.me.x) / d, dy: (n.y - s.me.y) / d, dash: s.me.breath > 0.9, shock: true }; };
-function duel(giant: string, t: number, site: number, how: (s: Sim) => Input) {
+export const rash = (s: Sim): Input => { const n = s.npcs.find((x) => x.apex)!, d = hypot(n.x - s.me.x, n.y - s.me.y) || 1; return { dx: (n.x - s.me.x) / d, dy: (n.y - s.me.y) / d, dash: s.me.breath > 0.9, shock: true }; };
+export function duel(giant: string, t: number, site: number, how: (s: Sim) => Input) {
   const s = new Sim(newGenome('radio'), 'normal'); s.tier = t; s.sites[t] = site; s.giant = giant; s.growth = NEED[t] * 0.4; for (const p of ['hooks', 'grasp', 'eye', 'spine', 'plate', 'flaps', 'tail', 'gill', 'heart', 'cone', 'mandible'] as const) if (t > 2 || !['cone', 'tail', 'heart', 'grasp'].includes(p)) s.parts.add(p);
   s.dna = 70 + t * 45 * (1 + 0.07 * t); // later seas hold more food than they did, so more to spend
   s.me = s.body(new Bot().design(s), 0, 600, s.size()); s.npcs = []; s.food = []; const n = s.spawn(giant, 560, 560, true), moves = new Set<string>(); let dead = false, low = 1;
