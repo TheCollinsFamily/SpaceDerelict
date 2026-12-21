@@ -232,7 +232,7 @@ function happen(e: Ev) {
     case 'fork': if (bot) sim.go(sim.fork![0]); else if (sim.fork) { write(); if (!sim.run?.draft) {
       /* Round 23: the choice used to cut in 0.26 s after the last bite. Now the moment is swum through first: the sea goes on, the body
          glows, and the line says what happened; then the choice. A save loaded at a choice opens it at once (crossT stays 0). */
-      if (mode === 'play' && sim.time > 1) { sim.crossT = 1.9; S('grow'); $('era').classList.remove('go'); banner('You have outgrown ' + sim.T.title, 'The sea is too small for what you have become.'); scene.ring(sim.me.x, sim.me.y, 420, '#ffe08a'); }
+      if (mode === 'play' && sim.time > 1) { sim.crossT = 2.6; S('grow'); $('era').classList.remove('go'); banner('You have outgrown ' + sim.T.title, 'The sea is too small for what you have become.'); scene.ring(sim.me.x, sim.me.y, 420, '#ffe08a'); }
       const open = () => { if (!sim.fork) return; if (sim.crossT > 0 || mode === 'pause') { setTimeout(open, 100); return; } if (mode === 'play') choose(); }; open();
     } } break;
     case 'draft': if (!bot && sim.run?.draft) { write(); drafting(); } break;

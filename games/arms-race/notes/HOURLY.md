@@ -108,7 +108,22 @@ His alone: the Steam fee, anything published to Steam, and the name.
   on the bodies, a named moment like 'The trilobites here have grown spines against you')? Count the times a player sees it. Make it
   impossible to miss, once a sea at most; then put it on the store page."
 
-- [ ] **G2. Outgrowing looks like growing** (round 26: "Outgrowing a sea doesn't look like anything ... no pull-back, no sense that I got
+- [ ] **CS1. The cell's skin is a real choice, and the animal inherits it** (Collins, Dec 21 2026: "make the cell stage more engaging ...
+  different ways of building a cell membrane or wall? how do these carry over to the next stage"; the plan, his page:
+  notes/Evolution cell stage plan.html). "First life picks a membrane (fatty acid: fast but leaky; ether lipid: stands the vents; ester:
+  tight). The cell picks a covering (wall / bare / pellicle / chalk / glass / cellulose), each changing play, and the wall blocks
+  swallowing so new guests need the bare membrane. Each carries one trait into the Cambrian animal, shown on the Quiet Garden card and in
+  the editor. Walk it and count: does the choice change how the stage is played?"
+- [ ] **CS2. Viruses.** "Phages land, a ring timer, dash or a wall to shake them, a burst if they win; restriction enzymes and a CRISPR
+  memory as choices; a viral bloom once a stage; rarely a virus that stays and carries a free mutation into the Cambrian. The strands of
+  first life named as selfish RNA."
+- [ ] **CS3. Light, photosynthesis and oxygen.** "The cell's water has an up (light) and a down (mats). A chloroplast feeds only in light,
+  where hunters see you; the eyespot steers to light; oxygen bubbles off the mats hurt without mitochondria and feed with them. A cell that
+  kept chloroplasts starts the Cambrian sun-fed."
+- [ ] **CS4. The cell stage looks like itself.** "Each membrane and covering drawn as itself, phages as capsids on legs, light from above,
+  glowing mats, rising oxygen; one event a stage so the three divisions differ. Judge it beside the painted Cambrian: does it look like
+  the same game?"
+- [x] round 32 **G2. Outgrowing looks like growing** (round 26: "Outgrowing a sea doesn't look like anything ... no pull-back, no sense that I got
   bigger") "In the 1.9 s swim out of a sea, pull the view back and draw the old sea's animals small round you, as the store page promises."
 
 - [ ] **H. Harder that thinks, not harder that hits.** (round 20: five of our eight hard steps only change numbers; Everything is Crab's
@@ -206,3 +221,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - 2026-12-21 08:20, round 29 (D2): `weather()` padded a choice to three with the first site again, the same ruler when it had no other: 700 of 2,000 choices (35%) showed a place and ruler twice (`node tools/tune.cjs ways`). Now padded only with an unused place and ruler, else two are shown: 0 duplicates, 400 of 2,000 choices of two. 136/136, walk clean. Page: `notes/Evolution Cambrian Explosion round 29.html` (rounds 28 and 29).
 - 2026-12-21 14:30, round 30 (V3, a build): ten rival pairs (`RIVALS` in data.ts), like for like; adding one takes the other off with its DNA back; the card, the held preview and a line under the title show it. Bots choose a side per lineage. 36 runs: likeness 0.54 -> 0.42, Fair wins 26 -> 23 of 36, deaths a minute Fair 0.26 / hard 8 0.61. Tail-against-jet and plates-against-slime were tried first and dropped (lopsided: Fair deaths 0.21 -> 0.33). Editor warnings moved under the title (they covered the brood line and Hatch). The save test's 40-animal bar failed 1 in 6 by chance: now 20. 138/139 then the fix; walk clean.
 - 2026-12-21 16:30, round 31 (E, a build): the sea's answer is seen. Before: it was a line in the editor box only, and the changed animals were placed 700+ away (seen 0 times in a swim). After: the next hatch brings three marked animals wearing it into view (prey for shells / thorns / speed, hunters for crack / aim, algae for poison), moving their whole shoal, with a banner 'The sea answers you: ...' and a pulsing ring; once a sea. Shells and thorns drawn big enough to read on small prey; quick prey leave a wake. 142/142. Also, at Collins's note on the trailer ('no cell stage animations or organs'): the trailer now films first life, the cell, the body editor building a body part by part, and the sea's answer (tools/trailer-shots.cjs i-life, i-cell, j-editor, k-answer); 64 s, four music versions re-cut.
+- 2026-12-21 17:40, round 32 (C, the critic, then G2, a build): a fresh reader saw ~85 screenshots and the store text. Top problem, their words: "The animal I design never shows up in the sea as the thing I designed, and I never see myself grow." (Half of it was stale pictures: 11-17 are from Dec 19 with old art.) Built: outgrowing a sea now pulls the camera back to 0.6, lifts your poor sight, and swims a pale ghost of you as you hatched beside you, each labelled with its size ("you now: 9.5 cm", "when you hatched: 5.4 cm"); the crossing is 2.6 s. Collins then asked for the cell stage to be thought through: plan page and CS1-CS4 at the top of this list; and a page of the ten origin films.

@@ -342,7 +342,7 @@ const hash = (n: number) => { const s = sin(n * 127.1 + 311.7) * 43758.5453; ret
 /** A soft fan of light, pointing right: no edge anywhere. */
 const beam = (rgb: string) => make('beam' + rgb, 270, 432, (c) => { c.filter = 'blur(16px)'; const g = c.createRadialGradient(32, 216, 6, 32, 216, 205); g.addColorStop(0, `rgba(${rgb},.95)`); g.addColorStop(0.45, `rgba(${rgb},.5)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(32, 216); c.arc(32, 216, 205, -0.85, 0.85); c.closePath(); c.fill(); c.filter = 'none'; });
 export class Scene {
-  cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; pull = 1; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; meX = 0; meY = 0; now = 0; shoals: { id: string; x: number; y: number; v: number; n: number; s: number }[] = []; sightNow = 300; mag = 1.3; shift = 0;
+  cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; pull = 1; lift = 0; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; meX = 0; meY = 0; now = 0; shoals: { id: string; x: number; y: number; v: number; n: number; s: number }[] = []; sightNow = 300; mag = 1.3; shift = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { for (let i = 0; i < 130; i++) this.snow.push({ x: random() * 2400, y: random() * 1400, z: 0.4 + random() * 1 }); }
   /** The mutations of the lost line that is about. */
   ghost: ReadonlySet<string> = new Set();
@@ -388,7 +388,7 @@ export class Scene {
   text(x: number, y: number, text: string, color: string) { this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: 1.1, color, kind: 'text', text }); }
 
   draw(s: Sim, dt: number, o: { still?: boolean } = {}) {
-    const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = s.T; /* In an ice wave the camera pulls back, so the ice above and the dead water below are both on screen: you see the trap close. */ this.pull += ((s.ice && !s.ice.calm ? 0.72 : 1) - this.pull) * min(1, dt * 0.7); const mag = this.mag * this.pull; this.z = H / VIEW_H * mag; const z = this.z;
+    const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = s.T; /* In an ice wave the camera pulls back, so the ice above and the dead water below are both on screen: you see the trap close. */ const crossing = !!s.fork && s.deadT <= 0; this.pull += ((crossing ? 0.6 : s.ice && !s.ice.calm ? 0.72 : 1) - this.pull) * min(1, dt * (crossing ? 1.6 : 0.7)); const mag = this.mag * this.pull; this.z = H / VIEW_H * mag; const z = this.z;
     if (this.tier !== s.tier) { this.old = this.tier >= 0 && this.last ? this.last : null; this.last = T.bg; this.tier = s.tier; this.fade = this.old ? 1 : 0; this.big = giants(s.tier).map((id, i) => ({ id, x: i * 1500 - 1800 + random() * 500, y: -300 + random() * 500, v: (random() < 0.5 ? -1 : 1) * (14 + random() * 16), s: 620 + random() * 420, t: random() * 9 })); const small = [...T.small, ...T.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); this.shoals = small.length ? [0, 1, 2].map((i) => ({ id: small[floor(random() * small.length)], x: i * 900 + random() * 400, y: -500 + random() * 700, v: (i % 2 ? -1 : 1) * (30 + random() * 24), n: 9 + floor(random() * 9), s: 26 + random() * 24 })) : []; }
     this.sea = s; this.dt = dt; this.now += dt; this.meX = me.spine[3].x; this.meY = me.spine[3].y;
     this.fade = max(0, this.fade - dt / 3); this.flash = max(0, this.flash - dt * 3);
@@ -433,7 +433,7 @@ export class Scene {
     if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier, s.look); }
     if (s.terror) near({ c, z, now: this.now, L, R, U, D, tier: s.tier }, s.terror);
     for (const b of s.brood) this.kin(b, s.tier, s.look);
-    if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; this.kin(me, s.tier, s.look); c.globalAlpha = 1; if (me.shockT > 0) this.arcs(me); }
+    if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; if (me.shockT > 0) this.arcs(me); }
     this.war(s, dt);
     this.particles(dt, L, R, U, D);
     this.front(T.props, L, R, D, s);
@@ -565,6 +565,16 @@ export class Scene {
   glow(go: () => void) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; go(); c.restore(); }
   private lives = new WeakMap<Body, Life>(); private sea?: Sim; private dt = 0;
   /** An animal you built, as it feels now. */
+  /** Outgrowing a sea (round 32): a pale ghost of you as you hatched swims under you, each named with its size, so the growth is seen. */
+  grew(s: Sim) {
+    const me = s.me, c = this.c, t = clamp((2.6 - s.crossT) / 0.9, 0, 1); if (t <= 0) return;
+    const L = 100 * s.bulk, small = straight(me.g, 0, 0, L, this.now * 4), w = L * me.g.len, x = me.x - w / 2, y = me.y + me.len * 0.75 + 30;
+    const sz = (cm: number) => cm < 1 ? `${(cm * 10).toFixed(1)} mm` : cm < 10 ? `${cm.toFixed(1)} cm` : `${Math.round(cm)} cm`;
+    c.save(); c.globalAlpha = 0.6 * t; c.translate(x - small.spine[0].x + w, y - small.spine[0].y); c.filter = 'grayscale(0.6) brightness(1.6)'; drawBody(c, small, s.tier); c.restore();
+    c.save(); c.globalAlpha = t; c.textAlign = 'left'; c.shadowColor = '#000'; c.shadowBlur = 8; c.fillStyle = '#f0e4c8'; const z = this.z, f = Math.round(15 / z * 1.6);
+    c.font = `${f}px Georgia, serif`; c.fillText('when you hatched: ' + sz(TIERS[s.tier].cm * s.bulk * me.g.len), me.x + w / 2 + 30, y + 0.35 * f);
+    c.font = `bold ${Math.round(f * 1.25)}px Georgia, serif`; c.fillStyle = '#ffe08a'; c.fillText('you now: ' + sz(s.cm() * me.g.len), me.x + me.len * 0.55 + 30, me.y + 0.4 * f); c.restore();
+  }
   kin(b: Body, tier: number, look?: ReadonlySet<string>) {
     let life = this.lives.get(b); if (this.sea && !b.g.first) { const f = feel(this.sea, b); life = life ? ease(life, f, this.dt) : f; this.lives.set(b, life); }
     // Mates that never left: each a small body grown into your flank.
@@ -597,7 +607,7 @@ export class Scene {
   murk(s: Sim, T: { murk: number }, W: number, H: number, dt: number) {
     const k = 8, d = this.dark, w = Math.ceil(W / k), h = Math.ceil(H / k); if (d.width !== w || d.height !== h) { d.width = w; d.height = h; } const g = d.getContext('2d')!;
     const deep = clamp((this.cam.y - TOP) / (FLOOR - TOP), 0, 1); this.sightNow += (s.me.st.sight * (1 - T.murk * 0.3) - this.sightNow) * min(1, dt * 1.5); const eyes = s.me.st.sight > 300, r = this.sightNow * this.z / k;
-    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(2,12,17,${eyes ? 0.8 + 0.08 * deep : 0.93})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out';
+    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); this.lift += ((s.fork && s.deadT <= 0 ? 0.8 : 0) - this.lift) * min(1, dt * 1.5); g.fillStyle = `rgba(2,12,17,${(eyes ? 0.8 + 0.08 * deep : 0.93) * (1 - this.lift)})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out';
     const hole = (x: number, y: number, R: number, a: number) => { const p = this.toScreen(x, y), q = g.createRadialGradient(p.x / k, p.y / k, R * 0.2, p.x / k, p.y / k, R); q.addColorStop(0, `rgba(0,0,0,${a})`); q.addColorStop(0.55, `rgba(0,0,0,${a * 0.86})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(p.x / k, p.y / k, R, 0, 7); g.fill(); };
     const m = s.me.spine[1]; hole(m.x, m.y, r * 1.18, 1); if (s.me.st.glow) hole(m.x, m.y, (430 + 90 * s.me.st.glow) * this.z / k, 0.92); if (s.me.st.feel) for (const n of s.npcs) if (n.b.life !== 'fixed' && hypot(n.x - m.x, n.y - m.y) < s.me.st.feel && hypot(n.vx, n.vy) > 14) hole(n.x, n.y, (n.len * 0.75 + 30) * this.z / k, 0.6); if (s.mate) hole(s.mate.x, s.mate.y, 200 * this.z / k, 0.8); if (s.terror) { for (const [x, y, R, a] of seen(s.terror)) hole(x, y, R * this.z / k, a); if (s.terror.k === 'stare') { const q = this.toWorld(W / 2, H * 0.4); hole(q.x, q.y, H * 1.1 / k, 0.9); } } for (const f of s.food) if (f.kind === 'part') hole(f.x, f.y, 110 * this.z / k, 0.9); if (s.me.shockT > 0) hole(m.x, m.y, 900 * this.z / k, 1);
     // The ice lets the daylight through, and the dead water has a glow of its own: in a wave you see both close in, however dark it is.

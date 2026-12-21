@@ -73,5 +73,28 @@ const PARTS = ['hooks', 'grasp', 'mandible', 'comb', 'eye', 'lens', 'feeler', 's
     await film(p, 'k-answer', (tick) => { const A = armsrace, s = A.sim; A.step(2, true); s.me.hp = s.me.st.hp; new Function(tick)(); }, '(' + tick.toString() + ')()');
     await p.close();
   });
+  // The editor, played by hand: parts dragged from the cards onto a half-built body, a pointer drawn where the mouse is. The page clock is
+  // stepped one frame at a time, so the animal moves at its real speed however long a screenshot takes. (Collins, Dec 21 2026: the still
+  // with a slow zoom "does not look natural".)
+  if (!ONLY.length || ONLY.includes('i-editor')) jobs.push(async () => {
+    const p = await open(), name = 'i-editor', dir = path.join(OUT, name); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+    await p.evaluate(() => { const A = armsrace; A.set.cards = false; A.begin('radio', 'easy'); const s = A.sim; s.tier = 5; s.me.g = A.clone(s.me.g); delete s.me.g.first; Object.keys({ hooks: 1, grasp: 1, mandible: 1, eye: 1, lens: 1, feeler: 1, spine: 1, plate: 1, tail: 1, flaps: 1, leg: 1, gill: 1, heart: 1, gut: 1, pigment: 1 }).forEach((k) => s.parts.add(k)); s.dna = 160; s.call(); s.mate.x = s.me.x + 100; s.mate.y = s.me.y; });
+    await p.waitForFunction(() => armsrace.mode === 'edit', null, { timeout: 15000 });
+    await p.evaluate(() => { const A = armsrace, E = A.editor; E.morph = 0; A.sim.dna = 460; const g = E.g; g.parts = []; g.len = 1.1; g.girth = [0.75, 1, 1.15, 1.2, 1]; for (const [k, n, at, side] of [['mandible', 1, 1, 0], ['tail', 3, 0, 0], ['flaps', 2, 0.5, 1], ['flaps', 1, 0.28, 1], ['leg', 1, 0.75, 1]]) A.addPart(g, 5, k, n, at, side); E.refresh();
+      const c = document.createElement('div'); c.id = 'cx-cursor'; c.style.cssText = 'position:fixed;left:0;top:0;width:28px;height:28px;z-index:99999;pointer-events:none;transform:translate(-3px,-2px)';
+      c.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 2 L3 19 L7.5 14.8 L10.6 21.5 L13.4 20.3 L10.4 13.8 L16.6 13.8 Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+      document.body.appendChild(c); addEventListener('mousemove', (e) => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; }, true); });
+    await p.waitForTimeout(800); await p.clock.install(); await p.clock.runFor(2500); /* the body has settled before the first frame */ let f = 0, mx = 960, my = 900;
+    const frame = async () => { await p.clock.runFor(1000 / FPS); await p.screenshot({ path: path.join(dir, String(f++).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 90 }); };
+    const ease = (t) => t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const glide = async (x, y, n) => { const x0 = mx, y0 = my; for (let i = 1; i <= n; i++) { const k = ease(i / n); mx = x0 + (x - x0) * k; my = y0 + (y - y0) * k; await p.mouse.move(mx, my); await frame(); } };
+    const hold = async (n) => { for (let i = 0; i < n; i++) await frame(); };
+    const at = (s, side) => p.evaluate(([s, side]) => { const E = armsrace.editor, { cx, cy, L, U } = E.geo(); return { x: cx - L / 2 + s * L, y: cy + side * U * 0.1 }; }, [s, side]);
+    const drag = async (k, s, side) => { const r = await p.locator('.card[data-k=' + k + ']').first().boundingBox(), q = await at(s, side); await glide(r.x + r.width / 2, r.y + r.height / 2, 12); await p.mouse.down(); await hold(3); await glide(q.x, q.y, 14); await hold(3); await p.mouse.up(); await hold(6); };
+    await p.mouse.move(mx, my); await hold(8);
+    await drag('eye', 0.82, -1); await drag('spine', 0.45, -1); await drag('heart', 0.55, 0); await drag('plate', 0.3, -1);
+    await glide(1250, 820, 14); await hold(10);
+    console.log(name, f, 'frames'); await p.close();
+  });
   await Promise.all([0, 1, 2, 3].map(async () => { for (let f; (f = jobs.shift());) await f(); })); await b.close();
 })().catch((e) => { console.log(e.message); process.exit(1); });

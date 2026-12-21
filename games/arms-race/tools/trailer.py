@@ -72,14 +72,15 @@ clip('i-life', 30, 3.5, 'Begin as the first life, four billion years ago.', y=18
 clip('i-cell', 40, 3.5, 'Become a cell. Swallow what is smaller.', y=180)
 clip('c-burgess', 40, 4, 'Then a real Cambrian animal.')
 clip('h-giant-pass', 145, 4, 'Eat what you can catch. Hide from what can catch you.')
-clip('j-editor', 20, 5, 'Build from what you kill: shells, eyes, a heart.', y=730, size=50)
+# Collins (Dec 21 2026): parts popping on by themselves 'does not look natural'; the editor is now used by hand, a pointer dragging each part on.
+clip('i-editor', 10, 5, 'Build from what you kill: shells, eyes, a heart.', y=730, size=50)
 clip('d-marble', 30, 4, 'The sea evolves back.')
 clip('k-answer', 0, 4, 'Bite the soft ones, and the hard ones breed.')
 clip('h-giant-arms', 190, 4.5, 'Survive the giants.')
 clip('e-last-sea', 20, 4, '25 real fossil seas. 204 real species.')
 film('ordovician', 'ordovician.webm', 2, 3.5, '100 million years.')
 clip('h-giant-chase', 170, 4, 'Outgrow your hunters.')
-clip('g-ice', 30, 4, 'Until the ice.')
+clip('g-ice', 30, 4, 'From the first cells to the first mass extinction.')  # Collins (Dec 21 2026): the end-Ordovician ice, the first of the five great dyings, as the game's ending names it
 still('end', card('end', ['Wishlist now on Steam']), 5)
 
 lst = os.path.join(W, 'list.txt'); open(lst, 'w').write(''.join(f"file '{s.replace(os.sep, '/')}'\n" for s in segs))

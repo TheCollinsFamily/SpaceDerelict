@@ -456,3 +456,9 @@ Fixed on the way: `askMate` no longer opens while `sim.fork` (the 1.9 s crossing
 - The `answered` event puts up the banner "The sea answers you: <what>" with why and what to do, and rings each one.
 - Drawing: shells and thorns have a minimum size so they read on small prey; quick prey leave a wake.
 - Trailer: the cell stage, the body editor and the answer are filmed from the real game (`deepTick`, `PARTS` on the page hook).
+
+## Round 32: outgrowing is seen (2026-12-21)
+
+- While `sim.fork` is open (the crossing, 2.6 s, then the choice) the camera pulls to 0.6, the sight dark lifts (`lift`), and `grew()`
+  draws a pale ghost of the body at hatching length (100 * bulk) under you, with "you now" and "when you hatched" sizes.
+- The critic's "same blue sliver" came partly from stale seas pictures (11-17, Dec 19).
