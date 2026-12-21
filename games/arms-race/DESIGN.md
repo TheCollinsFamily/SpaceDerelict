@@ -484,3 +484,17 @@ Fixed on the way: `askMate` no longer opens while `sim.fork` (the 1.9 s crossing
 - Picks in the cell: a new organelle while there is room and an upgrade, then Stay together; when full, two upgrades and Stay together. An upgrade takes no room.
 - deepdraw.ts draws each level as structure; darts are capsules along the front that refill with the reload.
 - data.ts: Megalograptus has grasp (its catching basket) in place of spine.
+
+## Crew round F3: the one that got away (2026-12-21)
+
+A survivor used to look like its neighbours once its health bar went away. Now a mouth hit leaves two cuts.
+The cuts narrow and turn ivory over six seconds. Lose sight of that swimmer for over two seconds and its next
+appearance briefly tells you which individual you bit. Only one name appears at a time.
+
+- `scar` in sim.ts projects the contact onto the spine and remembers the flank and position. A second bite
+  in the same spot reopens it. Each body keeps at most five marks. A new body or sea clears yours.
+- draw.ts follows the bending spine. On painted animals the ends are inset to keep the cuts off antennae.
+  Sightings are keyed by the individual. No extra random draws, damage, healing, rewards or save fields.
+- After you have been bitten, the trilobite card asks how a survivor could have got its scar.
+- Tests in tests/scars.test.ts and two views in notes/screens/scars-{fresh,return}.jpg. Existing paintings,
+  procedural marks, no art spend.

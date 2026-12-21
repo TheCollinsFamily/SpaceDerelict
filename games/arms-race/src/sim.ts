@@ -140,6 +140,26 @@ export const biteRate = (g: Genome, tier: number, st = stats(g, tier)) => live(g
 const COIL: Record<Difficulty, number> = { easy: 0.75, normal: 0.62, hard: 0.54 }, LOCK = 0.3, STRIKE = 3.8, OPEN = 1.6;
 
 // ── Things in the water ──────────────────────────────────────────────────────
+
+/** Remember contact in body coordinates, so a turn or a growth spurt carries the notch along. */
+export interface Scar { s: number; side: -1 | 1; time: number }
+export function scar(b: Body | Npc, x: number, y: number, time: number) {
+  const a = b.spine;
+  let best = Infinity, s = 0, side: -1 | 1 = 1;
+  for (let i = 1; i < a.length; i++) {
+    const p = a[i], dx = a[i - 1].x - p.x, dy = a[i - 1].y - p.y;
+    const u = clamp(((x - p.x) * dx + (y - p.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    const d = (x - p.x - u * dx) ** 2 + (y - p.y - u * dy) ** 2;
+    if (d >= best) continue;
+    best = d; s = clamp(1 - (i - u) / (a.length - 1), 0.12, 0.88);
+    side = ((y - p.y) * dx - (x - p.x) * dy) * b.roll < 0 ? -1 : 1;
+  }
+  const cuts = b.scars ??= [];
+  const old = cuts.findIndex(q => q.side === side && abs(q.s - s) < 0.1);
+  if (old >= 0) cuts.splice(old, 1);
+  cuts.push({ s, side, time });
+  if (cuts.length > 5) cuts.shift();
+}
 export interface V { x: number; y: number }
 export const NODES = 14;
 /** A body made of parts: the player, its mate, its brood. (x, y) is the snout; spine[0] the snout, the last one the tail. */
@@ -151,10 +171,10 @@ const line = (x: number, y: number, side: number, n: number) => { const w = rnd(
 export const GULP = 0.7, GROWN = 80, SMALL = 0.36, BIG = 0.72;
 /** How hard a mouth pulls food in, and how far past its bite it reaches for it. */
 export const DRAW = 190, GAPE = 52;
-export interface Body { x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; g: Genome; st: Stats; hp: number; spine: V[]; phase: number; hurt: number; bite: number; cool: Record<number, number>; dashT: number; breath: number; charge: number; shockT: number; stun: number; poison: number; born: number; target?: V; alive: boolean;
+export interface Body { scars?: Scar[]; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; g: Genome; st: Stats; hp: number; spine: V[]; phase: number; hurt: number; bite: number; cool: Record<number, number>; dashT: number; breath: number; charge: number; shockT: number; stun: number; poison: number; born: number; target?: V; alive: boolean;
   /** Mouthfuls on their way down: 0 at the mouth, 1 in the gut. big: how far each one swells the body. */
   gulps?: { k: number; big: number }[] }
-export interface Npc { id: number; b: Beast; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; hp: number; max: number; phase: number; state: 'calm' | 'flee' | 'hunt' | 'coil' | 'lunge' | 'tired'; t: number; hurt: number; stun: number; poison: number; bite: number; apex: boolean; tx: number; ty: number; peace: number; prey?: Npc; seen: number; frozen: boolean; slow: number;
+export interface Npc { scars?: Scar[]; id: number; b: Beast; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; hp: number; max: number; phase: number; state: 'calm' | 'flee' | 'hunt' | 'coil' | 'lunge' | 'tired'; t: number; hurt: number; stun: number; poison: number; bite: number; apex: boolean; tx: number; ty: number; peace: number; prey?: Npc; seen: number; frozen: boolean; slow: number;
   /** A shoal: the one it follows and its place beside that one. The one in front has none. kin: it belongs to a shoal. alarm: until when the whole shoal is in fright, and of what (nothing: of you). */
   /** The blind march (march.ts): its line, and the one whose tail it follows. */ line?: Line; chain?: Npc;
   lead?: Npc; ox?: number; oy?: number; kin?: boolean; feedingAt?: number; /** Surprised: until when it has not understood yet. */ late?: number; /** First bitten when it had not seen you: until when its death is a clean kill. */ clean?: number; brisk?: number; /** A hunter that has once run from you, and one that hunted you a sea ago. */ cowed?: boolean; was?: boolean; /** It came for blood: whose, and that it did. It swims with you. Seconds it fights for you. What it came to eat, and seconds it takes to leave. A brother. Blows in a row, and until when the next one counts. Last run over. */ nose?: Scent; came?: boolean; herd?: boolean; puppet?: number; after?: Npc; leave?: number; sib?: boolean; ramp?: number; rampT?: number; ranAt?: number; alarm?: number; from?: V;
@@ -512,7 +532,8 @@ export class Sim {
         c.cool[i] = B[1] * st.snap; c.bite = 0.22; if (c === this.me && this.run) { this.t.still = 0; if (n.b.life !== 'fixed') { if (this.m('glue')) { n.slow = max(n.slow, 3); if (this.pair('flytrap') && !n.apex) n.stun = max(n.stun, 0.7); } if (this.m('dirty')) n.bleed = max(n.bleed, 4); if (this.m('toxin') && (this.t.toxin > 0 || this.pair('plague'))) n.poison = max(n.poison, 3); } if (this.m('drink')) c.hp = min(max(c.hp, st.hp), c.hp + min(n.hp, dmg) * 0.25); }
         this.evs.push({ k: 'bite', x, y, n: dmg, by: c === this.me ? 'you' : 'other', clink: !soft && !cracks, blood: n.b.blood });
         if (sneak && n.clean !== this.time + 1.5) this.evs.push({ k: 'note', x, y: y - 26, t: 'unseen' });
-        this.harm(n, dmg, c === this.me || this.m('pack'), atan2(n.y - y, n.x - x), c.dashT > 0 ? 'swift' : cracks || tag(p, 'pierce') ? 'thorn' : 'shell'); if (c === this.me) { this.tell('bite'); if (sneak) this.tell('unseen'); bondFx(this, 'bite', { n, x: n.x, y: n.y, sneak }); if (this.m('puppet') && n.hp > 0 && !n.apex && !n.g && n.b.life === 'swim' && ++this.t.bites % 4 === 0) { n.puppet = 12 + 2.5 * this.bond('puppet'); n.stun = n.poison = n.bleed = 0; this.evs.push({ k: 'note', x, y: y - 34, t: 'yours now' }); } }
+        this.harm(n, dmg, c === this.me || this.m('pack'), atan2(n.y - y, n.x - x), c.dashT > 0 ? 'swift' : cracks || tag(p, 'pierce') ? 'thorn' : 'shell'); if (c === this.me && n.hp > 0 && !n.g && n.b.life !== 'fixed') scar(n, x, y, this.time);
+        if (c === this.me) { this.tell('bite'); if (sneak) this.tell('unseen'); bondFx(this, 'bite', { n, x: n.x, y: n.y, sneak }); if (this.m('puppet') && n.hp > 0 && !n.apex && !n.g && n.b.life === 'swim' && ++this.t.bites % 4 === 0) { n.puppet = 12 + 2.5 * this.bond('puppet'); n.stun = n.poison = n.bleed = 0; this.evs.push({ k: 'note', x, y: y - 34, t: 'yours now' }); } }
         // Biting a spiny animal anywhere but the rear costs something, unless you do it from a distance.
         if (n.spiny && !behind && n.hp > 0 && (n.len > 90 || n.wears.thorn) && p.k !== 'probo' && random() < 0.4) this.hurt(c, 1, n.b.name, n.x, n.y, false);
         break;
@@ -586,6 +607,7 @@ export class Sim {
     const d = n * (biter?.sib ? 0.45 : 1) * (mine ? (biter?.apex ? this.weight : this.D.hurt) * (c.st.hunts ? 1 : 0.75) * (this.m('thick') ? 0.75 : 1) * (biter && this.cond === 'molting' ? 1.2 : 1) * (this.m('school') ? this.brood.filter((b) => b.alive).length >= 2 ? this.pair('shoal') ? 0.5 : 0.7 : 1.12 : 1) * (this.pair('leviathan') && biter && !biter.apex && biter.state !== 'lunge' ? 0.5 : 1) : 1); c.hp -= d; c.hurt = 0.75 + (c.st.enroll ? min(1.6, 0.6 + 0.2 * c.st.enroll) : 0);
     if (c.st.kits.has('fortress') && c.hp > 0) { c.hp = min(c.st.hp, c.hp + d * 0.3); if (biter && !biter.apex) biter.stun = max(biter.stun, 1.2); } if (mine && c.st.enroll && c.hp > 0) this.evs.push({ k: 'note', x: c.x, y: c.y - 44, t: 'curled up' });
     const a = atan2(c.y - y, c.x - x); c.vx += cos(a) * 190; c.vy += sin(a) * 190;
+    if (mine && biter && d > 0 && c.hp > 0) scar(c, x, y, this.time);
     if (mine) this.evs.push({ k: 'hurt', x: c.x, y: c.y, n: d, by }); if (mine && this.run) this.wounded(c, biter);
     if (c.hp <= 0) { c.alive = false; if (mine) this.die(by); else { this.scatter(c); if (this.brood.includes(c)) this.evs.push({ k: 'lost', x: c.x, y: c.y, left: this.helpers }); if (this.m('throes')) { const k = 1 + 0.22 * this.bond('throes'); this.clouds.push({ x: c.spine[6].x, y: c.spine[6].y, r: 95 * k, t: 7 }); for (const n of this.npcs) if (n.hp > 0 && n.b.life !== 'fixed' && !n.frozen && hypot(n.x - c.x, n.y - c.y) < 190 * k + n.len * 0.3) this.harm(n, (3 + this.tier * 1.2) * k, true, atan2(n.y - c.y, n.x - c.x), 'hardy'); } } }
   }
@@ -831,7 +853,7 @@ export class Sim {
   onward() { if (!this.ashore) return; this.ashore = false; this.offer(); }
   /** On into the next sea. What answered the player mostly stays behind with the animals that grew it. */
   go(w: Way) {
-    this.fork = null; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
+    this.me.scars = undefined; this.fork = null; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
     this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier });
   }
   /** A generation has passed for the sea as well: the strongest habit since the last one is answered, and an answer nobody needs any more fades. */
