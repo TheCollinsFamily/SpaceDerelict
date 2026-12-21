@@ -3,6 +3,7 @@
  * the parts known, the diet and the mutations; then how alike the bodies are (shared kinds over all kinds, two runs at a time).
  *   node tools/tune.cjs builds [runs per animal=2] [level=1]
  */
+import { writeFileSync } from 'node:fs';
 import { PLANS } from '../src/data';
 import { helper, trips, Order } from './counted';
 
@@ -10,6 +11,8 @@ if (!helper) (async () => {
   const per = +(process.argv[2] || 2), level = +(process.argv[3] || 1), wild = process.argv[4] === 'wild';
   const orders: Order[] = PLANS.flatMap((p) => Array.from({ length: per }, () => ({ plan: p.key, level, care: 1, maxMin: 90, wild })));
   const ts = await trips(orders, 8);
+  /* node tools/tune.cjs builds 1 1 usual <file>: also writes the final bodies, for tools/lineup.cjs to draw. */
+  if (process.argv[5]) writeFileSync(process.argv[5], JSON.stringify(ts.map((t) => ({ name: t.plan + ' ' + t.diet + (t.won ? '' : ' (lost)'), g: t.g }))));
   const kinds = (b: string[]) => new Set(b), jac = (a: Set<string>, b: Set<string>) => { const u = new Set([...a, ...b]); let i = 0; a.forEach((k) => b.has(k) && i++); return u.size ? i / u.size : 1; };
   const rows = ts.map((t) => { const c: Record<string, number> = {}; t.body.forEach((k) => c[k] = (c[k] ?? 0) + 1); return { t, set: kinds(t.body), line: Object.entries(c).sort().map(([k, n]) => n > 1 ? k + 'x' + n : k).join(' ') }; });
   rows.forEach(({ t, line }) => console.log(`${t.plan.padEnd(10)} ${t.won ? 'won ' : 'lost'} tier ${String(t.tier).padStart(2)} ${t.min.toFixed(0).padStart(3)} min known ${t.known} ${t.diet.padEnd(8)} body: ${line} | muts: ${t.muts.join(',')}`));

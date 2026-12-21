@@ -417,3 +417,12 @@ I build always looks like the same blue pill with lumps, so the 'rebuild yoursel
 Also: too many systems at once; the editor's grey "?" wall; cards over giant fights; the same sea twice in one choice (`54-ways`);
 outgrowing a sea shows no pull-back. Would send a friend `12-china` (Amplectobelua lunging). New prompts P1, D2, K2, G2.
 Fixed on the way: `askMate` no longer opens while `sim.fork` (the 1.9 s crossing swim).
+
+## Twenty-seventh round: the blue pill (2026-12-21)
+
+- **Observation:** the critic's "same blue pill" picture (`40-end.jpg`) was stale (no tool makes it now) and, like the walk's current end
+  shot, showed one body copied ten times. Real final bodies (`node tools/tune.cjs builds 1 1 usual <json>`, drawn by `tools/lineup.cjs`)
+  differ a lot by first animal and build. What made them look alike in play: the end line drew every generation 80 to 136 px long.
+- **Fix:** `ending()` grows the slots left to right (92 x 64 to 162 x 114) and gives the last body 330 x 220 at the right. Each body's length
+  is cut to fit its slot by how far its shell reaches (`shellBox`), and the slot clips the rest; pixels cannot be read back because the game
+  runs from file:// in the desktop app. The walk's history is now designed per sea (`armsrace.design()`).
