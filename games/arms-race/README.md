@@ -40,6 +40,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/cell.cjs [out] [prefix]`: both deep stages played in real time at the game's own speed, a picture every 1.5 s, with the frame rate.
 - `node tools/deep.cjs [out] [origin]`: the deep past as a player meets it, from the first death to the Cambrian. `node tools/ice.cjs [out]`: the ice waves. `node tools/terrors.cjs`: every terror.
 - `node tools/art/films.cjs clips o_rna1 ...` and `cut o_rna ...`: the ten origin films.
+- `node tools/art/voice.cjs` (`--check`, `--encode`, or line names such as `sea_burgess`): the narrator. All 251 lines (origins, seas, species, body plans) are written in that file; it makes only lines that are missing or whose words changed, into `public/voice/`.
 - `node tools/trace.cjs omnidens 7`: what one giant does, frame by frame, in text.
 - `node tools/fps.cjs`: frames a second in browser and desktop.
 
@@ -103,6 +104,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Mutations and lost lines page: what is found, how to find the rest, every line so far | BUILT |
 | Save and continue, one slot for each way to play | BUILT |
 | Sound and music | BUILT, NOT HEARD by anyone yet |
+| The narrator (Dec 21 2026): a spoken line over each origin-of-life film (it runs on into the game), on entering each sea, the first time a species goes into the book (and when its card is opened from the book), and for each new body plan. One line at a time, the music steps back under it; Narrator slider in Settings (far left is off); silent with `?mute` | BUILT, words checked by transcript, NOT HEARD by anyone yet |
 | Controller: stick swims, buttons act, a stick-driven pointer works every menu and the editor | BUILT, tried with a faked pad only |
 | Touch | MISSING |
 | Next stage (Spore's creature stage, on land) | MISSING, not designed |

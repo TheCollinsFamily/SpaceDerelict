@@ -1,6 +1,6 @@
 /** Evolution: Cambrian Explosion: every sound is made in code. Nothing is loaded, and nothing sounds until start(). */
 let ac: AudioContext | null = null, master: GainNode, fx: GainNode, music: GainNode, noise: AudioBuffer, low: BiquadFilterNode;
-export const vol = { fx: 0.7, music: 0.5 };
+export const vol = { fx: 0.7, music: 0.5, /** The narrator; 0 is off. */ voice: 0.9 };
 export const muted = () => /[?&]mute/.test(location.search);
 export function start() {
   if (ac || muted()) { ac?.resume(); return; }
@@ -13,7 +13,9 @@ export function start() {
 }
 /** Silences the game's own sound while a film plays. */
 let hushed = false; export const hush = (on: boolean) => { hushed = on; level(); };
-export function level() { if (!ac) return; fx.gain.setTargetAtTime(hushed ? 0 : vol.fx, ac.currentTime, 0.05); music.gain.setTargetAtTime(hushed ? 0 : vol.music, ac.currentTime, 0.1); }
+export function level() { if (!ac) return; fx.gain.setTargetAtTime(hushed ? 0 : vol.fx, ac.currentTime, 0.05); music.gain.setTargetAtTime(hushed ? 0 : bed(), ac.currentTime, talking() ? 0.25 : 0.6); }
+/** The music's level: lower while the narrator speaks. */
+const bed = () => vol.music * (talking() ? 0.32 : 1);
 const CH = [[55, 82.4, 130.8, 196], [49, 73.4, 116.5, 174.6], [43.7, 65.4, 103.8, 155.6], [51.9, 77.8, 123.5, 185]]; let ci = 0, danger = 0;
 export const setDanger = (d: number) => { if (!ac) return; danger += (d - danger) * 0.05; low.frequency.setTargetAtTime(520 + danger * 1500, ac.currentTime, 0.4); };
 function chord() {
@@ -25,7 +27,7 @@ function chord() {
 function tone(f: number, len: number, g: number, type: OscillatorType = 'sine', to = f, delay = 0, out?: GainNode) { if (!ac) return; const t = ac.currentTime + delay, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len); a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(g, t + Math.min(0.03, len * 0.2)); a.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(a).connect(out ?? fx); o.start(t); o.stop(t + len + 0.05); }
 function hiss(len: number, g: number, freq: number, q = 1, to = freq, type: BiquadFilterType = 'bandpass') { if (!ac) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, to), t + len); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(a).connect(fx); s.start(t, Math.random()); s.stop(t + len + 0.05); }
 /** The music steps back for a moment. */
-function duck(s: number) { if (!ac || hushed) return; const t = ac.currentTime; music.gain.setTargetAtTime(vol.music * 0.2, t, 0.06); music.gain.setTargetAtTime(vol.music, t + s, 0.5); }
+function duck(s: number) { if (!ac || hushed) return; const t = ac.currentTime; music.gain.setTargetAtTime(bed() * 0.2, t, 0.06); music.gain.setTargetAtTime(bed(), t + s, 0.5); }
 export const sfx = {
   /** n: how many mouthfuls came right before this one. The note climbs. */
   eat: (n = 0) => { const f = 300 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21][n] / 12); tone(f, 0.1, 0.1, 'sine', f * 1.5); },
@@ -62,3 +64,25 @@ export const sfx = {
   rumble: () => { hiss(4, 0.9, 90, 0.5, 60, 'lowpass'); },
   ui: () => tone(520, 0.05, 0.06, 'sine', 620), snap: () => { tone(260, 0.07, 0.14, 'triangle', 420); },
 };
+
+// ── The narrator ─────────────────────────────────────────────────────────────
+/** One voice at a time: a new line stops the old one, and the music steps back while it speaks. Lines are public/voice/<kind>_<key>.webm
+ *  (origin_, sea_, beast_, plan_), made by tools/art/voice.cjs. `narr.asked` lists every line the game asked for, muted or not, so a
+ *  headless check (always ?mute) can see which line was asked for without anything being heard. */
+export const narr = { asked: [] as string[], playing: '' };
+let voiceEl: HTMLAudioElement | null = null, next = ''; const said = new Map<string, number>();
+export const talking = () => !!voiceEl && !voiceEl.paused && !voiceEl.ended;
+/** Speaks a line. `again`: seconds before the same line may be said again, so a sea or a species just told is not told twice running. */
+export function say(name: string, again = 180) {
+  narr.asked.push(name); const now = performance.now() / 1000;
+  if (muted() || vol.voice <= 0 || now - (said.get(name) ?? -1e9) < again) return;
+  // An animal or a body never cuts off the story of an origin or a sea: it waits for it (only the latest one waits).
+  if (talking() && /^(origin|sea)_/.test(narr.playing) && /^(beast|plan)_/.test(name)) { next = name; return; }
+  said.set(name, now); hushVoice(); const el = new Audio(`voice/${name}.webm`); el.volume = Math.min(1, vol.voice); voiceEl = el; narr.playing = name;
+  const done = () => { if (voiceEl === el) { voiceEl = null; narr.playing = ''; level(); const n = next; next = ''; if (n) say(n); } };
+  el.onended = el.onerror = done; el.play().then(level, done);
+}
+/** Stops the narrator now. */
+export function hushVoice() { const el = voiceEl; voiceEl = null; narr.playing = ''; next = ''; if (el) { el.onended = el.onerror = null; el.pause(); el.removeAttribute('src'); el.load(); } level(); }
+/** The settings slider moved. */
+export const voiceLevel = () => { if (voiceEl) voiceEl.volume = Math.min(1, vol.voice); if (vol.voice <= 0) hushVoice(); };
