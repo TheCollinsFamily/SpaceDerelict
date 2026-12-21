@@ -471,18 +471,21 @@ export type KitKey = 'sniper' | 'juggler' | 'thunder' | 'bully' | 'field' | 'rio
 export interface Kit { key: KitKey; name: string; need: PartKey[][]; does: string }
 /**
  * Rival parts (round 30): two ways of doing one job, and a body is built round one of them. Adding one takes the other off, DNA back.
- * Round 25 found every body ending alike because nothing competed for a place: the room held every useful part. No pair here is a kit.
+ * Round 25 found every body ending alike because nothing competed for a place: the room held every useful part. No pair here is a kit,
+ * and each pair is two parts of about the same worth for one job (tail against jet and plates against slime were tried first: the bots that
+ * took the weaker side died half again as often, and a lopsided pair is no choice).
  */
 export const RIVALS: [PartKey, PartKey, string][] = [
-  ['tail', 'siphon', 'A body drives with a tail fin or a jet, never both: the muscle round the gut is one or the other.'],
-  ['plate', 'slime', 'Hard plates or a slick skin. Slime will not hold on plates, and plates crack a skin that has to stay soft.'],
+  ['siphon', 'paddle', 'A jet or swimming paddles for the hard stroke: the last segment of the body becomes a nozzle or a pair of oars, not both.'],
+  ['plate', 'valve', 'Plates or a hinged shell. A body grows one kind of armor: plates over the skin or two valves round it.'],
   ['glow', 'pigment', 'A lantern or camouflage. You cannot hide and shine at once.'],
   ['eye', 'lens', 'A compound eye or a camera eye. The brain behind the eye is wired for one kind.'],
   ['gill', 'chamber', 'Feathered gills or a chambered shell: the shell walls off the water the gills would breathe.'],
   ['muscle', 'adrenal', 'Steady strength or panic strength. The panic gland burns what the striking muscle would grow on.'],
-  ['enroll', 'valve', 'Curl up or snap shut. Hinged armor and a hinged shell both need the same hinge.'],
   ['spray', 'ink', 'One gland at the back: acid or ink.'],
   ['leg', 'flaps', 'A walker or a swimmer. Legs drag in open water and flaps are torn on the floor.'],
+  ['gut', 'pouch', 'A branched gut or a brood pouch: the belly is filled with food or with young.'],
+  ['hairs', 'lateral', 'Touch bristles or a pressure line. Both read the water moving, and the nerves along the body serve one of them.'],
 ];
 export const rivalsOf = (k: PartKey) => RIVALS.filter((r) => r[0] === k || r[1] === k).map((r) => ({ k: r[0] === k ? r[1] : r[0], why: r[2] }));
 

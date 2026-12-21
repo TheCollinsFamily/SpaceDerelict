@@ -79,5 +79,5 @@ test('a bite takes health, more on hard than on easy, and enough of them kill', 
 test('a save from before the Ordovician opens, and goes on past the shore', () => {
   const a = new Sim(newGenome('arrow'), 'normal'); a.tier = 7; a.sites = [0, 1, 0, 1, 0, 1, 0, 0]; const old = JSON.parse(JSON.stringify(a.save())); old.done = true;
   const s = Sim.load(old); assert.equal(s.tier, 7); assert.ok(s.T.title); assert.equal(s.done, false); s.terrorIn = 9999; s.gain(1e4, true); for (let i = 0; i < 4000 && !s.ashore; i++) { s.me.hp = s.me.st.hp; s.step(1 / 60, { dx: 0, dy: -1, dash: false, shock: false }); }
-  assert.ok(s.ashore, 'reaches the shore again'); s.onward(); assert.ok(s.fork); s.go(s.fork![0]); for (let i = 0; i < 600; i++) s.step(1 / 60, { dx: 1, dy: 0, dash: false, shock: false }); assert.equal(s.tier, 8); assert.ok(s.npcs.length > 40);
+  assert.ok(s.ashore, 'reaches the shore again'); s.onward(); assert.ok(s.fork); s.go(s.fork![0]); for (let i = 0; i < 600; i++) s.step(1 / 60, { dx: 1, dy: 0, dash: false, shock: false }); assert.equal(s.tier, 8); assert.ok(s.npcs.length > 20, 'the new age is alive: ' + s.npcs.length); // 30 to 128 after ten seconds in 40 tries (round 30); 40 failed 1 in 6
 });

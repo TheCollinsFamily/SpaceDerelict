@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion — trailer for Steam</title>
+<style>
+body{font:17px/1.5 Georgia,serif;background:#0c1a22;color:#e8dcc0;max-width:1100px;margin:30px auto;padding:0 20px}
+h1{font-size:30px;margin:0 0 6px}h2{margin-top:36px;border-bottom:1px solid #345;padding-bottom:4px}
+.short{background:#14303c;padding:14px 18px;border-radius:8px}
+video{width:100%;border-radius:8px;background:#000}
+table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid #234;vertical-align:middle;text-align:left}
+td img{width:260px;border-radius:4px;display:block}.ok{color:#8fdc8f}.wait{color:#f0c060}
+ol li{margin:8px 0}
+</style></head><body>
+<h1>Steam trailer: Evolution: Cambrian Explosion</h1>
+<div class="short">
+<b>Short version.</b> A 66-second trailer, made from the real game playing itself (no mock-ups), opening on the game's own intro film.
+It is <b>not on Steam yet</b>: you said to show you first. Once you OK it, it goes up on the store page as the first video, shown before the screenshots.
+<br><br>Press play below. It has sound (the films' own sea sounds, no music, no voice); nothing plays until you press play.
+</div>
+
+<h2>The trailer</h2>
+<video controls preload="metadata" poster="stills/at-12.5.jpg" src="evolution-trailer.mp4"></video>
+<p>Full quality (1080p, 84 MB): <code>C:\Users\Merry\dev\space-derelict\games\arms-race\promo\trailer\evolution-trailer.mp4</code><br>
+Copy for the Steam upload (720p, 9.6 MB; Steam re-encodes anyway): <code>C:\Users\Merry\dev\space-derelict\games\arms-race\promo\trailer\evolution-trailer-steam-upload-720p.mp4</code></p>
+
+<h2>What it shows, shot by shot</h2>
+<table>
+<tr><th>Time</th><th>Picture</th><th>Words on screen</th><th>Where it comes from</th></tr>
+<tr><td>0:00</td><td><img src="stills/at-4.jpg"></td><td>(none)</td><td>The game's intro film, first 11 seconds</td></tr>
+<tr><td>0:11</td><td><img src="stills/at-12.5.jpg"></td><td>545 million years ago, something grew teeth.</td><td>Title card: key art and logo; the line is the store page's first line</td></tr>
+<tr><td>0:14</td><td><img src="stills/at-16.jpg"></td><td>Start as a real Cambrian animal.</td><td>Gameplay, Chengjiang sea</td></tr>
+<tr><td>0:19</td><td><img src="stills/at-20.5.jpg"></td><td>Eat what you can catch.</td><td>Gameplay, Emu Bay</td></tr>
+<tr><td>0:23</td><td><img src="stills/at-26.jpg"></td><td>Hide from what can catch you.</td><td>A giant passing over (the game's terror moment)</td></tr>
+<tr><td>0:29</td><td><img src="stills/at-30.jpg"></td><td>Take the parts of what you kill.</td><td>Gameplay, Burgess Shale</td></tr>
+<tr><td>0:34</td><td><img src="stills/at-34.jpg"></td><td>Rebuild your body.</td><td>The body editor (slow push-in on the store screenshot)</td></tr>
+<tr><td>0:38</td><td><img src="stills/at-38.5.jpg"></td><td>The sea evolves back.</td><td>Gameplay, Marble Canyon</td></tr>
+<tr><td>0:43</td><td><img src="stills/at-43.jpg"></td><td>25 real fossil seas.</td><td>Gameplay, the last Cambrian sea</td></tr>
+<tr><td>0:47</td><td><img src="stills/at-47.5.jpg"></td><td>204 real species.</td><td>Gameplay, Fezouata</td></tr>
+<tr><td>0:51</td><td><img src="stills/at-52.5.jpg"></td><td>Outgrow your hunters.</td><td>A giant's arms reaching in (the drowned crater)</td></tr>
+<tr><td>0:57</td><td><img src="stills/at-58.jpg"></td><td>Until the ice.</td><td>Gameplay, the ice age sea</td></tr>
+<tr><td>1:01</td><td><img src="stills/at-63.5.jpg"></td><td>Wishlist now on Steam</td><td>End card</td></tr>
+</table>
+
+<h2>Checks</h2>
+<ul>
+<li class="ok">Decodes start to end, both copies; 1920x1080 and 1280x720, 30 frames a second.</li>
+<li class="ok">No silent gap anywhere; loudness normalised to the level YouTube and Steam use.</li>
+<li class="ok">The numbers on screen (204 species, 25 seas) match the store text and the game's data.</li>
+<li class="wait">Sound not heard by me (agents never play sound on this computer): you will be the first to hear it.</li>
+<li class="wait">The game's health and DNA bars show at the bottom of each gameplay shot; that is normal for Steam trailers (it proves it is real play).</li>
+</ul>
+
+<h2>Yours to decide</h2>
+<ol>
+<li>Is it OK to put this on the Steam page as it is? If yes, I upload it, set it to show first, and publish the page change.</li>
+<li>If you want changes (different words, different order, shorter, music), say which and I recut it; a recut takes about two minutes.</li>
+</ol>
+<p style="opacity:.6;font-size:14px">For an engineer or an AI: rebuild with <code>node tools/build.cjs &amp;&amp; node tools/trailer-shots.cjs &amp;&amp; python tools/trailer.py</code> in the game folder; notes in promo/STEAM-PAGE.md.</p>
+</body></html>
