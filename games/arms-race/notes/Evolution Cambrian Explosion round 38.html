@@ -23,8 +23,86 @@ change was invisible on an animal that had never mated, which was most of a kid'
 ancestors, with what helped each one live, under the sea where it happened.
 <br><br>Also done: the campaign opens in the Cambrian for a first-time player, then goes to the past ("How did we get here?"). The origin cards have
 pictures. Escape now pauses the past. The cell stage is rebuilt the way you described, and after your screenshot every cell in it is repainted. The big hunter cells can now be got from behind, killed, and eaten. A narrator reads the origins, every sea and every species.
-<br><br><b>Tests: 165 of 165, then 165 of 165</b>, two full runs back to back on the final code. Tested in a headless browser and by the bots, not yet started from the desktop launcher.
+<br><br><b>Your follow-up on the cell stage</b> (the zoom, the division, the burst, the hunter fight, the water) is <a href="#r39">the first section below</a>, with a whole hunter kill frame by frame.<br><br><b>Tests: 165 of 165, then 165 of 165</b>, two full runs back to back on the final code. Tested in a headless browser and by the bots, not yet started from the desktop launcher.
 </div>
+
+<h2 id="r39">Your follow-up: the cell stage at the zoom you play (round 39)</h2>
+<div class="lead">
+<b>The short version.</b> Every picture in this section is a whole 1600 x 900 game screen at the normal play camera, no close-ups.
+<ul>
+<li><b>Zoom: works.</b> Your cell was about 120 px across. It is now about 230 px, or 300 px with a shell, so the painting, cilia and shell read. The camera follows your growth slowly, so you see yourself swell after a kill. Hunters out of view get a soft red mark at the screen edge, beating faster when one comes for you.</li>
+<li><b>Division: works.</b> It is one body pinching in two through a narrowing waist, not two pictures stacked.</li>
+<li><b>Burst: works.</b> The shard ring is gone. The hunter tears open at the back where you bit it, flaps peel back, and an amber cloud and its food spill out.</li>
+<li><b>The fight: works, tuned with a kid bot.</b> The hunter turns to face you at a set speed and swims only where it faces. It glows red while it hunts you. It winds up (mouth flaring) and lunges only when it faces you and is close. After a lunge it is slow and barely turns, which is your opening. Each chomp on its back jolts and squashes it, sends a pulse through it, dents your cell, splashes droplets and shakes the screen a little. It stuns it for a moment too, so staying on its back is how you win. About five chomps kill it.</li>
+<li><b>Payout: works.</b> A kill spills more food, and you grow about 20% in radius in the next 6 seconds as you eat it (frames 9 to 12 below).</li>
+<li><b>Depth: works.</b> The mat is blurred and moves slowest. Over it: haze, swaying soft light beams, distant out-of-focus cells, marine snow drifting at two depths, and blurred specks near the lens moving faster than the world. No hard edges or seams.</li>
+</ul>
+<b>Tests:</b> the cell and cell-stage tests pass (17 of 17), and a new test keeps the kid kill rate between 30% and 92%. The pilot that plays the cell stage got stuck in 3 of 40 games with the new hunter (circling a small one it could never catch). It now gives up on a chase after 8 seconds: 0 of 140 stuck. The full 165-test suite was not run again for this follow-up; it ran twice on the code before it (section 6).
+</div>
+
+<h3>How often a kid kills a hunter in the first 3 minutes</h3>
+<p>The kid bot sees only what is on screen at the new camera. It decides every 0.2 s (a kid's reaction), aims with up to 20 degrees of error, goes round the side when it is in front of the hunter, and panics into a dash half the time a lunge comes at it. 120 kids a row, 3 minutes each.</p>
+<table>
+<tr><th>Hunter</th><th>Kids who met one and killed one</th><th>First kill (median)</th><th>Bites taken a game</th><th>Deaths a game</th></tr>
+<tr><td>Before (old hunter)</td><td class="no">19%</td><td>81 s</td><td>39</td><td>3.2</td></tr>
+<tr><td>Turns at 1.2 rad/s</td><td>71%</td><td>44 s</td><td>2.0</td><td>0.01</td></tr>
+<tr><td><b>Turns at 1.45 rad/s (chosen)</b></td><td class="yes">56%</td><td>82 s</td><td>3.0</td><td>0.03</td></tr>
+<tr><td>Turns at 1.7 rad/s</td><td>47%</td><td>96 s</td><td>4.0</td><td>0.05</td></tr>
+</table>
+<p><b>Why 1.45:</b> about half the kids win their first fight, and every kid gets bitten a few times, so it stays tense without killing them. The old hunter killed a kid three times in three minutes: it bit whenever you touched its front, it spun on the spot, and it never stopped to recover. The old numbers are measured with the same kid bot on the code from before this round.</p>
+
+<h3>One whole hunter kill at normal zoom (frames 0.2 s apart unless noted)</h3>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+<figure><img src="round 38/r39/kill/kill-01.jpg"><figcaption>1. It has seen you: red glow, mouth turning your way (0.4 s)</figcaption></figure>
+<figure><img src="round 38/r39/kill/kill-02.jpg"><figcaption>2. Wind-up: it draws back and the mouth flares (0.8 s)</figcaption></figure>
+<figure><img src="round 38/r39/kill/kill-03.jpg"><figcaption>3. The lunge: a straight dash it cannot steer (1.2 s)</figcaption></figure>
+<figure><img src="round 38/r39/kill/kill-04.jpg"><figcaption>4. Dodged: you swim round its side while it recovers (1.6 s)</figcaption></figure>
+<figure><img src="round 38/r39/kill/kill-05.jpg"><figcaption>5. Swimming round behind it (2.0 s)</figcaption></figure>
+
+<figure><img src="round 38/r39/kill/kill-07.jpg"><figcaption>7. On its back: it flinches, squashes and pales at each chomp (2.4 s)</figcaption></figure>
+<figure><img src="round 38/r39/kill/kill-08.jpg"><figcaption>8. The last chomp (2.8 s)</figcaption></figure>
+<figure><img src="round 38/r39/kill/kill-09.jpg"><figcaption>9. It tears open at the back and spills (3.0 s)</figcaption></figure>
+<figure><img src="round 38/r39/kill/kill-10.jpg"><figcaption>10. You swallow the spill (3.2 s)</figcaption></figure>
+<figure><img src="round 38/r39/kill/kill-11.jpg"><figcaption>11. Swelling as you eat (3.6 s)</figcaption></figure>
+<figure><img src="round 38/r39/kill/kill-12.jpg"><figcaption>12. Radius 22 to 27 in two seconds (4.2 s)</figcaption></figure>
+<figure><img src="round 38/r39/kill/kill-13.jpg"><figcaption>13. Grown; the view eases out (5.2 s)</figcaption></figure>
+</div>
+
+<h3>Zoom</h3>
+<div class="pair">
+<figure class="before"><span class="tag">YOUR SCREENSHOT</span><img src="round 38/art/collins-screenshot.png"><figcaption>Your screenshot: the old flat drawing, an off-centre shell ring, a ghost cell.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r39/a-play.jpg"><figcaption>Normal play now: the cell about 230 px across, the shell and hairs readable.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r39/b-play.jpg"><figcaption>Normal play before this round.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r39/a-play.jpg"><figcaption>Normal play now.</figcaption></figure>
+</div>
+<h3>The hunter coming for you</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r39/b-hunter.jpg"><figcaption>Before: a hunter near you looks the same hunting or not.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r39/a-hunter.jpg"><figcaption>Now: it glows red at the screen edge while it hunts you.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r39/b-bite.jpg"><figcaption>Before: a bite from behind, nothing hits.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r39/a-bite.jpg"><figcaption>Now: you chomp it from behind; it squashes, pales and glows where you bit.</figcaption></figure>
+</div>
+<h3>Division</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r39/b-division.jpg"><figcaption>Before: two circles overlapping for a second.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r39/a-division.jpg"><figcaption>Now: one body with a waist, pinching in two.</figcaption></figure>
+</div>
+<div class="pair"><figure class="after"><span class="tag">AFTER</span><img src="round 38/r39/a-division-2.jpg"><figcaption>The two daughter cells just after the pinch.</figcaption></figure></div>
+<h3>The burst</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r39/b-burst.jpg"><figcaption>Before: a ring of arc shards, like a menu.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r39/a-burst.jpg"><figcaption>Now: torn open at the back, flaps peeling, the amber insides and food spilling out.</figcaption></figure>
+</div>
+<h3>First life, same camera</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r39/b-first.jpg"><figcaption>Before.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r39/a-first.jpg"><figcaption>Now.</figcaption></figure>
+</div>
+<p class="dim">Still weak: the food vacuoles inside you while you eat a spill read as orange marbles. First life's backdrop is darker and hazier than the cell's. The amoeba's mark at the screen edge is a small grey star.</p>
 
 <h2>Scoreboard</h2>
 <table>

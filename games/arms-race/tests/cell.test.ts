@@ -73,7 +73,7 @@ test('a big hunter bites with its front; got from behind, it is killed and spill
 
 test('a kid can get behind the big hunter and kill it in the first minutes, but not every time', () => {
   // Round 39, Collins: "How often does a kid actually get behind a hunter and kill it in the first few minutes? If it's rare, tune the hunter's turning speed until it's winnable but tense."
-  // Measured on 120 kids at turn 1.45: 60% of those who met one killed one in 3 minutes (1.4: 87%; 1.5: 51%; 1.6: 39%; the old 2.2: 12%). 36 kids here, so the band is wide.
+  // Measured on 120 kids who react only to what is on screen at the round 39 camera: at turn 1.45, 56% of those who met one killed one in 3 minutes, first kill at 82 s, 3 bites taken (1.2: 71%; 1.7: 47%). Before round 39: 19%, with 39 bites taken and 3.2 deaths a kid. 36 kids here, so the band is wide.
   const o = kidCell(36, 3); console.log(told(o)); const rate = o.killedOne / Math.max(1, o.met);
   assert.ok(o.met >= 25, 'kids never meet a hunter: ' + o.met); assert.ok(rate >= 0.3, 'too hard to kill: ' + rate); assert.ok(rate <= 0.92, 'no tension, every kid kills it: ' + rate);
   assert.ok(o.hurt / o.kids >= 0.5, 'it never bites anyone'); assert.ok(o.grow.length === 0 || o.grow.reduce((a, b) => a + b, 0) / o.grow.length > 0.08, 'eating the spill does not show on the cell');
