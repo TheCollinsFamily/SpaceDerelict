@@ -426,3 +426,11 @@ Fixed on the way: `askMate` no longer opens while `sim.fork` (the 1.9 s crossing
 - **Fix:** `ending()` grows the slots left to right (92 x 64 to 162 x 114) and gives the last body 330 x 220 at the right. Each body's length
   is cut to fit its slot by how far its shell reaches (`shellBox`), and the slot clips the rest; pixels cannot be read back because the game
   runs from file:// in the desktop app. The walk's history is now designed per sea (`armsrace.design()`).
+
+## Rounds 28 and 29: the walk answers late screens; no sea twice (2026-12-21)
+
+- 28: `tools/walk.cjs` `mode('play')` answers a mutation choice or the mate question that opened after the step that caused it (3 stops in 6
+  walks before, 0 in 4 after). Test tool only.
+- 29: `Sim.weather` padded every run's choice to three by repeating the first place, with the same ruler when that place had no other; 35% of
+  choices showed one place and ruler twice (`tests/ways.ts`, `node tools/tune.cjs ways`). Now it pads only with a place and ruler not yet
+  offered, from any of the next places, and otherwise shows two (20% of choices). 136/136.

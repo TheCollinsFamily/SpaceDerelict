@@ -74,10 +74,10 @@ His alone: the Steam fee, anything published to Steam, and the name.
   look alike at a glance (the same skin and colour, a capsule outline, parts too small to read)? Change the biggest one (outline and colour
   following the body's real build, parts drawn bigger), then shoot the same three runs again and ask a fresh reader whether they differ."
 
-- [ ] **W2. The walk's flaky waits** (round 27: `tools/walk.cjs` stopped 3 times in 6 at "waited for play, still draft/ask", once under load)
+- [x] round 28 **W2. The walk's flaky waits** (round 27: `tools/walk.cjs` stopped 3 times in 6 at "waited for play, still draft/ask", once under load)
   "Find which step waits for play while a mutation choice or a question can still open, and make it answer them like `mode()` does for films."
 
-- [ ] **D2. The same sea twice in one choice** (round 26: `54-ways`, The Substrate War twice, same ruler, only the weather differs) "A choice
+- [x] round 29 **D2. The same sea twice in one choice** (round 26: `54-ways`, The Substrate War twice, same ruler, only the weather differs) "A choice
   of three from two places must not show the same place and ruler twice; make the third differ by ruler or show two."
 
 - [ ] **K2. Cards over fights** (round 26: `24-giant-*`, the "Deep memory" unlock card lands on a giant fight; the walk's health reads
@@ -184,3 +184,5 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - 2026-12-21 04:20, round 25 (V2): three causes tested with `tools/tune.cjs builds`. Bot habit: a random-order shopper (27 runs) is as alike (0.50). DNA: median 13,590 unspent at the end; scaling DNA from food down by sea (to a fifth) left 5,056 and likeness 0.55, so it was taken out. Cause: nothing competes (bodies end at room, 34). No rule changed. New V3 (exclusive parts), U (DNA that buys nothing).
 - 2026-12-21 05:20, round 26 (C, the critic): a fresh reader saw only 31 screenshots and STEAM-PAGE.md. Top problem, their words: the creature always looks like the same blue pill, so rebuilding never shows. Real faults: the same sea twice in one choice; an unlock card over a giant fight. Also fixed: the mate question could open during the crossing swim (`!sim.fork`); deck.cjs reaches the sea choice again. Screens retaken. 135/136 (giants by chance). New P1, D2, K2, G2 at the top.
 - 2026-12-21 06:30, round 27 (P1): the critic's "blue pill" came from (1) a stale `40-end.jpg` no tool makes any more (removed), (2) the walk filling a lineage with ten copies of one body (now each step designed for its own sea with `armsrace.design()`), (3) the end line-up drawing every body 80-136 px long. Real final bodies of 9 runs drawn large (`tools/lineup.cjs`) differ a lot. The line now grows left to right and the last body stands three times as large, each fitted to its slot by its shell's reach (pixels cannot be read: file://). 135/136 under load (First Life test, passes alone in 2.8 s); walk clean alone. New W2.
+- 2026-12-21 08:00, round 28 (W2): the walk's `mode('play')` now answers a late mutation choice (first pick) or mate question (No); 4 walks of 4 clean (3 stops in 6 before).
+- 2026-12-21 08:20, round 29 (D2): `weather()` padded a choice to three with the first site again, the same ruler when it had no other: 700 of 2,000 choices (35%) showed a place and ruler twice (`node tools/tune.cjs ways`). Now padded only with an unused place and ruler, else two are shown: 0 duplicates, 400 of 2,000 choices of two. 136/136, walk clean. Page: `notes/Evolution Cambrian Explosion round 29.html` (rounds 28 and 29).

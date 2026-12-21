@@ -990,7 +990,8 @@ export class Sim {
   left() { const t = this.t, r = this.run!; if (t.sea < 80 && this.tier > 0) this.feat('fast'); if (!t.wounded && this.tier > 0) this.feat('clean'); if (++t.alone >= 3) this.feat('alone'); if (this.cond === 'hunted') this.lay1(); if (this.tier === SHORE) this.feat('shore'); r.n.seas = this.tier + 1; }
   /** Every way on has its own weather. With one place to go there are still two years to choose from. */
   weather(opts: Way[]) {
-    for (let i = 0; opts.length < 3 && i < 2; i++) { const t = SITES[this.tier + 1][opts[0].site], g = t.giants.filter((x) => !opts.some((o) => o.giant === x)); opts.push({ site: opts[0].site, giant: g.length ? pick(g) : opts[0].giant }); }
+    /* Padded to three only with a place and ruler not already offered (round 29: the same sea and ruler twice, only the weather apart, read as a mistake). */
+    for (let i = 0; opts.length < 3 && i < 2; i++) { const free = SITES[this.tier + 1].flatMap((t, site) => t.giants.filter((x) => !opts.some((o) => o.giant === x && o.site === site)).map((giant) => ({ site, giant }))).filter((w) => !opts.some((o) => o.giant === w.giant)); if (!free.length) break; opts.push(pick(free)); }
     const hard = this.run!.level >= 7, bag = CONDS.filter((c) => !(hard && c.easy)).map((c) => c.key); for (const o of opts) { const want = random() < 0.4, kind = bag.filter((k) => !!COND[k].easy === want); o.cond = pick(kind.length ? kind : bag); bag.splice(bag.indexOf(o.cond), 1); }
   }
   /** Can this line have that mutation? */
