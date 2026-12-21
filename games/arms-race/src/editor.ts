@@ -4,7 +4,7 @@
  * thinner there; the end of the ruler makes it longer.
  */
 import { ANSWER, AnswerKey, BEAST, costOf, GROUPS, KITS, kitsOf, MEMORY, PART, PARTS, PartKey, Placed, PLAN, POWER, SCALE, SIZES } from './data';
-import { addPart, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, oval, refuses, room, settle, Sim, skin, sockets, segCap, segCost, socketS, spotFor, stats, taken, works } from './sim';
+import { addPart, CROWD, live, roomFor, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, oval, refuses, room, settle, Sim, skin, sockets, segCap, segCost, socketS, spotFor, stats, taken, works } from './sim';
 import { drawBeast, drawBody, drawPart, dyeOf, icon, pic, preload, SKIN_ART, straight } from './draw';
 import { SHAPES, shapeOf } from './shapes';
 import { BODY_PLANS, Build, BUILDS, buildOf, LAYERS, missing, planOf } from './bodies';
@@ -140,6 +140,7 @@ export class Editor {
   // ── Panels ─────────────────────────────────────────────────────────────────
   cards() {
     const gone = this.s.kinds >= this.s.memory ? this.s.fading() : undefined; $('ed-mem').innerHTML = gone ? `Your line is full. The next new part replaces <b>${PART[gone].name}</b>, the longest unused.` : `Your line remembers ${Math.min(this.s.kinds, this.s.memory)} of ${this.s.memory} kinds of part.`;
+    { const n = live(this.g).length, room = roomFor(this.s.tier), over = n - room; $('ed-mem').innerHTML += over > 0 ? ` <b class="weak">${n} parts, room for ${room}: ${Math.round(over * CROWD * 100)}% slower.</b>` : ` ${n} of ${room} parts before the body is crowded.`; }
     const box = $('ed-parts'); box.innerHTML = '';
     for (const grp of GROUPS) {
       const h = document.createElement('h3'); h.textContent = grp; box.append(h); const row = document.createElement('div'); row.className = 'row'; box.append(row);

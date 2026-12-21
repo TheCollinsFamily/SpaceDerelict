@@ -392,3 +392,12 @@ while the pilot, which logs only between actions, wrote nothing. No game change.
   The frame loop's catch-all waits for it. A save loaded at a choice still opens it at once.
 - **After:** 2.1 s of swimming; the choice opens with its pictures loaded. The new sea's background still crossfades from the old one over 3 s
   (by design, kept). Page: `notes/Evolution Cambrian Explosion round 23.html`.
+
+## Twenty-fourth round: room on a body (2026-12-21)
+
+- **Observation** (`node tools/tune.cjs builds 2 1`, `tests/builds.ts`): 18 whole runs ended carrying 28.7 kinds of part each, ten of them on
+  every body; two bodies shared 0.59 of their kinds. A part past ten cost 0.3% speed, so carrying everything was free.
+- **Fix:** `roomFor(tier) = 14 + 2 * tier`; every part past it adds `CROWD = 0.03` drag. The editor's memory line says "n of room parts
+  before the body is crowded", red with the speed lost when over. `Bot.design` stops at the room.
+- **After:** likeness 0.52, six parts on every body, 14 of 18 runs won (13 before); tests 136/136, fair 14/16 (15/16 before).
+  12 + 2t at 0.035 reached 0.48 but the fair player fell to 10/16, so it was not kept. Still open: V2 (parts that are a real choice).

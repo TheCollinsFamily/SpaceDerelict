@@ -68,7 +68,11 @@ His alone: the Steam fee, anything published to Steam, and the name.
   something you SWIM through (the water, the light and the life changing round you over a few seconds, the years counting on the
   screen), with the film and the age screen as reward, not as a wall. Fix the worst span; frame it again."
 
-- [ ] **V. Does every run end with the same body?** (round 20: in the test, every automatic run ends with exactly 38 kinds of part,
+- [ ] **V2. Parts that are a choice.** (round 24: with the room rule, 5 or 6 parts are still on every final body; likeness 0.52) "Read
+  `node tools/tune.cjs builds 2 1`. Try one of: parts that rule each other out on one body (shell or speed, venom or plates), or seas whose
+  parts are only had there. Keep the fair player's wins within 2 of 16 of today's and the likeness under 0.45."
+
+- [x] round 24 **V. Does every run end with the same body?** (round 20: in the test, every automatic run ends with exactly 38 kinds of part,
   whatever animal it started as; Everything is Crab's buyers left over "only three builds work", about 600 votes) "Run 16 Extinction runs
   with bots from different first animals and write down, per run, the parts held at the end, the mutations and the main way it killed.
   How many distinct builds are there really? If most runs end owning the same set, make what you carry a choice you give up (a cap on
@@ -150,3 +154,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - 2026-12-21 00:50, round 21 (L): `tools/stranger.cjs`, ten real-time minutes as a newcomer. The default Arrow Worm, swimming at plants it cannot eat, stalled 369 s and never laid eggs; the game never said its mouth eats only meat. Added "not food for you" at the mouth and a one-time hint naming what the mouth eats. Same ten minutes after: third sea, 13 generations, longest quiet 35 s. New W (the Hatch wait); the giant knife-edge added to B. 135/136 tests (giants, by chance), walk clean.
 - 2026-12-21 01:20, round 22 (W): `tools/hatch.cjs`, five fresh profiles with the intro watched: Hatch to the draft takes 0.36 to 0.51 s (37 files, 60 KB). The 30 s in round 21 was the pilot: a Playwright click hung for its 30 s default and the pilot only logs between actions. No game change; every click in `tools/stranger.cjs` now gives up after 3 s and logs it.
 - 2026-12-21 02:10, round 23 (A): `tools/crossing.cjs` frames a crossing at 4 a second. The choice cut in 0.26 s after the last bite, its pictures blank for 0.5 s. Now `Sim.crossT` (set by the screen only, never by bots): 1.9 s more swimming, unhurtable, with "You have outgrown <sea>", a sound and a ring; the choice then opens whole. 135/136 (giants by chance), walks clean. Page: `notes/Evolution Cambrian Explosion round 23.html` (rounds 22 and 23).
+- 2026-12-21 03:20, round 24 (V): `node tools/tune.cjs builds` (18 runs, 2 per first animal). Before: 28.7 kinds a body, likeness 0.59, 10 parts on all 18. Each part cost 0.3% speed. Now `roomFor(tier) = 14 + 2 * tier`, 3% speed per part past it, shown in the editor; the bot stops at the room. After: likeness 0.52, 6 parts on all, wins 14/18 (13 before), fair 14/16. A stricter 12+2t at 3.5% gave 0.48 but fair fell to 10/16: not kept. 136/136. New V2.

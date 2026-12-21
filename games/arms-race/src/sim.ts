@@ -40,6 +40,8 @@ export const live = (g: Genome): Placed[] => g.first ? g.parts.length ? [...bega
 /** Without the organs it has only borrowed. */
 export const bare = (g: Genome): Genome => { const n = cloneGenome(g); n.parts = n.parts.filter((p) => !p.loan); return n; };
 /** Segments: how many a body can have, and what so many cost. */
+/** Round 24: how many parts a body carries before each one more costs real speed; past it you give something up. */
+export const roomFor = (tier: number) => 14 + 2 * tier, CROWD = 0.03;
 export const segCap = (tier: number) => min(8, 3 + tier), segCost = (n: number) => 18 * n + 6 * n * (n - 1);
 /** The plain oval that follows the first animal, with the same abilities, now as parts. */
 export const oval = (g: Genome, tier: number): Genome => { if (!g.first) return settle(bare(g), tier); const n = bare(g); delete n.first; n.parts = JSON.parse(JSON.stringify(began(g).born)); const coat = COAT[began(g).id]; if (coat) n.skin = coat; return settle(n, tier); };
@@ -102,7 +104,7 @@ export function stats(g: Genome, tier: number): Stats {
   const syrup = SYRUP[tier] ?? 0.26, thin = THIN[tier] ?? 1, rear = (p: Placed) => p.s < 0.34 ? 1 : 0.35, front = (p: Placed) => p.s > 0.5 ? 1 : 0.5;
   const flag = (pw('flagellum', rear) * 44 + pw('fluke', rear) * 120) * syrup / (pw('fluke') ? syrup : 1), cil = pw('cilia') * 24 * syrup, tail = pw('tail', rear) * 60 * thin, flap = pw('flaps') * 30 * thin, rib = pw('ribbon') * 16 * max(0.7, thin), bri = pw('bristle') * 15, oar = pw('paddle') * 68 * thin * thin, float = pw('chamber');
   const girth = g.first ? 1 : g.girth.reduce((a, v) => a + v, 0) / 5 * (0.5 + 0.5 * g.len);
-  const drag = (float ? 0.5 : 1) * (pw('spine') * 0.011 + pw('plate') * 0.022 + pw('helmet') * 0.02 + (girth - 1) * 0.3 + (parts.length > 10 ? 0.003 * (parts.length - 10) : 0));
+  const drag = (float ? 0.5 : 1) * (pw('spine') * 0.011 + pw('plate') * 0.022 + pw('helmet') * 0.02 + (girth - 1) * 0.3 + (parts.length > 10 ? 0.003 * (parts.length - 10) : 0) + CROWD * max(0, parts.length - roomFor(tier)));
   const mouths = parts.filter((p) => PART[p.k].group === 'Mouths'), plant = mouths.some((p) => eats(p, 'plant')), meat = mouths.some((p) => eats(p, 'meat')), hunts = mouths.some((p) => biteOf(p)), graze = plant && !meat && !hunts, segs = g.segs ?? 0;
   // A gut for leaves and a gut for flesh are two guts. A line that began on both is used to it, and a long branched one makes up for some of it.
   const split = plant && meat ? max(0, (began(g).diet === 'both' ? 0.12 : 0.27) - 0.035 * pw('gut')) : 0, brawn = min(1.8, 1 + 0.11 * pw('muscle'));
@@ -1071,7 +1073,7 @@ export class Bot {
     // Room first when there is plenty to put in it, then something to fight with: whatever the line has found.
     while ((g.segs ?? 0) < segCap(t) && left > 80 + 35 * (g.segs ?? 0)) { const n = g.segs ?? 0; left -= segCost(n + 1) - segCost(n); g.segs = n + 1; g.len += 0.06; }
     const guns = (Object.keys(GUNS) as PartKey[]).filter((k) => s.parts.has(k) && !have(k)).sort(() => random() - 0.5).slice(0, 2); order.splice(4, 0, ...guns.map((k): [PartKey, number, number, number, -1 | 0 | 1] => [k, t < 2 ? 1 : 2, k === 'club' ? 0.1 : 0.7, 1, PART[k].belly ? 1 : -1])); order.splice(9, 0, ['muscle', 1, 0.5, 1, 1], ['valve', 1, 0.5, 1, -1]);
-    for (const [k, size, at, n, side] of order) if (s.parts.has(k) && left >= costOf(k, size) && have(k) < n && addPart(g, t, k, size, at, side)) { left -= costOf(k, size); if (FORMS[k]) g.parts[g.parts.length - 1].f = floor(random() * 3); }
+    for (const [k, size, at, n, side] of order) if (g.parts.length < roomFor(t) && s.parts.has(k) && left >= costOf(k, size) && have(k) < n && addPart(g, t, k, size, at, side)) { left -= costOf(k, size); if (FORMS[k]) g.parts[g.parts.length - 1].f = floor(random() * 3); }
     return g;
   }
   /** A mutation it can use at once: one that completes a pair first, else any of them. */
