@@ -199,3 +199,6 @@ nav .jump { font-size: .85em; opacity: .7; margin: .6em 0 -.2em; }
 #deep-ui .origins button { background: linear-gradient(180deg, rgba(10, 40, 46, 0) 0, rgba(10, 40, 46, .35) 3.4em, rgba(10, 40, 46, .93) 6.6em, rgba(10, 40, 46, .97) 100%), var(--pic) center top / 100% auto no-repeat, rgba(10, 40, 46, .95); padding-top: 4.4em; }
 #deep-ui .origins button b { text-shadow: 0 2px 6px #000, 0 0 2px #000; } .origins span { -webkit-line-clamp: 4; }
 #deep-ui .origins button[data-o]:hover, #deep-ui .origins button[data-o]:focus-visible { background: linear-gradient(180deg, rgba(20, 70, 78, 0) 0, rgba(20, 70, 78, .3) 3.4em, rgba(20, 70, 78, .93) 6.6em, rgba(20, 70, 78, .97) 100%), var(--pic) center top / 100% auto no-repeat, rgba(20, 70, 78, .95); }
+
+/* Round 38: the one short line a 7-year-old reads first; the longer line under it is for whoever wants more. */
+#m-text p.kid { font-size: 1.5em; color: #ffe9b8; margin: .25em 0; } #f-chose p.kid { font-size: 1.2em; color: #ffe9b8; margin: .2em 0; } #f-chose p.long { font-size: .85em; opacity: .75; }

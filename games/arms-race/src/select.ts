@@ -28,7 +28,7 @@ export const seenHue = (g: Genome) => wrap((SKIN_HUE[g.skin ?? ''] ?? SKIN_HUE[g
 /** A colour's everyday name. */
 export const hueName = (h: number) => { h = wrap(h); return h < 15 || h >= 345 ? 'red' : h < 32 ? 'orange-brown' : h < 52 ? 'sandy brown' : h < 72 ? 'olive' : h < 150 ? 'green' : h < 172 ? 'sea green' : h < 235 ? 'blue' : h < 275 ? 'deep blue' : h < 315 ? 'violet' : 'pink'; };
 
-export interface Picked { hue: number; moved: number; place: string; colour: string; line: string; short: string; why: string }
+export interface Picked { hue: number; moved: number; place: string; colour: string; line: string; short: string; why: string; /** One short line a 7-year-old can read. */ kid: string }
 /**
  * Where the line lived in this sea (floor or water) and how often hunters found it decide its colour: it moves toward that place's
  * colour, 30 degrees plus 4 for each bite (up to 70) a sea, and not at all when it already matches (within 12).
@@ -37,19 +37,24 @@ export function camouflage(g: Genome, bg: string, floor: boolean, bites: number)
   const s = SEA[bg] ?? [195, 40, 0.3], onFloor = floor && s[2] >= 0.08, target = onFloor ? s[1] : s[0], now = seenHue(g), d = arc(now, target);
   const place = onFloor ? `the ${hueName(target)} floor` : `the ${hueName(target)} water`, step = Math.abs(d) < 12 ? 0 : Math.sign(d) * Math.min(Math.abs(d), 30 + 4 * Math.min(bites, 10));
   const hue = ((g.hue + step + 540) % 360) - 180, colour = hueName(now + step), seen = bites ? `Hunters found you ${bites} ${bites === 1 ? 'time' : 'times'} here.` : 'Hunters here hunt by sight.';
-  if (!step) return { hue: g.hue, moved: 0, place, colour, short: 'colour kept', why: `already matched ${place}`, line: `${seen} Your colour already matched ${place}, so the young that kept it lived, and it stayed.` };
-  return { hue, moved: step, place, colour, short: `more ${colour}`, why: onFloor ? `hid on ${place}` : `hid in ${place}`, line: `${seen} Your young that looked more like ${place} were seen less, and lived. Your line is turning ${colour}.` };
+  if (!step) return { hue: g.hue, moved: 0, place, colour, short: 'colour kept', why: `already matched ${place}`, kid: `You already matched ${place}, so you hid well.`, line: `${seen} Your colour already matched ${place}, so the young that kept it lived, and it stayed.` };
+  return { hue, moved: step, place, colour, short: `more ${colour}`, why: onFloor ? `hid on ${place}` : `hid in ${place}`, kid: `The babies that matched ${place} hid best, so you turned ${colour}.`, line: `${seen} Your young that looked more like ${place} were seen less, and lived. Your line is turning ${colour}.` };
 }
 
 /** What a gift of a build says: who lived, then what the whole line has now. */
-export function builtLine(build: string, why: 'bites' | 'floor' | 'plankton' | 'open', bites: number) {
+export type Lived = 'bites' | 'floor' | 'plankton' | 'open' | 'hunt';
+export function builtLine(build: string, why: Lived, bites: number) {
   const n = build.toLowerCase(), first = {
     bites: `Hunters bit you ${bites} times. Your young with tougher bodies lived more often, and had young of their own.`,
     floor: 'You lived on the sea floor. Your young that could walk on it found more food, and lived.',
     plankton: 'You ate plankton. Your young with more branches caught more of it, and lived.',
     open: 'You swam the open water. Your young that swam best got away from hunters, and lived.',
+    hunt: 'You hunted. Your young that swam fastest caught more food, and lived.',
+  }[why], kid = {
+    bites: 'Hunters bit you a lot. The tough babies lived.', floor: 'You lived on the floor. The walking babies found more food.',
+    plankton: 'You ate plankton. The branchy babies caught more.', open: 'You swam a lot. The fast babies got away.', hunt: 'You hunted. The fast babies caught more food.',
   }[why];
-  return { line: `${first} Now your whole line has the start of ${n}.`, short: `+ ${n}`, why: { bites: `bitten ${bites} times`, floor: 'lived on the floor', plankton: 'ate plankton', open: 'swam open water' }[why] };
+  return { line: `${first} Now your whole line has the start of ${n}.`, short: `+ ${n}`, kid, why: { bites: `bitten ${bites} times`, floor: 'lived on the floor', plankton: 'ate plankton', open: 'swam open water', hunt: 'hunted' }[why] };
 }
 
 /** The rule, the same words every time, so a child learns the pattern. */

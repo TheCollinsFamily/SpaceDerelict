@@ -21,6 +21,7 @@ import { ACTIONS, Action, bind, keys, label, reset } from './keys';
 import { CELL_TO, Deep, DeepEv, DeepPart, Guest, GUEST, INVENT, pilot as deepPilot } from './deep';
 import { DeepView, rewind, SPLIT } from './deepdraw';
 import { RULE } from './select';
+import type { Change } from './sim';
 import { Origin, OriginKey, ORIGINS } from './origins';
 import { Age, ageOf, AGES, newIn, PART_AGE } from './ages';
 
@@ -244,7 +245,8 @@ function happen(e: Ev) {
     case 'dash': S('dash'); { const t = sim.me.spine[13]; scene.bubbles(t.x, t.y, 9); } break;
     case 'shock': S('shock'); scene.ring(e.x, e.y, e.r, '#bfeaff'); if (set.shake) scene.cam.shake = 8; break;
     case 'die': S('die'); if (sim.run && !bot) write(); scene.blood(sim.me.x, sim.me.y, PLAN[sim.me.g.plan].blood, 34, 190); if (loud) banner(e.by[0].toUpperCase() + e.by.slice(1) + ' killed you', (sim.run?.over ? 'It was the last of its line.' : (e.swap ? 'One of your young takes over, right here. No DNA lost.' : 'You had no young left. An egg hatches, far from here.') + (sim.run ? sim.run.eggs ? ` ${sim.run.eggs} ${sim.run.eggs === 1 ? 'egg' : 'eggs'} left.` : ' No eggs left. This is the last one.' : '')) + (e.lost >= 1 ? ` ${Math.round(e.lost)} unspent DNA lost.` : ''), 'bad'); break;
-    case 'grow': S('grow'); preload(DREAD); if (loud) { era(e.tier); write(); } preload(tierArt(Math.min(LAST, e.tier + 1))); break;
+    case 'grow': if (loud && !bot && !stepBot && sim.mark && sim.mark.changes.length && sim.mark.tier === e.tier - 1 && (sim.mark.changes.some((c) => c.part) || choseShown !== sim.mark.tier)) moments.push({ sea: { sea: sim.mark.sea, before: sim.mark.before, changes: sim.mark.changes } });
+      S('grow'); preload(DREAD); if (loud) { era(e.tier); write(); } preload(tierArt(Math.min(LAST, e.tier + 1))); break;
     case 'call': S('call'); hint('follow', 'Something answered. Follow the warm light.'); break;
     case 'answer': editor.news = e; break;
     // Round 31: the sea's answer in the water, once a sea: its name and why on the banner, a ring on each animal that carries it.
@@ -316,7 +318,9 @@ function belt() {
 }
 
 // ── The moment of something new ──────────────────────────────────────────────
-interface Moment { part?: PartKey; lost?: PartKey; from?: string; batch?: Batch; plan?: BodyPlan }
+interface Moment { part?: PartKey; lost?: PartKey; from?: string; batch?: Batch; plan?: BodyPlan; /** Round 38: what a sea chose, shown on the animal after the crossing. */ sea?: { sea: string; before: Genome; changes: Change[] } }
+/** The last sea whose choice the fork screen already showed: its colour-only change is not shown twice. */
+let choseShown = -1;
 let moments: Moment[] = [], moment: Moment | null = null, momentT = 0, momentAt = 0, asked = false;
 const pics = (n: number, part: PartKey, dark = false) => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d')!; x.translate(n / 2, n / 2); if (dark) x.filter = 'brightness(0) invert(.75) opacity(.34)'; icon(x, part, n * 0.8); return c; };
 /** A new part, or a whole batch of new things: the sea stops for it. */
@@ -325,10 +329,11 @@ function openMoment(m: Moment) {
   if (m.batch) {
     const b = m.batch; au.sfx.open(); el.innerHTML = `<small>${b.deed.text}: done</small><h2>${b.name}</h2><p>${b.line} From now on these can turn up in every game:</p><div class="things"></div>`; const box = el.querySelector('.things')!; for (const p of b.parts) { const f = document.createElement('figure'); f.append(pics(140, p)); f.insertAdjacentHTML('beforeend', `<figcaption>${partName(p)}</figcaption>`); box.append(f); } for (const k of inBatch(b.key)) box.insertAdjacentHTML('beforeend', `<figure>${mu(k)}<figcaption>${MUT[k].name}</figcaption></figure>`); return;
   }
+  if (m.sea) { const gift = m.sea.changes.find((c) => c.part); au.sfx.find(); el.innerHTML = `<small>${gift ? 'Your sea gave you this' : 'Your sea changed you'}</small><h2>${m.sea.changes.map((c) => c.short.replace(/^\+ /, '')).map((t) => t[0].toUpperCase() + t.slice(1)).join(' and ')}</h2>${m.sea.changes.map((c) => `<p class="kid">${c.kid ?? c.why}</p>`).join('')}<p class="dim">Nobody chose it. The babies that fit ${m.sea.sea} lived.</p>`; return; }
   if (m.plan) { const b = BEAST[m.plan.beast]; preload(['a_' + b.id]); au.sfx.open(); el.innerHTML = `<small>Your body has become</small><h2>${m.plan.name}</h2><p>${m.plan.does}</p><p class="dim">The plan of ${b.name}, ${b.ma} million years ago. Body plans found: ${meta.plans!.length} of ${BODY_PLANS.length}.</p>`; return; }
   const p = PART[m.part!], fit = sim.run ? sim.run.muts.filter((k) => BONDS[k].with.includes(p.key)).slice(0, 3) : []; au.sfx.find(); el.innerHTML = `<small>${m.from && BEAST[m.from] ? `Eaten for the first time, ${BEAST[m.from].name} gave your line` : [...sim.parts].length < 12 ? 'A new part for your body' : 'New part'}</small><h2>${p.name}</h2><p>${p.does}</p>${fit.length ? `<div class="bonds">${fit.map((k) => `<span class="b">${mu(k)} ${MUT[k].name}: ${BONDS[k].does}</span>`).join('')}</div>` : ''}<p class="dim">${m.lost ? `Unused too long, your line has lost: ${partName(m.lost).toLowerCase()}. ` : ''}Call a mate (${pad.on ? 'Y' : label(keys.mate)}) to put it on.</p>`;
 }
-const MOMENT = () => moment?.batch ? 6 : moment?.plan ? 4.6 : 3.4;
+const MOMENT = () => moment?.batch ? 6 : moment?.sea ? 5.4 : moment?.plan ? 4.6 : 3.4;
 function skipMoment() { if (moment && performance.now() - momentAt > 450) momentT = Math.max(momentT, MOMENT() - 0.25); }
 function drawMoment(dt: number) {
   momentT += dt; const L = MOMENT(), el = $('moment'); el.style.opacity = String(clamp((L - momentT) / 0.25, 0, 1)); if (momentT >= L) { moment = null; el.hidden = true; el.style.opacity = ''; leftQ = dashQ = shockQ = false; scene.ring(sim.me.spine[4].x, sim.me.spine[4].y, 240, '#ffe08a'); scene.bits(sim.me.spine[4].x, sim.me.spine[4].y, '#ffe08a', 22, 260); return; }
@@ -337,7 +342,8 @@ function drawMoment(dt: number) {
   for (const [d, w] of [[0, 16], [0.13, 7]] as const) { const q = clamp((t - d) / 0.8, 0, 1); if (q > 0 && q < 1) { x.strokeStyle = `rgba(255,240,200,${1 - q})`; x.lineWidth = w * (1 - q); x.beginPath(); x.arc(0, 0, 60 + 330 * (1 - (1 - q) ** 3), 0, 7); x.stroke(); } }
   for (let i = 0; i < 46; i++) { const a = i * 2.39996, sp = 120 + (i * 61) % 260, q = clamp(t / (0.9 + i % 5 * 0.28), 0, 1); if (q >= 1) continue; const r = 40 + sp * (1 - (1 - q) ** 2); x.fillStyle = `rgba(255,${200 + i % 50},${120 + i % 100},${1 - q})`; x.beginPath(); x.arc(Math.cos(a) * r, Math.sin(a) * r + q * q * 40, 5 * (1 - q) + 1, 0, 7); x.fill(); }
   const g = x.createRadialGradient(0, 0, 10, 0, 0, 230); g.addColorStop(0, `rgba(255,236,180,${t < 0.16 ? 1 : 0.4})`); g.addColorStop(1, 'rgba(255,200,90,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 230, 0, 7); x.fill(); x.globalCompositeOperation = 'source-over'; x.scale(pop, pop);
-  if (moment!.part) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 24; icon(x, moment!.part, 270, t); } else if (moment!.plan) { x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 18; drawBody(x, { ...straight(sim.me.g, 0, 10, 400 / Math.max(1, sim.me.g.len), t * 4), amp: 0.03 }, sim.tier); } else { const ps = moment!.batch!.parts, n = ps.length || 1; if (ps.length) ps.forEach((p, i) => { x.save(); x.translate((i - (n - 1) / 2) * 230, 0); icon(x, p, 215, t); x.restore(); }); else { x.font = '400 150px "Palatino Linotype", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#ffe9b8'; x.fillText('✦', 0, 50); } } x.restore();
+  if (moment!.sea) { const was = moment!.sea.before, now = sim.me.g, Lw = 250 / Math.max(1, was.len), Ln = 400 / Math.max(1, now.len); x.save(); x.globalAlpha = 0.45; x.scale(1 / pop, 1 / pop); drawBody(x, { ...straight(was, -430, -60, Lw, t * 4), amp: 0.03 }, sim.tier); x.restore(); x.fillStyle = 'rgba(255,230,170,.8)'; x.font = '400 60px Georgia, serif'; x.textAlign = 'center'; x.fillText('→', -150, -40); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 18; drawBody(x, { ...straight(now, -60, -60, Ln, t * 4), amp: 0.03 }, sim.tier); }
+  else if (moment!.part) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 24; icon(x, moment!.part, 270, t); } else if (moment!.plan) { x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 18; drawBody(x, { ...straight(sim.me.g, 0, 10, 400 / Math.max(1, sim.me.g.len), t * 4), amp: 0.03 }, sim.tier); } else { const ps = moment!.batch!.parts, n = ps.length || 1; if (ps.length) ps.forEach((p, i) => { x.save(); x.translate((i - (n - 1) / 2) * 230, 0); icon(x, p, 215, t); x.restore(); }); else { x.font = '400 150px "Palatino Linotype", Georgia, serif'; x.textAlign = 'center'; x.fillStyle = '#ffe9b8'; x.fillText('✦', 0, 50); } } x.restore();
 }
 /** The first time there is enough to change with, and nobody was ever called. */
 function askMate() {
@@ -432,8 +438,8 @@ $('n-back').onclick = () => show(before);
 /** Round 38 (Collins: "at each crossing, tell the player in one short line what their sea selected for and show it on their animal"):
  *  over the ways on, the animal as it came into this sea and as it leaves, both on this sea's own water, and who lived and why. */
 function chose() {
-  const m = sim.mark, el = $('f-chose'); el.hidden = !m; if (!m) return; const k = (g: Genome, id: string) => { const c = $<HTMLCanvasElement>(id), x = c.getContext('2d')!; sea(x, c, sim.T.bg); const L = Math.min(250 / Math.max(1, g.len), 150 / 0.6); drawBody(x, { ...straight(g, c.width / 2 - L * g.len / 2, c.height * 0.52, L, 1), amp: 0.04 }, sim.tier); };
-  el.innerHTML = `<div class="pair"><figure><canvas id="f-was" width="320" height="150"></canvas><figcaption>Came into ${m.sea}</figcaption></figure><b class="to">→</b><figure class="now"><canvas id="f-now" width="320" height="150"></canvas><figcaption>Leaves it</figcaption></figure></div><div class="why"><small>What ${m.sea} chose</small>${m.changes.map((c) => `<b class="chg">${c.short}</b>`).join(' ')}${m.lines.map((l) => `<p>${l}</p>`).join('')}<p class="rule">${RULE}</p></div>`;
+  const m = sim.mark, el = $('f-chose'); el.hidden = !m; if (!m) return; choseShown = m.tier; const k = (g: Genome, id: string) => { const c = $<HTMLCanvasElement>(id), x = c.getContext('2d')!; sea(x, c, sim.T.bg); const L = Math.min(250 / Math.max(1, g.len), 150 / 0.6); drawBody(x, { ...straight(g, c.width / 2 - L * g.len / 2, c.height * 0.52, L, 1), amp: 0.04 }, sim.tier); };
+  el.innerHTML = `<div class="pair"><figure><canvas id="f-was" width="320" height="150"></canvas><figcaption>Came into ${m.sea}</figcaption></figure><b class="to">→</b><figure class="now"><canvas id="f-now" width="320" height="150"></canvas><figcaption>Leaves it</figcaption></figure></div><div class="why"><small>What ${m.sea} chose</small>${m.changes.map((c) => `<b class="chg">${c.short}</b>`).join(' ')}${m.changes.map((c) => c.kid ? `<p class="kid">${c.kid}</p>` : '').join('')}${m.lines.map((l) => `<p class="long">${l}</p>`).join('')}<p class="rule">${RULE}</p></div>`;
   preload(['bg_' + sim.T.bg, ...BODY_ART, ...SKIN_ART]).then(() => { k(m.before, 'f-was'); k(sim.me.g, 'f-now'); });
 }
 function choose() {

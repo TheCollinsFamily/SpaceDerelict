@@ -182,6 +182,6 @@ export function rewind(c: C2, W: number, H: number, t: number) {
   for (let i = 0; i < 260; i++) { const a = i * 2.399 - t * (1 + k * 4), q = (i / 260) * hypot(W, H) * 0.6 * (1 - k * 0.97), x = cos(a) * q, y = sin(a) * q; c.fillStyle = `hsla(${180 + i % 60},70%,${60 + 20 * k}%,${0.5 * (1 - k * 0.5)})`; c.beginPath(); c.arc(x, y, (1.5 + (i % 5)) * u, 0, TAU); c.fill(); }
   const g = c.createRadialGradient(0, 0, 0, 0, 0, 120 * u * (0.3 + k)); g.addColorStop(0, `rgba(190,250,255,${0.6 * k})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 160 * u, 0, TAU); c.fill(); c.restore();
   c.textAlign = 'center'; c.fillStyle = '#e8dcc0'; c.font = `600 ${48 * u}px Georgia, serif`; c.fillText(`${ma.toLocaleString('en')} million years ago`, W / 2, H * 0.78);
-  const lines: [number, string][] = [[0.3, 'Every animal that ever lived goes back to one cell.'], [2.6, 'So does yours. The DNA you gathered remembers the way.'], [4.8, 'Go back to the beginning, and come forward again.']];
+  const lines: [number, string][] = [[0.3, 'How did we get here?'], [2.0, 'Every animal that ever lived goes back to one cell. So does yours.'], [4.0, 'Your DNA is kept. Go back to the beginning, and come forward again.']];
   c.font = `${22 * u}px Georgia, serif`; for (const [at, s] of lines) { const a = min(1, max(0, (t - at) / 0.8)) * min(1, max(0, (at + 2.4 - t) / 0.6 + (at === 4.8 ? 9 : 0))); c.fillStyle = `rgba(232,220,192,${a})`; c.fillText(s, W / 2, H * 0.18); }
 }
