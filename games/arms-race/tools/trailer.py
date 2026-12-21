@@ -17,10 +17,10 @@ def run(*a):
 def dur(f):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout)
 
-def caption(text, name, size=64):
+def caption(text, name, size=64, y=120):
     """A line of words, centred near the top, with a soft shadow: a transparent 1920 x 1080 PNG."""
     im = Image.new('RGBA', (1920, 1080), (0, 0, 0, 0)); f = ImageFont.truetype(FONT, size); d = ImageDraw.Draw(im)
-    w = d.textlength(text, font=f); x, y = (1920 - w) / 2, 120
+    w = d.textlength(text, font=f); x = (1920 - w) / 2
     sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).text((x + 3, y + 4), text, font=f, fill=(0, 0, 0, 230)); sh = sh.filter(ImageFilter.GaussianBlur(6))
     im = Image.alpha_composite(sh, im); ImageDraw.Draw(im).text((x, y), text, font=f, fill=(240, 228, 200, 255))
     p = os.path.join(W, name + '.png'); im.save(p); return p
@@ -40,9 +40,9 @@ def card(name, lines, under=None):
 ENC = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-an']
 segs = []
 
-def clip(name, start, secs, text):
+def clip(name, start, secs, text, y=120, size=64):
     """Frames start..start+secs of a captured clip, a caption fading in and out over it."""
-    out = os.path.join(W, f'{len(segs):02d}-{name}.mp4'); cap = caption(text, f'cap-{name}')
+    out = os.path.join(W, f'{len(segs):02d}-{name}.mp4'); cap = caption(text, f'cap-{name}', size, y)
     fo = secs - 0.6
     run('-framerate', str(FPS), '-start_number', str(start), '-i', os.path.join(F, name, '%04d.jpg'), '-loop', '1', '-i', cap,
         '-filter_complex', f'[1:v]format=rgba,fade=t=in:st=0.3:d=0.5:alpha=1,fade=t=out:st={fo}:d=0.5:alpha=1[c];[0:v][c]overlay=0:0:shortest=1,fade=t=in:st=0:d=0.25,fade=t=out:st={secs - 0.25}:d=0.25',
@@ -63,21 +63,24 @@ def film(name, src, start, secs, text):
 import glob, sys
 for f in glob.glob(os.path.join(W, '[0-9][0-9]-*.mp4')): os.remove(f)
 # Collins (Dec 21 2026): music; into gameplay sooner; lay out the inspiration clearly and early.
-clip('a-chengjiang', 0, 4.5, 'As a kid, I played the first stage of Spore again and again.')
-clip('b-emu', 20, 4.5, 'I always wanted it to be a whole game.')
+clip('a-chengjiang', 0, 4, 'As a kid, I played the first stage of Spore again and again.')
+clip('b-emu', 20, 4, 'I always wanted it to be a whole game.')
 still('title', card('title', ['So I made one.']), 3)
-clip('c-burgess', 40, 4, 'Start as a real Cambrian animal.')
-clip('f-fezouata', 10, 4, 'Eat what you can catch.')
-clip('h-giant-pass', 145, 5, 'Hide from what can catch you.')
-editor = caption('Rebuild your body from what you kill.', 'cap-editor'); ed = Image.open(os.path.join(G, 'promo', 'screenshots', '08-editor.jpg')).convert('RGBA'); ed.alpha_composite(Image.open(editor)); ep = os.path.join(W, 'editor.png'); ed.convert('RGB').save(ep)
-still('editor', ep, 4, zoom=True)
+# Collins (Dec 21 2026, watching it): "no cell stage animations or organs or anything". The deep past opens the game, the body is built
+# part by part (organs included) in the editor, and the sea's answer is shown with its own banner.
+clip('i-life', 30, 3.5, 'Begin as the first life, four billion years ago.', y=180)
+clip('i-cell', 40, 3.5, 'Become a cell. Swallow what is smaller.', y=180)
+clip('c-burgess', 40, 4, 'Then a real Cambrian animal.')
+clip('h-giant-pass', 145, 4, 'Eat what you can catch. Hide from what can catch you.')
+clip('j-editor', 20, 5, 'Build from what you kill: shells, eyes, a heart.', y=730, size=50)
 clip('d-marble', 30, 4, 'The sea evolves back.')
+clip('k-answer', 0, 4, 'Bite the soft ones, and the hard ones breed.')
 clip('h-giant-arms', 190, 4.5, 'Survive the giants.')
 clip('e-last-sea', 20, 4, '25 real fossil seas. 204 real species.')
-film('ordovician', 'ordovician.webm', 2, 4, '100 million years.')
-clip('h-giant-chase', 170, 5, 'Outgrow your hunters.')
+film('ordovician', 'ordovician.webm', 2, 3.5, '100 million years.')
+clip('h-giant-chase', 170, 4, 'Outgrow your hunters.')
 clip('g-ice', 30, 4, 'Until the ice.')
-still('end', card('end', ['Wishlist now on Steam']), 6)
+still('end', card('end', ['Wishlist now on Steam']), 5)
 
 lst = os.path.join(W, 'list.txt'); open(lst, 'w').write(''.join(f"file '{s.replace(os.sep, '/')}'\n" for s in segs))
 video = os.path.join(W, 'video.mp4'); run('-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', video)

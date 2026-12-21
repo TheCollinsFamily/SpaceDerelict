@@ -90,7 +90,7 @@ Begin as one of nine real animals, 5 millimetres long: a carnivore, a herbivore 
 [/list]
 
 [h2]THE SEA EVOLVES BACK[/h2]
-Bite soft things and the next generation grows shells. Outrun everything and the hunters learn to aim. Every time you rebuild yourself, so does everyone else.
+Bite soft things and the next generation grows shells. Outrun everything and the hunters learn to aim. Every time you rebuild yourself, so does everyone else, and when the sea answers you, you see it swim up wearing the change.
 
 [h2]OUTGROW YOUR HUNTERS[/h2]
 Hunters draw back, lunge, then tire. Time it, or come back bigger. Animals see ahead and poorly behind, so come up slowly from the back, pounce, and the first bite counts double. Each time you outgrow a sea the view pulls back, and the giant that was a shadow in the distance becomes lunch.

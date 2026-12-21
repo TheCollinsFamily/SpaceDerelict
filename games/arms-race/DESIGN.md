@@ -446,3 +446,13 @@ Fixed on the way: `askMate` no longer opens while `sim.fork` (the 1.9 s crossing
   26 -> 23 of 36, deaths a minute Fair 0.26 / hard 8 0.61 (before 0.21 / 0.41). Tail / jet and plates / slime were tried first and dropped:
   lopsided, the bots on the weak side died half again as often (Fair 0.33).
 - Editor warnings stand on their own line under the title (they had covered the brood line, then Hatch).
+
+## Round 31: the sea answers, and you see it (2026-12-21)
+
+- The sea's answer to how you hunt (`respond`, sim.ts) used to live only in the editor box; the animals it changed were placed out of sight.
+  Now it is owed (`owedAnswer`) and shown on the next hatch, once a sea (`shownAnswer`): `showAnswer` picks three nearby animals that should
+  wear it (small prey for shell / thorn / swift / hardy, hunters for crack / aim, the four nearest algae for poison), moves each with its
+  whole shoal to 290-380 from you on your side, gives them the trait and a mark (`Npc.marked`, a dashed amber ring that fades).
+- The `answered` event puts up the banner "The sea answers you: <what>" with why and what to do, and rings each one.
+- Drawing: shells and thorns have a minimum size so they read on small prey; quick prey leave a wake.
+- Trailer: the cell stage, the body editor and the answer are filmed from the real game (`deepTick`, `PARTS` on the page hook).

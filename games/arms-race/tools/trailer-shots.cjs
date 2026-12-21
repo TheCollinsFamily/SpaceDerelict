@@ -43,7 +43,7 @@ const PARTS = ['hooks', 'grasp', 'mandible', 'comb', 'eye', 'lens', 'feeler', 's
   // the body built part by part in the editor, and the sea answering you, filmed from the real game like the rest.
   // CSS animations (the banner) are paused and moved on one frame per captured frame, so they last as long as they do in play.
   const tick = () => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = (a.currentTime ?? 0) + 1000 / 30; });
-  for (const [name, stage] of [['i-cell', 0], ['i-life', 1]].filter(([n]) => !ONLY.length || ONLY.includes(n))) jobs.push(async () => {
+  for (const [name, stage] of [['i-life', 0], ['i-cell', 1]].filter(([n]) => !ONLY.length || ONLY.includes(n))) jobs.push(async () => {
     const p = await open(); await p.evaluate((stage) => { localStorage.setItem('arms-race.intro', '1'); const A = armsrace; A.deepAt(stage, 'soup'); A.speed(0); for (let i = 0; i < 40; i++) A.deepTick(30); }, stage);
     await film(p, name, () => armsrace.deepTick(2)); await p.close();
   });
@@ -56,13 +56,14 @@ const PARTS = ['hooks', 'grasp', 'mandible', 'comb', 'eye', 'lens', 'feeler', 's
       // The mouth first (an empty body says it would starve), then the organs, so the card shows what an organ does while the body fills.
       const rank = (p) => (PART_GROUP[p.k] === 'Mouths' ? 0 : ['gill', 'heart', 'gut', 'muscle', 'pouch'].includes(p.k) ? 1 : 2), order = full.parts.slice().sort((x, y) => rank(x) - rank(y));
       // The body starts with the mouth it has (no starving warning on screen); the rest goes on one part at a time.
-      const mouth = order.filter((p) => PART_GROUP[p.k] === 'Mouths'); E.g = A.clone(full); E.g.parts = mouth.length ? mouth.slice(0, 1) : A.clone(s.me.g).parts.filter((p) => PART_GROUP[p.k] === 'Mouths'); window.__ed = { order: order.filter((p) => !E.g.parts.includes(p)), i: 0, f: 0 }; E.refresh(); E.draw(1 / 30);
+      // A loaded body has no parts and the bot buys a mouth only for a body that already bites: give it grasping arms at the front.
+      const mouth = order.filter((p) => PART_GROUP[p.k] === 'Mouths'); E.g = A.clone(full); E.g.parts = mouth.length ? mouth.slice(0, 1) : [{ k: 'grasp', size: 2, s: 1, side: 0, rot: 0 }]; window.__ed = { order: order.filter((p) => !E.g.parts.includes(p)), i: 0, f: 0 }; E.refresh(); E.draw(1 / 30);
     });
     await film(p, 'j-editor', (tick) => { const E = armsrace.editor, q = window.__ed; if (q.f++ % 9 === 0 && q.i < q.order.length) { const part = q.order[q.i++]; E.g.parts.push(part); E.sel = E.g.parts.length - 1; E.show(part.k, part.size, part.f); E.refresh(); } E.draw(1 / 30); new Function(tick)(); }, '(' + tick.toString() + ')()', 240);
     await p.close();
   });
   if (!ONLY.length || ONLY.includes('k-answer')) jobs.push(async () => {
-    const p = await open();
+    const p = await open(); await p.addStyleTag({ content: '#banner { display: block !important; }' }); // the game's own banner is this clip's point
     await p.evaluate(async () => {
       const A = armsrace; A.set.cards = false; A.begin('radio', 'easy'); const v = A.sim.save(); v.tier = 4; v.growth = 60; v.dna = 900; v.gen = 8; delete v.g.first; await A.load(v); A.speed(0);
       const s = A.sim; ['hooks', 'grasp', 'eye', 'spine', 'tail', 'flaps'].forEach((k) => s.parts.add(k)); s.hatch(A.design()); s.me.hp = s.me.st.hp;
