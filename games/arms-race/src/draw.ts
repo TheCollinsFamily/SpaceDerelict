@@ -473,6 +473,7 @@ export class Scene {
     if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier, s.look); }
     if (s.terror) near({ c, z, now: this.now, L, R, U, D, tier: s.tier }, s.terror);
     for (const b of s.brood) this.kin(b, s.tier, s.look);
+    /* Round 37 (the critic: several copies of you and no way to tell which one you steer): a gold halo and a marker over the one you steer, whenever a mate or a brood is near. */ if (s.deadT <= 0 && (s.mate || s.brood.some((b) => b.alive))) this.you(me);
     if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; if (me.shockT > 0) this.arcs(me); }
     this.war(s, dt);
     this.particles(dt, L, R, U, D);
@@ -621,6 +622,12 @@ export class Scene {
     // Mates that never left: each a small body grown into your flank.
     const own = this.sea?.me === b, mates = own ? this.sea!.run?.n.fused ?? 0 : 0; if (mates && !b.g.first) for (let i = 0; i < mates; i++) { const p = b.spine[5 + i], q = b.spine[6 + i], a = atan2(p.y - q.y, p.x - q.x), side = i % 2 ? -1 : 1, d = b.len * 0.1; this.c.save(); this.c.translate(p.x - sin(a) * d * side, p.y + cos(a) * d * side); this.c.rotate(a + side * 0.6 + 0.1 * sin(this.now * 1.4 + i)); drawBody(this.c, { ...straight({ ...b.g, parts: b.g.parts.filter((x) => PART[x.k].group === 'Mouths' || x.k === 'eye' || x.k === 'spot').slice(0, 2) }, 0, 0, b.len * 0.36, this.now * 4), roll: b.roll }, tier); this.c.restore(); }
     drawBody(this.c, { look, kick: own ? this.kick : undefined, life, scars: b.scars, time: this.sea?.time, hurts: wounds(b), gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier);
+  }
+  /** The one you steer: a soft gold halo round the body and a small gold marker over it that bobs, the same size on screen at any zoom. */
+  you(b: Body) {
+    const c = this.c, m = b.spine[4], k = 1 / this.z, top = b.spine.reduce((a, p) => Math.min(a, p.y), 1e9) - b.len * 0.3 - 34 * k - 5 * k * sin(this.now * 3), R = b.len * 0.62 + 30 * k;
+    const g = c.createRadialGradient(m.x, m.y, R * 0.35, m.x, m.y, R); g.addColorStop(0, 'rgba(255,214,120,0)'); g.addColorStop(0.75, 'rgba(255,214,120,.2)'); g.addColorStop(1, 'rgba(255,214,120,0)'); c.save(); c.fillStyle = g; c.beginPath(); c.arc(m.x, m.y, R, 0, 7); c.fill(); c.lineWidth = 2.5 * k; c.strokeStyle = 'rgba(255,211,110,.35)'; c.beginPath(); c.arc(m.x, m.y, R * 0.86, 0, 7); c.stroke();
+    c.translate(m.x, top); c.scale(k, k); c.beginPath(); c.moveTo(-20, -24); c.lineTo(20, -24); c.lineTo(0, 2); c.closePath(); c.lineWidth = 5; c.strokeStyle = 'rgba(5,23,33,.85)'; c.stroke(); c.fillStyle = '#ffd36e'; c.fill(); c.restore();
   }
   arcs(b: Body) { const c = this.c, m = b.spine[6]; c.strokeStyle = `rgba(190,235,255,${b.shockT * 2})`; c.lineWidth = 2.5; for (let i = 0; i < 9; i++) { const a = random() * 6.28, r = 90 + random() * 170; c.beginPath(); c.moveTo(m.x, m.y); for (let k = 1; k <= 6; k++) c.lineTo(m.x + cos(a) * r * k / 6 + (random() - 0.5) * 34, m.y + sin(a) * r * k / 6 + (random() - 0.5) * 34); c.stroke(); } }
   particles(dt: number, L: number, R: number, U: number, D: number) {

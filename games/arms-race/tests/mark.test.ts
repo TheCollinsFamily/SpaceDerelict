@@ -23,3 +23,17 @@ test('when every layer is taken, the sea leaves only its colour', () => {
   const s = at(3, { bit: 20, floor: 90 }); Object.assign(s.me.g, { cover: 'armor', shell: 'dome', sides: 'lobe' }); s.evolve();
   assert.equal(s.me.g.sides, 'lobe'); assert.equal(s.mark!.what, 'a new colour');
 });
+test('round 37: the colour follows the life, far enough to see, the same way each sea', () => {
+  const turned = (life: Partial<Sim['lifeIn']>) => { const s = at(1, life), h0 = s.me.g.hue; s.me.g.sides = 'leg'; s.me.g.shell = 'dome'; s.evolve(); Object.assign(s.lifeIn, life); s.evolve(); return ((s.me.g.hue - h0 + 540) % 360) - 180; };
+  const floor = turned({ floor: 90, open: 10, meat: 40 }), open = turned({ floor: 5, open: 90, meat: 40 });
+  assert.ok(floor >= 90 && floor <= 110, 'two floor seas turn the colour 90 to 110 degrees one way: ' + floor);
+  assert.ok(open <= -90 && open >= -110, 'two open-water seas turn it as far the other way: ' + open);
+  const s = at(1, { floor: 5, open: 90, meat: 40 }); s.me.g.sides = 'leg'; s.me.g.shell = 'dome'; s.evolve(); assert.equal(s.mark!.what, 'a new colour'); assert.match(s.mark!.why, /open water/);
+});
+test('round 37: a sea\'s gift is a rough first version, weaker than the same build made in the editor (fair runs went from 35 to 46 wins of 64 with gifts at full strength)', async () => {
+  const { guardAt, buildStats, GIFT } = await import('../src/bodies');
+  assert.ok(GIFT > 0 && GIFT < 0.5);
+  assert.equal(guardAt({ shell: 'dome' }, 0.5), 0.5); assert.ok(Math.abs(guardAt({ shell: 'dome', gift: ['shell:dome'] }, 0.5) - 0.5 * GIFT) < 1e-9);
+  assert.equal(buildStats({ cover: 'armor', gift: ['cover:armor'] })[0].hp, 4 * GIFT);
+  const s = at(2, { bit: 12, open: 90, meat: 40 }); s.evolve(); assert.match(s.mark!.what, /^the first rough jointed armor and a new colour$/);
+});

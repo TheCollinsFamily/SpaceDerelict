@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion, round 36 and its follow-up</title>
+<style>
+body { margin: 0; background: #0c1c22; color: #e8dcc0; font: 17px/1.5 "Segoe UI", sans-serif; }
+main { max-width: 1500px; margin: 0 auto; padding: 28px 32px 60px; }
+h1 { font: 400 2.2em Georgia, serif; margin: 0 0 .2em; } h2 { font: 400 1.6em Georgia, serif; margin: 1.8em 0 .4em; border-bottom: 1px solid #2c4a52; padding-bottom: .2em; }
+h3 { margin: 1.2em 0 .3em; font-size: 1.1em; color: #f0d48a; }
+.lead { font-size: 1.12em; max-width: 1100px; }
+table.score { border-collapse: collapse; margin: 1em 0; width: 100%; } table.score td, table.score th { border: 1px solid #2c4a52; padding: .45em .7em; text-align: left; vertical-align: top; }
+table.score th { background: #12313a; } .ok { color: #9fe08a; font-weight: 600; } .part { color: #f0c060; font-weight: 600; } .no { color: #ff8a7c; font-weight: 600; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: .6em 0 1.2em; } .pair figure, .strip figure { margin: 0; }
+.pair img, .strip img, .one img { width: 100%; display: block; border: 1px solid #2c4a52; border-radius: 4px; }
+figcaption { font-size: .9em; color: #b9c8c4; margin-top: .3em; } .tag { display: inline-block; font-weight: 700; padding: 0 .5em; border-radius: 3px; margin-right: .4em; }
+.tag.old { background: #5a2b26; color: #ffd3c8; } .tag.new { background: #2a5a2e; color: #d6ffd0; }
+.strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .one { max-width: 1100px; }
+.nums td { text-align: right; } .nums td:first-child { text-align: left; }
+.small { font-size: .9em; color: #9fb3ae; }
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion — round 36, finished</h1>
+<p class="lead">Round 36 gave every sea a mark on your animal (a free build and a colour shift). You asked for the loose ends to be done. All four are done: the screenshot walk now plays one real line through its crossings, the critic's plain bugs are fixed, the animal you steer is marked, and the difficulty is back in its old range. <b>The marks really do show on the animal now</b>, but only after one more change: the colour drift had to be made to follow how you live. Before that, a played line was still blue after seven seas.</p>
+
+<table class="score"><tr><th>What you asked</th><th>Verdict</th><th>In one line</th></tr>
+<tr><td>1. The walk plays through the crossings; do the marks show?</td><td class="ok">Works</td><td>One line played by the bot from the first egg, photographed in each sea and at each crossing. The per-sea pictures use that played animal. In the screenshots its colour runs blue → teal → green → olive → orange → pink → green, with a dome from the fourth sea.</td></tr>
+<tr><td>2. The critic's plain bugs</td><td class="ok">Works (6 of 6)</td><td>Health over the maximum, the violet-water hint, the end-screen numbers, a won line called "the unlucky", "lived by grazing", the empty picture boxes.</td></tr>
+<tr><td>3. Which copy is me?</td><td class="ok">Works</td><td>A gold marker, ring and halo on the one you steer, whenever a mate or a brood is with you.</td></tr>
+<tr><td>4. Fair difficulty went to 14 of 16</td><td class="ok">Retuned</td><td>It was the free builds. A gift is now a rough first version at 30% strength. On 128 fair runs that gives 59% wins, against 55% with no marks at all and 72% at full strength.</td></tr></table>
+
+<h2>1. The walk now plays one line through its crossings</h2>
+<p>Before, the screenshot walk built a fresh, plain animal for every sea, so every picture showed the same blue oval and no crossing was ever played. Now one line is played by the bot from the first egg. It calls mates, designs its children, takes every crossing and chooses a sea, and the walk photographs each sea it reaches and each crossing banner. It saves the body it had in each sea. The 25 per-sea pictures (every site of every sea) now use that played body.</p>
+<h3>The same sea, before and after</h3>
+<div class="pair"><figure><img src="round 36/before/s02a-china.jpg"><figcaption><span class="tag old">OLD</span>Chengjiang: a freshly designed blue arrow body.</figcaption></figure><figure><img src="round 36/after/s02a-china.jpg"><figcaption><span class="tag new">NEW</span>Chengjiang: the played line's body, green by now, with the gold marker over it.</figcaption></figure></div>
+<div class="pair"><figure><img src="round 36/before/s05a-burgess.jpg"><figcaption><span class="tag old">OLD</span>The Burgess Shale: designed body, covered by an unlock card.</figcaption></figure><figure><img src="round 36/after/s05a-burgess.jpg"><figcaption><span class="tag new">NEW</span>The Burgess Shale: the played line, pink by this sea, with no unlock card over it.</figcaption></figure></div>
+<div class="pair"><figure><img src="round 36/before/s09a-crater.jpg"><figcaption><span class="tag old">OLD</span>The Drowned Crater (Ordovician): designed body, hidden by an unlock card.</figcaption></figure><figure><img src="round 36/after/s09a-crater.jpg"><figcaption><span class="tag new">NEW</span>The same sea with the played line's body.</figcaption></figure></div>
+
+<h3>Do the marks show? One played line, sea by sea (close-ups, real screenshots)</h3>
+<p>At first: <b>no</b>. In the first played run the colour turned 20 to 30 degrees at random each sea. That mostly cancelled out, so after seven seas the animal was still blue. The bot also fills its own layers in the editor, so the only build a sea ever gave it was the dome. So the colour now follows how you lived, 45 to 55 degrees a sea: floor-living or bitten lives turn it one way, and open water or plankton the other. A lineage that keeps one way of life keeps moving away from where it started.</p>
+<div class="strip">
+<figure><img src="round 36/after/L00-garden-close.jpg"><figcaption>Sea 1, the Quiet Garden: the blue glass arrow worm it hatched as.</figcaption></figure>
+<figure><img src="round 36/after/L01-mud-close.jpg"><figcaption>Sea 2: open water, so it turned teal.</figcaption></figure>
+<figure><img src="round 36/after/L02-china-close.jpg"><figcaption>Sea 3, Chengjiang: green.</figcaption></figure>
+<figure><img src="round 36/after/L03-reef-close.jpg"><figcaption>Sea 4, the First Reefs: olive and gold.</figcaption></figure>
+<figure><img src="round 36/after/L04-emu-close.jpg"><figcaption>Sea 5, Emu Bay: orange, and the dome from being bitten.</figcaption></figure>
+<figure><img src="round 36/after/L05-burgess-close.jpg"><figcaption>Sea 6, the Burgess Shale: pink with the dome.</figcaption></figure>
+<figure><img src="round 36/after/L06-linyi-close.jpg"><figcaption>Sea 7, Linyi: orange again (a floor life turned it back).</figcaption></figure>
+<figure><img src="round 36/after/L07-alum-close.jpg"><figcaption>Sea 8, the Black Sea of Sweden: green, domed, many-legged.</figcaption></figure>
+</div>
+<h3>The crossing names the mark, and the end of the Cambrian shows the whole line</h3>
+<div class="pair"><figure><img src="round 36/after/L03-crossing.jpg"><figcaption><span class="tag new">NEW</span>Crossing out of the First Reefs: "It left its mark on your line: the first rough dome and a new colour, because you were bitten 4 times."</figcaption></figure><figure><img src="round 36/after/L-end-end.jpg"><figcaption><span class="tag new">NEW</span>The shore screen from the played line: one body per sea, blue, then teal, green, olive, orange, pink, orange and green. 22 generations, 1142 animals killed, 30 minutes: real numbers from a played run.</figcaption></figure></div>
+
+<h2>2. The critic's plain bugs</h2>
+<table class="score">
+<tr><th>Bug</th><th>Verdict</th><th>What was wrong and what changed</th></tr>
+<tr><td>"Health 20 / 12"</td><td class="ok">Fixed</td><td>Health above the maximum (the Fat mutation lets you store extra) was printed as a bigger number over a smaller one. It now reads "most / most +extra fat". Screenshot below.</td></tr>
+<tr><td>"The violet water has no oxygen" in seas without it</td><td class="ok">Fixed</td><td>The hint only belongs to the Black Sea of Sweden, but a hint stays on screen for 6.5 seconds and followed you through a crossing. Crossing a sea now clears the hint on screen, and the violet-water hint waits until you are near the violet water.</td></tr>
+<tr><td>End screens: 0 min swimming, 0 kills</td><td class="ok">Fixed</td><td>The walk's scripted endings jump straight to the end. A run under a minute now reads in seconds ("5 s") instead of "0 min". The played line's end screen shows real numbers (30 min, 1142 kills).</td></tr>
+<tr><td>"Stanleycaris the unlucky" on a won screen</td><td class="ok">Fixed</td><td>Line names were drawn from one list. "The unlucky" and "the last" now only go to lines that died out. The won screen in the new walk reads "Stanleycaris of the black water".</td></tr>
+<tr><td>"Lived by grazing" for a meat-only arrow worm</td><td class="ok">Fixed</td><td>A line that had eaten nothing counted as a grazer. With nothing eaten, the end text now goes by the animal you chose (the arrow worm is a hunter). The played line's shore screen says "You got here by killing."</td></tr>
+<tr><td>Empty black picture boxes (sea cards, extinct screen)</td><td class="ok">Fixed</td><td>The pictures are drawn when their paintings finish loading; until then the box was black. A sea card's picture is now sea-coloured until its painting arrives, then fades in. The fossil on the end screen is drawn at once and again when every picture is in.</td></tr>
+</table>
+<div class="pair"><figure><img src="round 36/after/health.jpg" style="max-width:420px"><figcaption><span class="tag new">NEW</span>Health 8 over the maximum reads "6 / 6 +8 fat", the extra hearts in gold.</figcaption></figure><figure><img src="round 36/after/20-choose-sea.jpg"><figcaption><span class="tag new">NEW</span>The sea choice with every picture in.</figcaption></figure></div>
+<div class="pair"><figure><img src="round 36/before/65-won.jpg"><figcaption><span class="tag old">OLD</span>Won screen: "0 min swimming".</figcaption></figure><figure><img src="round 36/after/65-won.jpg"><figcaption><span class="tag new">NEW</span>Won screen: "1 s swimming" (the walk's scripted ending really is a second long), and a name fit for a line that lived. The fossil is pale because this scripted line carries the Glass body mutation.</figcaption></figure></div>
+
+<h2>3. Which copy is me?</h2>
+<p>Whenever a mate or any of your brood is alive near you, the one you steer gets a gold marker over it, which bobs, plus a gold ring and a soft halo. It is the same size on screen at any zoom. When you are alone it is not drawn. The first version was too small and hid under a banner, so it was made bigger before these pictures. The close-ups in section 1 have the earlier, smaller marker.</p>
+<div class="pair"><figure><img src="round 36/before/56-many.jpg"><figcaption><span class="tag old">OLD</span>You among your young: which one is you?</figcaption></figure><figure><img src="round 36/after/you-close.jpg"><figcaption><span class="tag new">NEW</span>You and three of your brood in the Quiet Garden: the marker and the ring are on the one you steer.</figcaption></figure></div>
+
+<h2>4. Difficulty: the free builds made it easier; now retuned</h2>
+<p>To get past luck, I measured on 64 bot runs at a time instead of 16, all at the Fair setting, with nothing but the marks changed.</p>
+<table class="score nums" style="max-width:900px"><tr><th>Version</th><th>Runs won</th><th>Deaths a minute</th></tr>
+<tr><td>No marks at all (as before round 36)</td><td>35 of 64 (55%)</td><td>0.30</td></tr>
+<tr><td>Round 36: gifts at full strength</td><td>46 of 64 (72%)</td><td>0.22</td></tr>
+<tr><td>Gifts at half strength</td><td>43 of 64 (67%)</td><td>0.24</td></tr>
+<tr><td><b>Now: gifts at 30% strength</b></td><td><b>35 and 40 of 64 (59%)</b></td><td><b>0.30 and 0.28</b></td></tr></table>
+<p>So yes: the free dome (it stops half the bites on the back) and the other gifts made the game easier. A sea's gift is now "the first rough" version of its build, at 30% of the strength of the same build made in the editor. The win rate is back to 59%, and deaths a minute match the game without marks. The old range was 9 to 12 of 16, which is 56 to 75%. The one 16-run check inside the full test suite this time won 6 of 16, which is within what 16 runs can swing by chance. The 128 runs above are the measure.</p>
+
+<h2>Checks</h2>
+<p>All 161 tests pass in the full suite (4 new ones for the mark's colour and the gift's strength). The full screenshot walk ran with no page errors at 60 frames a second. Everything is committed and pushed to main.</p>
+<p class="small">For an engineer or an AI: the technical notes are in C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md (round 37 line) and DESIGN.md; the walk's played line is the "line" part of tools\walk.cjs, and its bodies are kept in notes\screens\line.json.</p>
+</main></body></html>

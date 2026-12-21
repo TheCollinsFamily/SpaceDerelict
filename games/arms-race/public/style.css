@@ -184,3 +184,6 @@ nav .jump { font-size: .85em; opacity: .7; margin: .6em 0 -.2em; }
 #ed-right > #ed-warn:empty { display: none; }
 #deep-ui button.up { border-color: rgba(200,170,255,.55); }
 #deep-ui button .lvl { display: block; color: #c8a8ff; font-size: .78em; letter-spacing: .04em; margin-bottom: .2em; }
+/* Round 37 (the critic saw empty black picture boxes): a sea card's picture is sea-coloured until its painting has loaded, then fades in; the fossil on the end screen fades in when drawn. */
+.way canvas.sea { background: radial-gradient(ellipse at 50% 20%, #2f7f94 0%, #144552 55%, #0a2830 100%); }
+.way canvas.sea.drawn { animation: seaIn .35s ease-out; } @keyframes seaIn { from { opacity: .35; } to { opacity: 1; } }

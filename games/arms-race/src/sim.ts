@@ -861,9 +861,10 @@ export class Sim {
     if (L.bit >= 8) want.push(['cover', 'armor', `you were bitten ${L.bit} times`], ['cover', 'scales', `you were bitten ${L.bit} times`]);
     if (on >= 0.55) want.push(['sides', 'leg', 'most of your time there was on the floor']); else if (L.plant / food >= 0.7) want.push(['sides', 'frond', 'you lived on plankton']); else want.push(['sides', 'lobe', 'you swam the open water']);
     if (L.bit >= 4) want.push(['shell', 'dome', `you were bitten ${L.bit} times`]);
-    const w = want.find(([l, k]) => !g[l] && BUILD[l + ':' + k] && BUILD[l + ':' + k].tier <= T), turn = (random() < 0.5 ? -1 : 1) * (20 + 5 * floor(random() * 3)), hue = ((g.hue + turn + 540) % 360) - 180;
+    /* Round 37: the colour follows the life, 50 degrees a sea, always the same way for the same life (the walk's played lines showed a random 20 to 30 degrees mostly cancelling out: still blue after seven seas). Floor and wounds turn it one way, open water and plankton the other. */
+    const w = want.find(([l, k]) => !g[l] && BUILD[l + ':' + k] && BUILD[l + ':' + k].tier <= T), low = on >= 0.55 || L.bit >= 8, turn = (low ? 1 : -1) * (45 + 5 * floor(random() * 3)), hue = ((g.hue + turn + 540) % 360) - 180, life = L.bit >= 8 ? `you were bitten ${L.bit} times` : on >= 0.55 ? 'most of your time there was on the floor' : L.plant / food >= 0.7 ? 'you lived on plankton' : 'you swam the open water';
     for (const b of [this.me, ...this.brood]) { b.g.hue = hue; if (w) { b.g[w[0]] = w[1]; b.g.gift = [...(b.g.gift ?? []).filter((x) => !x.startsWith(w[0] + ':')), w[0] + ':' + w[1]]; } b.st = this.stat(b.g); }
-    this.mark = { what: w ? BUILD[w[0] + ':' + w[1]].name.toLowerCase() : 'a new colour', why: w ? w[2] : 'small changes nobody chose, passed down', before };
+    this.mark = { what: w ? 'the first rough ' + BUILD[w[0] + ':' + w[1]].name.toLowerCase() + ' and a new colour' : 'a new colour', why: w ? w[2] : life, before };
   }
   /** From the end of the Cambrian into the next age. */
   onward() { if (!this.ashore) return; this.ashore = false; this.offer(); }

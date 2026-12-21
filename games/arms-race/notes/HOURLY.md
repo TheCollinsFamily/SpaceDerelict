@@ -140,7 +140,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
   Golgi that builds shells and darts, lysosomes that digest). "Every organelle drawn in its own place on the cell and shown in a cell card when picked (where it sits, what
   it does, what it becomes); the stinging capsules a visible ring at the front that fires threads you can aim by turning, with a reload
   you can see; skins as CS1 says. Walk it: can a player tell two cells apart by look alone?"
-- [ ] **W1. The walk's pictures are not what play looks like** (round 36's critic, top problem in their words: "in every sea and every giant
+- [x] **W1. The walk's pictures are not what play looks like** (BUILT round 37: walk part 'line' plays one lineage; per-sea shots use its bodies; critic's faults fixed; see the round 37 log line) (round 36's critic, top problem in their words: "in every sea and every giant
   fight my animal is the same small blue-striped oval ... my choices never change what I look like"). Round 36 built the sea's mark (below),
   and real bot runs now end with different builds and colours, but tools/walk.cjs designs a fresh plain arrow body for every sea and never
   plays a crossing, so its screenshots (and the trailer's) still show the blue oval. Make the walk's seas a played lineage. Also from the
@@ -283,3 +283,13 @@ His alone: the Steam fee, anything published to Steam, and the name.
   selling for nothing (Genome.gift, genomeCost), and the colour drifts 20-30 degrees. The crossing banner says what and why; the ghost beside
   you is the body before it. Real bot runs end with different builds and colours; the walk still does not show it (W1). Full suite 157/157;
   fair runs won 14 of 16 (9-12 before). HEARTBEAT STOPPED by Collins at this point ("turn off the heart beat").
+- Round 37 (Collins, after the heartbeat was stopped: "that Not done list is all obvious work. Do it now"): tools/walk.cjs part 'line' plays one
+  line by the bot from the first egg (armsrace.step(n, true, true) calls mates and designs children) through every crossing, shoots each
+  sea (L<tier>-<key>.jpg and a -close crop) and each crossing banner, and keeps the body per sea in notes/screens/line.json; the seas
+  parts use that body. Seen in the real shots: the colour drift was random 20-30 degrees and cancelled out (still blue after 7 seas), so it
+  now follows the life, 45-55 degrees a sea (floor/bitten one way, open water/plankton the other). Fixed: health over max reads "6 / 6 +8
+  fat"; a crossing clears the hint on screen and the violet-water hint waits for the violet water; under a minute reads in seconds;
+  "the unlucky"/"the last" only for lost lines; nothing eaten = the start animal's diet; sea cards sea-coloured until painted, fossil drawn at
+  once. A gold marker, ring and halo over the one you steer when a mate or brood is near (draw.ts you()). Difficulty: 64 fair runs each,
+  no marks 35 won, full-strength gifts 46, half 43, GIFT = 0.3 won 35 and 40 (59%, deaths a minute back to 0.30): gifts are "the first
+  rough" build at 30% strength (bodies.ts GIFT). Page: notes/Evolution Cambrian Explosion round 36.html. Suite 161/161.

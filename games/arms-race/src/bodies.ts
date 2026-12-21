@@ -30,7 +30,12 @@ export const BUILDS: Build[] = [
   b('sides', 'branch', 'Branching body', 3, 42, 'The body itself divides into arms. Four more health, food is worth more, and more bites miss.', 'Sea lilies and basket stars grow arms that fork, and the forks fork again. A lost arm can grow back.', { hp: 4, food: 0.08, flinch: 0.1, speed: -0.07 }),
 ];
 export const BUILD: Record<string, Build> = Object.fromEntries(BUILDS.map((x) => [x.layer + ':' + x.key, x]));
-export interface Built { cover?: string; shell?: string; sides?: string }
+export interface Built { cover?: string; shell?: string; sides?: string; gift?: string[] }
+/** Round 37: a build a sea gave you (its mark) is a first rough version, GIFT as strong as the same build made in the editor. Measured on fair runs
+ *  (64 each): no marks 35 won; full strength 46; half 43; 0.3 won 35 and 40 (59%), deaths a minute back to the no-mark 0.30. */
+export const GIFT = 0.3;
+const given = (g: Built, x: Build) => !!g.gift?.includes(x.layer + ':' + x.key);
+const weaker = (x: X): X => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, (v ?? 0) * GIFT]));
 export const LAYERS: [Layer, string, string][] = [['cover', 'Made of', 'Plain skin'], ['shell', 'Over the top', 'Nothing'], ['sides', 'Along the sides', 'Nothing']];
 export const buildOf = (g: Built, l: Layer): Build | undefined => g[l] ? BUILD[l + ':' + g[l]] : undefined;
 export const builds = (g: Built): Build[] => LAYERS.map(([l]) => buildOf(g, l)).filter((x): x is Build => !!x);
@@ -57,6 +62,6 @@ export const planOf = (g: Built): BodyPlan | undefined => BODY_PLANS.find((p) =>
 /** What has to change to become this plan. */
 export const missing = (g: Built, p: BodyPlan): string[] => (Object.entries(p.need) as Need).flatMap(([l, want]) => want ? want.includes(g[l] ?? '') ? [] : [BUILD[l + ':' + want[0]].name.toLowerCase()] : g[l] ? ['no ' + buildOf(g, l)!.name.toLowerCase()] : []);
 /** Everything the build adds and takes. */
-export const buildStats = (g: Built): X[] => { const p = planOf(g); return [...builds(g).map((x) => x.x), ...(p ? [p.x] : [])]; };
+export const buildStats = (g: Built): X[] => { const p = planOf(g); return [...builds(g).map((x) => given(g, x) ? weaker(x.x) : x.x), ...(p ? [p.x] : [])]; };
 /** The chance that the build stops a bite that lands at s. */
-export const guardAt = (g: Built, s: number) => 1 - builds(g).reduce((a, x) => x.guard && s >= x.guard[0] && s <= x.guard[1] ? a * (1 - x.guard[2]) : a, 1);
+export const guardAt = (g: Built, s: number) => 1 - builds(g).reduce((a, x) => x.guard && s >= x.guard[0] && s <= x.guard[1] ? a * (1 - x.guard[2] * (given(g, x) ? GIFT : 1)) : a, 1);
