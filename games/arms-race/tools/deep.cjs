@@ -1,6 +1,7 @@
 /**
- * Walks the deep past the way a player meets it: a run, 50 DNA gathered (round 38; it was the first death), the rewind, the origin chosen with a real click, its film played
- * to the end, both early stages (round 39: first life to the tenth purple bacterium, the cell's unlocks and its fitting screen, driven by the test pilot between the moments, which are clicked for real), and the way back into the
+ * Walks the deep past the way a player meets it: a run, 150 DNA gathered (round 38; it was the first death), the rewind, the origin chosen with a real
+ * click, its film played to the end, both early stages (round 39: first life to the tenth purple bacterium, the cell's unlocks and its fitting screen,
+ * driven by the test pilot between the moments, which are clicked for real), and the way back into the
  * Cambrian. node tools/deep.cjs [out folder] [origin]. Hidden and muted; pictures 90-deep-*.jpg.
  */
 const path = require('path'), { chromium } = require('playwright'), out = path.resolve(process.argv[2] || path.join(__dirname, '..', 'notes', 'screens')), origin = process.argv[3] || 'vent';
@@ -9,10 +10,10 @@ const path = require('path'), { chromium } = require('playwright'), out = path.r
   const shot = async (what) => { const f = `90-deep-${String(++n).padStart(2, '0')}-${what}.jpg`; await p.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 84 }); console.log('shot', f); }, fail = (m) => { console.log('FAIL', m); process.exitCode = 1; };
   await p.goto('file:///' + path.join(__dirname, '..', 'dist', 'index.html').replace(/\\/g, '/') + '?mute&noblur'); await p.waitForSelector('body.ready');
   await p.evaluate(() => { localStorage.setItem('arms-race.intro', '1'); const A = armsrace; A.begin('arrow', 'normal', 0); A.set.cards = false; A.sim.run.draft = null; A.sim.run.owed = []; A.show('play'); A.meta.deep = 0; });
-  await p.waitForTimeout(800); await p.evaluate(() => { armsrace.sim.dna = 49; }); await p.waitForTimeout(600);
-  if ((await p.evaluate(() => armsrace.mode)) === 'deep') fail('sent to the past before 50 DNA'); await p.evaluate(() => { armsrace.sim.dna = 50; });
+  await p.waitForTimeout(800); await p.evaluate(() => { armsrace.sim.dna = 149; }); await p.waitForTimeout(600);
+  if ((await p.evaluate(() => armsrace.mode)) === 'deep') fail('sent to the past before 150 DNA'); await p.evaluate(() => { armsrace.sim.dna = 150; });
   for (let i = 0; i < 40 && (await p.evaluate(() => armsrace.mode)) !== 'deep'; i++) await p.waitForTimeout(200);
-  if ((await p.evaluate(() => armsrace.mode)) !== 'deep') fail('50 DNA did not go back to first life');
+  if ((await p.evaluate(() => armsrace.mode)) !== 'deep') fail('150 DNA did not go back to first life');
   await p.waitForTimeout(1200); await shot('rewind-early'); await p.waitForTimeout(3600); await shot('rewind-late');
   await p.waitForSelector('#deep-ui:not([hidden]) [data-o]', { timeout: 6000 }); await p.waitForTimeout(300); await p.hover(`[data-o="${origin}"]`); await shot('origins');
   await p.click(`[data-o="${origin}"]`); await p.waitForTimeout(2500); const ft = await p.evaluate(() => { const v = document.getElementById('film-v'); return { mode: armsrace.mode, t: v.currentTime, src: v.currentSrc.split('/').pop(), paused: v.paused }; }); console.log('film', JSON.stringify(ft)); if (ft.mode !== 'film' || !(ft.t > 0.5)) fail('the origin film did not play'); await shot('film-start');

@@ -41,7 +41,7 @@ export function camouflage(g: Genome, bg: string, floor: boolean, bites: number)
   const hue = ((g.hue + step + 540) % 360) - 180, colour = hueName(now + step), seen = bites ? `Hunters found you ${bites} ${bites === 1 ? 'time' : 'times'} here.` : 'Hunters here hunt by sight.';
   if (!step) return { hue: g.hue, moved: 0, place, colour, short: 'colour kept', why: `already matched ${place}`, kid: `You already matched ${place}, so you hid well.`, line: `${seen} Your colour already matched ${place}, so the young that kept it lived, and it stayed.` };
   const to = hueName(target), there = Math.abs(d - step) < 12;
-  return { hue, moved: step, place, colour, short: there ? `now ${to}` : `${colour}, ${MORE[to]}`, why: onFloor ? `hid on ${place}` : `hid in ${place}`, kid: there ? `The babies most like ${place} hid best. Now you match it.` : `The babies most like ${place} hid best. Now you are ${colour}, closer to it.`, line: `${seen} Your young that looked more like ${place} were seen less, and lived. Your line ${there ? `now matches ${place}` : `is getting ${MORE[to]}`}.` };
+  return { hue, moved: step, place, colour, short: `now ${colour}`, why: (onFloor ? 'hid on ' : 'hid in ') + place.replace(/^the /, ''), kid: there ? `The babies most like ${place} hid best. Now you match it.` : `The babies most like ${place} hid best. Now you are ${colour}, closer to it.`, line: `${seen} Your young that looked more like ${place} were seen less, and lived. Your line ${there ? `now matches ${place}` : `is getting ${MORE[to]}`}.` };
 }
 
 /** What a gift of a build says: who lived, then what the whole line has now. */

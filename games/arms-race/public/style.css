@@ -222,3 +222,6 @@ nav .jump { font-size: .85em; opacity: .7; margin: .6em 0 -.2em; }
 /* Round 38: a moment holds the screen; the play hint waits under it instead of lying across its words. */
 #moment:not([hidden]) ~ #hint, body:has(#moment:not([hidden])) #hint { visibility: hidden; }
 #deep-ui:has(.fit) { background: rgba(2, 8, 10, .94); justify-content: flex-start; }
+
+/* Round 38: the end of the Cambrian is read, not glanced at: the sea's floating numbers no longer run across the row of ancestors. */
+#end.screen { background: radial-gradient(ellipse at 50% 45%, rgba(6, 18, 24, .9), rgba(3, 9, 12, .96)); }

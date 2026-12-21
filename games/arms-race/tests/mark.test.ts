@@ -29,7 +29,7 @@ test('round 38: the colour is camouflage: toward the water for an open-water lif
   let s = at(1, { floor: 5, open: 90, meat: 40 }); Object.assign(s.me.g, { sides: 'leg', shell: 'dome', cover: 'rings' }); const d0 = arc(seenHue(s.me.g), 184);
   for (let i = 0; i < 6; i++) { Object.assign(s.lifeIn, { bit: 0, floor: 5, open: 90, plant: 0, meat: 40 }); s.evolve(); }
   assert.ok(arc(seenHue(s.me.g), 184) < 12, 'six open-water seas with no bites bring it from red to the colour of the water: ' + seenHue(s.me.g) + ' from ' + d0);
-  assert.match(s.marks[0].lines.join(' '), /lived/); assert.match(s.marks[0].changes[0].why, /hid in the blue water/);
+  assert.match(s.marks[0].lines.join(' '), /lived/); assert.match(s.marks[0].changes[0].why, /^hid in blue water$/); assert.match(s.marks[0].changes[0].short, /^now [a-z ]+$/);
   const last = s.marks.at(-1)!; assert.ok(/already matched/.test(last.lines.join(' ')) || arc(seenHue(s.me.g), 184) < 12);
   s = at(1, { floor: 90, open: 5, meat: 40 }); Object.assign(s.me.g, { sides: 'leg', shell: 'dome', cover: 'rings' }); const f0 = arc(seenHue(s.me.g), 43); s.evolve();
   assert.ok(arc(seenHue(s.me.g), 43) < f0, 'a floor life moves it toward the sandy floor'); assert.match(s.mark!.lines.join(' '), /sandy brown floor/);
