@@ -2,69 +2,117 @@
 
 Collins (2026-12-20): "review the evolution the cambrian explosion game and think through how we can improve it and set a heart beat
 for every hour with tasks like ui improvement, review other games like this and what people liked, polish between ages ... and start
-by thinking of the other heartbeat tasks".
+by thinking of the other heartbeat tasks". Then: "can you think of better prompts for this game and how you might think to prompt to
+improve it" — so the tasks below are written as PROMPTS (2026-12-20, 23:00), and the hour's method changed with them.
 
 Game folder: `C:\Users\Merry\dev\space-derelict\games\arms-race` (README.md = how to run and check; DESIGN.md = every round so far).
-Rounds 1 to 18 are in DESIGN.md and `notes/2026-12-*-personas-round-*.md`. Each hour of this run is the next round (19, 20, ...).
+Each hour of this run is the next round (19 was the first).
+
+## Why the prompts changed
+
+Rounds 1-19 were asked as AREAS ("polish X", "UI pass"), judged by the agent that made the change, through personas that agent wrote.
+That finds what the agent already believes and invites busywork. A better prompt for this game:
+
+1. **Starts from an observation, not an area.** Every hour first produces ONE concrete failure a player would meet: a frame, a number,
+   a screenshot, a quote from a real review. No observation = no code change; pick the next prompt.
+2. **Measures the same thing before and after.** The same tool, the same seed, the same moment. The verdict is the difference.
+3. **Is judged by eyes that did not make it.** Every fourth hour (and for any "is it fun / clear?" verdict) a fresh subagent gets ONLY
+   screenshots or frames and the store text, never DESIGN.md or this file, and says what confuses, bores or impresses it. Its top
+   problem becomes the next task. (Agent tool, general-purpose; give it the picture paths and the question, not our opinion.)
+4. **Speaks as the buyer.** Steam players decide in the first two hours and write reviews; the prompts are written from their seat.
+5. **May subtract.** "Remove or delay one thing" is as valid an hour as "add one thing".
+6. **Allows "it is fine".** If the measurement says the problem is not there, write that down and move on: an honest no-change hour
+   beats a cosmetic one.
 
 ## What every hour does
 
 1. Sync silently (`git fetch`, `git pull --rebase` in `C:\Users\Merry\dev\space-derelict`; a dirty tree is committed first, `git add -A`).
-2. Read this file. Take the first task marked `[ ]`, mark it `[~] round N`.
-3. Do it fully: change the code, then `npm test`, then the walk tools the task names (`node tools/walk.cjs`, `tools/ages.cjs`,
-   `tools/fps.cjs` ...). Run ONE headless browser walk at a time (several at once froze this PC on Dec 14). Everything is muted:
-   no sound plays on the computer. A sound is checked by rendering it offline and reading the numbers, never by listening.
-   LOOK at every screenshot the change touches.
-4. Write the round the way rounds 1-18 were written: a section in DESIGN.md, `notes/<date>-personas-round-N.md` (Spore fan, history
-   reader, roguelite player, plus whoever the task needs), the README surface table brought up to date, and ONE page Collins can read:
-   `notes/Evolution Cambrian Explosion round N.html` with before/after pictures and a plain verdict a change. Mark the task `[x]`, add a
-   line to the Log below. Commit and push to main (`git add -A`).
-5. A task too big for an hour is split here into parts, and the first part done.
-6. When every task is `[x]`: run a fresh review (task 1 again with new eyes, the persona passes, the competitor list) and write the next
-   tasks here from what it finds. Never stop on an empty list.
-7. The heartbeat is stopped (`node C:/Users/Merry/dev/claude-deck/src/beat.js --stop`) only when Collins says stop.
+2. Read this file. Take the first prompt marked `[ ]` (after three build hours in a row, take the critic prompt C instead). Mark it `[~] round N`.
+3. **Observe first**: run what the prompt says and write the ONE observation (with its picture or number) at the top of the round's notes
+   before touching code.
+4. Fix the cause, then the same measurement again, then `npm test` and the walk the change touches. ONE headless browser at a time.
+   Nothing plays sound on the computer: sound is rendered offline and read as numbers. LOOK at every picture the change touches.
+5. Write the round as before (DESIGN.md section; `notes/<date>-personas-round-N.md`, now including the fresh critic's words when there
+   was one; the README surface table; Collins's page `notes/Evolution Cambrian Explosion round N.html`: observation, before/after, verdict).
+   Mark `[x]`, add a Log line, commit and push (`git add -A`, main).
+6. Anything found but not fixed this hour becomes a new prompt in the list below, written in the same form.
+7. When the list is empty: run C (the critic), then L (the quit point) on a fresh save, and write the next prompts from what they find.
+   Never stop on an empty list. The heartbeat stops (`node C:/Users/Merry/dev/claude-deck/src/beat.js --stop`) only when Collins says.
 
 Money: pictures and short films through the RFab API (default tier, every independent one at once) are fine; say the cost.
-His alone: the Steam fee and anything published to Steam, and the name.
+His alone: the Steam fee, anything published to Steam, and the name.
 
-## Tasks, in order
+## The prompts, in order
 
-- [x] round 19 **1. UI pass, every screen.** Run `tools/walk.cjs`, look at every screen as a new player at 1920x1080 AND Steam Deck 1280x800:
-  the title, new lineage, sea choice, the mutation card, the editor, the HUD in a fight, the species card, pause, settings, the end of a
-  line, the age screen. Write the worst problems (unreadable text, crowding, what is not explained, the eye not knowing where to look),
-  fix the top three, shoot again.
-- [ ] **2. What players loved in games like this.** In the browser, the real pages, never search snippets: Steam reviews (most helpful
-  positive AND negative) of Everything is Crab, Sipho, Thrive, Spore, Feed and Grow: Fish, Maneater, Hungry Shark World, flOw,
-  Ecco the Dolphin, Abzû, Cell to Singularity; one long review or forum thread each. A table: what they praised, what they hated, the
-  one mechanic worth borrowing (a mechanic, never a copy). End with the five borrowings ranked, each added below as a task.
-- [ ] **3. Polish between ages.** Walk `tools/ages.cjs` as a player: garden -> Cambrian -> arms race -> Ordovician, and the deep
-  past -> Cambrian. Each crossing should feel like time passing: the water, light and life changing over a few seconds as you swim
-  through (not only a film and a card), the music changing key, the body you made carried across visibly, the age screen readable in
-  ten seconds, and the first sea of the new age showing off its new parts in the first minute. Check film timing and that skip never
-  loses a choice.
-- [ ] **4. The Ordovician as rich as the Cambrian.** It adds six parts and none was drawn for it (round 18). Draw them (chambered
-  shell, paddles, sea-scorpion pincers, conodont teeth, sucker mouth, ink), add its signature animals and giants where the record
-  allows (Cameroceras, Megalograptus, Isotelus, Aegirocassis), check with `tools/parts.cjs` and the editor.
-- [ ] **5. The first ten minutes for a stranger.** Steam refunds within two hours of play, so the opening has to hook. Play a fresh
-  save with `tools/play.cjs` both ways: what is shown, what is said, when the first part is stolen, the first mating, the first
-  mutation. Cut what stalls, make the first steal and the first body edit happen early and be obvious.
-- [ ] **6. Game feel.** Hits, kills, a stolen part going on, growing, a giant falling: hit-stop, shake, flashes, particles, the sound
-  of each (rendered offline: levels, no clipping, nothing louder than the music by much). One change a moment, looked at frame by frame.
-- [ ] **7. A second run not like the first.** The old weakness ("a second run is too much like the first"): measure with bots how
-  different two runs are (seas visited, parts held, mutations, giants met); add variety where it is thinnest (seeded giant pools,
-  rarer seas, run modifiers, a daily seed).
-- [ ] **8. Balance.** `tools/tune.cjs` on every ladder step: run length, win rate per step, which mutations and pairs are never
-  worth it, which always are. Fix the worst three.
-- [ ] **9. Controller, keys and Steam Deck.** `tools/deck.cjs` shoots the main screens at 1280 x 800 (round 19 fixed the first-animal screen; the editor, pause, settings, the book and the end were NOT checked there yet). Every menu and the editor by pad only, every key remapped and back, text size at
-  1280x800, nothing lost under the screen edge.
-- [ ] **10. Speed.** `tools/fps.cjs` in browser and desktop on the busiest seas (shoals, a giant, ice, gore); fix the worst frame.
-- [ ] **11. Bug hunt.** The whole-game walk, then an hour-long Endless soak (memory, frame time, save and load at odd moments).
-- [ ] **12. Steam readiness.** Screenshots from the current build, a 60-90 s trailer cut from in-game capture (silent check only),
-  store text checked against the game. Upload and fee stay with Collins: get everything ready.
-- [ ] **13. What comes after the sea** (README: "next stage, on land: missing, not designed"). A design page with two or three ways it
-  could go, the cost of each, numbered for Collins to choose. Design only.
+- [x] round 19 **UI pass, every screen at three sizes** (the first-animal grid at 1280 x 800, menu words, part names on the sea choice).
+
+- [ ] **R. What the buyers of games like this praised and hated.** "Open, in the browser, the Steam review pages (most helpful positive
+  AND negative, recent and all-time) of Everything is Crab, Sipho, Thrive, Spore, Feed and Grow: Fish, Maneater, Hungry Shark World,
+  flOw, Ecco the Dolphin, Abzû and Cell to Singularity. Quote, don't summarise: for each, the three most-upvoted complaints and praises
+  in the reviewer's own words, with the vote counts. Then hold each complaint against OUR build with a screenshot: do we have it too?
+  End with the five complaints we share, ranked by votes, each added below as a prompt, and the five praised mechanics worth borrowing
+  (a mechanic, never a copy)."
+
+- [ ] **L. The quit point.** "Start a fresh save the way a stranger does (`npm start`, the intro, first animal, Fair) and play ten minutes
+  at real speed with `tools/play.cjs` extended, a picture every 5 seconds. Mark every stretch over 20 seconds where nothing new happens
+  or can be learned, every death whose cause is not on screen, every screen where the next action is not obvious in 3 seconds. The
+  first moment a Steam player would alt-tab is this hour's bug. Fix that one, then play the same ten minutes again."
+
+- [ ] **A. Between ages, frame by frame.** "Run `tools/ages.cjs` and take frames every 0.25 s across each crossing (garden -> Cambrian ->
+  arms race -> Ordovician, and the deep past -> Cambrian). Find every span over 3 seconds with no control and no new information, every
+  frame where nothing tells you time has passed, and whether the body you made is visible across the cut. The crossing should be
+  something you SWIM through (the water, the light and the life changing round you over a few seconds, the years counting on the
+  screen), with the film and the age screen as reward, not as a wall. Fix the worst span; frame it again."
+
+- [ ] **S. The Steam review we would get.** "Write the three most likely negative Steam reviews of THIS build in a reviewer's voice,
+  each pinned to a screenshot or a measured number (run length, deaths, words on a screen). Fix the cause of the one that would get the
+  most 'helpful' votes."
+
+- [ ] **T. The five seconds of the trailer.** "Find the five seconds a trailer would open on: record candidates with `tools/live.cjs` /
+  `tools/terrors.cjs` frames. If the best moment is a menu, or the screen is mostly empty water, build the moment (a giant's lunge, a
+  shoal bursting, a part torn off and worn). Show the frames before and after."
+
+- [ ] **O. The Ordovician earns its film.** "Put a fresh player in the first Ordovician sea for 3 minutes. Count what is new to SEE and
+  DO there that the arms race did not have. If under five, draw its parts (chambered shell, paddles, sea-scorpion pincers, conodont
+  teeth, sucker mouth, ink) and bring in its animals and giants where the record allows (Cameroceras, Megalograptus, Isotelus,
+  Aegirocassis); count again."
+
+- [ ] **D. Run two against run one.** "Play two Extinction runs from the same first animal with bots and with the quit-point pilot, and
+  measure how different they are: seas, giants, parts held at the end, mutations, the cause of death. Where two runs share most of
+  their numbers, add variety there (giant pools by sea, rare seas, run conditions, a daily seed). Measure again."
+
+- [ ] **F. The hit.** "Take frames at 60 a second of a bite, a kill, a part torn off and worn, growing, a giant falling. For each: is
+  there a frame where the hit lands (a pause, a flash, a shake, a sound rendered offline with its level)? Fix the flattest one."
+
+- [ ] **K. Something learnt by playing.** "Pick three seas. In each, what true fact about the Cambrian does a player DISCOVER by playing,
+  without reading a card? (Eyes change the hunt; shells stop a bite; the mud buries.) Where the answer is none, make one: a moment the
+  sea itself teaches. The fact on its species card or age screen afterwards, not before."
+
+- [ ] **M. Subtract.** "Count the words and the buttons on every screen of the first 20 minutes. Remove, hide or delay the one thing a new
+  player needs least. Count again."
+
+- [ ] **B. Balance where players will feel it.** "`tools/tune.cjs` on every ladder step: run length, wins, which mutations and pairs are
+  never worth taking and which always are. A choice that is never taken is a lie on the card: fix the worst three."
+
+- [ ] **P. A pad and a Deck.** "`tools/deck.cjs` at 1280 x 800 on the screens round 19 did not check (the editor, pause, settings, the
+  book, the end of a line, the age screen). Then every menu and the editor by pad alone. Fix whatever cannot be read or reached."
+
+- [ ] **Q. Speed and a long night.** "`tools/fps.cjs` on the busiest seas (shoals, a giant, ice), then an hour of Endless with frame time
+  and memory written every minute, saving and loading at odd moments. Fix the worst frame and anything that grows."
+
+- [ ] **G. Ready for the store.** "Fresh store screenshots from this build, a 60-90 s trailer cut from in-game capture (checked silent,
+  as frames), store text checked line by line against the game. The upload and the fee are Collins's: have everything ready."
+
+- [ ] **N. After the sea.** "A page of two or three ways the game could go on land, each with what the player would do in its first
+  minute, what it costs to build, and what it risks; numbered for Collins to choose. Design only."
+
+- **C. The critic (every fourth hour, and whenever the list is empty).** "Give a fresh subagent ONLY the newest screenshots of every
+  screen (`notes/screens/`, `notes/screens/deck-1280/`), the frames of one crossing between ages and the Steam store text
+  (`promo/STEAM-PAGE.md`), never DESIGN.md or this file. Ask: as someone deciding whether to buy, what confuses you, what bores you,
+  what would you screenshot to show a friend, and what would make you refund? Its top problem becomes the next prompt, in its words."
 
 ## Log
 
 - 2026-12-20 22:00: the run set up; heartbeat every 60 minutes.
 - 2026-12-20 22:40, round 19 (task 1): the first-animal screen fits at 1280 x 800 (it ran under its panel); the demo sea no longer writes over menus; the sea choice names the part pointed at; the walk passes again (it had stopped at the first age film since round 18); new `tools/deck.cjs`. 136 tests, whole walk, play.cjs web: pass. Desktop launch not run. Page: `notes/Evolution Cambrian Explosion round 19.html`. Cost: none.
+- 2026-12-20 23:00: the list rewritten as prompts (observation first, before/after measure, a fresh critic every fourth hour, subtraction allowed), at Collins's ask.
