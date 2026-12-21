@@ -22,6 +22,8 @@ const SEA: Record<string, [number, number, number]> = {
 /** Each skin's own hue before any turn (the body is drawn hue-rotated by g.hue). */
 const SKIN_HUE: Record<string, number> = { arrow: 207, bark: 24, bristle: 353, chord: 19, coral: 10, ember: 24, koi: 1, lava: 10, lobo: 328, mackerel: 201, mandi: 13, moll: 26, moon: 288, mosaic: 241, nudi: 357, opal: 353, poison: 221, priap: 358, radio: 14, ray: 220, scales: 19, shield: 2, toad: 32, trilo: 214 };
 
+/** 'bluer', 'more olive': the direction a line's colour moved, named by where it was going. */
+const MORE: Record<string, string> = { red: 'redder', 'orange-brown': 'more orange-brown', 'sandy brown': 'browner', olive: 'more olive', green: 'greener', 'sea green': 'more sea green', blue: 'bluer', 'deep blue': 'bluer', violet: 'more violet', pink: 'pinker' };
 const wrap = (h: number) => ((h % 360) + 360) % 360, arc = (a: number, b: number) => ((b - a + 540) % 360) - 180;
 /** The colour you see on the body now. */
 export const seenHue = (g: Genome) => wrap((SKIN_HUE[g.skin ?? ''] ?? SKIN_HUE[g.plan] ?? 200) + g.hue);
@@ -38,7 +40,8 @@ export function camouflage(g: Genome, bg: string, floor: boolean, bites: number)
   const place = onFloor ? `the ${hueName(target)} floor` : `the ${hueName(target)} water`, step = Math.abs(d) < 12 ? 0 : Math.sign(d) * Math.min(Math.abs(d), 30 + 4 * Math.min(bites, 10));
   const hue = ((g.hue + step + 540) % 360) - 180, colour = hueName(now + step), seen = bites ? `Hunters found you ${bites} ${bites === 1 ? 'time' : 'times'} here.` : 'Hunters here hunt by sight.';
   if (!step) return { hue: g.hue, moved: 0, place, colour, short: 'colour kept', why: `already matched ${place}`, kid: `You already matched ${place}, so you hid well.`, line: `${seen} Your colour already matched ${place}, so the young that kept it lived, and it stayed.` };
-  return { hue, moved: step, place, colour, short: `more ${colour}`, why: onFloor ? `hid on ${place}` : `hid in ${place}`, kid: `The babies that matched ${place} hid best, so you turned ${colour}.`, line: `${seen} Your young that looked more like ${place} were seen less, and lived. Your line is turning ${colour}.` };
+  const to = hueName(target), there = Math.abs(d - step) < 12;
+  return { hue, moved: step, place, colour, short: there ? `now ${to}` : `${colour}, ${MORE[to]}`, why: onFloor ? `hid on ${place}` : `hid in ${place}`, kid: there ? `The babies most like ${place} hid best. Now you match it.` : `The babies most like ${place} hid best. Now you are ${colour}, closer to it.`, line: `${seen} Your young that looked more like ${place} were seen less, and lived. Your line ${there ? `now matches ${place}` : `is getting ${MORE[to]}`}.` };
 }
 
 /** What a gift of a build says: who lived, then what the whole line has now. */

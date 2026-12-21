@@ -867,7 +867,11 @@ export class Sim {
     if (L.bit >= 4) want.push(['shell', 'dome', `you were bitten ${L.bit} times`, 'bites']);
     /* Round 38: the colour is camouflage (select.ts): toward the colour of where the line lived, faster the more hunters found it. Every
        change is told as who lived (Collins: "tell the player in one short line what their sea selected for"). */
-    const w = want.find(([l, k]) => !g[l] && BUILD[l + ':' + k] && BUILD[l + ':' + k].tier <= T), c = camouflage(g, this.T.bg, on >= 0.55, L.bit);
+    const w = want.find(([l, k]) => !g[l] && BUILD[l + ':' + k] && BUILD[l + ':' + k].tier <= T);
+    /* Round 38: an animal that never mated is drawn as its painting, which wears no build: a gift on it was invisible, so a kid who mostly swims
+       saw nothing change. The gift makes it the built body the first mating would have made, wearing the gift. */
+    if (w) for (const b of [this.me, ...this.brood]) if (b.g.first) b.g = oval(b.g, T);
+    const c = camouflage(this.me.g, this.T.bg, on >= 0.55, L.bit);
     for (const b of [this.me, ...this.brood]) { b.g.hue = c.hue; if (w) { b.g[w[0]] = w[1]; b.g.gift = [...(b.g.gift ?? []).filter((x) => !x.startsWith(w[0] + ':')), w[0] + ':' + w[1]]; } b.st = this.stat(b.g); }
     const built = w && builtLine(BUILD[w[0] + ':' + w[1]].name, w[3], L.bit), name = w && BUILD[w[0] + ':' + w[1]].name.toLowerCase();
     const changes: Change[] = [...(built ? [{ short: built.short, why: built.why, part: w![0] + ':' + w![1], kid: built.kid }] : []), ...(c.moved ? [{ short: c.short, why: c.why, kid: c.kid }] : [])];

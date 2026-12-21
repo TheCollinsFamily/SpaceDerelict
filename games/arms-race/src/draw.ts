@@ -145,7 +145,7 @@ const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandib
 export const swell = (gulps: Pose['gulps'], s: number) => { let k = 1; if (gulps) for (const q of gulps) { const u = (s - (0.9 - 0.55 * q.k)) / 0.075; k += q.big * Math.exp(-u * u) * min(1, (1 - q.k) * 3); } return min(k, 1.42); };
 export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   const g = p.g, has = (k: string) => !!p.look?.has(k);
-  if (g.first) { if (has('ghost')) c.globalAlpha *= 0.5; const b = began(g).beast; const track = line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03); beast(c, b, track, p.len, p.roll, p.phase * 0.16, p.bite > 0); scars(c, track, p.scars, p.time ?? 0, p.len, p.roll, () => p.len * RATIO[b] * 0.23, true); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
+  if (g.first) { if (has('ghost')) c.globalAlpha *= 0.5; const b = began(g).beast; const track = line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03); beast(c, b, track, p.len, p.roll, p.phase * 0.16, p.bite > 0, undefined, undefined, g.hue); scars(c, track, p.scars, p.time ?? 0, p.len, p.roll, () => p.len * RATIO[b] * 0.23, true); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
   const L = line(p.spine, p.len, p.phase, (p.amp ?? 0.045) * (buildOf(g, 'cover')?.bend ?? 1) * (g.shell === 'cone' || g.shell === 'spiral' ? 0.6 : 1)), r = rigOf(g), W = p.len, dye = dyeOf(g), roll = abs(p.roll) < 0.3 ? 0.3 * (p.roll < 0 ? -1 : 1) : p.roll;
   const wide = has('fat') ? 1.25 : 1; if (has('spite')) thorns(c, g, L, W * wide, roll);
   const put = (q: Placed, i: number) => {
@@ -336,11 +336,12 @@ export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: numb
 // ── Other animals ────────────────────────────────────────────────────────────
 const PADDLES = new Set(['Trilobite', 'Trilobite cousin', 'Great-arm arthropod', 'Spider kin', 'Early arthropod', 'Crustacean kin', 'Lobopodian', 'Radiodont', 'Opabiniid']), WAVES = new Set(['Arrow worm kin', 'Bristle worm', 'Mud worm', 'Our side of the family']);
 /** One painted animal along a line. t is its own time in seconds; a sheet plays, a single picture waves and paddles. */
-function beast(c: C2, id: string, L: Pt[], len: number, roll: number, t: number, open = false, tall?: (s: number) => number, wash?: string) {
+function beast(c: C2, id: string, L: Pt[], len: number, roll: number, t: number, open = false, tall?: (s: number) => number, wash?: string, /** Round 38: the line's colour on a painted (never mated) body. */ hue = 0) {
   const H = len * RATIO[id], an = ANIMS[id], o = open ? pic('e_' + id) : null, w = an ? pic('w_' + id) : null, n = clamp(Math.round(len / 9), 8, 34); let img: HTMLImageElement | null, k: Cut;
   if (w && an && !o) { const f = floor((t / an.secs * 12) % 12 + 12) % 12, fw = w.naturalWidth / 4, fh = w.naturalHeight / 3; img = w; k = { sx: (f % 4) * fw, sy: floor(f / 4) * fh, sw: fw, sh: fh, x0: an.l, x1: an.l + an.w, y0: (an.t - 0.5) * H, h: an.h * H, roll, n, tall }; }
   else { img = o ?? pic('a_' + id); if (!img) return; k = { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight, x0: 0, x1: 1, y0: -H / 2, h: H, roll, n, tall, phase: t, paddle: !an && PADDLES.has(KIN[id]?.name) ? 0.13 : 0 }; }
-  lay(c, (wash && tinted(img === w ? 'w_' + id : o ? 'e_' + id : 'a_' + id, wash, 0.55)) || img, L, k);
+  const nm = img === w ? 'w_' + id : o ? 'e_' + id : 'a_' + id, im = img;
+  lay(c, (wash && tinted(nm, wash, 0.55)) || (hue ? make(nm + '~' + Math.round(hue), im.naturalWidth, im.naturalHeight, (x) => { x.filter = `hue-rotate(${Math.round(hue)}deg)`; x.drawImage(im, 0, 0); }) : img), L, k);
 }
 /** A picture of an animal in a card: level, alive, not going anywhere. */
 export function drawBeast(c: C2, id: string, x: number, y: number, len: number, t: number, open = false) {
