@@ -52,10 +52,11 @@ const PARTS = ['hooks', 'grasp', 'mandible', 'comb', 'eye', 'lens', 'feeler', 's
     await p.evaluate(async () => {
       const A = armsrace; A.set.cards = false; A.begin('radio', 'easy'); const v = A.sim.save(); v.tier = 4; v.dna = 1400; v.gen = 6; delete v.g.first; await A.load(v); A.speed(0); const s = A.sim;
       ['hooks', 'grasp', 'mandible', 'eye', 'lens', 'feeler', 'spine', 'plate', 'tail', 'flaps', 'gill', 'heart', 'gut', 'muscle', 'pouch', 'cone', 'hairs'].forEach((k) => s.parts.add(k));
-      const full = A.design(), E = A.editor; E.begin(s, () => {}); E.morph = 0; document.getElementById('hud').hidden = true;
-      // Organs first among the rest, so the card shows what an organ does while the body fills.
-      const order = full.parts.slice().sort((x, y) => (['gill', 'heart', 'gut', 'muscle', 'pouch'].includes(y.k) ? 1 : 0) - (['gill', 'heart', 'gut', 'muscle', 'pouch'].includes(x.k) ? 1 : 0));
-      E.g = A.clone(full); E.g.parts = []; window.__ed = { order, i: 0, f: 0 }; E.refresh(); E.draw(1 / 30);
+      const PART_GROUP = Object.fromEntries(A.PARTS.map((q) => [q.key, q.group])), full = A.design(), E = A.editor; E.begin(s, () => {}); E.morph = 0; document.getElementById('hud').hidden = true;
+      // The mouth first (an empty body says it would starve), then the organs, so the card shows what an organ does while the body fills.
+      const rank = (p) => (PART_GROUP[p.k] === 'Mouths' ? 0 : ['gill', 'heart', 'gut', 'muscle', 'pouch'].includes(p.k) ? 1 : 2), order = full.parts.slice().sort((x, y) => rank(x) - rank(y));
+      // The body starts with the mouth it has (no starving warning on screen); the rest goes on one part at a time.
+      const mouth = order.filter((p) => PART_GROUP[p.k] === 'Mouths'); E.g = A.clone(full); E.g.parts = mouth.length ? mouth.slice(0, 1) : A.clone(s.me.g).parts.filter((p) => PART_GROUP[p.k] === 'Mouths'); window.__ed = { order: order.filter((p) => !E.g.parts.includes(p)), i: 0, f: 0 }; E.refresh(); E.draw(1 / 30);
     });
     await film(p, 'j-editor', (tick) => { const E = armsrace.editor, q = window.__ed; if (q.f++ % 9 === 0 && q.i < q.order.length) { const part = q.order[q.i++]; E.g.parts.push(part); E.sel = E.g.parts.length - 1; E.show(part.k, part.size, part.f); E.refresh(); } E.draw(1 / 30); new Function(tick)(); }, '(' + tick.toString() + ')()', 240);
     await p.close();
@@ -66,9 +67,9 @@ const PARTS = ['hooks', 'grasp', 'mandible', 'comb', 'eye', 'lens', 'feeler', 's
       const A = armsrace; A.set.cards = false; A.begin('radio', 'easy'); const v = A.sim.save(); v.tier = 4; v.growth = 60; v.dna = 900; v.gen = 8; delete v.g.first; await A.load(v); A.speed(0);
       const s = A.sim; ['hooks', 'grasp', 'eye', 'spine', 'tail', 'flaps'].forEach((k) => s.parts.add(k)); s.hatch(A.design()); s.me.hp = s.me.st.hp;
       for (let i = 0; i < 40; i++) { A.step(30, true); s.me.hp = s.me.st.hp; }
-      s.owedAnswer = 'shell'; s.shownAnswer = -1; s.hatch(s.me.g); s.me.hp = s.me.st.hp;
+      A.show('play'); s.owedAnswer = 'shell'; s.shownAnswer = -1; s.hatch(s.me.g); s.me.hp = s.me.st.hp;
     });
-    await film(p, 'k-answer', (tick) => { const A = armsrace, s = A.sim; for (let j = 0; j < 2; j++) s.step(1 / 60, { dx: 0.25, dy: 0, dash: false, shock: false }); s.me.hp = s.me.st.hp; new Function(tick)(); }, '(' + tick.toString() + ')()');
+    await film(p, 'k-answer', (tick) => { const A = armsrace, s = A.sim; A.step(2, true); s.me.hp = s.me.st.hp; new Function(tick)(); }, '(' + tick.toString() + ')()');
     await p.close();
   });
   await Promise.all([0, 1, 2, 3].map(async () => { for (let f; (f = jobs.shift());) await f(); })); await b.close();
