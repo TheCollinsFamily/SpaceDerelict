@@ -409,3 +409,11 @@ Measurement only. `Bot.wild` (shuffled shopping, tests only) and `Trip.dnaLeft` 
 - A run ends with a median 13,590 DNA unspent. DNA from food scaled by `1 / (1 + 0.35 * tier)` still left 5,056 and likeness 0.55, so it
   was removed: scarcity of DNA is not what would diversify bodies.
 - Bodies end at exactly `roomFor(10)` = 34 parts: room is the only limit and every useful part fits. The fix is parts that exclude each other (V3).
+
+## Twenty-sixth round: the critic (2026-12-21)
+
+A fresh reader saw only the newest screenshots (walk and Deck), two crossing frames and `promo/STEAM-PAGE.md`. Top problem: "The creature
+I build always looks like the same blue pill with lumps, so the 'rebuild yourself and outgrow everything' promise never shows on screen."
+Also: too many systems at once; the editor's grey "?" wall; cards over giant fights; the same sea twice in one choice (`54-ways`);
+outgrowing a sea shows no pull-back. Would send a friend `12-china` (Amplectobelua lunging). New prompts P1, D2, K2, G2.
+Fixed on the way: `askMate` no longer opens while `sim.fork` (the 1.9 s crossing swim).

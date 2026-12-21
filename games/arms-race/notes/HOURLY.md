@@ -68,6 +68,21 @@ His alone: the Steam fee, anything published to Steam, and the name.
   something you SWIM through (the water, the light and the life changing round you over a few seconds, the years counting on the
   screen), with the film and the age screen as reward, not as a wall. Fix the worst span; frame it again."
 
+- [ ] **P1. The blue pill** (round 26's critic, in their words: "The creature I build always looks like the same blue pill with lumps, so
+  the 'rebuild yourself and outgrow everything' promise never shows on screen: not in the editor, not in the end lineup, and not at the
+  moment I outgrow a sea.") "Shoot the end line-up (`40-end`) and the editor of three different runs side by side. What makes two bodies
+  look alike at a glance (the same skin and colour, a capsule outline, parts too small to read)? Change the biggest one (outline and colour
+  following the body's real build, parts drawn bigger), then shoot the same three runs again and ask a fresh reader whether they differ."
+
+- [ ] **D2. The same sea twice in one choice** (round 26: `54-ways`, The Substrate War twice, same ruler, only the weather differs) "A choice
+  of three from two places must not show the same place and ruler twice; make the third differ by ruler or show two."
+
+- [ ] **K2. Cards over fights** (round 26: `24-giant-*`, the "Deep memory" unlock card lands on a giant fight; the walk's health reads
+  "20 / 10", check whether the tool forced it) "Unlock and species cards wait while a giant or a hunting hunter is near; check health never shows over its maximum."
+
+- [ ] **G2. Outgrowing looks like growing** (round 26: "Outgrowing a sea doesn't look like anything ... no pull-back, no sense that I got
+  bigger") "In the 1.9 s swim out of a sea, pull the view back and draw the old sea's animals small round you, as the store page promises."
+
 - [ ] **V3. Parts that rule each other out.** (round 25: bodies are alike because nothing competes: room ~34 holds every useful part,
   and DNA never runs short) "Add a first set of exclusive pairs on one body, each a real trade-off of the time (heavy plates or a fast tail;
   venom or a crushing jaw; a big eye or burrowing); the editor shows the clash on hover before the drop. Measure with
@@ -164,3 +179,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - 2026-12-21 02:10, round 23 (A): `tools/crossing.cjs` frames a crossing at 4 a second. The choice cut in 0.26 s after the last bite, its pictures blank for 0.5 s. Now `Sim.crossT` (set by the screen only, never by bots): 1.9 s more swimming, unhurtable, with "You have outgrown <sea>", a sound and a ring; the choice then opens whole. 135/136 (giants by chance), walks clean. Page: `notes/Evolution Cambrian Explosion round 23.html` (rounds 22 and 23).
 - 2026-12-21 03:20, round 24 (V): `node tools/tune.cjs builds` (18 runs, 2 per first animal). Before: 28.7 kinds a body, likeness 0.59, 10 parts on all 18. Each part cost 0.3% speed. Now `roomFor(tier) = 14 + 2 * tier`, 3% speed per part past it, shown in the editor; the bot stops at the room. After: likeness 0.52, 6 parts on all, wins 14/18 (13 before), fair 14/16. A stricter 12+2t at 3.5% gave 0.48 but fair fell to 10/16: not kept. 136/136. New V2.
 - 2026-12-21 04:20, round 25 (V2): three causes tested with `tools/tune.cjs builds`. Bot habit: a random-order shopper (27 runs) is as alike (0.50). DNA: median 13,590 unspent at the end; scaling DNA from food down by sea (to a fifth) left 5,056 and likeness 0.55, so it was taken out. Cause: nothing competes (bodies end at room, 34). No rule changed. New V3 (exclusive parts), U (DNA that buys nothing).
+- 2026-12-21 05:20, round 26 (C, the critic): a fresh reader saw only 31 screenshots and STEAM-PAGE.md. Top problem, their words: the creature always looks like the same blue pill, so rebuilding never shows. Real faults: the same sea twice in one choice; an unlock card over a giant fight. Also fixed: the mate question could open during the crossing swim (`!sim.fork`); deck.cjs reaches the sea choice again. Screens retaken. 135/136 (giants by chance). New P1, D2, K2, G2 at the top.
