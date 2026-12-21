@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELL_TO, COLONY, Deep, INVENT, Kind, pilot, queue, SOURCE, UPGRADE } from '../src/deep';
 import { PART } from '../src/data';
+import { kidCell, told } from './kidcell';
 import { newGenome, oval, Sim, sockets } from '../src/sim';
 
 const feedOn = (d: Deep, k: Kind, n: number) => { for (let i = 0; i < n; i++) { d.things = [{ id: 900 + i, k, x: d.me.x, y: d.me.y, vx: 0, vy: 0, a: 0, r: 5, hp: 1, t: 0, got: 0, stuck: false, c: 0 }]; d.me.got = 0; d.eat(d.things[0]); } };
@@ -68,4 +69,12 @@ test('a big hunter bites with its front; got from behind, it is killed and spill
   const back = new Deep(1), b = at(back, 0); hold(back, b, 0, 3); assert.equal(b.hp, 0, 'not killed from behind: ' + b.bit);
   assert.ok(back.things.filter((t) => t.k === 'fat' || t.k === 'base').length >= 8, 'no spill of food'); assert.ok(back.evs.some((e) => e.k === 'kill'));
   const front = new Deep(1), f = at(front, Math.PI), hp = front.me.hp; hold(front, f, Math.PI, 1); assert.ok(f.hp > 0 && !f.bit, 'bitten through its mouth'); assert.ok(front.me.hp < hp, 'its mouth does not bite');
+});
+
+test('a kid can get behind the big hunter and kill it in the first minutes, but not every time', () => {
+  // Round 39, Collins: "How often does a kid actually get behind a hunter and kill it in the first few minutes? If it's rare, tune the hunter's turning speed until it's winnable but tense."
+  // Measured on 120 kids at turn 1.45: 60% of those who met one killed one in 3 minutes (1.4: 87%; 1.5: 51%; 1.6: 39%; the old 2.2: 12%). 36 kids here, so the band is wide.
+  const o = kidCell(36, 3); console.log(told(o)); const rate = o.killedOne / Math.max(1, o.met);
+  assert.ok(o.met >= 25, 'kids never meet a hunter: ' + o.met); assert.ok(rate >= 0.3, 'too hard to kill: ' + rate); assert.ok(rate <= 0.92, 'no tension, every kid kills it: ' + rate);
+  assert.ok(o.hurt / o.kids >= 0.5, 'it never bites anyone'); assert.ok(o.grow.length === 0 || o.grow.reduce((a, b) => a + b, 0) / o.grow.length > 0.08, 'eating the spill does not show on the cell');
 });

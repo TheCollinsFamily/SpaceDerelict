@@ -93,7 +93,7 @@ export const queue = (s: Source) => [1, 2, 3].flatMap((lv) => s.gives.map((k) =>
 export const partName = (k: DeepPart, lv = 1) => lv > 1 ? UPGRADE[k]![lv - 2].name : [...INVENT[0], ...INVENT[1]].find((i) => i.key === k)!.name;
 export const partDoes = (k: DeepPart, lv = 1) => lv > 1 ? UPGRADE[k]![lv - 2].does : INVENT[1].find((i) => i.key === k)?.does ?? '';
 export type Kind = 'base' | 'fat' | 'bact' | 'alga' | 'blue' | 'purple' | 'spiro' | 'cheat' | 'rival' | 'prey' | 'didi' | 'amoeba' | 'kin' | 'foram';
-export interface Thing { id: number; k: Kind; x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; t: number; got: number; stuck: boolean; c: number; /** A big hunter bitten from behind: 0 to 1, killed at 1. */ bit?: number; /** Seconds since it was last bitten (for the flinch on screen). */ ow?: number }
+export interface Thing { id: number; k: Kind; x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; t: number; got: number; stuck: boolean; c: number; /** A big hunter bitten from behind: 0 to 1, killed at 1. */ bit?: number; /** Seconds since it was last bitten (for the flinch on screen). */ ow?: number; /** A big hunter's clock through wind-up, lunge, recovery and chase (seconds); its stun after a bite; time pressed to its back. */ lg?: number; stun?: number; chew?: number }
 export interface Vent { x: number; y: number; r: number }
 export interface Cell { x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; max: number; got: number; breath: number; dashT: number; hurt: number; cool: number; wrap: number; spin: number }
 export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'fuse' } | { k: 'burst' } | { k: 'kill'; x: number; y: number; r: number } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } } | { k: 'purple'; n: number } | { k: 'gene'; part: DeepPart; lv: number; from: Kind; n: number };
@@ -101,6 +101,9 @@ export interface DeepInput { dx: number; dy: number; dash: boolean }
 
 const { abs, atan2, cos, floor, hypot, max, min, random, sin, PI } = Math, rnd = (a: number, b: number) => a + random() * (b - a), clamp = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v;
 /** How far around you the world is kept: a little more than the screen, so that it is full. */
+/** The big hunter (Didinium): how fast it turns to face you (radians a second), and its chase speed. Tuned with a kid-like bot (round 39): see tools/didi.cjs. */
+const TAU = Math.PI * 2;
+export const DIDI = { turn: 1.45, chase: 125, lunge: 600, wind: 0.45, strike: 0.35, rest: 0.9, cycle: 2.8, chomp: 0.2, every: 0.22 };
 const SPAN = 950, FOOD: Partial<Record<Kind, number>> = { base: 1, fat: 1.4, bact: 1.5, alga: 2, blue: 1.6, purple: 1.6, spiro: 2, prey: 4, rival: 3, didi: 6, amoeba: 9, cheat: 0.6, foram: 2.2 };
 let ids = 1;
 
@@ -194,19 +197,34 @@ export class Deep {
       case 'foram': sp = 0.15; break;
       case 'bact': case 'blue': case 'spiro': flee(120, 40); sp = 0.4; break;
       case 'purple': if (this.stage === 0) { flee(170, 70 + 6 * this.purples); sp = 0.55; } else { flee(120, 40); sp = 0.4; } break;
-      case 'didi': { const big = t.r > 20, target = big && me.r < t.r * 1.25 && d < 380 && t.t % 8 < 4 ? me : this.near(t, ['prey', 'alga', 'bact'], 400); if (!big) flee(200, 160); if (target) { const tx = target.x - t.x, ty = target.y - t.y, q = hypot(tx, ty) || 1, lunge = t.t % 3 < 0.5 && t.t > 0, wind = t.t % 3 > 2.2, f = lunge ? 640 : wind ? 20 : 140; ax += tx / q * f; ay += ty / q * f; if (target !== me && q < t.r + target.r) { (target as Thing).hp = 0; t.got++; } } sp = 1; /* Collins (Dec 21 2026): "I expected to be able to manoeuvre behind them and eat them"; "what makes the other game fun is getting something big trying to eat you, then you kill it and get a lot of food".
-           Its mouth is at its front: touched there it bites you, as before. Touched from behind or the side, YOU bite IT: it flinches and turns, and about a second of bites kills it, and it bursts into a big spill of food. */
-        if (big && touch) { const front = (cos(t.a) * dx + sin(t.a) * dy) / d > 0.3; if (front) { if (me.r < t.r * 1.25 && t.t > 0) { this.harm(1, t.x, t.y, true); t.t = -1; t.vx -= dx / d * 300; t.vy -= dy / d * 300; } }
-          else { t.bit = (t.bit ?? 0) + dt * (0.9 + (h.has('pseudo') ? 0.4 : 0) + (h.has('mouth') ? 0.3 : 0)) * (me.r >= t.r ? 1.5 : 1); t.ow = 0; t.vx -= dx / d * 40; t.vy -= dy / d * 40; if (floor(t.t * 4) !== floor((t.t - dt) * 4)) this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine: true }); if (t.bit >= 1) this.kill(t); } }
+      case 'didi': { const big = t.r > 20;
+        if (!big) { flee(200, 160); const target = this.near(t, ['prey', 'alga', 'bact'], 400); if (target) { const tx = target.x - t.x, ty = target.y - t.y, q = hypot(tx, ty) || 1; ax += tx / q * 140; ay += ty / q * 140; if (q < t.r + target.r) { target.hp = 0; t.got++; } } sp = 1; break; }
+        /* Round 39 (Collins: "the hunter visibly turning to chase me, so I can see it's dangerous"; "getting round behind it to be a real move I can pull off").
+           A big one turns at a limited speed and swims where it faces, never sideways, so circling round it gets you behind it. Hunting you it runs a cycle:
+           chase, a wind-up (it slows, the mouth flares on screen), a straight lunge it cannot steer, and a recovery when it barely turns: the opening. */
+        const hunting = me.r < t.r * 1.25 && d < 430, target = hunting ? me : this.near(t, ['prey', 'alga', 'bact'], 400); t.stun = max(0, (t.stun ?? 0) - dt);
+        let thrust = 0, turn = DIDI.turn;
+        const face = atan2(me.y - t.y, me.x - t.x), off = abs(((face - t.a) % TAU + TAU * 1.5) % TAU - PI);
+        /* it only winds up for a lunge when it faces you and is close (it used to lunge on a clock, away from a kid already on its back), and it slows to turn */
+        if (hunting) { const ready = off < 0.45 && d < 300 + t.r; t.lg = (t.lg ?? DIDI.wind + DIDI.strike + DIDI.rest) + dt; if (t.lg >= DIDI.cycle) t.lg = ready ? t.lg - DIDI.cycle : DIDI.cycle - 0.001; const p = t.lg; if (p < DIDI.wind) { thrust = 25; turn *= 1.2; } else if (p < DIDI.wind + DIDI.strike) { thrust = DIDI.lunge; turn *= 0.12; } else if (p < DIDI.wind + DIDI.strike + DIDI.rest) { thrust = 35; turn *= 0.35; } else thrust = DIDI.chase * max(0.25, cos(min(off, PI / 2))); }
+        else { t.lg = DIDI.wind + DIDI.strike + DIDI.rest; thrust = target ? 90 : 30; }
+        if (t.stun > 0) { turn = 0; thrust = 0; }
+        if (target) { const want = atan2(target.y - t.y, target.x - t.x), da = ((want - t.a) % TAU + TAU * 1.5) % TAU - PI; t.a += max(-turn * dt, min(turn * dt, da)); if (target !== me && hypot(target.x - t.x, target.y - t.y) < t.r + target.r) { (target as Thing).hp = 0; t.got++; } }
+        ax = cos(t.a) * thrust; ay = sin(t.a) * thrust; sp = 1;
+        /* Its mouth is at its front: touched there it bites you. Touched from behind or the side, YOU bite IT, in chomps: each one stuns it a moment (it flinches and cannot turn), so staying on its back is how you kill it. */
+        if (touch) { const front = (cos(t.a) * dx + sin(t.a) * dy) / d > 0.3; /* the first touch on its back chomps at once; holding on chomps again every DIDI.every s (a kid's bot landed one chomp a game while each chomp's knockback broke the contact) */ t.chew = front ? DIDI.every : (t.chew ?? DIDI.every) + dt;
+          if (front) { if (me.r < t.r * 1.25 && t.t > 0 && t.stun <= 0) { this.harm(1, t.x, t.y, true); t.t = -1; t.stun = 0.8; t.vx -= dx / d * 300; t.vy -= dy / d * 300; } }
+          else if (t.chew >= DIDI.every) { t.chew = 0; t.bit = (t.bit ?? 0) + DIDI.chomp * (1 + (h.has('pseudo') ? 0.35 : 0) + (h.has('mouth') ? 0.25 : 0)) * (me.r >= t.r ? 1.4 : 1); t.ow = 0; t.stun = 0.28; t.vx -= dx / d * 45; t.vy -= dy / d * 45; this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine: true }); if (t.bit >= 1) this.kill(t); } }
+        else t.chew = DIDI.every;
         if (t.ow !== undefined) t.ow += dt; break; }
       case 'amoeba': if (me.r < t.r * 0.95) chase(380, 40); sp = 0.25; if (touch && me.r < t.r * 0.95) this.harm(dt * 1.3, t.x, t.y, false); break;
     }
-    const k = 1 - Math.pow(0.05, dt); t.vx += (ax * (sp || 0.3) - t.vx) * k; t.vy += (ay * (sp || 0.3) - t.vy) * k; t.x += t.vx * dt; t.y += t.vy * dt; if (hypot(t.vx, t.vy) > 5) t.a = atan2(t.vy, t.vx);
+    const k = 1 - Math.pow(0.05, dt); t.vx += (ax * (sp || 0.3) - t.vx) * k; t.vy += (ay * (sp || 0.3) - t.vy) * k; t.x += t.vx * dt; t.y += t.vy * dt; if (hypot(t.vx, t.vy) > 5 && !(t.k === 'didi' && t.r > 20)) t.a = atan2(t.vy, t.vx);
     // Eaten.
     if (touch && t.hp > 0 && !t.stuck && t.k !== 'cheat' && t.k !== 'rival' && t.k !== 'kin' && !this.ending && t.r <= me.r * this.gulp) this.eat(t);
   }
   /** A big hunter killed from behind bursts: a spill of rich food round where it was (more than swallowing a small one whole), and its genes. */
-  kill(t: Thing) { t.hp = 0; this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: t.r, c: t.c }); this.evs.push({ k: 'kill', x: t.x, y: t.y, r: t.r }); if (this.stage === 1) this.gene(t.k); const n = 8 + floor(t.r / 4); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rnd(-0.3, 0.3), s = rnd(40, 130); this.things.push({ id: ids++, k: i % 3 ? 'fat' : 'base', x: t.x + cos(a) * t.r * 0.5, y: t.y + sin(a) * t.r * 0.5, vx: cos(a) * s, vy: sin(a) * s, a: 0, r: 7, hp: 1, t: 0, got: 0, stuck: false, c: 0 }); } }
+  kill(t: Thing) { t.hp = 0; this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: t.r, c: t.c }); this.evs.push({ k: 'kill', x: t.x, y: t.y, r: t.r }); if (this.stage === 1) this.gene(t.k); /* round 39: about 40% of a division's food, so you see yourself swell as you eat it */ const n = 10 + floor(t.r / 3.5); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rnd(-0.3, 0.3), s = rnd(40, 130); this.things.push({ id: ids++, k: i % 3 ? 'fat' : 'base', x: t.x + cos(a) * t.r * 0.5, y: t.y + sin(a) * t.r * 0.5, vx: cos(a) * s, vy: sin(a) * s, a: 0, r: 7, hp: 1, t: 0, got: 0, stuck: false, c: 0 }); } }
   /** Food comes in patches: one put, then a few more beside it. */
   clump(k: Kind, r: number, n: number, put: (k: Kind, r: number) => void) { put(k, r); const a = this.things[this.things.length - 1]; for (let i = 1; i < n; i++) { put(k, r); const b = this.things[this.things.length - 1]; b.x = a.x + rnd(-70, 70); b.y = a.y + rnd(-70, 70); } }
   near(t: Thing, ks: Kind[], r: number) { let b: Thing | undefined, bd = r; for (const o of this.things) if (o !== t && o.hp > 0 && ks.includes(o.k)) { const d = hypot(o.x - t.x, o.y - t.y); if (d < bd) { bd = d; b = o; } } return b; }
@@ -255,15 +273,19 @@ export class Deep {
 
 /** A pilot for the tests: food it can take, away from what can hurt it, and the way out once it is open. It fits each daughter as autoFit does. */
 const was = new WeakMap<Deep, { got: number; t: number }>();
+/** What the pilot is chasing, since when, and what it gave up on (a small hunter fleeing in circles could hold it forever: round 39). */
+const chase = new WeakMap<Deep, { id: number; since: number; skip: Map<number, number> }>();
 export function pilot(d: Deep, care = 1): DeepInput {
   const me = d.me, prog = me.got + d.purples * 10, w = was.get(d) ?? { got: -1, t: d.time }; if (abs(prog - w.got) > 0.5) { w.got = prog; w.t = d.time; } was.set(d, w); if (d.time - w.t > 20) care = 0.2; if (d.time - w.t > 26) w.t = d.time; if (d.fit) d.autoFit(); let fx = 0, fy = 0, dash = d.things.some((t) => t.stuck);
-  const bad = (t: Thing) => (t.k === 'didi' && t.r > 20 && me.r < t.r * 1.25 && t.t % 8 < 4.5) || (t.k === 'amoeba' && me.r < t.r * 0.95) || (t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin'));
+  const bad = (t: Thing) => (t.k === 'didi' && t.r > 20 && me.r < t.r * 1.25 && (cos(t.a) * (me.x - t.x) + sin(t.a) * (me.y - t.y)) / (hypot(me.x - t.x, me.y - t.y) || 1) > 0.2) /* round 39: a big hunter is only to be feared from in front, where its mouth is */ || (t.k === 'amoeba' && me.r < t.r * 0.95) || (t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin'));
   for (const t of d.things) { const x = t.x - me.x, y = t.y - me.y, q = hypot(x, y) || 1; if (q > d.sight()) continue; if (bad(t) && q < (t.k === 'rival' ? me.r + t.r + 25 : 260) * care) { fx -= x / q * (300 / q); fy -= y / q * (300 / q); if (q < 90 && t.k === 'didi') dash = true; } }
   if (!d.has.has('pump')) for (const v of d.vents) { const x = v.x - me.x, y = v.y - me.y, q = hypot(x, y) || 1; if (q < v.r + me.r + 6) { fx -= x / q; fy -= y / q; } }
   if (hypot(fx, fy) > 0.4) return { dx: fx, dy: fy, dash };
   // In first life it goes for the purple bacteria; in the cell for what gives genes, a little before plain food.
   const worth = (t: Thing) => (FOOD[t.k] ?? 1) * (d.stage === 0 && t.k === 'purple' ? 4 : 1) * (d.stage === 1 && d.next(t.k) ? 1.6 : 1);
-  let best: Thing | undefined, bd = 1e9; for (const t of d.things) { const ok = d.open ? t.k === 'kin' : t.r <= me.r * d.gulp && !['cheat', 'kin'].includes(t.k) && !bad(t) && !(t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin')); if (!ok || (!d.has.has('pump') && d.vents.some((v) => hypot(t.x - v.x, t.y - v.y) < v.r + me.r + 10))) continue; const q = hypot(t.x - me.x, t.y - me.y) / worth(t); if (q < bd) { bd = q; best = t; } }
+  const ch = chase.get(d) ?? { id: -1, since: d.time, skip: new Map<number, number>() }; chase.set(d, ch);
+  let best: Thing | undefined, bd = 1e9; for (const t of d.things) { if ((ch.skip.get(t.id) ?? -1) > d.time) continue; const ok = d.open ? t.k === 'kin' : t.r <= me.r * d.gulp && !['cheat', 'kin'].includes(t.k) && !bad(t) && !(t.k === 'rival' && t.r > me.r + (d.is('lipid') ? 5 : 0) && !d.has.has('toxin')); if (!ok || (!d.has.has('pump') && d.vents.some((v) => hypot(t.x - v.x, t.y - v.y) < v.r + me.r + 10))) continue; const q = hypot(t.x - me.x, t.y - me.y) / worth(t); if (q < bd) { bd = q; best = t; } }
+  if (best && best.id !== ch.id) { ch.id = best.id; ch.since = d.time; } else if (best && d.time - ch.since > 8) { ch.skip.set(best.id, d.time + 15); ch.id = -1; }
   if (!best) return { dx: cos(d.time * 0.05 + 1), dy: sin(d.time * 0.07), dash };
   const x = best.x - me.x, y = best.y - me.y, q = hypot(x, y) || 1; return { dx: x / q, dy: y / q, dash: dash || ((best.k === 'prey' || best.k === 'purple') && q < 140 && me.breath > 0.5) };
 }

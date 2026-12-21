@@ -1,0 +1,29 @@
+/** A kid-like player in the cell stage who goes for the big hunter (Didinium): decides every 0.2 s (a kid's reaction), aims with up to 20 degrees of
+ *  error, goes round its side when in front of it, presses on its back, and dashes in a panic half the time a lunge comes at it. Round 39: it set the
+ *  hunter's turning speed (DIDI.turn), so that a kid can get behind it and kill it, but not every time. Run tools/didi.cjs for the numbers. */
+import { Deep, DIDI, pilot, type DeepInput, type Thing } from '../src/deep';
+
+export interface KidCell { kids: number; met: number; killedOne: number; kills: number; firstKill: number[]; hurt: number; deaths: number; grow: number[] }
+export function kidCell(kids: number, minutes = 3): KidCell {
+  const o: KidCell = { kids, met: 0, killedOne: 0, kills: 0, firstKill: [], hurt: 0, deaths: 0, grow: [] };
+  for (let r = 0; r < kids; r++) {
+    const d = new Deep(1); let t = 0, next = 0, inp: DeepInput = { dx: 0, dy: 0, dash: false }, first = 0, saw = false, kt = -1, kr = 0;
+    while (t < minutes * 60 && !d.done) {
+      if (d.fit) d.autoFit();
+      if (t >= next) { next = t + 0.2; const me = d.me, dist = (q: Thing) => Math.hypot(q.x - me.x, q.y - me.y);
+        const h = d.things.filter((q) => q.k === 'didi' && q.r > 20 && q.hp > 0 && dist(q) < 430).sort((a, b) => dist(a) - dist(b))[0];
+        if (h) { saw = true; const hx = Math.cos(h.a), hy = Math.sin(h.a), rx = me.x - h.x, ry = me.y - h.y, q = Math.hypot(rx, ry) || 1, ahead = (hx * rx + hy * ry) / q;
+          let gx: number, gy: number; if (ahead > 0.2) { const side = hx * ry - hy * rx > 0 ? 1 : -1; gx = h.x - hy * side * (h.r + me.r + 50) - hx * 20; gy = h.y + hx * side * (h.r + me.r + 50) - hy * 20; } else { gx = h.x - hx * (h.r + me.r * 0.6); gy = h.y - hy * (h.r + me.r * 0.6); }
+          const a = Math.atan2(gy - me.y, gx - me.x) + (Math.random() - 0.5) * 0.7, lg = h.lg ?? 0, lunging = lg > DIDI.wind - 0.2 && lg < DIDI.wind + DIDI.strike;
+          inp = { dx: Math.cos(a), dy: Math.sin(a), dash: ahead > 0.5 && q < 170 && lunging && Math.random() < 0.5 };
+        } else inp = pilot(d, 0.6); }
+      d.step(1 / 30, inp); t += 1 / 30;
+      for (const e of d.evs) { if (e.k === 'kill') { o.kills++; if (!first) { first = t; o.firstKill.push(t); } if (kt < 0 || t - kt > 8) { kt = t; kr = d.me.r; } } if (e.k === 'hurt') o.hurt++; }
+      d.evs = [];
+      if (kt >= 0 && t - kt > 6 && t - kt <= 6 + 1 / 30 && d.me.r >= kr * 0.9) o.grow.push(d.me.r / kr - 1);
+    }
+    o.deaths += d.deaths; if (first) o.killedOne++; if (saw) o.met++;
+  }
+  o.firstKill.sort((a, b) => a - b); return o;
+}
+export const told = (o: KidCell) => `${o.kids} kids, ${(DIDI.turn)} rad/s turning: met a hunter ${o.met}, killed one ${o.killedOne} (${Math.round(100 * o.killedOne / Math.max(1, o.met))}% of those who met one), first kill median ${o.firstKill.length ? Math.round(o.firstKill[o.firstKill.length >> 1]) : '-'} s, ${(o.kills / o.kids).toFixed(2)} kills, ${(o.hurt / o.kids).toFixed(1)} bites taken and ${(o.deaths / o.kids).toFixed(2)} deaths a kid; eating a kill's spill grew the cell ${Math.round(100 * o.grow.reduce((a, b) => a + b, 0) / Math.max(1, o.grow.length))}% in 6 s`;
