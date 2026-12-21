@@ -30,5 +30,5 @@ test('once a sea: a second answer in the same sea stays in the editor, the next 
   const { s } = answered('shell'); s.evs.length = 0; s.press = { thorn: 99 }; s.respond(); s.hatch(s.me.g);
   assert.ok(!s.evs.some((e) => e.k === 'answered'), 'shown twice in one sea'); assert.ok(s.evs.some((e) => e.k === 'answer'), 'the editor still hears of it');
   s.tier++; s.evs.length = 0; s.press = { swift: 99 }; s.respond(); s.hatch(s.me.g); assert.ok(s.evs.some((e) => e.k === 'answered'), 'the next sea does not show its answer');
-  const marks = s.npcs.filter((n) => n.marked); for (let i = 0; i < 60 * 10; i++) s.step(1 / 60, { dx: 0, dy: 0, dash: false, shock: false }); assert.ok(marks.every((n) => !n.marked), 'the marks fade');
+  const marks = s.npcs.filter((n) => n.marked); for (let i = 0; i < 60 * 10; i++) s.step(1 / 60, { dx: 0, dy: 0, dash: false, shock: false }); /* only the ones still in the sea: one eaten or gone in those 10 s keeps its mark, unseen (failed 1 in 40) */ assert.ok(marks.filter((n) => s.npcs.includes(n)).every((n) => !n.marked), 'the marks fade');
 });
