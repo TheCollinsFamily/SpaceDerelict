@@ -38,7 +38,7 @@ export class DeepView {
   floor(name: string) { if (this.floors.has(name)) return this.floors.get(name)!; const img = pic(name); if (!img) return null; const w = img.naturalWidth, h = img.naturalHeight, mk = () => { const v = document.createElement('canvas'); v.width = w; v.height = h; return v; };
     const sh = mk(), a = sh.getContext('2d')!; for (const [ox, oy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) a.drawImage(img, w / 2 + ox * w, h / 2 + oy * h);
     const mid = mk(), b = mid.getContext('2d')!; b.drawImage(img, 0, 0); b.globalCompositeOperation = 'destination-in'; b.save(); b.scale(1, h / w); const g = b.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, '#000'); g.addColorStop(0.55, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = g; b.fillRect(0, 0, w, w); b.restore();
-    const cv = mk(), x = cv.getContext('2d')!; x.filter = 'blur(2px) brightness(0.5) saturate(0.9)'; x.drawImage(sh, 0, 0); x.drawImage(mid, 0, 0); x.filter = 'none';
+    const cv = mk(), x = cv.getContext('2d')!; /* no blur: a blur reads empty space past the tile's edge and drew a dark line along every tile seam (seen in play, round 38) */ x.filter = 'brightness(0.5) saturate(0.9)'; x.drawImage(sh, 0, 0); x.drawImage(mid, 0, 0); x.filter = 'none';
     x.fillStyle = name === 'bg_deep0' ? 'rgba(4,26,30,.38)' : 'rgba(4,30,34,.34)'; x.fillRect(0, 0, w, h); const p = this.c.createPattern(cv, 'repeat'); this.floors.set(name, p); return p; }
   /** Round 40: light through rippling water, as a net of bright lines (caustics), drawn twice drifting against each other. */
   private caus: CanvasPattern | null = null;
