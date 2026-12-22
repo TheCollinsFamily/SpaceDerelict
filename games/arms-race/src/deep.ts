@@ -241,7 +241,8 @@ export class Deep {
         /* Round 39 (Collins: "the hunter visibly turning to chase me, so I can see it's dangerous"; "getting round behind it to be a real move I can pull off").
            A big one turns at a limited speed and swims where it faces, never sideways, so circling round it gets you behind it. Hunting you it runs a cycle:
            chase, a wind-up (it slows, the mouth flares on screen), a straight lunge it cannot steer, and a recovery when it barely turns: the opening. */
-        const quiet = this.time < this.calm, hunting = !quiet && me.r < t.r * 1.25 && d < DIDI.sense, stalk = !quiet && !hunting && me.r < t.r * 1.25 && d < DIDI.stalk, target = hunting || stalk ? me : this.near(t, ['prey', 'alga', 'bact'], 400);
+        /* round 44 (the death films: three big hunters at once round a cell on its last life): at most two come for you at once; one that has lost you (far off) lets go */ if (t.loom && d > DIDI.stalk * 1.25) t.loom = false; const pack = !t.loom && this.things.filter((o) => o !== t && o.k === 'didi' && o.r > 20 && o.hp > 0 && o.loom).length >= 2;
+        const quiet = this.time < this.calm || pack, hunting = !quiet && me.r < t.r * 1.25 && d < DIDI.sense, stalk = !quiet && !hunting && me.r < t.r * 1.25 && d < DIDI.stalk, target = hunting || stalk ? me : this.near(t, ['prey', 'alga', 'bact'], 400);
         /* round 42: one that has noticed you comes in from the edge, turning to you, before it is close enough to hunt (it used to drift about at the edge and never come) */ if ((stalk || hunting) && !t.loom) { t.loom = true; this.evs.push({ k: 'loom', x: t.x, y: t.y, r: t.r }); } t.stun = max(0, (t.stun ?? 0) - dt);
         let thrust = 0, turn = DIDI.turn;
         const face = atan2(me.y - t.y, me.x - t.x), off = abs(((face - t.a) % TAU + TAU * 1.5) % TAU - PI);
