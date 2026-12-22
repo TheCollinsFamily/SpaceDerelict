@@ -23,11 +23,11 @@ const path = require('path'), { chromium } = require('playwright'), out = path.r
   await p.mouse.move(1300, 300); await p.waitForTimeout(1500); await p.mouse.click(1300, 300); await p.waitForTimeout(1500); await shot('first-life-play');
   // Round 39: the pilot would fit each daughter on its own: let the page show the fitting screen instead.
   await p.evaluate(() => { const A = armsrace, P = A.deepPilot; A.deepPilot = (x) => { if (x.fit) return { dx: 0, dy: 0, dash: false }; return P(x); }; });
-  /** Steps the deep past with the pilot until a card is up, a part is unlocked, first life has eaten `purples`, or the tenth is swallowed. */
+  /** Steps the deep past with the pilot until a card is up, a part is unlocked, first life has eaten `purples`, or the last is swallowed. */
   const drive = (want) => p.evaluate((want) => new Promise((res) => { const A = armsrace; let i = 0; const go = () => { const d = A.deep; if (A.mode !== 'deep') return res(A.mode); if (!d) return res('none'); if (!document.getElementById('deep-ui').hidden) return res('card'); if (d.fit) return res('fit'); if (d.ending > 0) return res('ending');
     const u0 = d.unlocked.length; for (let j = 0; j < 120 && !d.fit && !d.done && d.ending === 0; j++) { d.step(1 / 60, A.deepPilot(d)); if (want.unlock && d.unlocked.length > u0) return res('unlock'); if (want.purples && d.stage === 0 && d.purples >= want.purples) return res('purples'); } if (++i > 6000) return res('timeout'); setTimeout(go, 0); }; go(); }), want);
-  let r = await drive({ purples: 4 }); console.log('first life ->', r); await p.waitForTimeout(700); await shot('first-life-four-eaten');
-  r = await drive({}); console.log('first life ->', r); if (r !== 'ending') fail('first life did not end on the tenth purple bacterium: ' + r);
+  let r = await drive({ purples: 2 }); console.log('first life ->', r); await p.waitForTimeout(700); await shot('first-life-two-eaten'); /* round 41: three purple bacteria end first life */
+  r = await drive({}); console.log('first life ->', r); if (r !== 'ending') fail('first life did not end on the last purple bacterium: ' + r);
   await p.waitForTimeout(1300); await shot('tenth-swallow'); await p.waitForTimeout(1600); await shot('tenth-swallow-late');
   let picks = 0, cards = [], pops = 0;
   for (let k = 0; k < 80; k++) {

@@ -1,4 +1,4 @@
-/** The deep past: both stages can be played through in a few minutes each, first life ends on the tenth purple bacterium, and what is eaten may stay. */
+/** The deep past: both stages can be played through in a few minutes each, first life ends on the third purple bacterium, and what is eaten may stay. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Deep, INVENT, pilot, PURPLES } from '../src/deep';
@@ -6,11 +6,11 @@ import { Deep, INVENT, pilot, PURPLES } from '../src/deep';
 const play = (care = 1, max = 1200) => { const d = new Deep(0); let t = 0, stage1 = 0, fits = 0; while (!d.done && t < max) { if (d.fit) fits++; d.step(1 / 30, pilot(d, care)); t += 1 / 30; if (d.stage === 1 && !stage1) stage1 = t; d.evs = []; } return { done: d.done, minutes: t / 60, first: stage1 / 60, deaths: d.deaths, fits, d }; };
 test('a pilot gets through both stages, in minutes; first life is short, and the cell unlocks and fits parts', () => {
   const runs = Array.from({ length: 6 }, () => play()); for (const r of runs) { console.log(`done ${r.done} in ${r.minutes.toFixed(1)} min (first life ${r.first.toFixed(1)}), ${r.deaths} deaths, unlocked ${r.d.unlocked.join(' ')} | on ${[...r.d.has].join(' ')} | cells ${r.d.cells} | ${r.d.guests.join(' ')}`);
-    assert.ok(r.done); /* the floor only catches a first life that ends at once: the pilot's fastest is 23-24 s (200 lives: 5% under 28 s, median 39 s), and 0.4 min sat right on it */ assert.ok(r.first > 0.25 && r.first < 3.5, 'first life ' + r.first); assert.ok(r.minutes - r.first > 1.5 && r.minutes - r.first < 10, 'the cell ' + (r.minutes - r.first)); assert.ok(r.d.guests.includes('mito')); assert.ok(r.d.unlocked.length >= 3, 'unlocked ' + r.d.unlocked.join(' ')); assert.ok(r.d.held >= 2); assert.ok(r.d.held <= r.d.room); }
+    assert.ok(r.done); /* the floor only catches a first life that ends at once. Round 41 (3 purple bacteria, not 10): the pilot eats the third in 2.0 s at the fastest of 200 lives (5% 3.3, median 5.9, max 15.6), and the swallow at the end adds 5.5 s, so the fastest whole first life is about 0.125 min */ assert.ok(r.first > 0.08 && r.first < 3.5, 'first life ' + r.first); assert.ok(r.minutes - r.first > 1.5 && r.minutes - r.first < 10, 'the cell ' + (r.minutes - r.first)); assert.ok(r.d.guests.includes('mito')); assert.ok(r.d.unlocked.length >= 3, 'unlocked ' + r.d.unlocked.join(' ')); assert.ok(r.d.held >= 2); assert.ok(r.d.held <= r.d.room); }
 });
-test('first life: no divisions and no choices; the tenth purple bacterium stays and the stage turns', () => {
+test('first life: no divisions and no choices; the third purple bacterium stays and the stage turns', () => {
   const d = new Deep(0); const touch = () => { d.things = [{ id: 1, k: 'purple', x: d.me.x, y: d.me.y, vx: 0, vy: 0, a: 0, r: 9, hp: 1, t: 0, got: 0, stuck: false, c: 0 }]; d.move(d.things[0], 1 / 30); };
-  for (let i = 1; i < PURPLES; i++) { touch(); assert.equal(d.purples, i); assert.ok(!d.ending, 'not before the tenth'); assert.ok(!d.fit); }
+  for (let i = 1; i < PURPLES; i++) { touch(); assert.equal(d.purples, i); assert.ok(!d.ending, 'not before the last'); assert.ok(!d.fit); }
   d.me.got = 999; d.feed(1, false); assert.equal(d.div, 0, 'first life never divides'); assert.ok(!d.fit);
   touch(); assert.ok(d.ending > 0); assert.ok(d.evs.some((e) => e.k === 'merge')); for (let i = 0; i < 200; i++) d.step(1 / 30, { dx: 0, dy: 0, dash: false }); assert.equal(d.stage, 1); assert.ok(d.guests.includes('mito'));
 });

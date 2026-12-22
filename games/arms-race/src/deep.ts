@@ -1,7 +1,7 @@
 /**
  * The deep past: the two stages before the Cambrian. No drawing and no browser in here (deepdraw.ts draws it), so tests can play it.
  *   0  First life (4,000 million years ago, by one idea of it): a bubble of fat with RNA inside, in a warm pore of a vent chimney.
- *      Short and bare (Collins, Dec 21 2026): purple bacteria are the food; you eat them, and the tenth one does not die. It stays alive
+ *      Short and bare (Collins, Dec 21 2026): purple bacteria are the food; you eat them, and the last one (the third since round 41) does not die. It stays alive
  *      inside you, the first mitochondrion, and that is the crossing to the cell. No divisions, no choices here.
  *   1  The cell: what that merger made. It plays like the Cambrian with its own spin: what you EAT decides what you can grow. Each kind
  *      of cell you eat carries genes (horizontal gene transfer, a shortcut the game says is one): eat enough Paramecia and their cilia
@@ -75,8 +75,8 @@ export const STAGES = [
   { title: 'The cell', ma: 1800, where: 'Shallow water over the microbial mats', need: [55, 66, 78, 90], line: 'The cells here are modern stand-ins. Fossil cells this old show little more than outlines.' },
 ];
 
-/** First life ends on the tenth purple bacterium eaten: it stays. */
-export const PURPLES = 10;
+/** First life ends on the third purple bacterium eaten: it stays. Collins (Dec 21 2026): "make it shorter, only 3 of the bacteria eaten; it's basically just supposed to be a load-in explaining a concept" (it was ten). */
+export const PURPLES = 3;
 /** Round 39: the cells of stage 1 whose genes you can take by eating them, what each gives in order, and how many to eat for each. */
 export interface Source { name: string; many: string; gives: DeepPart[]; n: number; what: Partial<Record<DeepPart, string>> }
 export const SOURCE: Partial<Record<Kind, Source>> = {
@@ -114,7 +114,7 @@ export class Deep {
   open = false; ending = 0; done = false; origin: OriginKey | null = null;
   /** Played alone (jumped into from the title), the stage ends at its own end. cells: the cell stage's colony, each one room for two organelles. */
   only: Stage | null = null; cells = 1; /** How intricate each organelle on you is: 1 when fitted, up to 3. */ lvs: Partial<Record<DeepPart, number>> = {};
-  /** First life: purple bacteria eaten. The tenth stays. */
+  /** First life: purple bacteria eaten. The last (the third) stays. */
   purples = 0;
   /** Round 39, the cell: how many of each kind you have eaten, how many unlocks each has given, the level of each part you have the genes
    *  for, and the ones taken since the last division. fit: a division waits for you to fit the daughter. */
@@ -231,7 +231,7 @@ export class Deep {
   near(t: Thing, ks: Kind[], r: number) { let b: Thing | undefined, bd = r; for (const o of this.things) if (o !== t && o.hp > 0 && ks.includes(o.k)) { const d = hypot(o.x - t.x, o.y - t.y); if (d < bd) { bd = d; b = o; } } return b; }
   eat(t: Thing) {
     t.hp = 0;
-    // First life: the tenth purple bacterium is not digested. It stays.
+    // First life: the last purple bacterium (the third) is not digested. It stays.
     if (this.stage === 0 && t.k === 'purple') { this.purples++; if (this.purples >= PURPLES) { this.ending = 0.01; this.me.wrap = 0; this.evs.push({ k: 'merge' }); return; } this.evs.push({ k: 'purple', n: this.purples }); }
     this.feed((FOOD[t.k] ?? 1) * (this.has.has('copy') && (t.k === 'base' || t.k === 'fat') ? 1.5 : 1) * (this.has.has('mouth') ? 1.3 * this.up('mouth', 0.1) : 1) * (this.lv('pseudo') >= 3 ? 1.12 : 1), t.k === 'fat'); this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: t.r, c: t.c });
     if (this.stage === 1) this.gene(t.k);
