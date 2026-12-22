@@ -117,7 +117,7 @@ const SPAN = 950, FOOD: Partial<Record<Kind, number>> = { base: 1, fat: 1.4, bac
 let ids = 1;
 
 export class Deep {
-  stage: Stage = 0; div = 0; has = new Set<DeepPart>(); guests: Guest[] = []; things: Thing[] = []; vents: Vent[] = []; evs: DeepEv[] = []; time = 0; dna = 0; deaths = 0;
+  stage: Stage = 0; div = 0; has = new Set<DeepPart>(); guests: Guest[] = []; things: Thing[] = []; vents: Vent[] = []; evs: DeepEv[] = []; time = 0; dna = 0; deaths = 0; /** Round 44 (Collins: "give the 4-year-olds a quieter first minute"): while the stage clock is under this, no big hunter or big amoeba comes for you (they swim and feed). Set by the kids' tablet entry (src/kids.ts) for a child under six; 0 for everyone else. */ calm = 0;
   /** The crossing: after the last division of the cell, its way out is open. ending: seconds into the film of it. */
   open = false; ending = 0; done = false; origin: OriginKey | null = null;
   /** Played alone (jumped into from the title), the stage ends at its own end. cells: the cell stage's colony, each one room for two organelles. */
@@ -222,7 +222,7 @@ export class Deep {
         /* Round 39 (Collins: "the hunter visibly turning to chase me, so I can see it's dangerous"; "getting round behind it to be a real move I can pull off").
            A big one turns at a limited speed and swims where it faces, never sideways, so circling round it gets you behind it. Hunting you it runs a cycle:
            chase, a wind-up (it slows, the mouth flares on screen), a straight lunge it cannot steer, and a recovery when it barely turns: the opening. */
-        const hunting = me.r < t.r * 1.25 && d < DIDI.sense, stalk = !hunting && me.r < t.r * 1.25 && d < DIDI.stalk, target = hunting || stalk ? me : this.near(t, ['prey', 'alga', 'bact'], 400);
+        const quiet = this.time < this.calm, hunting = !quiet && me.r < t.r * 1.25 && d < DIDI.sense, stalk = !quiet && !hunting && me.r < t.r * 1.25 && d < DIDI.stalk, target = hunting || stalk ? me : this.near(t, ['prey', 'alga', 'bact'], 400);
         /* round 42: one that has noticed you comes in from the edge, turning to you, before it is close enough to hunt (it used to drift about at the edge and never come) */ if ((stalk || hunting) && !t.loom) { t.loom = true; this.evs.push({ k: 'loom', x: t.x, y: t.y, r: t.r }); } t.stun = max(0, (t.stun ?? 0) - dt);
         let thrust = 0, turn = DIDI.turn;
         const face = atan2(me.y - t.y, me.x - t.x), off = abs(((face - t.a) % TAU + TAU * 1.5) % TAU - PI);
@@ -238,7 +238,7 @@ export class Deep {
           else if (t.chew >= DIDI.every) { t.chew = 0; t.bit = (t.bit ?? 0) + DIDI.chomp * (1 + (h.has('pseudo') ? 0.35 : 0) + (h.has('mouth') ? 0.25 : 0)) * (me.r >= t.r ? 1.4 : 1); t.ow = 0; t.stun = 0.28; t.vx -= dx / d * 45; t.vy -= dy / d * 45; this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine: true }); if (t.bit >= 1) this.kill(t); } }
         else t.chew = DIDI.every;
         if (t.ow !== undefined) t.ow += dt; break; }
-      case 'amoeba': if (me.r < t.r * 0.95) chase(380, 40); sp = 0.25; if (touch && me.r < t.r * 0.95) this.harm(dt * 1.3, t.x, t.y, false); break;
+      case 'amoeba': if (this.time >= this.calm && me.r < t.r * 0.95) chase(380, 40); sp = 0.25; if (touch && this.time >= this.calm && me.r < t.r * 0.95) this.harm(dt * 1.3, t.x, t.y, false); break;
     }
     const k = 1 - Math.pow(0.05, dt); t.vx += (ax * (sp || 0.3) - t.vx) * k; t.vy += (ay * (sp || 0.3) - t.vy) * k; t.x += t.vx * dt; t.y += t.vy * dt; if (hypot(t.vx, t.vy) > 5 && !(t.k === 'didi' && t.r > 20)) t.a = atan2(t.vy, t.vx);
     // Eaten.

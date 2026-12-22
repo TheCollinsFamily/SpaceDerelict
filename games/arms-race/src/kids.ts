@@ -17,7 +17,7 @@ import * as au from './audio';
 
 export const KIDS = typeof location !== 'undefined' && /[?&]kids(=|&|$)/.test(location.search);
 
-interface Tablet { playedMinute?(game: string): void; gore?(): boolean; kidName?(): string }
+interface Tablet { playedMinute?(game: string): void; gore?(): boolean; kidName?(): string; kidAge?(): number }
 const tablet = (): Tablet | undefined => (window as unknown as { MudpuppyTablet?: Tablet }).MudpuppyTablet;
 const say = (line: string) => console.log('[cell] ' + line);
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -25,6 +25,11 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 /** One go at the cell stage, counted the way tests/kidcell.ts counts its bot. */
 interface Go { n: number; t: number; bites: number; kills: number; firstKill: number; deaths: number; divs: number; met: boolean; told3: boolean }
 let go: Go | null = null, gos = 0;
+/** Round 44 (Collins: "give the 4-year-olds a quieter first minute"): a child under six gets a first minute in which no big hunter comes
+ *  for him (Deep.calm). The age comes from the tablet bridge (kidAge); unknown: quiet too, it costs
+ *  an older child only a calm start. */
+const age = (): number => { try { const t = tablet(); const a = t?.kidAge?.(); if (typeof a === 'number' && a > 0) return a; } catch { /* no bridge */ } return 0; };
+let QUIET = 60;
 const fresh = (): Go => ({ n: ++gos, t: 0, bites: 0, kills: 0, firstKill: -1, deaths: 0, divs: 0, met: false, told3: false });
 const sum = (g: Go) => `${g.bites} bites taken, ${g.kills} hunters killed${g.firstKill >= 0 ? ` (first at ${Math.round(g.firstKill)} s)` : ''}, ${g.deaths} deaths, ${g.divs} divisions, met a big hunter: ${g.met ? 'yes' : 'no'}`;
 
@@ -46,6 +51,7 @@ function setUp() {
     .kids #deep-ui .fit canvas#fit-cv { max-height: 34vh; width: auto; }`;
   document.head.appendChild(css);
 
+  { const a = age(); QUIET = a >= 6 ? 0 : 60; }
   countSteps();
   touch();
   minutes();
@@ -59,6 +65,7 @@ function countSteps() {
   Deep.prototype.step = function (this: Deep, dt, inp) {
     const before = this.evs.length, was = this.deaths, live = (window as unknown as { armsrace?: { deep: Deep | null } }).armsrace?.deep === this;
     step.call(this, dt, inp);
+    if (live && go && this.stage === 1 && go.t === 0 && QUIET > 0) this.calm = Math.max(this.calm, this.time + QUIET);
     if (!live || !go || this.stage !== 1) return;
     go.t += dt;
     for (let i = before; i < this.evs.length; i++) {
@@ -125,6 +132,8 @@ function endings() {
       if (go) say(`done in ${mmss(go.t)}: ${sum(go)}`);
       // The stage's end card talks of the animals and DNA to come: it is the end here, and a new cell begins.
       ui.querySelectorAll('.hand, .lead:last-of-type').forEach((x) => { if (/DNA|first animal/.test(x.textContent ?? '')) x.remove(); });
+      // Collins (Dec 22 2026): the heading for the children is "Two cells join: a new way to make babies", not the game's own.
+      ui.querySelectorAll('h2').forEach((h) => { if (/first sex|Two become one/.test(h.textContent ?? '')) h.textContent = 'Two cells join: a new way to make babies'; });
       const again = on.cloneNode(false) as HTMLButtonElement; again.dataset.kids = '1'; again.id = 'kids-again'; again.className = 'main'; again.textContent = 'Again! A new cell';
       again.onclick = () => { const b = document.getElementById('t-cell'); if (b) newGo(b); };
       on.replaceWith(again);
