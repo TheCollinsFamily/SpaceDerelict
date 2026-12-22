@@ -324,7 +324,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
   Escape pauses the deep past (over = 'deep'). Tests: Hard vs Fair 64 runs each (16/12 failed ~1 suite in 10 by bootstrap; now ~1 in 370);
   giants check 24 wise duels (12 failed ~1 in 30), Megalograptus 0.7 / Pentecopterus 0.75 health (Megalograptus in the Ice won 0-2 of 12).
   Measures: kid bot 48 free parts in 96 crossings (lobes 18, fronds 12, dome 8, scales 7, armor 3), 0 of 36 Fair wins, 3.7 seas.
-  Page: notes/Evolution Cambrian Explosion round 38.html.
+  Page: notes/Evolution Cambrian Explosion - every round.html.
   Round 38, later: three kid readings (persona agents). Lines lead with babies born different ("Some babies were born tougher. Hunters bit
   the soft ones. The tough ones grew up."), never "You did X"; one moment per change; scene babies differ only in that change; hunter on the
   loser row for bites/open, hunger (grey, sinking) for food kinds; colour scene panel in the matching water hue; "Your babies are born
