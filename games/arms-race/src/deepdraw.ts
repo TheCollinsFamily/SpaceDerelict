@@ -218,10 +218,11 @@ export class DeepView {
   }
   /** Round 40 (Collins: "replace the grey star with something that reads as that creature at a glance"): an amoeba as a child would draw
    *  one, alive: a pale see-through blob pouring out slow round lobes, a dark nucleus and grains inside, rimmed in the hunter marker's red. */
-  amoebaMark(R: number, t: number) {
+  /** calm: the gene list's icon (round 40: the painting shrunk to icon size read as a grey star), without the red danger glow of the edge marker. */
+  amoebaMark(R: number, t: number, calm = false) {
     const c = this.c, path = (k: number) => { c.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU, f = 1 + 0.34 * max(0, sin(a * 3 + t * 0.8)) ** 2 + 0.16 * max(0, sin(a * 2 - t * 0.55 + 1)) ** 3 + 0.05 * sin(a * 7 + t * 1.6), x = cos(a) * R * f * k, y = sin(a) * R * f * k * 0.9; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); };
-    c.save(); c.shadowColor = 'rgba(255,70,50,.9)'; c.shadowBlur = 14; path(1); const g = c.createRadialGradient(-R * 0.2, -R * 0.2, R * 0.1, 0, 0, R * 1.3); g.addColorStop(0, 'rgba(240,232,250,.9)'); g.addColorStop(1, 'rgba(185,170,215,.6)'); c.fillStyle = g; c.fill(); c.restore();
-    c.strokeStyle = 'rgba(255,175,160,.9)'; c.lineWidth = 1.6; path(1); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; path(0.8); c.stroke();
+    c.save(); c.shadowColor = calm ? 'rgba(200,190,240,.5)' : 'rgba(255,70,50,.9)'; c.shadowBlur = calm ? 6 : 14; path(1); const g = c.createRadialGradient(-R * 0.2, -R * 0.2, R * 0.1, 0, 0, R * 1.3); g.addColorStop(0, 'rgba(240,232,250,.9)'); g.addColorStop(1, 'rgba(185,170,215,.6)'); c.fillStyle = g; c.fill(); c.restore();
+    c.strokeStyle = calm ? 'rgba(230,225,250,.9)' : 'rgba(255,175,160,.9)'; c.lineWidth = 1.6; path(1); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; path(0.8); c.stroke();
     c.fillStyle = 'rgba(120,95,165,.75)'; for (let i = 0; i < 7; i++) { const a = i * 2.4 + t * 0.2, q = R * (0.3 + 0.35 * frac(i * 0.37)); c.beginPath(); c.arc(cos(a) * q, sin(a) * q * 0.85, R * 0.05, 0, TAU); c.fill(); }
     c.fillStyle = 'rgba(95,70,140,.9)'; c.beginPath(); c.ellipse(R * 0.12, -R * 0.08, R * 0.26, R * 0.22, 0.4, 0, TAU); c.fill(); c.fillStyle = 'rgba(60,40,100,.9)'; c.beginPath(); c.arc(R * 0.15, -R * 0.1, R * 0.08, 0, TAU); c.fill();
   }
@@ -519,7 +520,7 @@ export class DeepView {
   genes(d: Deep, u: number) {
     const c = this.c, H = this.cv.height, ks = Object.keys(SOURCE) as Kind[], x0 = 30 * u, row = 44 * u, y0 = H - 110 * u - ks.length * row; c.save(); c.textAlign = 'left';
     c.fillStyle = 'rgba(2,12,16,.55)'; c.beginPath(); c.roundRect(x0 - 12 * u, y0 - 34 * u, 330 * u, ks.length * row + 44 * u, 10 * u); c.fill(); c.font = `600 ${14 * u}px Georgia, serif`; c.fillStyle = '#ffe9a8'; c.fillText('Eat these to take their genes', x0, y0 - 12 * u);
-    ks.forEach((k, i) => { const s = SOURCE[k]!, n = d.next(k), y = y0 + i * row + row / 2; c.save(); c.translate(x0 + 16 * u, y); c.scale(u * 1.1, u * 1.1); this.thing({ id: 3 + i, k, x: 0, y: 0, vx: 0, vy: 0, a: 0, r: k === 'didi' || k === 'amoeba' ? 11 : 9, hp: 1, t: 0, got: 0, stuck: false, c: 0 }, d); c.restore();
+    ks.forEach((k, i) => { const s = SOURCE[k]!, n = d.next(k), y = y0 + i * row + row / 2; c.save(); c.translate(x0 + 16 * u, y); c.scale(u * 1.1, u * 1.1); if (k === 'amoeba') this.amoebaMark(9, d.time, true); else this.thing({ id: 3 + i, k, x: 0, y: 0, vx: 0, vy: 0, a: 0, r: k === 'didi' ? 11 : 9, hp: 1, t: 0, got: 0, stuck: false, c: 0 }, d); c.restore();
       c.font = `${14 * u}px Georgia, serif`; c.fillStyle = '#e8dcc0'; c.fillText(s.name, x0 + 40 * u, y - 4 * u); c.font = `${12 * u}px Georgia, serif`; c.fillStyle = n ? '#9ff0ff' : 'rgba(232,220,192,.5)'; c.fillText(n ? `${n.left} more: ${partName(n.k, n.lv)}` : 'All its genes are yours', x0 + 40 * u, y + 12 * u);
       if (n) for (let j = 0; j < n.of; j++) { c.fillStyle = j < n.got ? '#ffe680' : 'rgba(255,255,255,.18)'; c.beginPath(); c.arc(x0 + 268 * u + j * 13 * u, y, 4.5 * u, 0, TAU); c.fill(); } });
     c.restore();
