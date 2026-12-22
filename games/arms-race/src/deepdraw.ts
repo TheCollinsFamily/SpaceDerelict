@@ -1114,7 +1114,9 @@ export class DeepView {
   private held: [string, number] | null = null;
   /** Round 42: the radius you are drawn at just after a division (0 when it is me.r). */
   rcap = 0;
-  tell(s: string, t = 4) { if (this.split > 0 || (this.grew && this.grew.at < 0)) { this.held = [s, t]; return; } this.say = s; this.sayT = t; /* round 47: read aloud, for everyone */ readAloud(s); }
+  tell(s: string, t = 4) { if (this.split > 0 || (this.grew && this.grew.at < 0)) { this.held = [s, t]; return; } this.say = s; this.sayT = t; /* round 47: read aloud, for everyone (not by the hidden warm-up copy) */ if (!this.quiet) readAloud(s); }
+  /** Round 47: a hidden copy drawn only to warm the graphics card (main.ts) reads nothing aloud. */
+  quiet = false;
   tip(d: Deep) {
     if (d.stage === 0) return d.ending > 0 ? '' : d.things.some((q) => q.stuck) ? 'A parasite strand is stuck to you, eating your letters. Dash (click) to shake it off.' : d.purples ? 'Eat the purple bacteria. Something happens on the third.' : 'Swim into the glowing purple bacteria to eat them. Watch out: red strands stick, bigger bubbles take your fat.';
     return d.open ? 'A cell of your own kind glows nearby. Hold against it: you fuse, half of each, mixed. Until now every daughter was a copy.' : 'Swallow what is smaller than you. What you eat gives you its genes. Ringed hunters bite with their front: get behind one and eat it.';
