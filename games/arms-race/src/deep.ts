@@ -32,11 +32,11 @@ export const INVENT: Record<Stage, Invention[]> = {
   1: [
     I('cilia', 'Cilia', 'Beating hairs all round you: swim any way at once, slip round a hunter, sweep small food in. A whip or cilia, not both.', 'A Paramecium has thousands, beating in waves like wind over grass. Your windpipe is lined with the same.'),
     I('whip', 'A whip', 'One long beating flagellum: the fastest a cell can go, but it turns in wide arcs. A whip or cilia, not both.', 'Not the bacterial motor: a different whip, bent from inside by protein motors. Yours trails behind and pushes, as a sperm does. Euglena is the odd one out: its whip reaches forward and pulls.'),
-    I('pseudo', 'False feet', 'You can flow round cells as big as you and swallow them.', 'An amoeba pours itself out in arms and wraps its food. Swallowing whole is what the merger made possible.'),
+    I('pseudo', 'False feet', 'A soft body: you flow round cells bigger than you and swallow them. False feet or a shell, not both.', 'An amoeba pours itself out in arms and wraps its food. Swallowing whole is what the merger made possible.'),
     I('eyespot', 'An eyespot', 'You sense big hunters coming from off screen, and which way they are.', 'Euglena has a red spot that shades a light sensor as it spins, and steers toward the sun.'),
     I('vacuole', 'A water pump', 'You heal by yourself.', 'Fresh water floods into a cell. A contractile vacuole fills and empties every few seconds, so the cell does not burst.'),
     I('darts', 'Darts', 'You fire poison threads at what is ahead.', 'Some ciliates fire harpoons out of their skin, toxicysts, and Didinium paralyses a Paramecium with them before swallowing it whole.'),
-    I('shell', 'A shell', 'Bites on you do half.', 'Foraminifera build shells of chalk and glued sand grains. The pyramids of Giza are built of their skeletons.'),
+    I('shell', 'A shell', 'A hard coat: bites on you do half, but it is heavy and you cannot stretch round big prey. A shell or false feet, not both.', 'Foraminifera build shells of chalk and glued sand grains. The pyramids of Giza are built of their skeletons.'),
     I('mouth', 'A mouth', 'Everything you eat counts for more.', 'Ciliates have a fixed mouth, the cytostome, with a funnel of cilia sweeping food into it.'),
   ],
 };
@@ -112,6 +112,13 @@ const { abs, atan2, cos, floor, hypot, max, min, random, sin, PI } = Math, rnd =
 /** The big hunter (Didinium): how fast it turns to face you (radians a second), and its chase speed. Tuned with a kid-like bot (round 39): see tools/didi.cjs. */
 const TAU = Math.PI * 2;
 /* sense: how far it notices you. Since the round 39 camera (about 150 units each side of you on screen) it is just past the screen edge, so you see it turn to you; it lunges only from within reach. */
+/** Round 44 (Collins: "a cell with flagella AND cilia when generally you would have one or the other"; "there are a number of choices like
+ *  this, like cell wall vs ... an enhanced cell membrane"): parts that cannot go together, each pair a real either/or of cells. A whip pushes
+ *  you fast in wide arcs, cilia take you any way at once (Deep.swim). A hard shell is armour, but a walled cell cannot stretch round its prey
+ *  (that is why plants and fungi absorb their food); a naked soft body flows round cells as big as itself. */
+export const EITHER: [DeepPart, DeepPart][] = [['whip', 'cilia'], ['shell', 'pseudo']];
+/** The part that cannot go with k, if any. */
+export const rival = (k: DeepPart): DeepPart | undefined => { for (const [a, b] of EITHER) { if (k === a) return b; if (k === b) return a; } return undefined; };
 export const DIDI = { stalk: 760, sense: 260, reach: 190, turn: 1.27, chase: 125, lunge: 600, wind: 0.45, strike: 0.35, rest: 0.9, cycle: 2.8, /* round 42: 0.2 to 0.34 (three chomps, not five) when the big ones got bigger: kids' kills had fallen from 56% to 36% in 3 min */ chomp: 0.34, every: 0.22 };
 const SPAN = 950, FOOD: Partial<Record<Kind, number>> = { base: 1, fat: 1.4, bact: 1.5, alga: 2, blue: 1.6, purple: 1.6, spiro: 2, prey: 4, rival: 3, didi: 6, amoeba: 9, cheat: 0.6, foram: 2.2 };
 let ids = 1;
@@ -145,7 +152,7 @@ export class Deep {
   /** Parts of the cell you have the genes for, in the order you took them. */
   get unlocked() { return INVENT[1].map((i) => i.key).filter((k) => this.ulv[k]); }
   get need() { return Math.round(STAGES[this.stage].need[min(STAGES[this.stage].need.length - 1, this.div)] * (this.is('pond') ? 0.8 : 1)); }
-  get speed() { const h = this.has, m = this.guests.filter((g) => g === 'mito').length; return (this.stage ? 150 : 95) * (h.has('motor') ? 2 : 1) * (h.has('cilia') ? 0.95 * this.up('cilia', 0.08) : 1) * (h.has('whip') ? 1.75 * this.up('whip', 0.1) : 1) * (1 + 0.1 * m) * (this.guests.includes('spiro') ? 1.12 : 1) * (1 - 0.06 * (this.cells - 1)); }
+  get speed() { const h = this.has, m = this.guests.filter((g) => g === 'mito').length; return (this.stage ? 150 : 95) * (this.stage && h.has('shell') ? 0.86 : 1) /* round 44: a shell is heavy (forams are slow) */ * (h.has('motor') ? 2 : 1) * (h.has('cilia') ? 0.95 * this.up('cilia', 0.08) : 1) * (h.has('whip') ? 1.75 * this.up('whip', 0.1) : 1) * (1 + 0.1 * m) * (this.guests.includes('spiro') ? 1.12 : 1) * (1 - 0.06 * (this.cells - 1)); }
   /** Your turning speed, radians a second. Round 43 (Collins: "you turn the mouse and it snaps to the new position; turning speed is one of
    *  the factors you can traditionally upgrade"): it was 4.5 bare and 9 to 11 with cilia (half a turn in a third of a second, with no
    *  easing, so the cell snapped). Now about 180 degrees a second bare (3.2), and each part that moves you raises it: cilia most (and each of
@@ -167,7 +174,9 @@ export class Deep {
   /** Seconds between darts. */
   get reload() { return 1.1 - 0.3 * max(0, min(1, this.lv('darts') - 1)); }
   /** The biggest thing you can swallow, beside your own size. */
-  get gulp() { return this.has.has('pseudo') ? 1.05 + 0.1 * (this.lv('pseudo') > 1 ? 1 : 0) : 0.7; }
+  /** How big a thing you can swallow, as a share of your size. Round 44 (a shell or false feet, deep.ts EITHER): false feet stretch round things a
+   *  fifth bigger than you (more at level 2); a shell stiffens you, so you take only smaller things than a bare cell does. */
+  get gulp() { return this.has.has('pseudo') ? 1.2 + 0.1 * (this.lv('pseudo') > 1 ? 1 : 0) : this.has.has('shell') && this.stage === 1 ? 0.6 : 0.7; }
   sight() { return (this.stage ? 560 : 420) * (this.has.has('eyespot') ? 1.6 * this.up('eyespot', 0.15) : 1); }
   enter(stage: Stage) {
     this.stage = stage; this.div = 0; this.open = false; this.ending = 0; this.things = []; this.vents = []; const me = this.me; me.got = 0; this.meals = []; me.r = stage ? 22 : 16; me.max = me.hp = stage ? 6 : this.is('lipid') ? 6 : 4; if (this.has.has('wall') && !stage) me.hp = me.max += 2; me.wrap = 0;
@@ -306,7 +315,7 @@ export class Deep {
   /** Fit the daughter: these parts of the cell on her (as many as there is room for, each at the level you have the genes for), and
    *  whether she stays joined to you (one more cell, room for two more). The first life's parts stay as they were. */
   apply(parts: DeepPart[], colony = false) {
-    /* round 44: a whip or cilia, never both: keep the one you swam with, else the first one asked for */ if (parts.includes('whip') && parts.includes('cilia')) { const keep = this.has.has('cilia') ? 'cilia' : this.has.has('whip') ? 'whip' : parts.find((k) => k === 'whip' || k === 'cilia'); parts = parts.filter((k) => !((k === 'whip' || k === 'cilia') && k !== keep)); }
+    /* round 44: of an either/or pair (EITHER) you keep one: the one you had, else the first one asked for */ for (const [a, b] of EITHER) if (parts.includes(a) && parts.includes(b)) { const keep = this.has.has(a) ? a : this.has.has(b) ? b : parts.find((k) => k === a || k === b); parts = parts.filter((k) => !((k === a || k === b) && k !== keep)); }
     if (colony) this.cells++; for (const i of INVENT[1]) this.has.delete(i.key);
     for (const k of parts.filter((k) => this.ulv[k] && INVENT[1].some((i) => i.key === k)).slice(0, this.room)) { this.has.add(k); this.lvs[k] = this.ulv[k]; }
     const me = this.me; me.max = 6 + 2 * (this.cells - 1) + (this.has.has('shell') ? 2 + (this.lv('shell') >= 2 ? 2 : 0) : 0); me.hp = me.max; this.fresh = []; this.fit = false;

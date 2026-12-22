@@ -19,7 +19,7 @@ import { Editor, size } from './editor';
 import * as au from './audio';
 import { pad, point, poll } from './pad';
 import { ACTIONS, Action, bind, keys, label, reset } from './keys';
-import { CELL_TO, COLONY, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, SOURCE } from './deep';
+import { CELL_TO, COLONY, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rival, SOURCE } from './deep';
 import { DeepView, rewind, SPLIT } from './deepdraw';
 import { RULE, hueName, seenHue } from './select';
 import type { Change } from './sim';
@@ -151,7 +151,7 @@ function pickOrigin() {
  *  will be, and staying together makes room for two more. Parts not yet taken show what to eat for them. */
 function fitScreen(d: Deep) {
   const all = d.unlocked, lvs = Object.fromEntries(all.map((k) => [k, d.ulv[k]!])) as Partial<Record<DeepPart, number>>, src = (k: DeepPart) => SOURCE[(Object.keys(SOURCE) as Kind[]).find((q) => SOURCE[q]!.gives.includes(k))!]!;
-  const sel = new Set<DeepPart>(all.filter((k) => d.has.has(k))); let colony = false; const room = () => d.room + (colony ? 2 : 0); for (const k of d.fresh) if (sel.size < room() && !((k === 'whip' && sel.has('cilia')) || (k === 'cilia' && sel.has('whip')))) sel.add(k);
+  const sel = new Set<DeepPart>(all.filter((k) => d.has.has(k))); let colony = false; const room = () => d.room + (colony ? 2 : 0); for (const k of d.fresh) if (sel.size < room() && !(rival(k) && sel.has(rival(k)!))) sel.add(k);
   const locked = (Object.keys(SOURCE) as Kind[]).map((q) => ({ q, n: d.next(q) })).filter(({ n }) => n && !d.ulv[n.k]);
   const carry = (k: DeepPart) => { const to = CELL_TO[k] as PartKey | undefined; return to ? `In the animal: ${PART[to].name.toLowerCase()}` : ''; };
   deepShow(`<h2>The cell divides: ${d.div} of ${d.divs}</h2><p class="lead">Your daughter cell gets the parts you put on her. Tap a part to put it on or take it off.</p>
@@ -165,7 +165,7 @@ function fitScreen(d: Deep) {
     el.querySelectorAll<HTMLElement>('[data-k], [data-l]').forEach((b) => { const k = (b.dataset.k ?? b.dataset.l) as DeepPart | 'colony', m = mk(b.querySelector('canvas')!); water(m.x, 132); if (k === 'colony') m.v.mini(d, new Set(), {}, 76, 70, 24, 2); else m.v.mini(d, new Set([k]), { [k]: b.dataset.l ? 1 : lvs[k] }, 66, 66, 34); });
     const draw = () => { water(big.x, 360); const n = d.cells + (colony ? 1 : 0); big.v.mini(d, sel, lvs, n > 1 ? 210 : 180, 180, n > 1 ? 70 : 105, n); $('fit-room').textContent = `Room for parts: ${sel.size} of ${room()}${sel.size >= room() && all.length > sel.size ? '. Full: take one off, or stay together for more room.' : ''}`; el.querySelectorAll<HTMLElement>('[data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === 'colony' ? colony : sel.has(b.dataset.k as DeepPart))); };
     el.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((b) => { b.onclick = () => { const k = b.dataset.k as DeepPart | 'colony';
-      if (k === 'colony') { colony = !colony; while (sel.size > room()) sel.delete([...sel].pop()!); } else if (sel.has(k)) sel.delete(k); else if ((k === 'whip' || k === 'cilia') && sel.has(k === 'whip' ? 'cilia' : 'whip')) { /* round 44: a whip or cilia, never both: one swaps for the other */ sel.delete(k === 'whip' ? 'cilia' : 'whip'); sel.add(k); } else if (sel.size < room()) sel.add(k); else { $('fit-room').classList.remove('shake'); void $('fit-room').offsetWidth; $('fit-room').classList.add('shake'); return; }
+      if (k === 'colony') { colony = !colony; while (sel.size > room()) sel.delete([...sel].pop()!); } else if (sel.has(k)) sel.delete(k); else if (rival(k) && sel.has(rival(k)!)) { /* round 44: an either/or pair (deep.ts EITHER): one swaps for the other */ sel.delete(rival(k)!); sel.add(k); } else if (sel.size < room()) sel.add(k); else { $('fit-room').classList.remove('shake'); void $('fit-room').offsetWidth; $('fit-room').classList.add('shake'); return; }
       au.sfx.snap(); draw(); }; });
     draw();
     (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.part(); if (!colony) dview!.leave(d, ['Your sister']); d.apply([...sel], colony); deepHide(); };
