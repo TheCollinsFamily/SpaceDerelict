@@ -20,8 +20,12 @@ const far = Array.from({ length: 46 }, (_, i) => ({ x: random() * 4000, y: rando
  *  fast it moves with the camera, under 1 is below you), and a few big blurred specks above you, near the lens, that move faster. */
 const snow = Array.from({ length: 190 }, (_, i) => { const deep = i < 120; return { x: random() * 4000, y: random() * 4000, p: deep ? 0.3 + random() * 0.15 : 0.6 + random() * 0.25, r: deep ? 0.9 + random() * 1.1 : 1.6 + random() * 2.2, ph: random() * 7, a: 0.35 + random() * 0.5 }; });
 const lens = Array.from({ length: 8 }, () => ({ x: random() * 4000, y: random() * 4000, r: 40 + random() * 110, p: 1.45 + random() * 0.5, ph: random() * 7 }));
-/** Round 42: how big your cell is in play, as a share of the screen's height per unit of radius: about 230 px across at 1600 by 900. */
-export const PLAY_Z = 0.128;
+/** How big your cell is in play, as a share of the screen's height per unit of radius. Round 42 made it 0.128 (about 230 px across at 1600 by
+ *  900): the screen then held only about 170 units of water top to bottom, less than the 260 at which a big hunter notices you and barely
+ *  the 190 of its lunge, so it struck from off screen. Round 43 (Collins: "way too zoomed in on the cell ... you have no time to react, it's
+ *  just luck"): 0.052, about 420 units top to bottom at the start of the stage (a lunge's whole wind-up and strike on screen), about 95 px
+ *  across at 900 high, 150 at 1440. */
+export const PLAY_Z = 0.052;
 const wrapv = (v: number, m: number) => ((v % m) + m) % m, frac = (v: number) => v - floor(v);
 
 /** How long a division is seen, in seconds (round 34). */

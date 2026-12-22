@@ -30,7 +30,7 @@ export const INVENT: Record<Stage, Invention[]> = {
     I('toxin', 'A poison of your own', 'What touches you is hurt: parasites die, rivals shrink.', 'Bacteria make bacteriocins, poisons for their own close relatives, the ones that want what they want.'),
   ],
   1: [
-    I('cilia', 'Cilia', 'Rows of beating hairs all round you: you turn on the spot and swim faster.', 'A Paramecium has thousands, beating in waves like wind over grass. Your windpipe is lined with the same.'),
+    I('cilia', 'Cilia', 'Rows of beating hairs all round you: you turn much quicker and swim faster.', 'A Paramecium has thousands, beating in waves like wind over grass. Your windpipe is lined with the same.'),
     I('whip', 'A whip', 'One long beating flagellum: the fastest a cell can go.', 'Not the bacterial motor: a different whip, bent from inside by protein motors. Yours trails behind and pushes, as a sperm does. Euglena is the odd one out: its whip reaches forward and pulls.'),
     I('pseudo', 'False feet', 'You can flow round cells as big as you and swallow them.', 'An amoeba pours itself out in arms and wraps its food. Swallowing whole is what the merger made possible.'),
     I('eyespot', 'An eyespot', 'You see much farther, and you feel where the light is.', 'Euglena has a red spot that shades a light sensor as it spins, and steers toward the sun.'),
@@ -44,9 +44,9 @@ export const INVENT: Record<Stage, Invention[]> = {
  *  science. An upgrade takes no new room. */
 const U = (key: DeepPart, lv: number, name: string, does: string, science: string, guess = false): Invention => ({ key, name, does, science, guess, lv });
 export const UPGRADE: Partial<Record<DeepPart, [Invention, Invention]>> = {
-  cilia: [U('cilia', 2, 'Cilia beating in waves', 'Faster still.', 'Each cilium stands on a basal body, and each beats a moment after its neighbour, so waves run over the cell like wind over grass: metachronal waves.'),
+  cilia: [U('cilia', 2, 'Cilia beating in waves', 'Faster still, and you turn quicker.', 'Each cilium stands on a basal body, and each beats a moment after its neighbour, so waves run over the cell like wind over grass: metachronal waves.'),
     U('cilia', 3, 'Cirri: cilia fused into legs', 'Faster still, and you turn quicker.', 'Euplotes fuses tufts of cilia into stiff cirri and walks on them over the bottom, like a tiny many-legged animal.')],
-  whip: [U('whip', 2, 'Inside the whip: nine pairs and two', 'Faster.', 'Cut a whip across and there are nine pairs of tubes round two in the middle. Dynein motors walk along them and bend it. Your sperm and the cilia in your windpipe are built the same way.'),
+  whip: [U('whip', 2, 'Inside the whip: nine pairs and two', 'Faster, and you turn a little quicker.', 'Cut a whip across and there are nine pairs of tubes round two in the middle. Dynein motors walk along them and bend it. Your sperm and the cilia in your windpipe are built the same way.'),
     U('whip', 3, 'Hairs on the whip', 'Faster still.', 'Some algae grow stiff hairs, mastigonemes, along their whip. They turn the push around, so the whip in front pulls the cell along.')],
   pseudo: [U('pseudo', 2, 'A skeleton that builds itself', 'You can swallow bigger things.', 'Threads of actin grow at the front edge and push it out, and myosin squeezes the back forward. Your white blood cells crawl the same way.'),
     U('pseudo', 3, 'Lysosomes', 'Your meals digest twice as fast, so you grow sooner.', 'Small sacs of digestive enzymes fuse with each food vacuole and break the meal down inside you.')],
@@ -95,7 +95,7 @@ export const partDoes = (k: DeepPart, lv = 1) => lv > 1 ? UPGRADE[k]![lv - 2].do
 export type Kind = 'base' | 'fat' | 'bact' | 'alga' | 'blue' | 'purple' | 'spiro' | 'cheat' | 'rival' | 'prey' | 'didi' | 'amoeba' | 'kin' | 'foram';
 export interface Thing { id: number; k: Kind; x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; t: number; got: number; stuck: boolean; c: number; /** A big hunter bitten from behind: 0 to 1, killed at 1. */ bit?: number; /** Seconds since it was last bitten (for the flinch on screen). */ ow?: number; /** A big hunter's clock through wind-up, lunge, recovery and chase (seconds); its stun after a bite; time pressed to its back. */ lg?: number; stun?: number; chew?: number; /** Round 42: a big hunter that has noticed you (the dread starts here). */ loom?: boolean }
 export interface Vent { x: number; y: number; r: number }
-export interface Cell { x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; max: number; got: number; breath: number; dashT: number; hurt: number; cool: number; wrap: number; spin: number; /** Round 42: the whip's beat (radians): each stroke is a push, so the cell surges and coasts about three times a second. Drawn from this. */ stroke?: number }
+export interface Cell { x: number; y: number; vx: number; vy: number; a: number; /** Round 43: how fast you are turning (radians a second): it eases toward the turn you ask for, it never jumps. */ av?: number; r: number; hp: number; max: number; got: number; breath: number; dashT: number; hurt: number; cool: number; wrap: number; spin: number; /** Round 42: the whip's beat (radians): each stroke is a push, so the cell surges and coasts about three times a second. Drawn from this. */ stroke?: number }
 export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'fuse' } | { k: 'burst' } | { k: 'kill'; x: number; y: number; r: number; a?: number } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } } | { k: 'purple'; n: number } | { k: 'gene'; part: DeepPart; lv: number; from: Kind; n: number }
   /* round 42 */ | { k: 'full'; x: number; y: number } | { k: 'digested'; id: number; kind: Kind; first: boolean } | { k: 'vacuole'; id: number; kind: Kind; first: boolean } | { k: 'loom'; x: number; y: number; r: number } | { k: 'grown'; r: number; was: number; fits: Kind[] };
 /** Round 42 (Collins: "the biology should be something you feel while playing: the swallow, the meal bags breaking down"). In the cell a
@@ -112,7 +112,7 @@ const { abs, atan2, cos, floor, hypot, max, min, random, sin, PI } = Math, rnd =
 /** The big hunter (Didinium): how fast it turns to face you (radians a second), and its chase speed. Tuned with a kid-like bot (round 39): see tools/didi.cjs. */
 const TAU = Math.PI * 2;
 /* sense: how far it notices you. Since the round 39 camera (about 150 units each side of you on screen) it is just past the screen edge, so you see it turn to you; it lunges only from within reach. */
-export const DIDI = { stalk: 760, sense: 260, reach: 190, turn: 1.45, chase: 125, lunge: 600, wind: 0.45, strike: 0.35, rest: 0.9, cycle: 2.8, /* round 42: 0.2 to 0.34 (three chomps, not five) when the big ones got bigger: kids' kills had fallen from 56% to 36% in 3 min */ chomp: 0.34, every: 0.22 };
+export const DIDI = { stalk: 760, sense: 260, reach: 190, turn: 1.15, chase: 125, lunge: 600, wind: 0.45, strike: 0.35, rest: 0.9, cycle: 2.8, /* round 42: 0.2 to 0.34 (three chomps, not five) when the big ones got bigger: kids' kills had fallen from 56% to 36% in 3 min */ chomp: 0.34, every: 0.22 };
 const SPAN = 950, FOOD: Partial<Record<Kind, number>> = { base: 1, fat: 1.4, bact: 1.5, alga: 2, blue: 1.6, purple: 1.6, spiro: 2, prey: 4, rival: 3, didi: 6, amoeba: 9, cheat: 0.6, foram: 2.2 };
 let ids = 1;
 
@@ -146,7 +146,11 @@ export class Deep {
   get unlocked() { return INVENT[1].map((i) => i.key).filter((k) => this.ulv[k]); }
   get need() { return Math.round(STAGES[this.stage].need[min(STAGES[this.stage].need.length - 1, this.div)] * (this.is('pond') ? 0.8 : 1)); }
   get speed() { const h = this.has, m = this.guests.filter((g) => g === 'mito').length; return (this.stage ? 150 : 95) * (h.has('motor') ? 2 : 1) * (h.has('cilia') ? 1.3 * this.up('cilia', 0.08) : 1) * (h.has('whip') ? 1.55 * this.up('whip', 0.1) : 1) * (1 + 0.1 * m) * (this.guests.includes('spiro') ? 1.12 : 1) * (1 - 0.06 * (this.cells - 1)); }
-  get turn() { return this.lv('cilia') >= 3 ? 11 : this.has.has('cilia') || this.guests.includes('spiro') ? 9 : 4.5; }
+  /** Your turning speed, radians a second. Round 43 (Collins: "you turn the mouse and it snaps to the new position; turning speed is one of
+   *  the factors you can traditionally upgrade"): it was 4.5 bare and 9 to 11 with cilia (half a turn in a third of a second, with no
+   *  easing, so the cell snapped). Now about 180 degrees a second bare (3.2), and each part that moves you raises it: cilia most (and each of
+   *  their levels), a whip and a spirochete a little. Still faster than a big hunter turns (DIDI.turn 1.45), so you can get behind one; the hunter's turning went 1.45 to 1.15 with it, to keep a kid's kills where they were (tools/didi.cjs, 240 kid bots, 3 min: 51% kill one, first kill 90 s, 10.1 bites, 0.20 deaths; round 42 was 53%, 9.8, 0.27). */
+  get turn() { return 3.2 * (this.has.has('cilia') ? 1.45 * this.up('cilia', 0.15) : 1) * (this.has.has('whip') ? 1.12 * this.up('whip', 0.05) : 1) * (this.guests.includes('spiro') ? 1.15 : 1); }
   /** Seconds between darts. */
   get reload() { return 1.1 - 0.3 * max(0, min(1, this.lv('darts') - 1)); }
   /** The biggest thing you can swallow, beside your own size. */
@@ -181,7 +185,7 @@ export class Deep {
     if (this.fit || this.done) return; this.time += dt; const me = this.me, h = this.has;
     if (this.ending > 0) { this.ending += dt; me.vx *= 0.95; me.vy *= 0.95; if (this.ending > 5.5) { if (this.stage === 0 && this.only !== 0) { this.enter(1); this.evs.push({ k: 'divide', stage: 1, n: 0 }); } else this.done = true; } return; }
     // You.
-    const want = hypot(inp.dx, inp.dy); let off = 0; if (want > 0.05) { const t = atan2(inp.dy, inp.dx); let d = t - me.a; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; off = abs(d); me.a += clamp(d, -this.turn * dt, this.turn * dt); }
+    const want = hypot(inp.dx, inp.dy); let off = 0; if (want > 0.05) { const t = atan2(inp.dy, inp.dx); let d = t - me.a; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; off = abs(d); /* round 43: steer toward the heading you want, easing in near it, at most your turning speed, and the turn itself winds up and down over about a tenth of a second */ const tg = clamp(d * 5, -this.turn, this.turn); me.av = (me.av ?? 0) + (tg - (me.av ?? 0)) * min(1, dt * 10); } else me.av = (me.av ?? 0) * max(0, 1 - dt * 10); me.a += (me.av ?? 0) * dt;
     if (inp.dash && me.breath >= 0.35 && me.dashT <= 0) { me.dashT = h.has('pili') ? 0.45 : 0.3; me.breath -= 0.35; const shaken = this.things.filter((t) => t.stuck); for (const t of shaken) { t.stuck = false; t.hp = 0; this.addLetters(t.x, t.y, 2); } if (shaken.length) this.evs.push({ k: 'shake', n: shaken.length }); }
     /* round 42 (Collins: "the whip pushing you"): with a whip the push comes in strokes, the same mean speed */ const beat = this.stage === 1 && this.has.has('whip') ? (me.stroke = ((me.stroke ?? 0) + dt * TAU * (2.4 + 0.8 * min(1, want))) % TAU, 1 + 0.32 * sin(me.stroke)) : 1;
     const sp = this.speed * beat * min(1, want) * (me.dashT > 0 ? 2.6 : max(0.2, cos(min(off, PI / 2)))), k = 1 - Math.pow(0.03, dt); me.vx += (cos(me.a) * sp - me.vx) * k; me.vy += (sin(me.a) * sp - me.vy) * k; me.x += me.vx * dt; me.y += me.vy * dt;
