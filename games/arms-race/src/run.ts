@@ -179,7 +179,7 @@ export const LADDER: { name: string; rule: string }[] = [
   { name: 'Hard 1', rule: 'Hunters are faster, and strike with less warning.' },
   { name: 'Hard 2', rule: 'One egg fewer, and room for one fewer. Stings, spines, toxic algae and bad water hurt a fifth more.' },
   { name: 'Hard 3', rule: 'The sea has already answered you: hunters aim better, from the first sea to the last.' },
-  { name: 'Hard 4', rule: 'Stings, spines, toxic algae and bad water hurt half as much again as on Fair.' },
+  { name: 'Hard 4', rule: 'Stings, spines, toxic algae and bad water hurt nearly half as much again as on Fair.' },
   { name: 'Hard 5', rule: 'Dying costs all the DNA you have not passed on, and bites go a tenth deeper.' },
   { name: 'Hard 6', rule: 'No quiet seas on offer, and bites go a quarter deeper.' },
   { name: 'Hard 7', rule: 'Bites go deeper still, giants hit harder, and the warning before a strike is shorter.' },
