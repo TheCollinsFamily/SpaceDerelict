@@ -178,9 +178,9 @@ export const LADDER: { name: string; rule: string }[] = [
   { name: 'Fair', rule: 'Three eggs, and a sea that means it. An egg is a life.' },
   { name: 'Hard 1', rule: 'Hunters are faster, and strike with less warning.' },
   { name: 'Hard 2', rule: 'The sea has already answered you: hunters aim better, from the first sea to the last. Stings, spines, toxic algae and bad water hurt a fifth more.' },
-  { name: 'Hard 3', rule: 'Dying costs all the DNA you have not passed on. No quiet seas on offer, bites go a quarter deeper, and stings, spines, toxic algae and bad water hurt nearly half again as much as on Fair.' },
-  { name: 'Hard 4', rule: 'Bites go two fifths deeper than on Fair, giants hit harder, and the warning before a strike is shorter.' },
-  { name: 'Hard 5', rule: 'One egg fewer, and room for one fewer. Two giants in every sea, each with a third more health. Two more hunters, faster still, and striking with even less warning.' },
+  { name: 'Hard 3', rule: 'Dying costs all the DNA you have not passed on. No quiet seas on offer, bites go 15% deeper, and stings, spines, toxic algae and bad water hurt nearly half again as much as on Fair.' },
+  { name: 'Hard 4', rule: 'Bites go 30% deeper than on Fair, giants hit harder, and the warning before a strike is shorter.' },
+  { name: 'Hard 5', rule: 'One egg fewer, and room for one fewer. Bites go 40% deeper than on Fair. Two giants in every sea, each with a third more health. Two more hunters, faster still, and striking with even less warning.' },
 ];
 
 /** Round 43: the eight Hard rungs became five. A level saved on the old ladder (no `ladder` mark) moves to the rung that now holds its rules: old 0..9 become 0, 1, 2, 3, 3, 4, 4, 4, 5, 6. */
