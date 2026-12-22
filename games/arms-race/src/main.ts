@@ -199,7 +199,7 @@ function deepHappen(e: DeepEv) {
     case 'kill': sfx.eat(5); dview!.tell('You got behind a hunter and ate it. Its insides spill out: eat them.', 3); break;
     case 'eat': if (Math.random() < 0.35) sfx.eat(Math.floor(Math.random() * 6)); break;
     case 'hurt': sfx.hurt(); break; case 'shake': sfx.dash(); dview!.tell(e.n > 1 ? `Shook off ${e.n} parasites` : 'Shook off a parasite', 2); break;
-    case 'burst': sfx.die(); dview!.tell('Your skin burst. A copy of you drifts on, far from here, with half of what it had.', 5); break;
+    case 'dying': sfx.die(); dview!.tell('Your skin burst! A copy of you drifts on, far from here, with half of what it had.', 5); break;
     case 'divide': sfx.grow(); if (e.n > 0 && !deepAuto) dview!.split = SPLIT; if (e.stage === 1 && e.n === 0) { deepShow(`<h2>The first mitochondrion</h2><p class="lead">The third purple bacterium you ate was not digested. It went on living inside you, making energy, and you gave it food and shelter. Every complex cell since, yours included, carries its children.</p><p class="lead">This happened, probably once, perhaps two billion years ago. Lynn Margulis argued for it for years against nearly everyone, and was right. Next: the cell, 1,800 million years ago.</p><nav><button id="dg-on" class="main">Go on</button></nav>`, (el) => { (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); deepHide(); }; }); } else if (e.stage === 1 && deep!.div >= deep!.divs) dview!.tell('Last division. Now find a cell of your own kind.', 5); break;
     case 'purple': if (e.n === 1) dview!.tell(`One purple bacterium eaten. ${PURPLES - 1} to go.`, 3); else if (e.n === PURPLES - 1) dview!.tell('Two. One more.', 3); break;
     case 'gene': sfx.part(); break;

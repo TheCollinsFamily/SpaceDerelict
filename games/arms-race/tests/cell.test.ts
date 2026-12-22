@@ -21,14 +21,14 @@ test('every part of the cell comes from something you can eat, and every source 
 
 test('eating a kind gives its genes: every n of them, the next part it carries, told as an event; parts wait for the division', () => {
   const d = new Deep(1); feedOn(d, 'prey', 2); assert.equal(d.unlocked.length, 0); feedOn(d, 'prey', 1); assert.deepEqual(d.unlocked, ['cilia']); assert.ok(d.evs.some((e) => e.k === 'gene' && e.part === 'cilia' && e.n === 3));
-  assert.ok(!d.has.has('cilia'), 'not on the cell until fitted'); assert.deepEqual(d.fresh, ['cilia']); feedOn(d, 'prey', 3); assert.deepEqual(d.unlocked, ['cilia', 'vacuole']); feedOn(d, 'prey', 3); assert.equal(d.ulv.cilia, 2);
+  assert.ok(!d.has.has('cilia'), 'not on the cell until fitted'); assert.deepEqual(d.fresh, ['cilia']); feedOn(d, 'prey', 3); assert.deepEqual(d.unlocked, ['cilia', 'vacuole']); feedOn(d, 'prey', 3); assert.deepEqual(d.unlocked, ['cilia', 'vacuole', 'tricho'], 'round 45: a Paramecium also carries spring threads'); feedOn(d, 'prey', 3); assert.equal(d.ulv.cilia, 2);
   assert.equal(d.next('prey')!.k, 'vacuole'); assert.equal(d.next('bact'), null);
   const e = new Deep(1); e.things = [{ id: 1, k: 'didi', x: e.me.x + 50, y: e.me.y, vx: 0, vy: 0, a: 0, r: 14, hp: 0.5, t: 0, got: 0, stuck: false, c: 0 }]; e.unlock('darts'); e.apply(['darts']); feedOn(e, 'didi', 1); e.things = [{ id: 2, k: 'didi', x: e.me.x + 60, y: e.me.y, vx: 0, vy: 0, a: 0, r: 14, hp: 0.5, t: 0, got: 0, stuck: false, c: 0 }]; e.step(1 / 60, { dx: 0, dy: 0, dash: false });
   assert.equal(e.ate.didi, 2, 'a kill by darts counts as eaten');
 });
 
 test('a division waits to be fitted; fitting puts on what you have the genes for, as many as there is room for, at the level you have', () => {
-  const d = new Deep(1); feedOn(d, 'prey', 9); feedOn(d, 'alga', 3); d.me.got = d.need + 1; d.feed(0, false); assert.ok(d.fit); d.step(1, { dx: 1, dy: 0, dash: false }); assert.equal(d.time, 0, 'the world waits');
+  const d = new Deep(1); feedOn(d, 'prey', 12); feedOn(d, 'alga', 3); d.me.got = d.need + 1; d.feed(0, false); assert.ok(d.fit); d.step(1, { dx: 1, dy: 0, dash: false }); assert.equal(d.time, 0, 'the world waits');
   d.apply(['cilia', 'vacuole', 'eyespot', 'shell']); assert.equal(d.held, 2); assert.equal(d.lv('cilia'), 2); assert.ok(!d.has.has('shell'), 'no genes, no part'); assert.ok(!d.fit); assert.deepEqual(d.fresh, []);
   const slow = d.speed; d.apply(['cilia', 'vacuole', 'eyespot'], true); assert.equal(d.cells, 2); assert.equal(d.room, 4); assert.equal(d.held, 3); assert.ok(d.speed < slow * 1.01);
   d.apply(['eyespot']); assert.ok(!d.has.has('cilia'), 'a part can be taken off'); assert.equal(d.cells, 2, 'staying together stays');
