@@ -13,7 +13,7 @@
  */
 import type { OriginKey } from './origins';
 export type Stage = 0 | 1;
-export type DeepPart = 'copy' | 'motor' | 'wall' | 'dna' | 'pump' | 'pili' | 'sense' | 'toxin' | 'cilia' | 'whip' | 'pseudo' | 'eyespot' | 'vacuole' | 'darts' | 'shell' | 'mouth' | 'tricho' | 'rays' | 'taste' | 'colony';
+export type DeepPart = 'copy' | 'motor' | 'wall' | 'dna' | 'pump' | 'pili' | 'sense' | 'toxin' | 'cilia' | 'whip' | 'pseudo' | 'eyespot' | 'vacuole' | 'darts' | 'shell' | 'mouth' | 'tricho' | 'rays' | 'taste' | 'veil' | 'colony';
 /** What lives inside: mitochondria, chloroplasts, and a spirochete that stayed. */
 export type Guest = 'mito' | 'chloro' | 'spiro';
 export interface Invention { key: DeepPart; name: string; does: string; science: string; guess?: boolean; /** An upgrade: the level it brings its organelle to. */ lv?: number }
@@ -38,15 +38,18 @@ export const INVENT: Record<Stage, Invention[]> = {
     I('darts', 'Darts', 'You fire poison threads at what is ahead. Darts or spring threads, not both.', 'Some ciliates fire harpoons out of their skin, toxicysts, and Didinium paralyses a Paramecium with them before swallowing it whole.'),
     I('shell', 'A shell', 'A hard coat: bites on you do half, but it is heavy and you cannot stretch round big prey. A shell or false feet, not both.', 'Foraminifera build shells of chalk and glued sand grains. The pyramids of Giza are built of their skeletons.'),
     I('tricho', 'Spring threads', 'When something bites you, a hundred threads shoot out: the bite is stopped, and the biter is shoved off, stunned. Get round behind it! Then they reload. Spring threads or darts, not both.', 'A Paramecium has thousands of trichocysts docked under its skin. Touched by a hunter, it fires them: each springs out into a long thread in a few thousandths of a second.'),
-    I('rays', 'Sticky rays', 'Long stiff rays all round you: food that touches one sticks and is drawn in, and a hunter that swims into them is slowed in the glue. They drag: you swim a little slower. Sticky rays or a mouth, not both.', 'Sun animalcules, the heliozoa, float with a hundred stiff rays called axopods. Prey that touches one sticks, and the cell flows along the ray to fetch it.'),
+    I('rays', 'Sticky rays', 'Long stiff rays all round you: food that touches one sticks and is drawn in, and a hunter that swims into them is slowed in the glue. They drag: you swim a little slower. A mouth, sticky rays or a feeding veil: one of the three.', 'Sun animalcules, the heliozoa, float with a hundred stiff rays called axopods. Prey that touches one sticks, and the cell flows along the ray to fetch it.'),
     I('taste', 'A sense of taste', 'Two feelers taste the water: arrows at the edge point to the cells whose genes you still need. A sense of taste or an eyespot, not both.', 'Cells smell. An amoeba follows the trail of what its prey leaks into the water, and slime moulds gather by following a chemical called cyclic AMP.'),
-    I('mouth', 'A mouth', 'Everything you eat counts for more. A mouth or sticky rays, not both.', 'Ciliates have a fixed mouth, the cytostome, with a funnel of cilia sweeping food into it.'),
+    I('veil', 'A feeding veil', 'Cling to a cell far bigger than you, throw a veil over it and pour in digestive juice. Hold on while it breaks down: a huge meal. Tap to let go. A mouth, sticky rays or a feeding veil: one of the three.', 'Protoperidinium, a dinoflagellate, eats diatoms bigger than itself: it throws a veil of its own membrane, the pallium, over its prey and digests it outside its body.'),
+    I('mouth', 'A mouth', 'Everything you eat counts for more. A mouth, sticky rays or a feeding veil: one of the three.', 'Ciliates have a fixed mouth, the cytostome, with a funnel of cilia sweeping food into it.'),
   ],
 };
 /** Round 35: each organelle of the cell can be made more intricate twice, never bigger. Each level is a real structure, drawn, with its
  *  science. An upgrade takes no new room. */
 const U = (key: DeepPart, lv: number, name: string, does: string, science: string, guess = false): Invention => ({ key, name, does, science, guess, lv });
 export const UPGRADE: Partial<Record<DeepPart, [Invention, Invention]>> = {
+  veil: [U('veil', 2, 'A wider veil', 'What you cling to breaks down faster.', 'The pallium can spread over a chain of diatoms many times the dinoflagellate\'s own size.'),
+    U('veil', 3, 'Juice that numbs', 'What you cling to stops struggling sooner, and the meal is bigger.', 'Many predators of cells paralyse their prey first: the digestive juice works on a still meal.')],
   tricho: [U('tricho', 2, 'More threads, docked closer', 'They reload faster and stun longer.', 'The capsules are made in the Golgi and carried out to wait at the skin, each in its own socket, ready to fire.'),
     U('tricho', 3, 'A ring of threads', 'They reload faster still, and shove harder.', 'Some ciliates fire them all at once in a ring, a cloud of threads the hunter swims into.')],
   rays: [U('rays', 2, 'Rays with a stiff core', 'Longer rays: they catch from farther.', 'Each axopod is held straight by a bundle of microtubules, laid in a pattern of spirals you can see cut across.'),
@@ -93,7 +96,7 @@ export const SOURCE: Partial<Record<Kind, Source>> = {
   alga: { name: 'Euglena', many: 'Euglenas', gives: ['eyespot', 'whip'], n: 3, what: { eyespot: 'a red eyespot', whip: 'a long whip' } },
   foram: { name: 'Foram', many: 'Forams', gives: ['shell', 'rays'], n: 2, what: { shell: 'a shell', rays: 'sticky rays' } },
   amoeba: { name: 'Amoeba', many: 'Amoebas', gives: ['pseudo', 'taste'], n: 2, what: { pseudo: 'false feet', taste: 'a sense of taste' } },
-  didi: { name: 'Didinium', many: 'Didinia', gives: ['darts', 'mouth'], n: 2, what: { darts: 'poison darts', mouth: 'a mouth' } },
+  didi: { name: 'Didinium', many: 'Didinia', gives: ['darts', 'mouth', 'veil'], n: 2, what: { darts: 'poison darts', mouth: 'a mouth', veil: 'a feeding veil' } },
 };
 export const GENE_SCIENCE = 'A shortcut, but not made up: cells really do take in genes from what they eat and touch. It is called horizontal gene transfer. Bacteria do it all the time, and some of the genes in complex cells came that way.';
 /** What a source gives, in order: every part at level 1, then every part at 2, then at 3. */
@@ -102,10 +105,10 @@ export const queue = (s: Source) => [1, 2, 3].flatMap((lv) => s.gives.map((k) =>
 export const partName = (k: DeepPart, lv = 1) => lv > 1 ? UPGRADE[k]![lv - 2].name : [...INVENT[0], ...INVENT[1]].find((i) => i.key === k)!.name;
 export const partDoes = (k: DeepPart, lv = 1) => lv > 1 ? UPGRADE[k]![lv - 2].does : INVENT[1].find((i) => i.key === k)?.does ?? '';
 export type Kind = 'base' | 'fat' | 'bact' | 'alga' | 'blue' | 'purple' | 'spiro' | 'cheat' | 'rival' | 'prey' | 'didi' | 'amoeba' | 'kin' | 'foram';
-export interface Thing { id: number; k: Kind; x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; t: number; got: number; stuck: boolean; c: number; /** A big hunter bitten from behind: 0 to 1, killed at 1. */ bit?: number; /** Round 45: seconds on your screen (big hunters and amoebas). */ vis?: number; /** Round 45: when a sticky ray last held it (Deep.time). */ held?: number; /** Round 44: a big hunter coming for you this moment (stalking or hunting). */ chase?: boolean; /** Seconds since it was last bitten (for the flinch on screen). */ ow?: number; /** A big hunter's clock through wind-up, lunge, recovery and chase (seconds); its stun after a bite; time pressed to its back. */ lg?: number; stun?: number; chew?: number; /** Round 42: a big hunter that has noticed you (the dread starts here). */ loom?: boolean }
+export interface Thing { id: number; k: Kind; x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; t: number; got: number; stuck: boolean; c: number; /** A big hunter bitten from behind: 0 to 1, killed at 1. */ bit?: number; /** Round 45: seconds on your screen (big hunters and amoebas). */ vis?: number; /** Round 45: when a sticky ray last held it (Deep.time). */ held?: number; /** Round 45: how far a feeding veil has broken it down, 0 to 1. */ dig?: number; /** Round 44: a big hunter coming for you this moment (stalking or hunting). */ chase?: boolean; /** Seconds since it was last bitten (for the flinch on screen). */ ow?: number; /** A big hunter's clock through wind-up, lunge, recovery and chase (seconds); its stun after a bite; time pressed to its back. */ lg?: number; stun?: number; chew?: number; /** Round 42: a big hunter that has noticed you (the dread starts here). */ loom?: boolean }
 export interface Vent { x: number; y: number; r: number }
-export interface Cell { x: number; y: number; vx: number; vy: number; a: number; /** Round 43: how fast you are turning (radians a second): it eases toward the turn you ask for, it never jumps. */ av?: number; /** Round 44: seconds left of the "being swallowed" warning: set while something eats you slowly (a big amoeba, a bigger rival) rather than biting. */ drain?: number; /** Round 44: where it is eating you from. */ drainA?: number; /** Round 45: seconds until the spring threads have reloaded. */ trc?: number; r: number; hp: number; max: number; got: number; breath: number; dashT: number; hurt: number; cool: number; wrap: number; spin: number; /** Round 42: the whip's beat (radians): each stroke is a push, so the cell surges and coasts about three times a second. Drawn from this. */ stroke?: number }
-export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'fuse' } | { k: 'burst' } | { k: 'dying'; x: number; y: number; r: number; a: number } | { k: 'tricho'; x: number; y: number; a: number } | { k: 'kill'; x: number; y: number; r: number; a?: number } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } } | { k: 'purple'; n: number } | { k: 'gene'; part: DeepPart; lv: number; from: Kind; n: number }
+export interface Cell { x: number; y: number; vx: number; vy: number; a: number; /** Round 43: how fast you are turning (radians a second): it eases toward the turn you ask for, it never jumps. */ av?: number; /** Round 44: seconds left of the "being swallowed" warning: set while something eats you slowly (a big amoeba, a bigger rival) rather than biting. */ drain?: number; /** Round 44: where it is eating you from. */ drainA?: number; /** Round 45: seconds until the spring threads have reloaded. */ trc?: number; /** Round 45: the id of the big cell your feeding veil clings to (0: none), and where on it (relative to its heading). */ clamp?: number; clampA?: number; r: number; hp: number; max: number; got: number; breath: number; dashT: number; hurt: number; cool: number; wrap: number; spin: number; /** Round 42: the whip's beat (radians): each stroke is a push, so the cell surges and coasts about three times a second. Drawn from this. */ stroke?: number }
+export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'fuse' } | { k: 'burst' } | { k: 'dying'; x: number; y: number; r: number; a: number } | { k: 'tricho'; x: number; y: number; a: number } | { k: 'clamp'; x: number; y: number } | { k: 'melt'; x: number; y: number; r: number; kind: Kind } | { k: 'kill'; x: number; y: number; r: number; a?: number } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } } | { k: 'purple'; n: number } | { k: 'gene'; part: DeepPart; lv: number; from: Kind; n: number }
   /* round 42 */ | { k: 'full'; x: number; y: number } | { k: 'digested'; id: number; kind: Kind; first: boolean } | { k: 'vacuole'; id: number; kind: Kind; first: boolean } | { k: 'loom'; x: number; y: number; r: number } | { k: 'grown'; r: number; was: number; fits: Kind[] };
 /** Round 42 (Collins: "the biology should be something you feel while playing: the swallow, the meal bags breaking down"). In the cell a
  *  swallowed meal is not food yet: it sits in a food vacuole (a bag of your membrane) and only what has been digested feeds you and grows you.
@@ -125,9 +128,9 @@ const TAU = Math.PI * 2;
  *  this, like cell wall vs ... an enhanced cell membrane"): parts that cannot go together, each pair a real either/or of cells. A whip pushes
  *  you fast in wide arcs, cilia take you any way at once (Deep.swim). A hard shell is armour, but a walled cell cannot stretch round its prey
  *  (that is why plants and fungi absorb their food); a naked soft body flows round cells as big as itself. */
-export const EITHER: [DeepPart, DeepPart][] = [['whip', 'cilia'], ['shell', 'pseudo'], ['darts', 'tricho'], ['mouth', 'rays'], ['eyespot', 'taste']];
-/** The part that cannot go with k, if any. */
-export const rival = (k: DeepPart): DeepPart | undefined => { for (const [a, b] of EITHER) { if (k === a) return b; if (k === b) return a; } return undefined; };
+export const EITHER: DeepPart[][] = [['whip', 'cilia'], ['shell', 'pseudo'], ['darts', 'tricho'], ['mouth', 'rays', 'veil'], ['eyespot', 'taste']];
+/** The parts that cannot go with k (the rest of its group), if any. */
+export const rivals = (k: DeepPart): DeepPart[] => EITHER.find((g) => g.includes(k))?.filter((x) => x !== k) ?? [];
 /** Round 45: seconds a big hunter or amoeba must have been on your screen, without a break, before it can wind up, bite or swallow. */
 export const SEEN = 1;
 /** Round 45: seconds the world holds still while your skin bursts. */
@@ -213,6 +216,7 @@ export class Deep {
       if (near(5, (t) => t.k === 'foram')) put('foram', rnd(8, 12), 1);
       if (this.open && near(3, (t) => t.k === 'kin')) { put('kin', me.r * 0.95, 1); const p = this.things[this.things.length - 1], a = random() * 7, q = rnd(260, 620); p.x = me.x + cos(a) * q; p.y = me.y + sin(a) * q; }
       if (near(5 + this.div, (t) => t.k === 'prey')) put('prey', rnd(11, 16 + 3 * this.div), 2);
+      /* round 45: a few big Paramecia, far too big to swallow: harmless, they swim away; a feeding veil can cling to one */ if (this.things.filter((t) => t.k === 'prey' && t.r > me.r * 1.3).length < 2) put('prey', this.base * rnd(1.6, 2.3), 4);
       // Hunters, and small ones you can eat: a young Didinium or a small amoeba is food, and carries the same genes.
       /* round 42 (Collins: "whether a big hunter coming in feels scary"): a big one was 24 to 30, your size or smaller once you had eaten; now it is half again to nearly twice your size */ if (near(2 + this.div, (t) => t.k === 'didi')) put('didi', random() < 0.5 ? rnd(13, 17) : this.base * rnd(1.5, 1.85), 6 + this.div * 2);
       if (near(3 + floor(this.div / 2), (t) => t.k === 'amoeba')) put('amoeba', random() < 0.6 ? rnd(13, 18) : rnd(46, 60), 14);
@@ -249,7 +253,12 @@ export class Deep {
     if (this.open && !this.ending && this.stage === 1) { const p = this.things.find((t) => t.k === 'kin' && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + (me.wrap > 0 ? 60 : 24)); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * min(1, dt * 4); p.y += (me.y - p.y) * min(1, dt * 4); if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; me.wrap = 0; this.evs.push({ k: 'fuse' }); } } else me.wrap = max(0, me.wrap - dt * 0.5); }
     const grow = this.stage ? 0.6 * me.got / this.need : 0.5 * this.purples / PURPLES + 0.15 * min(1, me.got / this.need); me.r += (this.base * (1 + grow) - me.r) * min(1, dt * 2);
     if (this.stage === 1) this.digest(dt);
+    /* round 45: clinging with the feeding veil: you ride the big cell as it struggles (slower as it breaks down); a tap (a dash) or a bite lets go; broken down, it is a huge meal */ if (me.clamp) { const t = this.things.find((q) => q.id === me.clamp && q.hp > 0); if (!t || inp.dash || me.hurt > 0.5) { me.clamp = 0; this.veilOff = this.time + 1.2; } else { const L = this.lv('veil'), dur = (2.2 + 1.6 * t.r / me.r) / (L > 1 ? 1.4 : 1); t.dig = (t.dig ?? 0) + dt / dur; const k = 1 - min(1, dt * (1 + 4 * t.dig * (L > 2 ? 1.6 : 1))); t.vx *= k; t.vy *= k; const a = t.a + (me.clampA ?? 0), q = t.r + me.r * 0.75; me.x = t.x + cos(a) * q; me.y = t.y + sin(a) * q; me.vx = t.vx; me.vy = t.vy; me.a = a + PI; if (t.dig >= 1) { me.clamp = 0; this.melt(t); } } }
   }
+  /** Round 45: when you may cling again after letting go. */
+  veilOff = 0;
+  /** Round 45: a big cell broken down by the feeding veil: a meal as big as it was, and its genes. */
+  melt(t: Thing) { const me = this.me; t.hp = 0; const v = (FOOD[t.k] ?? 2) * (t.r / me.r) * 1.5 * (this.lv('veil') > 2 ? 1.3 : 1); this.swallow(t.k, v); this.evs.push({ k: 'melt', x: t.x, y: t.y, r: t.r, kind: t.k }); this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: me.r * 0.6, c: t.c }); this.gene(t.k); }
   /** A thing's life: food drifts, parasites home in, rivals and hunters go after what they can eat. */
   move(t: Thing, dt: number) {
     const me = this.me, dx = me.x - t.x, dy = me.y - t.y, d = hypot(dx, dy) || 1, touch = d < me.r + t.r, h = this.has; t.t += dt;
@@ -294,6 +303,7 @@ export class Deep {
     }
     const k = 1 - Math.pow(0.05, dt); t.vx += (ax * (sp || 0.3) - t.vx) * k; t.vy += (ay * (sp || 0.3) - t.vy) * k; t.x += t.vx * dt; t.y += t.vy * dt; if (hypot(t.vx, t.vy) > 5 && !(t.k === 'didi' && t.r > 20)) t.a = atan2(t.vy, t.vx);
     // Eaten.
+    /* round 45: a feeding veil clings to a cell too big to swallow */ if (touch && t.hp > 0 && this.stage === 1 && h.has('veil') && !me.clamp && (t.k === 'prey' || t.k === 'alga' || t.k === 'foram' || t.k === 'rival') && t.r > me.r * this.gulp && t.r < me.r * 3.2 && this.time > this.veilOff) { me.clamp = t.id; me.clampA = atan2(me.y - t.y, me.x - t.x) - t.a; t.dig = t.dig ?? 0; this.evs.push({ k: 'clamp', x: t.x, y: t.y }); }
     if (touch && t.hp > 0 && !t.stuck && t.k !== 'cheat' && t.k !== 'rival' && t.k !== 'kin' && !this.ending && t.r <= me.r * this.gulp) { if (this.canSwallow(t.k)) this.eat(t); else { /* full: your membrane cannot wrap it, it bumps off */ t.vx -= dx / d * 160; t.vy -= dy / d * 160; if (this.time >= this.fullT) { this.fullT = this.time + 1.5; this.evs.push({ k: 'full', x: t.x, y: t.y }); } } }
   }
   /** A big hunter killed from behind bursts: a spill of rich food round where it was (more than swallowing a small one whole), and its genes. */
@@ -338,7 +348,7 @@ export class Deep {
   /** Fit the daughter: these parts of the cell on her (as many as there is room for, each at the level you have the genes for), and
    *  whether she stays joined to you (one more cell, room for two more). The first life's parts stay as they were. */
   apply(parts: DeepPart[], colony = false) {
-    /* round 44: of an either/or pair (EITHER) you keep one: the one you had, else the first one asked for */ for (const [a, b] of EITHER) if (parts.includes(a) && parts.includes(b)) { const keep = this.has.has(a) ? a : this.has.has(b) ? b : parts.find((k) => k === a || k === b); parts = parts.filter((k) => !((k === a || k === b) && k !== keep)); }
+    /* round 44: of an either/or pair (EITHER) you keep one: the one you had, else the first one asked for */ for (const g of EITHER) { const inn = parts.filter((k) => g.includes(k)); if (inn.length > 1) { const keep = inn.find((k) => this.has.has(k)) ?? inn[0]; parts = parts.filter((k) => !g.includes(k) || k === keep); } }
     if (colony) this.cells++; for (const i of INVENT[1]) this.has.delete(i.key);
     for (const k of parts.filter((k) => this.ulv[k] && INVENT[1].some((i) => i.key === k)).slice(0, this.room)) { this.has.add(k); this.lvs[k] = this.ulv[k]; }
     const me = this.me; me.max = 6 + 2 * (this.cells - 1) + (this.has.has('shell') ? 2 + (this.lv('shell') >= 2 ? 2 : 0) : 0); me.hp = me.max; this.fresh = []; this.fit = false;

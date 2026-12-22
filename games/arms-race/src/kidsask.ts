@@ -38,6 +38,7 @@ export const PART: Partial<Record<DeepPart, { name: string; fact: string; does: 
   /* round 45: the new either/or parts */
   tricho: { name: 'spring threads', fact: 'Spring threads are tiny threads packed under the skin. When a hunter bites, they shoot out and push it away.', does: 'Push a biter away', pic: false },
   rays: { name: 'sticky rays', fact: 'Sticky rays are long stiff spikes all around a cell. Food that touches them sticks.', does: 'Catch food that touches them', pic: true },
+  veil: { name: 'a feeding veil', fact: 'A feeding veil is a thin sheet a cell throws over a bigger cell, to melt it with juice and eat it.', does: 'Melt a bigger cell to eat it', pic: false },
   taste: { name: 'a sense of taste', fact: 'Feelers let a cell taste the water, so it can find food it cannot see.', does: 'Taste the water to find food', pic: true },
 };
 /** Parts that look plainly different from each other in a small picture: the other two pictures of a picture question. */
