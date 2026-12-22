@@ -30,8 +30,8 @@ export const INVENT: Record<Stage, Invention[]> = {
     I('toxin', 'A poison of your own', 'What touches you is hurt: parasites die, rivals shrink.', 'Bacteria make bacteriocins, poisons for their own close relatives, the ones that want what they want.'),
   ],
   1: [
-    I('cilia', 'Cilia', 'Rows of beating hairs all round you: you turn much quicker and swim faster.', 'A Paramecium has thousands, beating in waves like wind over grass. Your windpipe is lined with the same.'),
-    I('whip', 'A whip', 'One long beating flagellum: the fastest a cell can go.', 'Not the bacterial motor: a different whip, bent from inside by protein motors. Yours trails behind and pushes, as a sperm does. Euglena is the odd one out: its whip reaches forward and pulls.'),
+    I('cilia', 'Cilia', 'Beating hairs all round you: swim any way at once, slip round a hunter, sweep small food in. A whip or cilia, not both.', 'A Paramecium has thousands, beating in waves like wind over grass. Your windpipe is lined with the same.'),
+    I('whip', 'A whip', 'One long beating flagellum: the fastest a cell can go, but it turns in wide arcs. A whip or cilia, not both.', 'Not the bacterial motor: a different whip, bent from inside by protein motors. Yours trails behind and pushes, as a sperm does. Euglena is the odd one out: its whip reaches forward and pulls.'),
     I('pseudo', 'False feet', 'You can flow round cells as big as you and swallow them.', 'An amoeba pours itself out in arms and wraps its food. Swallowing whole is what the merger made possible.'),
     I('eyespot', 'An eyespot', 'You sense big hunters coming from off screen, and which way they are.', 'Euglena has a red spot that shades a light sensor as it spins, and steers toward the sun.'),
     I('vacuole', 'A water pump', 'You heal by yourself.', 'Fresh water floods into a cell. A contractile vacuole fills and empties every few seconds, so the cell does not burst.'),
@@ -44,9 +44,9 @@ export const INVENT: Record<Stage, Invention[]> = {
  *  science. An upgrade takes no new room. */
 const U = (key: DeepPart, lv: number, name: string, does: string, science: string, guess = false): Invention => ({ key, name, does, science, guess, lv });
 export const UPGRADE: Partial<Record<DeepPart, [Invention, Invention]>> = {
-  cilia: [U('cilia', 2, 'Cilia beating in waves', 'Faster still, and you turn quicker.', 'Each cilium stands on a basal body, and each beats a moment after its neighbour, so waves run over the cell like wind over grass: metachronal waves.'),
-    U('cilia', 3, 'Cirri: cilia fused into legs', 'Faster still, and you turn quicker.', 'Euplotes fuses tufts of cilia into stiff cirri and walks on them over the bottom, like a tiny many-legged animal.')],
-  whip: [U('whip', 2, 'Inside the whip: nine pairs and two', 'Faster, and you turn a little quicker.', 'Cut a whip across and there are nine pairs of tubes round two in the middle. Dynein motors walk along them and bend it. Your sperm and the cilia in your windpipe are built the same way.'),
+  cilia: [U('cilia', 2, 'Cilia beating in waves', 'Faster, and you sweep food in from farther.', 'Each cilium stands on a basal body, and each beats a moment after its neighbour, so waves run over the cell like wind over grass: metachronal waves.'),
+    U('cilia', 3, 'Cirri: cilia fused into legs', 'Faster still, and you sweep food in from farther still.', 'Euplotes fuses tufts of cilia into stiff cirri and walks on them over the bottom, like a tiny many-legged animal.')],
+  whip: [U('whip', 2, 'Inside the whip: nine pairs and two', 'Faster, and your arcs are a little tighter.', 'Cut a whip across and there are nine pairs of tubes round two in the middle. Dynein motors walk along them and bend it. Your sperm and the cilia in your windpipe are built the same way.'),
     U('whip', 3, 'Hairs on the whip', 'Faster still.', 'Some algae grow stiff hairs, mastigonemes, along their whip. They turn the push around, so the whip in front pulls the cell along.')],
   pseudo: [U('pseudo', 2, 'A skeleton that builds itself', 'You can swallow bigger things.', 'Threads of actin grow at the front edge and push it out, and myosin squeezes the back forward. Your white blood cells crawl the same way.'),
     U('pseudo', 3, 'Lysosomes', 'Your meals digest twice as fast, so you grow sooner.', 'Small sacs of digestive enzymes fuse with each food vacuole and break the meal down inside you.')],
@@ -145,12 +145,17 @@ export class Deep {
   /** Parts of the cell you have the genes for, in the order you took them. */
   get unlocked() { return INVENT[1].map((i) => i.key).filter((k) => this.ulv[k]); }
   get need() { return Math.round(STAGES[this.stage].need[min(STAGES[this.stage].need.length - 1, this.div)] * (this.is('pond') ? 0.8 : 1)); }
-  get speed() { const h = this.has, m = this.guests.filter((g) => g === 'mito').length; return (this.stage ? 150 : 95) * (h.has('motor') ? 2 : 1) * (h.has('cilia') ? 1.3 * this.up('cilia', 0.08) : 1) * (h.has('whip') ? 1.55 * this.up('whip', 0.1) : 1) * (1 + 0.1 * m) * (this.guests.includes('spiro') ? 1.12 : 1) * (1 - 0.06 * (this.cells - 1)); }
+  get speed() { const h = this.has, m = this.guests.filter((g) => g === 'mito').length; return (this.stage ? 150 : 95) * (h.has('motor') ? 2 : 1) * (h.has('cilia') ? 0.95 * this.up('cilia', 0.08) : 1) * (h.has('whip') ? 1.75 * this.up('whip', 0.1) : 1) * (1 + 0.1 * m) * (this.guests.includes('spiro') ? 1.12 : 1) * (1 - 0.06 * (this.cells - 1)); }
   /** Your turning speed, radians a second. Round 43 (Collins: "you turn the mouse and it snaps to the new position; turning speed is one of
    *  the factors you can traditionally upgrade"): it was 4.5 bare and 9 to 11 with cilia (half a turn in a third of a second, with no
    *  easing, so the cell snapped). Now about 180 degrees a second bare (3.2), and each part that moves you raises it: cilia most (and each of
    *  their levels), a whip and a spirochete a little. Still faster than a big hunter turns (DIDI.turn 1.45), so you can get behind one; the hunter's turning went 1.45 to 1.27 with it and the wider camera, to keep a kid's kills where they were (tools/didi.cjs, 240 kid bots that see only the screen, 3 min: 51% kill one, first kill 49 s, 5.0 bites, 0.49 deaths; round 42 was 53%, 9.8, 0.27). */
-  get turn() { return 3.2 * (this.has.has('cilia') ? 1.45 * this.up('cilia', 0.15) : 1) * (this.has.has('whip') ? 1.12 * this.up('whip', 0.05) : 1) * (this.guests.includes('spiro') ? 1.15 : 1); }
+  /** Round 44: a whip or cilia, never both, and each swims its own way (see swim). With a whip you turn slowly (wide arcs, about 1.7 rad/s,
+   *  a little tighter at each whip level); with cilia you face anywhere at once and swim any way without turning first. */
+  get turn() { return (this.has.has('cilia') ? 9 : this.has.has('whip') ? 1.7 * this.up('whip', 0.12) : 3.2) * (this.guests.includes('spiro') ? 1.15 : 1); }
+  /** How you swim: 'whip' (fast, keeps pushing ahead while it turns, so it carves wide arcs and glides on), 'cilia' (goes the way you point at
+   *  once, slower, stops short), or a bare cell (in between). */
+  get swim(): 'whip' | 'cilia' | 'bare' { return this.stage === 1 && this.has.has('whip') ? 'whip' : this.stage === 1 && this.has.has('cilia') ? 'cilia' : 'bare'; }
   /** Seconds between darts. */
   get reload() { return 1.1 - 0.3 * max(0, min(1, this.lv('darts') - 1)); }
   /** The biggest thing you can swallow, beside your own size. */
@@ -188,7 +193,12 @@ export class Deep {
     const want = hypot(inp.dx, inp.dy); let off = 0; if (want > 0.05) { const t = atan2(inp.dy, inp.dx); let d = t - me.a; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; off = abs(d); /* round 43: steer toward the heading you want, easing in near it, at most your turning speed, and the turn itself winds up and down over about a tenth of a second */ const tg = clamp(d * 5, -this.turn, this.turn); me.av = (me.av ?? 0) + (tg - (me.av ?? 0)) * min(1, dt * 10); } else me.av = (me.av ?? 0) * max(0, 1 - dt * 10); me.a += (me.av ?? 0) * dt;
     if (inp.dash && me.breath >= 0.35 && me.dashT <= 0) { me.dashT = h.has('pili') ? 0.45 : 0.3; me.breath -= 0.35; const shaken = this.things.filter((t) => t.stuck); for (const t of shaken) { t.stuck = false; t.hp = 0; this.addLetters(t.x, t.y, 2); } if (shaken.length) this.evs.push({ k: 'shake', n: shaken.length }); }
     /* round 42 (Collins: "the whip pushing you"): with a whip the push comes in strokes, the same mean speed */ const beat = this.stage === 1 && this.has.has('whip') ? (me.stroke = ((me.stroke ?? 0) + dt * TAU * (2.4 + 0.8 * min(1, want))) % TAU, 1 + 0.32 * sin(me.stroke)) : 1;
-    const sp = this.speed * beat * min(1, want) * (me.dashT > 0 ? 2.6 : max(0.2, cos(min(off, PI / 2)))), k = 1 - Math.pow(0.03, dt); me.vx += (cos(me.a) * sp - me.vx) * k; me.vy += (sin(me.a) * sp - me.vy) * k; me.x += me.vx * dt; me.y += me.vy * dt;
+    /* round 44: three ways to swim. Bare: pushes where it faces, slows to turn. Whip: pushes where it faces and keeps pushing through a turn,
+     * so it carves a wide arc, and it glides on (it cannot stop or sidestep quickly). Cilia: the push goes the way you point, at once, whatever
+     * way you face (the hairs beat all round), and it stops short: it can sidestep a lunge and slip round behind a hunter. */
+    const sw = this.swim, md = want > 0.05 ? atan2(inp.dy, inp.dx) : me.a, sp = this.speed * beat * min(1, want) * (me.dashT > 0 ? 2.6 : sw === 'cilia' ? 1 : max(sw === 'whip' ? 0.6 : 0.2, cos(min(off, PI / 2))));
+    const ga = sw === 'cilia' ? md : me.a, k = 1 - Math.pow(sw === 'whip' ? 0.3 : sw === 'cilia' ? 0.08 : 0.03, dt); me.vx += (cos(ga) * sp - me.vx) * k; me.vy += (sin(ga) * sp - me.vy) * k; me.x += me.vx * dt; me.y += me.vy * dt;
+    /* round 44: cilia sweep small food in (a ciliate's feeding current), from farther at each level */ if (sw === 'cilia') { const reach = me.r * (2.2 + 0.5 * (this.lv('cilia') - 1)); for (const t of this.things) { if (t.hp <= 0 || !['bact', 'base', 'fat', 'blue', 'purple'].includes(t.k)) continue; const x = me.x - t.x, y = me.y - t.y, q = hypot(x, y) || 1; if (q < reach + t.r && q > me.r * 0.6) { const f = 40 * (1 - q / (reach + t.r)) * dt; t.x += x / q * f; t.y += y / q * f; } } }
     me.dashT -= dt; me.hurt -= dt; me.cool -= dt; me.spin += dt * (1 + hypot(me.vx, me.vy) / 60); me.breath = min(1, me.breath + dt * (h.has('pili') ? 0.42 : 0.28) * (this.is('tide') ? 1.7 : 1) * (1 + 0.15 * this.guests.filter((g) => g === 'mito').length));
     if (h.has('vacuole')) me.hp = min(me.max, me.hp + dt * 0.12 * this.up('vacuole', 0.6)); if (this.guests.includes('chloro')) this.feed(dt * 0.35, false); if (this.is('metab')) this.feed(dt * 0.12, false);
     // Warm water.
@@ -286,6 +296,7 @@ export class Deep {
   /** Fit the daughter: these parts of the cell on her (as many as there is room for, each at the level you have the genes for), and
    *  whether she stays joined to you (one more cell, room for two more). The first life's parts stay as they were. */
   apply(parts: DeepPart[], colony = false) {
+    /* round 44: a whip or cilia, never both: keep the one you swam with, else the first one asked for */ if (parts.includes('whip') && parts.includes('cilia')) { const keep = this.has.has('cilia') ? 'cilia' : this.has.has('whip') ? 'whip' : parts.find((k) => k === 'whip' || k === 'cilia'); parts = parts.filter((k) => !((k === 'whip' || k === 'cilia') && k !== keep)); }
     if (colony) this.cells++; for (const i of INVENT[1]) this.has.delete(i.key);
     for (const k of parts.filter((k) => this.ulv[k] && INVENT[1].some((i) => i.key === k)).slice(0, this.room)) { this.has.add(k); this.lvs[k] = this.ulv[k]; }
     const me = this.me; me.max = 6 + 2 * (this.cells - 1) + (this.has.has('shell') ? 2 + (this.lv('shell') >= 2 ? 2 : 0) : 0); me.hp = me.max; this.fresh = []; this.fit = false;

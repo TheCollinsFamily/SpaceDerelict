@@ -8,6 +8,19 @@ import { Deep, DIDI, pilot, type DeepInput, type Thing } from '../src/deep';
  *  come only with an eyespot, which this kid has not got: so it sees the screen and nothing past it. */
 const SEE = 210;
 const SEEX = 373;
+/** What the kid does next (decided every 0.2 s), exported so a recorder can drive the real game with the same choices. */
+export function kidDecide(d: Deep): { inp: DeepInput; saw: boolean } {
+  const me = d.me, dist = (q: Thing) => Math.hypot(q.x - me.x, q.y - me.y); let inp: DeepInput;
+  const h = d.things.filter((q) => q.k === 'didi' && q.r > 20 && q.hp > 0 && Math.abs(q.x - me.x) < SEEX && Math.abs(q.y - me.y) < SEE).sort((a, b) => dist(a) - dist(b))[0];
+  if (!h) return { inp: pilot(d, 0.6), saw: false };
+  const hx = Math.cos(h.a), hy = Math.sin(h.a), rx = me.x - h.x, ry = me.y - h.y, q = Math.hypot(rx, ry) || 1, ahead = (hx * rx + hy * ry) / q;
+  let gx: number, gy: number; if (ahead > 0.2) { const side = hx * ry - hy * rx > 0 ? 1 : -1; gx = h.x - hy * side * (h.r + me.r + 50) - hx * 20; gy = h.y + hx * side * (h.r + me.r + 50) - hy * 20; } else { gx = h.x - hx * (h.r + me.r * 0.6); gy = h.y - hy * (h.r + me.r * 0.6); }
+  const a = Math.atan2(gy - me.y, gx - me.x) + (Math.random() - 0.5) * 0.7, lg = h.lg ?? 0, lunging = lg > DIDI.wind - 0.2 && lg < DIDI.wind + DIDI.strike;
+  inp = { dx: Math.cos(a), dy: Math.sin(a), dash: ahead > 0.5 && q < 170 && lunging && Math.random() < 0.5 };
+  return { inp, saw: true };
+}
+/** Is a thing on the kid's screen (the box above)? */
+export const onScreen = (d: Deep, q: Thing) => Math.abs(q.x - d.me.x) < SEEX && Math.abs(q.y - d.me.y) < SEE;
 export interface KidCell { kids: number; met: number; killedOne: number; kills: number; firstKill: number[]; hurt: number; deaths: number; grow: number[] }
 export function kidCell(kids: number, minutes = 3): KidCell {
   const o: KidCell = { kids, met: 0, killedOne: 0, kills: 0, firstKill: [], hurt: 0, deaths: 0, grow: [] };
@@ -15,13 +28,7 @@ export function kidCell(kids: number, minutes = 3): KidCell {
     const d = new Deep(1); let t = 0, next = 0, inp: DeepInput = { dx: 0, dy: 0, dash: false }, first = 0, saw = false, kt = -1, kr = 0;
     while (t < minutes * 60 && !d.done) {
       if (d.fit) d.autoFit();
-      if (t >= next) { next = t + 0.2; const me = d.me, dist = (q: Thing) => Math.hypot(q.x - me.x, q.y - me.y);
-        const h = d.things.filter((q) => q.k === 'didi' && q.r > 20 && q.hp > 0 && Math.abs(q.x - me.x) < SEEX && Math.abs(q.y - me.y) < SEE).sort((a, b) => dist(a) - dist(b))[0];
-        if (h) { saw = true; const hx = Math.cos(h.a), hy = Math.sin(h.a), rx = me.x - h.x, ry = me.y - h.y, q = Math.hypot(rx, ry) || 1, ahead = (hx * rx + hy * ry) / q;
-          let gx: number, gy: number; if (ahead > 0.2) { const side = hx * ry - hy * rx > 0 ? 1 : -1; gx = h.x - hy * side * (h.r + me.r + 50) - hx * 20; gy = h.y + hx * side * (h.r + me.r + 50) - hy * 20; } else { gx = h.x - hx * (h.r + me.r * 0.6); gy = h.y - hy * (h.r + me.r * 0.6); }
-          const a = Math.atan2(gy - me.y, gx - me.x) + (Math.random() - 0.5) * 0.7, lg = h.lg ?? 0, lunging = lg > DIDI.wind - 0.2 && lg < DIDI.wind + DIDI.strike;
-          inp = { dx: Math.cos(a), dy: Math.sin(a), dash: ahead > 0.5 && q < 170 && lunging && Math.random() < 0.5 };
-        } else inp = pilot(d, 0.6); }
+      if (t >= next) { next = t + 0.2; const k = kidDecide(d); inp = k.inp; if (k.saw) saw = true; }
       d.step(1 / 30, inp); t += 1 / 30;
       for (const e of d.evs) { if (e.k === 'kill') { o.kills++; if (!first) { first = t; o.firstKill.push(t); } if (kt < 0 || t - kt > 8) { kt = t; kr = d.me.r; } } if (e.k === 'hurt') o.hurt++; }
       d.evs = [];
