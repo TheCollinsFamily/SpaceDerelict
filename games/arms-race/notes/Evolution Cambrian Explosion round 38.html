@@ -23,12 +23,185 @@ change was invisible on an animal that had never mated, which was most of a kid'
 ancestors, with what helped each one live, under the sea where it happened.
 <br><br>Also done: the campaign opens in the Cambrian for a first-time player, then goes to the past ("How did we get here?"). The origin cards have
 pictures. Escape now pauses the past. The cell stage is rebuilt the way you described, and after your screenshot every cell in it is repainted. The big hunter cells can now be got from behind, killed, and eaten. A narrator reads the origins, every sea and every species.
-<br><br><b>Round 41</b> (the four weak spots, the near-death hit, the bigger whip, a 3-bacteria first life, and the game on your own screen) is <a href="#r41">the first section below</a>.<br><br><b>Round 40</b> (digesting food, first life's water, the amoeba marker, and how the cell answers a bite and growth) follows it, then round 39.<br><br><b>Your follow-up on the cell stage</b> (the zoom, the division, the burst, the hunter fight, the water) is <a href="#r39">the section after it</a>, with a whole hunter kill frame by frame.<br><br><b>Tests: 165 of 165, then 165 of 165</b>, two full runs back to back on the final code. That was round 39; round 41 also started it from the desktop launcher on your screen.
+<br><br><b>Round 42</b> (the test bar and the ladder, five minutes on your screen, the three worst moments fixed, and digestion you play) is <a href="#r42">the first section below</a>.<br><br><b>Round 41</b> (the four weak spots, the near-death hit, the bigger whip, a 3-bacteria first life, and the game on your own screen) <a href="#r41">follows it</a>.<br><br><b>Round 40</b> (digesting food, first life's water, the amoeba marker, and how the cell answers a bite and growth) follows it, then round 39.<br><br><b>Your follow-up on the cell stage</b> (the zoom, the division, the burst, the hunter fight, the water) is <a href="#r39">the section after it</a>, with a whole hunter kill frame by frame.<br><br><b>Tests: 165 of 165, then 165 of 165</b>, two full runs back to back on the final code. That was round 39; round 41 also started it from the desktop launcher on your screen.
+</div>
+
+<h2 id="r42">Round 42: the test bar, five minutes on your screen, and the science you play</h2>
+<div class="lead">
+<b>1. The test bar: you were right, and I was wrong last round.</b> I said the failure that made me lower the bar from 1.3 to 1.2 was a 1-in-340 chance. That number came from only 52 + 52 runs. With 256 + 256 runs, the old bar failed by chance about <b>1 suite in 13</b>. The real reason was the one you suspected: the top of the ladder was not hard enough, and the middle of it was not harder than Fair at all. Lowering the bar only hid that. The ladder is now retuned and the bar is back up; the numbers are below.
+<br><br><b>2. Five minutes on your screen.</b> I played the cell stage in the real desktop game, full screen at 3440×1440, with the real mouse (the game's own pilot chose where to go; the mouse moved and clicked there). The stage itself took 130 seconds, so I played it again to make five minutes. I wrote down every moment that felt flat, cheap or confusing (the list is below), and picked the three worst:
+<ol><li><b>A big hunter coming in was not scary:</b> it was your size, sat at the screen edge, and in 130 seconds it never bit once. Now the big ones are 1.5 to 1.85 times your size and stalk you in from off screen. That side of the screen goes cold and dark, a shadow slides over the mat, the camera draws back so you see it come, and the edge marker beats like a heart. A kid takes about 9.8 bites in the first 3 minutes (3 before), and 53% of kids still kill one (eat it from behind in three chomps). It is a threat now, and still the big payoff.</li>
+<li><b>Growing a size was no payoff:</b> you swelled from 22 to 35, divided, and were back at 22, four times. Now each division leaves you a size bigger (22, 26, 30, 34, 38). The camera holds a moment so you see yourself fill more of the screen, and a gold ring and a dotted line show you what fits in you now ("Paramecia and Amoebas fit in you now"). By the end you can swallow the big amoebas that used to chase you.</li>
+<li><b>Text sat on the play:</b> "A new part" cards and news lines were drawn over the cell, and the long help line never went away. The card now sits top right, news lines sit under the title, and the help line shows for 30 seconds and then only when it is new (the first hunter, the first time you are full).</li></ol>
+<b>The cell is alive the whole time now</b>, not only at 1 health. The inside streams round: green plastids and yellow oil drops ride a loop every 7 seconds, and granules flow (this is cytoplasmic streaming, which real cells do). A contractile vacuole fills and squirts water out every 3.4 seconds. The nucleus drifts and the mitochondria jiggle. The whip pushes in strokes: the cell surges and coasts about three times a second.
+<br><br><b>3. What a kid learns.</b> Before this round, almost all of it was on the cards. Now the main idea is something you play: <b>a cell eats by swallowing food whole into a bag of its own membrane, and the food only feeds it once it is digested.</b>
+<ul><li>Each swallow becomes a <b>food vacuole</b> you can see inside you, and the first one is named on screen.</li>
+<li>It <b>digests over 2 to 5 seconds</b>: a stream of bright motes flows from the bag to the nucleus, and <b>only then</b> does the growth bar fill. Before this round, food counted the instant you swallowed it.</li>
+<li>You can hold <b>four</b> at once. Full, your membrane cannot wrap anything else: food bumps off, and the game says why.</li>
+<li>Getting <b>lysosomes</b> (small sacs of digestive enzymes, seen fusing with each bag) now makes you digest <b>twice as fast</b>, so you grow sooner. Before, the card's science was disconnected from what the part did.</li>
+<li>The whip's strokes push you, and you feel each one. Dividing makes two cells.</li></ul>
+Honest limit: "what you eat gives you its genes" is the game's own rule, not how real cells get their parts.
+<br><br><b>Frame rate on your screen:</b> <b>60.0 fps</b> over five minutes of play (two whole cell stages) in the desktop game at 3440×1440 on the final code: 17,990 frames, 8 slower than 25 ms (three of them 67 ms, 7 to 8 seconds in), none longer. Getting there found and fixed four things: two leaks (the camera's memory of your size grew by 60 entries a second, for good, once a stage was played again; dead hunters were never forgotten), and the first draw of a new-part card and of a full colony, which cost 100 to 216 ms the first time (now drawn once, out of sight, on the title screen). My first runs showed 30-fps patches and near-second freezes; those were my own full-screen screenshots, so the final measurement takes none.
+
+<br><br><b>Tests:</b> <b>166 passed, 0 failed</b>, the full suite on the final code (d2c825e1), 14.5 minutes. It printed Fair 0.30, Hard 4 0.45 and Hard 8 0.61 deaths a minute. Before that, also 166 of 166 on 8c70a38d. The kid-and-hunter test now plays 60 kids (it was 36), so its 30% floor fails by chance about once in 5,000 runs.
+</div>
+
+<h3>The test bar and the ladder: the numbers</h3>
+<p><b>What I measured first</b> (the careful bot, the game's own 9 animal plans, before any change):</p>
+<table>
+<tr><th>Level</th><th>Runs</th><th>Won</th><th>Deaths a minute</th><th>Times Fair</th></tr>
+<tr><td>Fair</td><td>256</td><td>56%</td><td>0.288</td><td>1.00</td></tr>
+<tr><td>Hard 4</td><td>64</td><td>59%</td><td>0.284</td><td class="no">0.99: no harder than Fair</td></tr>
+<tr><td>Hard 8</td><td>256</td><td>40%</td><td>0.475</td><td class="part">1.65</td></tr>
+</table>
+<p>The old test compared Hard 8 with Fair on 64 + 64 runs. Drawing 100,000 such pairs from the 256 + 256 recorded runs: the ratio ranged from 1.12 to 2.25 (1st to 99th in a hundred). The bar at <b>1.3 failed by chance about 1 suite in 13</b>; my lowered bar of 1.2 failed about 1 in 35. On Hard 8 the lobopod plan won 22 of 28 runs. So the top of the ladder was not hard enough, and the middle was not a ladder at all.</p>
+<p><b>Why the middle did not bite</b> (each old rule tried alone on Fair, 64 runs each): the careful bot dodges a strike a quarter of a second after the wind-up starts, so less warning changed nothing; "one egg fewer" only took one away at the start (the first egg laid refilled it); the bot keeps away from giants, so stronger giants changed nothing; more hunters did not raise deaths either. What kills it is mostly not bites: stings, spines, toxic algae and bad water. What did bite: all damage, faster hunters with less warning, harm that is not a bite, and hunters that aim well from the start.</p>
+<p><b>The new ladder</b> (each step still adds to all below; Gentle and Fair unchanged):</p>
+<table>
+<tr><th>Step</th><th>Rule now</th></tr>
+<tr><td>Hard 1</td><td>Hunters faster, with less warning.</td></tr>
+<tr><td>Hard 2</td><td>One egg fewer, and room for one fewer; stings, spines, toxic algae and bad water hurt a fifth more.</td></tr>
+<tr><td>Hard 3</td><td>The sea has already answered you: hunters aim better all run.</td></tr>
+<tr><td>Hard 4</td><td>Stings, spines, toxic algae and bad water hurt nearly half again as much as on Fair.</td></tr>
+<tr><td>Hard 5</td><td>Dying costs all the DNA you have not passed on, and bites go a tenth deeper.</td></tr>
+<tr><td>Hard 6</td><td>No quiet seas on offer, and bites go a quarter deeper.</td></tr>
+<tr><td>Hard 7</td><td>Bites deeper still, giants hit harder, less warning.</td></tr>
+<tr><td>Hard 8</td><td>Two giants with a third more health, and two more hunters, faster, with even less warning.</td></tr>
+</table>
+<table>
+<tr><th>Level</th><th>Before: won</th><th>Before: deaths a minute (× Fair)</th><th>Now: runs</th><th>Now: won</th><th>Now: deaths a minute (× Fair)</th></tr>
+<tr><td>Fair</td><td>55%</td><td>0.291 (1.00)</td><td>256</td><td>62%</td><td>0.274 (1.00)</td></tr>
+<tr><td>Hard 1</td><td>75%</td><td>0.253 (0.87)</td><td>128</td><td>55%</td><td>0.345 (1.26)</td></tr>
+<tr><td>Hard 2</td><td>56%</td><td>0.289 (0.99)</td><td>256</td><td>42%</td><td>0.345 (1.26)</td></tr>
+<tr><td>Hard 3</td><td>56%</td><td>0.381 (1.31)</td><td>128</td><td>32%</td><td>0.434 (1.59)</td></tr>
+<tr><td>Hard 4</td><td>60%</td><td>0.273 (0.94)</td><td>256</td><td>32%</td><td>0.441 (1.61)</td></tr>
+<tr><td>Hard 5</td><td>59%</td><td>0.241 (0.83)</td><td>256</td><td>27%</td><td>0.481 (1.76)</td></tr>
+<tr><td>Hard 6</td><td>53%</td><td>0.314 (1.08)</td><td>256</td><td>29%</td><td>0.501 (1.83)</td></tr>
+<tr><td>Hard 7</td><td>41%</td><td>0.418 (1.44)</td><td>128</td><td>20%</td><td>0.583 (2.13)</td></tr>
+<tr><td>Hard 8</td><td>39%</td><td>0.480 (1.65)</td><td>256</td><td><b>21%</b></td><td><b>0.644 (2.36)</b></td></tr>
+</table>
+<p class="dim">"Before" for Hard 1 to 7 is from only 32 to 96 runs each, so those rows are rough; Fair and Hard 8 before are from 288 runs each.</p>
+<p><b>Hard 8 by animal plan, won now</b> (before in brackets, of 28): arrow worm 2 of 30, mollusc 8 of 28 (18), trilobite 3, mandible 2, priapulid 2, radiodont 2 of 30, chordate 14 of 28 (18), bristle worm 8, lobopod 12 of 28 (22).</p>
+<p><b>The test now</b>: 8 Gentle, 64 Fair, 96 Hard 4 and 64 Hard 8 runs. It checks that Hard 8 kills more than <b>1.4 times</b> as often as Fair (the bar is <b>up</b> from 1.2, and above the old 1.3), and, new, that Hard 4 kills more often than Fair. Drawn the same way from 256 runs at each of the three levels of the new ladder, the checks fail by chance about <b>1 suite in 2,500</b> (Hard 8 alone 1 in 3,500; Hard 4 alone 1 in 7,700). A bar of 1.5 would fail 1 in 830, which is why it is 1.4. The test takes about 10 minutes alone.</p>
+<div class="kid"><b>Still not right, honestly.</b> Not every step is measurably harder than the one below it: Hard 4 against Hard 3, Hard 6 against Hard 5 and Hard 8 against Hard 7 come out about even at 128 to 256 runs each (Hard 2 is harder than Hard 1 in wins only, which is what an egg rule does). Changes of 10 to 25% in damage do not show reliably; telling eight steps of about 10% apart would need 500 to 1,000 runs a step. A stronger version (Hard 8 at 2.6 times Fair, 17% won) was tried and dropped: it made Hard 5 to 8 all the same, about 20% won. The chordate plan wins half its runs on Hard 8, because it is the strongest plan at every level (79% on Fair); fixing that means changing Fair, which I left alone.</div>
+<div class="decide"><b>Yours to decide:</b> keep eight Hard steps, some of which are too close together to tell apart, or merge them into about five, each clearly harder than the last (Hard 8 stays where it is now: 21% won by the careful bot, 2.4 times Fair's deaths). Either works; it is a matter of taste in how fine the ladder should be.</div>
+
+
+<h3>Five minutes on your screen: every moment that was flat, cheap or confusing (round 41 code)</h3>
+<ul>
+<li><b>A big hunter coming in</b>: eight times one came within range; it never bit. It was your size, and mostly a small red marker at the edge. The first one was eaten 3 seconds after it appeared. <span class="no">Not scary.</span></li>
+<li><b>Growing a size</b>: radius 22 to 35, divide, back to 22, four times, and the camera zoomed to keep you the same size on screen. Only the part cards changed. <span class="no">No payoff.</span></li>
+<li><b>Text over the play</b>: "A NEW PART" cards and "The daughters stay together." sat on the cell; the long help line was always on. <span class="no">Cheap.</span></li>
+<li><b>Eating</b>: a swallow every 1 to 2 seconds, and the food counted at once; the meal bags inside were decoration on a fixed timer. <span class="part">Juicy to look at, but it meant nothing.</span></li>
+<li><b>The wide screen's sides</b>: soft and even (no stretching, no blur), but nothing there to look at or go for; the eye stays on the middle third. <span class="part">Calm, not dead.</span></li>
+<li><b>Swimming with nothing happening</b>: the membrane sloshed and the cilia waved, but the inside of the cell was a still picture. <span class="part">Alive at the edges only.</span></li>
+<li><b>Where the eye goes</b>: to the cell and the gene list; the edge markers were too small to pull it.</li>
+<li><b>Length</b>: the cell stage takes about 2.2 minutes for a good player (2.7 now, with digestion), so five minutes means playing it twice.</li>
+</ul>
+<div class="pair">
+<figure><span class="tag" style="background:#4a3a3a;color:#ffc9c0">YOUR SCREEN, ROUND 41</span><img src="round 38/r42/desk-old-hunter.jpg"><figcaption>8 s in: the first big hunter, your size, already on you. It was eaten 3 s later.</figcaption></figure>
+<figure><span class="tag" style="background:#2d4a35;color:#c9ffd0">YOUR SCREEN, ROUND 42</span><img src="round 38/r42/desk-new-hunter.jpg"><figcaption>A giant stalking in from the top left, twice your size, its mouth glowing (the cold dark side shows best in the close-up pair below).</figcaption></figure>
+</div>
+<div class="pair">
+<figure><span class="tag" style="background:#4a3a3a;color:#ffc9c0">YOUR SCREEN, ROUND 41</span><img src="round 38/r42/desk-old-divide.jpg"><figcaption>Just after a division: the same size as before, with the card's text over the cell.</figcaption></figure>
+<figure><span class="tag" style="background:#2d4a35;color:#c9ffd0">YOUR SCREEN, ROUND 42</span><img src="round 38/r42/desk-new-colony.jpg"><figcaption>Later in the stage: a colony, a size bigger, the card top right, a giant coming up from below.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><span class="tag" style="background:#2d3a4a;color:#cfe3ff">YOUR SCREEN, 1:1, ROUND 41</span><img src="round 38/r42/desk-old-crop.jpg"><figcaption>A full-size crop from your screen, the start of the stage.</figcaption></figure>
+<figure><span class="tag" style="background:#2d3a4a;color:#cfe3ff">YOUR SCREEN, 1:1, ROUND 42</span><img src="round 38/r42/desk-new-crop.jpg"><figcaption>The same moment now: crisp; the inside has things moving round it.</figcaption></figure>
+</div>
+
+<h3>1. The big hunter coming in (same scene, same second)</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD (round 41)</span><img src="round 38/r42/b-1-big-hunter-stalking-a.jpg"><figcaption>Old: a hunter put 780 away never comes; only a small marker shows.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r42/a-1-big-hunter-stalking-a.jpg"><figcaption>New: it has noticed you. Its side darkens, the camera draws back, its marker beats.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD (round 41)</span><img src="round 38/r42/b-1-big-hunter-stalking-c.jpg"><figcaption>Old, 2 s later: nothing.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r42/a8-2-dread-b.jpg"><figcaption>New: on screen, twice your size, the water on its side gone cold and dark, the mouth glowing.</figcaption></figure>
+</div>
+
+<h3>2. Growing a size</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD (round 41)</span><img src="round 38/r42/b-2-division-3-after-0.15s.jpg"><figcaption>Old, 0.15 s after the split: popped back up, then shrinks to 22.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r42/a-2-division-3-after-0.15s.jpg"><figcaption>New: you swim on at the size you split at (26 now), the membrane rings out, your old size shows as a dashed outline inside you.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD (round 41)</span><img src="round 38/r42/b-2-division-5-after-1.15s.jpg"><figcaption>Old, 1.15 s after: the same size you always were.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r42/a8-5-what-fits-now-after-1.15s.jpg"><figcaption>New: what fits in you now is ringed in gold, with a dotted line to the nearest one, and the news says what it is.</figcaption></figure>
+</div>
+
+<h3>3. Text off the play</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD (round 41)</span><img src="round 38/r42/b-6-card-and-news.jpg"><figcaption>Old: the card at the top middle and the news line just above the cell.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r42/a-6-card-and-news.jpg"><figcaption>New: the card top right, the news under the title, the middle clear.</figcaption></figure>
+</div>
+
+<h3>The science you play: food vacuoles and digestion</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD (round 41)</span><img src="round 38/r42/b-3-eating-b.jpg"><figcaption>Old: meals were clouds on a timer; the food had already counted when you swallowed it.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r42/a-3-eating-b.jpg"><figcaption>New: each meal its own food vacuole, shrinking as it digests, a stream of motes into the nucleus, and the growth bar only filling as it does.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD (round 41)</span><img src="round 38/r42/b-4-full-b.jpg"><figcaption>Old: no limit; everything went in.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r42/a-4-full-b.jpg"><figcaption>New: four meals digesting, and the next one bumps off your membrane: "Full: wait for your food vacuoles to digest."</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD (round 41)</span><img src="round 38/r42/b8-pileup.jpg"><figcaption>One fix ago: five swallows at once stacked up full size at your front.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r42/a8-3-pile-up-b.jpg"><figcaption>Now: they join one bag or go in smaller and quicker.</figcaption></figure>
+</div>
+
+<h3>Alive the whole time</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD (round 41)</span><img src="round 38/r42/b-idle-crop.jpg"><figcaption>Old, 1:1: a still painting inside a moving rim.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r42/a-idle-crop.jpg"><figcaption>New, 1:1: plastids and oil drops riding the stream, granules, the contractile vacuole beside the nucleus.</figcaption></figure>
+</div>
+<p>The inside over 3 seconds, a frame every 0.45 s, old then new (follow the green plastids):</p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="before" style="margin:0"><span class="tag">OLD</span><img src="round 38/r42/stream-old/00-0.45s.jpg"><figcaption>0.00 s</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/stream-old/01-0.90s.jpg"><figcaption>0.45 s</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/stream-old/02-1.35s.jpg"><figcaption>0.90 s</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/stream-old/03-1.80s.jpg"><figcaption>1.35 s</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/stream-old/04-2.25s.jpg"><figcaption>1.80 s</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/stream-old/05-2.70s.jpg"><figcaption>2.25 s</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/stream-old/06-3.15s.jpg"><figcaption>2.70 s</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/stream-old/07-3.60s.jpg"><figcaption>3.15 s</figcaption></figure>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="after" style="margin:0"><span class="tag">NEW</span><img src="round 38/r42/stream-new/00-0.45s.jpg"><figcaption>0.00 s</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/stream-new/01-0.90s.jpg"><figcaption>0.45 s</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/stream-new/02-1.35s.jpg"><figcaption>0.90 s</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/stream-new/03-1.80s.jpg"><figcaption>1.35 s</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/stream-new/04-2.25s.jpg"><figcaption>1.80 s</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/stream-new/05-2.70s.jpg"><figcaption>2.25 s</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/stream-new/06-3.15s.jpg"><figcaption>2.70 s</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/stream-new/07-3.60s.jpg"><figcaption>3.15 s</figcaption></figure>
+</div>
+<p>The whip's stroke, a frame every 40 ms, old then new (the body squashes on each push and springs back):</p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="before" style="margin:0"><span class="tag">OLD</span><img src="round 38/r42/idle-old/00-0ms.jpg"><figcaption>0 ms</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/idle-old/01-40ms.jpg"><figcaption>40 ms</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/idle-old/02-80ms.jpg"><figcaption>80 ms</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/idle-old/03-120ms.jpg"><figcaption>120 ms</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/idle-old/04-160ms.jpg"><figcaption>160 ms</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/idle-old/05-200ms.jpg"><figcaption>200 ms</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/idle-old/06-240ms.jpg"><figcaption>240 ms</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r42/idle-old/07-280ms.jpg"><figcaption>280 ms</figcaption></figure>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="after" style="margin:0"><span class="tag">NEW</span><img src="round 38/r42/idle-new/00-0ms.jpg"><figcaption>0 ms</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/idle-new/01-40ms.jpg"><figcaption>40 ms</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/idle-new/02-80ms.jpg"><figcaption>80 ms</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/idle-new/03-120ms.jpg"><figcaption>120 ms</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/idle-new/04-160ms.jpg"><figcaption>160 ms</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/idle-new/05-200ms.jpg"><figcaption>200 ms</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/idle-new/06-240ms.jpg"><figcaption>240 ms</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r42/idle-new/07-280ms.jpg"><figcaption>280 ms</figcaption></figure>
 </div>
 
 <h2 id="r41">Round 41: all four weak spots fixed, the near-death hit, and the game on your own screen</h2>
 <div class="lead">
-<b>Tests.</b> <b>166 passed, 0 failed</b> on the final code of this round (f4c9cb7e), the full suite. One art run of the suite went red once on the check that the hardest level kills more often than Fair: that is a chance failure, about 1 run in 340, measured from 104 recorded runs. Its bar is now 1.2 times Fair's deaths a minute (the real gap is 1.6 to 2.6 times), so it goes red by chance about once in 3,000 runs while still catching a ladder that is not harder. Before that, 166 passed and 0 failed on the main art commit of this round (d07d3fa1).
+<b>Tests.</b> <b>166 passed, 0 failed</b> on the final code of this round (f4c9cb7e), the full suite. One art run of the suite went red once on the check that the hardest level kills more often than Fair: <span class="no">[Corrected in round 42: this was wrong. From 256 + 256 runs the old bar failed by chance about 1 suite in 13, and the real fault was a ladder that was not hard enough; see round 42.]</span> that is a chance failure, about 1 run in 340, measured from 104 recorded runs. Its bar is now 1.2 times Fair's deaths a minute (the real gap is 1.6 to 2.6 times), so it goes red by chance about once in 3,000 runs while still catching a ladder that is not harder. Before that, 166 passed and 0 failed on the main art commit of this round (d07d3fa1).
 <ul>
 <li><b>Seven meals at once: works.</b> Each meal is its own cloud in its own bag, with a dark line outside and a bright one inside, its own tint, pushed apart from the others and off the nucleus. A kill's spill, eaten in one go, becomes one shared amber meal bag that grows as you eat, not a dozen small clouds.</li>
 <li><b>The white ring round food: gone.</b> The swallow code drew it on purpose: once a swallow was half done, it stroked a white circle at 70% strength round the food. That line is deleted. Only a faint soft bag closes over the food now.</li>
