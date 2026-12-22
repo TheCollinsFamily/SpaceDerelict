@@ -326,7 +326,7 @@ export class DeepView {
      * and hunters out of sight are marked at the edge (threats). */
     /* The camera follows your size slowly and only part way, so growing is seen: after a kill's spill you are drawn bigger, and the view
      * widens over the next seconds (zr: the size the camera has caught up to). */
-    const base = st ? 22 : 16; this.rh.push({ t, r: me.r }); while (this.rh.length > 2 && this.rh[1].t <= t - 1.1) this.rh.shift(); const was = this.rh[0].t <= t - 1.1 ? this.rh[0].r : this.zr || me.r;
+    const base = st ? 22 : 16; /* round 42: a stage started again runs its clock from 0: forget the old one (this list grew 60 a second for good) */ if (this.rh.length && this.rh[this.rh.length - 1].t > t) this.rh = []; this.rh.push({ t, r: me.r }); if (this.doff.size > 6) { const live = new Set(d.things.map((q) => q.id)); for (const k of [...this.doff.keys()]) if (!live.has(k)) this.doff.delete(k); } while (this.rh.length > 2 && this.rh[1].t <= t - 1.1) this.rh.shift(); const was = this.rh[0].t <= t - 1.1 ? this.rh[0].r : this.zr || me.r;
     /* Round 42 (Collins: "whether growing a size feels like a payoff"): after a division that made you bigger the camera stays framed for the
      * size you were (it comes in close on the division), holds a beat once you swim again so you fill more of the screen, then eases out. */
     const g0 = this.grew; if (g0 && g0.at < 0 && this.split <= 0 && dt > 0 && !d.fit) { g0.at = this.vt; this.payoff(me); if (this.held) { const [hs, ht] = this.held; this.held = null; this.tell(hs, ht); } } const hold = g0 ? (g0.at < 0 ? 1 : 1 - sm((this.vt - g0.at - 0.7) / 1.6)) : 0; if (g0 && g0.at >= 0 && this.vt - g0.at > 8.5) this.grew = null;
