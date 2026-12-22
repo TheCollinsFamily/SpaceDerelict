@@ -10,10 +10,14 @@
  * in the first three minutes and at the end of each stage. A minute in which the child really steered (a finger down 8 s or more, or 4
  * taps) is reported to the tablet as `MudpuppyTablet.playedMinute('cell')`; an open page with nobody touching it reports nothing.
  *
+ * Questions (Collins, Dec 22 2026: "The Cell earns Mudpuppy coins, the same way the other Learning Lab games do"): one at each division
+ * card, on what that go taught, or from Mudpuppy School; a right one pays a coin through the tablet. All of it is src/kidsask.ts.
+ *
  * Imported first by main.ts, so all of this runs before the game's own start-up reads its settings and plays its intro.
  */
 import { Deep } from './deep';
 import * as au from './audio';
+import * as ask from './kidsask';
 
 export const KIDS = typeof location !== 'undefined' && /[?&]kids(=|&|$)/.test(location.search);
 
@@ -51,7 +55,7 @@ function setUp() {
     .kids #deep-ui .fit canvas#fit-cv { max-height: 34vh; width: auto; }`;
   document.head.appendChild(css);
 
-  { const a = age(); QUIET = a >= 6 ? 0 : 60; }
+  { const a = age(); QUIET = a >= 6 ? 0 : 60; let nm = ''; try { nm = tablet()?.kidName?.() ?? ''; } catch { /* no bridge */ } ask.setUp(a, nm); }
   countSteps();
   touch();
   minutes();
@@ -70,6 +74,7 @@ function countSteps() {
     go.t += dt;
     for (let i = before; i < this.evs.length; i++) {
       const e = this.evs[i];
+      ask.heard(e);
       if (e.k === 'hurt') go.bites++;
       else if (e.k === 'kill') { go.kills++; if (go.firstKill < 0) { go.firstKill = go.t; say(`killed a hunter at ${Math.round(go.t)} s`); } }
       else if (e.k === 'divide' && e.n > 0) { go.divs = e.n; say(`divided ${e.n} of ${this.divs} at ${mmss(go.t)}`); }
@@ -118,7 +123,7 @@ function startWhenReady() {
 }
 function newGo(b: HTMLElement) {
   const ui = document.getElementById('deep-ui'); if (ui) { ui.hidden = true; ui.innerHTML = ''; }
-  go = fresh(); say(`opened, go ${go.n}${tablet()?.kidName ? ` (${tablet()!.kidName!()})` : ''}, screen ${innerWidth}x${innerHeight}`);
+  go = fresh(); ask.newGo(go.n); say(`opened, go ${go.n}${tablet()?.kidName ? ` (${tablet()!.kidName!()})` : ''}, screen ${innerWidth}x${innerHeight}`);
   b.click();
 }
 
