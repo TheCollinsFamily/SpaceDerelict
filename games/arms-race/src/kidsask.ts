@@ -35,9 +35,13 @@ export const PART: Partial<Record<DeepPart, { name: string; fact: string; does: 
   pseudo: { name: 'false feet', fact: 'False feet: the cell pours itself out in arms and wraps them around its food.', does: 'Reach out and wrap around the food', pic: true },
   darts: { name: 'darts', fact: 'Darts are poison threads a cell shoots at the cells it hunts.', does: 'Shoot poison at the cells it hunts', pic: false },
   mouth: { name: 'a mouth', fact: 'A mouth is one place on the cell where all its food goes in.', does: 'Let all the food in at one place', pic: false },
+  /* round 45: the new either/or parts */
+  tricho: { name: 'spring threads', fact: 'Spring threads are tiny threads packed under the skin. When a hunter bites, they shoot out and push it away.', does: 'Push a biter away', pic: false },
+  rays: { name: 'sticky rays', fact: 'Sticky rays are long stiff spikes all around a cell. Food that touches them sticks.', does: 'Catch food that touches them', pic: true },
+  taste: { name: 'a sense of taste', fact: 'Feelers let a cell taste the water, so it can find food it cannot see.', does: 'Taste the water to find food', pic: true },
 };
 /** Parts that look plainly different from each other in a small picture: the other two pictures of a picture question. */
-const LOOKS: DeepPart[] = ['cilia', 'whip', 'shell', 'eyespot', 'pseudo'];
+const LOOKS: DeepPart[] = ['cilia', 'whip', 'shell', 'eyespot', 'pseudo', 'rays', 'taste'];
 const MANY: Partial<Record<Kind, string>> = { prey: 'Paramecia', alga: 'Euglenas', foram: 'Forams', amoeba: 'Amoebas', didi: 'Didinia' };
 
 export interface Choice { label: string; spoken: string; part?: DeepPart }
