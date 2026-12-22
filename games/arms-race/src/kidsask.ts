@@ -45,15 +45,16 @@ export const PART: Partial<Record<DeepPart, { name: string; fact: string; does: 
 const LOOKS: DeepPart[] = ['cilia', 'whip', 'shell', 'eyespot', 'pseudo', 'rays', 'taste'];
 const MANY: Partial<Record<Kind, string>> = { prey: 'Paramecia', alga: 'Euglenas', foram: 'Forams', amoeba: 'Amoebas', didi: 'Didinia' };
 
-export interface Choice { label: string; spoken: string; part?: DeepPart }
+/** nuc (round 47): a picture of a cell's inside instead of a part: 'two' nuclei (copied, ready to split), 'none', or 'food' (one nucleus, two food bags). */
+export interface Choice { label: string; spoken: string; part?: DeepPart; nuc?: 'two' | 'none' | 'food' }
 /** One of the page's own questions. curr: the Mudpuppy School item it practises (the backend's curriculum); q: its stable key. */
 export interface Own { kind: 'own'; key: string; skill: string; curr: string; teach: string; text: string; choices: Choice[]; right: number; why: string; what: string }
 interface School { kind: 'school'; key: string; item: string; text: string; spoken: string; readChoices: boolean; choices: { id: string; label: string; spoken: string }[] }
 type Q = Own | School;
 
 /** What this go taught, from the game's own events (src/kids.ts hands them over as they happen). */
-interface Taught { parts: { k: DeepPart; from: Kind }[]; vacuole: boolean; hunter: boolean; divided: boolean }
-let taught: Taught = { parts: [], vacuole: false, hunter: false, divided: false };
+interface Taught { parts: { k: DeepPart; from: Kind }[]; vacuole: boolean; hunter: boolean; divided: boolean; /** round 47: he saw his nucleus copy itself */ copied?: boolean }
+let taught: Taught = { parts: [], vacuole: false, hunter: false, divided: false, copied: false };
 let age = 0, kid = '', lastOwn = false, lastKey = '', goN = 0;
 const askedAt = new Set<string>();
 
@@ -91,13 +92,14 @@ export function setUp(a: number, name: string) {
 }
 
 /** A new go at the cell stage: nothing of it is taught yet. */
-export function newGo(n: number) { goN = n; taught = { parts: [], vacuole: false, hunter: false, divided: false }; }
+export function newGo(n: number) { goN = n; taught = { parts: [], vacuole: false, hunter: false, divided: false, copied: false }; }
 
 /** One of the game's events: what it taught the child. */
 export function heard(e: DeepEv) {
   if (e.k === 'gene' && e.lv === 1 && PART[e.part] && !taught.parts.some((p) => p.k === e.part)) taught.parts.push({ k: e.part, from: e.from });
   else if (e.k === 'vacuole') taught.vacuole = true;
   else if (e.k === 'loom') taught.hunter = true;
+  else if (e.k === 'copy') taught.copied = true;
 }
 
 function look() {
@@ -125,6 +127,19 @@ const SAY_PIC = ['this one', 'this one', 'or this one'];
 /** Every own question this go can ask, the newest teaching first. Exported for the test (tests/kidsask.ts). */
 export function ownQuestions(t: Taught, older: boolean): Own[] {
   const out: Own[] = [];
+  /* Round 47 (Collins: "Where's the learning? ... build the first piece of it into the play"): he watched his own nucleus grow, stretch
+   * and pinch in two before his cell split (deepdraw.ts nuclei()). The first question asks about what he saw. Young: which picture is
+   * ready to split; older: what a cell copies first. */
+  if (t.copied) {
+    const teach = 'Before a cell splits, it copies its nucleus. The nucleus holds the cell\'s instructions, and each new cell needs one. You saw yours turn into two!';
+    if (!older) {
+      const { choices, right } = three({ label: '', spoken: '', nuc: 'two' }, [{ label: '', spoken: '', nuc: 'none' }, { label: '', spoken: '', nuc: 'food' }]); choices.forEach((c, i) => { c.spoken = SAY_PIC[i]; });
+      out.push({ kind: 'own', key: 'nucleus-copy', skill: 'science.cell-division', curr: 'sci.6.cells', teach, text: 'Which cell is ready to split in two?', choices, right, why: 'This one. It has copied its nucleus, so each new cell gets one.', what: 'copying the nucleus' });
+    } else {
+      const { choices, right } = three({ label: 'Its nucleus, for each new cell', spoken: 'its nucleus, for each new cell' }, [{ label: 'Its food, so each new cell is full', spoken: 'its food, so each new cell is full' }, { label: 'Its skin, so it can grow a new one', spoken: 'its skin, so it can grow a new one' }, { label: 'Nothing: it just tears in half', spoken: 'nothing: it just tears in half' }]);
+      out.push({ kind: 'own', key: 'nucleus-copy', skill: 'science.cell-division', curr: 'sci.6.cells', teach, text: 'What does a cell copy before it splits in two?', choices, right, why: 'Its nucleus. The nucleus holds the instructions, so each new cell needs its own.', what: 'copying the nucleus' });
+    }
+  }
   for (const { k, from } of [...t.parts].reverse()) {
     const p = PART[k]!, many = MANY[from] ?? 'cells';
     const teach = `You ate ${many}, and their genes gave you ${p.name}. ${p.fact}`;
@@ -200,14 +215,14 @@ function show(q: Q, d: Deep | null, div: number) {
   const row = el.querySelector('.row') as HTMLElement, dk = el.querySelector('.dk') as HTMLButtonElement, why = el.querySelector('.why') as HTMLElement;
   const btns = choices.map((c) => {
     const b = document.createElement('button');
-    if (c.part) { const cv = document.createElement('canvas'); cv.width = cv.height = 132; b.append(cv); picture(cv, d, c.part); } else b.textContent = c.label;
+    if (c.part) { const cv = document.createElement('canvas'); cv.width = cv.height = 132; b.append(cv); picture(cv, d, c.part); } else if (c.nuc) { const cv = document.createElement('canvas'); cv.width = cv.height = 132; b.append(cv); inside(cv, c.nuc); } else b.textContent = c.label;
     row.append(b); return b;
   });
   document.body.append(el);
   const shownAt = performance.now(), young = age > 0 ? age <= 6 : true;
   let done = false, heardAll = !young;
   const rightIx = q.kind === 'own' ? q.right : -1;
-  log(`ask ${q.kind} ${q.key} at division ${div}: '${q.text}' [${choices.map((c) => c.part ?? c.label).join(' / ')}]${q.kind === 'own' ? ` right #${q.right + 1}` : ''}`);
+  log(`ask ${q.kind} ${q.key} at division ${div}: '${q.text}' [${choices.map((c) => c.part ?? (c.nuc ? 'nucleus:' + c.nuc : c.label)).join(' / ')}]${q.kind === 'own' ? ` right #${q.right + 1}` : ''}`);
 
   // Read it all: the teaching, the question, then each choice with its button lit, then "I don't know yet" lit.
   const run = ++reading;
@@ -273,6 +288,16 @@ function schoolVerdict(q: School, choice: string): { right: boolean; rightIx: nu
   } catch { return null; }
 }
 
+/** Round 47: a cell's inside, drawn plainly and big: its nucleus (or two, or none) and food bags, on the same water. */
+function inside(cv: HTMLCanvasElement, k: 'two' | 'none' | 'food') {
+  const x = cv.getContext('2d')!, w = cv.width, c = w / 2, R = 46, g = x.createRadialGradient(c, c, 0, c, c, w * 0.7);
+  g.addColorStop(0, '#1a5a64'); g.addColorStop(1, '#04161d'); x.fillStyle = g; x.fillRect(0, 0, w, w);
+  const cg = x.createRadialGradient(c - R * 0.3, c - R * 0.35, R * 0.1, c, c, R); cg.addColorStop(0, 'rgba(200,250,245,.6)'); cg.addColorStop(1, 'rgba(90,170,190,.5)'); x.fillStyle = cg; x.beginPath(); x.arc(c, c, R, 0, Math.PI * 2); x.fill(); x.strokeStyle = 'rgba(235,255,255,.95)'; x.lineWidth = 3; x.stroke();
+  const nuc = (nx: number, r: number) => { const ng = x.createRadialGradient(nx - r * 0.3, c - r * 0.3, 0, nx, c, r); ng.addColorStop(0, '#d8ccff'); ng.addColorStop(1, '#6a56bd'); x.fillStyle = ng; x.beginPath(); x.arc(nx, c, r, 0, Math.PI * 2); x.fill(); };
+  const bag = (bx: number, by: number) => { x.fillStyle = 'rgba(255,206,96,.85)'; x.beginPath(); x.arc(bx, by, 9, 0, Math.PI * 2); x.fill(); x.strokeStyle = 'rgba(255,240,200,.9)'; x.lineWidth = 1.5; x.stroke(); };
+  if (k === 'two') { nuc(c - R * 0.42, 13); nuc(c + R * 0.42, 13); }
+  else if (k === 'food') { nuc(c - R * 0.05, 16); bag(c + R * 0.5, c - R * 0.3); bag(c + R * 0.45, c + R * 0.38); }
+}
 /** A small picture of a cell with one part, as the division card draws its parts (DeepView.mini), on the same water. */
 function picture(cv: HTMLCanvasElement, d: Deep | null, k: DeepPart) {
   const x = cv.getContext('2d')!, w = cv.width, g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w * 0.7);

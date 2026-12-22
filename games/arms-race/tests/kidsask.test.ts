@@ -15,17 +15,17 @@ test('every own question: one right answer, different choices, a real item, a st
   for (let run = 0; run < 400; run++) {
     const some = parts.filter(() => Math.random() < 0.4);
     for (const older of [false, true]) {
-      const qs = ownQuestions({ parts: some.map((k) => ({ k, from: giver(k) })), vacuole: Math.random() < 0.5, hunter: Math.random() < 0.5, divided: true }, older);
+      const qs = ownQuestions({ parts: some.map((k) => ({ k, from: giver(k) })), vacuole: Math.random() < 0.5, hunter: Math.random() < 0.5, divided: true, copied: Math.random() < 0.5 }, older);
       for (const q of qs) {
         n++;
         assert.ok(ITEMS.has(q.curr), q.key);
         assert.match(q.key, /^[a-z:-]+$/);
         assert.equal(q.choices.length, 3, q.key);
         assert.ok(q.right >= 0 && q.right < 3);
-        const ids = q.choices.map((c) => c.part ?? c.label);
+        const ids = q.choices.map((c) => c.part ?? c.nuc ?? c.label);
         assert.equal(new Set(ids).size, 3, `${q.key}: ${ids.join(' / ')}`);
         assert.ok(q.choices.every((c) => c.spoken), q.key);
-        if (!q.choices[0].part) { const L = q.choices.map((c) => c.label.length), r = L[q.right]; assert.ok(L.some((l, i) => i !== q.right && l >= r), `${q.key}: the right answer is the longest`); }
+        if (!q.choices[0].part && !q.choices[0].nuc) { const L = q.choices.map((c) => c.label.length), r = L[q.right]; assert.ok(L.some((l, i) => i !== q.right && l >= r), `${q.key}: the right answer is the longest`); }
         assert.ok(q.teach.length > 20 && q.text.endsWith('?'));
       }
     }
@@ -41,4 +41,13 @@ test('nothing is asked that the go did not teach', () => {
   assert.deepEqual(ownQuestions({ parts: [{ k: 'cilia', from: 'prey' }], vacuole: false, hunter: false, divided: false }, true).map((q) => q.key), ['does:cilia', 'genes-from-food']);
   const g = ownQuestions({ parts: [{ k: 'eyespot', from: 'alga' }], vacuole: false, hunter: false, divided: false }, false).find((q) => q.key === 'genes-from-food')!;
   assert.match(g.choices[g.right].label, /Euglenas/);
+});
+
+test('round 47: the nucleus he watched copy itself is asked first, in pictures for the young and in words from six', () => {
+  const young = ownQuestions({ parts: [{ k: 'cilia', from: 'prey' }], vacuole: false, hunter: false, divided: true, copied: true }, false);
+  assert.deepEqual(young.map((q) => q.key), ['nucleus-copy', 'part:cilia', 'genes-from-food', 'divide']);
+  const y = young[0]; assert.equal(y.choices[y.right].nuc, 'two'); assert.deepEqual(new Set(y.choices.map((c) => c.nuc)), new Set(['two', 'none', 'food']));
+  const old = ownQuestions({ parts: [], vacuole: false, hunter: false, divided: true, copied: true }, true)[0];
+  assert.equal(old.key, 'nucleus-copy'); assert.match(old.choices[old.right].label, /^Its nucleus/);
+  assert.equal(ownQuestions({ parts: [], vacuole: false, hunter: false, divided: false, copied: false }, true).length, 0);
 });
