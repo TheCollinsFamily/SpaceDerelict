@@ -1,5 +1,5 @@
 /** Draws the deep past (deep.ts): a world of molecules and single cells, the rewind into it, and its own small HUD. */
-import { DIDI, Deep, DeepEv, DeepPart, INVENT, Kind, PURPLES, SOURCE, STAGES, Thing, partName } from './deep';
+import { DIDI, Deep, DeepEv, DeepPart, INVENT, Kind, Meal, PURPLES, SOURCE, STAGES, Thing, partName } from './deep';
 import { ORIGINS } from './origins';
 import { pic, preload } from './draw';
 /** Round 41: the painted cells (tools/art/cells.cjs), drawn through a dark-field microscope and cut so the black is see-through. */
@@ -8,7 +8,11 @@ export const CELL_ART = ['cl_me', 'cl_nucleus', 'cl_prey', 'cl_alga', 'cl_foram'
 type C2 = CanvasRenderingContext2D;
 const { cos, sin, PI, min, max, hypot, random, floor, abs } = Math, TAU = PI * 2;
 const LETTER = ['#ff7a7a', '#ffd96a', '#7ae4ff', '#9dff86'];
-interface Fx { x: number; y: number; t: number; k: 'spark' | 'ring' | 'hurt' | 'dart'; c: string; r: number; to?: { x: number; y: number } }
+interface Fx { x: number; y: number; t: number; k: 'spark' | 'ring' | 'hurt' | 'dart' | 'wake' | 'puff'; c: string; r: number; to?: { x: number; y: number } }
+/** Round 42: how one meal of d.meals (deep.ts, the one source) is drawn: its bag's place in your cytoplasm (x, y in radii, carried round by
+ *  the streaming), how far it has come into view (vis: the swallow is still closing over it), a squeeze spring (sq, sqv), the first thing
+ *  swallowed into it (seen inside, fading as it is digested), its radius now (R, radii), and gone: seconds since it was digested (it pops shut). */
+interface MealView { x: number; y: number; vis: number; sq: number; sqv: number; q: Thing | null; k: Kind; R: number; gone: number; m: Meal | null }
 const motes = Array.from({ length: 90 }, () => ({ x: random() * 3000, y: random() * 2000, z: 0.3 + random() * 0.9, r: 0.6 + random() * 1.6 }));
 /** Life too far off to touch: dim shapes drifting behind the play, so the water is full. */
 const far = Array.from({ length: 46 }, (_, i) => ({ x: random() * 4000, y: random() * 3000, z: 0.25 + random() * 0.35, a: random() * 7, k: i % 4, s: 0.6 + random() }));
@@ -31,7 +35,32 @@ export class DeepView {
   sb = { off: new Float32Array(NS), vel: new Float32Array(NS), s: 1, la: 0, sx: 0, sy: 0, svx: 0, svy: 0 };
   /** Round 40 (Collins: "an effect on eating as a cell like a tiny indent then it takes it in more like a macrophage would"): what is being
    *  engulfed, in your own frame (a: its angle off your heading; T: seconds it takes, longer for bigger food), and the food vacuoles inside. */
-  eats: { k: Thing; a: number; t: number; T: number }[] = []; fv: { k: Thing; a: number; d: number; t: number; x?: number; y?: number; n?: number }[] = [];
+  eats: { k: Thing; a: number; t: number; T: number; mid?: number }[] = [];
+  /** Round 42: the meals being digested (cell stage), by meal id; and the view's own clock (stops while a card is up). full: the flash of
+   *  the bags squeezing when food bumps off a full cell. nucG: the nucleus lit by what has just been digested. */
+  private mv = new Map<number, MealView>(); vt = 0; fullF = 0; nucG = 0;
+  /** Round 42 (Collins: "whether growing a size feels like a payoff"): a division that made you bigger. was/r: radius before and after;
+   *  fits: kinds that fit in you now; at: the view clock when the payoff began (after the split and the fitting card), -1 until then. */
+  grew: { was: number; r: number; fits: Set<Kind>; at: number } | null = null;
+  /** Round 42: the help line at the bottom. tipT: seconds it still shows; tipA: its fade; tipS: a line that overrides it (the first big
+   *  hunter, the first time full); seen: what has already been explained once; pst2: the stage it was last shown for. */
+  private dq: Thing | null = null;
+  /** Round 42: the moment you swim on out of a division bigger: your membrane rings out, you swell and settle, and an outline of the size you
+   *  were shows inside you and fades (grown() draws it), so the step up is seen. */
+  payoff(me: Deep['me']) { for (let i = 0; i < NS; i++) this.sb.vel[i] += me.r * (5 + 2 * sin(i / NS * TAU * 3)); this.swv += 1.6; for (let i = 0; i < 2; i++) this.fx.push({ x: me.x, y: me.y, t: i * 0.2, k: 'ring', c: 'rgba(200,255,240,.9)', r: 0 }); }
+  /** Round 42: after growing a size, in the world: the outline of the size you were, inside you, fading; and each thing near you that fits
+   *  in you now (deep.ts grown.fits) glints with a gold ring for a few seconds: "I can eat those now". */
+  grown(d: Deep) {
+    const g = this.grew; if (!g || g.at < 0) return; const c = this.c, k = this.vt - g.at, me = d.me; if (k > 6) return;
+    if (k < 2.2) { const a = (1 - sm(k / 2.2)) * min(1, k / 0.15); c.save(); c.translate(me.x, me.y); c.setLineDash([me.r * 0.12, me.r * 0.09]); c.strokeStyle = `rgba(235,255,250,${0.7 * a})`; c.lineWidth = me.r * 0.025; c.beginPath(); c.arc(0, 0, g.was * (1 - 0.05 * sm(k / 2.2)), 0, TAU); c.stroke(); c.setLineDash([]); c.restore(); }
+    if (!g.fits.size) return; const al = min(1, k / 0.4) * (1 - sm((k - 4.5) / 1.5));
+    for (const q of d.things) { if (!g.fits.has(q.k) || q.hp <= 0 || q.r > me.r * d.gulp || hypot(q.x - me.x, q.y - me.y) > 700) continue; const p = 0.6 + 0.4 * sin(this.vt * 5 + q.id), R = q.r * (q.k === 'amoeba' ? 1.5 : 1.9) * (1 + 0.08 * p);
+      c.save(); c.translate(q.x, q.y); c.globalCompositeOperation = 'lighter'; const gg = c.createRadialGradient(0, 0, R * 0.75, 0, 0, R * 1.25); gg.addColorStop(0, 'rgba(255,225,130,0)'); gg.addColorStop(0.5, `rgba(255,225,130,${0.5 * al * p})`); gg.addColorStop(1, 'rgba(255,225,130,0)'); c.fillStyle = gg; c.beginPath(); c.arc(0, 0, R * 1.25, 0, TAU); c.fill();
+      const sa = this.vt * 2 + q.id; c.fillStyle = `rgba(255,250,220,${0.9 * al})`; c.beginPath(); c.arc(cos(sa) * R, sin(sa) * R, me.r * 0.035, 0, TAU); c.fill(); c.restore(); }
+  }
+  /** Round 42: a line for the help line at the bottom, once (the first big hunter, the first time you are full). */
+  cue(key: string, s: string, secs: number) { if (this.seen.has(key)) return; this.seen.add(key); this.tipS = s; this.tipT = max(this.tipT, secs); }
+  tipT = 30; tipA = 1; tipS = ''; private seen = new Set<string>(); private pst2 = -1; private tipD: Deep | null = null; private wasOpen = false; dread = 0; private dreadA = 0; fv: { k: Thing; a: number; d: number; t: number; x?: number; y?: number; n?: number }[] = [];
   /** Round 41 (Collins: eating a kill's spill "fills your cell with many small coloured clouds, which is busy"): spill bits swallowed within a
    *  second of each other join one shared meal bag, one amber cloud that grows as you eat (n: how many bits it holds). */
   private bag: { f: DeepView['fv'][number]; at: number } | null = null;
@@ -43,7 +72,7 @@ export class DeepView {
   /** What is being swallowed (pulled in and shrinking), and what is being digested inside you (little bubbles that fade). */
   /** Seconds left of a division being seen (SPLIT long), and the daughters that did not carry on, swimming off. */
   dt0 = 0; split = 0; gone: { x: number; y: number; a: number; t: number; name: string; st: number; r: number }[] = [];
-  leave(d: Deep, names: string[]) { names.forEach((name, i) => this.gone.push({ x: d.me.x, y: d.me.y, a: d.me.a + PI + (i ? 0.7 : -0.7), t: 0, name, st: d.stage, r: d.me.r })); }
+  leave(d: Deep, names: string[]) { names.forEach((name, i) => this.gone.push({ x: d.me.x - cos(d.me.a) * d.me.r * 1.7, y: d.me.y - sin(d.me.a) * d.me.r * 1.7, a: d.me.a + PI + (i ? 0.7 : -0.7), t: 0, name, st: d.stage, r: d.me.r })); }
   /** Round 39: a part whose genes you just took, shown at the top for a few seconds. */ pops: { part: DeepPart; lv: number; from: Kind; n: number; t: number }[] = [];
   fx: Fx[] = []; cam = { x: 0, y: 0 }; z = 1; shake = 0; say = ''; sayT = 0; /** Seconds left of the move out from the film's last frame, where the cell fills the middle of the screen. */ intro = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { preload(CELL_ART); }
@@ -110,7 +139,13 @@ export class DeepView {
    *  in, two arms that flow round it and close, and the inside sloshing behind on a spring that overshoots when you stop. */
   soft(d: Deep, dt: number) {
     const b = this.sb, me = d.me, r = me.r; if (dt <= 0) return; dt = min(dt, 1 / 20);
-    const v = hypot(me.vx, me.vy), fv = min(1, v / 260); b.s += (1 + 0.1 * fv + (me.dashT > 0 ? 0.14 : 0) - b.s) * min(1, dt * 8); const w = cl(adiff(me.a, b.la) / dt / 6, -1, 1); b.la = me.a;
+    const v = hypot(me.vx, me.vy), fv = min(1, v / 260), wh = d.stage === 1 && d.has.has('whip') && me.stroke !== undefined;
+    /* Round 42 (Collins: "the whip pushing you"): each power stroke (deep.ts me.stroke) shoves you from behind, so the body squashes short
+     * along the swim on the stroke and springs back long on the recovery. */
+    const sk = wh ? sin(me.stroke!) * (0.35 + 0.65 * min(1, v / 80)) : 0; b.s += (1 + 0.1 * fv + (me.dashT > 0 ? 0.14 : 0) - 0.12 * max(0, sk) + 0.05 * max(0, -sk) - b.s) * min(1, dt * (wh ? 16 : 8));
+    this.vt += dt; if (wh) { const s0 = me.stroke!, s1 = s0 - dt * TAU * 3.2; if (sin(s0) >= 0.97 && sin(s1) < 0.97 && cos(s0) <= 0.3) { /* the push: a puff of water thrown back off the whip */ const L = r * 2.3; this.fx.push({ x: me.x - cos(me.a) * L, y: me.y - sin(me.a) * L, t: 0, k: 'wake', c: '', r: me.a }); } }
+    // The contractile vacuole empties with a twitch: the membrane kicks out where it squirts and a puff of water leaves the cell.
+    for (const o of this.cvs(d)) { const P = o.P, ph = (this.vt / P + o.o) % 1, pp = ((this.vt - dt) / P + o.o) % 1; if (pp < 0.86 && ph >= 0.86) { const la = Math.atan2(o.y, o.x); for (let i = 0; i < NS; i++) this.sb.vel[i] += r * 3.2 * gs(adiff(i / NS * TAU, la), 0.3); const wa = me.a + la; this.fx.push({ x: me.x + cos(wa) * r * 1.05, y: me.y + sin(wa) * r * 1.05, t: 0, k: 'puff', c: '', r: wa }); } } const w = cl(adiff(me.a, b.la) / dt / 6, -1, 1); b.la = me.a;
     const tg = new Float32Array(NS); for (let i = 0; i < NS; i++) tg[i] = -r * 0.06 * w * sin(i / NS * TAU);
     const many = 1 / Math.sqrt(max(1, this.eats.length)); let ei = 0; for (const e of this.eats) { /* round 41: only the first two swallows at a time reach out with arms (many at once pushed out a teal lobe) */ const k = e.t / e.T, f = e.k.r * many, dent = f * 0.6 * sm(k / 0.22) * (1 - sm((k - 0.7) / 0.3)), arm = (ei++ < 2 ? 1 : 0) * (f * 0.9 + r * 0.12) * sm((k - 0.12) / 0.25) * (1 - sm((k - 0.78) / 0.22)), sp0 = min(1.1, 1.3 * f / r + 0.2), sp = sp0 * (1 - 0.65 * sm((k - 0.3) / 0.45)), wd = 0.12 + 0.35 * f / r;
       for (let i = 0; i < NS; i++) { const dd = adiff(i / NS * TAU, e.a); tg[i] += -dent * gs(dd, 0.14 + 0.45 * f / r) + arm * (gs(dd - sp, wd) + gs(dd + sp, wd)); } }
@@ -119,7 +154,8 @@ export class DeepView {
     const o = b.off.slice(); for (let i = 0; i < NS; i++) { b.off[i] = o[i] + b.vel[i] * dt + 0.18 * ((o[(i + 1) % NS] + o[(i + NS - 1) % NS]) / 2 - o[i]); /* round 41: whatever kicks it (a bite, growth ripples, many swallows), the membrane never bulges out past about 1.12 r: beyond the painting it showed as a bare teal lobe */ if (b.off[i] > r * 0.12) { b.off[i] = r * 0.12; if (b.vel[i] > 0) b.vel[i] *= 0.3; } else if (b.off[i] < -r * 0.45) { b.off[i] = -r * 0.45; if (b.vel[i] < 0) b.vel[i] *= 0.3; } }
     const ca = cos(-me.a), sa = sin(-me.a), lx = me.vx * ca - me.vy * sa, ly = me.vx * sa + me.vy * ca, tx = -lx * 0.035, ty = -ly * 0.035 + w * r * 0.06;
     b.svx += ((tx - b.sx) * 40 - b.svx * 4) * dt; b.svy += ((ty - b.sy) * 40 - b.svy * 4) * dt; b.sx = cl(b.sx + b.svx * dt, -r * 0.18, r * 0.18); b.sy = cl(b.sy + b.svy * dt, -r * 0.18, r * 0.18);
-    this.eats = this.eats.filter((e) => { e.t += dt; if (e.t < e.T) return true; this.fvAdd(e.k, e.a); return false; }); this.fv = this.fv.filter((f) => (f.t += dt) < 3.6);
+    this.eats = this.eats.filter((e) => { e.t += dt; if (e.t < e.T) return true; if (e.mid !== undefined) { const m = this.mv.get(e.mid); if (m) { m.sqv += 7; m.vis = max(m.vis, 0.05); } } else if (d.stage === 0) this.fvAdd(e.k, e.a); return false; }); this.fv = this.fv.filter((f) => (f.t += dt) < 3.6);
+    this.meals(d, dt, r);
     /* Round 41 (Collins: "seven meals at once turns into one warm smear"): each meal digesting keeps its own place in the cytoplasm: bags push
      * each other apart, keep off the nucleus and inside the membrane, and all drift slowly round together. Positions in radii. */
     { const n = this.fv.length, sc = min(1, Math.sqrt(4 / max(1, n))), br = (f: { k: Thing; t: number; n?: number }) => ((min(r * (0.28 + 0.03 * min(6, (f.n ?? 1) - 1)), f.k.r * 1.35) + 2) * (1 - 0.5 * f.t / 3.6) * sc) / r;
@@ -150,6 +186,78 @@ export class DeepView {
       this.blob(R * 1.12, R * 1.12, t, f.k.id, 0.07); c.strokeStyle = `rgba(4,26,32,${0.42 * fa * edge})`; c.lineWidth = r * 0.03; c.stroke(); c.strokeStyle = `rgba(230,252,248,${0.5 * fa * edge})`; c.lineWidth = r * 0.011; this.blob(R * 1.06, R * 1.06, t, f.k.id, 0.07); c.stroke();
       c.restore(); }
   }
+  /** Round 42: where the nucleus sits now (it drifts gently in the cytoplasm), in your frame. */
+  nucAt(r: number): [number, number] { const t = this.still ? 0 : this.vt; return [-r * 0.12 + r * 0.05 * sin(t * 0.31), r * 0.045 * sin(t * 0.23 + 1)]; }
+  /** Round 42: your contractile vacuoles (every cell in fresh water bails itself out): where (in radii, your frame), the seconds a fill and
+   *  squirt takes (faster with the part, which heals), and its phase offset. Two at level III. */
+  cvs(d: Deep) { if (d.stage !== 1) return []; const L = d.lv('vacuole'), P = L ? 2.3 - 0.25 * (L - 1) : 3.4; return L > 2 ? [{ x: -0.5, y: 0.4, P, o: 0 }, { x: 0.28, y: 0.55, P, o: 0.5 }] : [{ x: -0.5, y: 0.4, P, o: 0 }]; }
+  /** Round 42: keep the drawn bags in step with d.meals: a new meal gets a bag, a digested one pops shut, and the bags push apart, keep off
+   *  the nucleus and inside you, and are carried slowly round by the streaming of the cytoplasm (cyclosis). */
+  meals(d: Deep, dt: number, r: number) {
+    if (d.stage !== 1) { this.mv.clear(); return; } const live = new Set<number>();
+    for (const m of d.meals) { live.add(m.id); let v = this.mv.get(m.id); if (!v) { const a = random() * TAU; v = { x: cos(a) * 0.42, y: sin(a) * 0.42, vis: 0, sq: 0, sqv: 0, q: null, k: m.k, R: 0.2, gone: -1, m }; this.mv.set(m.id, v); } v.m = m;
+      const pend = this.eats.some((e) => e.mid === m.id); if (!pend || v.vis > 0.04) v.vis = min(1, v.vis + dt * 4); v.R = min(0.38, 0.16 + 0.06 * Math.sqrt(m.v)) * (0.35 + 0.65 * Math.sqrt(max(0, m.left) / m.v)); }
+    for (const [id, v] of this.mv) { if (!live.has(id) && v.gone < 0) v.gone = 0; if (v.gone >= 0) { v.gone += dt; if (v.gone > 0.45) this.mv.delete(id); } v.sqv += (-v.sq * 220 - v.sqv * 9) * dt; v.sq += v.sqv * dt; }
+    this.fullF = max(0, this.fullF - dt * 1.5); this.nucG = max(0, this.nucG - dt * 1.2);
+    const all = [...this.mv.values()], n = all.length; for (let it = 0; it < 3; it++) for (const A of all) { let ax = A.x, ay = A.y; const ra = A.R;
+      for (const B of all) { if (B === A) continue; const dx = ax - B.x, dy = ay - B.y, dd = hypot(dx, dy) || 1e-3, want = (ra + B.R) * 1.15; if (dd < want) { const m = (want - dd) * 0.25; ax += dx / dd * m; ay += dy / dd * m; } }
+      { const [nx, ny] = this.nucAt(1), dx = ax - nx, dy = ay - ny, dd = hypot(dx, dy) || 1e-3, want = 0.37 + ra; if (dd < want) { ax += dx / dd * (want - dd) * 0.5; ay += dy / dd * (want - dd) * 0.5; } }
+      { const dd = hypot(ax, ay), lim = max(0.2, 0.8 - ra); if (dd > lim) { ax *= lim / dd; ay *= lim / dd; } }
+      const ca = cos(dt * 0.12), sa = sin(dt * 0.12); A.x = ax * ca - ay * sa; A.y = ax * sa + ay * ca; } void n;
+  }
+  /** Round 42 (Collins: "the biology should be something you feel while playing: the swallow, the meal bags breaking down"): each meal in
+   *  its food vacuole, drawn from deep.ts's Meal. The bag shrinks as the meal is digested; what was swallowed is seen inside it at first and
+   *  fades as it breaks down into a cloud of crumbs; dark lysosomes (level III false feet) swim to it and fuse; when it is all digested the
+   *  bag pops shut and its last drops scatter. The stream from each bag to the nucleus is drawn after the nucleus (stream()). */
+  bags(d: Deep, r: number) {
+    const c = this.c, t = this.vt, lys = d.lv('pseudo') >= 3;
+    for (const [id, v] of this.mv) { if (v.vis <= 0.01) continue; const m = v.m, left = m ? max(0, m.left) / m.v : 0, cg0 = v.gone >= 0 ? 1 - sm(v.gone / 0.3) : 1, R = v.R * r * cg0 * (1 + 0.08 * v.sq), x = v.x * r + 0.02 * r * sin(t * 0.9 + id * 2), y = v.y * r + 0.02 * r * cos(t * 0.8 + id),
+        j = frac(id * 0.618 + 0.3) - 0.5, [c0, g0, b0] = this.tint(v.q ?? ({ k: v.k, c: 0 } as Thing)), cr = cl(Math.round(c0 + j * 50), 0, 255), cgg = cl(Math.round(g0 - j * 35), 0, 255), cb = cl(Math.round(b0 + j * 60), 0, 255), fa = v.vis * (0.65 + 0.35 * left), p = 1 - left;
+      c.save(); c.translate(x, y); c.rotate(id); c.scale(1 + 0.16 * v.sq, 1 - 0.16 * v.sq); c.rotate(-id);
+      if (v.gone >= 0) { // Digested: the bag pops shut, a bright rim closing, its last drops thrown into the cytoplasm.
+        const k = v.gone / 0.45; c.strokeStyle = `rgba(240,255,250,${0.8 * (1 - k)})`; c.lineWidth = r * 0.022 * (1 - k); c.beginPath(); c.arc(0, 0, max(0.1, R), 0, TAU); c.stroke();
+        for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + id, q = r * (0.05 + 0.22 * sm(k)) ; c.fillStyle = `rgba(${min(255, cr + 50)},${min(255, cgg + 50)},${min(255, cb + 50)},${0.85 * (1 - k)})`; c.beginPath(); c.arc(cos(a) * q, sin(a) * q, r * 0.025 * (1 - 0.6 * k), 0, TAU); c.fill(); } c.restore(); continue; }
+      // What was swallowed, still whole at first, fading as it is broken down.
+      if (v.q && v.k !== 'fat' && v.k !== 'base' && left > 0.25) { c.save(); c.globalAlpha = 0.75 * v.vis * ((left - 0.25) / 0.75) ** 1.3; const s2 = R * 1.15 / max(1, v.q.r) * (0.75 + 0.25 * left); c.rotate(id * 1.3); c.scale(s2, s2); c.translate(-v.q.x, -v.q.y); this.thing(v.q, d); c.restore(); }
+      { const g = c.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(${cr},${cgg},${cb},${0.88 * fa})`); g.addColorStop(0.65, `rgba(${cr},${cgg},${cb},${0.58 * fa})`); g.addColorStop(1, `rgba(${cr},${cgg},${cb},${0.16 * fa})`); c.fillStyle = g; this.blob(R * 1.06, R * 1.06, t, id, 0.07); c.fill(); }
+      // Crumbs: the meal breaking apart, drifting out from the middle and dissolving.
+      for (let i = 0; i < 7; i++) { const aa = i * 0.9 + id * 0.7 + t * (0.25 + 0.1 * (i % 3)), qq = R * (0.1 + 0.6 * p) * (0.55 + 0.45 * frac(i * 0.37 + id * 0.13)), rr = R * (0.32 - 0.2 * p) * (0.65 + 0.35 * ((i * 7) % 3) / 2), cx = cos(aa) * qq, cy = sin(aa) * qq, g = c.createRadialGradient(cx, cy, 0, cx, cy, rr);
+        g.addColorStop(0, `rgba(${min(255, cr + 35)},${min(255, cgg + 35)},${min(255, cb + 35)},${0.8 * fa})`); g.addColorStop(1, `rgba(${cr},${cgg},${cb},0)`); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, rr, 0, TAU); c.fill(); }
+      // Its own bag of membrane: dark just outside, bright just inside. Flashes when it is squeezed (full).
+      const ff = this.fullF; this.blob(R * 1.12, R * 1.12, t, id, 0.07); c.strokeStyle = `rgba(4,26,32,${0.22 * v.vis})`; c.lineWidth = r * 0.022; c.stroke(); c.strokeStyle = ff > 0 ? `rgba(255,${Math.round(252 - 60 * ff)},${Math.round(248 - 120 * ff)},${0.5 * v.vis + 0.4 * ff})` : `rgba(230,252,248,${0.5 * v.vis})`; c.lineWidth = r * (0.011 + 0.012 * ff); this.blob(R * 1.06, R * 1.06, t, id, 0.07); c.stroke();
+      c.restore();
+      // Lysosomes: small dark sacs of enzymes swim in from the cytoplasm and fuse with the bag, each with a little flash.
+      if (lys && m && v.vis > 0.5) for (let i = 0; i < 2; i++) { const ph = frac(t * 0.42 + i * 0.5 + id * 0.31), s0 = id * 2.3 + i * 2.9 + t * 0.1, sx = cos(s0) * r * 0.6, sy = sin(s0) * r * 0.6, dx = x - sx, dy = y - sy, dd = hypot(dx, dy) || 1, ex = x - dx / dd * R * 1.05, ey = y - dy / dd * R * 1.05, k = sm(ph / 0.85), px = sx + (ex - sx) * k, py = sy + (ey - sy) * k;
+        if (ph < 0.85) { c.fillStyle = 'rgba(70,26,52,.85)'; c.strokeStyle = 'rgba(255,205,225,.6)'; c.lineWidth = r * 0.01; c.beginPath(); c.arc(px, py, r * 0.045, 0, TAU); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,190,120,.7)'; c.beginPath(); c.arc(px, py, r * 0.016, 0, TAU); c.fill(); }
+        else { const f = 1 - (ph - 0.85) / 0.15, g = c.createRadialGradient(ex, ey, 0, ex, ey, r * 0.08); g.addColorStop(0, `rgba(255,220,170,${0.7 * f})`); g.addColorStop(1, 'rgba(255,220,170,0)'); c.fillStyle = g; c.beginPath(); c.arc(ex, ey, r * 0.08, 0, TAU); c.fill(); } }
+    }
+    // Lysosomes waiting, with nothing to digest: a few dark sacs drifting in the cytoplasm.
+    if (lys && !this.mv.size) for (let i = 0; i < 4; i++) { const a = i * 1.7 + t * 0.12, q = r * (0.45 + 0.15 * sin(t * 0.5 + i)); c.fillStyle = 'rgba(70,26,52,.8)'; c.strokeStyle = 'rgba(255,205,225,.55)'; c.lineWidth = r * 0.01; c.beginPath(); c.arc(cos(a) * q, sin(a) * q + r * 0.2, r * 0.042, 0, TAU); c.fill(); c.stroke(); }
+  }
+  /** Round 42: the meal turning into you, seen: from each digesting bag a stream of bright motes flows through the cytoplasm into the
+   *  nucleus, thicker the faster it digests, and the nucleus glows with what reaches it. */
+  stream(d: Deep, r: number) {
+    const c = this.c, t = this.vt, [nx, ny] = this.nucAt(r); let tot = 0; const lys = d.lv('pseudo') >= 3 ? 2 : 1;
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (const [id, v] of this.mv) { const m = v.m; if (!m || v.gone >= 0 || v.vis < 0.3 || m.left <= 0) continue; const rate = m.v / m.T * lys; tot += rate; const x = v.x * r, y = v.y * r, dx = nx - x, dy = ny - y, L = hypot(dx, dy) || 1, px = -dy / L, py = dx / L, bend = (id % 2 ? 1 : -1) * L * 0.28, n = 5 + min(9, floor(rate * 3)), [c0, g0, b0] = this.tint(v.q ?? ({ k: v.k, c: 0 } as Thing)), col = `${min(255, c0 + 60)},${min(255, g0 + 60)},${min(255, b0 + 60)}`;
+      for (let i = 0; i < n; i++) { const p = frac(t * (0.5 + 0.08 * rate) + i / n + id * 0.37), u = 0.1 + 0.9 * p, mx = x + dx * 0.5 + px * bend, my = y + dy * 0.5 + py * bend, qx = (1 - u) ** 2 * x + 2 * (1 - u) * u * mx + u * u * nx + sin(t * 3 + i * 2.1) * r * 0.015, qy = (1 - u) ** 2 * y + 2 * (1 - u) * u * my + u * u * ny + cos(t * 2.6 + i) * r * 0.015, a = sin(PI * p) * 0.9 * v.vis, rr = r * 0.027 * (1 - 0.45 * p);
+        c.fillStyle = `rgba(${col},${0.22 * a})`; c.beginPath(); c.arc(qx, qy, rr * 2.6, 0, TAU); c.fill(); c.fillStyle = `rgba(${col},${a})`; c.beginPath(); c.arc(qx, qy, rr, 0, TAU); c.fill(); } }
+    const gl = min(0.5, 0.12 * tot) * (0.8 + 0.2 * sin(t * 6)) + 0.45 * this.nucG; if (gl > 0.01) { const g = c.createRadialGradient(nx, ny, r * 0.15, nx, ny, r * 0.48); g.addColorStop(0, `rgba(255,236,190,${gl})`); g.addColorStop(1, 'rgba(255,236,190,0)'); c.fillStyle = g; c.beginPath(); c.arc(nx, ny, r * 0.48, 0, TAU); c.fill(); }
+    c.restore();
+  }
+  /** Round 42 (Collins: "I want the cell to feel alive the whole time"): the inside always moving. Granules and bits of reticulum carried
+   *  round the cell by the streaming of the cytoplasm (cyclosis), and the contractile vacuole: a star of canals that swells with water,
+   *  drains into the vacuole, which fills and then squirts it out of the cell with a twitch (soft()). */
+  alive(d: Deep, r: number) {
+    const c = this.c, t = this.still ? 0 : this.vt;
+    for (let i = 0; i < 34; i++) { const lane = frac(i * 0.618), a = i * 2.4 + t * (0.16 + 0.1 * lane), q = r * (0.5 + 0.3 * lane) * (1 + 0.06 * sin(a * 2 + i)), x = cos(a) * q, y = sin(a) * q * 0.92;
+      if (i % 4 === 0) { c.strokeStyle = 'rgba(225,250,245,.28)'; c.lineWidth = r * 0.012; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + cos(a + 1.6) * r * 0.05, y + sin(a + 1.6) * r * 0.05, x + cos(a + PI / 2) * r * 0.1, y + sin(a + PI / 2) * r * 0.1); c.stroke(); }
+      else { c.fillStyle = i % 3 ? 'rgba(235,255,248,.4)' : 'rgba(255,236,190,.35)'; c.beginPath(); c.arc(x, y, r * (0.011 + 0.008 * (i % 3)), 0, TAU); c.fill(); } }
+    const L = d.lv('vacuole');
+    for (const o of this.cvs(d)) { const ph = (t / o.P + o.o) % 1, x = o.x * r, y = o.y * r, fill = ph < 0.86 ? sm(ph / 0.86) : 1 - sm((ph - 0.86) / 0.06), canal = ph < 0.6 ? sm(ph / 0.3) : 1 - sm((ph - 0.6) / 0.26), n = L > 1 ? 8 : 6, cl0 = r * (L > 1 ? 0.3 : 0.22), R = r * (0.025 + (L ? 0.11 : 0.085) * fill);
+      if (canal > 0.02) for (let k = 0; k < n; k++) { const a = k / n * TAU + 0.3, w = r * (0.006 + 0.016 * canal), x0 = x + cos(a) * R * 0.85, y0 = y + sin(a) * R * 0.85, x2 = x + cos(a + 0.22) * cl0, y2 = y + sin(a + 0.22) * cl0, mx = x + cos(a + 0.05) * cl0 * 0.55, my = y + sin(a + 0.05) * cl0 * 0.55; c.fillStyle = `rgba(205,242,255,${0.45 * canal})`; c.beginPath(); c.moveTo(x0 - sin(a) * w, y0 + cos(a) * w); c.quadraticCurveTo(mx - sin(a) * w * 0.8, my + cos(a) * w * 0.8, x2, y2); c.quadraticCurveTo(mx + sin(a) * w * 0.8, my - cos(a) * w * 0.8, x0 + sin(a) * w, y0 - cos(a) * w); c.closePath(); c.fill(); }
+      const g = c.createRadialGradient(x - R * 0.3, y - R * 0.3, 0, x, y, R); g.addColorStop(0, `rgba(230,250,255,${0.3 + 0.2 * fill})`); g.addColorStop(1, `rgba(170,225,245,${0.12 + 0.1 * fill})`); c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); c.strokeStyle = `rgba(225,250,255,${0.45 + 0.35 * fill})`; c.lineWidth = r * 0.012; c.stroke(); }
+  }
   /** The colour a meal breaks down to inside you. */
   tint(q: Thing): [number, number, number] { switch (q.k) { case 'fat': return [245, 196, 110]; case 'base': return ([[255, 140, 130], [255, 220, 120], [130, 225, 255], [160, 255, 140]] as [number, number, number][])[q.c] ?? [230, 210, 160]; case 'bact': return [160, 200, 100]; case 'alga': return [120, 210, 110]; case 'blue': return [80, 210, 190]; case 'purple': return [200, 140, 245]; case 'spiro': return [205, 220, 255]; case 'prey': return [190, 220, 235]; case 'didi': return [235, 165, 85]; case 'amoeba': return [200, 195, 220]; case 'foram': return [240, 225, 190]; default: return [225, 220, 200]; } }
   /** A neck of membrane between two round bodies (a division pinching, a fusion joining), as one shape: stroked first, filled over. */
@@ -160,7 +268,9 @@ export class DeepView {
   /** What happened in the cell's world, drawn. */
   hear(e: DeepEv) {
     switch (e.k) {
-      case 'eat': { const me = this.me; if (me) { const k: Thing = { id: -1 - floor(random() * 999), k: e.kind, x: 0, y: 0, vx: 0, vy: 0, a: random() * 7, r: e.r, hp: 1, t: 0, got: 0, stuck: false, c: e.c }; if (this.eats.length < 7) this.eats.push({ k, a: adiff(Math.atan2(e.y - me.y, e.x - me.x), me.a), t: 0, T: 0.45 + 1.1 * min(1, e.r / me.r) }); else this.fvAdd(k, random() * TAU); } } for (let i = 0; i < 3; i++) this.fx.push({ x: e.x, y: e.y, t: 0, k: 'spark', c: e.kind === 'base' ? LETTER[floor(random() * 4)] : '#fff2c0', r: random() * TAU });
+      case 'eat': { const me = this.me; if (me) { const k: Thing = { id: -1 - floor(random() * 999), k: e.kind, x: 0, y: 0, vx: 0, vy: 0, a: random() * 7, r: e.r, hp: 1, t: 0, got: 0, stuck: false, c: e.c }; const a = adiff(Math.atan2(e.y - me.y, e.x - me.x), me.a), dd = this.dref, m = dd && dd.stage === 1 && !(e.kind === 'didi' && e.r > 20) ? dd.meals[dd.meals.length - 1] : undefined, v = m ? this.mv.get(m.id) : undefined;
+          /* round 42: the swallow closes over its food into that meal's bag (deep.ts made it, or the spill's bag it joined) */ if (m && v && v.vis === 0 && !this.eats.some((x) => x.mid === m.id)) { v.x = cos(a) * 0.42; v.y = sin(a) * 0.42; } if (v && !v.q) v.q = k;
+          if (this.eats.length < 7) this.eats.push({ k, a, t: 0, T: 0.45 + 1.1 * min(1, e.r / me.r), mid: m?.id }); else if (dd?.stage === 0) this.fvAdd(k, random() * TAU); else if (v) v.vis = max(v.vis, 0.05); } } for (let i = 0; i < 3; i++) this.fx.push({ x: e.x, y: e.y, t: 0, k: 'spark', c: e.kind === 'base' ? LETTER[floor(random() * 4)] : '#fff2c0', r: random() * TAU });
         /* Round 42: every swallow is a little gulp; the spill of a kill a big one, and you glow warm while you eat it (Collins: "a big pile of food I can feel myself grow from"). */
         if (e.kind !== 'didi' || e.r < 20) { const spill = this.since < 8; this.swv += spill ? 1.5 : 0.45; if (spill) this.fed = min(1.4, this.fed + 0.35); } break;
       /* Round 41: a big hunter eaten from behind bursts; it is not swallowed whole (the 'eat' just before it is taken back off). Round 42: it
@@ -187,6 +297,13 @@ export class DeepView {
       case 'purple': for (let i = 0; i < 8; i++) this.fx.push({ x: this.cam.x, y: this.cam.y, t: 0, k: 'spark', c: '#d9a8ff', r: random() * TAU }); break;
       case 'merge': for (let i = 0; i < 4; i++) this.fx.push({ x: 0, y: 0, t: i * 0.15, k: 'ring', c: '#e6c8ff', r: 0 }); break;
       case 'divide': break; /* round 42: no ring; the division itself is the event */
+      /* Round 42: digestion, from deep.ts's meals. A new bag (its place is set by the swallow, in 'eat'); one digested pops shut and lights the nucleus. */
+      case 'vacuole': { if (!this.mv.has(e.id)) { const q = random() * TAU; this.mv.set(e.id, { x: cos(q) * 0.42, y: sin(q) * 0.42, vis: 0, sq: 0, sqv: 0, q: null, k: e.kind, R: 0.2, gone: -1, m: null }); } break; }
+      case 'digested': { const v = this.mv.get(e.id); if (v && v.gone < 0) v.gone = 0; this.nucG = 1; this.swv += 0.25; break; }
+      /* Full: the food presses a dent into you and is pushed back out, and the bags inside squeeze. */
+      case 'full': { const me = this.me; if (me) { const la = adiff(Math.atan2(e.y - me.y, e.x - me.x), me.a); for (let i = 0; i < NS; i++) this.sb.vel[i] -= me.r * 8 * gs(adiff(i / NS * TAU, la), 0.3); } for (const v of this.mv.values()) v.sqv += 10; this.fullF = 1; this.cue('full', 'Full: wait for your food vacuoles to digest before you swallow more.', 7); break; }
+      case 'loom': this.cue('loom', 'A big hunter bites with its glowing front. Swim round behind it and eat it from the back.', 9); break;
+      case 'grown': this.grew = { was: e.was, r: e.r, fits: new Set(e.fits), at: -1 }; break;
     }
   }
   draw(d: Deep, dt: number) {
@@ -198,11 +315,19 @@ export class DeepView {
     /* The camera follows your size slowly and only part way, so growing is seen: after a kill's spill you are drawn bigger, and the view
      * widens over the next seconds (zr: the size the camera has caught up to). */
     const base = st ? 22 : 16; this.rh.push({ t, r: me.r }); while (this.rh.length > 2 && this.rh[1].t <= t - 1.1) this.rh.shift(); const was = this.rh[0].t <= t - 1.1 ? this.rh[0].r : this.zr || me.r;
-    if (!(this.zr > 0) || abs(this.zr - me.r) > me.r) this.zr = me.r; else this.zr += (min(was, me.r + 0.5) - this.zr) * min(1, dt * 1.6);
+    /* Round 42 (Collins: "whether growing a size feels like a payoff"): after a division that made you bigger the camera stays framed for the
+     * size you were (it comes in close on the division), holds a beat once you swim again so you fill more of the screen, then eases out. */
+    const g0 = this.grew; if (g0 && g0.at < 0 && this.split <= 0 && dt > 0 && !d.fit) { g0.at = this.vt; this.payoff(me); if (this.held) { const [hs, ht] = this.held; this.held = null; this.tell(hs, ht); } } const hold = g0 ? (g0.at < 0 ? 1 : 1 - sm((this.vt - g0.at - 0.7) / 1.6)) : 0; if (g0 && g0.at >= 0 && this.vt - g0.at > 6) this.grew = null;
+    const zt = hold > 0 ? g0!.was + (min(was, me.r + 0.5) - g0!.was) * (1 - hold) : min(was, me.r + 0.5);
+    if (!(this.zr > 0) || abs(this.zr - me.r) > me.r) this.zr = me.r; else this.zr += (zt - this.zr) * min(1, dt * (hold > 0 ? 3 : 1.6));
+    /* Round 42 (Collins: "whether a big hunter coming in feels scary"): one that has noticed you and is coming (deep.ts loom): dread rises as it
+     * nears, the camera draws back a little so you see it come, the light dims on its side and its shadow falls across the mat from there. */
+    { let best = 0, ba = 0, bq: Thing | null = null; if (st === 1 && !this.still) for (const q of d.things) { if (q.k !== 'didi' || q.r <= 20 || !q.loom || me.r >= q.r * 1.25 || q.hp <= 0) continue; const n = hypot(q.x - me.x, q.y - me.y), v = sm((860 - n) / 560); if (v > best) { best = v; ba = Math.atan2(q.y - me.y, q.x - me.x); bq = q; } }
+      this.dread += (best - this.dread) * min(1, dt * 1.5); if (bq) { this.dreadA = ba; this.dq = bq; } else if (this.dread < 0.02) this.dq = null; }
     if (!(this.lr > 0) || me.r < this.lr - 4) this.lr = me.r; if (me.r - this.lr > 0.45 && dt > 0) { this.lr = me.r; for (let i = 0; i < NS; i++) this.sb.vel[i] += me.r * (2.2 + 1.6 * sin(i / NS * TAU * 4 + t * 5)); }
     const play = H * PLAY_Z / (max(12, this.zr) ** 0.6 * base ** 0.4), close = H * 0.2 / me.r, k = this.intro > 0 ? (this.intro -= dt, max(0, this.intro) / 4) : 0, e = k * k * (3 - 2 * k); this.z = play + (close - play) * max(e, st === 0 && d.ending > 0 ? (() => { const q = min(1, d.ending / 1.6); return q * q * (3 - 2 * q) * 0.8; })() : 0); if (k > 0) { this.cam.x = me.x; this.cam.y = me.y; }
     const ahead = 0.16 * (1 - e), lx = cl(me.vx * ahead, -50, 50), ly = cl(me.vy * ahead, -30, 30); this.cam.x += (me.x + lx - this.cam.x) * min(1, dt * 4.5); this.cam.y += (me.y + ly - this.cam.y) * min(1, dt * 4.5); this.shake = max(0, this.shake - dt * 30);
-    this.punch = max(0, this.punch - dt * 2.5); this.z *= 1 + 0.06 * sm(this.punch);
+    this.punch = max(0, this.punch - dt * 2.5); this.z *= (1 + 0.06 * sm(this.punch)) * (1 - 0.2 * this.dread);
     /* Round 41: on your last life point the cell beats like a heart (a double beat about once a second): it swells and flushes, the edge of
      * the screen darkens red with it, and your cytoplasm drips from the wound. */
     const lowNow = me.hp > 0 && me.hp <= 1.01 && me.max > 1 && !this.still; this.low = lowNow ? this.low + dt : 0; this.dire = max(0, this.dire - dt * 1.6);
@@ -217,6 +342,10 @@ export class DeepView {
     // The mat, far below: out of focus, moving slowest. Caustics play on it, fixed to it.
     const FP = 0.24; { const F = this.floor('bg_deep1'); /* round 41: first life on the cell stage's mat (the vent painting was blotchier: the crossing jumped) */ if (F) { const s = H / 864 * 1.7; F.setTransform(new DOMMatrix([s, 0, 0, s, W / 2 - P.x * Z * FP, H / 2 - P.y * Z * FP])); c.fillStyle = F; c.fillRect(0, 0, W, H); } }
     { const C = this.caustics(), s = H / 900; if (C) { c.save(); c.globalCompositeOperation = 'lighter'; for (const [k, sx, sy, a] of [[1.1, 9, 5, 0.085], [1.6, -6, 7, 0.055]]) { C.setTransform(new DOMMatrix([k * s, 0, 0, k * s, -P.x * Z * FP + t * sx * 3, -P.y * Z * FP + t * sy * 3])); c.globalAlpha = a; c.fillStyle = C; c.fillRect(0, 0, W, H); } c.restore(); } }
+    /* Round 42: a big hunter coming for you. The light dims on its side of the screen, and its shadow, far bigger than it and soft (it is
+     * high above the mat), slides across the mat ahead of it from that side. */
+    if (this.dread > 0.01) { const dr = this.dread, a = this.dreadA, ex = W / 2 + cos(a) * W * 0.55, ey = H / 2 + sin(a) * H * 0.55, g = c.createLinearGradient(ex, ey, W / 2 - cos(a) * W * 0.1, H / 2 - sin(a) * H * 0.1); g.addColorStop(0, `rgba(0,6,10,${0.8 * dr})`); g.addColorStop(0.45, `rgba(0,6,10,${0.35 * dr})`); g.addColorStop(1, 'rgba(0,6,10,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const q = this.dq; if (q) { const sx = (q.x - P.x) * Z, sy = (q.y - P.y) * Z, L = hypot(sx, sy) || 1, lim = hypot(W, H) * 0.42, f = min(1, lim / L), px = W / 2 + sx * f + 40 * u, py = H / 2 + sy * f + 70 * u, R = q.r * Z * 3.4; c.save(); c.translate(px, py); c.rotate(q.a); c.scale(1.55, 0.95); const sg = c.createRadialGradient(0, 0, 0, 0, 0, R); sg.addColorStop(0, `rgba(0,4,6,${0.72 * dr})`); sg.addColorStop(0.6, `rgba(0,4,6,${0.42 * dr})`); sg.addColorStop(1, 'rgba(0,4,6,0)'); c.fillStyle = sg; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill(); c.restore(); } }
     // The water between: a haze that thickens with depth, so the mat sits back.
     { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(14,62,68,.08)'); g.addColorStop(1, 'rgba(2,22,28,.26)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     // Soft out-of-focus specks and light from above, as in the films. The beams sway slowly.
@@ -237,12 +366,13 @@ export class DeepView {
     this.gone = this.gone.filter((q) => (q.t += dt) < 3.2); for (const q of this.gone) { const k = q.t / 3.2, x = q.x + cos(q.a) * q.t * 70, y = q.y + sin(q.a) * q.t * 70; c.save(); c.globalAlpha = 0.75 * (1 - k); c.translate(x, y);
       if (q.st === 0) this.bubble(q.r * 0.9, d.time, '#ffc860', 0); else if (pic('cl_me')) { c.save(); c.rotate(q.a); c.fillStyle = 'rgba(4,24,30,.5)'; c.beginPath(); c.arc(0, 0, q.r * 0.9, 0, TAU); c.fill(); c.clip(); this.spr('cl_me', q.r * 1.86); c.restore(); c.strokeStyle = 'rgba(215,250,255,.8)'; c.lineWidth = this.lk * (1.6); c.beginPath(); c.arc(0, 0, q.r * 0.9, 0, TAU); c.stroke(); c.save(); c.translate(-q.r * 0.1, 0); this.spr('cl_nucleus', q.r * 0.6); c.restore(); } else { c.fillStyle = 'rgba(160,215,220,.18)'; c.strokeStyle = 'rgba(215,245,250,.8)'; c.lineWidth = this.lk * (2); c.beginPath(); c.arc(0, 0, q.r * 0.9, 0, TAU); c.fill(); c.stroke(); c.fillStyle = 'rgba(150,120,200,.5)'; c.beginPath(); c.arc(0, 0, q.r * 0.28, 0, TAU); c.fill(); }
       c.font = `${Math.round(13 / this.z)}px Georgia, serif`; c.textAlign = 'center'; c.fillStyle = '#f0e4c8'; c.fillText(q.name, 0, q.r + 18 / this.z); c.restore(); }
-    this.cell(d);
+    this.cell(d); this.grown(d);
     for (const q of d.things) if (q.stuck) this.thing(q, d);
     this.burst(dt, false); this.splash(dt);
     // Effects.
     this.fx = this.fx.filter((f) => (f.t += dt) < 0.8); c.save(); c.globalCompositeOperation = 'lighter';
-    for (const f of this.fx) { const k = f.t / 0.8; c.globalAlpha = 1 - k; if (f.k === 'spark') { const x = f.x + cos(f.r) * (1 - (1 - k) ** 2) * 14, y = f.y + sin(f.r) * (1 - (1 - k) ** 2) * 14, rr = 1.2 + 1.4 * k, g = c.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, f.c); g.addColorStop(1, 'rgba(255,255,255,0)'); c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.55 * (1 - k); c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill(); c.restore(); } else if (f.k === 'ring') { const g = c.createRadialGradient(me.x, me.y, me.r * 0.5, me.x, me.y, me.r * (1.2 + k * 2.4)); g.addColorStop(0, 'rgba(255,240,170,0)'); g.addColorStop(0.75, f.c); g.addColorStop(1, 'rgba(255,240,170,0)'); c.globalAlpha = 0.35 * (1 - k); c.fillStyle = g; c.beginPath(); c.arc(me.x, me.y, me.r * (1.2 + k * 2.4), 0, TAU); c.fill(); } else if (f.k === 'hurt') { const R0 = me.r * (1.25 + k * 0.5), g = c.createRadialGradient(me.x, me.y, me.r * 0.7, me.x, me.y, R0); g.addColorStop(0, 'rgba(255,60,50,0)'); g.addColorStop(0.6, 'rgba(255,60,50,.55)'); g.addColorStop(1, 'rgba(255,60,50,0)'); c.fillStyle = g; c.beginPath(); c.arc(me.x, me.y, R0, 0, TAU); c.fill(); } else if (f.k === 'dart' && f.to) { c.strokeStyle = f.c; c.lineWidth = 2 * this.lk; c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(f.x + (f.to.x - f.x) * min(1, k * 4), f.y + (f.to.y - f.y) * min(1, k * 4)); c.stroke(); } }
+    for (const f of this.fx) { const k = f.t / 0.8; c.globalAlpha = 1 - k; if (f.k === 'spark') { const x = f.x + cos(f.r) * (1 - (1 - k) ** 2) * 14, y = f.y + sin(f.r) * (1 - (1 - k) ** 2) * 14, rr = 1.2 + 1.4 * k, g = c.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, f.c); g.addColorStop(1, 'rgba(255,255,255,0)'); c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.55 * (1 - k); c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill(); c.restore(); } else if (f.k === 'ring') { const g = c.createRadialGradient(me.x, me.y, me.r * 0.5, me.x, me.y, me.r * (1.2 + k * 2.4)); g.addColorStop(0, 'rgba(255,240,170,0)'); g.addColorStop(0.75, f.c); g.addColorStop(1, 'rgba(255,240,170,0)'); c.globalAlpha = 0.35 * (1 - k); c.fillStyle = g; c.beginPath(); c.arc(me.x, me.y, me.r * (1.2 + k * 2.4), 0, TAU); c.fill(); } else if (f.k === 'hurt') { const R0 = me.r * (1.25 + k * 0.5), g = c.createRadialGradient(me.x, me.y, me.r * 0.7, me.x, me.y, R0); g.addColorStop(0, 'rgba(255,60,50,0)'); g.addColorStop(0.6, 'rgba(255,60,50,.55)'); g.addColorStop(1, 'rgba(255,60,50,0)'); c.fillStyle = g; c.beginPath(); c.arc(me.x, me.y, R0, 0, TAU); c.fill(); } else if (f.k === 'wake' || f.k === 'puff') { /* round 42: water thrown back by a stroke of the whip, or squirted out by the contractile vacuole */ const wk = f.k === 'wake', kk = min(1, f.t / (wk ? 0.6 : 0.5)), dx = cos(f.r), dy = sin(f.r), mv = (wk ? -1 : 1) * me.r * (wk ? 0.9 : 0.5) * sm(kk), x = f.x + dx * mv, y = f.y + dy * mv, R = me.r * (wk ? 0.25 + 0.5 * kk : 0.08 + 0.25 * kk); c.save(); c.globalAlpha = (wk ? 0.16 : 0.22) * (1 - kk); c.strokeStyle = 'rgba(210,245,250,1)'; c.lineWidth = me.r * (wk ? 0.035 : 0.025) * (1 - kk * 0.6); c.translate(x, y); c.rotate(f.r); c.scale(wk ? 0.55 : 1, 1); c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke(); c.restore(); }
+      else if (f.k === 'dart' && f.to) { c.strokeStyle = f.c; c.lineWidth = 2 * this.lk; c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(f.x + (f.to.x - f.x) * min(1, k * 4), f.y + (f.to.y - f.y) * min(1, k * 4)); c.stroke(); } }
     c.restore(); c.restore();
     // Near the lens: a few big blurred specks drifting past, faster than anything, over the play.
     { const B = this.sprite(true); c.save(); c.globalCompositeOperation = 'lighter'; for (const n of lens) { const x = wrapv(n.x - P.x * Z * n.p + t * 16, W + 500) - 250, y = wrapv(n.y - P.y * Z * n.p + t * 10 + sin(t * 0.2 + n.ph) * 24, H + 500) - 250, R = n.r * u; c.globalAlpha = 0.06 + 0.03 * sin(t * 0.5 + n.ph); c.drawImage(B, x - R, y - R, R * 2, R * 2); } c.restore(); }
@@ -273,11 +403,15 @@ export class DeepView {
   threats(d: Deep) {
     const { c, cv } = this, W = cv.width, H = cv.height, me = d.me, Z = this.z, t = d.time, u = H / 900, m = 70 * u;
     for (const q of d.things) { const big = (q.k === 'didi' && q.r > 20 && me.r < q.r * 1.25) || (q.k === 'amoeba' && me.r < q.r * 0.95); if (!big) continue;
-      const sx = (q.x - this.cam.x) * Z, sy = (q.y - this.cam.y) * Z, dist = hypot(q.x - me.x, q.y - me.y), Rs = q.r * Z * 0.6; if (dist > 720 || (abs(sx) < W / 2 + Rs * 0.2 && abs(sy) < H / 2 + Rs * 0.2)) continue;
-      const f = min((W / 2 - m) / max(1, abs(sx)), (H / 2 - m) / max(1, abs(sy))), ex = W / 2 + sx * f, ey = cl(H / 2 + sy * f, 205 * u, H - 120 * u), near = 1 - dist / 720, sp = hypot(q.vx, q.vy) || 1, come = cl(((me.x - q.x) * q.vx + (me.y - q.y) * q.vy) / (dist * sp), 0, 1) * min(1, sp / 60);
-      const p = 0.65 + 0.35 * sin(t * (3 + 9 * come)), R = (70 + 60 * near) * u, g = c.createRadialGradient(ex, ey, 0, ex, ey, R); g.addColorStop(0, `rgba(255,70,50,${(0.18 + 0.32 * near) * p * (0.5 + 0.5 * come)})`); g.addColorStop(1, 'rgba(255,60,40,0)'); c.save(); c.fillStyle = g; c.beginPath(); c.arc(ex, ey, R, 0, TAU); c.fill();
+      const lm = q.k === 'didi' && !!q.loom, far = lm ? 880 : 720, sx = (q.x - this.cam.x) * Z, sy = (q.y - this.cam.y) * Z, dist = hypot(q.x - me.x, q.y - me.y), Rs = q.r * Z * 0.6; if (dist > far || (abs(sx) < W / 2 + Rs * 0.2 && abs(sy) < H / 2 + Rs * 0.2)) continue;
+      const f = min((W / 2 - m) / max(1, abs(sx)), (H / 2 - m) / max(1, abs(sy))), ex = W / 2 + sx * f, ey = cl(H / 2 + sy * f, 205 * u, H - 120 * u), near = max(0, 1 - dist / far), sp = hypot(q.vx, q.vy) || 1, come = cl(((me.x - q.x) * q.vx + (me.y - q.y) * q.vy) / (dist * sp), 0, 1) * min(1, sp / 60);
+      /* Round 42 (Collins: "whether a big hunter coming in feels scary"): one stalking you beats like a slow heart at the edge, a double thump
+       * that quickens and grows as it comes. */
+      const hb = lm ? (() => { const per = 1.5 - 0.7 * near, ph = (t % per) / per; return gs(ph - 0.1, 0.045) + 0.65 * gs(ph - 0.3, 0.05); })() : 0, bsc = lm ? (1 + 0.55 * near) * (1 + 0.16 * hb) : 1;
+      c.save(); c.translate(ex, ey); c.scale(bsc, bsc); c.translate(-ex, -ey);
+      const p = lm ? 0.55 + 0.45 * hb : 0.65 + 0.35 * sin(t * (3 + 9 * come)), R = (70 + 60 * near) * u, g = c.createRadialGradient(ex, ey, 0, ex, ey, R); g.addColorStop(0, `rgba(255,70,50,${(0.18 + 0.32 * near) * p * (0.5 + 0.5 * come)})`); g.addColorStop(1, 'rgba(255,60,40,0)'); c.save(); c.fillStyle = g; c.beginPath(); c.arc(ex, ey, R, 0, TAU); c.fill();
       c.translate(ex, ey); c.globalAlpha = 0.55 + 0.4 * near; c.rotate(q.k === 'didi' ? q.a : 0); if (q.k === 'didi') this.spr('cl_didi', 62 * u); else this.amoebaMark(25 * u, t + q.id); c.rotate(q.k === 'didi' ? -q.a : 0);
-      const a = Math.atan2(sy, sx), L = 40 * u; c.fillStyle = `rgba(255,120,95,${0.5 + 0.4 * p})`; c.shadowColor = '#ff4030'; c.shadowBlur = 10; c.beginPath(); c.moveTo(cos(a) * (L + 12 * u), sin(a) * (L + 12 * u)); c.lineTo(cos(a + 0.35) * L, sin(a + 0.35) * L); c.lineTo(cos(a - 0.35) * L, sin(a - 0.35) * L); c.fill(); c.restore(); }
+      const a = Math.atan2(sy, sx), L = 40 * u; c.fillStyle = `rgba(255,120,95,${0.5 + 0.4 * p})`; c.shadowColor = '#ff4030'; c.shadowBlur = 10; c.beginPath(); c.moveTo(cos(a) * (L + 12 * u), sin(a) * (L + 12 * u)); c.lineTo(cos(a + 0.35) * L, sin(a + 0.35) * L); c.lineTo(cos(a - 0.35) * L, sin(a - 0.35) * L); c.fill(); c.restore(); c.restore(); }
   }
   /** Round 42 (Collins: "get rid of the shard ring that looks like UI. Make it organic: the membrane tearing, cytoplasm and food spilling
    *  out"): a hunter killed from behind tears open at its back, where you bit. The tear widens, its edges peel back as flaps, its amber
@@ -403,7 +537,8 @@ export class DeepView {
           warn = lg !== undefined ? (lg < DIDI.wind ? sm(lg / DIDI.wind) : 0) : q.t % 3 > 2.2 ? (q.t % 3 - 2.2) / 0.8 : 0, lunge = lg !== undefined ? (lg >= DIDI.wind && lg < DIDI.wind + DIDI.strike ? 1 - (lg - DIDI.wind) / DIDI.strike : 0) : q.t > 0 && q.t % 3 < 0.5 ? 1 - (q.t % 3) / 0.5 : 0;
         /* Round 42 (Collins: "the hunter visibly turning to chase me, so I can see it's dangerous"): a big one with you ahead of its mouth and
          * near is hunting you. It glows red round its body, its mouth flares, and its two girdles of cilia beat hard. Eased per hunter. */
-        let hunt = 0; { const me = this.me; if (me && r > 20 && !this.still && me.r < r * 1.25) { const dx = me.x - q.x, dy = me.y - q.y, dd = hypot(dx, dy) || 1, aim = (cos(q.a) * dx + sin(q.a) * dy) / dd; hunt = lg === undefined ? sm((aim - 0.35) / 0.5) * sm((480 - dd) / 180) : abs(lg - rest) < 1e-4 ? 0 : after ? 0.3 : lg < rest ? 1 : 0.55 + 0.45 * sm((aim - 0.3) / 0.5); }
+        let hunt = 0; { const me = this.me; if (me && r > 20 && !this.still && me.r < r * 1.25) { const dx = me.x - q.x, dy = me.y - q.y, dd = hypot(dx, dy) || 1, aim = (cos(q.a) * dx + sin(q.a) * dy) / dd; hunt = lg === undefined ? sm((aim - 0.35) / 0.5) * sm((480 - dd) / 180) : abs(lg - rest) < 1e-4 ? 0 : after ? 0.3 : lg < rest ? 1 : 0.55 + 0.45 * sm((aim - 0.3) / 0.5);
+            /* round 42: stalking you from farther off (deep.ts loom), it already glows and its cilia already beat hard */ if (q.loom) hunt = max(hunt, 0.7 * sm((860 - dd) / 420)); }
           const was = this.hunt.get(q) ?? 0; hunt = was + (hunt - was) * min(1, this.dt0 * 4); this.hunt.set(q, hunt); }
         /* Its body as it moves: a wind-up (it draws back, fat and short) before a lunge (long and thin). Round 42 (Collins: "each bite to hit
          * hard ... the hunter flinching"): a bite from behind jolts it forward, squashes it short and lets it spring back, and it is drawn a
@@ -417,8 +552,9 @@ export class DeepView {
         { const mx = r * 1.47, R = r * (0.42 + 0.35 * warn + 0.4 * hunt), p = 0.75 + 0.25 * sin(t * (6 + 8 * hunt)), g = c.createRadialGradient(mx, 0, 0, mx, 0, R); g.addColorStop(0, `rgba(255,80,50,${min(1, (0.5 + 0.45 * warn + 0.4 * hunt) * p)})`); g.addColorStop(1, 'rgba(255,60,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(mx, 0, R, 0, TAU); c.fill(); }
         c.globalAlpha = 1 - 0.4 * bit; this.spr('cl_didi', W); c.globalAlpha = 1;
         // Its two girdles of cilia, beating: faster and brighter while it hunts you.
-        { const f = 8 + 24 * hunt, L = r * (0.2 + 0.1 * hunt); c.strokeStyle = `rgba(255,236,200,${0.3 + 0.45 * hunt})`; c.lineWidth = r * 0.025 * this.lk; c.beginPath(); for (const gx of [-0.76, 0.39]) for (const sd of [-1, 1]) for (let i = 0; i < 8; i++) { const x = r * (gx + (i - 3.5) * 0.03), y = sd * r * (gx < 0 ? 0.76 : 0.7), b = 0.7 * sin(t * f - i * 0.8); c.moveTo(x, y); c.lineTo(x + sin(b) * L, y + sd * cos(b) * L); } c.stroke(); }
-        { const mx = r * 1.47; c.fillStyle = 'rgba(40,6,4,.85)'; c.beginPath(); c.ellipse(mx, 0, r * 0.07, r * 0.13 + r * 0.05 * max(warn, hunt), 0, 0, TAU); c.fill(); c.strokeStyle = `rgba(255,150,110,${min(1, 0.7 + 0.3 * max(warn, hunt))})`; c.lineWidth = this.lk * (1.2); c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.32, L = r * (0.16 + 0.1 * warn + 0.08 * hunt); c.beginPath(); c.moveTo(mx + cos(a) * r * 0.12, sin(a) * r * 0.16); c.lineTo(mx + cos(a) * (r * 0.12 + L), sin(a) * (r * 0.16 + L)); c.stroke(); } c.lineCap = 'butt'; }
+        { const f = 8 + 24 * hunt, L = r * (0.2 + 0.1 * hunt); c.strokeStyle = `rgba(255,236,200,${0.3 + 0.45 * hunt})`; c.lineWidth = r * 0.025 * this.lk; c.beginPath(); const nh = r > 20 ? 14 : 8; for (const gx of [-0.76, 0.39]) for (const sd of [-1, 1]) for (let i = 0; i < nh; i++) { const x = r * (gx + (i - (nh - 1) / 2) * 0.03 * 8 / nh), y = sd * r * (gx < 0 ? 0.76 : 0.7), b = 0.7 * sin(t * f - i * 0.8); c.moveTo(x, y); c.lineTo(x + sin(b) * L, y + sd * cos(b) * L); } c.stroke(); }
+        { const mx = r * 1.47; c.fillStyle = 'rgba(40,6,4,.85)'; c.beginPath(); c.ellipse(mx, 0, r * 0.07, r * 0.13 + r * 0.05 * max(warn, hunt), 0, 0, TAU); c.fill(); c.strokeStyle = `rgba(255,150,110,${min(1, 0.7 + 0.3 * max(warn, hunt))})`; c.lineWidth = this.lk * (1.2); c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.32, L = r * (0.16 + 0.1 * warn + 0.08 * hunt); c.beginPath(); c.moveTo(mx + cos(a) * r * 0.12, sin(a) * r * 0.16); c.lineTo(mx + cos(a) * (r * 0.12 + L), sin(a) * (r * 0.16 + L)); c.stroke(); } c.lineCap = 'butt';
+          /* round 42: the mouth ring glows while it hunts or stalks you: you always see which end bites */ if (hunt > 0.05) { const pp = 0.7 + 0.3 * sin(t * 7); c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,120,80,' + (0.75 * hunt * pp) + ')'; c.lineWidth = r * 0.05; c.beginPath(); c.ellipse(mx, 0, r * 0.13, r * 0.24, 0, 0, TAU); c.stroke(); c.restore(); } }
         if (ow < 0.2) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = (0.2 - ow) / 0.2 * 0.55; this.spr('cl_didi', W); c.restore(); }
         // The bite's pulse: a ring of light runs through its insides from the back where you bit it.
         if (ow < 0.5) { const kk = ow / 0.5; c.save(); c.beginPath(); c.ellipse(-r * 0.45, 0, r * 1.08, r * 0.8, 0, 0, TAU); c.clip(); c.globalCompositeOperation = 'lighter'; const R = r * (0.15 + 2.3 * kk), g = c.createRadialGradient(-r * 1.4, 0, R * 0.7, -r * 1.4, 0, R); g.addColorStop(0, 'rgba(255,220,160,0)'); g.addColorStop(0.75, `rgba(255,220,160,${0.5 * (1 - kk)})`); g.addColorStop(1, 'rgba(255,220,160,0)'); c.fillStyle = g; c.fillRect(-r * 2, -r, r * 4, r * 2); c.restore(); }
@@ -435,9 +571,9 @@ export class DeepView {
   /** Round 41 (Collins: "the flagella look pathetically small"): a flagellum as a real whip: thick where it grows out of the membrane, tapering to
    *  a fine tip, about 3.3 radii long (3.7 at II), its wave growing along it and running away from the body, so it pushes. Drawn from (x, y)
    *  along angle a, for a body of radius r; ph its beat. II has a darker core (the axoneme) and a stronger root, III fine hairs along it. */
-  flagellum(x: number, y: number, a: number, r: number, L: number, ph: number) {
+  flagellum(x: number, y: number, a: number, r: number, L: number, ph: number, amp = 1) {
     const c = this.c, n = 44, len = r * (L > 1 ? 3.7 : 3.3), w0 = r * (L > 1 ? 0.15 : 0.115), lam = r * 1.3, pts: [number, number][] = [], nrm: [number, number][] = [];
-    for (let i = 0; i <= n; i++) { const s = i / n, xx = s * len, A = r * 0.4 * min(1, s * 1.5) ** 1.3; pts.push([xx, A * sin(xx / lam * TAU - ph)]); }
+    for (let i = 0; i <= n; i++) { const s = i / n, xx = s * len, A = r * 0.4 * amp * min(1, s * 1.5) ** 1.3; pts.push([xx, A * sin(xx / lam * TAU - ph)]); }
     for (let i = 0; i <= n; i++) { const [x0, y0] = pts[max(0, i - 1)], [x1, y1] = pts[min(n, i + 1)], dx = x1 - x0, dy = y1 - y0, m = hypot(dx, dy) || 1; nrm.push([-dy / m, dx / m]); }
     const hw = (i: number) => { const s = i / n; return w0 * (1 - s) ** 0.85 + r * 0.012 + w0 * 0.8 * max(0, 1 - s * 8) ** 2; };
     const side = (k: number, to = n) => { c.beginPath(); for (let i = 0; i <= to; i++) { const [px, py] = pts[i], [nx, ny] = nrm[i], h = hw(i) * k; i ? c.lineTo(px + nx * h, py + ny * h) : c.moveTo(px + nx * h, py + ny * h); } };
@@ -477,17 +613,18 @@ export class DeepView {
     { const g = c.createRadialGradient(0, 0, 0, 0, 0, w * 0.6); g.addColorStop(0, 'rgba(255,60,80,.2)'); g.addColorStop(1, 'rgba(255,60,80,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, w * 0.6, w * 0.3, 0, 0, TAU); c.fill(); }
     for (let k = 0; k < n; k++) { const y = sin(k * 0.8 - t * 9) * r * 0.45; c.drawImage(i, k * sw, 0, sw + 1, i.naturalHeight, -w / 2 + k * w / n, -hh / 2 + y, w / n + 0.5, hh); } return true; }
   cell(d: Deep) {
-    const c = this.c, me = d.me, h = d.has, t = d.time, r = me.r; c.save(); c.translate(me.x, me.y);
+    const c = this.c, me = d.me, h = d.has, t = d.time; if (this.rcap > 0 && (me.r <= this.rcap || this.still)) this.rcap = 0; const r = this.rcap > 0 ? this.rcap : me.r; c.save(); c.translate(me.x, me.y);
     /* Round 42: the gulp of each swallow, and a warm glow while you eat a hunter's spill (Collins: "a big pile of food I can feel myself grow from"). */
     if (!this.still) { if (this.sw) c.scale(1 + this.sw, 1 + this.sw); if (this.fed > 0.01) { const f = min(1, this.fed), g = c.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 1.9); g.addColorStop(0, `rgba(255,200,110,${0.3 * f})`); g.addColorStop(1, 'rgba(255,190,100,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.9, 0, TAU); c.fill(); } }
     if (h.has('toxin')) { c.fillStyle = `rgba(190,90,255,${0.1 + 0.05 * sin(t * 3)})`; c.beginPath(); c.arc(0, 0, r * 1.5, 0, TAU); c.fill(); }
     if (me.wrap > 0) { c.strokeStyle = '#e6c8ff'; c.lineWidth = this.lk * (4); c.beginPath(); c.arc(0, 0, r + 14, -PI / 2, -PI / 2 + TAU * min(1, me.wrap / 2.2)); c.stroke(); }
     c.rotate(me.a);
-    if (this.split > 0) { this.split = max(0, this.split - this.dt0); this.dividing(d); c.restore(); return; }
+    if (this.split > 0) { this.split = max(0, this.split - this.dt0); this.dividing(d); c.restore(); /* round 42: she swims on at the size she split off at (the rules shrink a swollen cell to its new size over a second; drawn, it jumped back up to the swollen size and shrank) */ if (this.split <= 0 && d.stage === 1) this.rcap = me.r * 0.8; return; }
     const wob = d.stage && h.has('pseudo') ? 0.12 : d.stage ? 0.03 : 0.02, R = (a: number) => this.rad(a, r, t, wob), art = d.stage === 1 && !!pic('cl_me') && !!pic('cl_nucleus');
     /* Round 41 (Collins: the whip looked "pathetically small ... when you have multiple cell bodies I would allow for one for each, smaller for the
      * smaller bodies"): each colony mate beats its own whip, scaled to it and a little out of step, all trailing behind; yours under them. */
-    if (h.has('whip')) { const L = d.lv('whip'); for (let i = 1; i < d.cells; i++) { const a = PI + (i % 2 ? 1 : -1) * (0.5 + 0.45 * Math.ceil(i / 2) - 0.45), rr = art ? r * 0.8 : r * 0.82, q = art ? R(a) + rr * (0.82 + 0.45 * floor((i - 1) / 2)) : r * (1.5 + 0.35 * floor((i - 1) / 2)), x = cos(a) * q, y = sin(a) * q; this.flagellum(x - rr * 0.86, y, PI + 0.2 * Math.sign(y), rr, L, me.spin * 10 + i * 1.7); } this.flagellum(-R(PI) + r * 0.08, 0, PI, r, L, me.spin * 10); }
+    /* Round 42: the whip beats on deep.ts's stroke (each beat a push), throwing wider on the power stroke. */
+    if (h.has('whip')) { const L = d.lv('whip'), st0 = me.stroke !== undefined && d.stage === 1 && !this.still ? me.stroke : me.spin * 10, amp = me.stroke !== undefined && !this.still ? 1 + 0.28 * sin(me.stroke) : 1; for (let i = 1; i < d.cells; i++) { const a = PI + (i % 2 ? 1 : -1) * (0.5 + 0.45 * Math.ceil(i / 2) - 0.45), rr = art ? r * 0.8 : r * 0.82, q = art ? R(a) + rr * (0.82 + 0.45 * floor((i - 1) / 2)) : r * (1.5 + 0.35 * floor((i - 1) / 2)), x = cos(a) * q, y = sin(a) * q; this.flagellum(x - rr * 0.86, y, PI + 0.2 * Math.sign(y), rr, L, st0 + i * 1.7, amp); } this.flagellum(-R(PI) + r * 0.08, 0, PI, r, L, st0, amp); }
     /* Round 41 (Collins saw this as "a second pale ghost cell"): each colony cell that stayed is a whole painted cell joined to you by a bridge
      * of membrane, as a choanoflagellate rosette is, touching you behind; not a faint disc floating loose. */
     if (art) for (let i = 1; i < d.cells; i++) { const a = PI + (i % 2 ? 1 : -1) * (0.5 + 0.45 * Math.ceil(i / 2) - 0.45), rr = r * 0.8, q = R(a) + rr * (0.82 + 0.45 * floor((i - 1) / 2)), x = cos(a) * q, y = sin(a) * q, w = 0.05 * sin(t * 1.3 + i);
@@ -517,7 +654,7 @@ export class DeepView {
          * the upper left of the screen whichever way you face (a sheen, a glint, a bright rim on that side). */
         const sq = this.still ? 1 : this.sb.s, lx = cos(me.a) * -0.7 + sin(me.a) * -0.7, ly = -sin(me.a) * -0.7 + cos(me.a) * -0.7;
         c.save(); c.shadowColor = 'rgba(130,235,255,.5)'; c.shadowBlur = 22; c.fillStyle = 'rgba(4,24,30,.55)'; edge(1); c.fill(); c.restore();
-        c.save(); edge(1); c.clip(); { const cg = c.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 1.5); cg.addColorStop(0, 'rgba(60,140,150,.3)'); cg.addColorStop(1, 'rgba(110,200,205,.55)'); c.fillStyle = cg; c.fillRect(-r * 2, -r * 2, r * 4, r * 4); } c.save(); c.scale(sq, 1 / sq); this.spr('cl_me', r * 2.2); c.restore();
+        c.save(); edge(1); c.clip(); { const cg = c.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 1.5); cg.addColorStop(0, 'rgba(60,140,150,.3)'); cg.addColorStop(1, 'rgba(110,200,205,.55)'); c.fillStyle = cg; c.fillRect(-r * 2, -r * 2, r * 4, r * 4); } c.save(); c.scale(sq, 1 / sq); /* round 42: the cytoplasm turns slowly, carried round by its own streaming */ if (!this.still) c.rotate(this.vt * 0.045); this.spr('cl_me', r * 2.2); c.restore();
         const sg = c.createRadialGradient(lx * r * 0.6, ly * r * 0.6, 0, lx * r * 0.6, ly * r * 0.6, r); sg.addColorStop(0, 'rgba(235,255,255,.2)'); sg.addColorStop(1, 'rgba(235,255,255,0)'); c.fillStyle = sg; c.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 3.2);
         const dg = c.createRadialGradient(-lx * r * 0.7, -ly * r * 0.7, 0, -lx * r * 0.7, -ly * r * 0.7, r * 0.9); dg.addColorStop(0, 'rgba(0,18,24,.3)'); dg.addColorStop(1, 'rgba(0,18,24,0)'); c.fillStyle = dg; c.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 3.2); c.restore();
         const rg = c.createLinearGradient(lx * r, ly * r, -lx * r, -ly * r); rg.addColorStop(0, 'rgba(235,255,255,.95)'); rg.addColorStop(0.5, 'rgba(170,235,245,.55)'); rg.addColorStop(1, 'rgba(120,210,230,.35)'); c.strokeStyle = rg; c.lineWidth = this.lk * (2); edge(1); c.stroke();
@@ -528,29 +665,30 @@ export class DeepView {
       if (h.has('mouth')) { const L = d.lv('mouth'), fr = R(0); c.fillStyle = 'rgba(10,30,35,.8)'; c.beginPath(); c.moveTo(fr * 1.01, -r * 0.2); c.quadraticCurveTo(fr - r * 0.45, 0, fr * 1.01, r * 0.2); c.fill();
         if (L > 1) { c.strokeStyle = 'rgba(230,250,255,.5)'; c.lineWidth = this.lk * (0.9); for (let k = 0; k < 7; k++) { const y = (k - 3) * r * 0.07, b = sin(t * 12 - k * 0.9) * r * 0.08; c.beginPath(); c.moveTo(fr * 0.97, y * 1.4); c.lineTo(fr - r * 0.3 + b, y); c.stroke(); } }
         if (L > 2) { const p = (t * 0.5) % 1; c.fillStyle = 'rgba(10,30,35,.8)'; c.beginPath(); c.arc(-r * 0.93, r * 0.12, r * 0.07, 0, TAU); c.fill(); c.strokeStyle = `rgba(200,180,140,${0.6 * (1 - p)})`; c.lineWidth = this.lk * (1); c.beginPath(); c.arc(-r * 0.93 - p * 14, r * 0.12, 2 + p * 5, 0, TAU); c.stroke(); } }
-      const slo = !this.still; if (slo) { c.save(); c.translate(this.sb.sx, this.sb.sy); this.vacuoles(d, r); }
+      const slo = !this.still; if (slo) { c.save(); c.translate(this.sb.sx, this.sb.sy); this.alive(d, r); this.bags(d, r); } else this.alive(d, r);
       if (!art) {
       c.fillStyle = 'rgba(230,255,250,.35)'; for (let i = 0; i < 18; i++) { const a = i * 2.39 + t * 0.05 * (i % 3 - 1), q = r * (0.45 + 0.4 * ((i * 37) % 10) / 10); c.beginPath(); c.arc(cos(a) * q, sin(a) * q, 0.6 + (i % 3) * 0.4, 0, TAU); c.fill(); }
       c.strokeStyle = 'rgba(190,200,255,.28)'; c.lineWidth = this.lk * (1); for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(-r * 0.12, 0, r * (0.4 + i * 0.06), -0.9 + i * 0.3, 0.9 + i * 0.4); c.stroke(); }
       c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.ellipse(-r * 0.42, -r * 0.5, r * 0.28, r * 0.1, -0.6, 0, TAU); c.fill();
       }
-      if (art) { c.save(); c.translate(-r * 0.12, 0); c.rotate(t * 0.1); this.spr('cl_nucleus', r * 0.7); c.restore(); }
-      else { const nx = -r * 0.12, ng = c.createRadialGradient(nx - r * 0.1, -r * 0.1, 0, nx, 0, r * 0.33); ng.addColorStop(0, 'rgba(175,165,240,.75)'); ng.addColorStop(1, 'rgba(95,90,170,.6)'); c.fillStyle = ng; c.strokeStyle = 'rgba(205,200,255,.85)'; c.lineWidth = this.lk * (1.5); c.beginPath(); c.arc(nx, 0, r * 0.32, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = 'rgba(205,200,255,.35)'; c.lineWidth = this.lk * (0.8); c.beginPath(); c.arc(nx, 0, r * 0.28, 0, TAU); c.stroke();
+      const [nX, nY] = this.nucAt(r);
+      if (art) { c.save(); c.translate(nX, nY); c.rotate(t * 0.1); this.spr('cl_nucleus', r * 0.7); c.restore(); }
+      else { const nx = nX, ng = c.createRadialGradient(nx - r * 0.1, -r * 0.1, 0, nx, 0, r * 0.33); ng.addColorStop(0, 'rgba(175,165,240,.75)'); ng.addColorStop(1, 'rgba(95,90,170,.6)'); c.fillStyle = ng; c.strokeStyle = 'rgba(205,200,255,.85)'; c.lineWidth = this.lk * (1.5); c.beginPath(); c.arc(nx, 0, r * 0.32, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = 'rgba(205,200,255,.35)'; c.lineWidth = this.lk * (0.8); c.beginPath(); c.arc(nx, 0, r * 0.28, 0, TAU); c.stroke();
         c.strokeStyle = 'rgba(230,220,255,.35)'; c.beginPath(); for (let i = 0; i <= 16; i++) { const a = i * 1.9, q = r * 0.2 * ((i * 7) % 10) / 10; i ? c.lineTo(nx + cos(a) * q, sin(a) * q) : c.moveTo(nx + cos(a) * q, sin(a) * q); } c.stroke(); c.fillStyle = 'rgba(60,40,120,.8)'; c.beginPath(); c.arc(nx + r * 0.06, -r * 0.05, r * 0.08, 0, TAU); c.fill(); }
-      d.guests.forEach((g, i) => { const a = i * 2.1 + t * 0.4, q = r * 0.62; c.save(); c.translate(cos(a) * q, sin(a) * q); c.rotate(a * 2); if (g === 'mito') { c.shadowColor = '#d9a8ff'; c.shadowBlur = 8; this.mito(r * 0.14, t + i); c.shadowBlur = 0; } else if (g === 'chloro') { c.fillStyle = '#3ccf6a'; c.strokeStyle = '#b8ffc8'; c.lineWidth = this.lk * (1); c.beginPath(); c.ellipse(0, 0, r * 0.2, r * 0.12, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#1f7a3e'; for (let k = -2; k <= 2; k++) c.fillRect(k * r * 0.07 - r * 0.02, -r * 0.06, r * 0.04, r * 0.12); } else { c.strokeStyle = '#ffffff'; c.lineWidth = this.lk * (1.5); c.beginPath(); for (let k = 0; k <= 10; k++) { const x = -r * 0.2 + k * r * 0.04, y = sin(k * 1.4 + t * 8) * 3; k ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } c.restore(); });
+      if (slo) this.stream(d, r);
+      /* round 42: the mitochondria ride the streaming and jiggle as they go */ d.guests.forEach((g, i) => { const a = i * 2.1 + t * 0.4, q = r * 0.62, jx = sin(t * 9 + i * 3) * r * 0.014, jy = cos(t * 11.3 + i) * r * 0.014; c.save(); c.translate(cos(a) * q + jx, sin(a) * q + jy); c.rotate(a * 2 + 0.18 * sin(t * 5.3 + i)); if (g === 'mito') { c.shadowColor = '#d9a8ff'; c.shadowBlur = 8; this.mito(r * 0.14, t + i); c.shadowBlur = 0; } else if (g === 'chloro') { c.fillStyle = '#3ccf6a'; c.strokeStyle = '#b8ffc8'; c.lineWidth = this.lk * (1); c.beginPath(); c.ellipse(0, 0, r * 0.2, r * 0.12, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#1f7a3e'; for (let k = -2; k <= 2; k++) c.fillRect(k * r * 0.07 - r * 0.02, -r * 0.06, r * 0.04, r * 0.12); } else { c.strokeStyle = '#ffffff'; c.lineWidth = this.lk * (1.5); c.beginPath(); for (let k = 0; k <= 10; k++) { const x = -r * 0.2 + k * r * 0.04, y = sin(k * 1.4 + t * 8) * 3; k ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } c.restore(); });
       if (h.has('eyespot')) { const L = d.lv('eyespot'), ex = r * 0.6, ey = -r * 0.3;
         if (L > 2) { c.fillStyle = 'rgba(20,10,30,.85)'; c.beginPath(); c.arc(ex - r * 0.05, ey, r * 0.17, PI * 0.5, PI * 1.5); c.fill(); c.fillStyle = 'rgba(220,250,255,.35)'; c.strokeStyle = 'rgba(240,255,255,.95)'; c.lineWidth = this.lk * (1.2); c.beginPath(); c.ellipse(ex + r * 0.12, ey, r * 0.09, r * 0.13, 0, 0, TAU); c.fill(); c.stroke(); }
         if (L > 1) { c.strokeStyle = 'rgba(150,210,255,.95)'; c.lineWidth = this.lk * (2.2); c.beginPath(); c.arc(ex - r * 0.02, ey, r * 0.15, PI * 0.55, PI * 1.45); c.stroke(); }
         c.fillStyle = '#ff3b3b'; c.shadowColor = '#ff3b3b'; c.shadowBlur = 10; c.beginPath(); c.arc(ex, ey, r * (L > 2 ? 0.07 : 0.1), 0, TAU); c.fill(); c.shadowBlur = 0; }
-      if (h.has('vacuole')) { const L = d.lv('vacuole'); for (const [vx, vy, o] of (L > 2 ? [[-0.55, 0.35, 0], [0.3, 0.55, PI]] : [[-0.55, 0.35, 0]]) as [number, number, number][]) { const p = 0.6 + 0.4 * sin(t * 2 + o), x = vx * r, y = vy * r; c.strokeStyle = `rgba(200,240,255,${0.55 * p})`; c.lineWidth = this.lk * (1.4); c.beginPath(); c.arc(x, y, r * 0.13 * p, 0, TAU); c.stroke();
-        if (L > 1) { c.strokeStyle = `rgba(210,245,255,${0.45 + 0.4 * (1 - p)})`; c.lineWidth = this.lk * (1.6); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.3; c.beginPath(); c.moveTo(x + cos(a) * r * 0.15, y + sin(a) * r * 0.15); c.lineTo(x + cos(a) * r * 0.34, y + sin(a) * r * 0.34); c.stroke(); } } } }
+      /* round 42: the contractile vacuole is drawn always, in alive(); the part makes it bigger and quicker */
       if (h.has('darts')) { const L = d.lv('darts'), ready = 1 - max(0, me.cool) / d.reload, n = L > 1 ? 7 : 5;
         // The stinging capsules, docked along your front. They empty when you fire and fill again one by one: the reload, seen.
         for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 0.16, full = ready >= (i + 1) / n, x = cos(a) * r * 0.82, y = sin(a) * r * 0.82; c.save(); c.translate(x, y); c.rotate(a);
           c.fillStyle = full ? 'rgba(250,226,190,.7)' : 'rgba(250,226,190,.12)'; c.strokeStyle = 'rgba(150,95,60,.6)'; c.lineWidth = this.lk * (0.7); c.beginPath(); c.ellipse(0, 0, r * (L > 2 ? 0.11 : 0.08), r * 0.04, 0, 0, TAU); c.fill(); c.stroke();
           if (L > 2 && full) { c.strokeStyle = 'rgba(120,60,140,.9)'; c.beginPath(); for (let k = 0; k <= 8; k++) { const xx = -r * 0.08 + k * r * 0.02, yy = (k % 2 ? 1 : -1) * r * 0.025; k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); } c.restore(); } }
       if (h.has('pseudo') && d.lv('pseudo') > 1) { c.strokeStyle = 'rgba(255,190,210,.45)'; c.lineWidth = this.lk * (0.8); for (let k = 0; k < 14; k++) { const a = (k - 6.5) * 0.09, q = r * (0.78 + 0.12 * ((k * 7) % 3) / 2); c.beginPath(); c.moveTo(cos(a) * q, sin(a) * q); c.lineTo(cos(a + 0.18) * r * 0.97, sin(a + 0.18) * r * 0.97); c.moveTo(cos(a) * q, sin(a) * q); c.lineTo(cos(a - 0.15) * r * 0.97, sin(a - 0.15) * r * 0.97); c.stroke(); }
-        if (d.lv('pseudo') > 2) { const fx = -r * 0.15, fy = r * 0.5; /* lysosomes */ c.strokeStyle = 'rgba(200,240,255,.5)'; c.lineWidth = this.lk * (1); c.beginPath(); c.arc(fx, fy, r * 0.14, 0, TAU); c.stroke(); c.fillStyle = '#ffd25a'; for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + t * 0.6, q = r * (0.2 + 0.06 * sin(t * 2 + k)); c.beginPath(); c.arc(fx + cos(a) * q, fy + sin(a) * q, r * 0.035, 0, TAU); c.fill(); } } }
+        /* round 42: lysosomes are drawn in bags(), fusing with each meal */ }
       if (slo) c.restore();
     }
     if (me.hurt > 0) { c.fillStyle = `rgba(255,60,60,${me.hurt * 0.4})`; this.memb(r, t, wob, 1); c.fill(); }
@@ -589,9 +727,14 @@ export class DeepView {
     // What you have, low right.
     c.textAlign = 'right'; c.font = `${14 * u}px Georgia, serif`; const names = [...d.has].map((k) => [...INVENT[0], ...INVENT[1]].find((i) => i.key === k)!.name + ['', '', ' II', ' III'][d.lv(k)]), inner = d.guests.length ? [`Inside: ${d.guests.map((g) => ({ mito: 'mitochondrion', chloro: 'chloroplast', spiro: 'spirochete' })[g]).join(', ')}`] : []; [...names, ...inner].forEach((n, i, a) => { c.fillStyle = 'rgba(232,220,192,.75)'; c.fillText(n, W - 30 * u, H - 34 * u - (a.length - 1 - i) * 20 * u); });
     // One line of what to do, and news.
-    c.textAlign = 'center'; c.font = `${16 * u}px Georgia, serif`; c.fillStyle = 'rgba(232,220,192,.8)'; c.fillText(this.tip(d), W / 2, H - 34 * u);
+    /* Round 42 (Collins: text "sat on the play ... the long help line at the bottom never went away"): the help line shows for the first 30 s
+     * of a stage, and again only when it says something new (a big hunter's first approach, the first time you are full, the way out
+     * opening, a parasite stuck to you), then fades. */
+    if (this.pst2 !== d.stage || this.tipD !== d) { if (this.tipD !== d) this.seen.clear(); this.tipD = d; this.pst2 = d.stage; this.tipT = 30; this.tipS = ''; } if (d.open && !this.wasOpen) { this.tipT = max(this.tipT, 12); this.tipS = ''; } this.wasOpen = d.open;
+    const stuck = d.stage === 0 && d.things.some((q) => q.stuck); this.tipT -= dt; if (this.tipT <= 0) this.tipS = ''; this.tipA += ((this.tipT > 0 || stuck ? 1 : 0) - this.tipA) * min(1, dt * 2.5);
+    if (this.tipA > 0.01) { c.textAlign = 'center'; c.font = `${16 * u}px Georgia, serif`; c.fillStyle = `rgba(232,220,192,${0.8 * this.tipA})`; c.fillText(stuck || !this.tipS ? this.tip(d) : this.tipS, W / 2, H - 34 * u); }
     this.popUp(d, dt, u);
-    if (this.sayT > 0) { this.sayT -= dt; c.globalAlpha = min(1, this.sayT); c.font = `600 ${22 * u}px Georgia, serif`; c.fillStyle = '#fff4d8'; c.fillText(this.say, W / 2, this.pops.length ? H * 0.17 + 168 * u : H * 0.19); }
+    /* the news lines sit under the title and its bar, small, clear of the cell in the middle */ if (this.sayT > 0) { this.sayT -= dt; c.globalAlpha = min(1, this.sayT); c.font = `600 ${18 * u}px Georgia, serif`; c.fillStyle = '#fff4d8'; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 6 * u; c.fillText(this.say, W / 2, by + (d.stage ? 64 : 72) * u); c.shadowBlur = 0; }
     c.restore();
   }
   /** First life's goal, seen: three purple bacteria (round 41: it was ten), lit as they are eaten. */
@@ -607,11 +750,13 @@ export class DeepView {
   }
   /** Round 39: the moment a part's genes are taken. A card drops in at the top: the part drawn on a cell, what it is, and why you got it. */
   popUp(d: Deep, dt: number, u: number) {
-    const p = this.pops[0]; if (!p) return; p.t += dt; const L = 4.6; if (p.t > L) { this.pops.shift(); return; } const c = this.c, W = this.cv.width, H = this.cv.height, k = min(1, p.t / 0.35, (L - p.t) / 0.4), w = 560 * u, h = 132 * u, x = W / 2 - w / 2, y = H * 0.17 - (1 - k) * 60 * u, s = SOURCE[p.from]!;
-    c.save(); c.globalAlpha = max(0, k); c.fillStyle = 'rgba(8,34,40,.94)'; c.strokeStyle = '#ffe680'; c.lineWidth = 2 * u; c.beginPath(); c.roundRect(x, y, w, h, 12 * u); c.fill(); c.stroke();
-    c.save(); c.beginPath(); c.roundRect(x + 8 * u, y + 8 * u, h - 16 * u, h - 16 * u, 8 * u); c.clip(); c.fillStyle = '#0d3a42'; c.fillRect(x, y, h, h); this.mini(d, new Set([p.part]), { [p.part]: p.lv }, x + h / 2, y + h / 2, 40 * u * (1 + 0.06 * sin(p.t * 6))); c.restore();
-    c.textAlign = 'left'; c.fillStyle = '#ffe680'; c.font = `600 ${13 * u}px Georgia, serif`; c.fillText(p.lv > 1 ? 'A BETTER PART' : 'A NEW PART', x + h + 4 * u, y + 28 * u); c.fillStyle = '#fff4d8'; c.font = `600 ${22 * u}px Georgia, serif`; c.fillText(partName(p.part, p.lv), x + h + 4 * u, y + 56 * u);
-    c.fillStyle = '#e8dcc0'; c.font = `${15 * u}px Georgia, serif`; c.fillText(`You ate ${p.n} ${s.many}, and kept their genes for ${p.lv > 1 ? 'better ' : ''}${s.what[p.part]}.`, x + h + 4 * u, y + 84 * u); c.fillStyle = '#9ff0ff'; c.fillText('Fit it on your cell when you next divide.', x + h + 4 * u, y + 108 * u); c.restore();
+    /* Round 42 (Collins: the card was "drawn over the cell itself"): it slides in at the top right, out of the middle of the play. */
+    const p = this.pops[0]; if (!p) return; p.t += dt; const L = 4.6; if (p.t > L) { this.pops.shift(); return; } const c = this.c, W = this.cv.width, k = min(1, p.t / 0.35, (L - p.t) / 0.4), w = 470 * u, h = 112 * u, tx0 = h + 2 * u, x = W - w - 28 * u + (1 - k) * 80 * u, y = 24 * u, s = SOURCE[p.from]!;
+    c.save(); c.font = `${13 * u}px Georgia, serif`; const body = `You ate ${p.n} ${s.many}, and kept their genes for ${p.lv > 1 ? 'better ' : ''}${s.what[p.part]}.`, lines: string[] = []; let cur = ''; for (const wd of body.split(' ')) { const tr = cur ? cur + ' ' + wd : wd; if (c.measureText(tr).width > w - tx0 - 14 * u && cur) { lines.push(cur); cur = wd; } else cur = tr; } if (cur) lines.push(cur); const hh = max(h, 72 * u + lines.length * 17 * u + 22 * u);
+    c.globalAlpha = max(0, k); c.fillStyle = 'rgba(8,34,40,.94)'; c.strokeStyle = '#ffe680'; c.lineWidth = 2 * u; c.beginPath(); c.roundRect(x, y, w, hh, 12 * u); c.fill(); c.stroke();
+    c.save(); c.beginPath(); c.roundRect(x + 8 * u, y + 8 * u, h - 16 * u, h - 16 * u, 8 * u); c.clip(); c.fillStyle = '#0d3a42'; c.fillRect(x, y, h, h); this.mini(d, new Set([p.part]), { [p.part]: p.lv }, x + h / 2, y + h / 2, 34 * u * (1 + 0.06 * sin(p.t * 6))); c.restore();
+    c.textAlign = 'left'; c.fillStyle = '#ffe680'; c.font = `600 ${12 * u}px Georgia, serif`; c.fillText(p.lv > 1 ? 'A BETTER PART' : 'A NEW PART', x + tx0, y + 26 * u); c.fillStyle = '#fff4d8'; c.font = `600 ${20 * u}px Georgia, serif`; c.fillText(partName(p.part, p.lv), x + tx0, y + 52 * u);
+    c.fillStyle = '#e8dcc0'; c.font = `${13 * u}px Georgia, serif`; lines.forEach((l, i) => c.fillText(l, x + tx0, y + 76 * u + i * 17 * u)); c.fillStyle = '#9ff0ff'; c.fillText('Fit it on your cell when you next divide.', x + tx0, y + 76 * u + lines.length * 17 * u + 4 * u); c.restore();
   }
   /** A cell drawn with only these parts, at (x, y) on the screen with radius R: the pop's picture and the fitting screen's. */
   mini(d: Deep, has: Set<DeepPart>, lvs: Partial<Record<DeepPart, number>>, x: number, y: number, R: number, cells = 1) {
@@ -625,7 +770,11 @@ export class DeepView {
     c.strokeStyle = `rgba(250,230,255,${0.75 * a})`; c.lineWidth = max(0.8, r * 0.09); c.beginPath(); for (let i = 0; i <= 18; i++) { const x = -w * 0.78 + i * w * 1.56 / 18, y = (i % 2 ? 1 : -1) * h * 0.55 * (1 - (2 * i / 18 - 1) ** 4) + sin(t * 2 + i) * r * 0.03; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
     c.fillStyle = `rgba(255,255,255,${0.35 * a})`; c.beginPath(); c.ellipse(-w * 0.35, -h * 0.45, w * 0.3, h * 0.16, -0.15, 0, TAU); c.fill();
   }
-  tell(s: string, t = 4) { this.say = s; this.sayT = t; }
+  /** Round 42: news that comes while a division is being seen waits until you swim out of it ("You came out of it bigger" was said while you were still one cell). */
+  private held: [string, number] | null = null;
+  /** Round 42: the radius you are drawn at just after a division (0 when it is me.r). */
+  rcap = 0;
+  tell(s: string, t = 4) { if (this.split > 0 || (this.grew && this.grew.at < 0)) { this.held = [s, t]; return; } this.say = s; this.sayT = t; }
   tip(d: Deep) {
     if (d.stage === 0) return d.ending > 0 ? '' : d.things.some((q) => q.stuck) ? 'A parasite strand is stuck to you, eating your letters. Dash (click) to shake it off.' : d.purples ? 'Eat the purple bacteria. Something happens on the third.' : 'Swim into the glowing purple bacteria to eat them. Watch out: red strands stick, bigger bubbles take your fat.';
     return d.open ? 'A cell of your own kind glows nearby. Hold against it: you fuse, half of each, mixed. Until now every daughter was a copy.' : 'Swallow what is smaller than you. What you eat gives you its genes. Ringed hunters bite with their front: get behind one and eat it.';
