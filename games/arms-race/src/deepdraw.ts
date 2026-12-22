@@ -31,7 +31,13 @@ export class DeepView {
   sb = { off: new Float32Array(NS), vel: new Float32Array(NS), s: 1, la: 0, sx: 0, sy: 0, svx: 0, svy: 0 };
   /** Round 40 (Collins: "an effect on eating as a cell like a tiny indent then it takes it in more like a macrophage would"): what is being
    *  engulfed, in your own frame (a: its angle off your heading; T: seconds it takes, longer for bigger food), and the food vacuoles inside. */
-  eats: { k: Thing; a: number; t: number; T: number }[] = []; fv: { k: Thing; a: number; d: number; t: number; x?: number; y?: number }[] = [];
+  eats: { k: Thing; a: number; t: number; T: number }[] = []; fv: { k: Thing; a: number; d: number; t: number; x?: number; y?: number; n?: number }[] = [];
+  /** Round 41 (Collins: eating a kill's spill "fills your cell with many small coloured clouds, which is busy"): spill bits swallowed within a
+   *  second of each other join one shared meal bag, one amber cloud that grows as you eat (n: how many bits it holds). */
+  private bag: { f: DeepView['fv'][number]; at: number } | null = null;
+  fvAdd(k: Thing, a: number) { const tm = this.dref?.time ?? 0, spill = this.since < 8 && (k.k === 'fat' || k.k === 'base');
+    if (spill && this.bag && tm - this.bag.at < 1 && this.fv.includes(this.bag.f)) { const f = this.bag.f; f.n = (f.n ?? 1) + 1; f.k = { ...f.k, r: min(f.k.r + k.r * 0.3, 14) }; f.t = min(f.t, 0.5); this.bag.at = tm; return; }
+    if (!spill && k.k === 'base' && this.fv.length >= 8) return; const f = { k: spill ? { ...k, k: 'fat' as Kind } : k, a, d: 0.42, t: 0, n: spill ? 1 : undefined }; this.fv.push(f); if (spill) this.bag = { f, at: tm }; }
   /** Drawing a picture (the fitting screen, the unlock card): a still, round cell with nothing being eaten. */
   still = false; private me: Deep['me'] | null = null;
   /** What is being swallowed (pulled in and shrinking), and what is being digested inside you (little bubbles that fade). */
@@ -109,10 +115,10 @@ export class DeepView {
     const o = b.off.slice(); for (let i = 0; i < NS; i++) b.off[i] = o[i] + b.vel[i] * dt + 0.18 * ((o[(i + 1) % NS] + o[(i + NS - 1) % NS]) / 2 - o[i]);
     const ca = cos(-me.a), sa = sin(-me.a), lx = me.vx * ca - me.vy * sa, ly = me.vx * sa + me.vy * ca, tx = -lx * 0.035, ty = -ly * 0.035 + w * r * 0.06;
     b.svx += ((tx - b.sx) * 40 - b.svx * 4) * dt; b.svy += ((ty - b.sy) * 40 - b.svy * 4) * dt; b.sx = cl(b.sx + b.svx * dt, -r * 0.18, r * 0.18); b.sy = cl(b.sy + b.svy * dt, -r * 0.18, r * 0.18);
-    this.eats = this.eats.filter((e) => { e.t += dt; if (e.t < e.T) return true; if (e.k.k !== 'base' || this.fv.length < 8) this.fv.push({ k: e.k, a: e.a, d: 0.42, t: 0 }); return false; }); this.fv = this.fv.filter((f) => (f.t += dt) < 3.6);
+    this.eats = this.eats.filter((e) => { e.t += dt; if (e.t < e.T) return true; this.fvAdd(e.k, e.a); return false; }); this.fv = this.fv.filter((f) => (f.t += dt) < 3.6);
     /* Round 41 (Collins: "seven meals at once turns into one warm smear"): each meal digesting keeps its own place in the cytoplasm: bags push
      * each other apart, keep off the nucleus and inside the membrane, and all drift slowly round together. Positions in radii. */
-    { const n = this.fv.length, sc = min(1, Math.sqrt(4 / max(1, n))), br = (f: { k: Thing; t: number }) => ((min(r * 0.28, f.k.r * 1.35) + 2) * (1 - 0.5 * f.t / 3.6) * sc) / r;
+    { const n = this.fv.length, sc = min(1, Math.sqrt(4 / max(1, n))), br = (f: { k: Thing; t: number; n?: number }) => ((min(r * (0.28 + 0.03 * min(6, (f.n ?? 1) - 1)), f.k.r * 1.35) + 2) * (1 - 0.5 * f.t / 3.6) * sc) / r;
       for (const f of this.fv) if (f.x === undefined) { f.x = cos(f.a) * f.d; f.y = sin(f.a) * f.d; }
       for (let it = 0; it < 3; it++) for (let i = 0; i < n; i++) { const A = this.fv[i], ra = br(A); let ax = A.x!, ay = A.y!;
         for (let j = 0; j < n; j++) { if (j === i) continue; const B = this.fv[j], dx = ax - B.x!, dy = ay - B.y!, dd = hypot(dx, dy) || 1e-3, want = (ra + br(B)) * 1.12; if (dd < want) { const m = (want - dd) * 0.25; ax += dx / dd * m; ay += dy / dd * m; } }
@@ -130,7 +136,7 @@ export class DeepView {
     /* Round 40 (Collins: "the orange marbles inside the cell should look like food being broken down: soft, translucent, shrinking and fading
      * as it digests, maybe drifting in the cytoplasm"): a meal is seen whole only for a moment (a living cell eaten, fading fast); then it is a
      * soft cloud of its own colour in a thin bag, breaking into crumbs that drift apart, shrink and fade as the bag closes in. */
-    const c = this.c, t = d.time, sc = min(1, Math.sqrt(4 / max(1, this.fv.length))); for (const f of this.fv) { const k = f.t / 3.6, x = ((f.x ?? cos(f.a) * f.d) + 0.03 * sin(t * 0.9 + f.k.id * 2)) * r, y = ((f.y ?? sin(f.a) * f.d) + 0.03 * cos(t * 0.8 + f.k.id)) * r, R0 = (min(r * 0.28, f.k.r * 1.35) + 2) * sc, R = R0 * (1 - 0.5 * k), j = frac(f.k.id * 0.618 + 0.3) - 0.5, [c0, g0, b0] = this.tint(f.k), cr = cl(Math.round(c0 + j * 60), 0, 255), cg = cl(Math.round(g0 - j * 40), 0, 255), cb = cl(Math.round(b0 + j * 70), 0, 255), fa = (1 - k) ** 1.2, edge = sm(f.t / 0.35);
+    const c = this.c, t = d.time, sc = min(1, Math.sqrt(4 / max(1, this.fv.length))); for (const f of this.fv) { const k = f.t / 3.6, x = ((f.x ?? cos(f.a) * f.d) + 0.03 * sin(t * 0.9 + f.k.id * 2)) * r, y = ((f.y ?? sin(f.a) * f.d) + 0.03 * cos(t * 0.8 + f.k.id)) * r, R0 = (min(r * (0.28 + 0.03 * min(6, (f.n ?? 1) - 1)), f.k.r * 1.35) + 2) * sc, R = R0 * (1 - 0.5 * k), j = frac(f.k.id * 0.618 + 0.3) - 0.5, [c0, g0, b0] = this.tint(f.k), cr = cl(Math.round(c0 + j * 60), 0, 255), cg = cl(Math.round(g0 - j * 40), 0, 255), cb = cl(Math.round(b0 + j * 70), 0, 255), fa = (1 - k) ** 1.2, edge = sm(f.t / 0.35);
       c.save(); c.translate(x, y);
       if (f.k.k !== 'fat' && f.k.k !== 'base' && k < 0.3) { c.save(); c.globalAlpha = (1 - k / 0.3) * 0.6; const s2 = (R / max(1, f.k.r)) * 0.7; c.scale(s2, s2); c.translate(-f.k.x, -f.k.y); this.thing(f.k, d); c.restore(); }
       { const g = c.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(${cr},${cg},${cb},${0.72 * fa})`); g.addColorStop(0.6, `rgba(${cr},${cg},${cb},${0.4 * fa})`); g.addColorStop(1, `rgba(${cr},${cg},${cb},${0.06 * fa})`); c.fillStyle = g; this.blob(R * 1.08, R * 1.08, t, f.k.id, 0.07); c.fill(); }
@@ -150,7 +156,7 @@ export class DeepView {
   /** What happened in the cell's world, drawn. */
   hear(e: DeepEv) {
     switch (e.k) {
-      case 'eat': { const me = this.me; if (me) { const k: Thing = { id: -1 - floor(random() * 999), k: e.kind, x: 0, y: 0, vx: 0, vy: 0, a: random() * 7, r: e.r, hp: 1, t: 0, got: 0, stuck: false, c: e.c }; if (this.eats.length < 7) this.eats.push({ k, a: adiff(Math.atan2(e.y - me.y, e.x - me.x), me.a), t: 0, T: 0.45 + 1.1 * min(1, e.r / me.r) }); else this.fv.push({ k, a: random() * TAU, d: 0.42, t: 0 }); } } for (let i = 0; i < 3; i++) this.fx.push({ x: e.x, y: e.y, t: 0, k: 'spark', c: e.kind === 'base' ? LETTER[floor(random() * 4)] : '#fff2c0', r: random() * TAU });
+      case 'eat': { const me = this.me; if (me) { const k: Thing = { id: -1 - floor(random() * 999), k: e.kind, x: 0, y: 0, vx: 0, vy: 0, a: random() * 7, r: e.r, hp: 1, t: 0, got: 0, stuck: false, c: e.c }; if (this.eats.length < 7) this.eats.push({ k, a: adiff(Math.atan2(e.y - me.y, e.x - me.x), me.a), t: 0, T: 0.45 + 1.1 * min(1, e.r / me.r) }); else this.fvAdd(k, random() * TAU); } } for (let i = 0; i < 3; i++) this.fx.push({ x: e.x, y: e.y, t: 0, k: 'spark', c: e.kind === 'base' ? LETTER[floor(random() * 4)] : '#fff2c0', r: random() * TAU });
         /* Round 42: every swallow is a little gulp; the spill of a kill a big one, and you glow warm while you eat it (Collins: "a big pile of food I can feel myself grow from"). */
         if (e.kind !== 'didi' || e.r < 20) { const spill = this.since < 8; this.swv += spill ? 1.5 : 0.45; if (spill) this.fed = min(1.4, this.fed + 0.35); } break;
       /* Round 41: a big hunter eaten from behind bursts; it is not swallowed whole (the 'eat' just before it is taken back off). Round 42: it
@@ -158,7 +164,7 @@ export class DeepView {
       case 'kill': { this.eats = this.eats.filter((x) => !(x.k.k === 'didi' && x.k.r === e.r)); const me = this.me; let ox = 0, oy = 0, bd = 12; for (const o of this.doff.values()) { const n = hypot(o.x - e.x, o.y - e.y); if (n < bd) { bd = n; ox = o.dx; oy = o.dy; } } this.doff.clear();
         /* Round 41: knocked off your mouth by the last bite, and your front wraps where it was (a dent, then the membrane flows back). */
         const away = me ? Math.atan2(e.y + oy - me.y, e.x + ox - me.x) : 0, ba = e.a ?? away; let push = e.r * 0.6; if (me) { const bx0 = e.x + ox, by0 = e.y + oy, dd = hypot(bx0 - me.x, by0 - me.y), ph = Math.atan2(me.y - by0, me.x - bx0) - ba, ext = 1 / Math.sqrt((cos(ph) / (e.r * 1.62)) ** 2 + (sin(ph) / (e.r * 0.88)) ** 2); push = max(push, me.r * 1.35 + ext - dd + e.r * 0.15); }
-        /* and it keeps going, a little faster than you were swimming into it, so you do not swim through it */ const vd = me ? max(0, me.vx * cos(away) + me.vy * sin(away)) * 1.1 + 50 : 50;
+        /* and it keeps going, a little faster than you were swimming into it, so you do not swim through it */ const vd = me ? max(0, me.vx * cos(away) + me.vy * sin(away)) * 1.25 + 70 : 70;
         this.bursts.push({ x: e.x + ox, y: e.y + oy, r: e.r, t: 0, a: ba, s: random() * 9, px: cos(away) * push, py: sin(away) * push, vd });
         if (me) { const la = adiff(away, me.a); for (let i = 0; i < NS; i++) { const dd = adiff(i / NS * TAU, la); this.sb.vel[i] += me.r * (-9 * gs(dd, 0.45) + 4 * gs(abs(dd) - PI, 0.8)); } } this.punch = max(this.punch, 0.7); this.shake = 9; this.since = 0; this.swv += 1.2; break; }
       case 'hurt': { this.fx.push({ x: e.x, y: e.y, t: 0, k: 'hurt', c: '#ff5050', r: 0 }); this.shake = 10; this.punch = 1; const me = this.me, d = this.dref; if (!me) break;
@@ -275,7 +281,7 @@ export class DeepView {
    *  body, the flaps and the grains, drawn over you. No rings, no arcs. */
   burst(dt: number, under: boolean) {
     const c = this.c, T = 2.8; if (under) this.bursts = this.bursts.filter((b) => (b.t += dt) < T);
-    for (const b of this.bursts) { const R = b.r, tt = b.t, k = tt / T, bx = -R * 1.4, open = sm(tt / 0.5), sag = sm((tt - 0.2) / 1.3); const kp = 1 - (1 - min(1, tt / 0.14)) ** 3, pl = hypot(b.px, b.py) || 1, dr = b.vd * (1 - Math.exp(-tt * 1.2)) / 1.2, wx = b.x + b.px * kp + b.px / pl * dr, wy = b.y + b.py * kp + b.py / pl * dr, me = this.me, near = me ? 1 - cl((hypot(me.x - wx, me.y - wy) - me.r * 0.6) / (R * 1.7), 0, 1) : 0;
+    for (const b of this.bursts) { const R = b.r, tt = b.t, k = tt / T, bx = -R * 1.4, open = sm(tt / 0.5), sag = sm((tt - 0.2) / 1.3); const kp = 1, pl = hypot(b.px, b.py) || 1, dr = b.vd * (1 - Math.exp(-tt * 0.6)) / 0.6, wx = b.x + b.px * kp + b.px / pl * dr, wy = b.y + b.py * kp + b.py / pl * dr, me = this.me, near = me ? 1 - cl((hypot(me.x - wx, me.y - wy) - me.r * 0.6) / (R * 1.7), 0, 1) : 0;
       c.save(); c.translate(wx, wy); c.rotate(b.a);
       if (under) { // The cloud: soft amber puffs, most pouring out of the tear behind, some seeping all round, slowing as they spread.
         for (let i = 0; i < 14; i++) { const sd = i * 2.399 + b.s, back = i % 4 !== 0, ang = back ? PI + sin(sd) * 1.05 : sd, sp = (0.6 + 0.7 * frac(sd * 3.7)) * R * (back ? 2.2 : 1.2), q = sp * (1 - Math.exp(-tt * 1.9)), x0 = back ? bx * 0.85 : -R * 0.45, x = x0 + cos(ang) * q, y = sin(ang) * q * 0.9, rr = R * (0.3 + 0.7 * sm(tt / 1.8)) * (0.6 + 0.6 * frac(sd * 5.1)), a = 0.32 * sm(tt / 0.25) * (1 - sm((tt - 0.5) / 1.9));
@@ -449,15 +455,18 @@ export class DeepView {
      * painted lipid vesicle (tools/art/cells.cjs, cl_proto), over a dark lens, lit at the rim, with a faint inner layer. */
     const c = this.c, shape = () => { if (path) path(); else { c.beginPath(); c.arc(0, 0, r, 0, TAU); } };
     c.save(); c.shadowColor = 'rgba(130,235,255,.45)'; c.shadowBlur = 18; c.fillStyle = 'rgba(4,24,30,.5)'; shape(); c.fill(); c.restore();
-    if (pic('cl_proto')) { c.save(); shape(); c.clip(); this.spr('cl_proto', r * 2.16); if (col !== '#ffc860') { c.fillStyle = 'rgba(255,150,100,.16)'; c.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4); } c.restore(); }
+    if (pic('cl_proto')) { const sq = path && !this.still ? this.sb.s : 1; c.save(); shape(); c.clip(); c.save(); c.scale(sq, 1 / sq); this.spr('cl_proto', r * 2.4); c.restore(); if (col !== '#ffc860') { c.fillStyle = 'rgba(255,150,100,.16)'; c.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4); } c.restore(); }
     else { const g = c.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r); g.addColorStop(0, 'rgba(220,250,255,.22)'); g.addColorStop(0.85, 'rgba(120,200,215,.08)'); g.addColorStop(1, 'rgba(200,245,255,.35)'); c.fillStyle = g; shape(); c.fill(); }
-    c.strokeStyle = 'rgba(215,250,255,.8)'; c.lineWidth = this.lk * (1.8); shape(); c.stroke(); c.save(); c.scale(0.9, 0.9); c.strokeStyle = 'rgba(200,245,255,.22)'; c.lineWidth = this.lk * (1.2); shape(); c.stroke(); c.restore();
+    c.strokeStyle = 'rgba(215,250,255,.8)'; c.lineWidth = this.lk * (1.8); shape(); c.stroke(); c.save(); c.scale(0.9, 0.9); c.strokeStyle = 'rgba(200,245,255,.12)'; c.lineWidth = this.lk * (1); shape(); c.stroke(); c.restore();
     // The strand: RNA as a coiled molecule, two backbones twisting round each other with rungs between, longer for every letter taken in.
-    c.save(); c.translate(ox, oy); const n = 12 + min(14, floor(fill / 2)), len = r * (0.55 + 0.035 * n), N = 60, h = r * 0.07, mid = (s: number) => [sin(s * PI * 2.4 + t * 0.8) * r * 0.24, (s - 0.5) * len] as [number, number];
+    c.save(); c.translate(ox, oy); const n = 12 + min(14, floor(fill / 2)), len = r * (0.55 + 0.035 * n), N = 90, h = r * 0.07, cx = (s: number) => sin(s * PI * 1.5 + 0.4 * sin(t * 0.6)) * r * 0.2, mid0 = (s: number) => [cx(s), (s - 0.5) * len] as [number, number],
+      /* round 41: the centre line is one smooth S and each backbone sits off it along its normal (the offset was sideways only, and with a tighter sine the line read as a lightning bolt) */
+      nr = (s: number) => { const [x0, y0] = mid0(s - 0.01), [x1, y1] = mid0(s + 0.01), m = hypot(x1 - x0, y1 - y0) || 1; return [-(y1 - y0) / m, (x1 - x0) / m] as [number, number]; }, mid = (s: number) => mid0(s);
+    c.lineJoin = 'round';
     for (const back of [true, false]) { c.save(); c.shadowColor = col; c.shadowBlur = back ? 0 : 8; c.strokeStyle = back ? 'rgba(200,140,60,.45)' : col; c.lineWidth = r * 0.035; c.lineCap = 'round';
-      for (const o of [0, PI]) { c.beginPath(); let on = false; for (let i = 0; i <= N; i++) { const s = i / N, [x, y] = mid(s), tw = cos(s * TAU * 4.2 + t * 1.3 + o), front = sin(s * TAU * 4.2 + t * 1.3 + o) > 0; if (front === back) { on = false; continue; } const x2 = x + tw * h; on ? c.lineTo(x2, y) : c.moveTo(x2, y); on = true; } c.stroke(); }
+      for (const o of [0, PI]) { c.beginPath(); let on = false; for (let i = 0; i <= N; i++) { const s = i / N, [x, y] = mid(s), tw = cos(s * TAU * 4.2 + t * 1.3 + o), front = sin(s * TAU * 4.2 + t * 1.3 + o) > 0; if (front === back) { on = false; continue; } const [nx, ny] = nr(s), x2 = x + nx * tw * h, y2 = y + ny * tw * h; on ? c.lineTo(x2, y2) : c.moveTo(x2, y2); on = true; } c.stroke(); }
       c.restore(); }
-    c.strokeStyle = 'rgba(255,236,190,.55)'; c.lineWidth = r * 0.018; c.beginPath(); for (let i = 1; i < N; i += 2) { const s = i / N, [x, y] = mid(s), tw = cos(s * TAU * 4.2 + t * 1.3); c.moveTo(x + tw * h, y); c.lineTo(x - tw * h, y); } c.stroke(); c.restore();
+    c.strokeStyle = 'rgba(255,236,190,.55)'; c.lineWidth = r * 0.018; c.beginPath(); for (let i = 1; i < N; i += 3) { const s = i / N, [x, y] = mid(s), [nx, ny] = nr(s), tw = cos(s * TAU * 4.2 + t * 1.3); c.moveTo(x + nx * tw * h, y + ny * tw * h); c.lineTo(x - nx * tw * h, y - ny * tw * h); } c.stroke(); c.lineJoin = 'miter'; c.restore();
   }
   /** Round 41: a parasite strand in first life, painted (cl_cheat): a loose RNA strand, red, wriggling in slices along its length. */
   strand(r: number, t: number) { const i = pic('cl_cheat'); if (!i) return false; const c = this.c, w = r * 5.4, hh = w * i.naturalHeight / i.naturalWidth, n = 10, sw = i.naturalWidth / n;
