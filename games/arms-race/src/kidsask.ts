@@ -67,7 +67,7 @@ export function setUp(a: number, name: string) {
     #kask .teach { font-size: 20px; line-height: 1.35; max-width: 46em; opacity: .92; }
     #kask .q { font-size: 27px; font-weight: 600; line-height: 1.2; }
     #kask .row { display: flex; gap: 14px; justify-content: center; width: 100%; }
-    #kask .row button { flex: 1 1 0; max-width: 270px; min-height: 84px; padding: 10px 12px; border-radius: 16px; border: 3px solid #4f7f6e; background: #10313a; color: #f4ecd6; font: 600 20px Georgia, serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    #kask .row button { flex: 1 1 0; max-width: 270px; min-height: 84px; padding: 10px 12px; border-radius: 16px; border: 3px solid #4f7f6e; background: #10313a; color: #f4ecd6; font: 600 20px Georgia, serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
     #kask .row button canvas { width: 132px; height: 132px; border-radius: 12px; }
     #kask .row button.lit { border-color: #6fc8ff; box-shadow: 0 0 0 4px rgba(111, 200, 255, .45); }
     #kask .row button.right { border-color: #7be07b; background: #1d5a2c; animation: kaskp 0.9s ease-in-out infinite; }
