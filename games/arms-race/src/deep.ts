@@ -191,7 +191,7 @@ export class Deep {
    *  once, slower, stops short), or a bare cell (in between). */
   get swim(): 'whip' | 'cilia' | 'bare' { return this.stage === 1 && this.has.has('whip') ? 'whip' : this.stage === 1 && this.has.has('cilia') ? 'cilia' : 'bare'; }
   /** Seconds between darts. */
-  get reload() { return 1.1 - 0.3 * max(0, min(1, this.lv('darts') - 1)); }
+  get reload() { return 1.8 - 0.4 * max(0, min(1, this.lv('darts') - 1)); }
   /** The biggest thing you can swallow, beside your own size. */
   /** How big a thing you can swallow, as a share of your size. Round 44 (a shell or false feet, deep.ts EITHER): false feet stretch round things a
    *  fifth bigger than you (more at level 2); a shell stiffens you, so you take only smaller things than a bare cell does. */
@@ -247,7 +247,7 @@ export class Deep {
     for (const v of this.vents) { const d = hypot(me.x - v.x, me.y - v.y); if (d > v.r + me.r) continue; if (h.has('pump')) { this.feed(dt * 1.3, false); me.hp = min(me.max, me.hp + dt * 0.3); } else this.harm(dt * (h.has('dna') ? 0.25 : 0.5) * (h.has('wall') ? 0.7 : 1), v.x, v.y, false); }
     // Everything else.
     for (const t of this.things) this.move(t, dt);
-    if (h.has('darts') && me.cool <= 0) { const q = this.things.filter((t) => t.hp > 0 && ['prey', 'didi', 'amoeba', 'rival', 'cheat'].includes(t.k) && hypot(t.x - me.x, t.y - me.y) < 210 + 40 * (this.lv('darts') - 1) + t.r && cos(atan2(t.y - me.y, t.x - me.x) - me.a) > 0.5).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q) { me.cool = this.reload; q.hp -= this.lv('darts') >= 3 ? 2.4 : 1.4; q.t = -1.2; this.evs.push({ k: 'dart', x: me.x, y: me.y, to: { x: q.x, y: q.y } }); if (q.hp <= 0) { this.drop(q); this.gene(q.k); } } }
+    if (h.has('darts') && me.cool <= 0) { const q = this.things.filter((t) => t.hp > 0 && (['didi', 'amoeba', 'rival', 'cheat'].includes(t.k) || (t.k === 'prey' && t.r > me.r * this.gulp)) /* round 45: a weapon, not a harvester: no darts at prey you could swallow */ && hypot(t.x - me.x, t.y - me.y) < 210 + 40 * (this.lv('darts') - 1) + t.r && cos(atan2(t.y - me.y, t.x - me.x) - me.a) > 0.5).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q) { me.cool = this.reload; /* round 45 balance (darts vs spring threads): a dart held a big hunter's attack back for good (a darts kid died 0.07 a go, the others 0.25 to 0.41); the slower reload leaves a big one a moment to strike between darts, and it takes 0.6 */ const big = q.r > me.r * 1.2; q.hp -= (this.lv('darts') >= 3 ? 2.4 : 1.4) * (big ? 0.6 : 1); q.t = -1.2; this.evs.push({ k: 'dart', x: me.x, y: me.y, to: { x: q.x, y: q.y } }); if (q.hp <= 0) { this.drop(q); this.gene(q.k); } } }
     this.things = this.things.filter((t) => t.hp > 0); if (floor(this.time * 2) !== floor((this.time - dt) * 2)) this.fill();
     // The way out of the cell: a cell of your own kind.
     if (this.open && !this.ending && this.stage === 1) { const p = this.things.find((t) => t.k === 'kin' && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + (me.wrap > 0 ? 60 : 24)); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * min(1, dt * 4); p.y += (me.y - p.y) * min(1, dt * 4); if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; me.wrap = 0; this.evs.push({ k: 'fuse' }); } } else me.wrap = max(0, me.wrap - dt * 0.5); }
