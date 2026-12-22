@@ -11,6 +11,8 @@ const SEEX = 373;
 /** What the kid does next (decided every 0.2 s), exported so a recorder can drive the real game with the same choices. */
 export function kidDecide(d: Deep): { inp: DeepInput; saw: boolean } {
   const me = d.me, dist = (q: Thing) => Math.hypot(q.x - me.x, q.y - me.y); let inp: DeepInput;
+  /* round 44: once the game shows it is being swallowed (the violet throb and "Swim away from it!"), the kid swims straight away from that side */
+  if ((me.drain ?? 0) > 0) { const a = (me.drainA ?? 0) + Math.PI + (Math.random() - 0.5) * 0.7; return { inp: { dx: Math.cos(a), dy: Math.sin(a), dash: Math.random() < 0.3 }, saw: false }; }
   const h = d.things.filter((q) => q.k === 'didi' && q.r > 20 && q.hp > 0 && Math.abs(q.x - me.x) < SEEX && Math.abs(q.y - me.y) < SEE).sort((a, b) => dist(a) - dist(b))[0];
   if (!h) return { inp: pilot(d, 0.6), saw: false };
   const hx = Math.cos(h.a), hy = Math.sin(h.a), rx = me.x - h.x, ry = me.y - h.y, q = Math.hypot(rx, ry) || 1, ahead = (hx * rx + hy * ry) / q;
