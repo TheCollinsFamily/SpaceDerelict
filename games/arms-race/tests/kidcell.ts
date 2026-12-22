@@ -13,6 +13,7 @@ export function kidDecide(d: Deep): { inp: DeepInput; saw: boolean } {
   const me = d.me, dist = (q: Thing) => Math.hypot(q.x - me.x, q.y - me.y); let inp: DeepInput;
   /* round 44: once the game shows it is being swallowed (the violet throb and "Swim away from it!"), the kid swims straight away from that side */
   if ((me.drain ?? 0) > 0) { const a = (me.drainA ?? 0) + Math.PI + (Math.random() - 0.5) * 0.7; return { inp: { dx: Math.cos(a), dy: Math.sin(a), dash: Math.random() < 0.3 }, saw: false }; }
+  /* round 48: a giant animal on screen: the kid swims away from its mouth */ if (d.giant) { const g = d.giant, mx = g.x + Math.cos(g.a) * g.L * 0.44, my = g.y + Math.sin(g.a) * g.L * 0.44, q = Math.hypot(me.x - mx, me.y - my); if (q < 700) { const a = Math.atan2(me.y - my, me.x - mx) + (Math.random() - 0.5) * 0.6; return { inp: { dx: Math.cos(a), dy: Math.sin(a), dash: q < 300 && Math.random() < 0.4 }, saw: false }; } }
   const h = d.things.filter((q) => q.k === 'didi' && q.r > 20 && q.hp > 0 && Math.abs(q.x - me.x) < d.view[0] && Math.abs(q.y - me.y) < d.view[1]).sort((a, b) => dist(a) - dist(b))[0];
   if (!h) return { inp: pilot(d, 0.6), saw: false };
   const hx = Math.cos(h.a), hy = Math.sin(h.a), rx = me.x - h.x, ry = me.y - h.y, q = Math.hypot(rx, ry) || 1, ahead = (hx * rx + hy * ry) / q;
