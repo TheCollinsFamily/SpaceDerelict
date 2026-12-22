@@ -262,7 +262,7 @@ export class Deep {
   /** Round 48 (Collins: "slow motion when you nearly die is good"): seconds of slow motion left (real seconds), and when the next may come. */
   slowT = 0; slowCool = 0;
   /** Round 48: inside something, feeding from within: a wound of the carcass (i) or a Paramecium entered by its mouth (id; t of T seconds). */
-  inside: { k: 'wound'; i: number } | { k: 'prey'; id: number; t: number; T: number } | null = null; latchT = 0; outT = 0;
+  inside: { k: 'wound'; i: number } | { k: 'prey'; id: number; t: number; T: number; r0: number } | null = null; latchT = 0; outT = 0;
   /** The camera's zoom asked for by what is happening: pulled far back while a giant passes, in close in slow motion. */
   get zoom() { const g = this.giant; if (g && hypot(g.x - this.me.x, g.y - this.me.y) < g.L * 0.5 + 2300) return 0.42; return this.slowT > 0 ? 1.2 : 1; }
   woundAt(c: Carcass, w: Wound) { const ca = cos(c.a), sa = sin(c.a), lx = w.u * c.L, ly = w.v * c.L; return { x: c.x + lx * ca - ly * sa, y: c.y + lx * sa + ly * ca }; }
@@ -293,7 +293,7 @@ export class Deep {
     if (wi < 0) for (const t of this.things) if (t.k === 'prey' && t.hp > 0 && t.r > me.r * this.gulp && t.r < me.r * 3.6) { const p = this.mouthOf(t); if (hypot(p.x - me.x, p.y - me.y) < me.r * 1.05 + 10) { hx = p.x; hy = p.y; prey = t; break; } }
     if ((wi < 0 && !prey) || hypot(me.vx, me.vy) > 120) { this.latchT = max(0, this.latchT - dt * 2); return; }
     this.latchT += dt; if (this.latchT < 0.4) return; this.latchT = 0; this.outT = 0;
-    this.inside = prey ? { k: 'prey', id: prey.id, t: 0, T: 2.6 + 1.3 * prey.r / me.r } : { k: 'wound', i: wi }; this.evs.push({ k: 'latch', x: hx, y: hy, on: prey ? 'prey' : 'wound' });
+    this.inside = prey ? { k: 'prey', id: prey.id, t: 0, T: 2.6 + 1.3 * prey.r / me.r, r0: prey.r } : { k: 'wound', i: wi }; this.evs.push({ k: 'latch', x: hx, y: hy, on: prey ? 'prey' : 'wound' });
   }
   /** Inside: you feed straight from what you are in (no food vacuole: you are inside the food). A wound feeds you fast until it is empty;
    *  a Paramecium thrashes, carrying you, while you dissolve it from within, then it is yours whole, and its genes. You leave by swimming
@@ -301,7 +301,7 @@ export class Deep {
   within(dt: number, inp: DeepInput, want: number) {
     const me = this.me, I = this.inside!; let x = me.x, y = me.y, gone = false, full = false;
     if (I.k === 'wound') { const c = this.carcass, w = c?.wounds[I.i]; if (!c || !w || w.food <= 0) { gone = true; full = true; } else { const p = this.woundAt(c, w); x = p.x; y = p.y; const q = min(w.food, this.need * 0.16 * dt); w.food -= q; this.feed(q * 1.2, true); this.dna += q * 0.25; } }
-    else { const t = this.things.find((q) => q.id === I.id && q.hp > 0); if (!t) gone = true; else { I.t += dt; t.dig = I.t / I.T; /* it thrashes, carrying you */ t.a += sin(this.time * 6.3 + t.id) * dt * 3.2; t.vx += cos(t.a) * 420 * dt; t.vy += sin(t.a) * 420 * dt; const p = this.mouthOf(t, 0.5); x = p.x; y = p.y; if (I.t >= I.T) { this.inside = null; me.x = t.x; me.y = t.y; this.melt(t); this.evs.push({ k: 'unlatch', full: true }); return; } } }
+    else { const t = this.things.find((q) => q.id === I.id && q.hp > 0); if (!t) gone = true; else { I.t += dt; t.dig = I.t / I.T; t.r = I.r0 * (1 - 0.35 * t.dig); /* it thrashes, carrying you */ t.a += sin(this.time * 6.3 + t.id) * dt * 3.2; t.vx += cos(t.a) * 420 * dt; t.vy += sin(t.a) * 420 * dt; const p = this.mouthOf(t, 0.5); x = p.x; y = p.y; if (I.t >= I.T) { this.inside = null; me.x = t.x; me.y = t.y; this.melt(t); this.evs.push({ k: 'unlatch', full: true }); return; } } }
     if (gone) { this.inside = null; this.evs.push({ k: 'unlatch', full }); return; }
     me.x += (x - me.x) * min(1, dt * 8); me.y += (y - me.y) * min(1, dt * 8); me.vx = me.vy = 0;
     this.outT = want > 0.6 ? this.outT + dt : 0; if (this.outT > 0.3 || inp.dash || me.hurt > 0.5) { const t = I.k === 'prey' ? this.things.find((q) => q.id === I.id) : undefined; this.inside = null; let a = want > 0.05 ? atan2(inp.dy, inp.dx) : me.a;

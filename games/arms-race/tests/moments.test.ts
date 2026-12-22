@@ -56,3 +56,8 @@ test('the giant: it comes, pulls the water into its mouth, eats what reaches it,
   d.me.x = hx() + 900; d.me.y = hy() + 900; const hp = d.me.hp; for (let i = 0; i < 40; i++) { d.me.x = hx() + 900; d.me.y = hy() + 900; d.pass(1 / 30); } assert.equal(food.hp, 0, 'swallowed'); assert.equal(d.me.hp, hp, 'far off, you are safe');
   d.me.x = hx(); d.me.y = hy(); d.pass(1 / 30); assert.ok(d.me.hp <= hp - 3, 'drawn in, a heavy blow');
 });
+
+test('a walled cell keeps its wall through every division (the promo films showed round daughters after a second split)', () => {
+  const d = new Deep(1); d.calm = 1e9; d.ulv.shell = 1; d.apply(['shell']); assert.ok(d.has.has('shell'));
+  for (let n = 0; n < 3; n++) { d.things = []; d.feed(d.need, false); assert.ok(d.fit, 'a division waits to be fitted'); d.autoFit(); assert.ok(d.has.has('shell'), 'still walled after division ' + (n + 1)); }
+});
