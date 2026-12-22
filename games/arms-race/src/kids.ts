@@ -13,6 +13,7 @@
  * Imported first by main.ts, so all of this runs before the game's own start-up reads its settings and plays its intro.
  */
 import { Deep } from './deep';
+import * as au from './audio';
 
 export const KIDS = typeof location !== 'undefined' && /[?&]kids(=|&|$)/.test(location.search);
 
@@ -77,7 +78,7 @@ function countSteps() {
 let down = 0, downSince = 0, taps = 0, heldMs = 0;
 function touch() {
   const cv = () => document.getElementById('sea');
-  addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; down++; downSince = performance.now(); taps++; }, true);
+  addEventListener('pointerdown', (e) => { au.start(); /* the sound wakes at the first touch (a page may not start it by itself) */ if (e.pointerType === 'mouse') return; down++; downSince = performance.now(); taps++; }, true);
   const up = (e: PointerEvent) => {
     if (e.pointerType === 'mouse') return; down = Math.max(0, down - 1); if (downSince) heldMs += performance.now() - downSince; downSince = down ? performance.now() : 0;
     if (down) return; const c = cv(); if (!c) return;
