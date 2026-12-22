@@ -411,7 +411,7 @@ export class DeepView {
     this.lk = Math.sqrt(H * 0.066 / max(12, me.r) / this.z);
     // Your gulp: a spring that a swallow kicks, so you swell and settle. And the warm glow of a spill.
     if (dt > 0) { const h = min(dt, 1 / 30); this.swv += (-this.sw * 140 - this.swv * 9) * h; this.sw = cl(this.sw + this.swv * h, -0.12, 0.3); this.jv += (-this.jolt * 150 - this.jv * 10) * h; this.jolt = cl(this.jolt + this.jv * h, -0.45, 0.45); this.fed = max(0, this.fed - dt * 0.45); this.since += dt; }
-    const P = this.cam, Z = this.z, u = H / 900;
+    const P = this.cam, Z = this.z, u = H / 900; if (st === 1 && !this.still) d.view = [W / 2 / Z, H / 2 / Z];
     /* round 44: the current at the camera, summed: the layers below ride part of it, the water at your depth all of it */ if (!this.still && st === 1) { const [fx, fy] = d.flow(P.x, P.y); this.dfx += fx * dt; this.dfy += fy * dt; if (!this.toldFlow && d.time > 40 && hypot(fx, fy) > 27) { this.toldFlow = true; this.tell('A current is carrying you, and everything else in the water.', 5); } }
     /* round 45: on the tablet the far background is painted at half resolution (a quarter of the pixels), then scaled up in one draw */ const half = st === 1 && this.halfBg(); if (half) { const bw = Math.ceil(W / 2), bh = Math.ceil(H / 2); if (!this.bgCv || this.bgCv.width !== bw || this.bgCv.height !== bh) { this.bgCv = document.createElement('canvas'); this.bgCv.width = bw; this.bgCv.height = bh; } c = this.bgCv.getContext('2d')!; c.setTransform(0.5, 0, 0, 0.5, 0, 0); (this as unknown as { c: C2 }).c = c; this.bs = 0.5; }
     // Water: lit from the surface above, darker toward the deep.
