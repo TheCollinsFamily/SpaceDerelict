@@ -34,3 +34,22 @@ test('healing keeps a bite, repeated bites reopen it, ice leaves none', () => {
   for (let i = 1; i <= 9; i += 2) scar(b, b.spine[i].x, -10, 13 + i);
   assert.equal(b.scars?.length, 5);
 });
+
+test('a surviving bite identifies one hunter and a real size reversal, never a temporary scare', () => {
+  const s = new Sim(newGenome('radio'), 'normal');
+  s.tier = 5; s.growth = 0; s.zoomLeft = 1;
+  s.me = s.body(oval(s.me.g, 5), 0, 0, s.size());
+  const n = s.spawn('anomalocaris', 200, 0), twin = s.spawn(n.b.id, 240, 0);
+  n.len = 120; s.me.hurt = 0;
+  s.hurt(s.me, 1, n.b.name, 40, 0, false, n);
+  assert.equal(s.me.attackers?.get(n), s.time);
+  assert.equal(s.me.attackers?.has(twin), false);
+  s.dread = 5; assert.ok(s.fears(n)); assert.ok(!s.outgrown(n));
+  s.dread = 0; s.growth = s.need;
+  assert.ok(s.outgrown(n)); n.apex = true; assert.ok(!s.outgrown(n)); n.apex = false;
+  s.harm(twin, 999, true, 0);
+  const payoff = () => s.evs.filter(e => e.k === 'note' && e.t.includes('the one that bit you')).length;
+  assert.equal(payoff(), 0); s.harm(n, 999, true, 0); assert.equal(payoff(), 1);
+  s.me = s.body(s.me.g, 0, 0, s.size());
+  assert.equal(s.me.attackers, undefined);
+});

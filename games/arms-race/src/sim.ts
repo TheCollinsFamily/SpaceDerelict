@@ -179,7 +179,7 @@ const line = (x: number, y: number, side: number, n: number) => { const w = rnd(
 export const GULP = 0.7, GROWN = 80, SMALL = 0.36, BIG = 0.72;
 /** How hard a mouth pulls food in, and how far past its bite it reaches for it. */
 export const DRAW = 190, GAPE = 52;
-export interface Body { scars?: Scar[]; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; g: Genome; st: Stats; hp: number; spine: V[]; phase: number; hurt: number; bite: number; cool: Record<number, number>; dashT: number; breath: number; charge: number; shockT: number; stun: number; poison: number; born: number; target?: V; alive: boolean;
+export interface Body { attackers?: WeakMap<Npc, number>; scars?: Scar[]; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; g: Genome; st: Stats; hp: number; spine: V[]; phase: number; hurt: number; bite: number; cool: Record<number, number>; dashT: number; breath: number; charge: number; shockT: number; stun: number; poison: number; born: number; target?: V; alive: boolean;
   /** Mouthfuls on their way down: 0 at the mouth, 1 in the gut. big: how far each one swells the body. */
   gulps?: { k: number; big: number }[] }
 export interface Npc { scars?: Scar[]; id: number; b: Beast; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; hp: number; max: number; phase: number; state: 'calm' | 'flee' | 'hunt' | 'coil' | 'lunge' | 'tired'; t: number; hurt: number; stun: number; poison: number; bite: number; apex: boolean; tx: number; ty: number; peace: number; prey?: Npc; seen: number; frozen: boolean; slow: number;
@@ -359,7 +359,8 @@ export class Sim {
   heft() { return this.size() * pow(max(0.7, this.me.g.len - 0.06 * (this.me.g.segs ?? 0)), 0.4); }
   /** An ordinary hunter lets alone what is as big as itself, and runs from what is clearly bigger and can bite. Giants and lost lines fear nothing. */
   harmless(n: Npc) { return !n.apex && !n.g && (this.dread > 0 || !!n.puppet || !!n.after || this.heft() >= n.len * EVEN); }
-  fears(n: Npc) { return !n.apex && !n.g && (this.dread > 0 || this.rush > 0 || (this.me.st.hunts && this.heft() >= n.len * RUNS)); }
+  outgrown(n: Npc) { return !n.apex && !n.g && this.me.st.hunts && this.heft() >= n.len * RUNS; }
+  fears(n: Npc) { return !n.apex && !n.g && (this.dread > 0 || this.rush > 0 || this.outgrown(n)); }
   /** The animal's real length now, in centimetres. */
   cm() { const t = TIERS[this.tier].cm, n = TIERS[this.tier + 1]?.cm ?? 150; return t * pow(n / t, clamp(this.growth / this.need, 0, 1)) * this.bulk; }
   body(g: Genome, x: number, y: number, len: number): Body {
@@ -592,6 +593,7 @@ export class Sim {
     if (!mine) return; this.tell('kill'); if (n.b.hunts) this.tell('hunter'); if (n.apex) { this.tell('giant'); this.dread = 20; } if (n.came) this.tell('scent');
     // What a grazer kills it cannot eat. What grows on it, it can.
     if (this.me.st.graze && n.b.life !== 'fixed') for (let i = 0; i < min(7, c + 1); i++) this.addFood('plankton', n.x + rnd(-50, 50), n.y + rnd(-40, 40), { r: 11, val: n.apex ? 6 : 2.4, life: 40 });
+    if (this.me.attackers?.has(n)) this.evs.push({ k: 'note', x: n.x, y: n.y - 64, t: 'You killed the one that bit you' });
     if (n.was) { this.dna += 4; this.evs.push({ k: 'note', x: n.x, y: n.y - 30, t: 'it used to hunt you' }); }
     this.kills++; if (this.run) this.killed(n); if (how && !n.b.hunts && n.b.life !== 'fixed') this.push(how);
     const fresh = n.b.parts.filter((p) => !this.parts.has(p) && !this.closed(p) && !this.food.some((f) => f.part === p)), first = !this.log[n.b.id];
@@ -620,7 +622,10 @@ export class Sim {
     const d = n * (biter?.sib ? 0.45 : 1) * (mine ? (biter?.apex ? this.weight : this.D.hurt) * (c.st.hunts ? 1 : 0.75) * (this.m('thick') ? 0.75 : 1) * (biter && this.cond === 'molting' ? 1.2 : 1) * (this.m('school') ? this.brood.filter((b) => b.alive).length >= 2 ? this.pair('shoal') ? 0.5 : 0.7 : 1.12 : 1) * (this.pair('leviathan') && biter && !biter.apex && biter.state !== 'lunge' ? 0.5 : 1) : 1); c.hp -= d; if (c === this.me) this.lifeIn.bit++; c.hurt = 0.75 + (c.st.enroll ? min(1.6, 0.6 + 0.2 * c.st.enroll) : 0);
     if (c.st.kits.has('fortress') && c.hp > 0) { c.hp = min(c.st.hp, c.hp + d * 0.3); if (biter && !biter.apex) biter.stun = max(biter.stun, 1.2); } if (mine && c.st.enroll && c.hp > 0) this.evs.push({ k: 'note', x: c.x, y: c.y - 44, t: 'curled up' });
     const a = atan2(c.y - y, c.x - x); c.vx += cos(a) * 190; c.vy += sin(a) * 190;
-    if (mine && biter && d > 0 && c.hp > 0) scar(c, x, y, this.time);
+    if (mine && biter && d > 0 && c.hp > 0) {
+      scar(c, x, y, this.time);
+      (c.attackers ??= new WeakMap()).set(biter, this.time);
+    }
     if (mine) this.evs.push({ k: 'hurt', x: c.x, y: c.y, n: d, by }); if (mine && this.run) this.wounded(c, biter);
     if (c.hp <= 0) { c.alive = false; if (mine) this.die(by); else { this.scatter(c); if (this.brood.includes(c)) this.evs.push({ k: 'lost', x: c.x, y: c.y, left: this.helpers }); if (this.m('throes')) { const k = 1 + 0.22 * this.bond('throes'); this.clouds.push({ x: c.spine[6].x, y: c.spine[6].y, r: 95 * k, t: 7 }); for (const n of this.npcs) if (n.hp > 0 && n.b.life !== 'fixed' && !n.frozen && hypot(n.x - c.x, n.y - c.y) < 190 * k + n.len * 0.3) this.harm(n, (3 + this.tier * 1.2) * k, true, atan2(n.y - c.y, n.x - c.x), 'hardy'); } } }
   }

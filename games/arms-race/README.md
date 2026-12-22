@@ -24,7 +24,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 - `node tools/walk.cjs`: every screen and every sea, real mouse, hidden muted browser, pictures into `notes/screens/` (about 35 s; name parts to run only those).
 - `node tools/play.cjs web` and `node tools/play.cjs desktop`: the first 50 seconds in real time through each launch path, mouse and keyboard only, no cheats.
 - `node tools/tune.cjs 16 1:1 9:1`: 16 whole Extinction runs by bots on ladder step 1 and on 9 (`step:care`). `node tools/tune.cjs worth 12 [keys]`: what each mutation and pair is worth by itself. Run both after touching a number in a mutation.
-- `node tools/scars.cjs` captures a fresh bite and the returning survivor.
+- `node tools/scars.cjs` captures a fresh bite, returning prey and the hunter before and after you outgrow it.
 - `node tools/life.cjs`: one animal at ease, at food, hunted and hurt, and the slow key.
 - `node tools/stalk.cjs`: a stalk, a pounce and a hunter that looks away. `node tools/tune.cjs stalk`: hunting straight, dashing, by stalking and by creeping.
 - `node tools/graze.cjs`: drift lines and full flow. `node tools/tune.cjs graze`: grazing beside hunting, by the bot; `node tools/tune.cjs eyes`: by a pilot who sees only the screen.
@@ -78,6 +78,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Skins (24) and second colors (12), free; parts take the skin's color at the root and turn into the second color at the tip | BUILT |
 | A body that reacts: eyes lean toward danger or food, mouths open for a bite, spines rise when hunted, wounds show on the skin, the young watch you | BUILT |
 | Bite scars on your body and surviving swimmers, with a brief recognition caption on their return | BUILT |
+| Returning attacker identified among its own species, with a second cue when you outgrow it and a message on killing it | BUILT |
 | Stalking: animals see ahead and poorly behind; a fan of light shows where the nearest one looks (red: a hunter); a surprise bite hits double and a clean kill leaves more meat | BUILT |
 | Drift lines: algae gather in winding rows, one is always ahead of a plant eater; eating without a pause is "full flow" (faster, each mouthful pays more) | BUILT |
 | Growing turns the tables: a hunter no bigger than you lets you be, a clearly smaller one runs if you can bite; last sea's hunters turn up small in the next | BUILT |

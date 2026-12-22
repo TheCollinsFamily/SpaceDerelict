@@ -503,3 +503,19 @@ appearance briefly tells you which individual you bit. Only one name appears at 
 
 - `Sim.lifeIn` counts bites taken, seconds on the floor and in open water, plant and meat food in this sea; reset in go().
 - `Sim.evolve()` (called by offer) gives one build in an empty layer, free (`Genome.gift`, subtracted by `gifted()` in genomeCost), and drifts the hue; `Sim.mark` keeps what, why and the body before, which the crossing ghost (draw.ts grew) draws and the banner names.
+
+## Crew round F4 (2026-12-22) — the hunter comes back
+
+Two Anomalocaris swim into view. One put a scar on you. A coral name and a moving pointer pick it out
+for 2.8 seconds after more than two seconds away. Grow a biting body big enough to turn that individual
+into prey and the name flashes up in green, even if you never lost sight of it. Killing it earns a
+personal message. A survivor you wounded still gets the ivory name.
+
+- Sim.hurt records a damaging, survived bite against the individual in a weak map on the current body.
+  A new body starts fresh. The ordinary fear rule and the message share the same size check.
+  Momentary dread and rush cannot take credit for growth. Giants and lost lines stay dangerous.
+- Scene keeps one caption, giving a returning attacker priority over wounded prey. The pointer follows
+  the animal while the label slides inward at the screen edge. No new command or balance change.
+- tests/scars.test.ts covers twins, temporary fear, growth, giants, the kill and a new body.
+  tools/scars.cjs stages the two encounters in notes/screens/scars-{hunter,reversal}.jpg.
+  Existing animal paintings and animated canvas type. RFab spend $0.

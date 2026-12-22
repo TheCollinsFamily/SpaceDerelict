@@ -453,22 +453,39 @@ export class Scene {
     for (const q of s.scents) if (q.big && q.t < 20) for (let i = 0; i < 5; i++) this.cloud(q.x + cos(i * 2.2) * (30 + q.t * 9), q.y + sin(i * 1.7) * (20 + q.t * 5), 60 + q.big * 16 + q.t * 8, this.gore ? '#8e1420' : '#9fc0c4', 0.3 * (1 - q.t / 20));
     this.trails(s, dt);
     for (const n of vis) this.npc(n);
-    // Only the returning individual gets a name. A crowded shoal gets at most one caption.
-    let named = false;
+    // Keep all sightings current even while one encounter has the caption.
+    let focus: { n: Npc; until: number; rank: number } | undefined;
     for (const n of vis) {
-      if (!n.scars || n.x < L || n.x > R || n.y < U || n.y > D || n.move === 'fade') continue;
-      const last = this.sightings.get(n) ?? { last: n.scars[0].time, until: 0 };
-      if (s.time - last.last > 2) last.until = s.time + 2.4;
-      last.last = s.time; this.sightings.set(n, last);
-      if (named || last.until <= s.time || s.deadT > 0) continue;
-      named = true;
-      const label = n.b.name + '  -  you bit this one';
-      c.save(); c.font = '600 17px "Segoe UI", sans-serif'; c.textAlign = 'center';
-      const half = c.measureText(label).width / 2 + 10;
-      const x = clamp(n.x, L + half, R - half), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 28;
-      c.globalAlpha *= min(1, (last.until - s.time) * 3);
-      c.lineWidth = 4; c.strokeStyle = '#051721'; c.strokeText(label, x, y);
-      c.fillStyle = '#ffedc1'; c.fillText(label, x, y); c.restore();
+      const hit = me.attackers?.get(n);
+      if ((hit == null && !n.scars) || n.hp <= 0 || n.x < L || n.x > R || n.y < U || n.y > D || n.move === 'fade') continue;
+      const turned = hit != null && s.outgrown(n);
+      const last = this.sightings.get(n) ?? { last: hit ?? n.scars![0].time, until: 0, turned: false };
+      if (s.time - last.last > 2 || (turned && !last.turned)) last.until = s.time + 2.8;
+      last.last = s.time; last.turned = turned; this.sightings.set(n, last);
+      const rank = hit == null ? 0 : turned ? 1 : 2;
+      if (last.until > s.time && (!focus || rank > focus.rank)) focus = { n, until: last.until, rank };
+    }
+    if (focus && s.deadT <= 0) {
+      const { n, until, rank } = focus;
+      const color = ['#ffedc1', '#87ffda', '#ff9276'][rank];
+      const line = ['You bit this one', 'It bit you. Now it fears you.', 'This one bit you'][rank];
+      c.save(); c.translate(n.x, n.y);
+      // Keep the type legible through camera pulls. The moving tip points at the individual
+      // even when the card has to slide away from the edge of the screen.
+      const k = VIEW_H / H * z;
+      c.scale(1 / k, 1 / k);
+      c.font = '600 16px "Segoe UI", sans-serif'; c.textAlign = 'center';
+      const half = max(c.measureText(line).width, c.measureText(n.b.name).width) / 2 + 15;
+      const x = clamp(0, (L - n.x) * k + half + 8, (R - n.x) * k - half - 8);
+      const gap = n.len * RATIO[n.b.id] * k * 0.5 + 22;
+      const side = (n.y - U) * k < gap + 100 ? 1 : -1;
+      const y = side * (gap + 32 + 3 * sin(6 * (until - s.time)));
+      c.globalAlpha *= min(1, (until - s.time) * 3);
+      c.fillStyle = 'rgba(3,20,29,.88)'; c.beginPath(); c.roundRect(x - half, y - 24, half * 2, 48, 12); c.fill();
+      c.fillStyle = color;
+      const tip = clamp(0, x - half + 14, x + half - 14);
+      c.beginPath(); c.moveTo(tip - 7, y - side * 24); c.lineTo(0, y - side * 34); c.lineTo(tip + 7, y - side * 24); c.fill();
+      c.fillText(n.b.name, x, y - 5); c.fillStyle = '#fff'; c.fillText(line, x, y + 14); c.restore();
     }
     for (const k of s.clouds) if (k.ink) this.cloud(k.x, k.y, k.r * 1.3, '#0d0a1c', 0.95 * min(1, k.t / 2));
     if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier, s.look); }
@@ -605,7 +622,7 @@ export class Scene {
   }
   /** The same drawing again, added on top: a flash exactly the shape of the animal. */
   glow(go: () => void) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; go(); c.restore(); }
-  private sightings = new WeakMap<Npc, { last: number; until: number }>();
+  private sightings = new WeakMap<Npc, { last: number; until: number; turned: boolean }>();
   private lives = new WeakMap<Body, Life>(); private sea?: Sim; private dt = 0;
   /** An animal you built, as it feels now. */
   /** Outgrowing a sea (round 32): a pale ghost of you as you hatched swims under you, each named with its size, so the growth is seen. */
