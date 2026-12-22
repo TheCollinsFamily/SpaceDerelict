@@ -23,7 +23,214 @@ change was invisible on an animal that had never mated, which was most of a kid'
 ancestors, with what helped each one live, under the sea where it happened.
 <br><br>Also done: the campaign opens in the Cambrian for a first-time player, then goes to the past ("How did we get here?"). The origin cards have
 pictures. Escape now pauses the past. The cell stage is rebuilt the way you described, and after your screenshot every cell in it is repainted. The big hunter cells can now be got from behind, killed, and eaten. A narrator reads the origins, every sea and every species.
-<br><br><b>Round 40</b> (digesting food, first life's water, the amoeba marker, and how the cell answers a bite and growth) is <a href="#r40">the first section below</a>; round 39 follows it.<br><br><b>Your follow-up on the cell stage</b> (the zoom, the division, the burst, the hunter fight, the water) is <a href="#r39">the section after it</a>, with a whole hunter kill frame by frame.<br><br><b>Tests: 165 of 165, then 165 of 165</b>, two full runs back to back on the final code. Tested in a headless browser and by the bots, not yet started from the desktop launcher.
+<br><br><b>Round 41</b> (the four weak spots, the near-death hit, the bigger whip, a 3-bacteria first life, and the game on your own screen) is <a href="#r41">the first section below</a>.<br><br><b>Round 40</b> (digesting food, first life's water, the amoeba marker, and how the cell answers a bite and growth) follows it, then round 39.<br><br><b>Your follow-up on the cell stage</b> (the zoom, the division, the burst, the hunter fight, the water) is <a href="#r39">the section after it</a>, with a whole hunter kill frame by frame.<br><br><b>Tests: 165 of 165, then 165 of 165</b>, two full runs back to back on the final code. That was round 39; round 41 also started it from the desktop launcher on your screen.
+</div>
+
+<h2 id="r41">Round 41: all four weak spots fixed, the near-death hit, and the game on your own screen</h2>
+<div class="lead">
+<b>Tests.</b> <b>166 passed, 0 failed</b> on the final code of this round (f4c9cb7e), the full suite. One art run of the suite went red once on the check that the hardest level kills more often than Fair: that is a chance failure, about 1 run in 340, measured from 104 recorded runs. Its bar is now 1.2 times Fair's deaths a minute (the real gap is 1.6 to 2.6 times), so it goes red by chance about once in 3,000 runs while still catching a ladder that is not harder. Before that, 166 passed and 0 failed on the main art commit of this round (d07d3fa1).
+<ul>
+<li><b>Seven meals at once: works.</b> Each meal is its own cloud in its own bag, with a dark line outside and a bright one inside, its own tint, pushed apart from the others and off the nucleus. A kill's spill, eaten in one go, becomes one shared amber meal bag that grows as you eat, not a dozen small clouds.</li>
+<li><b>The white ring round food: gone.</b> The swallow code drew it on purpose: once a swallow was half done, it stroked a white circle at 70% strength round the food. That line is deleted. Only a faint soft bag closes over the food now.</li>
+<li><b>Hunter and you overlapping at the kill: fixed.</b> On the last bites its body is drawn pushed off you, so it meets your membrane. On the kill frame the torn body starts clear of you. It drifts away faster than you swim into it, and it fades wherever you are over it. No frame in the strip below has the two on top of each other.</li>
+<li><b>First life: shorter and repainted.</b> First life is now <b>3 purple bacteria</b>, not 10, as you asked: the pilot takes about 2 to 16 seconds, 6 on a typical run. The blotchy vent painting is gone: first life uses the cell stage's own mat and water. Your protocell is a painted fat bubble with glassy pump channels and a smooth two-stranded RNA coil. The cut to the cell stage carries the same lilac light across, so it no longer goes from light to dark in one frame.</li>
+<li><b>The whip:</b> after your note that it looked "pathetically small", it is 50% longer (3.3 times your radius, 3.7 at level II), thick at the root, and tapering. Every cell in a colony beats its own whip, scaled to its size.</li>
+<li><b>Feel pass, the weaker of the two moments: the near-death hit.</b> Idle swimming already answers you: the membrane squashes along the swim and sloshes on a turn, the cilia wave, the whip beats. The bite that left you on 1 life looked like any other bite. Now it lands hard: twice the cave-in, a big puff of your cytoplasm, a shake, and the screen going dark red. After it, your cell beats like a heart, about once a second, with the screen edge pulsing red, until you heal.</li>
+<li><b>Your own screen.</b> I started it from the real desktop launcher, full screen at 3440×1440, the way you play. <b>Frame rate:</b> a steady 60 in the cell stage (worst frame 17 ms). First life was not smooth: a 0.3 s freeze as it opened and stutters as the third bacterium went in. Both are fixed, and first life now runs with no slow frames at all. <b>Scaling:</b> the game sizes itself by your screen's height, so your cell is about 1.6 times bigger in pixels than in my 1600×900 test shots, and the wide screen shows far more water to each side. Nothing is stretched. The canvas was 1 pixel short of your screen in the cell stage, which made the picture very slightly soft; that is fixed and it is now exactly 3440×1440. <b>Blur:</b> none beyond the paintings themselves; the 1:1 crop below shows the cell as sharp as in the test shots.</li>
+</ul>
+</div>
+
+<h3>Your own screen (desktop launcher, 3440×1440, full screen)</h3>
+<div style="display:grid;grid-template-columns:repeat(1,1fr);gap:10px">
+<figure style="margin:0"><img src="round 38/r41/desk-cell.jpg"><figcaption>The cell stage on your screen, shrunk to half size for this page.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><span class="tag" style="background:#2d3a4a;color:#cfe3ff">YOUR SCREEN, 1:1</span><img src="round 38/r41/desk-cell-crop.jpg"><figcaption>A crop at full size from your screen: crisp, no blur. (This cell has eaten less than the one beside it, so it is smaller; at the same size it is drawn about 1.6 times bigger on your screen.)</figcaption></figure>
+<figure><span class="tag" style="background:#2d3a4a;color:#cfe3ff">TEST SHOT, 1:1</span><img src="round 38/r41/headless-cell-crop.jpg"><figcaption>The same size crop from a 1600×900 test shot, for comparison.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="round 38/r41/desk-first-life.jpg"><figcaption>First life on your screen: the third one has gone in and is glowing.</figcaption></figure>
+<figure><img src="round 38/r41/desk-title.jpg"><figcaption>The title screen on your screen.</figcaption></figure>
+</div>
+
+<h3>1. Seven meals at once (the worst case: nine meals of five kinds in two seconds)</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-1-seven-meals.jpg"><figcaption>Old, 0.5 s after the last meal: one faint warm smear.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-1-seven-meals.jpg"><figcaption>New: each meal its own cloud in its own bag, its own tint, apart from the others.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-1b-seven-meals-later.jpg"><figcaption>Old, 0.9 s later.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-1b-seven-meals-later.jpg"><figcaption>New, 0.9 s later: shrinking and breaking up, still apart.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-eating-spill.jpg"><figcaption>Old: eating a kill's spill, one small cloud for each bit.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-eating-spill.jpg"><figcaption>New: one shared amber meal bag that grows as you eat.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-spill-lobe.jpg"><figcaption>Old: eating many at once pushed a bare teal lobe out past the painting (left and top).</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-spill-lobe.jpg"><figcaption>New: the painting fills the membrane.</figcaption></figure>
+</div>
+<p>Eating a kill's spill, frame by frame:</p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="before" style="margin:0"><span class="tag">OLD</span><img src="round 38/r41/spill-old/01.jpg"><figcaption>1. The kill.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/02.jpg"><figcaption>2. Swallowing the spill, 35 ms on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/03.jpg"><figcaption>3. Swallowing the spill, 70 ms on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/04.jpg"><figcaption>4. Swallowing the spill, 105 ms on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/05.jpg"><figcaption>5. Swallowing the spill, 140 ms on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/06.jpg"><figcaption>6. Swallowing the spill, 175 ms on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/07.jpg"><figcaption>7. Swallowing the spill, 210 ms on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/08.jpg"><figcaption>8. Swallowing the spill, 245 ms on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/09.jpg"><figcaption>9. Swallowing the spill, 280 ms on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/10.jpg"><figcaption>10. Swallowing the spill, 315 ms on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/11.jpg"><figcaption>11. Swallowing the spill, 350 ms on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/12.jpg"><figcaption>12. About 0.35 s later.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/13.jpg"><figcaption>13. About 0.70 s later.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/14.jpg"><figcaption>14. About 1.05 s later.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/spill-old/15.jpg"><figcaption>15. About 1.40 s later.</figcaption></figure>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="after" style="margin:0"><span class="tag">NEW</span><img src="round 38/r41/spill-new/01.jpg"><figcaption>1. The kill.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/02.jpg"><figcaption>2. Swallowing the spill, 35 ms on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/03.jpg"><figcaption>3. Swallowing the spill, 70 ms on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/04.jpg"><figcaption>4. Swallowing the spill, 105 ms on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/05.jpg"><figcaption>5. Swallowing the spill, 140 ms on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/06.jpg"><figcaption>6. Swallowing the spill, 175 ms on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/07.jpg"><figcaption>7. Swallowing the spill, 210 ms on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/08.jpg"><figcaption>8. Swallowing the spill, 245 ms on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/09.jpg"><figcaption>9. Swallowing the spill, 280 ms on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/10.jpg"><figcaption>10. Swallowing the spill, 315 ms on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/11.jpg"><figcaption>11. Swallowing the spill, 350 ms on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/12.jpg"><figcaption>12. About 0.35 s later.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/13.jpg"><figcaption>13. About 0.70 s later.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/14.jpg"><figcaption>14. About 1.05 s later.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/spill-new/15.jpg"><figcaption>15. About 1.40 s later.</figcaption></figure>
+</div>
+
+<h3>2. The white ring round food late in a swallow (same moments, old and new)</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-2a-swallow-0.45s.jpg"><figcaption>Old, 0.45 s into the swallow.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-2a-swallow-0.45s.jpg"><figcaption>New, 0.45 s.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-2b-swallow-0.56s.jpg"><figcaption>Old, 0.56 s: the white ring round the food.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-2b-swallow-0.56s.jpg"><figcaption>New, 0.56 s: only a faint soft bag closing over it.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-2c-swallow-0.66s.jpg"><figcaption>Old, 0.66 s: the ring.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-2c-swallow-0.66s.jpg"><figcaption>New, 0.66 s: no ring.</figcaption></figure>
+</div>
+
+<h3>3. The last bite through the burst</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-3a-kill-last-bite.jpg"><figcaption>Old: your cell sunk half into its back.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-3a-kill-last-bite.jpg"><figcaption>New: its body drawn pushed off you, meeting your membrane.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-kill-burst.jpg"><figcaption>Old, about 35 ms after it gives: the torn body over your cell.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-kill-burst.jpg"><figcaption>New: clear of you from the kill frame. (The hunter came from a different side in this run.)</figcaption></figure>
+</div>
+<p>The new kill, about 35 ms apart, from the last bites through the burst:</p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="after" style="margin:0"><span class="tag">NEW</span><img src="round 38/r41/kill/01.jpg"><figcaption>1. The last bites from behind.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/02.jpg"><figcaption>2. Biting.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/03.jpg"><figcaption>3. Biting.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/04.jpg"><figcaption>4. It gives: the torn body starts clear of your membrane.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/05.jpg"><figcaption>5. The burst.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/06.jpg"><figcaption>6. The burst.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/07.jpg"><figcaption>7. Pushed away.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/08.jpg"><figcaption>8. Pushed away.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/09.jpg"><figcaption>9. Fading where you are over it.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/10.jpg"><figcaption>10. Fading.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/11.jpg"><figcaption>11. The spill.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/kill/12.jpg"><figcaption>12. The spill.</figcaption></figure>
+</div>
+
+<h3>4. First life, and the straight cut into the cell stage</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-4a-first-life.jpg"><figcaption>Old: the blotchy vent painting, flat orange dots, a yellow bead chain for RNA.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-4a-first-life.jpg"><figcaption>New: the cell stage's mat and water, a painted fat bubble, glassy pump channels.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-coil.jpg"><figcaption>The RNA coil one fix ago: a zigzag that read as a lightning bolt.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-coil.jpg"><figcaption>Now: one smooth, gently swaying two-stranded coil.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-protocell.jpg"><figcaption>Dashing, one fix ago: two rims (the painting was not squashed with the body).</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-protocell.jpg"><figcaption>Now: one rim.</figcaption></figure>
+</div>
+<p>The whole new first life, about 0.9 s apart (3 bacteria):</p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="after" style="margin:0"><span class="tag">NEW</span><img src="round 38/r41/first/01.jpg"><figcaption>1. The start, fading in.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/first/02.jpg"><figcaption>2. Swimming to the first.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/first/03.jpg"><figcaption>3. Two eaten.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/first/04.jpg"><figcaption>4. Swimming to the third.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/first/05.jpg"><figcaption>5. Swimming to the third.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/first/06.jpg"><figcaption>6. Swimming to the third.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/first/07.jpg"><figcaption>7. The third swallowed.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/first/08.jpg"><figcaption>8. The light starts.</figcaption></figure>
+</div>
+<p>The cut, old (top) and new (bottom): last first-life frame, the first cell-stage frame, the card, the first play frame, 1.5 s on. (These were taken before the coil and rim fix above.)</p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="before" style="margin:0"><span class="tag">OLD</span><img src="round 38/r41/cut-old/01.jpg"><figcaption>1. The last frame of first life.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/cut-old/02.jpg"><figcaption>2. The first cell-stage frame, under the card.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/cut-old/03.jpg"><figcaption>3. The card, 0.6 s later.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/cut-old/04.jpg"><figcaption>4. The first play frame after Go on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/cut-old/05.jpg"><figcaption>5. 1.5 s later.</figcaption></figure>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="after" style="margin:0"><span class="tag">NEW</span><img src="round 38/r41/cut-new/01.jpg"><figcaption>1. The last frame of first life.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/cut-new/02.jpg"><figcaption>2. The first cell-stage frame, under the card.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/cut-new/03.jpg"><figcaption>3. The card, 0.6 s later.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/cut-new/04.jpg"><figcaption>4. The first play frame after Go on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/cut-new/05.jpg"><figcaption>5. 1.5 s later.</figcaption></figure>
+</div>
+
+<h3>5. The whip, and one for each colony cell</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-5a-whip-level1.jpg"><figcaption>Old: 2.2 radii, a 2-pixel line.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-5a-whip-level1.jpg"><figcaption>New: 3.3 radii, thick at the root, tapering, the wave running along it.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-5b-whip-level2.jpg"><figcaption>Old, level II.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-5b-whip-level2.jpg"><figcaption>New, level II: 3.7 radii, thicker, with a darker core.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-5c-colony.jpg"><figcaption>Old: thin line whips, one of them too short to see past the cells.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-5c-colony.jpg"><figcaption>New: each beats its own whip, scaled to its size.</figcaption></figure>
+</div>
+
+<h3>6. Feel pass: the bite that leaves you on 1 life</h3>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-6a-hit-to-1hp.jpg"><figcaption>Old, the frame it lands: the same as any bite.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-6a-hit-to-1hp.jpg"><figcaption>New: twice the cave-in, a big puff, a shake, the screen going dark red.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">OLD</span><img src="round 38/r41/b-6b-on-1hp.jpg"><figcaption>Old, 0.5 s later: nothing says you are nearly dead but the pips.</figcaption></figure>
+<figure class="after"><span class="tag">NEW</span><img src="round 38/r41/a-6b-on-1hp.jpg"><figcaption>New: the cell beats like a heart and the screen edge pulses red.</figcaption></figure>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="before" style="margin:0"><span class="tag">OLD</span><img src="round 38/r41/hit-old/01.jpg"><figcaption>1. Swimming at 2 lives.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/hit-old/02.jpg"><figcaption>2. The bite lands.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/hit-old/03.jpg"><figcaption>3. The cave-in and puff.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/hit-old/04.jpg"><figcaption>4. The shake.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/hit-old/05.jpg"><figcaption>5. On 1 life point, 0.1 s on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/hit-old/06.jpg"><figcaption>6. On 1 life point, 0.2 s on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/hit-old/07.jpg"><figcaption>7. On 1 life point, 0.3 s on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/hit-old/08.jpg"><figcaption>8. On 1 life point, 0.4 s on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/hit-old/09.jpg"><figcaption>9. On 1 life point, 0.5 s on.</figcaption></figure>
+<figure class="before" style="margin:0"><img src="round 38/r41/hit-old/10.jpg"><figcaption>10. On 1 life point, 0.6 s on.</figcaption></figure>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<figure class="after" style="margin:0"><span class="tag">NEW</span><img src="round 38/r41/hit-new/01.jpg"><figcaption>1. Swimming at 2 lives.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/hit-new/02.jpg"><figcaption>2. The bite lands.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/hit-new/03.jpg"><figcaption>3. The cave-in and puff.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/hit-new/04.jpg"><figcaption>4. The shake.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/hit-new/05.jpg"><figcaption>5. On 1 life point, 0.1 s on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/hit-new/06.jpg"><figcaption>6. On 1 life point, 0.2 s on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/hit-new/07.jpg"><figcaption>7. On 1 life point, 0.3 s on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/hit-new/08.jpg"><figcaption>8. On 1 life point, 0.4 s on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/hit-new/09.jpg"><figcaption>9. On 1 life point, 0.5 s on.</figcaption></figure>
+<figure class="after" style="margin:0"><img src="round 38/r41/hit-new/10.jpg"><figcaption>10. On 1 life point, 0.6 s on.</figcaption></figure>
 </div>
 
 <h2 id="r40">Round 40: the three weak spots, and how the cell stage answers you</h2>
