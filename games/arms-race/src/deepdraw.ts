@@ -33,7 +33,7 @@ const CUR_STEP = [0.02, 0.05, 0.085, 0.115].map((a) => `rgba(200,240,235,${a})`)
  *  fast it moves with the camera, under 1 is below you), and a few big blurred specks above you, near the lens, that move faster. */
 const snow = Array.from({ length: 190 }, (_, i) => { const deep = i < 120; return { x: random() * 4000, y: random() * 4000, p: deep ? 0.3 + random() * 0.15 : 0.6 + random() * 0.25, r: deep ? 0.9 + random() * 1.1 : 1.6 + random() * 2.2, ph: random() * 7, a: 0.35 + random() * 0.5 }; });
 /** Round 46: pond water in focus at your depth: fine specks and tiny rods (placed by a hash, not random(), so the sea's own dice are untouched). */
-const grains = Array.from({ length: 48 }, (_, i) => { const h = (k: number) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }; return { x: h(1) * 3000, y: h(2) * 3000, r: 0.7 + h(3) * 1.5, ph: h(4) * 7, rod: i % 5 === 0, a: h(5) * 7 }; });
+const grains = Array.from({ length: 30 }, (_, i) => { const h = (k: number) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }; return { x: h(1) * 3000, y: h(2) * 3000, r: 0.7 + h(3) * 1.5, ph: h(4) * 7, rod: i % 5 === 0, a: h(5) * 7 }; });
 const lens = Array.from({ length: 8 }, () => ({ x: random() * 4000, y: random() * 4000, r: 40 + random() * 110, p: 1.45 + random() * 0.5, ph: random() * 7 }));
 /** How big your cell is in play, as a share of the screen's height per unit of radius. Round 42 made it 0.128 (about 230 px across at 1600 by
  *  900): the screen then held only about 170 units of water top to bottom, less than the 260 at which a big hunter notices you and barely
