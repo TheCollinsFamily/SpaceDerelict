@@ -20,6 +20,7 @@ export function trip(o: Order): Trip {
 }
 if (!isMainThread && workerData?.trip) parentPort!.postMessage((workerData.trip as Order[]).map(trip));
 export const helper = !isMainThread;
-export const trips = async (orders: Order[], threads = 8): Promise<Trip[]> => (await Promise.all(Array.from({ length: threads }, (_, t) => new Promise<Trip[]>((ok, no) => { const w = new Worker(__filename, { workerData: { trip: orders.filter((_, i) => i % threads === t) } }); w.once('message', ok); w.once('error', no); })))).flat();
+/** TRIP_THREADS caps the worker threads (round 43: so a suite can share the machine with a frame-rate measurement). */
+export const trips = async (orders: Order[], want = 8): Promise<Trip[]> => { const threads = Math.min(want, +(process.env.TRIP_THREADS ?? 0) || want); return (await Promise.all(Array.from({ length: threads }, (_, t) => new Promise<Trip[]>((ok, no) => { const w = new Worker(__filename, { workerData: { trip: orders.filter((_, i) => i % threads === t) } }); w.once('message', ok); w.once('error', no); })))).flat(); };
 export const fleet = (n: number, level: number, care: number): Order[] => Array.from({ length: n }, (_, i) => ({ plan: PLANS[i % 9].key, level, care }));
 export const told = (name: string, ts: Trip[]) => { const avg = (f: (t: Trip) => number) => ts.reduce((a, t) => a + f(t), 0) / ts.length; console.log(`${name}: won ${ts.filter((t) => t.won).length} of ${ts.length}, ${avg((t) => t.min).toFixed(1)} min, ${avg((t) => t.deaths).toFixed(1)} deaths, reached sea ${avg((t) => t.tier + 1).toFixed(1)}, ${avg((t) => t.muts.length).toFixed(1)} mutations, ${avg((t) => t.pairs.length).toFixed(1)} pairs, ${avg((t) => t.giants).toFixed(1)} giants`); };
