@@ -32,11 +32,11 @@ export const INVENT: Record<Stage, Invention[]> = {
   1: [
     I('cilia', 'Cilia', 'Beating hairs all round you: swim any way at once, slip round a hunter, sweep small food in. A whip or cilia, not both.', 'A Paramecium has thousands, beating in waves like wind over grass. Your windpipe is lined with the same.'),
     I('whip', 'A whip', 'One long beating flagellum: the fastest a cell can go, but it turns in wide arcs. A whip or cilia, not both.', 'Not the bacterial motor: a different whip, bent from inside by protein motors. Yours trails behind and pushes, as a sperm does. Euglena is the odd one out: its whip reaches forward and pulls.'),
-    I('pseudo', 'False feet', 'A soft body: you flow round cells bigger than you and swallow them. False feet or a shell, not both.', 'An amoeba pours itself out in arms and wraps its food. Swallowing whole is what the merger made possible.'),
+    I('pseudo', 'False feet', 'A soft body: you flow round cells bigger than you and swallow them. False feet or a cell wall, not both.', 'An amoeba pours itself out in arms and wraps its food. Swallowing whole is what the merger made possible.'),
     I('eyespot', 'An eyespot', 'You sense big hunters coming from off screen, and which way they are. An eyespot or taste, not both.', 'Euglena has a red spot that shades a light sensor as it spins, and steers toward the sun.'),
     I('vacuole', 'A water pump', 'You heal by yourself.', 'Fresh water floods into a cell. A contractile vacuole fills and empties every few seconds, so the cell does not burst.'),
     I('darts', 'Darts', 'You fire poison threads at what is ahead. Darts or spring threads, not both.', 'Some ciliates fire harpoons out of their skin, toxicysts, and Didinium paralyses a Paramecium with them before swallowing it whole.'),
-    I('shell', 'A shell', 'A hard coat: bites on you do half, but it is heavy and you cannot stretch round big prey. A shell or false feet, not both.', 'Foraminifera build shells of chalk and glued sand grains. The pyramids of Giza are built of their skeletons.'),
+    I('shell', 'A cell wall', 'A hard wall outside your skin: bites on you do half, but it is heavy and you cannot stretch round big prey. A wall or false feet, not both.', 'Plants, fungi, seaweeds and most bacteria wrap their cells in a wall. It cannot stretch, so walled cells cannot swallow: they soak food in, and stay boxy, packed side by side.'),
     I('tricho', 'Spring threads', 'When something bites you, a hundred threads shoot out: the bite is stopped, and the biter is shoved off, stunned. Get round behind it! Then they reload. Spring threads or darts, not both.', 'A Paramecium has thousands of trichocysts docked under its skin. Touched by a hunter, it fires them: each springs out into a long thread in a few thousandths of a second.'),
     I('rays', 'Sticky rays', 'Long stiff rays all round you: food that touches one sticks and is drawn in, and a hunter that swims into them is slowed in the glue. They drag: you swim a little slower. A mouth, sticky rays or a feeding veil: one of the three.', 'Sun animalcules, the heliozoa, float with a hundred stiff rays called axopods. Prey that touches one sticks, and the cell flows along the ray to fetch it.'),
     I('taste', 'A sense of taste', 'Two feelers taste the water: arrows at the edge point to the cells whose genes you still need. A sense of taste or an eyespot, not both.', 'Cells smell. An amoeba follows the trail of what its prey leaks into the water, and slime moulds gather by following a chemical called cyclic AMP.'),
@@ -68,7 +68,7 @@ export const UPGRADE: Partial<Record<DeepPart, [Invention, Invention]>> = {
     U('vacuole', 3, 'A second pump', 'You heal faster still.', 'A Paramecium has two water pumps, one near each end, taking turns.')],
   darts: [U('darts', 2, 'Loaded and docked', 'Your darts reload faster and reach farther.', 'Each capsule is packed in the Golgi and waits docked under the skin, ready to fire at a touch. They are called extrusomes.'),
     U('darts', 3, 'A coiled harpoon', 'Your darts hit much harder.', 'Polykrikos, a single cell, fires coiled harpoons much like a jellyfish\'s stinging cells. A jellyfish\'s capsule fires at over five million times gravity: one of the fastest movements in life.')],
-  shell: [U('shell', 2, 'Chamber by chamber', 'More life.', 'A foraminiferan adds one chamber at a time, each bigger than the last, in a spiral. The shell is the story of its life.'),
+  shell: [U('shell', 2, 'A thicker wall', 'More life.', 'A wall is laid down in layers, each inside the last. Wood is the thick walls of cells that have died, and a walled cell divides by building a new wall across its middle.'),
     U('shell', 3, 'Spines and threads', 'Bites on you do even less.', 'Floating forams grow long spines and spread sticky threads of their cell along them, a net that catches food.')],
   mouth: [U('mouth', 2, 'A funnel of beating plates', 'Food counts for more.', 'Rows of cilia fused into plates, membranelles, beat round the mouth and pour food into it.'),
     U('mouth', 3, 'A way out', 'Food counts for more still.', 'Paramecium even has a fixed spot where waste leaves the cell: the cytoproct.')],
@@ -94,7 +94,7 @@ export interface Source { name: string; many: string; gives: DeepPart[]; n: numb
 export const SOURCE: Partial<Record<Kind, Source>> = {
   prey: { name: 'Paramecium', many: 'Paramecia', gives: ['cilia', 'vacuole', 'tricho'], n: 3, what: { cilia: 'beating hairs', vacuole: 'a water pump', tricho: 'spring threads' } },
   alga: { name: 'Euglena', many: 'Euglenas', gives: ['eyespot', 'whip'], n: 3, what: { eyespot: 'a red eyespot', whip: 'a long whip' } },
-  foram: { name: 'Foram', many: 'Forams', gives: ['shell', 'rays'], n: 2, what: { shell: 'a shell', rays: 'sticky rays' } },
+  foram: { name: 'Foram', many: 'Forams', gives: ['shell', 'rays'], n: 2, what: { shell: 'a cell wall', rays: 'sticky rays' } },
   amoeba: { name: 'Amoeba', many: 'Amoebas', gives: ['pseudo', 'taste'], n: 2, what: { pseudo: 'false feet', taste: 'a sense of taste' } },
   didi: { name: 'Didinium', many: 'Didinia', gives: ['darts', 'mouth', 'veil'], n: 2, what: { darts: 'poison darts', mouth: 'a mouth', veil: 'a feeding veil' } },
 };

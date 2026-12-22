@@ -20,6 +20,12 @@ import * as au from './audio';
 import * as ask from './kidsask';
 
 export const KIDS = typeof location !== 'undefined' && /[?&]kids(=|&|$)/.test(location.search);
+/** Round 47 (Collins: "two buttons either strait to cmabrien or strait to cell stages they struggle with the full campaign concept"):
+ *  ?kids&sea is the tablet's other tile: the Cambrian alone. It opens on the creature picker, never goes to the deep past, and every way
+ *  back to the title comes back to the picker. ?kids alone stays the cell stage alone. */
+export const SEA = KIDS && /[?&]sea(=|&|$)/.test(location.search);
+/** The cell stage alone (?kids without sea). */
+export const CELL = KIDS && !SEA;
 
 interface Tablet { playedMinute?(game: string): void; gore?(): boolean; kidName?(): string; kidAge?(): number }
 const tablet = (): Tablet | undefined => (window as unknown as { MudpuppyTablet?: Tablet }).MudpuppyTablet;
@@ -47,10 +53,12 @@ function setUp() {
   try { const g = tablet()?.gore?.(); if (g !== undefined) { const s = JSON.parse(localStorage.getItem('arms-race.set') ?? '{}'); s.gore = !!g; localStorage.setItem('arms-race.set', JSON.stringify(s)); } } catch { /* no bridge: the game's default */ }
   // A tablet draws the canvas at one pixel a CSS pixel: about half the pixels of its native density, for a steady frame rate on a Tab A7 Lite.
   try { Object.defineProperty(window, 'devicePixelRatio', { get: () => 1, configurable: true }); } catch { /* read-only here: native density */ }
-  document.documentElement.classList.add('kids');
+  document.documentElement.classList.add('kids'); if (SEA) document.documentElement.classList.add('sea');
   const css = document.createElement('style');
   css.textContent = `.kids, .kids body, .kids canvas { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
-    .kids #title, .kids #start, .kids #hint, .kids #hud, .kids #pause, .kids #film span { display: none !important; }
+    .kids:not(.sea) #title, .kids:not(.sea) #start, .kids:not(.sea) #hint, .kids:not(.sea) #hud, .kids:not(.sea) #pause, .kids #film span { display: none !important; }
+    .kids.sea #title, .kids.sea #s-deep, .kids.sea #s-back, .kids.sea #p-quit, .kids.sea #t-quit { display: none !important; }
+    .kids.sea button { min-height: 48px; touch-action: manipulation; }
     .kids #deep-ui { font-size: 17px; } .kids #deep-ui button { min-height: 52px; touch-action: manipulation; }
     .kids #deep-ui .fit canvas#fit-cv { max-height: 34vh; width: auto; }`;
   document.head.appendChild(css);
@@ -116,14 +124,14 @@ function minutes() {
 /** Into the cell as soon as the game's pictures are in. */
 function startWhenReady() {
   const t = setInterval(() => {
-    const b = document.getElementById('t-cell');
+    const b = document.getElementById(SEA ? 't-new' : 't-cell');
     if (!document.body?.classList.contains('ready') || !b) return;
     clearInterval(t); newGo(b);
   }, 100);
 }
 function newGo(b: HTMLElement) {
   const ui = document.getElementById('deep-ui'); if (ui) { ui.hidden = true; ui.innerHTML = ''; }
-  go = fresh(); ask.newGo(go.n); say(`opened, go ${go.n}${tablet()?.kidName ? ` (${tablet()!.kidName!()})` : ''}, screen ${innerWidth}x${innerHeight}`);
+  go = fresh(); ask.newGo(go.n); say(`opened${SEA ? ' the Cambrian' : ''}, go ${go.n}${tablet()?.kidName ? ` (${tablet()!.kidName!()})` : ''}, screen ${innerWidth}x${innerHeight}`);
   b.click();
 }
 

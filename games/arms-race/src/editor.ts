@@ -3,6 +3,7 @@
  * over it to change its size (a bigger one covers more sockets), drag it off for its DNA back. The round handles in the body make it fatter or
  * thinner there; the end of the ruler makes it longer.
  */
+import { readAloud } from './read';
 import { rivalsOf, ANSWER, AnswerKey, BEAST, costOf, GROUPS, KITS, kitsOf, MEMORY, PART, PARTS, PartKey, Placed, PLAN, POWER, SCALE, SIZES } from './data';
 import { clearFor, rivalsOn, addPart, CROWD, live, roomFor, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, oval, refuses, room, settle, Sim, skin, sockets, segCap, segCost, socketS, spotFor, stats, taken, works } from './sim';
 import { drawBeast, drawBody, drawPart, dyeOf, icon, pic, preload, SKIN_ART, straight } from './draw';
@@ -162,7 +163,7 @@ export class Editor {
   }
   /** Takes off what k rules out, and says so. */
   rivalOff(k: PartKey) { const r = rivalsOn(this.g, k); if (!r.length) return; this.g = clearFor(this.g, k); this.say(`${r.map((x) => PART[x.k].name).join(' and ')} came off. ${r[0].why}`); }
-  say(t: string) { $('ed-warn').textContent = t; this.flash = 3.5; }
+  say(t: string) { $('ed-warn').textContent = t; this.flash = 3.5; /* round 47: read aloud */ readAloud(t); }
   refresh() {
     const lit = this.g.parts.map((p) => p.k).sort().join(); if (lit !== this.lit) { const had = kitsOf(this.lit.split(',').filter(Boolean).map((k) => ({ k: k as PartKey, s: 0, side: 0, size: 1, rot: 0 }))), now = kitsOf(this.g.parts); if (this.lit && [...now].some((k) => !had.has(k))) sfx.part(); this.lit = lit; this.kits(); }
     const T = this.s.tier, a = this.s.stat(this.s.me.g), b = this.s.stat(this.g), L = this.left(), r = room(this.g, T); $('ed-dna').textContent = String(Math.floor(L)); $('ed-cap').textContent = `${r.used} of ${r.all} sockets used`; { const c = this.s.clutch(b); $('ed-brood').innerHTML = this.s.m('cannibal') ? `<b>${Math.max(2, c.n)} rivals</b> hatch with you. Eat them first.` : c.n ? `<b>${c.n} young</b> hatch with you: +${c.n * 5}% DNA, and a body to go on in if you die.${c.why.length ? ` <i>3 ${c.why.map(([w, n]) => (n > 0 ? '+ ' : '− ') + Math.abs(n) + ' ' + w).join(' ')}</i>` : ''}` : 'No young hatch with you.'; }

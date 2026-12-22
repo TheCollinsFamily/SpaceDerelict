@@ -12,7 +12,7 @@
  water, its drifting specks and the cell breathing in the middle are drawn from the first frame, while game.js and the cell's pictures
  arrive; the game takes the same canvas over when its pictures are in (body.ready), at the same size and place, so nothing jumps. */
 (function () {
-  if (!/[?&]kids(=|&|$)/.test(location.search)) return;
+  if (!/[?&]kids(=|&|$)/.test(location.search) || /[?&]sea(=|&|$)/.test(location.search)) return; /* round 47: not on the children's Cambrian (?kids&sea) */
   document.documentElement.classList.add('kids');
   var st = document.createElement('style'); st.textContent = '.kids #title,.kids #start{display:none!important}.kids #sea{opacity:1!important;transition:none!important}'; document.head.appendChild(st);
   var cv = document.getElementById('sea'), c = cv.getContext('2d', { alpha: false }), t0 = performance.now(), sp = [], i;

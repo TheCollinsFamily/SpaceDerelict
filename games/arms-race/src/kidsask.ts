@@ -14,6 +14,7 @@
  *
  * The log (`[cell] ask ...`, `[cell] answered ...`) says what was asked, the choices, the right one's number and how it went.
  */
+import { hushRead } from './read';
 import type { Deep, DeepEv, DeepPart, Kind } from './deep';
 import { DeepView } from './deepdraw';
 
@@ -31,7 +32,7 @@ export const PART: Partial<Record<DeepPart, { name: string; fact: string; does: 
   whip: { name: 'a whip', fact: 'A whip is one long hair at the back of a cell. It beats and pushes the cell along fast, like a tail.', does: 'Push the cell along, like a tail does', pic: true },
   eyespot: { name: 'an eyespot', fact: 'An eyespot is a red spot that senses light, so the cell knows which way is bright.', does: 'Sense which way the light is coming', pic: true },
   vacuole: { name: 'a water pump', fact: 'A water pump squirts out the water that leaks into a cell, so the cell does not burst.', does: 'Pump out water so it does not burst', pic: false },
-  shell: { name: 'a shell', fact: 'A shell is a hard coat a cell builds around itself, so bites hurt it less.', does: 'Keep the cell safe from hard bites', pic: true },
+  shell: { name: 'a cell wall', fact: 'A cell wall is a hard coat a cell builds outside its skin, so bites hurt it less.', does: 'Keep the cell safe from hard bites', pic: true },
   pseudo: { name: 'false feet', fact: 'False feet: the cell pours itself out in arms and wraps them around its food.', does: 'Reach out and wrap around the food', pic: true },
   darts: { name: 'darts', fact: 'Darts are poison threads a cell shoots at the cells it hunts.', does: 'Shoot poison at the cells it hunts', pic: false },
   mouth: { name: 'a mouth', fact: 'A mouth is one place on the cell where all its food goes in.', does: 'Let all the food in at one place', pic: false },
@@ -201,7 +202,7 @@ function speak(text: string): Promise<void> {
     try { const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.onend = () => { clearTimeout(t); setTimeout(done, 150); }; u.onerror = () => { clearTimeout(t); done(); }; s.speak(u); } catch { /* no voice: the timer goes on */ }
   });
 }
-const hush = () => { reading++; try { (window as unknown as { speechSynthesis?: SpeechSynthesis }).speechSynthesis?.cancel(); } catch { /* none */ } };
+const hush = () => { reading++; hushRead(); try { (window as unknown as { speechSynthesis?: SpeechSynthesis }).speechSynthesis?.cancel(); } catch { /* none */ } };
 
 // ── The card ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
