@@ -23,8 +23,74 @@ change was invisible on an animal that had never mated, which was most of a kid'
 ancestors, with what helped each one live, under the sea where it happened.
 <br><br>Also done: the campaign opens in the Cambrian for a first-time player, then goes to the past ("How did we get here?"). The origin cards have
 pictures. Escape now pauses the past. The cell stage is rebuilt the way you described, and after your screenshot every cell in it is repainted. The big hunter cells can now be got from behind, killed, and eaten. A narrator reads the origins, every sea and every species.
-<br><br><b>Your follow-up on the cell stage</b> (the zoom, the division, the burst, the hunter fight, the water) is <a href="#r39">the first section below</a>, with a whole hunter kill frame by frame.<br><br><b>Tests: 165 of 165, then 165 of 165</b>, two full runs back to back on the final code. Tested in a headless browser and by the bots, not yet started from the desktop launcher.
+<br><br><b>Round 40</b> (digesting food, first life's water, the amoeba marker, and how the cell answers a bite and growth) is <a href="#r40">the first section below</a>; round 39 follows it.<br><br><b>Your follow-up on the cell stage</b> (the zoom, the division, the burst, the hunter fight, the water) is <a href="#r39">the section after it</a>, with a whole hunter kill frame by frame.<br><br><b>Tests: 165 of 165, then 165 of 165</b>, two full runs back to back on the final code. Tested in a headless browser and by the bots, not yet started from the desktop launcher.
 </div>
+
+<h2 id="r40">Round 40: the three weak spots, and how the cell stage answers you</h2>
+<div class="lead">
+<b>Tests first.</b> The full suite now has 166 tests (the kid-and-hunter test from round 39 is the new one). <b>166 passed, 0 failed</b> on last round's code (b87e1c15), before anything here was touched. <b>166 passed, 0 failed</b> on the art commit of this round (ed2df0f8). <b>166 passed, 0 failed</b> on the final code of this round (8123b558, with the gene-list amoeba). Three full runs, all green.
+<ul>
+<li><b>Digesting food: works.</b> Each meal inside you is a soft, see-through cloud in its own colour (amber fat, green plant cell, pale Paramecium) in a thin bag. It breaks into crumbs that drift apart, shrink and fade over about 3.6 seconds. No glossy balls. A kill's spill in the water is soft amber clots with grains, not gold marbles.</li>
+<li><b>First life's water: works.</b> It uses the cell stage's water colour, light on the mat and tint, with the same haze, light shafts and specks at two depths, so the step into the cell stage no longer jumps. Its mat picture (the vent chimney) is still blotchier than the cell stage's.</li>
+<li><b>Amoeba marker: works.</b> At the screen edge a pale, lobed, flowing amoeba with a dark nucleus, glowing red like the hunter's marker. In the gene list it is the same amoeba in calm colours (it was a grey star there too).</li>
+<li><b>The two weakest moments</b>, picked from frames 17 to 50 milliseconds apart of a real kill:
+<ol><li><b>Being bitten</b> only turned you red. Now your membrane caves in where the mouth hit and bulges out on the other side, ripples run round it, your own cytoplasm puffs out of the wound, and the camera jolts in and eases back.</li>
+<li><b>Growing after a kill</b> could not be seen: the camera zoomed out exactly as fast as you grew, so your cell stayed the same size on screen. Now you are drawn bigger first, each step of growth sends a ripple round your membrane, and about a second later the camera breathes out.</li></ol>
+The other two already answered you and were kept. Eating: a dent, the membrane flowing round the food, a gulp, and now a soft puff instead of hard white sparks. Biting: the hunter flinches and squashes, a ring runs through it, your front dents.</li>
+</ul>
+<b>The Windows error box</b> from opening this page last time: I listed every open window on the PC and none is an error box; the only window with this page's name is the page itself in Chrome.
+</div>
+
+<h3>Eating and growing, frame by frame (normal zoom)</h3>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+<figure><img src="round 38/r40/strip/01.jpg"><figcaption>1. A Paramecium against your front.</figcaption></figure>
+<figure><img src="round 38/r40/strip/02.jpg"><figcaption>2. The membrane dents in under it and starts to flow round it.</figcaption></figure>
+<figure><img src="round 38/r40/strip/03.jpg"><figcaption>3. Drawn in: a gulp of the whole cell and a soft puff.</figcaption></figure>
+<figure><img src="round 38/r40/strip/04.jpg"><figcaption>4. A hunter killed from behind bursts.</figcaption></figure>
+<figure><img src="round 38/r40/strip/05.jpg"><figcaption>5. Eating the spill: you swell (r 25.5).</figcaption></figure>
+<figure><img src="round 38/r40/strip/06.jpg"><figcaption>6. Bigger on screen, the meals digesting as soft clouds (r 26.9).</figcaption></figure>
+<figure><img src="round 38/r40/strip/07.jpg"><figcaption>7. Growth ripples round the membrane; the camera starts to breathe out (r 27.9).</figcaption></figure>
+<figure><img src="round 38/r40/strip/08.jpg"><figcaption>8. Settled: bigger than before, the view wider (r 28.4).</figcaption></figure>
+</div>
+
+<h3>1. Digesting food</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r40/b-4-digesting-early.jpg"><figcaption>Before: seven meals 1.3 s after swallowing, each a hard glossy ball in a ring.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r40/a-4-digesting-early.jpg"><figcaption>Now: soft clouds of their own colour, breaking into crumbs.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r40/b-4b-digesting-late.jpg"><figcaption>Before, 1.2 s later: the same balls.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r40/a-4b-digesting-late.jpg"><figcaption>Now, 1.2 s later: the crumbs drift apart, shrink and fade.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r40/b-5-spill.jpg"><figcaption>Before: a kill spills big glossy gold balls.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r40/a-5-spill.jpg"><figcaption>Now: soft amber clots with grains in them.</figcaption></figure>
+</div>
+<h3>2. First life's water</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r40/b-1-first-life.jpg"><figcaption>Before: first life, darker and murkier than the cell stage.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r40/a-1-first-life.jpg"><figcaption>Now: first life in the cell stage’s water.</figcaption></figure>
+</div>
+<div class="pair"><figure class="after"><span class="tag">FOR COMPARISON</span><img src="round 38/r40/a-2-cell-water.jpg"><figcaption>The cell stage, the screen that comes after it.</figcaption></figure></div>
+<h3>3. The amoeba marker</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r40/b-3-amoeba-marker.jpg"><figcaption>Before: an amoeba just out of sight was a grey star (right edge).</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r40/a-3-amoeba-marker.jpg"><figcaption>Now: a pale lobed amoeba glowing red, like the hunter’s marker (bottom left and right).</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r40/b-list.jpg"><figcaption>Before: the gene list’s amoeba, the same grey star.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r40/a-list.jpg"><figcaption>Now: the same lobed amoeba, in calm colours.</figcaption></figure>
+</div>
+<h3>The two moments that did not answer you</h3>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r40/b-6-bitten.jpg"><figcaption>Before, 50 ms after a bite: a red flush and nothing else.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r40/a-6-bitten.jpg"><figcaption>Now, 50 ms after: the membrane caved in at the mouth, bulging opposite, the wound puffing.</figcaption></figure>
+</div>
+<div class="pair">
+<figure class="before"><span class="tag">BEFORE</span><img src="round 38/r40/b-7-grown.jpg"><figcaption>Before: radius 22.9 to 26.9, and the cell looks no bigger on screen.</figcaption></figure>
+<figure class="after"><span class="tag">AFTER</span><img src="round 38/r40/a-7-grown.jpg"><figcaption>Now: the same growth, drawn bigger; the camera breathes out a second later (strip frames 7 and 8).</figcaption></figure>
+</div>
+<p class="dim">Still weak: when seven things go in at once the clouds blend into one warm smear. A white ring still shows round food in the last half of being swallowed. At the kill, the hunter's painting and your cell overlap for a moment under the flash. First life's vent-chimney mat is blotchier than the cell stage's mat. Checked in a headless browser and by bots, not from your desktop launcher.</p>
 
 <h2 id="r39">Your follow-up: the cell stage at the zoom you play (round 39)</h2>
 <div class="lead">
@@ -37,7 +103,7 @@ pictures. Escape now pauses the past. The cell stage is rebuilt the way you desc
 <li><b>Payout: works.</b> A kill spills more food, and you grow about 20% in radius in the next 6 seconds as you eat it (frames 9 to 12 below).</li>
 <li><b>Depth: works.</b> The mat is blurred and moves slowest. Over it: haze, swaying soft light beams, distant out-of-focus cells, marine snow drifting at two depths, and blurred specks near the lens moving faster than the world. No hard edges or seams.</li>
 </ul>
-<b>Tests:</b> the cell and cell-stage tests pass (17 of 17), and a new test keeps the kid kill rate between 30% and 92%. The pilot that plays the cell stage got stuck in 3 of 40 games with the new hunter (circling a small one it could never catch). It now gives up on a chase after 8 seconds: 0 of 140 stuck. The full 165-test suite was not run again for this follow-up; it ran twice on the code before it (section 6).
+<b>Tests:</b> the cell and cell-stage tests pass (17 of 17), and a new test keeps the kid kill rate between 30% and 92%. The pilot that plays the cell stage got stuck in 3 of 40 games with the new hunter (circling a small one it could never catch). It now gives up on a chase after 8 seconds: 0 of 140 stuck. The full suite was not run before round 39 was handed over. It was run afterwards on round 39's code: 166 of 166 (see round 40).
 </div>
 
 <h3>How often a kid kills a hunter in the first 3 minutes</h3>
