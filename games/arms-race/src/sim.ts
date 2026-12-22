@@ -17,7 +17,7 @@ import { builtLine, camouflage, type Lived } from './select';
 export interface Change { short: string; why: string; part?: string; /** Round 38: one short line a 7-year-old can read. */ kid?: string; /** How the ones without it died: caught, or went hungry. */ how?: 'eat' | 'starve'; /** A colour change: how far the hue moved. */ moved?: number }
 export interface SeaMark { tier: number; sea: string; changes: Change[]; lines: string[] }
 import { ageOf, PART_AGE } from './ages';
-import { COND, CondKey, CONDS, DEAL, FeatKey, From, MUT, MutKey, PACE, PAIRS, PairKey, pairOf, Relict, Run } from './run';
+import { COND, CondKey, CONDS, DEAL, FeatKey, From, ladderRun, MUT, MutKey, PACE, PAIRS, PairKey, pairOf, Relict, Run } from './run';
 export type { Placed };
 
 export const VIEW_H = 900, TOP = -1500, FLOOR = 1500, RANGE = 1900;
@@ -257,11 +257,11 @@ export class Sim {
   private tally() { this.mu = new Set(this.run?.muts ?? []); this.pa = new Set(PAIRS.filter((p) => p.of.every((k) => this.mu.has(k))).map((p) => p.key)); }
   /** How hard the sea is: the three settings of the endless game, or the step of the ladder. */
   /** Seconds a hunter draws back before it strikes: less of a warning higher up the ladder. */
-  get coil() { const r = this.run; return r ? r.level === 0 ? COIL.easy : r.level >= 9 ? 0.36 : r.level >= 8 ? 0.42 : r.level >= 2 ? 0.46 : COIL.normal : COIL[this.diff]; }
+  get coil() { const r = this.run; return r ? r.level === 0 ? COIL.easy : r.level >= 6 ? 0.36 : r.level >= 5 ? 0.42 : r.level >= 2 ? 0.46 : COIL.normal : COIL[this.diff]; }
   /** How hard a giant hits. Their fights are long and fair, so their blows grow more slowly than the hunters' do. */
-  get weight() { const r = this.run; return r ? r.level === 0 ? DIFF.easy.hurt : (r.level >= 8 ? 1.9 : 1.5) * (0.95 + 0.14 * this.tier) : DIFF[this.diff].hurt * 0.88; }
-  /** Round 42, the ladder (LADDER in run.ts): Hard 1 hunters faster (1.2) with less warning (0.46 s); Hard 5 to 7 bites a tenth, a quarter, then two fifths deeper; Hard 8 hunters faster still (1.3) and 0.36 s of warning. Measured by the careful bot in tests/runs.test.ts. */
-  get D(): { hurt: number; speed: number; lose: number } { const r = this.run; if (!r) return this.diff === 'easy' ? DIFF.easy : { ...DIFF[this.diff], hurt: DIFF[this.diff].hurt * (1 + 0.2 * this.tier) }; return r.level === 0 ? DIFF.easy : { hurt: 1.75 * (r.level >= 8 ? 1.4 : r.level >= 7 ? 1.25 : r.level >= 6 ? 1.1 : 1) * (0.95 + 1.4 * this.tier), speed: r.level >= 9 ? 1.3 : r.level >= 2 ? 1.2 : 1.04, lose: r.level >= 6 ? 1 : 0.5 }; }
+  get weight() { const r = this.run; return r ? r.level === 0 ? DIFF.easy.hurt : (r.level >= 5 ? 1.9 : 1.5) * (0.95 + 0.14 * this.tier) : DIFF[this.diff].hurt * 0.88; }
+  /** Round 43, the ladder (LADDER in run.ts), five Hard rungs: Hard 1 hunters faster (1.2) with less warning (0.46 s); Hard 3 bites a quarter deeper and dying costs all unbanked DNA; Hard 4 bites two fifths deeper, giants' blows 1.9, 0.42 s of warning; Hard 5 hunters faster still (1.3), 0.36 s. Measured by the careful bot in tests/runs.test.ts. */
+  get D(): { hurt: number; speed: number; lose: number } { const r = this.run; if (!r) return this.diff === 'easy' ? DIFF.easy : { ...DIFF[this.diff], hurt: DIFF[this.diff].hurt * (1 + 0.2 * this.tier) }; return r.level === 0 ? DIFF.easy : { hurt: 1.75 * (r.level >= 5 ? 1.4 : r.level >= 4 ? 1.25 : 1) * (0.95 + 1.4 * this.tier), speed: r.level >= 6 ? 1.3 : r.level >= 2 ? 1.2 : 1.04, lose: r.level >= 4 ? 1 : 0.5 }; }
   /** Round 33: the cell's organelles become the animal's organs where one matches (CELL_TO), the rest come back as DNA, and every cell that
    *  stayed together is one more body segment. Worked out first, so the card can say it; takeCell then does it. */
   fromCell(has: string[], cells: number, to: Partial<Record<string, string>>) {
@@ -274,7 +274,7 @@ export class Sim {
   /** Food needed to outgrow this sea. */
   get need() { return NEED[this.tier] * (this.run ? PACE[this.tier] * (this.m('hurry') ? 0.8 : 1) * (this.cond === 'thin' ? 0.75 : 1) : 1); }
   get memory() { return MEMORY + (this.m('junk') ? 8 : 0); }
-  get eggRoom() { return (this.run?.level === 0 ? 5 : (this.run?.level ?? 0) >= 3 ? 2 : 3) + (this.m('eggs') ? 1 : 0) + (this.m('cuckoo') ? 1 : 0) + (this.me?.st.pouch ? 1 : 0); }
+  get eggRoom() { return (this.run?.level === 0 ? 5 : (this.run?.level ?? 0) >= 6 ? 2 : 3) + (this.m('eggs') ? 1 : 0) + (this.m('cuckoo') ? 1 : 0) + (this.me?.st.pouch ? 1 : 0); }
   /** Nothing notices a body that lies still long enough. */
   get hidden() { return this.t.still > 1.2; }
   /** What a body of this line can do: its parts, and what the line has become. */
@@ -338,12 +338,12 @@ export class Sim {
     // Something to bite, and something to graze, within sight of a body that has no eyes yet.
     for (let i = 0; i < 5; i++) this.spawn('saccorhytus', 170 + i * 45, 210 + (i % 3) * 80);
     for (let i = 0; i < 4; i++) this.addFood('algae', 120 + i * 34, 400 + (i % 2) * 30);
-    // Hard 3 (round 42): the hunters have already learned to aim, and that answer never fades below its second level.
-    if (run && run.level >= 4) this.answers.aim = 2;
+    // Hard 2 (round 43): the hunters have already learned to aim, and that answer never fades below its second level.
+    if (run && run.level >= 3) this.answers.aim = 2;
     this.deal();
   }
   static load(old: Save): Sim {
-    const s = upgrade(old);
+    const s = upgrade(old); if (s.run) ladderRun(s.run);
     const m = new Sim(s.g, s.diff);
     Object.assign(m, { run: s.run ?? null, tier: s.tier, growth: s.growth, dna: s.dna, banked: s.banked, gen: s.gen, log: s.log, hist: s.hist, time: s.time, plant: s.plant, meat: s.meat, kills: s.kills, deaths: s.deaths, done: s.done && s.tier >= LAST, sites: s.sites ?? [], answers: s.answers ?? {}, press: s.press ?? {}, inner: s.inner ?? [], marks: s.marks ?? [], sexAt: s.sexAt ?? -1 }); m.giant = s.giant ?? m.T.giants[0]; m.tally(); m.called = s.gen > 1; s.g = bare(s.g); if (!s.g.first) for (let i = 0; i < 14 && !fits(s.g, m.tier); i++) s.g.more = (s.g.more ?? 0) + 1;
     m.parts = new Set(s.parts); m.me = m.body(s.g, 0, 300, m.size()); m.npcs = []; m.food = []; m.populate(true); m.shore = !m.done && m.growth >= m.need && (m.tier === SHORE || m.tier === LAST);
@@ -387,7 +387,7 @@ export class Sim {
     const ang = rnd(0, 2 * PI), d = rnd(RANGE * 0.62, RANGE * 0.95);
     const X = x ?? this.me.x + cos(ang) * d, low = b.life === 'crawl' || b.life === 'fixed';
     const Y = y ?? (low ? FLOOR - len * (b.life === 'fixed' ? 0.35 : RATIO[id] * 0.4) : clamp(this.me.y + sin(ang) * d, max(TOP, this.lid) + 150, FLOOR - 160));
-    const hp = apex ? (14 + t * 12 - max(0, t - 7) * 14) * ((this.run?.level ?? 0) >= 9 ? 1 : GIANT_HP[id] ?? 1) * (this.cond === 'old' ? 1.5 : 1) * ((this.run?.level ?? 0) >= 9 ? 1.33 : 1) * (this.cond === 'sick' ? 0.67 : 1) : b.life === 'fixed' ? 3 + t * 0.6 : max(1, Math.round(pow(len / 100, 1.5) * (2.6 + t * 0.55) * (b.hunts ? 1.2 + 0.2 * t : 1) * (b.hunts && this.cond === 'sick' ? 0.67 : 1)));
+    const hp = apex ? (14 + t * 12 - max(0, t - 7) * 14) * ((this.run?.level ?? 0) >= 6 ? 1 : GIANT_HP[id] ?? 1) * (this.cond === 'old' ? 1.5 : 1) * ((this.run?.level ?? 0) >= 6 ? 1.33 : 1) * (this.cond === 'sick' ? 0.67 : 1) : b.life === 'fixed' ? 3 + t * 0.6 : max(1, Math.round(pow(len / 100, 1.5) * (2.6 + t * 0.55) * (b.hunts ? 1.2 + 0.2 * t : 1) * (b.hunts && this.cond === 'sick' ? 0.67 : 1)));
     const n: Npc = { id: ids++, b, x: X, y: Y, a: random() < 0.5 ? 0 : PI, vx: 0, vy: 0, roll: 1, len, hp, max: hp, phase: rnd(0, 9), state: 'calm', t: rnd(0, 3), hurt: 0, stun: 0, poison: 0, bite: 0, apex, tx: X, ty: Y, peace: 0, seen: 0, frozen: false, slow: 0, held: 0, bleed: 0, hard: !!b.hard, spiny: !!b.spiny, quick: false, wears: { shell: false, thorn: false }, move: '', mt: 0, left: 0, rest: 1.5, tell: 0, cling: 0, spine: [], w: 0, d: 1, mx: X, my: Y };
     n.d = n.roll = cos(n.a) >= 0 ? 1 : -1; this.lay(n); this.adapt(n); this.npcs.push(n); return n;
   }
@@ -413,9 +413,9 @@ export class Sim {
     if (open.length) for (let i = 0, have = count((n) => swims(n.b)); have < 42 && i < (all ? 30 : 2); i++) { const id = pick(open), n = put(id); have += this.shoal(n, t.small.includes(id) ? floor(rnd(5, 10)) : floor(rnd(0, 2))); }
     if (open.length) this.company(open);
     keepLine(this, all);
-    want(this.tier === 0 ? 0 : Math.round((2 + min(5, Math.ceil(this.tier / 2)) + (this.tier >= 3 ? 1 : 0) + (w.hunters ?? 0) + (this.me.st.hunts ? 2 : 0) + (this.run && this.run.level ? floor(this.tier * 0.8) + (this.run.level >= 9 ? 3 : this.run.level >= 2 ? 1 : 0) : 0)) * (this.cond === 'refuge' ? 0.5 : 1)), max(count((n) => t.hunters.includes(n.b.id) && !n.apex && !this.harmless(n)), count((n) => t.hunters.includes(n.b.id) && !n.apex) - 4), () => { /* A sea is never left with nothing to fear: while no hunter here can hurt you, one that rolls too small for you is drawn again (up to 3 times). The suite found a full-grown animal in a sea of harmless hunters about 1 time in 50. */ for (let k = 0; ; k++) { const n = put(pick(t.hunters)); if (k === 3 || !this.harmless(n) || this.dread > 0 || this.npcs.some((o) => o !== n && t.hunters.includes(o.b.id) && !o.apex && !this.harmless(o))) return; this.npcs.splice(this.npcs.indexOf(n), 1); } });
+    want(this.tier === 0 ? 0 : Math.round((2 + min(5, Math.ceil(this.tier / 2)) + (this.tier >= 3 ? 1 : 0) + (w.hunters ?? 0) + (this.me.st.hunts ? 2 : 0) + (this.run && this.run.level ? floor(this.tier * 0.8) + (this.run.level >= 6 ? 3 : this.run.level >= 2 ? 1 : 0) : 0)) * (this.cond === 'refuge' ? 0.5 : 1)), max(count((n) => t.hunters.includes(n.b.id) && !n.apex && !this.harmless(n)), count((n) => t.hunters.includes(n.b.id) && !n.apex) - 4), () => { /* A sea is never left with nothing to fear: while no hunter here can hurt you, one that rolls too small for you is drawn again (up to 3 times). The suite found a full-grown animal in a sea of harmless hunters about 1 time in 50. */ for (let k = 0; ; k++) { const n = put(pick(t.hunters)); if (k === 3 || !this.harmless(n) || this.dread > 0 || this.npcs.some((o) => o !== n && t.hunters.includes(o.b.id) && !o.apex && !this.harmless(o))) return; this.npcs.splice(this.npcs.indexOf(n), 1); } });
     want(18, count((n) => n.b.life === 'fixed'), () => put(pick(t.fixed)));
-    want(this.cond === 'away' ? 0 : this.cond === 'two' || (this.run && this.run.level >= 9) ? 2 : 1, count((n) => n.apex), () => { if (this.growth < this.need * 0.18 && this.quiet <= 0) return; if (this.quiet <= 0) this.spawn(this.giant, undefined, undefined, true); });
+    want(this.cond === 'away' ? 0 : this.cond === 'two' || (this.run && this.run.level >= 6) ? 2 : 1, count((n) => n.apex), () => { if (this.growth < this.need * 0.18 && this.quiet <= 0) return; if (this.quiet <= 0) this.spawn(this.giant, undefined, undefined, true); });
   }
   /** Gives an animal c followers, each with a place of its own beside it. Returns how many animals that makes. */
   shoal(n: Npc, c: number) {
@@ -604,8 +604,8 @@ export class Sim {
 
   hurt(c: Body, n: number, by: string, x: number, y: number, blockable = true, biter?: Npc) {
     if (c.hurt > 0 || !c.alive || (c === this.me && (this.deadT > 0 || this.zoomLeft < 1 || this.fork))) return;
-    // Hard 2 and Hard 4 (round 42): what is not a bite (stings, spines, toxic algae, bad water, the mudslide) hurts a fifth, then nearly half, more. These kill the careful bot most.
-    const mine = c === this.me; if (mine && !biter) n *= (this.run?.level ?? 0) >= 5 ? 1.45 : (this.run?.level ?? 0) >= 3 ? 1.2 : 1;
+    // Hard 2 and Hard 3 (round 43): what is not a bite (stings, spines, toxic algae, bad water, the mudslide) hurts a fifth, then nearly half, more. These kill the careful bot most.
+    const mine = c === this.me; if (mine && !biter) n *= (this.run?.level ?? 0) >= 4 ? 1.45 : (this.run?.level ?? 0) >= 3 ? 1.2 : 1;
     if (mine && this.rush > 0 && blockable && !biter?.apex) { if (biter) { biter.state = 'flee'; biter.t = 3; } return; }
     if (blockable) {
       if (c.st.valve && (c.cool[104] ?? 0) <= 0) { c.cool[104] = 17 / (0.55 + 0.25 * c.st.valve); c.hurt = 0.6; if (mine) { this.count('blocks', 1, 20); this.tell('block'); this.evs.push({ k: 'block', x: c.x, y: c.y, why: 'snapped shut' }); this.riot(); } return; }
@@ -893,7 +893,7 @@ export class Sim {
   /** A generation has passed for the sea as well: the strongest habit since the last one is answered, and an answer nobody needs any more fades. */
   respond() {
     const up = ANSWERS.map((a) => a.key).filter((k) => this.has(k) < 3 && (this.press[k] ?? 0) >= 7 + 5 * this.has(k)).sort((a, b) => (this.press[b] ?? 0) / (7 + 5 * this.has(b)) - (this.press[a] ?? 0) / (7 + 5 * this.has(a)))[0];
-    const total = Object.values(this.press).reduce((a, v) => a + v, 0), down = total < 5 ? undefined : (Object.keys(this.answers) as AnswerKey[]).find((k) => k !== up && this.has(k) > 0 && (this.press[k] ?? 0) < 2.5 && !(k === 'aim' && this.has(k) <= 2 && (this.run?.level ?? 0) >= 4));
+    const total = Object.values(this.press).reduce((a, v) => a + v, 0), down = total < 5 ? undefined : (Object.keys(this.answers) as AnswerKey[]).find((k) => k !== up && this.has(k) > 0 && (this.press[k] ?? 0) < 2.5 && !(k === 'aim' && this.has(k) <= 2 && (this.run?.level ?? 0) >= 3));
     if (up) { this.answers[up] = this.has(up) + 1; this.press = {}; if (this.shownAnswer !== this.tier) this.owedAnswer = up; } if (down) { this.answers[down] = this.has(down) - 1; if (!this.answers[down]) delete this.answers[down]; if (!up) this.press = {}; }
     if (up || down) { this.evs.push({ k: 'answer', up, down }); for (const n of this.npcs) if (hypot(n.x - this.me.x, n.y - this.me.y) > 700) { n.hard = !!n.b.hard; n.spiny = !!n.b.spiny; n.quick = false; n.wears = { shell: false, thorn: false }; this.adapt(n); } }
   }
@@ -1093,7 +1093,7 @@ export class Sim {
   weather(opts: Way[]) {
     /* Padded to three only with a place and ruler not already offered (round 29: the same sea and ruler twice, only the weather apart, read as a mistake). */
     for (let i = 0; opts.length < 3 && i < 2; i++) { const free = SITES[this.tier + 1].flatMap((t, site) => t.giants.filter((x) => !opts.some((o) => o.giant === x && o.site === site)).map((giant) => ({ site, giant }))).filter((w) => !opts.some((o) => o.giant === w.giant)); if (!free.length) break; opts.push(pick(free)); }
-    const hard = this.run!.level >= 7, bag = CONDS.filter((c) => !(hard && c.easy)).map((c) => c.key); for (const o of opts) { const want = random() < 0.4, kind = bag.filter((k) => !!COND[k].easy === want); o.cond = pick(kind.length ? kind : bag); bag.splice(bag.indexOf(o.cond), 1); }
+    const hard = this.run!.level >= 4, bag = CONDS.filter((c) => !(hard && c.easy)).map((c) => c.key); for (const o of opts) { const want = random() < 0.4, kind = bag.filter((k) => !!COND[k].easy === want); o.cond = pick(kind.length ? kind : bag); bag.splice(bag.indexOf(o.cond), 1); }
   }
   /** Can this line have that mutation? */
   fits(k: MutKey) {

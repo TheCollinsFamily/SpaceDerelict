@@ -22,7 +22,7 @@ test('stepping aside works, gives breath back and leaves the hunter open', () =>
   } assert.ok(missed >= 11, 'a sidestep in time should mostly work: ' + missed + ' of 20');
 });
 test('a hunter that misses a plant eater lets it go', () => { const { s, n } = meet('moll'); s.me.st = { ...s.me.st, hunts: false }; s.dodged(n); assert.ok(n.peace > 4); });
-test('the ladder shortens the warning but never takes it away', () => { const t = [0, 1, 2, 8, 9].map((l) => meet('radio', true, l).s.coil); for (let i = 1; i < t.length; i++) assert.ok(t[i] <= t[i - 1]); assert.ok(t[4] >= 0.3); });
+test('the ladder shortens the warning but never takes it away', () => { const t = [0, 1, 2, 5, 6].map((l) => meet('radio', true, l).s.coil); for (let i = 1; i < t.length; i++) assert.ok(t[i] <= t[i - 1]); assert.ok(t[4] >= 0.3); });
 test('every shape but the oval gives something and takes something, and holds its parts', () => {
   for (const o of SHAPES) {
     const g = oval(newGenome('radio'), 5), was = stats(g, 5); g.shape = o.key; const now = stats(g, 5), up = (['speed', 'turn', 'hp', 'bite', 'food', 'dash', 'breathBack'] as const).map((k) => now[k] - was[k]); if (now.hide !== was.hide) up.push(was.hide - now.hide);

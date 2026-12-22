@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { newGenome, Sim } from '../src/sim';
-import { COND, CONDS, FEATS, LADDER, MUT, MutKey, MUTS, newRun, opened, PAIRS, pairOf, Relict } from '../src/run';
+import { COND, CONDS, FEATS, LADDER, ladderMeta, MUT, MutKey, MUTS, newMeta, newRun, opened, PAIRS, pairOf, Relict } from '../src/run';
 
 const all = MUTS.map((m) => m.key);
 const run = (muts: MutKey[] = [], level = 1, plan = 'radio', relict: Relict | null = null) => { const r = newRun(level, all, relict); r.owed = []; r.muts = [...muts]; const s = new Sim(newGenome(plan), 'normal', 0, r); s.npcs = []; return s; };
@@ -41,7 +41,7 @@ test('leaving at the fork does not pay for the sea twice', () => {
   const s = run(); s.gain(9999, true); tick(s, 3); assert.equal(s.run!.draft?.from, 'sea'); s.take(null); assert.ok(s.fork); const b = Sim.load(JSON.parse(JSON.stringify(s.save()))); tick(b, 3); assert.equal(b.run!.draft, null); assert.deepEqual(b.fork, s.fork, 'the ways on changed for coming back');
 });
 test('every way on has its own weather, and at the top of the ladder no easy one', () => {
-  for (let i = 0; i < 40; i++) for (const level of [1, 8]) { const s = run([], level); s.gain(9999, true); tick(s, 3); if (s.run!.draft) s.take(null); const c = s.fork!.map((w) => w.cond!); assert.ok(c.length > 1); assert.equal(new Set(c).size, c.length); if (level === 8) assert.ok(c.every((k) => !COND[k].easy), c.join()); s.go(s.fork![0]); assert.equal(s.cond, c[0]); }
+  for (let i = 0; i < 40; i++) for (const level of [1, 6]) { const s = run([], level); s.gain(9999, true); tick(s, 3); if (s.run!.draft) s.take(null); const c = s.fork!.map((w) => w.cond!); assert.ok(c.length > 1); assert.equal(new Set(c).size, c.length); if (level === 6) assert.ok(c.every((k) => !COND[k].easy), c.join()); s.go(s.fork![0]); assert.equal(s.cond, c[0]); }
 });
 test('a lost line comes back in the sea where it ended, and can be eaten', () => {
   const lost: Relict = { g: newGenome('arrow'), tier: 0, muts: ['ram', 'fat'], name: 'Protohertzina the unlucky', by: 'x', gens: 3, level: 1, min: 4 }, s = run([], 1, 'radio', lost); s.growth = s.need * 0.5; tick(s, 0.2); const n = s.npcs.find((n) => n.g)!; assert.ok(n, 'it never came'); assert.equal(n.b.name, lost.name); n.hp = 0.1; s.harm(n, 99, true, 0); tick(s, 2.5); assert.deepEqual(s.run!.draft!.picks.slice(0, 2), ['ram', 'fat']); assert.ok(s.run!.feats.includes('relict'));
@@ -49,4 +49,13 @@ test('a lost line comes back in the sea where it ended, and can be eaten', () =>
 test('each step of the ladder is at least as hard as the one below', () => { let was = 0; for (let l = 0; l < LADDER.length; l++) { const s = run([], l), d = s.D.hurt * s.D.speed; assert.ok(d >= was, LADDER[l].name); was = d; assert.ok(s.run!.eggs <= (l ? 3 : 5)); } });
 test('the endless game knows nothing of any of this', () => {
   const s = new Sim(newGenome('radio'), 'normal'); assert.equal(s.run, null); for (let i = 0; i < 12; i++) { kill(s); tick(s, 4); s.brood = []; } assert.ok(s.me.alive); s.gain(9999, true); tick(s, 3); assert.ok(s.fork!.every((w) => !w.cond)); assert.ok(!s.evs.some((e) => ['draft', 'egg', 'extinct', 'feat', 'mut'].includes(e.k))); assert.equal(s.save().run, undefined);
+});
+test('a record or a run saved on the eight-rung ladder moves onto the five-rung one, once', () => {
+  // Round 43: old Hard 1 to Hard 8 (levels 2..9) became Hard 1 to Hard 5 (levels 2..6). Nothing may point past the top, and a moved record is never moved twice.
+  assert.equal(LADDER.length, 7);
+  const old = { ...newMeta(), level: 9, top: 9, lines: [{ g: newGenome('radio'), tier: 3, muts: [], name: 'x', by: 'y', gens: 2, level: 7, min: 5 }] }, m = ladderMeta(JSON.parse(JSON.stringify(old)));
+  assert.deepEqual([m.level, m.top, m.lines[0].level, m.ladder], [6, 6, 4, 2]); assert.deepEqual(ladderMeta(m).level, 6);
+  for (let l = 0; l < 10; l++) { const n = ladderMeta({ ...newMeta(), level: l, top: l }); assert.ok(n.level >= 0 && n.level < LADDER.length && n.top >= 1 && n.top < LADDER.length, 'old level ' + l); }
+  const s = run([], 1), save = JSON.parse(JSON.stringify(s.save())); save.run.level = 8; delete save.run.ladder; assert.equal(Sim.load(save).run!.level, 5);
+  save.run.level = 5; save.run.ladder = 2; assert.equal(Sim.load(save).run!.level, 5);
 });

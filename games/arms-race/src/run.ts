@@ -177,19 +177,26 @@ export const LADDER: { name: string; rule: string }[] = [
   { name: 'Gentle', rule: 'Half damage, slower hunters, and five eggs. An egg is a life.' },
   { name: 'Fair', rule: 'Three eggs, and a sea that means it. An egg is a life.' },
   { name: 'Hard 1', rule: 'Hunters are faster, and strike with less warning.' },
-  { name: 'Hard 2', rule: 'One egg fewer, and room for one fewer. Stings, spines, toxic algae and bad water hurt a fifth more.' },
-  { name: 'Hard 3', rule: 'The sea has already answered you: hunters aim better, from the first sea to the last.' },
-  { name: 'Hard 4', rule: 'Stings, spines, toxic algae and bad water hurt nearly half as much again as on Fair.' },
-  { name: 'Hard 5', rule: 'Dying costs all the DNA you have not passed on, and bites go a tenth deeper.' },
-  { name: 'Hard 6', rule: 'No quiet seas on offer, and bites go a quarter deeper.' },
-  { name: 'Hard 7', rule: 'Bites go deeper still, giants hit harder, and the warning before a strike is shorter.' },
-  { name: 'Hard 8', rule: 'Two giants in every sea, each with a third more health. Two more hunters, faster still, and striking with even less warning.' },
+  { name: 'Hard 2', rule: 'The sea has already answered you: hunters aim better, from the first sea to the last. Stings, spines, toxic algae and bad water hurt a fifth more.' },
+  { name: 'Hard 3', rule: 'Dying costs all the DNA you have not passed on. No quiet seas on offer, bites go a quarter deeper, and stings, spines, toxic algae and bad water hurt nearly half again as much as on Fair.' },
+  { name: 'Hard 4', rule: 'Bites go two fifths deeper than on Fair, giants hit harder, and the warning before a strike is shorter.' },
+  { name: 'Hard 5', rule: 'One egg fewer, and room for one fewer. Two giants in every sea, each with a third more health. Two more hunters, faster still, and striking with even less warning.' },
 ];
+
+/** Round 43: the eight Hard rungs became five. A level saved on the old ladder (no `ladder` mark) moves to the rung that now holds its rules: old 0..9 become 0, 1, 2, 3, 3, 4, 4, 4, 5, 6. */
+export const LADDER_V = 2;
+const OLD_LEVEL = [0, 1, 2, 3, 3, 4, 4, 4, 5, 6];
+export const newLevel = (l: number) => OLD_LEVEL[Math.max(0, Math.min(9, Math.round(+l || 0)))];
+/** Moves a stored record onto the five-rung ladder, once: the chosen rung, the highest opened, and the level of every kept line. */
+export function ladderMeta(m: Meta): Meta { if (m.ladder === LADDER_V) return m; m.level = newLevel(m.level ?? 1); m.top = Math.max(1, newLevel(m.top ?? 1)); for (const l of m.lines ?? []) l.level = newLevel(l.level ?? 1); m.ladder = LADDER_V; return m; }
+/** The same for a run in progress, and the lost line it may carry. */
+export function ladderRun(r: Run): Run { if (r.ladder === LADDER_V) return r; r.level = newLevel(r.level); if (r.relict) r.relict.level = newLevel(r.relict.level); r.ladder = LADDER_V; return r; }
 
 /** A line of the player's that died out, kept as a body. It can turn up again, gone wild. */
 export interface Relict { g: Genome; tier: number; muts: MutKey[]; name: string; by: string; at?: string; gens: number; won?: boolean; level: number; min: number }
 export interface Run {
   /** Waves of the ice lived through, and the frost boon this run carries. */ ice?: number; frost?: boolean;
+  /** Which ladder the level counts on (round 43): missing on a run saved before the eight Hard rungs became five. */ ladder?: number;
   level: number; eggs: number; muts: MutKey[]; open: MutKey[]; conds: CondKey[];
   /** The choice in front of the player, if any: the sea waits. owed: choices still to come. */
   draft: { from: From; picks: MutKey[] } | null; owed: From[]; seen: MutKey[];
@@ -197,7 +204,7 @@ export interface Run {
   laid: number; tail: number; n: Record<string, number>; feats: FeatKey[]; relict: Relict | null; met: boolean; /** Choices dealt again in this sea. */ again?: number; over: '' | 'lost' | 'won'; by: string;
 }
 export type From = 'birth' | 'sea' | 'giant' | 'relict' | 'rare';
-export const newRun = (level: number, open: MutKey[], relict: Relict | null = null): Run => ({ level, eggs: level === 0 ? 5 : level >= 3 ? 2 : 3, muts: [], open, conds: ['calm'], draft: null, owed: ['birth'], seen: [], laid: -1, tail: -1, n: {}, feats: [], relict, met: false, over: '', by: '' });
+export const newRun = (level: number, open: MutKey[], relict: Relict | null = null): Run => ({ ladder: LADDER_V, level, eggs: level === 0 ? 5 : level >= 6 ? 2 : 3, muts: [], open, conds: ['calm'], draft: null, owed: ['birth'], seen: [], laid: -1, tail: -1, n: {}, feats: [], relict, met: false, over: '', by: '' });
 /** Food needed to outgrow a sea in a counted run, as a share of the endless game's: a run has to fit in an evening. */
 export const PACE = [0.7, 0.8, 0.85, 0.9, 0.95, 1, 1, 1, 1, 1, 1];
 export const KIN_NAMES = ['of the long teeth', 'the patient', 'the unlucky', 'of the mud', 'the hungry', 'of the warm shelf', 'the thorned', 'the quick', 'the last', 'of the black water', 'the stubborn', 'the many'];
@@ -210,7 +217,7 @@ export const ICE_BOONS = [
   { n: 3, name: 'Frost-hardened', does: 'Every animal of every run has 15% more health.' },
   { n: 5, name: 'Last of the Ordovician', does: 'Every run starts with a trophy part, as if a terror had been beaten.' },
 ] as const;
-export interface Meta { runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number; /** What has been counted toward the deeds so far, the batches opened, and the animals opened to begin as. */ deeds?: Partial<Record<DeedKey, number>>; /** Body plans built at least once. */ plans?: string[]; batches?: BatchKey[]; starts?: string[]; /** Times through the deep past, and the origins of life tried. */ deep?: number; /** Round 38: this player has had the campaign's taste of the Cambrian once; later campaigns start in the past. */ tasted?: 1; origins?: string[]; /** The most waves of the ice lived through in one run. */ ice?: number }
+export interface Meta { /** Which ladder level, top and the lines' levels count on (round 43). */ ladder?: number; runs: number; wins: number; top: number; feats: FeatKey[]; lines: Relict[]; far: number; level: number; /** What has been counted toward the deeds so far, the batches opened, and the animals opened to begin as. */ deeds?: Partial<Record<DeedKey, number>>; /** Body plans built at least once. */ plans?: string[]; batches?: BatchKey[]; starts?: string[]; /** Times through the deep past, and the origins of life tried. */ deep?: number; /** Round 38: this player has had the campaign's taste of the Cambrian once; later campaigns start in the past. */ tasted?: 1; origins?: string[]; /** The most waves of the ice lived through in one run. */ ice?: number }
 /** Cards in a choice. */
 export const DEAL = 4;
 export const newMeta = (): Meta => ({ runs: 0, wins: 0, top: 1, feats: [], lines: [], far: 0, level: 1 });

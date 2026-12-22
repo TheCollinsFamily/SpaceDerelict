@@ -9,7 +9,7 @@ import { BEATEN, HOW, startTerror, TerrorKey } from './terror';
 import { FLOOR } from './sim';
 import { DREAD } from './dread';
 import { LORE } from './lore';
-import { COND, FEATS, KIN_NAMES, LADDER, Meta, MUT, MutKey, MUTS, newMeta, newRun, opened, PAIRS, pairOf, Relict } from './run';
+import { COND, FEATS, KIN_NAMES, LADDER, ladderMeta, Meta, MUT, MutKey, MUTS, newMeta, newRun, opened, PAIRS, pairOf, Relict } from './run';
 import { COAT, FORMS, nameOf, SKIN, SKINS } from './forms';
 import { SHAPES } from './shapes';
 import { BODY_PLANS, BodyPlan, BUILD, BUILDS, Layer, planOf } from './bodies';
@@ -38,7 +38,7 @@ const noted = (log: Record<string, number>) => { for (const k in log) book[k] = 
 const shut = (id: string) => !!START[id].locked && !meta.starts!.includes(id);
 
 /** What is kept between counted runs: what was found, the lines that were lost, and how high the ladder is open. */
-const meta: Meta = { ...newMeta(), ...JSON.parse(localStorage.getItem(META) ?? '{}') }, keepMeta = () => localStorage.setItem(META, JSON.stringify(meta));
+const meta: Meta = ladderMeta({ ...newMeta(), ...JSON.parse(localStorage.getItem(META) ?? '{}') }), keepMeta = () => localStorage.setItem(META, JSON.stringify(meta));
 // Before deeds were counted, an animal opened when three of it had been eaten. What was open stays open, and what was killed counts.
 if (!meta.starts) { const sum = (of: (b: Beast) => boolean) => BEASTS.reduce((a, b) => a + (of(b) ? book[b.id] ?? 0 : 0), 0); meta.starts = STARTS.filter((s) => s.locked && (book[s.beast] ?? 0) >= UNLOCK).map((s) => s.id); meta.deeds = { kill: sum(() => true), hunter: sum((b) => !!b.hunts), giant: sum((b) => TIERS.some((t) => t.giants.includes(b.id))), ...(meta.runs ? { sea: Math.min(LAST, meta.far) + 1 } : {}), ...meta.deeds }; }
 meta.batches ??= []; meta.deeds ??= {};
