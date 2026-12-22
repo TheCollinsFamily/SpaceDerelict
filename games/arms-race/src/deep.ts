@@ -33,7 +33,7 @@ export const INVENT: Record<Stage, Invention[]> = {
     I('cilia', 'Cilia', 'Rows of beating hairs all round you: you turn much quicker and swim faster.', 'A Paramecium has thousands, beating in waves like wind over grass. Your windpipe is lined with the same.'),
     I('whip', 'A whip', 'One long beating flagellum: the fastest a cell can go.', 'Not the bacterial motor: a different whip, bent from inside by protein motors. Yours trails behind and pushes, as a sperm does. Euglena is the odd one out: its whip reaches forward and pulls.'),
     I('pseudo', 'False feet', 'You can flow round cells as big as you and swallow them.', 'An amoeba pours itself out in arms and wraps its food. Swallowing whole is what the merger made possible.'),
-    I('eyespot', 'An eyespot', 'You see much farther, and you feel where the light is.', 'Euglena has a red spot that shades a light sensor as it spins, and steers toward the sun.'),
+    I('eyespot', 'An eyespot', 'You sense big hunters coming from off screen, and which way they are.', 'Euglena has a red spot that shades a light sensor as it spins, and steers toward the sun.'),
     I('vacuole', 'A water pump', 'You heal by yourself.', 'Fresh water floods into a cell. A contractile vacuole fills and empties every few seconds, so the cell does not burst.'),
     I('darts', 'Darts', 'You fire poison threads at what is ahead.', 'Some ciliates fire harpoons out of their skin, toxicysts, and Didinium paralyses a Paramecium with them before swallowing it whole.'),
     I('shell', 'A shell', 'Bites on you do half.', 'Foraminifera build shells of chalk and glued sand grains. The pyramids of Giza are built of their skeletons.'),
@@ -50,8 +50,8 @@ export const UPGRADE: Partial<Record<DeepPart, [Invention, Invention]>> = {
     U('whip', 3, 'Hairs on the whip', 'Faster still.', 'Some algae grow stiff hairs, mastigonemes, along their whip. They turn the push around, so the whip in front pulls the cell along.')],
   pseudo: [U('pseudo', 2, 'A skeleton that builds itself', 'You can swallow bigger things.', 'Threads of actin grow at the front edge and push it out, and myosin squeezes the back forward. Your white blood cells crawl the same way.'),
     U('pseudo', 3, 'Lysosomes', 'Your meals digest twice as fast, so you grow sooner.', 'Small sacs of digestive enzymes fuse with each food vacuole and break the meal down inside you.')],
-  eyespot: [U('eyespot', 2, 'A light sensor beside the spot', 'You see farther.', 'The red spot is only a shade. The sensor beside it is made of rhodopsin, the same family of protein your own eyes see with.'),
-    U('eyespot', 3, 'An eye in one cell', 'You see much farther.', 'Warnowiid dinoflagellates grow an ocelloid: a lens, a cornea-like layer and a dark retina-like cup, in a single cell. What it watches is not known.', true)],
+  eyespot: [U('eyespot', 2, 'A light sensor beside the spot', 'You sense hunters from farther off.', 'The red spot is only a shade. The sensor beside it is made of rhodopsin, the same family of protein your own eyes see with.'),
+    U('eyespot', 3, 'An eye in one cell', 'You sense hunters from much farther off.', 'Warnowiid dinoflagellates grow an ocelloid: a lens, a cornea-like layer and a dark retina-like cup, in a single cell. What it watches is not known.', true)],
   vacuole: [U('vacuole', 2, 'Collecting canals', 'You heal faster.', 'In Paramecium a star of canals gathers water from all over the cell and feeds it into the vacuole, which squeezes it out.'),
     U('vacuole', 3, 'A second pump', 'You heal faster still.', 'A Paramecium has two water pumps, one near each end, taking turns.')],
   darts: [U('darts', 2, 'Loaded and docked', 'Your darts reload faster and reach farther.', 'Each capsule is packed in the Golgi and waits docked under the skin, ready to fire at a touch. They are called extrusomes.'),
@@ -112,7 +112,7 @@ const { abs, atan2, cos, floor, hypot, max, min, random, sin, PI } = Math, rnd =
 /** The big hunter (Didinium): how fast it turns to face you (radians a second), and its chase speed. Tuned with a kid-like bot (round 39): see tools/didi.cjs. */
 const TAU = Math.PI * 2;
 /* sense: how far it notices you. Since the round 39 camera (about 150 units each side of you on screen) it is just past the screen edge, so you see it turn to you; it lunges only from within reach. */
-export const DIDI = { stalk: 760, sense: 260, reach: 190, turn: 1.15, chase: 125, lunge: 600, wind: 0.45, strike: 0.35, rest: 0.9, cycle: 2.8, /* round 42: 0.2 to 0.34 (three chomps, not five) when the big ones got bigger: kids' kills had fallen from 56% to 36% in 3 min */ chomp: 0.34, every: 0.22 };
+export const DIDI = { stalk: 760, sense: 260, reach: 190, turn: 1.27, chase: 125, lunge: 600, wind: 0.45, strike: 0.35, rest: 0.9, cycle: 2.8, /* round 42: 0.2 to 0.34 (three chomps, not five) when the big ones got bigger: kids' kills had fallen from 56% to 36% in 3 min */ chomp: 0.34, every: 0.22 };
 const SPAN = 950, FOOD: Partial<Record<Kind, number>> = { base: 1, fat: 1.4, bact: 1.5, alga: 2, blue: 1.6, purple: 1.6, spiro: 2, prey: 4, rival: 3, didi: 6, amoeba: 9, cheat: 0.6, foram: 2.2 };
 let ids = 1;
 
@@ -149,7 +149,7 @@ export class Deep {
   /** Your turning speed, radians a second. Round 43 (Collins: "you turn the mouse and it snaps to the new position; turning speed is one of
    *  the factors you can traditionally upgrade"): it was 4.5 bare and 9 to 11 with cilia (half a turn in a third of a second, with no
    *  easing, so the cell snapped). Now about 180 degrees a second bare (3.2), and each part that moves you raises it: cilia most (and each of
-   *  their levels), a whip and a spirochete a little. Still faster than a big hunter turns (DIDI.turn 1.45), so you can get behind one; the hunter's turning went 1.45 to 1.15 with it, to keep a kid's kills where they were (tools/didi.cjs, 240 kid bots, 3 min: 51% kill one, first kill 90 s, 10.1 bites, 0.20 deaths; round 42 was 53%, 9.8, 0.27). */
+   *  their levels), a whip and a spirochete a little. Still faster than a big hunter turns (DIDI.turn 1.45), so you can get behind one; the hunter's turning went 1.45 to 1.27 with it and the wider camera, to keep a kid's kills where they were (tools/didi.cjs, 240 kid bots that see only the screen, 3 min: 51% kill one, first kill 49 s, 5.0 bites, 0.49 deaths; round 42 was 53%, 9.8, 0.27). */
   get turn() { return 3.2 * (this.has.has('cilia') ? 1.45 * this.up('cilia', 0.15) : 1) * (this.has.has('whip') ? 1.12 * this.up('whip', 0.05) : 1) * (this.guests.includes('spiro') ? 1.15 : 1); }
   /** Seconds between darts. */
   get reload() { return 1.1 - 0.3 * max(0, min(1, this.lv('darts') - 1)); }

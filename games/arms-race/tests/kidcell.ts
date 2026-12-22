@@ -3,8 +3,11 @@
  *  hunter's turning speed (DIDI.turn), so that a kid can get behind it and kill it, but not every time. Run tools/didi.cjs for the numbers. */
 import { Deep, DIDI, pilot, type DeepInput, type Thing } from '../src/deep';
 
-/** What a kid can see: about 150 units across and 86 up and down at the round 39 camera, plus the edge markers; counted as a 168 x 120 box. */
-const SEE = 120;
+/** What a kid can see. Round 39: about 150 units across and 86 up and down, plus the edge markers, counted as a 168 x 120 box. Round 43: the
+ *  camera is 2.5x wider (about 210 units above and below you, 373 to each side on a 16:9 tablet), and the edge markers for hunters off screen
+ *  come only with an eyespot, which this kid has not got: so it sees the screen and nothing past it. */
+const SEE = 210;
+const SEEX = 373;
 export interface KidCell { kids: number; met: number; killedOne: number; kills: number; firstKill: number[]; hurt: number; deaths: number; grow: number[] }
 export function kidCell(kids: number, minutes = 3): KidCell {
   const o: KidCell = { kids, met: 0, killedOne: 0, kills: 0, firstKill: [], hurt: 0, deaths: 0, grow: [] };
@@ -13,7 +16,7 @@ export function kidCell(kids: number, minutes = 3): KidCell {
     while (t < minutes * 60 && !d.done) {
       if (d.fit) d.autoFit();
       if (t >= next) { next = t + 0.2; const me = d.me, dist = (q: Thing) => Math.hypot(q.x - me.x, q.y - me.y);
-        const h = d.things.filter((q) => q.k === 'didi' && q.r > 20 && q.hp > 0 && Math.abs(q.x - me.x) < SEE * 1.4 && Math.abs(q.y - me.y) < SEE).sort((a, b) => dist(a) - dist(b))[0];
+        const h = d.things.filter((q) => q.k === 'didi' && q.r > 20 && q.hp > 0 && Math.abs(q.x - me.x) < SEEX && Math.abs(q.y - me.y) < SEE).sort((a, b) => dist(a) - dist(b))[0];
         if (h) { saw = true; const hx = Math.cos(h.a), hy = Math.sin(h.a), rx = me.x - h.x, ry = me.y - h.y, q = Math.hypot(rx, ry) || 1, ahead = (hx * rx + hy * ry) / q;
           let gx: number, gy: number; if (ahead > 0.2) { const side = hx * ry - hy * rx > 0 ? 1 : -1; gx = h.x - hy * side * (h.r + me.r + 50) - hx * 20; gy = h.y + hx * side * (h.r + me.r + 50) - hy * 20; } else { gx = h.x - hx * (h.r + me.r * 0.6); gy = h.y - hy * (h.r + me.r * 0.6); }
           const a = Math.atan2(gy - me.y, gx - me.x) + (Math.random() - 0.5) * 0.7, lg = h.lg ?? 0, lunging = lg > DIDI.wind - 0.2 && lg < DIDI.wind + DIDI.strike;
