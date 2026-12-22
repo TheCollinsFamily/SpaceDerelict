@@ -249,7 +249,7 @@ export class Deep {
     t.hp = 0;
     // First life: the last purple bacterium (the third) is not digested. It stays.
     if (this.stage === 0 && t.k === 'purple') { this.purples++; if (this.purples >= PURPLES) { this.ending = 0.01; this.me.wrap = 0; this.evs.push({ k: 'merge' }); return; } this.evs.push({ k: 'purple', n: this.purples }); }
-    const v = (FOOD[t.k] ?? 1) * (this.has.has('copy') && (t.k === 'base' || t.k === 'fat') ? 1.5 : 1) * (this.has.has('mouth') ? 1.3 * this.up('mouth', 0.1) : 1); if (this.stage === 1) this.swallow(t.k, v); else this.feed(v, t.k === 'fat'); this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: t.r, c: t.c });
+    const v = (FOOD[t.k] ?? 1) * (this.has.has('copy') && (t.k === 'base' || t.k === 'fat') ? 1.5 : 1) * (this.has.has('mouth') ? 1.3 * this.up('mouth', 0.1) : 1); if (this.stage === 1) { this.swallow(t.k, v); /* round 43 (Collins: "a little lag"): a swallow costs you some of your way, more for a bigger meal */ const s = 1 - min(0.3, 0.55 * t.r / this.me.r); this.me.vx *= s; this.me.vy *= s; } else this.feed(v, t.k === 'fat'); this.evs.push({ k: 'eat', x: t.x, y: t.y, kind: t.k, r: t.r, c: t.c });
     if (this.stage === 1) this.gene(t.k);
     // Something eaten that stays.
     const g: Guest | undefined = this.stage === 1 ? ({ purple: 'mito', blue: 'chloro', spiro: 'spiro' } as Partial<Record<Kind, Guest>>)[t.k] : undefined;
