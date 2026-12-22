@@ -170,6 +170,7 @@ function fitScreen(d: Deep) {
     (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.part(); if (!colony) dview!.leave(d, ['Your sister']); d.apply([...sel], colony); deepHide(); };
   });
 }
+let loomTold = false;
 function deepInput() {
   let dx = 0, dy = 0; if (down.has(keys.up)) dy--; if (down.has(keys.down)) dy++; if (down.has(keys.left)) dx--; if (down.has(keys.right)) dx++; const n = Math.hypot(dx, dy); if (n) { dx /= n; dy /= n; }
   else if (mouse.used) { const r = devicePixelRatio, X = mouse.x * r - scene.cv.width / 2, Y = mouse.y * r - scene.cv.height / 2, d = Math.hypot(X, Y), m = clamp((d - 20) / 150, 0, 1); if (d > 1) { dx = X / d * m; dy = Y / d * m; } }
@@ -203,6 +204,12 @@ function deepHappen(e: DeepEv) {
     case 'guest': sfx.part(); { const g = GUEST[e.g]; deepShow(`<h2>Something you ate is still alive inside you</h2><div class="picks"><div><b>${g.name}</b><small>from ${g.from}</small><em>${g.does}</em><span>${g.science}</span></div></div><nav><button id="dg-on" class="main">Keep it</button></nav>`, (el) => { (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); deepHide(); }; }); } break;
     case 'merge': sfx.open(); dview!.tell('The third one did not die. It lives inside you.', 5); break;
     case 'colony': sfx.open(); dview!.tell('The daughters stay together.', 4); break;
+    /* Round 42: the science said at the moment you do it, once each, in a kid's words */
+    case 'vacuole': if (e.first) dview!.tell('Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.', 4.5); break;
+    case 'digested': if (e.first) dview!.tell('Digested. Only now does it feed you: watch the bar.', 4); break;
+    case 'full': dview!.tell('Full. Your food vacuoles are still digesting.', 2); break;
+    case 'loom': if (!loomTold) { loomTold = true; dview!.tell('Something big has noticed you.', 3); } break;
+    case 'grown': { const names = e.fits.map((k) => SOURCE[k]?.many).filter(Boolean); dview!.tell(names.length ? `You came out of it bigger. ${names.join(' and ')} fit in you now.` : 'You came out of it bigger.', 4); break; }
     case 'fuse': sfx.open(); dview!.tell('Two cells, one: half of you, half of it.', 4); break;
   }
 }
