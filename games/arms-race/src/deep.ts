@@ -105,11 +105,23 @@ export const queue = (s: Source) => [1, 2, 3].flatMap((lv) => s.gives.map((k) =>
 export const partName = (k: DeepPart, lv = 1) => lv > 1 ? UPGRADE[k]![lv - 2].name : [...INVENT[0], ...INVENT[1]].find((i) => i.key === k)!.name;
 export const partDoes = (k: DeepPart, lv = 1) => lv > 1 ? UPGRADE[k]![lv - 2].does : INVENT[1].find((i) => i.key === k)?.does ?? '';
 export type Kind = 'base' | 'fat' | 'bact' | 'alga' | 'blue' | 'purple' | 'spiro' | 'cheat' | 'rival' | 'prey' | 'didi' | 'amoeba' | 'kin' | 'foram';
-export interface Thing { id: number; k: Kind; x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; t: number; got: number; stuck: boolean; c: number; /** A big hunter bitten from behind: 0 to 1, killed at 1. */ bit?: number; /** Round 45: seconds on your screen (big hunters and amoebas), remembered a while after it leaves; and seconds on it without a break. */ vis?: number; ons?: number; /** Round 45: when a sticky ray last held it (Deep.time). */ held?: number; /** Round 45: how far a feeding veil has broken it down, 0 to 1. */ dig?: number; /** Round 44: a big hunter coming for you this moment (stalking or hunting). */ chase?: boolean; /** Seconds since it was last bitten (for the flinch on screen). */ ow?: number; /** A big hunter's clock through wind-up, lunge, recovery and chase (seconds); its stun after a bite; time pressed to its back. */ lg?: number; stun?: number; chew?: number; /** Round 42: a big hunter that has noticed you (the dread starts here). */ loom?: boolean; /** Round 47: food of the opening trail: until this Deep.time it drifts toward you instead of fleeing. */ lure?: number }
+export interface Thing { id: number; k: Kind; x: number; y: number; vx: number; vy: number; a: number; r: number; hp: number; t: number; got: number; stuck: boolean; c: number; /** A big hunter bitten from behind: 0 to 1, killed at 1. */ bit?: number; /** Round 45: seconds on your screen (big hunters and amoebas), remembered a while after it leaves; and seconds on it without a break. */ vis?: number; ons?: number; /** Round 45: when a sticky ray last held it (Deep.time). */ held?: number; /** Round 45: how far a feeding veil has broken it down, 0 to 1. */ dig?: number; /** Round 44: a big hunter coming for you this moment (stalking or hunting). */ chase?: boolean; /** Seconds since it was last bitten (for the flinch on screen). */ ow?: number; /** A big hunter's clock through wind-up, lunge, recovery and chase (seconds); its stun after a bite; time pressed to its back. */ lg?: number; stun?: number; chew?: number; /** Round 42: a big hunter that has noticed you (the dread starts here). */ loom?: boolean; /** Round 47: food of the opening trail: until this Deep.time it drifts toward you instead of fleeing. */ lure?: number; /** Round 48: the carcass this one lives on (scavengers) or guards (a big hunter); and a near miss already slowed this lunge. */ home?: number; nm?: boolean }
+/** Round 48 (Collins: "what about dead macro animals covered in scavangers that create like an envirment"): a Cambrian animal, dead on the
+ *  mat. It is hundreds of times your size. Food leaks from it and small cells swarm it, big hunters patrol it, and its wounds are the way in:
+ *  hold still in one and you sink inside and feed from within (Deep.inside), out of sight, until something comes sniffing. u, v: a wound's
+ *  place along and across the body, as a share of its length; food: what is left in it. */
+export interface Wound { u: number; v: number; food: number; max: number }
+export interface Carcass { id: number; x: number; y: number; a: number; L: number; art: string; wounds: Wound[] }
+/** Round 48 (Collins: "scale of something enormous"): an animal of the next stage swims past. Its mouth draws the water in. */
+export interface Giant { x: number; y: number; a: number; L: number; art: string; t: number; sp: number; side: number }
+export const CARCASS_ART = ['a_olenoides', 'a_redlichia', 'a_eoredlichia', 'a_sidneyia', 'a_leanchoilia'];
+export const GIANT_ART = ['a_anomalocaris', 'a_amplectobelua', 'a_hurdia'];
+/** Where a Paramecium's mouth (its oral groove) is, on the painting, along and across it as a share of its size r. */
+export const MOUTH = { u: 0.25, v: 0.66 };
 export interface Vent { x: number; y: number; r: number }
 export interface Cell { x: number; y: number; vx: number; vy: number; a: number; /** Round 43: how fast you are turning (radians a second): it eases toward the turn you ask for, it never jumps. */ av?: number; /** Round 44: seconds left of the "being swallowed" warning: set while something eats you slowly (a big amoeba, a bigger rival) rather than biting. */ drain?: number; /** Round 44: where it is eating you from. */ drainA?: number; /** Round 45: seconds until the spring threads have reloaded. */ trc?: number; /** Round 45: the id of the big cell your feeding veil clings to (0: none), and where on it (relative to its heading). */ clamp?: number; clampA?: number; r: number; hp: number; max: number; got: number; breath: number; dashT: number; hurt: number; cool: number; wrap: number; spin: number; /** Round 42: the whip's beat (radians): each stroke is a push, so the cell surges and coasts about three times a second. Drawn from this. */ stroke?: number }
 export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'fuse' } | { k: 'burst' } | { k: 'dying'; x: number; y: number; r: number; a: number } | { k: 'tricho'; x: number; y: number; a: number } | { k: 'clamp'; x: number; y: number } | { k: 'melt'; x: number; y: number; r: number; kind: Kind } | { k: 'kill'; x: number; y: number; r: number; a?: number } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } } | { k: 'purple'; n: number } | { k: 'gene'; part: DeepPart; lv: number; from: Kind; n: number }
-  /* round 42 */ | { k: 'full'; x: number; y: number } | { k: 'digested'; id: number; kind: Kind; first: boolean } | { k: 'vacuole'; id: number; kind: Kind; first: boolean } | { k: 'loom'; x: number; y: number; r: number } | { k: 'grown'; r: number; was: number; fits: Kind[] } /* round 47 */ | { k: 'copy'; x: number; y: number };
+  /* round 42 */ | { k: 'full'; x: number; y: number } | { k: 'digested'; id: number; kind: Kind; first: boolean } | { k: 'vacuole'; id: number; kind: Kind; first: boolean } | { k: 'loom'; x: number; y: number; r: number } | { k: 'grown'; r: number; was: number; fits: Kind[] } /* round 47 */ | { k: 'copy'; x: number; y: number } /* round 48 */ | { k: 'latch'; x: number; y: number; on: 'wound' | 'prey' } | { k: 'unlatch'; full: boolean } | { k: 'close'; x: number; y: number } | { k: 'giant'; x: number; y: number } | { k: 'gulped'; x: number; y: number } | { k: 'carcass'; x: number; y: number };
 /** Round 42 (Collins: "the biology should be something you feel while playing: the swallow, the meal bags breaking down"). In the cell a
  *  swallowed meal is not food yet: it sits in a food vacuole (a bag of your membrane) and only what has been digested feeds you and grows you.
  *  v: its food; left: food not yet digested; T: seconds to digest all of it; age: seconds since anything joined it; n: how many bits it holds. */
@@ -212,6 +224,7 @@ export class Deep {
   sight() { return (this.stage ? 560 : 420) * (this.has.has('eyespot') ? 1.6 * this.up('eyespot', 0.15) : 1); }
   enter(stage: Stage) {
     this.stage = stage; this.div = 0; this.copy = false; this.open = false; this.ending = 0; this.things = []; this.vents = []; const me = this.me; me.got = 0; this.meals = []; me.r = stage ? 22 : 16; me.max = me.hp = stage ? 6 : this.is('lipid') ? 6 : 4; if (this.has.has('wall') && !stage) me.hp = me.max += 2; me.wrap = 0;
+    /* round 48 */ this.carcass = null; this.giant = null; this.inside = null; this.slowT = 0; this.nextCarcass = this.time + 20; this.nextGiant = this.time + 75;
     if (stage === 1 && !this.guests.includes('mito')) this.guests.push('mito'); this.fill(true); if (stage === 1) this.lure();
   }
   /** Round 47 (Collins: "food drifting into reach, something to tap or steer toward in the first 2 seconds, a visible goal"): as the cell stage
@@ -240,14 +253,79 @@ export class Deep {
       // Hunters, and small ones you can eat: a young Didinium or a small amoeba is food, and carries the same genes.
       /* round 42 (Collins: "whether a big hunter coming in feels scary"): a big one was 24 to 30, your size or smaller once you had eaten; now it is half again to nearly twice your size */ /* round 47: at the start of a stage none is put closer than 800 (a big one came at 1 s on Octavian's tablet) */ if (near(2 + this.div, (t) => t.k === 'didi')) put('didi', random() < 0.5 ? rnd(13, 17) : this.base * rnd(1.5, 1.85), 6 + this.div * 2, all ? rnd(800, SPAN * 1.2) : 0);
       if (near(3 + floor(this.div / 2), (t) => t.k === 'amoeba')) put('amoeba', random() < 0.6 ? rnd(13, 18) : rnd(46, 60), 14, all ? rnd(800, SPAN * 1.2) : 0);
+      this.dead();
     }
   }
 
+  /** Round 48: the carcass now in reach (one at a time), when the next comes, the giant passing, when the next comes. */
+  carcass: Carcass | null = null; nextCarcass = 20; giant: Giant | null = null; nextGiant = 75;
+  /** Round 48 (Collins: "slow motion when you nearly die is good"): seconds of slow motion left (real seconds), and when the next may come. */
+  slowT = 0; slowCool = 0;
+  /** Round 48: inside something, feeding from within: a wound of the carcass (i) or a Paramecium entered by its mouth (id; t of T seconds). */
+  inside: { k: 'wound'; i: number } | { k: 'prey'; id: number; t: number; T: number } | null = null; latchT = 0; outT = 0;
+  /** The camera's zoom asked for by what is happening: pulled far back while a giant passes, in close in slow motion. */
+  get zoom() { const g = this.giant; if (g && hypot(g.x - this.me.x, g.y - this.me.y) < g.L * 0.5 + 2300) return 0.42; return this.slowT > 0 ? 1.2 : 1; }
+  woundAt(c: Carcass, w: Wound) { const ca = cos(c.a), sa = sin(c.a), lx = w.u * c.L, ly = w.v * c.L; return { x: c.x + lx * ca - ly * sa, y: c.y + lx * sa + ly * ca }; }
+  /** A Paramecium's mouth, in the water; depth: how far in from its edge (0 at the edge, 1 at its middle). */
+  mouthOf(t: Thing, depth = 0) { const lx = MOUTH.u * t.r, ly = MOUTH.v * t.r * (1 - depth), ca = cos(t.a), sa = sin(t.a); return { x: t.x + lx * ca - ly * sa, y: t.y + lx * sa + ly * ca }; }
+  /** A near miss: the world slows for a moment (no more often than every 5 s). */
+  close() { if (this.time < this.slowCool || this.dying > 0 || this.ending) return; this.slowT = 0.9; this.slowCool = this.time + 5; this.evs.push({ k: 'close', x: this.me.x, y: this.me.y }); }
+  /** The carcass: one comes into reach some way off, its scavengers kept on it, two big hunters on patrol round it; gone once far behind you or eaten out. */
+  dead() {
+    const me = this.me; let c = this.carcass;
+    if (c && (hypot(c.x - me.x, c.y - me.y) > 3400 || c.wounds.every((w) => w.food <= 0))) { if (this.inside?.k === 'wound') return; this.carcass = c = null; this.nextCarcass = this.time + 40; }
+    if (!c && this.time >= this.nextCarcass && !this.open) { const a = random() * TAU, q = rnd(1150, 1500), L = rnd(680, 860), per = this.need * 0.5;
+      c = this.carcass = { id: ids++, x: me.x + cos(a) * q, y: me.y + sin(a) * q, a: random() * TAU, L, art: CARCASS_ART[floor(random() * CARCASS_ART.length)], wounds: [-0.27, 0.0, 0.25].map((u) => ({ u: u + rnd(-0.04, 0.04), v: rnd(-0.06, 0.06), food: per, max: per })) };
+      this.evs.push({ k: 'carcass', x: c.x, y: c.y }); }
+    if (!c || hypot(c.x - me.x, c.y - me.y) > 2600) return;
+    const left = c.wounds.reduce((n, w) => n + w.food, 0) / c.wounds.reduce((n, w) => n + w.max, 0), ca = cos(c.a), sa = sin(c.a);
+    const at = (k: Kind, r: number, hp = 1, edge = false) => { const u = edge ? rnd(-0.6, 0.6) * c!.L : rnd(-0.42, 0.42) * c!.L, v = edge ? (random() < 0.5 ? -1 : 1) * rnd(0.3, 0.45) * c!.L : rnd(-0.14, 0.14) * c!.L, x = c!.x + u * ca - v * sa, y = c!.y + u * sa + v * ca; if (hypot(x - me.x, y - me.y) < 420) return; this.things.push({ id: ids++, k, x, y, vx: 0, vy: 0, a: random() * 7, r, hp, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4), home: c!.id }); };
+    const on = (k: Kind, big?: boolean) => this.things.filter((t) => t.home === c!.id && t.k === k && t.hp > 0 && (big === undefined || (t.r > 20) === big)).length;
+    for (let i = 0; i < 4; i++) { if (on('bact') < 34 * left) at('bact', 6); if (on('fat') < 12 * left) at('fat', 4.5); }
+    /* the scavengers: small cells come for the feast (each is food for you too, with its genes) */ if (on('prey', false) < 5 * left + 1) at('prey', rnd(11, 15), 2); if (on('amoeba') < 3) at('amoeba', rnd(13, 17), 14); if (on('didi', false) < 3) at('didi', rnd(13, 16), 6);
+    /* the guards: two big hunters work the feast */ if (on('didi', true) < 2) at('didi', this.base * rnd(1.55, 1.85), 6 + this.div * 2, true);
+  }
+  /** Latching on: hold still in the right place (a carcass's wound, a Paramecium's mouth) and you sink in; then you feed from within. */
+  latch(dt: number, inp: DeepInput, want: number) {
+    const me = this.me, c = this.carcass; if (this.inside) { this.within(dt, inp, want); return; } if (this.stage !== 1 || me.clamp || this.dying > 0) return;
+    let hx = 0, hy = 0, wi = -1, prey: Thing | null = null;
+    if (c) for (let i = 0; i < c.wounds.length; i++) { const w = c.wounds[i]; if (w.food <= 0) continue; const p = this.woundAt(c, w); if (hypot(p.x - me.x, p.y - me.y) < me.r * 0.8 + 18) { hx = p.x; hy = p.y; wi = i; break; } }
+    if (wi < 0) for (const t of this.things) if (t.k === 'prey' && t.hp > 0 && t.r > me.r * this.gulp && t.r < me.r * 3.6) { const p = this.mouthOf(t); if (hypot(p.x - me.x, p.y - me.y) < me.r * 1.05 + 10) { hx = p.x; hy = p.y; prey = t; break; } }
+    if ((wi < 0 && !prey) || hypot(me.vx, me.vy) > 120) { this.latchT = max(0, this.latchT - dt * 2); return; }
+    this.latchT += dt; if (this.latchT < 0.4) return; this.latchT = 0; this.outT = 0;
+    this.inside = prey ? { k: 'prey', id: prey.id, t: 0, T: 2.6 + 1.3 * prey.r / me.r } : { k: 'wound', i: wi }; this.evs.push({ k: 'latch', x: hx, y: hy, on: prey ? 'prey' : 'wound' });
+  }
+  /** Inside: you feed straight from what you are in (no food vacuole: you are inside the food). A wound feeds you fast until it is empty;
+   *  a Paramecium thrashes, carrying you, while you dissolve it from within, then it is yours whole, and its genes. You leave by swimming
+   *  one way a third of a second, or a dash; a bite throws you out. While you are in a wound, a big hunter only notices you close by. */
+  within(dt: number, inp: DeepInput, want: number) {
+    const me = this.me, I = this.inside!; let x = me.x, y = me.y, gone = false, full = false;
+    if (I.k === 'wound') { const c = this.carcass, w = c?.wounds[I.i]; if (!c || !w || w.food <= 0) { gone = true; full = true; } else { const p = this.woundAt(c, w); x = p.x; y = p.y; const q = min(w.food, this.need * 0.16 * dt); w.food -= q; this.feed(q * 1.2, true); this.dna += q * 0.25; } }
+    else { const t = this.things.find((q) => q.id === I.id && q.hp > 0); if (!t) gone = true; else { I.t += dt; t.dig = I.t / I.T; /* it thrashes, carrying you */ t.a += sin(this.time * 6.3 + t.id) * dt * 3.2; t.vx += cos(t.a) * 420 * dt; t.vy += sin(t.a) * 420 * dt; const p = this.mouthOf(t, 0.5); x = p.x; y = p.y; if (I.t >= I.T) { this.inside = null; me.x = t.x; me.y = t.y; this.melt(t); this.evs.push({ k: 'unlatch', full: true }); return; } } }
+    if (gone) { this.inside = null; this.evs.push({ k: 'unlatch', full }); return; }
+    me.x += (x - me.x) * min(1, dt * 8); me.y += (y - me.y) * min(1, dt * 8); me.vx = me.vy = 0;
+    this.outT = want > 0.6 ? this.outT + dt : 0; if (this.outT > 0.3 || inp.dash || me.hurt > 0.5) { const t = I.k === 'prey' ? this.things.find((q) => q.id === I.id) : undefined; this.inside = null; let a = want > 0.05 ? atan2(inp.dy, inp.dx) : me.a;
+      if (t) { const m = this.mouthOf(t), g = bodyGap(t, m.x, m.y); me.x = m.x + g.nx * me.r * 1.05; me.y = m.y + g.ny * me.r * 1.05; if (cos(a - atan2(g.ny, g.nx)) < 0) a = atan2(g.ny, g.nx); } else { me.x += cos(a) * me.r * 0.8; me.y += sin(a) * me.r * 0.8; }
+      me.vx = cos(a) * 280; me.vy = sin(a) * 280; this.evs.push({ k: 'unlatch', full: false }); }
+  }
+  /** The giant: every two minutes or so, from 75 s on; it crosses close by along a straight line. Its mouth draws in the water about it:
+   *  what reaches the mouth is gone, you included (a heavy blow, flung aside). Behind it, the mat it churned up: food. */
+  pass(dt: number) {
+    const me = this.me; if (this.stage !== 1 || this.ending || this.open) return;
+    if (!this.giant && this.time >= this.nextGiant && !this.inside) { const a = random() * TAU, side = random() < 0.5 ? -1 : 1, off = side * rnd(160, 320), L = 3000, back = L * 0.5 + 2000; this.giant = { x: me.x - cos(a) * back - sin(a) * off, y: me.y - sin(a) * back + cos(a) * off, a, L, art: GIANT_ART[floor(random() * GIANT_ART.length)], t: 0, sp: 540, side }; this.evs.push({ k: 'giant', x: this.giant.x, y: this.giant.y }); }
+    const g = this.giant; if (!g) return; g.t += dt; g.x += cos(g.a) * g.sp * dt; g.y += sin(g.a) * g.sp * dt;
+    if (g.t * g.sp > g.L + 4200) { this.giant = null; this.nextGiant = this.time + rnd(110, 170); return; }
+    const hx = g.x + cos(g.a) * g.L * 0.44, hy = g.y + sin(g.a) * g.L * 0.44, R = 560;
+    const pull = (o: { x: number; y: number }, f0: number) => { const x = hx - o.x, y = hy - o.y, q = hypot(x, y) || 1; if (q < R) { const f = f0 * (1 - q / R) ** 1.3 * dt; o.x += x / q * f; o.y += y / q * f; } return q; };
+    for (const t of this.things) if (!t.stuck && pull(t, 300) < 70) t.hp = 0;
+    if (!this.inside && this.dying <= 0 && pull(me, 280) < 60 + me.r && me.hurt <= 0) { this.harm(this.calm > 0 ? 1 : 3, hx, hy, true); const p = g.a + g.side * PI / 2; me.vx += cos(p) * 520; me.vy += sin(p) * 520; this.evs.push({ k: 'gulped', x: hx, y: hy }); this.close(); }
+    if (floor(g.t * 5) !== floor((g.t - dt) * 5)) { const bx = g.x - cos(g.a) * g.L * 0.4, by = g.y - sin(g.a) * g.L * 0.4; if (hypot(bx - me.x, by - me.y) < 1000) for (let i = 0; i < 3; i++) this.things.push({ id: ids++, k: i ? 'fat' : 'base', x: bx + rnd(-220, 220), y: by + rnd(-220, 220), vx: rnd(-30, 30), vy: rnd(-30, 30), a: 0, r: 4.5, hp: 1, t: 0, got: 0, stuck: false, c: floor(random() * 4) }); }
+  }
   /** Round 45: seconds left of your burst, the world holding still; 0 while you live. */
   dying = 0;
   step(dt: number, inp: DeepInput) {
     if (this.dying > 0) { this.dying -= dt; if (this.dying <= 0) { this.dying = 0; this.respawn(); } return; }
-    if (this.fit || this.done) return; this.time += dt; const me = this.me, h = this.has;
+    if (this.fit || this.done) return; /* round 48: slow motion: a quarter speed, easing back over its last quarter second */ if (this.slowT > 0) { this.slowT = max(0, this.slowT - dt); dt *= this.slowT > 0.25 ? 0.25 : 0.25 + 3 * (0.25 - this.slowT); } this.time += dt; const me = this.me, h = this.has;
     if (this.ending > 0) { this.ending += dt; me.vx *= 0.95; me.vy *= 0.95; if (this.ending > 5.5) { if (this.stage === 0 && this.only !== 0) { this.enter(1); this.evs.push({ k: 'divide', stage: 1, n: 0 }); } else this.done = true; } return; }
     // You.
     const want = hypot(inp.dx, inp.dy); let off = 0; if (want > 0.05) { const t = atan2(inp.dy, inp.dx); let d = t - me.a; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; off = abs(d); /* round 43: steer toward the heading you want, easing in near it, at most your turning speed, and the turn itself winds up and down over about a tenth of a second */ const tg = clamp(d * 5, -this.turn, this.turn); me.av = (me.av ?? 0) + (tg - (me.av ?? 0)) * min(1, dt * 10); } else me.av = (me.av ?? 0) * max(0, 1 - dt * 10); me.a += (me.av ?? 0) * dt;
@@ -259,17 +337,19 @@ export class Deep {
     const sw = this.swim, md = want > 0.05 ? atan2(inp.dy, inp.dx) : me.a, sp = this.speed * beat * min(1, want) * (me.dashT > 0 ? 2.6 : sw === 'cilia' ? 1 : max(sw === 'whip' ? 0.6 : 0.2, cos(min(off, PI / 2))));
     const ga = sw === 'cilia' ? md : me.a, k = 1 - Math.pow(sw === 'whip' ? 0.3 : sw === 'cilia' ? 0.08 : 0.03, dt); me.vx += (cos(ga) * sp - me.vx) * k; me.vy += (sin(ga) * sp - me.vy) * k; me.x += me.vx * dt; me.y += me.vy * dt;
     /* round 44: the current carries you and everything loose in the water alike (what clings to you rides with you) */ if (this.stage === 1) { const [fx, fy] = this.flow(me.x, me.y); me.x += fx * dt; me.y += fy * dt; for (const q of this.things) { if (q.stuck) continue; const [gx, gy] = this.flow(q.x, q.y); q.x += gx * dt; q.y += gy * dt; } }
-    /* round 46 (Collins: "a soft membrane that squishes when it bumps things"): a Paramecium too big to swallow no longer swims through you: the two bodies press in (the drawing dents you there) and are eased apart, the lighter one moving more */ if (this.stage === 1) for (const t of this.things) { if (t.k !== 'prey' || t.hp <= 0 || t.stuck || t.r <= me.r * this.gulp || me.clamp === t.id) continue;
+    /* round 46 (Collins: "a soft membrane that squishes when it bumps things"): a Paramecium too big to swallow no longer swims through you: the two bodies press in (the drawing dents you there) and are eased apart, the lighter one moving more */ if (this.stage === 1) for (const t of this.things) { if (t.k !== 'prey' || t.hp <= 0 || t.stuck || t.r <= me.r * this.gulp || me.clamp === t.id || (this.inside?.k === 'prey' && this.inside.id === t.id)) continue;
       /* round 47 (Collins: "Fix the cell riding up over the Paramecium's edge at the peak of the push. A half-fixed collision looks worse than none"): it collided as a circle 0.8 r round while it is drawn as a long oval, 1.62 r by 0.76 r, so at its ends you swam a third of the way over it. Now its own oval: you may dent into it by a tenth of your size, no more, and swimming on into it is stopped, not slid over */
       const g = bodyGap(t, me.x, me.y), ov = me.r * 0.9 - g.gap; if (ov <= 0) continue; const m1 = me.r * me.r, m2 = t.r * t.r, push = max(0, ov - me.r * 0.1) + min(ov, me.r * 0.1) * min(1, dt * 12), a1 = push * m2 / (m1 + m2), a2 = push - a1; me.x += g.nx * a1; me.y += g.ny * a1; t.x -= g.nx * a2; t.y -= g.ny * a2; const vn = me.vx * g.nx + me.vy * g.ny; if (vn < 0) { me.vx -= vn * g.nx; me.vy -= vn * g.ny; } }
     /* round 45: sticky rays: small food that touches a ray sticks and is drawn in; a cell you could swallow is held (its own swimming damped) and drawn in slower */ if (h.has('rays') && this.stage === 1) { const reach = me.r * (2.6 + 0.5 * (this.lv('rays') - 1)), pull = this.lv('rays') > 2 ? 1.5 : 1, gp = this.gulp; for (const t of this.things) { if (t.hp <= 0 || t.stuck) continue; /* round 45 balance: and a big hunter that swims into them is caught in the glue: slowed, its lunge too */ if (t.k === 'didi' && t.r > 20) { const q = hypot(me.x - t.x, me.y - t.y); if (q < reach + t.r * 0.5) { const k = 1 - min(1, dt * 3.5); t.vx *= k; t.vy *= k; t.held = this.time; } continue; } const small = ['bact', 'base', 'fat', 'blue', 'purple', 'spiro'].includes(t.k), cell = (t.k === 'prey' || t.k === 'alga' || t.k === 'foram') && t.r <= me.r * gp; if (!small && !cell) continue; const x = me.x - t.x, y = me.y - t.y, q = hypot(x, y) || 1; if (q < reach + t.r && q > me.r * 0.6) { const f = (cell ? 70 : 110) * pull * dt; t.x += x / q * f; t.y += y / q * f; const k = 1 - min(1, dt * 5); t.vx *= k; t.vy *= k; t.held = this.time; } } }
     /* round 44: cilia sweep small food in (a ciliate's feeding current), from farther at each level */ if (sw === 'cilia') { const reach = me.r * (2.2 + 0.5 * (this.lv('cilia') - 1)); for (const t of this.things) { if (t.hp <= 0 || !['bact', 'base', 'fat', 'blue', 'purple'].includes(t.k)) continue; const x = me.x - t.x, y = me.y - t.y, q = hypot(x, y) || 1; if (q < reach + t.r && q > me.r * 0.6) { const f = 40 * (1 - q / (reach + t.r)) * dt; t.x += x / q * f; t.y += y / q * f; } } }
+    /* round 48 */ this.latch(dt, inp, want);
     me.dashT -= dt; me.hurt -= dt; me.cool -= dt; if (me.trc) me.trc = max(0, me.trc - dt); if (me.drain) me.drain = max(0, me.drain - dt); me.spin += dt * (1 + hypot(me.vx, me.vy) / 60); me.breath = min(1, me.breath + dt * (h.has('pili') ? 0.42 : 0.28) * (this.is('tide') ? 1.7 : 1) * (1 + 0.15 * this.guests.filter((g) => g === 'mito').length));
     if (h.has('vacuole')) me.hp = min(me.max, me.hp + dt * 0.12 * this.up('vacuole', 0.6)); if (this.guests.includes('chloro')) this.feed(dt * 0.35, false); if (this.is('metab')) this.feed(dt * 0.12, false);
     // Warm water.
     for (const v of this.vents) { const d = hypot(me.x - v.x, me.y - v.y); if (d > v.r + me.r) continue; if (h.has('pump')) { this.feed(dt * 1.3, false); me.hp = min(me.max, me.hp + dt * 0.3); } else this.harm(dt * (h.has('dna') ? 0.25 : 0.5) * (h.has('wall') ? 0.7 : 1), v.x, v.y, false); }
     // Everything else.
     for (const t of this.things) this.move(t, dt);
+    /* round 48 */ this.pass(dt);
     if (h.has('darts') && me.cool <= 0) { const q = this.things.filter((t) => t.hp > 0 && (['didi', 'amoeba', 'rival', 'cheat'].includes(t.k) || (t.k === 'prey' && t.r > me.r * this.gulp)) /* round 45: a weapon, not a harvester: no darts at prey you could swallow */ && hypot(t.x - me.x, t.y - me.y) < 210 + 40 * (this.lv('darts') - 1) + t.r && cos(atan2(t.y - me.y, t.x - me.x) - me.a) > 0.5).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q) { me.cool = this.reload; /* round 45 balance (darts vs spring threads): a dart held a big hunter's attack back for good (a darts kid died 0.07 a go, the others 0.25 to 0.41); the slower reload leaves a big one a moment to strike between darts, and it takes 0.6 */ const big = q.r > me.r * 1.2; q.hp -= (this.lv('darts') >= 3 ? 2.4 : 1.4) * (big ? 0.6 : 1); q.t = -1.2; this.evs.push({ k: 'dart', x: me.x, y: me.y, to: { x: q.x, y: q.y } }); if (q.hp <= 0) { this.drop(q); this.gene(q.k); } } }
     this.things = this.things.filter((t) => t.hp > 0); if (floor(this.time * 2) !== floor((this.time - dt) * 2)) this.fill();
     // The way out of the cell: a cell of your own kind.
@@ -306,7 +386,7 @@ export class Deep {
            chase, a wind-up (it slows, the mouth flares on screen), a straight lunge it cannot steer, and a recovery when it barely turns: the opening. */
         /* round 44 (the death films: three big hunters at once round a cell on its last life): at most two come in for you from afar at once (counted
          * by who is chasing you this moment); one already within striking reach still hunts, so none ever sits beside you doing nothing */ if (t.loom && d > DIDI.stalk * 1.25) t.loom = false; const pack = !t.chase && d > DIDI.sense && this.things.filter((o) => o !== t && o.k === 'didi' && o.r > 20 && o.hp > 0 && o.chase).length >= 2;
-        const quiet = this.time < this.calm || pack, hunting = !quiet && seen && me.r < t.r * 1.25 && d < DIDI.sense, stalk = !quiet && !hunting && me.r < t.r * 1.25 && d < DIDI.stalk, target = hunting || stalk ? me : this.near(t, ['prey', 'alga', 'bact'], 400);
+        const quiet = this.time < this.calm || pack, hunting = !quiet && seen && me.r < t.r * 1.25 && d < DIDI.sense, stalk = !quiet && !hunting && me.r < t.r * 1.25 && d < (this.inside?.k === 'wound' ? 330 : DIDI.stalk) /* round 48: in a wound you are hidden from afar */, c = this.carcass, guard = !hunting && !stalk && c && t.home === c.id && hypot(t.x - c.x, t.y - c.y) < c.L * 1.4 ? (() => { const g = atan2(t.y - c.y, t.x - c.x) + 0.6; return { x: c.x + cos(g) * c.L * 0.6, y: c.y + sin(g) * c.L * 0.6, r: 0, hp: 1 } as Thing; })() : undefined, target = hunting || stalk ? me : guard ?? this.near(t, ['prey', 'alga', 'bact'], 400);
         /* round 42: one that has noticed you comes in from the edge, turning to you, before it is close enough to hunt (it used to drift about at the edge and never come) */ t.chase = stalk || hunting; if ((stalk || hunting) && !t.loom) { t.loom = true; this.evs.push({ k: 'loom', x: t.x, y: t.y, r: t.r }); } t.stun = max(0, (t.stun ?? 0) - dt);
         let thrust = 0, turn = DIDI.turn;
         const face = atan2(me.y - t.y, me.x - t.x), off = abs(((face - t.a) % TAU + TAU * 1.5) % TAU - PI);
@@ -321,6 +401,7 @@ export class Deep {
           if (front) { if (seen && me.r < t.r * 1.25 && t.t > 0 && t.stun <= 0) { this.harm(1, t.x, t.y, true); t.t = -1; t.stun = 0.8; t.vx -= dx / d * 300; t.vy -= dy / d * 300; } }
           else if (t.chew >= DIDI.every) { t.chew = 0; t.bit = (t.bit ?? 0) + DIDI.chomp * (1 + (h.has('pseudo') ? 0.35 : 0) + (h.has('mouth') ? 0.25 : 0)) * (me.r >= t.r ? 1.4 : 1); t.ow = 0; t.stun = 0.28; t.vx -= dx / d * 45; t.vy -= dy / d * 45; this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine: true }); if (t.bit >= 1) this.kill(t); } }
         else t.chew = DIDI.every;
+        /* round 48: a lunge that misses you by a hair */ if (hunting && t.lg !== undefined) { if (t.lg < DIDI.wind) t.nm = false; else if (!t.nm && !touch && t.lg > DIDI.wind + DIDI.strike * 0.3 && t.lg < DIDI.wind + DIDI.strike + 0.2 && d - me.r - t.r < 26 && me.hurt <= 0) { t.nm = true; this.close(); } }
         if (t.ow !== undefined) t.ow += dt; break; }
       case 'amoeba': if (this.time >= this.calm && me.r < t.r * 0.95) chase(380, 40); sp = 0.25; if (touch && seen && this.time >= this.calm && me.r < t.r * 0.95) this.harm(dt * 1.3, t.x, t.y, false); break;
     }
@@ -388,10 +469,11 @@ export class Deep {
   harm(n: number, x: number, y: number, blow: boolean) {
     const me = this.me; if (this.dying > 0) return; if (blow && me.hurt > 0) return;
     /* round 45: spring threads fire at a bite: the biter is shoved off and stunned, the bite does half, then they reload */ if (blow && this.stage === 1 && this.has.has('tricho') && !(me.trc && me.trc > 0)) { const L = this.lv('tricho'), a = atan2(y - me.y, x - me.x); me.trc = [6, 4.5, 3.5][L - 1]; n = 0; /* round 45 balance: halving the bite and flinging the hunter far only restarted its attack (bots took twice the bites); now the bite is stopped and the hunter is left stunned near you: the moment to get behind it */ for (const q of this.things) if (q.x === x && q.y === y) { q.stun = 2 + 0.5 * (L - 1); q.t = -2; q.vx += cos(a) * (L > 2 ? 380 : 260); q.vy += sin(a) * (L > 2 ? 380 : 260); } this.evs.push({ k: 'tricho', x: me.x, y: me.y, a }); } /* round 44: a slow eating shows (it used to take life with no sign) */ if (!blow && n > 0 && (x !== me.x || y !== me.y) && this.things.some((q) => q.x === x && q.y === y)) { me.drain = 0.4; me.drainA = atan2(y - me.y, x - me.x); } n *= this.has.has('shell') && blow ? this.lv('shell') >= 3 ? 0.38 : 0.5 : 1; me.hp -= n; if (blow) { me.hurt = 0.8; const a = atan2(me.y - y, me.x - x); me.vx += cos(a) * 260; me.vy += sin(a) * 260; this.evs.push({ k: 'hurt', x: me.x, y: me.y }); }
+    /* round 48 */ if (blow && me.hp > 0 && me.hp <= 1) this.close();
     /* round 45 (Collins: "a death that reads clearly"): the world holds still while you burst (Deep.dying), then a copy of you drifts on */ if (me.hp <= 0) { this.deaths++; me.hp = 0; this.dying = DIE; this.evs.push({ k: 'dying', x: me.x, y: me.y, r: me.r, a: me.a }); }
   }
   /** Round 45: after the burst: a copy of you, far off, with half of what you had. */
-  respawn() { const me = this.me; { me.got *= 0.5; this.meals = []; me.hp = me.max; for (const t of this.things) t.stuck = false; me.x += rnd(-1, 1) * 1200; me.y += rnd(-1, 1) * 1200; this.things = []; this.vents = []; this.fill(true); this.evs.push({ k: 'burst' }); }
+  respawn() { const me = this.me; { this.inside = null; this.giant = null; this.nextGiant = this.time + 60; me.got *= 0.5; this.meals = []; me.hp = me.max; for (const t of this.things) t.stuck = false; me.x += rnd(-1, 1) * 1200; me.y += rnd(-1, 1) * 1200; this.things = []; this.vents = []; this.fill(true); this.evs.push({ k: 'burst' }); }
   }
   addLetters(x: number, y: number, n: number) { for (let i = 0; i < n; i++) this.things.push({ id: ids++, k: 'base', x: x + rnd(-20, 20), y: y + rnd(-20, 20), vx: rnd(-40, 40), vy: rnd(-40, 40), a: 0, r: 5, hp: 1, t: 0, got: 0, stuck: false, c: floor(random() * 4) }); }
   drop(t: Thing) { if (this.stage === 0) this.addLetters(t.x, t.y, 4); else for (let i = 0; i < 3; i++) this.things.push({ id: ids++, k: 'bact', x: t.x + rnd(-20, 20), y: t.y + rnd(-20, 20), vx: rnd(-40, 40), vy: rnd(-40, 40), a: 0, r: 6, hp: 1, t: 0, got: 0, stuck: false, c: 0 }); }

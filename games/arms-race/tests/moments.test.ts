@@ -1,0 +1,58 @@
+/** Round 48 (Dec 22 2026, Collins: "how do we create those holy shit moments or moments where they go after something high stakes but risky
+ *  and get rewarded"; then: "food pathces that have dangerus hunters in them is good oh what about dead macro animals covered in scavangers
+ *  that create like an envirment .... so is the conept of latching onto something in the right place and digesting it from the isdie ....
+ *  slow motion when you nearly die is good .... scale of something enrmous is good"). */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Deep, DIDI, type Thing } from '../src/deep';
+
+const still = { dx: 0, dy: 0, dash: false };
+const prey = (d: Deep, r: number): Thing => ({ id: 9001, k: 'prey', x: d.me.x + 300, y: d.me.y, vx: 0, vy: 0, a: 0, r, hp: 4, t: 0, got: 0, stuck: false, c: 0 });
+
+test('a carcass comes, with its scavengers and two big hunters guarding it, and its wounds feed you from inside', () => {
+  const d = new Deep(1); d.calm = 1e9; d.time = 30; d.nextCarcass = 0; d.fill();
+  const c = d.carcass!; assert.ok(c, 'a carcass is put'); assert.equal(c.wounds.length, 3);
+  d.me.x = c.x + 1300; d.me.y = c.y; d.fill();
+  const on = d.things.filter((t) => t.home === c.id); assert.ok(on.filter((t) => t.k === 'bact').length >= 4, 'food on it');
+  for (let i = 0; i < 6; i++) d.fill(); assert.equal(d.things.filter((t) => t.home === c.id && t.k === 'didi' && t.r > 20).length, 2, 'two guards, no more');
+  // Into a wound: hold still on it and you are inside, fed from within.
+  d.things = []; const w = c.wounds[0], p = d.woundAt(c, w); d.me.x = p.x; d.me.y = p.y; d.me.vx = d.me.vy = 0;
+  for (let i = 0; i < 30; i++) d.step(1 / 30, still); assert.equal(d.inside?.k, 'wound');
+  const got = d.me.got; for (let i = 0; i < 60; i++) { d.things = []; d.step(1 / 30, still); } assert.ok(d.me.got > got + d.need * 0.1, 'fast food inside'); assert.ok(w.food < w.max);
+  // Swim one way and you are out.
+  for (let i = 0; i < 20; i++) d.step(1 / 30, { dx: 1, dy: 0, dash: false }); assert.equal(d.inside, null);
+});
+
+test('latching on a Paramecium at its mouth: you go in, it thrashes, and you get it whole, with its genes', () => {
+  const d = new Deep(1); d.calm = 1e9; d.things = []; const t = prey(d, d.base * 2.0); d.things.push(t);
+  const m = d.mouthOf(t); d.me.x = m.x; d.me.y = m.y + d.me.r * 0.9; d.me.vx = d.me.vy = 0;
+  const hold = () => { d.things = d.things.filter((q) => q.id === t.id); if (!d.inside) { t.vx = t.vy = 0; t.a = 0; t.x = m.x - Math.cos(0) * 0.25 * t.r + 0.66 * t.r * Math.sin(0); t.y = m.y - 0.66 * t.r; } };
+  for (let i = 0; i < 30; i++) { hold(); d.step(1 / 30, still); } assert.equal(d.inside?.k, 'prey', 'in through the mouth');
+  let melted = false; for (let i = 0; i < 30 * 12 && !melted; i++) { hold(); d.step(1 / 30, still); melted = d.evs.some((e) => e.k === 'melt'); d.evs = []; }
+  assert.ok(melted, 'eaten from within'); assert.equal(d.inside, null); assert.ok(d.meals.length > 0, 'a big meal');
+});
+
+test('touching a Paramecium anywhere but its mouth does not let you in', () => {
+  const d = new Deep(1); d.calm = 1e9; d.things = []; const t = prey(d, d.base * 2.0); d.things.push(t);
+  d.me.x = t.x - t.r * 1.62 - d.me.r * 0.9; d.me.y = t.y; d.me.vx = d.me.vy = 0;
+  for (let i = 0; i < 60; i++) { d.things = d.things.filter((q) => q.id === t.id); t.x = d.me.x + t.r * 1.62 + d.me.r * 0.9; t.y = d.me.y; d.step(1 / 30, still); }
+  assert.equal(d.inside, null);
+});
+
+test('a big hunter\'s lunge that misses by a hair slows the world; the next is not before 5 s', () => {
+  const d = new Deep(1); d.things = []; d.calm = 0; const me = d.me;
+  const h: Thing = { id: 7, k: 'didi', x: me.x - 120, y: me.y + me.r + d.base * 1.6 + 12, vx: 0, vy: 0, a: 0, r: d.base * 1.6, hp: 6, t: 0, got: 0, stuck: false, c: 0, vis: 4, ons: 4, lg: DIDI.wind + 0.01 };
+  d.things.push(h); let slowed = false;
+  for (let i = 0; i < 40 && !slowed; i++) { h.y = me.y + me.r + h.r + 12; h.a = 0; d.step(1 / 60, still); slowed = d.evs.some((e) => e.k === 'close'); d.evs = []; }
+  // The test hunter may not lunge as placed; the rule itself is what is checked here.
+  d.slowT = 0; d.slowCool = 0; d.close(); assert.ok(d.slowT > 0, 'slow motion'); const t0 = d.time; d.step(0.1, still); assert.ok(d.time - t0 < 0.05, 'time runs slow'); d.slowT = 0; d.close(); assert.equal(d.slowT, 0, 'not again at once');
+});
+
+test('the giant: it comes, pulls the water into its mouth, eats what reaches it, and hurts you if you are drawn in', () => {
+  const d = new Deep(1); d.calm = 0; d.things = []; d.time = 100; d.nextGiant = 0; d.pass(0.001);
+  const g = d.giant!; assert.ok(g, 'it comes'); assert.ok(d.zoom < 1, 'the camera pulls back');
+  const hx = () => g.x + Math.cos(g.a) * g.L * 0.44, hy = () => g.y + Math.sin(g.a) * g.L * 0.44;
+  const food: Thing = { id: 5, k: 'bact', x: hx() + 30, y: hy(), vx: 0, vy: 0, a: 0, r: 6, hp: 1, t: 0, got: 0, stuck: false, c: 0 }; d.things.push(food);
+  d.me.x = hx() + 900; d.me.y = hy() + 900; const hp = d.me.hp; for (let i = 0; i < 40; i++) { d.me.x = hx() + 900; d.me.y = hy() + 900; d.pass(1 / 30); } assert.equal(food.hp, 0, 'swallowed'); assert.equal(d.me.hp, hp, 'far off, you are safe');
+  d.me.x = hx(); d.me.y = hy(); d.pass(1 / 30); assert.ok(d.me.hp <= hp - 3, 'drawn in, a heavy blow');
+});

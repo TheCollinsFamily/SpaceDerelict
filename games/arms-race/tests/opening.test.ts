@@ -39,7 +39,7 @@ test('swimming hard into a big Paramecium, end on or side on, the cell never rid
     const p: Thing = { id: 1, k: 'prey', x: me.x, y: me.y, vx: 0, vy: 0, a: 0.3, r: d.base * 2.2, hp: 4, t: 0, got: 0, stuck: false, c: 0 };
     d.things.push(p); me.x = p.x + Math.cos(from) * 220; me.y = p.y + Math.sin(from) * 220;
     let worst = 1e9;
-    for (let i = 0; i < 30 * 6; i++) { const dx = p.x - me.x, dy = p.y - me.y, L = Math.hypot(dx, dy) || 1; d.things = d.things.filter((t) => t.id === 1); d.step(1 / 30, { dx: dx / L, dy: dy / L, dash: i % 40 === 0 }); d.evs = []; worst = Math.min(worst, bodyGap(p, me.x, me.y).gap); }
+    for (let i = 0; i < 30 * 6; i++) { const dx = p.x - me.x, dy = p.y - me.y, L = Math.hypot(dx, dy) || 1; d.things = d.things.filter((t) => t.id === 1); d.step(1 / 30, { dx: dx / L, dy: dy / L, dash: i % 40 === 0 }); d.evs = []; if (!d.inside && p.hp > 0) worst = Math.min(worst, bodyGap(p, me.x, me.y).gap); /* round 48: pushed into its mouth, the cell may latch on and go in: that is entering, not riding over */ }
     assert.ok(worst > me.r * 0.75, `from ${from}: the cell's middle came to ${worst.toFixed(1)} of the oval (r ${me.r.toFixed(1)})`);
   }
 });

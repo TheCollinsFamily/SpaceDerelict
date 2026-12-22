@@ -5,6 +5,16 @@
 The brief (Collins, Dec 2026): take the kids' "Spore stage one", keep the science and time-period theme, bring the mechanics
 back to the original Spore, make it for adults, take out the questions.
 
+**Who it is for (Collins, Dec 22 2026): "this game is not primarily made for children its made for adults my kids just will play it".**
+Design every moment for an adult Steam player first; the children's tablet pages (`?kids`, `?kids&sea`) adapt it (read aloud, gentler
+numbers, questions), never the other way round.
+
+**Big moments (round 48, Collins: "how do we create those holy shit moments or moments where they go after something high stakes but
+risky and get rewarded"; he chose these):** a dead Cambrian animal on the mat, swarmed by scavengers and patrolled by big hunters (the
+hunted food patch); latching on in the right place (a wound, a Paramecium's mouth) and digesting it from the inside; slow motion at a
+near miss; something enormous passing (an animal of the next stage, its mouth drawing the water in). Each one: the prize and the danger
+both visible before you commit, and a payoff that changes the go.
+
 ## The one idea
 
 The Cambrian was an arms race: eyes, jaws, shells and speed appeared because other things had them. Spore's cell stage is

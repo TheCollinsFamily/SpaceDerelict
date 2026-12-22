@@ -179,7 +179,7 @@ function fitScreen(d: Deep) {
     (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.part(); if (!colony) dview!.leave(d, ['Your sister']); d.apply([...sel], colony); deepHide(); };
   });
 }
-let loomTold = false;
+const told48 = new Set<string>(); let loomTold = false;
 function deepInput() {
   let dx = 0, dy = 0; if (down.has(keys.up)) dy--; if (down.has(keys.down)) dy++; if (down.has(keys.left)) dx--; if (down.has(keys.right)) dx++; const n = Math.hypot(dx, dy); if (n) { dx /= n; dy /= n; }
   else if (mouse.used) { const r = devicePixelRatio, X = mouse.x * r - scene.cv.width / 2, Y = mouse.y * r - scene.cv.height / 2, d = Math.hypot(X, Y), m = clamp((d - 20) / 150, 0, 1); if (d > 1) { dx = X / d * m; dy = Y / d * m; } }
@@ -219,6 +219,10 @@ function deepHappen(e: DeepEv) {
     case 'digested': if (e.first) dview!.tell('Digested. Only now does it feed you: watch the bar.', 4); break;
     case 'full': dview!.tell('Full. Your food vacuoles are still digesting.', 2); break;
     case 'loom': if (!loomTold) { loomTold = true; dview!.tell('Something big has noticed you.', 3); } break;
+    /* round 48 */ case 'carcass': if (!told48.has('carcass')) { told48.add('carcass'); dview!.tell('A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.', 5); } break;
+    case 'latch': if (!told48.has(e.on)) { told48.add(e.on); dview!.tell(e.on === 'wound' ? 'Inside the wound. You feed from within, and nothing far off can see you. Swim out when something comes.' : 'In through its mouth. Now you digest it from the inside.', 5); } sfx.eat(3); break;
+    case 'giant': dview!.tell('Something enormous is coming.', 3); break;
+    case 'gulped': dview!.tell('Its mouth nearly had you.', 2.5); break;
     case 'grown': { const names = e.fits.map((k) => SOURCE[k]?.many).filter(Boolean); dview!.tell(names.length ? `You came out of it bigger. ${names.join(' and ')} fit in you now.` : 'You came out of it bigger.', 4); break; }
     case 'fuse': sfx.open(); dview!.tell('Two cells, one: half of you, half of it.', 4); break;
   }
