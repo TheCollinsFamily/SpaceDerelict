@@ -376,7 +376,7 @@ export class DeepView {
       case 'gene': this.pops.push({ part: e.part, lv: e.lv, from: e.from, n: e.n, t: 0 }); for (let i = 0; i < 3; i++) this.fx.push({ x: this.cam.x, y: this.cam.y, t: i * 0.12, k: 'ring', c: '#ffe680', r: 0 }); break;
       case 'purple': for (let i = 0; i < 8; i++) this.fx.push({ x: this.cam.x, y: this.cam.y, t: 0, k: 'spark', c: '#d9a8ff', r: random() * TAU }); break;
       case 'merge': for (let i = 0; i < 4; i++) this.fx.push({ x: 0, y: 0, t: i * 0.15, k: 'ring', c: '#e6c8ff', r: 0 }); break;
-      case 'clamp': this.cue('veil', 'Your veil is on it! Hold on while it melts. Tap to let go.', 4); break;
+      case 'clamp': this.cue('veil', 'Your veil is on it! Hold on while it melts. Swim away to let go.', 4); break;
       case 'melt': for (let i = 0; i < 16; i++) this.fx.push({ x: e.x + (random() - 0.5) * e.r, y: e.y + (random() - 0.5) * e.r, t: 0, k: 'spark', c: '#ffd0ee', r: random() * TAU }); this.cue('melt', 'It broke down: a huge meal!', 3); break;
       case 'tricho': this.trs.push({ x: e.x, y: e.y, a: e.a, t: 0 }); this.cue('tricho', 'Your spring threads fired! The hunter is shoved off.', 4); break;
       case 'divide': break; /* round 42: no ring; the division itself is the event */
