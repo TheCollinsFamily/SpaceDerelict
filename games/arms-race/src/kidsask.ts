@@ -27,8 +27,8 @@ const log = (line: string) => console.log('[cell] ' + line);
 
 /** What a part is, said to a child (the game's own `science` lines are for grown-ups). */
 export const PART: Partial<Record<DeepPart, { name: string; fact: string; does: string; pic: boolean }>> = {
-  cilia: { name: 'cilia', fact: 'Cilia are tiny hairs all around a cell. They beat like oars, so it swims and turns fast.', does: 'Beat like tiny oars, to swim and turn', pic: true },
-  whip: { name: 'a whip', fact: 'A whip is one long hair at the back of a cell. It beats and pushes the cell along, like a tail.', does: 'Push the cell along, like a tail does', pic: true },
+  cilia: { name: 'cilia', fact: 'Cilia are tiny hairs all around a cell. They beat like oars, so the cell can swim and turn at once.', does: 'Beat like tiny oars, to swim and turn', pic: true },
+  whip: { name: 'a whip', fact: 'A whip is one long hair at the back of a cell. It beats and pushes the cell along fast, like a tail.', does: 'Push the cell along, like a tail does', pic: true },
   eyespot: { name: 'an eyespot', fact: 'An eyespot is a red spot that senses light, so the cell knows which way is bright.', does: 'Sense which way the light is coming', pic: true },
   vacuole: { name: 'a water pump', fact: 'A water pump squirts out the water that leaks into a cell, so the cell does not burst.', does: 'Pump out water so it does not burst', pic: false },
   shell: { name: 'a shell', fact: 'A shell is a hard coat a cell builds around itself, so bites hurt it less.', does: 'Keep the cell safe from hard bites', pic: true },
