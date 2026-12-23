@@ -13,7 +13,7 @@ const words = {};
 (async () => {
   const b = await chromium.launch({ headless: true, executablePath: 'C:/Users/Merry/AppData/Local/ms-playwright/chromium-1243/chrome-win64/chrome.exe', args: ['--mute-audio', '--allow-file-access-from-files'] });
   let errs = 0;
-  const page = async (w, h, q) => { const ctx = await b.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage(); p.on('pageerror', (e) => { errs++; console.log('PAGE ERROR', e.message); });
+  const page = async (w, h, q) => { const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'no-preference' }); const p = await ctx.newPage(); p.on('pageerror', (e) => { errs++; console.log('PAGE ERROR', e.message); });
     await p.addInitScript(() => { const s = { speak() {}, cancel() {}, getVoices: () => [], speaking: false, pending: false, paused: false }; Object.defineProperty(window, 'speechSynthesis', { get: () => s, configurable: true }); localStorage.setItem('arms-race.intro', '1'); localStorage.setItem('arms-race.film.a_garden', '1'); });
     await p.goto('file:///' + path.join(dist, 'index.html').replace(/\\/g, '/') + q); await p.waitForSelector('body.ready'); return { p, ctx }; };
   const shot = async (p, what) => { const f = `${pre}-${what}.jpg`; await p.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 86 }); console.log('shot', f); };
