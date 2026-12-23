@@ -58,6 +58,10 @@ How the page is filled, reviewed and published, with every trap met so far: `C:\
   - The long description's visual editor is ProseMirror: untick "Use visual editor", set the plain textarea by script, type a space
     and a backspace at the end, then Save.
 
+- Dec 23 2026: Collins: "we are waiting on wishlist approval btw but updating the store page is still your responsibility". The page had nothing of
+  the cell stage. Added the FIRST, THE CELL section to the long description and four cell-stage screenshots, real 1920x1080 frames from
+  build e65be154: 14-cell-stentor, 15-cell-swan, 16-cell-coleps, 17-cell-sun (sha1 67e87bf5, c3a39b69, d3767902, 0ebf46b3).
+
 ## Basic info
 
 - Developer / publisher: The Pragmatist Foundation. Type: Game. Not free. Release date: "Coming soon".
@@ -77,6 +81,9 @@ Every claim here is in the game today. Nothing planned is mentioned.
 
 ```
 Before dinosaurs, before fish with bones, before anything had walked on land, animals invented eyes, jaws, armor and the chase. You are one of them.
+
+[h2]FIRST, THE CELL[/h2]
+Go back before animals. Pick one of ten real ideas of how life began, then live as a single cell in a drop of water, 1,800 million years ago. Swallow what is smaller than you and take genes from what you eat: cilia from a Paramecium, a whip from Euglena, false feet from an amoeba. Grow and divide. Hunter cells come up from below, each beaten its own way: make the swan cell miss and bite its neck, tear free of the sun cell's sticky rays, outgrow the armoured Coleps and run them down. At the last division a giant Stentor rises, sucking the water into its mouth. Bring it down for DNA to carry into the Cambrian.
 
 [h2]EAT, KILL, STEAL[/h2]
 Begin as one of nine real animals, 5 millimetres long: a carnivore, a herbivore or an omnivore. Eighteen more open as you eat them. Swim with the mouse, dash to strike or escape. Kill something with spines and spines are yours to grow.
