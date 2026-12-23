@@ -227,6 +227,20 @@ test('round 55: a Coleps pack is armoured until you are clearly bigger; outgrowi
   const e = new Deep(1); quiet(e); const pack = [0, 1, 2, 3].map((i) => hunter(e, 'coleps', r * (COLEPS_ARMOR - 0.05), 160 + i * 25, (i - 1.5) * 40)); e.things = [...pack]; const ev2: string[] = [];
   e.step(1 / 60, still); evk(e, ev2); assert.ok(ev2.includes('outgrow') && pack.every((t) => t.scat), 'clearly bigger, they scatter'); assert.ok(e.bigT > 2 && e.zoom < 0.8, 'the camera pulls back: ' + e.zoom);
 });
+test('round 55: a Coleps pack on you says to dash, a dash flings them off, and a full one backs off', () => {
+  const d = new Deep(1); quiet(d); d.me.hp = 99; const r = d.me.r / d.base; const pack = [0, 1, 2].map((i) => hunter(d, 'coleps', r * 0.9, d.me.r + 4, (i - 1) * 14)); d.things = [...pack]; const evs: string[] = [];
+  for (let i = 0; i < 60 * 3 && !evs.includes('nibbled'); i++) { for (const t of pack) { t.x = d.me.x + d.me.r + t.r * 0.6; t.vx = t.vy = 0; } d.step(1 / 60, still); evk(d, evs); }
+  assert.ok(evs.includes('nibbled'), 'a few nibbles in a row say what to do');
+  d.me.breath = 1; d.me.dashT = 0; d.splitT = 0; const ev2: string[] = []; d.step(1 / 60, { dx: 1, dy: 0, dash: true }); evk(d, ev2);
+  assert.ok(ev2.includes('colshake'), 'a dash shakes them off'); assert.ok(pack.every((t) => (t.fullT ?? 0) > d.time && Math.hypot(t.vx, t.vy) > 200), 'flung off, and they back off a while');
+  const e = new Deep(1); quiet(e); e.me.hp = 99; const c = hunter(e, 'coleps', r * 0.9, e.me.r + 4, 0); e.things = [c];
+  for (let i = 0; i < 60 * 4 && !((c.fullT ?? 0) > e.time); i++) { c.x = e.me.x + e.me.r + c.r * 0.6; c.y = e.me.y; c.vx = c.vy = 0; e.step(1 / 60, still); }
+  assert.ok((c.fullT ?? 0) > e.time, 'five nibbles and it has had its fill');
+});
+test('round 55: after a burst the copy lands in a cloud of small food it can swallow', () => {
+  const d = new Deep(1); quiet(d); d.evs = []; d.respawn(); const small = d.things.filter((t) => t.k === 'prey' && t.r < d.me.r * d.gulp && Math.hypot(t.x - d.me.x, t.y - d.me.y) < 300);
+  assert.ok(d.evs.some((e) => e.k === 'feast'), 'the feast is named'); assert.ok(small.length >= 8, 'eight small cells round you: ' + small.length);
+});
 test('round 55: losing the Stentor costs DNA and it comes back angrier for a rematch; lose again and it is gone', () => {
   const d = new Deep(1); quiet(d); d.div = 4; d.riserDiv = 3; d.dna = 30; d.fitLater = true; const s = stentor(d); d.things = [s]; d.risers = [{ x: s.x, y: s.y, a: s.a, r: s.r, t: 0, id: s.id, phase: 'fight', boss: true, ft: 74.95, skin: 'cl_stentor' }]; const evs: string[] = []; let gone: any = null;
   const away = () => { d.me.hp = d.me.max; d.me.x = s.x - 1400; d.me.y = s.y; };
@@ -239,10 +253,15 @@ test('round 55: losing the Stentor costs DNA and it comes back angrier for a rem
   d.risers[0].ft = 74.95; gone = null; for (let i = 0; i < 60 * 40; i++) { d.me.hp = d.me.max; d.step(1 / 60, still); for (const e of d.evs) if (e.k === 'bossgone') gone = e; evk(d, evs); }
   assert.ok(gone && !gone.back, 'the second time it is gone for good'); assert.equal(evs.filter((k) => k === 'rematch').length, 1, 'one rematch only'); assert.ok(d.fit || d.open || !d.fitLater, 'and the stage can end');
 });
+test('round 55: the crown is worn from the first animal\'s own sea', () => {
+  const s = new Sim(newGenome('arrow'), 'normal'); s.stentor(); s.evs.length = 0; s.npcs = []; s.wearCrown(); s.crownSee();
+  assert.equal(s.crown, 2, 'a sea with no hunter does not use it up'); s.populate(true); if (!s.npcs.some((n) => n.b.hunts && !n.apex && !n.g)) s.npcs.push({ ...s.npcs[0], b: { ...s.npcs[0].b, hunts: true, apex: false }, g: undefined } as any); s.crownSee();
+  assert.equal(s.crown, 1); assert.equal(s.dread, 30); assert.ok(s.evs.some((e) => e.k === 'crown'));
+});
 test('round 55: the Stentor crown: your first animal starts bigger, and in the next two seas with hunters they run from you at first', () => {
   const s = new Sim(newGenome('arrow'), 'normal'); const len0 = s.size(); s.stentor(); assert.ok(s.size() > len0 * 1.1, 'bigger from the start: ' + s.size().toFixed(0) + ' vs ' + len0.toFixed(0));
-  s.zoomLeft = 1; s.gain(5000, true); s.go(s.fork![0]); assert.ok(s.evs.some((e) => e.k === 'crown'), 'the crown is named'); assert.equal(s.dread, 30); assert.ok(s.crownT === 30 && s.crown === 1);
+  s.zoomLeft = 1; s.gain(5000, true); s.go(s.fork![0]); s.npcs = []; s.populate(true); s.crownSee(); assert.ok(s.evs.some((e) => e.k === 'crown'), 'the crown is named'); assert.equal(s.dread, 30); assert.ok(s.crownT === 30 && s.crown === 1);
   s.npcs = []; s.populate(true); const h = s.npcs.find((n) => n.b.hunts && !n.apex && !n.g); assert.ok(h, 'a hunter here'); assert.ok(s.fears(h!), 'it runs from you');
-  s.zoomLeft = 1; s.gain(5000, true); s.go(s.fork![0]); assert.ok(s.crown === 0 && s.dread === 30, 'the second sea too');
-  s.zoomLeft = 1; s.gain(5000, true); s.go(s.fork![0]); assert.equal(s.dread, 0, 'then it is spent');
+  s.zoomLeft = 1; s.gain(5000, true); s.go(s.fork![0]); s.npcs = []; s.populate(true); s.crownSee(); assert.ok(s.crown === 0 && s.dread === 30, 'the second sea too');
+  s.zoomLeft = 1; s.gain(5000, true); s.go(s.fork![0]); s.npcs = []; s.populate(true); s.crownSee(); assert.equal(s.dread, 0, 'then it is spent');
 });

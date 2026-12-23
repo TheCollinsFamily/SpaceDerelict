@@ -272,6 +272,11 @@ export class Sim {
   }
   /** Round 55: you brought down the Stentor: the first animal starts bigger, and the crown goes with it (see go()). */
   stentor() { this.crown = 2; this.growth = max(this.growth, this.need * 0.35); }
+  /** Round 55: one sea of the crown: the hunters run from you for the first 30 s, and you start it a little grown. Called as your first animal is born and at each new sea. */
+  wearCrown() { if (this.crown <= 0) return; this.growth = max(this.growth, this.need * 0.25); this.crownWait = true; }
+  /** The crown waits for the first hunter of the sea: a sea with none (The Quiet Garden) does not use it up. */
+  crownWait = false;
+  crownSee() { if (!this.crownWait || this.crown <= 0) return; if (!this.npcs.some((n) => n.b.hunts && !n.apex && !n.g)) return; this.crownWait = false; this.crown--; this.dread = this.crownT = 30; this.evs.push({ k: 'crown', left: this.crown }); }
   takeCell(h: ReturnType<Sim['fromCell']>) { for (const [, k] of h.placed) this.parts.add(k); this.dna += h.refund.reduce((a, [, n]) => a + n, 0); this.banked = this.dna; const m = this.me; this.me = this.body(cloneGenome(oval(h.g, this.tier)), m.x, m.y, this.size()); }
   /** Food needed to outgrow this sea. */
   get need() { return NEED[this.tier] * (this.run ? PACE[this.tier] * (this.m('hurry') ? 0.8 : 1) * (this.cond === 'thin' ? 0.75 : 1) : 1); }
@@ -895,7 +900,7 @@ export class Sim {
   /** On into the next sea. What answered the player mostly stays behind with the animals that grew it. */
   go(w: Way) {
     this.me.scars = undefined; this.fork = null; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
-    this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier }); if (this.crown > 0) { /* round 55: the Stentor's crown: the hunters run from you for the first 30 s, and you start this sea a little grown */ this.crown--; this.dread = this.crownT = 30; this.growth = max(this.growth, this.need * 0.25); this.evs.push({ k: 'crown', left: this.crown }); }
+    this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier }); this.wearCrown(); 
   }
   /** A generation has passed for the sea as well: the strongest habit since the last one is answered, and an answer nobody needs any more fades. */
   respond() {
@@ -1080,7 +1085,7 @@ export class Sim {
   crowd = 0;
   /** Grazers keep company with one that only grazes. Together they are harder to pick from, and when the stampede comes they run in it. */
   stepHerd(dt: number) {
-    const me = this.me, st = me.st; this.dread = max(0, this.dread - dt); this.crownT = max(0, this.crownT - dt); if (this.rush > 0) this.rush = max(0, this.rush - dt); if ((this.herdT -= dt) > 0) { if (this.rush > 0) this.trample(); return; } this.herdT = 0.5; if (this.rush > 0) this.trample();
+    const me = this.me, st = me.st; this.dread = max(0, this.dread - dt); this.crownT = max(0, this.crownT - dt); this.crownSee(); if (this.rush > 0) this.rush = max(0, this.rush - dt); if ((this.herdT -= dt) > 0) { if (this.rush > 0) this.trample(); return; } this.herdT = 0.5; if (this.rush > 0) this.trample();
     this.bleeds = st.kits.has('trail') && this.npcs.some((n) => n.bleed > 0 && hypot(n.x - me.x, n.y - me.y) < 700); const all = this.followers; this.crowd = all.length; if (!st.graze) { for (const n of all) n.herd = false; this.ire = 0; return; }
     if (this.flow < 0.3 || all.length >= 4 + (this.m('herd') ? 2 : 0)) return; const n = this.npcs.find((n) => !n.herd && n.hp > 0 && !n.b.hunts && n.b.life === 'swim' && n.state === 'calm' && !n.nose && !n.puppet && n.len > 48 && n.len < 190 && hypot(n.x - me.x, n.y - me.y) < 420); if (!n) return;
     n.herd = true; n.lead = undefined; for (const o of this.npcs) if (o.lead === n) o.lead = undefined; n.kin = false; this.evs.push({ k: 'herd', n: all.length + 1 });
