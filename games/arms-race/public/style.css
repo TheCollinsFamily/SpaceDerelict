@@ -264,7 +264,7 @@ button.main:not(:disabled):active { box-shadow: 0 1px 0 rgba(120, 86, 30, .55); 
 .box, .wide, .pickup, #deep-ui, #ed-parts, #ed-right, #ed-info, #p-muts, .side, #deep-ui .fit-parts { scrollbar-width: thin; scrollbar-color: rgba(240, 180, 92, .45) transparent; }
 
 /* The title: one primary choice, a left edge that lights on hover, the menu laid in with a short stagger. */
-#title { background: linear-gradient(90deg, rgba(2, 11, 15, .86), rgba(2, 11, 15, .34) 42%, transparent 66%), radial-gradient(ellipse at 70% 120%, transparent 40%, rgba(2, 9, 12, .55)); }
+#title { background: linear-gradient(90deg, rgba(2, 11, 15, .72), rgba(2, 11, 15, .22) 40%, transparent 60%); }
 #title .sub { letter-spacing: .01em; animation: riseIn .9s .35s var(--ease) both; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
 #title nav { gap: .42em; }
 #title nav button { min-width: 16.5em; padding: .62em 1.2em; position: relative; background-color: rgba(4, 22, 28, .66); backdrop-filter: blur(3px); animation: riseIn .5s var(--ease) both; }

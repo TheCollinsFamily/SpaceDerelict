@@ -71,7 +71,7 @@ let trophyNow = false; /* round 54 */
 let mode: Mode = 'title', sim = demo(), bot: Bot | null = new Bot(), before: Mode = 'title', acc = 0, last = 0, saveT = 0, hinted = new Set<string>(), binding: Action | null = null, speed = 1, /** A dodge slows the water for an instant. */ slowT = 0;
 const mouse = { x: 0, y: 0, l: false, r: false, used: false }, down = new Set<string>(); let dashQ = false, shockQ = false, leftQ = false;
 function demo() {
-  const s = new Sim(newGenome('radio'), 'easy'); s.tier = 5; s.sites[5] = Math.floor(Math.random() * SITES[5].length); s.growth = 10; const g = oval(newGenome('radio'), 5); g.parts = []; g.girth = [0.8, 1, 1.15, 1.2, 1.05];
+  const s = new Sim(newGenome('radio'), 'easy'); s.tier = 5; s.sites[5] = 0; /* Dec 23 2026: always the Burgess cliff and its waterfall behind the title (it was one of six at random, some dark and muddy) */ s.growth = 10; const g = oval(newGenome('radio'), 5); g.parts = []; g.girth = [0.8, 1, 1.15, 1.2, 1.05];
   for (const [k, size, at, side] of [['grasp', 2, 1, 0], ['tail', 2, 0, 0], ['eye', 2, 0.87, -1], ['eye', 1, 0.72, -1], ['spine', 1, 0.55, -1], ['spine', 1, 0.45, -1], ['spine', 2, 0.32, -1], ['spine', 1, 0.2, -1], ['feeler', 1, 0.95, -1], ['flaps', 2, 0.55, 1], ['flaps', 1, 0.3, 1], ['gill', 1, 0.75, 1]] as [PartKey, number, number, -1 | 0 | 1][]) addPart(g, 5, k, size, at, side);
   s.parts = new Set(PARTS.map((p) => p.key)); s.me = s.body(g, 0, 200, 110); s.npcs = []; s.populate(true); s.populateFood(true); return s;
 }
@@ -163,7 +163,7 @@ function chosen() {
 }
 function parade(dt: number) {
   still += dt; for (const [k, id, no] of small) { const x = k.getContext('2d')!; x.clearRect(0, 0, k.width, k.height); x.filter = no ? 'brightness(0) invert(.62) opacity(.42)' : 'none'; const len = Math.min(k.width * 0.88, k.height * 0.88 / RATIO[id]); drawBeast(x, id, k.width / 2, k.height / 2, len, still); }
-  const k = $<HTMLCanvasElement>('s-big'), x = k.getContext('2d')!, id = START[peek ?? plan].beast; sea(x, k, 'garden'); x.filter = peek && shut(peek) ? 'brightness(0) opacity(.75)' : 'none'; drawBeast(x, id, k.width / 2, k.height * 0.5, Math.min(k.width * 0.74, k.height * 0.74 / RATIO[id]), still); x.filter = 'none';
+  const k = $<HTMLCanvasElement>('s-big'), x = k.getContext('2d')!, id = START[peek ?? plan].beast; sea(x, k, 'garden'); x.filter = peek && shut(peek) ? 'grayscale(1) brightness(.5) contrast(1.3)' : 'none'; /* Dec 23 2026: a shut animal is its own art in shadow, not a pure black cut-out (a smooth worm like Wronascolex read as a blob) */ drawBeast(x, id, k.width / 2, k.height * 0.5, Math.min(k.width * 0.74, k.height * 0.74 / RATIO[id]), still); x.filter = 'none';
 }
 function sea(x: CanvasRenderingContext2D, k: HTMLCanvasElement, bg: string) { const i = pic('bg_' + bg); x.clearRect(0, 0, k.width, k.height); if (!i) return; const z = Math.max(k.width / i.naturalWidth, k.height / i.naturalHeight); x.drawImage(i, (k.width - i.naturalWidth * z) / 2, (k.height - i.naturalHeight * z) / 2, i.naturalWidth * z, i.naturalHeight * z); }
 $('s-back').onclick = () => show('title');
