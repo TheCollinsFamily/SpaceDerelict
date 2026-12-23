@@ -52,12 +52,13 @@ const PARTS = ['hooks', 'grasp', 'mandible', 'comb', 'eye', 'lens', 'feeler', 's
     await p.evaluate(async () => {
       /* round 50 (Collins: "the building screen shows you building an unrealistic animal; you should build something that could exist"): no longer
        * the bot's design (a striped fish wearing a snail shell and horns) but a plausible Cambrian arthropod on the trilobite-like plan, like Marrella
-       * or Sidneyia: mouthparts, a pair of feelers, an eye, gut and heart, legs with gills under it, two small spines, a tail fan. Knobs off. */
+       * or Sidneyia: mouthparts, a pair of feelers, an eye, gut and heart, legs with gills under it, two small spines. Knobs and empty sockets off. */
       const A = armsrace; A.set.cards = false; A.begin('trilo', 'easy'); const v = A.sim.save(); v.tier = 4; v.dna = 1400; v.gen = 6; delete v.g.first; await A.load(v); A.speed(0); const s = A.sim;
       ['mandible', 'eye', 'feeler', 'spine', 'tail', 'gill', 'heart', 'gut', 'leg'].forEach((k) => s.parts.add(k));
       const PART_GROUP = Object.fromEntries(A.PARTS.map((q) => [q.key, q.group])), E = A.editor; E.begin(s, () => {}); E.morph = 0; E.clean = true; document.getElementById('hud').hidden = true;
       const full = A.clone(A.design()); full.parts = []; delete full.shell; delete full.sides; delete full.cover; full.len = 1.2; full.girth = [0.7, 0.95, 1, 0.9, 0.6];
-      for (const [k, size, at, side] of [['mandible', 1, 1, 0], ['gut', 1, 0.5, 0], ['heart', 1, 0.62, 0], ['feeler', 1, 0.97, -1], ['feeler', 1, 0.95, 1], ['eye', 1, 0.86, -1], ['leg', 1, 0.78, 1], ['leg', 1, 0.62, 1], ['leg', 1, 0.46, 1], ['leg', 1, 0.3, 1], ['gill', 1, 0.55, 1], ['spine', 1, 0.5, -1], ['spine', 1, 0.3, -1], ['tail', 2, 0, 0]]) A.addPart(full, 5, k, size, at, side);
+      for (const [k, size, at, side] of [['mandible', 1, 1, 0], ['gut', 1, 0.5, 0], ['heart', 1, 0.62, 0], ['feeler', 1, 0.97, -1], ['feeler', 1, 0.95, 1], ['eye', 1, 0.86, -1], ['leg', 1, 0.78, 1], ['leg', 1, 0.62, 1], ['leg', 1, 0.46, 1], ['leg', 1, 0.3, 1], ['gill', 1, 0.55, 1], ['spine', 1, 0.5, -1], ['spine', 1, 0.3, -1]]) A.addPart(full, 5, k, size, at, side);
+      /* no tail part: the game's tails are a curl, a crescent and an eel's, none of them an arthropod's */
       console.log('editor build: ' + full.parts.map((p) => p.k).join(','));
       // The mouth first (an empty body says it would starve), then the organs, so the card shows what an organ does while the body fills.
       const rank = (p) => (PART_GROUP[p.k] === 'Mouths' ? 0 : ['gill', 'heart', 'gut', 'muscle', 'pouch'].includes(p.k) ? 1 : 2), order = full.parts.slice().sort((x, y) => rank(x) - rank(y));

@@ -1,4 +1,4 @@
-"""The Steam trailer (round 49): one straightforward 16:9 film of both stages. python tools/trailer49.py
+"""The Steam trailer (round 49; round 50 adds the split and the hunted becoming food, and an editor shot of a plausible animal): one straightforward 16:9 film of both stages. python tools/trailer49.py
 The cell part is new game footage (4K captures of the round 48-49 scenes, the HUD off, the middle cropped so no lens ring shows);
 the Cambrian part reuses the trailer captures. Same cutting helpers as stage-films.py. Music: our own instrumentals, crossfaded."""
 import importlib.util, os, subprocess
@@ -17,6 +17,8 @@ def main():
             (P + 'carcass', 300, 470, K4, None),    # the hunters come for it
             (P + 'close', 30, 100, K4, None),       # a near miss, in slow motion
             (P + 'close', 240, 420, K4, None),      # hunted
+            (SP + '/p50-payoff', 380, 455, K4, None),  # round 50: splitting while the hunter from below closes in
+            (SP + '/p50-payoff', 612, 690, K4, None),  # then eating it, now your size
             (P + 'giant', 110, 280, K4, None),      # an animal of the next stage, right over you
             (P + 'mouth', 330, 480, K4, None)]      # and on, far behind
     sea = [(TF + '/a-chengjiang', 0, 90, SEA, sea_word), (TF + '/c-burgess', 60, 135, SEA, None), (TF + '/j-editor', 30, 130, sf.ED, None),
