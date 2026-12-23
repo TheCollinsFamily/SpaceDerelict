@@ -11,6 +11,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 
 ## Start it
 
+- **The game as a player has it:** `Evolution Cambrian Explosion` on the Desktop or in the Start menu runs `release/Evolution Cambrian Explosion/Evolution Cambrian Explosion.exe` (the game's icon and name, only the built game inside; the same folder goes to Steam). Remake it after every round with `node tools/release.cjs` (it builds, packages and refreshes the shortcuts); it does not update itself from src.
 - Double-click `Play Evolution Cambrian Explosion.bat`: the desktop game, full screen (F11 or Alt+Enter: window, Alt+F4: quit).
 - `npm start`: the browser version on http://127.0.0.1:5201 (`npm start -- --quiet` does not open a browser).
 

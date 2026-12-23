@@ -7,6 +7,7 @@ const G = path.join(__dirname, '..');
 const DIST = path.join(G, 'dist', 'index.html');
 const SPLASH = path.join(__dirname, 'splash.html');
 app.setName('Evolution Cambrian Explosion');
+if (process.platform === 'win32') app.setAppUserModelId('org.pragmatist.evolution-cambrian-explosion'); // the taskbar groups and labels it as the game, not as Electron
 app.setPath('userData', path.join(app.getPath('appData'), 'Arms Race')); // the game's first name: where everybody's saves are
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 const HIDDEN = !!process.env.ARMS_RACE_HIDDEN; // tools/play.cjs: the same game, muted, in a window off the edge of the screen that never takes focus (a window never shown at all is slowed to 1 frame a second)
@@ -40,7 +41,7 @@ function rebuild() {
   });
 }
 app.whenReady().then(async () => {
-  const win = new BrowserWindow({ fullscreen: !HIDDEN, width: 1600, height: 900, backgroundColor: '#02090d', show: false, ...(HIDDEN ? { x: -12000, y: -12000, focusable: false, skipTaskbar: true } : {}), webPreferences: { backgroundThrottling: false, preload: path.join(__dirname, 'preload.cjs') } });
+  const win = new BrowserWindow({ title: 'Evolution: Cambrian Explosion', icon: path.join(__dirname, 'icon.ico'), fullscreen: !HIDDEN, width: 1600, height: 900, backgroundColor: '#02090d', show: false, ...(HIDDEN ? { x: -12000, y: -12000, focusable: false, skipTaskbar: true } : {}), webPreferences: { backgroundThrottling: false, preload: path.join(__dirname, 'preload.cjs') } });
   // Shown when its first page (the splash or the game's own loading screen) has painted, or after 0.6 s in the sea's dark colour at worst.
   if (HIDDEN) win.showInactive(); else { const up = () => { if (!win.isDestroyed() && !win.isVisible()) win.show(); }; win.once('ready-to-show', up); setTimeout(up, 600); }
   win.webContents.on('before-input-event', (e, i) => {
