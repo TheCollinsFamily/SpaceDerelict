@@ -54,3 +54,16 @@ test('a child on the tablet (gentle) loses none and still finishes', () => {
   let lost = 0; for (let r = 0; r < 3; r++) { const d = new Deep(1); d.gentle = true; let t = 0; while (!d.done && t < 1500) { d.step(1 / 30, pilot(d, 0.6)); t += 1 / 30; d.evs = []; } assert.ok(d.done, 'done'); lost += d.lostCells; }
   assert.equal(lost, 0);
 });
+
+test('a near miss: every escape is counted for the end card, its beat comes at most once in 20 s, only in the cell stage', () => {
+  const d = colony(2); d.evs.length = 0; d.nearMiss(); d.nearMiss(); assert.equal(d.nears, 2, 'both counted'); assert.equal(d.evs.filter((e) => e.k === 'nearmiss').length, 1, 'one beat');
+  d.time += Deep.NEAR_GAP + 0.1; d.nearMiss(); assert.equal(d.evs.filter((e) => e.k === 'nearmiss').length, 2, 'again after the gap');
+  const z = new Deep(0); z.nearMiss(); assert.equal(z.nears, 0, 'not in first life');
+  // getting away on your last life is one
+  const p = colony(2); p.things = []; p.me.hp = 1; p.time = 10; p.pipT = 10; p.harmT = 10; run(p, 4.3); assert.equal(p.nears, 1, 'got away on the last life');
+});
+
+test('the first chloroplast that stays is timed for the end card', () => {
+  const d = new Deep(1); d.unlock('shell'); d.apply(['shell'], true); assert.equal(d.symAt, -1); d.time = 72;
+  d.eat({ id: 99001, k: 'blue', x: d.me.x, y: d.me.y, vx: 0, vy: 0, a: 0, r: 6, hp: 1, t: 0, got: 0, stuck: false, c: 0 } as never); assert.equal(d.symAt, 72);
+});

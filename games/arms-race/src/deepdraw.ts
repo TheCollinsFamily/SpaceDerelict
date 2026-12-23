@@ -441,6 +441,7 @@ export class DeepView {
       case 'closecall': this.flashT = 0.1; this.shake = max(this.shake, 8); break;
       case 'weak': this.hits.push({ x: e.x, y: e.y, t: 0, a: 0, s: random() * 9 }); this.punch = 0.5; break;
       case 'trophy': this.flashT = 0.3; this.punch = 1; break;
+      case 'nearmiss': this.nearFx = 1; break;
       case 'lastpip': this.shake = max(this.shake, 14); this.pipFx = 1; break;
       case 'pipsafe': this.flashT = 0.12; this.pipFx = 0; break;
       /* round 53: the swan cell's neck hits you; a sun cell's ray stings */ case 'neck': this.shake = max(this.shake, 9); this.punch = 0.5; this.hits.push({ x: e.x, y: e.y, t: 0, a: 0, s: random() * 9 }); break;
@@ -668,7 +669,7 @@ export class DeepView {
     if (d.has.has('sense')) this.sense(d);
     if (st === 0 && !d.ending) { const q = d.things.filter((x) => x.k === 'purple').sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q && (abs((q.x - this.cam.x) * this.z) > W / 2 - 40 || abs((q.y - this.cam.y) * this.z) > H / 2 - 40)) { /* round 41: a small painted purple bacterium glowing beside you on its side (it was a flat purple shard) */ const a = Math.atan2(q.y - me.y, q.x - me.x), R = (me.r + 46) * this.z, p = 0.6 + 0.4 * sin(t * 4), ex = W / 2 + cos(a) * R, ey = H / 2 + sin(a) * R, gr = c.createRadialGradient(ex, ey, 0, ex, ey, 34 * u); gr.addColorStop(0, `rgba(205,130,255,${0.35 * p})`); gr.addColorStop(1, 'rgba(205,130,255,0)'); c.save(); c.fillStyle = gr; c.beginPath(); c.arc(ex, ey, 34 * u, 0, TAU); c.fill(); c.translate(ex, ey); c.rotate(a); c.globalAlpha = 0.75 + 0.25 * p; this.mito(9 * u, t); c.globalAlpha = 0.55 * p; c.fillStyle = 'rgba(225,180,255,1)'; c.beginPath(); c.moveTo(30 * u, 0); c.lineTo(22 * u, 5 * u); c.lineTo(22 * u, -5 * u); c.fill(); c.restore(); } }
     if (st === 1) this.lensField(d, W, H, t);
-    /* round 59: a big moment, over the world */ if (this.beat) this.beatDraw(d, dt, W, H);
+    /* round 59: a big moment, over the world */ if (this.beat) this.beatDraw(d, dt, W, H); /* round 59: a near miss pulses the screen's edges */ if (this.nearFx > 0) this.nearDraw(d, dt, W, H);
     this.hud(d, dt);
     /* round 47: the children's page fades from its boot water (index.html) into the stage over 0.8 s, so the first painted frame does not jump */ const bs = KIDS ? (window as unknown as { __bootShot?: HTMLCanvasElement }).__bootShot : undefined; if (bs) { this.bootT += this.still ? 0 : min(dt, 1 / 30); const a = 1 - this.bootT / 0.8; if (a <= 0) (window as unknown as { __bootShot?: HTMLCanvasElement }).__bootShot = undefined; else { c.save(); c.globalAlpha = a * a * (3 - 2 * a); c.drawImage(bs, 0, 0, W, H); c.restore(); } }
   }
@@ -1306,6 +1307,12 @@ export class DeepView {
   static BEAT_FILL = { sym: 0.3, cilia: 0.2, colony: 0.15, sex: 0.24 };
   beatZ(z: number, H: number, r: number) { const want = H * DeepView.BEAT_FILL[this.beat!.k] / max(8, r); return want > z ? z + (want - z) * this.beatPush() : z; }
   /** The glow of colony cell i while the colony moment plays (the cell's own frame, radius rr). */
+  /** Round 59: a near miss (Deep.nearMiss): the screen's edges pulse twice like a heartbeat, red then pale, over 1.3 s (half as strong on the tablet, Deep.gentle). */
+  nearFx = 0;
+  nearDraw(d: Deep, dt: number, W: number, H: number) { const c = this.c, T = 1.3, t = (1 - this.nearFx) * T; this.nearFx = max(0, this.nearFx - dt / T); if (this.nearFx <= 0) return;
+    const beat = (q: number) => { const x = (t - q) / 0.22; return x < 0 || x > 1 ? 0 : sin(x * PI); }, a = (beat(0) + 0.8 * beat(0.42)) * (1 - t / T * 0.4) * (d.gentle ? 0.5 : 1); if (a <= 0.01) return;
+    const g = c.createRadialGradient(W / 2, H / 2, min(W, H) * 0.32, W / 2, H / 2, max(W, H) * 0.62); g.addColorStop(0, 'rgba(255,60,50,0)'); g.addColorStop(0.7, `rgba(255,60,50,${0.38 * a})`); g.addColorStop(1, `rgba(255,220,210,${0.7 * a})`);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); }
   colGlow(rr: number, i: number) { const B = this.beat; if (!B || B.k !== 'colony' || this.still) return; const k = B.t - (0.35 + i * 0.32), p = (k > 0 && k < 0.55 ? sin(PI * k / 0.55) : 0) + (B.t > 1.85 && B.t < 2.6 ? sin(PI * (B.t - 1.85) / 0.75) : 0); if (p <= 0.01) return;
     const c = this.c, g = c.createRadialGradient(0, 0, rr * 0.3, 0, 0, rr * 1.9); g.addColorStop(0, `rgba(255,236,150,${0.75 * min(1, p)})`); g.addColorStop(1, 'rgba(255,200,90,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.arc(0, 0, rr * 1.9, 0, TAU); c.fill(); c.restore(); }
   /** Round 59: a colony cell knocked loose: a fraying thread back to you and a ring running down the seconds she has; gone, she fades. */

@@ -63,9 +63,19 @@ const words = {};
     await p.waitForTimeout(150); await frames(p, 'colony', [0.4, 1.0, 1.6, 2.2, 2.8], 1); await ctx.close(); }
   // 7. The first sex: a cell of your kind, fused with.
   { const { p, ctx } = await page(1280, 720, '?mute&noblur'); await fresh(p); await p.waitForTimeout(2500);
-    await p.evaluate(() => { const d = armsrace.deep; d.apply([], true); d.apply([], true); d.apply([], true); d.div = 4; d.open = true; d.things = d.things.filter((q) => Math.hypot(q.x - d.me.x, q.y - d.me.y) > 300); d.things.push({ id: 99003, k: 'kin', x: d.me.x + d.me.r * 2, y: d.me.y, vx: 0, vy: 0, a: 0, r: d.me.r * 0.95, hp: 1, t: 0, got: 0, stuck: false, c: 0 }); });
+    await p.evaluate(() => { const d = armsrace.deep; d.apply([], true); d.apply([], true); d.apply([], true); d.div = 4; d.open = true; /* the run's log, for the end card's brag */ d.savedCells = 2; d.symAt = 72; d.nears = 3; d.things = d.things.filter((q) => Math.hypot(q.x - d.me.x, q.y - d.me.y) > 300); d.things.push({ id: 99003, k: 'kin', x: d.me.x + d.me.r * 2, y: d.me.y, vx: 0, vy: 0, a: 0, r: d.me.r * 0.95, hp: 1, t: 0, got: 0, stuck: false, c: 0 }); });
     await p.waitForTimeout(1300); await shot(p, 'sexwrap'); await p.waitForTimeout(1300);
-    await frames(p, 'sex', [0.5, 1.2, 2.1, 2.9, 3.6, 5.0], 2); await p.waitForTimeout(2500); await shot(p, 'sexcard'); await ctx.close(); }
+    await frames(p, 'sex', [0.5, 1.2, 2.1, 2.9, 3.6, 5.0], 2); await p.waitForFunction(() => !!document.querySelector('#deep-ui .brag'), null, { timeout: 20000 }).catch(() => console.log('no end card')); await p.waitForTimeout(700); await shot(p, 'sexcard'); words.sexcard = await p.evaluate(() => document.getElementById('deep-ui').innerText);
+    await p.evaluate(() => { const b = document.querySelector('#deep-ui .brag'); b?.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(200); await shot(p, 'sexbrag'); await ctx.close(); }
+  // 7b. The children's end card: the brag as pictures.
+  { const { p, ctx } = await page(1007, 602, '?kids&mute&noblur'); await p.waitForTimeout(4000);
+    await p.evaluate(() => { const d = armsrace.deep; d.apply([], true); d.apply([], true); d.apply([], true); d.div = 4; d.open = true; d.savedCells = 1; d.symAt = 95; d.nears = 2; d.things = d.things.filter((q) => Math.hypot(q.x - d.me.x, q.y - d.me.y) > 300); d.things.push({ id: 99004, k: 'kin', x: d.me.x + d.me.r * 2, y: d.me.y, vx: 0, vy: 0, a: 0, r: d.me.r * 0.95, hp: 1, t: 0, got: 0, stuck: false, c: 0 }); });
+    for (let i = 0; i < 30; i++) { await p.waitForTimeout(400); await p.evaluate(() => { document.getElementById('kask')?.remove(); const B = armsrace.dview.beat; if (B && B.t > 0.4) B.t = B.T; }); if (await p.evaluate(() => !!document.querySelector('#deep-ui .brag'))) break; }
+    await p.waitForTimeout(600); await shot(p, 'kidsend'); words.kidsend = await p.evaluate(() => document.getElementById('deep-ui').innerText); await ctx.close(); }
+  // 7c. A near miss: a hunter's lunge misses by a hair; the edges pulse twice (the music drops out under two heartbeats, not heard here).
+  { const { p, ctx } = await page(1280, 720, '?mute&noblur'); await fresh(p); await p.waitForTimeout(2500);
+    await p.evaluate(() => { const d = armsrace.deep, h = d.things.filter((q) => q.k === 'didi').sort((a, b) => b.r - a.r)[0]; if (h) { h.x = d.me.x + d.me.r + h.r + 34; h.y = d.me.y - 4; h.a = Math.PI; h.vx = h.vy = 0; } d.time = Math.max(d.time, 30); d.nearMiss(); });
+    for (const [i, t] of [0.05, 0.12, 0.3, 0.55, 0.65, 1.0].entries()) { await p.evaluate((t) => { armsrace.dview.nearFx = 1 - t / 1.3; }, t); await p.waitForTimeout(40); await shot(p, `near-${i}`); } await ctx.close(); }
   // 8. The stakes: a bite knocks a colony cell loose; one taken back, one lost.
   if (await (async () => { const { p, ctx } = await page(1280, 720, '?mute&noblur'); const ok = true; await fresh(p); await p.waitForTimeout(2500); const has = await p.evaluate(() => typeof armsrace.deep.knock === 'function'); await ctx.close(); return has && ok; })()) {
     const { p, ctx } = await page(1280, 720, '?mute&noblur'); await fresh(p); await p.waitForTimeout(2500);

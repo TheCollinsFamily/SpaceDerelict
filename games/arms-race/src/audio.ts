@@ -27,6 +27,8 @@ function chord() {
 function tone(f: number, len: number, g: number, type: OscillatorType = 'sine', to = f, delay = 0, out?: GainNode) { if (!ac) return; const t = ac.currentTime + delay, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len); a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(g, t + Math.min(0.03, len * 0.2)); a.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(a).connect(out ?? fx); o.start(t); o.stop(t + len + 0.05); }
 function hiss(len: number, g: number, freq: number, q = 1, to = freq, type: BiquadFilterType = 'bandpass', delay = 0) { if (!ac) return; const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, to), t + len); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(a).connect(fx); s.start(t, Math.random()); s.stop(t + len + 0.05); }
 /** The music steps back for a moment. */
+/** Round 59: the music drops out altogether for a moment (a near miss), then comes back. */
+function drop(s: number) { if (!ac || hushed) return; const t = ac.currentTime; music.gain.setTargetAtTime(0, t, 0.03); music.gain.setTargetAtTime(bed(), t + s, 0.4); }
 function duck(s: number) { if (!ac || hushed) return; const t = ac.currentTime; music.gain.setTargetAtTime(bed() * 0.2, t, 0.06); music.gain.setTargetAtTime(bed(), t + s, 0.5); }
 export const sfx = {
   /** n: how many mouthfuls came right before this one. The note climbs. */
@@ -38,6 +40,7 @@ export const sfx = {
   block: () => { tone(620, 0.14, 0.2, 'square', 420); hiss(0.07, 0.3, 3000, 3); },
   dash: () => hiss(0.34, 0.35, 420, 0.8, 1500),
   dodge: () => hiss(0.5, 0.3, 1500, 1.2, 260),
+  /* round 59: a near miss: the music drops out for a second under two heartbeats */ near: () => { drop(1.1); for (const q of [0.05, 0.72]) { tone(62, 0.2, 0.75, 'sine', 36, q); tone(54, 0.18, 0.5, 'sine', 32, q + 0.2); } },
   shock: () => { for (let i = 0; i < 5; i++) tone(700 + Math.random() * 1600, 0.1, 0.12, 'sawtooth', 120, i * 0.045); hiss(0.35, 0.45, 3800, 0.6, 700); },
   /** A part nobody in your line ever had. A drop, a swell, and a chord that opens. */
   find: () => { duck(3.2); tone(98, 1.6, 0.5, 'sine', 41); hiss(0.9, 0.4, 260, 0.7, 2600); [261.6, 329.6, 392, 523.3, 659.3, 784, 1046.5].forEach((f, i) => { tone(f, 1.9 - i * 0.12, 0.12, 'triangle', f, 0.12 + i * 0.085); tone(f * 1.004, 2.2, 0.05, 'sine', f, 0.2 + i * 0.085); }); for (let i = 0; i < 9; i++) tone(1568 * 2 ** ([0, 4, 7, 12][i % 4] / 12), 0.5, 0.028, 'sine', 1568, 0.9 + i * 0.11); tone(130.8, 2.6, 0.2, 'sine', 130.8, 0.75); },

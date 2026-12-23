@@ -62,7 +62,13 @@ function setUp() {
     .kids.sea #s-lines, .kids.sea #start .seg, .kids.sea #s-step, .kids.sea #s-diff, .kids.sea #s-hard-line { display: none !important; }
     .kids.sea #start { overflow-y: auto; } .kids.sea #s-go { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 1.4em; padding: .45em 2em; z-index: 3; box-shadow: 0 4px 18px rgba(0,0,0,.6); }
     .kids #deep-ui { font-size: 17px; } .kids #deep-ui button { min-height: 52px; touch-action: manipulation; }
-    .kids #deep-ui .fit canvas#fit-cv { max-height: 34vh; width: auto; }`;
+    .kids #deep-ui .fit canvas#fit-cv { max-height: 34vh; width: auto; }
+    /* round 59: the stage's end card on the tablet has no printed words: the run's brag as pictures (read aloud), and one round button, again */
+    .kids #deep-ui.kidsend { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
+    .kids #deep-ui.kidsend > :not(.brag):not(nav):not(style) { display: none !important; }
+    .kids #deep-ui.kidsend .brag { gap: 3vw; } .kids #deep-ui.kidsend .brag div { padding: 2vh 2vw; }
+    .kids #deep-ui.kidsend .brag canvas { width: min(26vh, 22vw) !important; height: min(26vh, 22vw) !important; }
+    .kids #deep-ui.kidsend #kids-again { width: 120px !important; height: 120px !important; min-width: 0 !important; flex: none !important; border-radius: 50% !important; font-size: 64px; line-height: 1; padding: 0 !important; }`;
   document.head.appendChild(css);
 
   { const a = age(); QUIET = a >= 6 ? 0 : 60; let nm = ''; try { nm = tablet()?.kidName?.() ?? ''; } catch { /* no bridge */ } ask.setUp(a, nm); }
@@ -133,7 +139,7 @@ function startWhenReady() {
   }, 100);
 }
 function newGo(b: HTMLElement) {
-  const ui = document.getElementById('deep-ui'); if (ui) { ui.hidden = true; ui.innerHTML = ''; }
+  const ui = document.getElementById('deep-ui'); if (ui) { ui.hidden = true; ui.innerHTML = ''; ui.classList.remove('kidsend'); }
   go = fresh(); ask.newGo(go.n); say(`opened${SEA ? ' the Cambrian' : ''}, go ${go.n}${tablet()?.kidName ? ` (${tablet()!.kidName!()})` : ''}, screen ${innerWidth}x${innerHeight}`);
   b.click();
 }
@@ -150,7 +156,7 @@ function endings() {
       ui.querySelectorAll('.hand, .lead:last-of-type').forEach((x) => { if (/DNA|first animal/.test(x.textContent ?? '')) x.remove(); });
       // Collins (Dec 22 2026): the heading for the children is "Two cells join: a new way to make babies", not the game's own.
       ui.querySelectorAll('h2').forEach((h) => { if (/first sex|Two become one/.test(h.textContent ?? '')) h.textContent = 'Two cells join: a new way to make babies'; });
-      const again = on.cloneNode(false) as HTMLButtonElement; again.dataset.kids = '1'; again.id = 'kids-again'; again.className = 'main'; again.textContent = 'Again! A new cell';
+      const again = on.cloneNode(false) as HTMLButtonElement; again.dataset.kids = '1'; again.id = 'kids-again'; again.className = 'main'; again.textContent = '⟳'; again.setAttribute('aria-label', 'Again! A new cell'); ui.classList.add('kidsend'); ui.scrollTop = 0;
       again.onclick = () => { const b = document.getElementById('t-cell'); if (b) newGo(b); };
       on.replaceWith(again);
     }
