@@ -360,3 +360,6 @@ button.main:not(:disabled):active { box-shadow: 0 1px 0 rgba(120, 86, 30, .55); 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; } .screen, #deep-ui, #deep-ui > *, .pickup, .box, .wide, .plan, .diet, .strain, #title nav button { animation: none !important; } button:not(:disabled):hover, .plan:hover, .strain:hover, .batch:hover, .spec:hover { transform: none !important; } }
 #title nav { justify-items: stretch; width: max-content; } #title nav .jump { justify-self: start; }
 #lines .batches { grid-template-columns: repeat(auto-fill, minmax(20em, 1fr)); }
+
+/* Round 57: on the tablet Cambrian tile a shut animal keeps its dark picture, name and progress bar; its deed is read aloud on tap, so the printed deed (which made the tiles too tall for the 1007x602 screen) is not drawn there. */
+.kids.sea .plan.shut .deed { display: none; }
