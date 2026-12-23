@@ -584,3 +584,17 @@ whip; and above all, "the whole cell game's point was to teach about organelles 
   read aloud, and a round "again" button.
 - Test hook `armsrace.drive()`: the pilot steers a real game (real moments, cards and division screens): `tools/play59.cjs`. Shots:
   `tools/cell59.cjs`. Page: `notes/cell-r59/index.html`.
+
+## Crew round F5 (2026-12-23) - two animals cross paths
+
+F4 gave the entire sighting to one animal. When the hunter came back alongside a wounded
+trilobite, the chance to finish the hunt could pass without a word.
+
+- Two short pointers can now share the water. The hunter gets first claim, followed by
+  a hunter you have outgrown, then prey. Each keeps its own 2.8 seconds.
+- Place each above or below its animal in the visible camera frame. Leave room for the
+  player's centre, the controls and the other pointer's motion. Slide around nearby swimmers
+  when the tip can still reach. The extra water drawn beyond the screen no longer starts the clock.
+- Rejected a label on every survivor. A shoal could cover the fight. No changes to damage,
+  spawning, saves or controls. Existing paintings, $0 spent.
+- Reproduce with node tools/scars.cjs notes/screens f5. Layout checks live in tests/scars.test.ts.

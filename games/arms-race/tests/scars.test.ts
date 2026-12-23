@@ -1,3 +1,4 @@
+import { encounterCards } from '../src/encounters';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGenome, oval, scar, Sim } from '../src/sim';
@@ -52,4 +53,23 @@ test('a surviving bite identifies one hunter and a real size reversal, never a t
   assert.equal(payoff(), 0); s.harm(n, 999, true, 0); assert.equal(payoff(), 1);
   s.me = s.body(s.me.g, 0, 0, s.size());
   assert.equal(s.me.attackers, undefined);
+});
+
+test('a returning hunter and wounded prey share the view without stacking or covering the player', () => {
+  const prey = { x: 1100, y: 410, half: 90, gap: 54, rank: 0 };
+  const hunter = { ...prey, x: 1080, y: 380, rank: 2 };
+  const player = { x: 800, y: 450 };
+  const cards = encounterCards([prey, hunter], 1600, player);
+  assert.deepEqual(cards.map(c => c.target), [hunter, prey]);
+  assert.deepEqual(cards.map(c => c.side), [-1, 1]);
+  assert.equal(encounterCards([hunter], 1600, { x: 1080, y: 300 })[0].side, 1);
+  const beside = encounterCards([prey, hunter], 1600, player, [{ x: 1220, y: 490, rx: 55, ry: 24 }]);
+  assert.equal(beside[1].x, 1069);
+  const edge = { ...hunter, x: 1599, y: 80 };
+  const crowded = encounterCards([prey, edge, hunter, { ...hunter, x: -1 }], 1600, player);
+  assert.equal(crowded.length, 2);
+  assert.equal(crowded[0].x, 1498);
+  assert.equal(crowded[0].side, 1);
+  assert.equal(crowded[1].target, hunter);
+  assert.equal(encounterCards([{ ...hunter, x: -1 }], 1600, player).length, 0);
 });

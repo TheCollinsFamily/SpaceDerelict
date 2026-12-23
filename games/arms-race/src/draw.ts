@@ -1,4 +1,5 @@
 /** Evolution: Cambrian Explosion: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
+import { encounterCards } from './encounters';
 import { guards } from './war';
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
 import { FORMS, SKIN, SKINS, TRIMS } from './forms';
@@ -456,33 +457,33 @@ export class Scene {
     for (const q of s.scents) if (q.big && q.t < 20) for (let i = 0; i < 5; i++) this.cloud(q.x + cos(i * 2.2) * (30 + q.t * 9), q.y + sin(i * 1.7) * (20 + q.t * 5), 60 + q.big * 16 + q.t * 8, this.gore ? '#8e1420' : '#9fc0c4', 0.3 * (1 - q.t / 20));
     this.trails(s, dt);
     for (const n of vis) this.npc(n);
-    // Keep all sightings current even while one encounter has the caption.
-    let focus: { n: Npc; until: number; rank: number } | undefined;
+    const targets = [];
+    const k = VIEW_H / H * z, width = vw * k;
+    const screen = (p: V) => ({ x: (p.x - this.cam.x - sx) * k + width / 2, y: (p.y - this.cam.y - sy) * k + VIEW_H / 2 });
+    c.save(); c.font = '600 16px "Segoe UI", sans-serif'; c.textAlign = 'center';
     for (const n of vis) {
       const hit = me.attackers?.get(n);
-      if ((hit == null && !n.scars) || n.hp <= 0 || n.x < L || n.x > R || n.y < U || n.y > D || n.move === 'fade') continue;
+      if ((hit == null && !n.scars) || n.hp <= 0 || n.move === 'fade') continue;
+      const pos = screen(n);
+      if (pos.x < 0 || pos.x > width || pos.y < 0 || pos.y > VIEW_H) continue;
       const turned = hit != null && s.outgrown(n);
       const last = this.sightings.get(n) ?? { last: hit ?? n.scars![0].time, until: 0, turned: false };
       if (s.time - last.last > 2 || (turned && !last.turned)) last.until = s.time + 2.8;
       last.last = s.time; last.turned = turned; this.sightings.set(n, last);
       const rank = hit == null ? 0 : turned ? 1 : 2;
-      if (last.until > s.time && (!focus || rank > focus.rank)) focus = { n, until: last.until, rank };
-    }
-    if (focus && s.deadT <= 0) {
-      const { n, until, rank } = focus;
-      const color = ['#ffedc1', '#87ffda', '#ff9276'][rank];
+      if (last.until <= s.time) continue;
       const line = ['You bit this one', 'It bit you. Now it fears you.', 'This one bit you'][rank];
-      c.save(); c.translate(n.x, n.y);
-      // Keep the type legible through camera pulls. The moving tip points at the individual
-      // even when the card has to slide away from the edge of the screen.
-      const k = VIEW_H / H * z;
-      c.scale(1 / k, 1 / k);
-      c.font = '600 16px "Segoe UI", sans-serif'; c.textAlign = 'center';
       const half = max(c.measureText(line).width, c.measureText(n.b.name).width) / 2 + 15;
-      const x = clamp(0, (L - n.x) * k + half + 8, (R - n.x) * k - half - 8);
       const gap = n.len * RATIO[n.b.id] * k * 0.5 + 22;
-      const side = (n.y - U) * k < gap + 100 ? 1 : -1;
-      const y = side * (gap + 32 + 3 * sin(6 * (until - s.time)));
+      targets.push({ ...pos, n, until: last.until, rank, line, half, gap });
+    }
+    if (targets.length && s.deadT <= 0) for (const card of encounterCards(targets, width, screen(me),
+      vis.filter(n => n.hp > 0 && n.move !== 'fade' && n.len * k > 48)
+        .map(n => ({ ...screen(n), rx: n.len * k / 2, ry: n.len * k * RATIO[n.b.id] / 2 })))) {
+      const { n, until, rank, line, half } = card.target, side = card.side;
+      const color = ['#ffedc1', '#87ffda', '#ff9276'][rank];
+      c.save(); c.translate(n.x, n.y); c.scale(1 / k, 1 / k);
+      const x = card.x - card.target.x, y = card.y - card.target.y + side * 3 * sin(6 * (until - s.time));
       c.globalAlpha *= min(1, (until - s.time) * 3);
       c.fillStyle = 'rgba(3,20,29,.88)'; c.beginPath(); c.roundRect(x - half, y - 24, half * 2, 48, 12); c.fill();
       c.fillStyle = color;
@@ -490,6 +491,7 @@ export class Scene {
       c.beginPath(); c.moveTo(tip - 7, y - side * 24); c.lineTo(0, y - side * 34); c.lineTo(tip + 7, y - side * 24); c.fill();
       c.fillText(n.b.name, x, y - 5); c.fillStyle = '#fff'; c.fillText(line, x, y + 14); c.restore();
     }
+    c.restore();
     for (const k of s.clouds) if (k.ink) this.cloud(k.x, k.y, k.r * 1.3, '#0d0a1c', 0.95 * min(1, k.t / 2));
     if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier, s.look); }
     if (s.terror) near({ c, z, now: this.now, L, R, U, D, tier: s.tier }, s.terror);

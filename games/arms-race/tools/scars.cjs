@@ -50,5 +50,15 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
     await p.waitForTimeout(1300);
     await p.screenshot({ path: path.join(OUT, PRE + '-' + stage + '.jpg'), type: 'jpeg', quality: 92 });
   }
+  // The wounded trilobite crosses the hunter's path. Keep the twin unmarked.
+  await p.evaluate(() => {
+    const s = armsrace.sim, [prey, hunter] = s.npcs;
+    s.growth = 0; s.me = Object.assign(s.body(s.me.g, 0, 0, s.size()), { attackers: s.me.attackers });
+    hunter.a = Math.PI; hunter.roll = -1; hunter.state = 'hunt';
+    prey.x = 295; prey.y = 12; prey.len = 145;
+    s.lay(prey); s.lay(hunter); s.time += 4;
+  });
+  await p.waitForTimeout(1200);
+  await p.screenshot({ path: path.join(OUT, PRE + '-crossing.jpg'), type: 'jpeg', quality: 92 });
   await b.close(); process.exitCode = bad ? 1 : 0;
 })().catch(e => { console.error(e); process.exit(1); });
