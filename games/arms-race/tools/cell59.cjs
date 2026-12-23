@@ -52,7 +52,7 @@ const words = {};
   // 4. The first mitochondrion: first life's third purple bacterium.
   { const { p, ctx } = await page(1280, 720, '?mute&noblur'); await fresh(p, 0, 'soup'); await p.waitForTimeout(2500);
     await p.evaluate(() => { const d = armsrace.deep; d.purples = 2; d.eat({ id: 99002, k: 'purple', x: d.me.x, y: d.me.y, vx: 0, vy: 0, a: 0, r: 6, hp: 1, t: 0, got: 0, stuck: false, c: 0 }); });
-    await p.waitForTimeout(120); await frames(p, 'mito', [0.6, 1.5, 2.4, 3.3, 4.1], 2); await p.waitForTimeout(6500); await shot(p, 'mitocard'); words.mitocard = await p.evaluate(() => document.getElementById('deep-ui').innerText); await ctx.close(); }
+    await p.waitForTimeout(120); await frames(p, 'mito', [0.6, 1.5, 2.4, 3.3, 4.1], 2); await p.waitForFunction(() => { const u = document.getElementById('deep-ui'); return u && !u.hidden && u.innerText.length > 20; }, null, { timeout: 15000 }).catch(() => console.log('no mito card')); await p.waitForTimeout(600); await shot(p, 'mitocard'); words.mitocard = await p.evaluate(() => document.getElementById('deep-ui').innerText); await ctx.close(); }
   // 5. Cilia after the whip (traded at a division).
   { const { p, ctx } = await page(1280, 720, '?mute&noblur'); await fresh(p); await p.waitForTimeout(2500);
     await p.evaluate(() => { const d = armsrace.deep; d.unlock('whip'); d.apply(['whip']); d.unlock('cilia'); d.org.centri = 2; d.apply(['cilia']); });

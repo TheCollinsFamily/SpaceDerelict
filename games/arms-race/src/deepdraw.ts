@@ -578,7 +578,7 @@ export class DeepView {
     if (!(this.lr > 0) || me.r < this.lr - 4) this.lr = me.r; if (me.r - this.lr > 0.45 && dt > 0) { this.lr = me.r; for (let i = 0; i < NS; i++) this.sb.vel[i] += me.r * (2.2 + 1.6 * sin(i / NS * TAU * 4 + t * 5)); }
     const play = H * PLAY_Z / (max(12, this.zr) ** 0.6 * base ** 0.4), close = H * 0.2 / me.r, k = this.intro > 0 ? (this.intro0 = max(this.intro0, this.intro), this.intro -= dt, max(0, this.intro) / this.intro0) : (this.intro0 = 0), e = k * k * (3 - 2 * k); this.z = play + (close - play) * max(e, st === 0 && d.ending > 0 ? (() => { const q = min(1, d.ending / 1.6); return q * q * (3 - 2 * q) * 0.8; })() : 0); if (k > 0) { this.cam.x = me.x; this.cam.y = me.y; } if (st === 1) { const zw = d.zoom; this.zf += (zw - this.zf) * min(1, dt * (zw < this.zf ? 0.8 : 3)); this.z *= this.zf; }
     const ahead = 0.16 * (1 - e), lx = cl(me.vx * ahead, -50, 50), ly = cl(me.vy * ahead, -30, 30); this.cam.x += (me.x + lx - this.cam.x) * min(1, dt * 4.5); this.cam.y += (me.y + ly - this.cam.y) * min(1, dt * 4.5); this.shake = max(0, this.shake - dt * 30);
-    this.punch = max(0, this.punch - dt * 2.5); this.z *= (1 + 0.06 * sm(this.punch)) * (1 - 0.2 * this.dread); /* round 59: a big moment pushes the camera in */ if (this.beat) this.z *= this.beatPush();
+    this.punch = max(0, this.punch - dt * 2.5); this.z *= (1 + 0.06 * sm(this.punch)) * (1 - 0.2 * this.dread); /* round 59: a big moment pushes the camera in */ if (this.beat) this.z = this.beatZ(this.z, H, me.r);
     /* Round 41: on your last life point the cell beats like a heart (a double beat about once a second): it swells and flushes, the edge of
      * the screen darkens red with it, and your cytoplasm drips from the wound. */
     const lowNow = me.hp > 0 && me.hp <= 1.01 && me.max > 1 && !this.still; this.low = lowNow ? this.low + dt : 0; this.dire = max(0, this.dire - dt * 1.6);
@@ -1300,7 +1300,11 @@ export class DeepView {
   beatQ: { k: 'sym' | 'cilia' | 'colony' | 'sex'; o: { g?: Guest; whip?: boolean; end?: () => void; go?: () => void } }[] = [];
   /** Ends a moment now (a tap or a key); not in its first third of a second, so the tap that caused it does not skip it. */
   beatSkip() { if (this.beat && this.beat.t > 0.35) this.beat.t = this.beat.T; }
-  beatPush() { const B = this.beat!, top = { sym: 2.3, cilia: 1.9, colony: 1.6, sex: 1.5 }[B.k], f = sm(B.t / 0.9) * (1 - sm((B.t - (B.T - 0.6)) / 0.6)); return 1 + (top - 1) * f * (this.calmMotion ? 0.15 : 1); }
+  /** How far in a moment pushes the camera, 0..1: eased in over 0.9 s, out over the last 0.6 s; a seventh of it under reduced motion. */
+  beatPush() { const B = this.beat!, f = sm(B.t / 0.9) * (1 - sm((B.t - (B.T - 0.6)) / 0.6)); return f * (this.calmMotion ? 0.15 : 1); }
+  /** The camera during a moment: pushed in until your cell's radius fills this share of the screen's height (never pulled out). */
+  static BEAT_FILL = { sym: 0.3, cilia: 0.2, colony: 0.15, sex: 0.24 };
+  beatZ(z: number, H: number, r: number) { const want = H * DeepView.BEAT_FILL[this.beat!.k] / max(8, r); return want > z ? z + (want - z) * this.beatPush() : z; }
   /** The glow of colony cell i while the colony moment plays (the cell's own frame, radius rr). */
   colGlow(rr: number, i: number) { const B = this.beat; if (!B || B.k !== 'colony' || this.still) return; const k = B.t - (0.35 + i * 0.32), p = (k > 0 && k < 0.55 ? sin(PI * k / 0.55) : 0) + (B.t > 1.85 && B.t < 2.6 ? sin(PI * (B.t - 1.85) / 0.75) : 0); if (p <= 0.01) return;
     const c = this.c, g = c.createRadialGradient(0, 0, rr * 0.3, 0, 0, rr * 1.9); g.addColorStop(0, `rgba(255,236,150,${0.75 * min(1, p)})`); g.addColorStop(1, 'rgba(255,200,90,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.arc(0, 0, rr * 1.9, 0, TAU); c.fill(); c.restore(); }
@@ -1363,9 +1367,10 @@ export class DeepView {
   /** A nucleus and its chromosomes (two colours: yours and the other's), at (x, y), radius r. */
   nucBars(x: number, y: number, r: number, bars: string[], glow = 0) { const c = this.c; c.save(); c.translate(x, y); if (glow > 0) { const g = c.createRadialGradient(0, 0, 0, 0, 0, r * 2.2); g.addColorStop(0, `rgba(255,255,255,${0.7 * glow})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 2.2, 0, TAU); c.fill(); }
     c.fillStyle = 'rgba(40,24,80,.9)'; c.strokeStyle = 'rgba(230,215,255,.95)'; c.lineWidth = max(1.5, r * 0.07); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.stroke();
-    bars.forEach((b, i) => { const n = bars.length, x0 = (i - (n - 1) / 2) * r * 0.42, a = (i % 2 ? 0.35 : -0.35); c.save(); c.translate(x0, 0); c.rotate(a); c.fillStyle = b; c.beginPath(); c.roundRect(-r * 0.08, -r * 0.5, r * 0.16, r * 1.0, r * 0.08); c.fill(); c.restore(); }); c.restore(); }
+    /* each chromosome an X (two arms joined at the middle), laid out in a row */ bars.forEach((b, i) => { const n = bars.length, sp = n > 2 ? 0.44 : 0.6, x0 = (i - (n - 1) / 2) * r * sp, L = r * (n > 2 ? 0.62 : 0.8), w = r * 0.13; c.save(); c.translate(x0, 0); c.fillStyle = b; for (const a of [-0.32, 0.32]) { c.save(); c.rotate(a); c.beginPath(); c.roundRect(-w / 2, -L / 2, w, L, w / 2); c.fill(); c.restore(); } c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(0, 0, w * 0.42, 0, TAU); c.fill(); c.restore(); }); c.restore(); }
   sexFx(d: Deep, t: number, W: number, H: number, io: number) { const c = this.c, rr = min(W, H) * 0.14, cx = W / 2, cy = H / 2 + rr * 0.1, MINE = '#c9a6ff', THEIRS = '#7fe8d8';
-    c.save(); c.globalAlpha = io; const meet = sm((t - 0.3) / 1.5), off = W * 0.3 + (rr * 0.95 - W * 0.3) * meet, join = sm((t - 1.9) / 1.0), o2 = off * (1 - join), fuseK = sm((t - 2.6) / 0.4), born = sm((t - 3.0) / 0.5);
+    c.save(); c.globalAlpha = io; /* the stage behind goes dark: only the two cells */ { const g = c.createRadialGradient(cx, cy, rr * 0.8, cx, cy, max(W, H) * 0.6); g.addColorStop(0, 'rgba(4,10,16,.72)'); g.addColorStop(1, 'rgba(4,10,16,.5)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    const meet = sm((t - 0.3) / 1.5), off = W * 0.3 + (rr * 0.95 - W * 0.3) * meet, join = sm((t - 1.9) / 1.0), o2 = off * (1 - join), fuseK = sm((t - 2.6) / 0.4), born = sm((t - 3.0) / 0.5);
     const half = sm((t - 0.9) / 0.5), bars = (cl: string) => half < 1 ? [cl, cl, cl, cl] : [cl, cl];
     /* the two cells, coming together, then one */ if (join < 1) { c.save(); c.globalAlpha = io * (1 - join); this.mini(d, d.has, d.lvs, cx - o2, cy, rr, 1, { org: d.org, guests: d.guests }); c.filter = 'hue-rotate(70deg) saturate(1.2)'; this.mini(d, d.has, d.lvs, cx + o2, cy, rr * 0.96, 1, { org: d.org, guests: d.guests }); c.filter = 'none'; c.restore(); }
     if (join > 0) { const s = 1 + 0.16 * sin(PI * min(1, max(0, (t - 3.0) / 0.7))) * (1 - min(1, max(0, t - 3.0))) + 0.03 * sin(t * 6) * born; c.save(); c.globalAlpha = io * join; c.filter = 'hue-rotate(35deg)'; this.mini(d, d.has, d.lvs, cx, cy, rr * 1.25 * s, 1, { org: d.org, guests: d.guests }); c.filter = 'none'; c.restore(); }
@@ -1422,8 +1427,9 @@ export class DeepView {
    *  8 s) and is then said, or dropped. The game's routine events say nothing at all (main.ts deepHappen). */
   static GAP = 7; static MUST_GAP = 2.5; /** The gate's clock: the stage's own seconds (it stops under a card and slows in slow motion). */ get clock() { return this.dref?.time ?? this.vt; }
   private said = new Set<string>(); private lastSay = -99; private wait: { s: string; t: number; k: string; at: number; must?: boolean } | null = null; private sayD: Deep | null = null; told = 0;
-  tell(s: string, t = 4, o: { k?: string; news?: boolean; must?: boolean } = {}) { const k = o.k ?? s, now = this.clock; if (!o.news && this.said.has(k)) return; const gap = now - this.lastSay;
-    if (gap < (o.must ? DeepView.MUST_GAP : DeepView.GAP)) { if (!this.wait || o.must) this.wait = { s, t, k, at: now, must: o.must }; return; } this.said.add(k); this.wait = null; this.lastSay = now; this.told++;
+  tell(s: string, t = 4, o: { k?: string; news?: boolean; must?: boolean; now?: boolean } = {}) { const k = o.k ?? s, now = this.clock; if (!o.news && this.said.has(k)) return; const gap = now - this.lastSay;
+    /* round 59: a big moment's one line (o.now) is said at once, over whatever was being said: the stage's clock nearly stops under a moment */
+    if (!o.now && gap < (o.must ? DeepView.MUST_GAP : DeepView.GAP)) { if (!this.wait || o.must) this.wait = { s, t, k, at: now, must: o.must }; return; } this.said.add(k); this.wait = null; this.lastSay = now; this.told++;
     if (this.split > 0 || (this.grew && this.grew.at < 0)) { this.held = [s, t]; return; } this.say = s; this.sayT = t; /* round 47: read aloud, for everyone (not by the hidden warm-up copy) */ if (!this.quiet) readAloud(s); }
   /** Round 58: the line that waited for the gap, said once the gap is past (within 8 s), and the run's memory cleared for a new cell. */
   private sayOn(d: Deep) { if (d !== this.sayD) { this.sayD = d; this.said.clear(); this.wait = null; this.lastSay = -99; } const w = this.wait; if (!w) return; if (this.clock - w.at > 8) { this.wait = null; return; } if (this.clock - this.lastSay >= (w.must ? DeepView.MUST_GAP : DeepView.GAP)) { this.wait = null; this.tell(w.s, w.t, { k: w.k, news: true, must: w.must }); } }
