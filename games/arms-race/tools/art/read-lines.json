@@ -14,6 +14,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "# million years ago": {
+  "say": "1,800 million years ago.",
+  "from": "src",
+  "spoken": "1,800 million years ago."
+ },
  "# million years ago: a true cell, a nucleus and a mitochondrion inside": {
   "say": "1,800 million years ago: a true cell, a nucleus and a mitochondrion inside.",
   "from": "src",
@@ -651,7 +656,7 @@
  },
  "a new cell opens by a deed in the cell stage": {
   "say": "A new cell opens by a deed in the cell stage.",
-  "from": "src",
+  "from": "walk",
   "spoken": "A new cell opens by a deed in the cell stage."
  },
  "a new cell": {
@@ -1404,21 +1409,6 @@
   "from": "src",
   "spoken": "building stuff"
  },
- "builds proteins, mends you": {
-  "say": "Builds proteins, mends you",
-  "from": "src",
-  "spoken": "Builds proteins, mends you"
- },
- "burns fat for food": {
-  "say": "Burns fat for food",
-  "from": "src",
-  "spoken": "Burns fat for food"
- },
- "burns food for energy": {
-  "say": "Burns food for energy",
-  "from": "src",
-  "spoken": "Burns food for energy"
- },
  "burst at *": {
   "say": "burst at *",
   "from": "pattern",
@@ -1788,11 +1778,6 @@
   "say": "Digested.",
   "from": "walk",
   "spoken": "Digested."
- },
- "digests your meals": {
-  "say": "Digests your meals",
-  "from": "src",
-  "spoken": "Digests your meals"
  },
  "dive into it and you suffocate": {
   "say": "Dive into it and you suffocate.",
@@ -2311,7 +2296,7 @@
  },
  "finish a run in the deepest water open to open the next": {
   "say": "Finish a run in the deepest water open to open the next.",
-  "from": "src",
+  "from": "walk",
   "spoken": "Finish a run in the deepest water open to open the next."
  },
  "finish a run in": {
@@ -2383,6 +2368,11 @@
   "say": "Food counts for more.",
   "from": "src",
   "spoken": "Food counts for more."
+ },
+ "food from sunlight": {
+  "say": "Food from sunlight",
+  "from": "src",
+  "spoken": "Food from sunlight"
  },
  "food that touches them sticks": {
   "say": "Food that touches them sticks.",
@@ -2634,11 +2624,6 @@
   "from": "src",
   "spoken": "Grow your centrioles to level 2 first."
  },
- "grows whips and cilia": {
-  "say": "Grows whips and cilia",
-  "from": "src",
-  "spoken": "Grows whips and cilia"
- },
  "günter wächtershäuser, #": {
   "say": "Günter Wächtershäuser, 1988",
   "from": "src",
@@ -2684,6 +2669,11 @@
   "from": "src",
   "spoken": "Heal by yourself"
  },
+ "heals you over time": {
+  "say": "Heals you over time",
+  "from": "src",
+  "spoken": "Heals you over time"
+ },
  "heat hurts you half as much, and parasites take half as much": {
   "say": "Heat hurts you half as much, and parasites take half as much.",
   "from": "src",
@@ -2713,11 +2703,6 @@
   "say": "Hold on while it melts.",
   "from": "src",
   "spoken": "Hold on while it melts."
- },
- "holds your genes": {
-  "say": "Holds your genes",
-  "from": "src",
-  "spoken": "Holds your genes"
  },
  "how cells divide": {
   "say": "how cells divide",
@@ -3494,16 +3479,6 @@
   "from": "src",
   "spoken": "Make something else smaller, or add a body segment."
  },
- "makes food from light": {
-  "say": "Makes food from light",
-  "from": "src",
-  "spoken": "Makes food from light"
- },
- "makes membrane, breaks poisons": {
-  "say": "Makes membrane, breaks poisons",
-  "from": "src",
-  "spoken": "Makes membrane, breaks poisons"
- },
  "many bacteria throw out a hair, grip, and pull it back in, so that they jerk along a surface": {
   "say": "Many bacteria throw out a hair, grip, and pull it back in, so that they jerk along a surface.",
   "from": "src",
@@ -3528,6 +3503,11 @@
   "say": "Meals digest 40% faster.",
   "from": "src",
   "spoken": "Meals digest 40% faster."
+ },
+ "meals digest faster": {
+  "say": "Meals digest faster",
+  "from": "src",
+  "spoken": "Meals digest faster"
  },
  "meals digest more than twice as fast": {
   "say": "Meals digest more than twice as fast.",
@@ -3578,6 +3558,11 @@
   "say": "Mitochondria",
   "from": "src",
   "spoken": "Mitochondria"
+ },
+ "more food from fat": {
+  "say": "More food from fat",
+  "from": "src",
+  "spoken": "More food from fat"
  },
  "more life": {
   "say": "More life.",
@@ -3864,11 +3849,6 @@
   "from": "src",
   "spoken": "None: it is the Stentor’s prize."
  },
- "not finished here yet": {
-  "say": "Not finished here yet.",
-  "from": "src",
-  "spoken": "Not finished here yet."
- },
  "not food for you": {
   "say": "not food for you",
   "from": "src",
@@ -3959,6 +3939,11 @@
   "from": "src",
   "spoken": "Now the cell can turn on the spot."
  },
+ "now the coleps are the smaller ones, and they scatter": {
+  "say": "Now the Coleps are the smaller ones, and they scatter.",
+  "from": "src",
+  "spoken": "Now the Coleps are the smaller ones, and they scatter."
+ },
  "now there are two of you, and it runs": {
   "say": "Now there are two of you, and it runs.",
   "from": "src",
@@ -4048,6 +4033,11 @@
   "say": "One long beating flagellum: the fastest a cell can go, but it turns in wide arcs.",
   "from": "src",
   "spoken": "One long beating flagellum: the fastest a cell can go, but it turns in wide arcs."
+ },
+ "one more life": {
+  "say": "One more life",
+  "from": "src",
+  "spoken": "One more life"
  },
  "one more": {
   "say": "One more.",
@@ -4174,11 +4164,6 @@
   "from": "src",
   "spoken": "Outswim them."
  },
- "packs and ships: one more life": {
-  "say": "Packs and ships: one more life",
-  "from": "src",
-  "spoken": "Packs and ships: one more life"
- },
  "panspermia goes further: that life itself came, on rock thrown from another world": {
   "say": "Panspermia goes further: that life itself came, on rock thrown from another world.",
   "from": "src",
@@ -4236,7 +4221,7 @@
  },
  "pick the cell you start as, and how deep the water is": {
   "say": "Pick the cell you start as, and how deep the water is.",
-  "from": "src",
+  "from": "walk",
   "spoken": "Pick the cell you start as, and how deep the water is."
  },
  "pikaia": {
@@ -4429,6 +4414,11 @@
   "from": "src",
   "spoken": "RNA can do both."
  },
+ "room for more parts": {
+  "say": "Room for more parts",
+  "from": "src",
+  "spoken": "Room for more parts"
+ },
  "room for one more part: more genes kept ready": {
   "say": "Room for one more part: more genes kept ready.",
   "from": "src",
@@ -4528,6 +4518,11 @@
   "say": "Shallow water over the microbial mats",
   "from": "src",
   "spoken": "Shallow water over the microbial mats"
+ },
+ "shallow water, over the microbial mats": {
+  "say": "Shallow water, over the microbial mats.",
+  "from": "src",
+  "spoken": "Shallow water, over the microbial mats."
  },
  "shallow water": {
   "say": "Shallow water",
@@ -4819,6 +4814,11 @@
   "from": "pattern",
   "spoken": "Still swimming, millions of years ago."
  },
+ "stings and poison hurt less": {
+  "say": "Stings and poison hurt less",
+  "from": "src",
+  "spoken": "Stings and poison hurt less"
+ },
  "stings, nibbles and poisons hurt you a fifth less": {
   "say": "Stings, nibbles and poisons hurt you a fifth less.",
   "from": "src",
@@ -4903,6 +4903,11 @@
   "say": "Swift cell",
   "from": "src",
   "spoken": "Swift cell"
+ },
+ "swim and dash faster": {
+  "say": "Swim and dash faster",
+  "from": "src",
+  "spoken": "Swim and dash faster"
  },
  "swim any way, turn on the spot": {
   "say": "Swim any way, turn on the spot",
@@ -5180,9 +5185,9 @@
   "spoken": "The cell"
  },
  "the cell: a run of its own": {
-  "say": "The cell: a run of its own",
-  "from": "src",
-  "spoken": "The cell: a run of its own"
+  "say": "The cell: a run of its own.",
+  "from": "walk",
+  "spoken": "The cell: a run of its own."
  },
  "the cell: cells to start as each opens for good by a deed in the cell stage": {
   "say": "The cell: cells to start as Each opens for good by a deed in the cell stage.",
@@ -5211,7 +5216,7 @@
  },
  "the coleps run from you": {
   "say": "The Coleps run from you.",
-  "from": "src",
+  "from": "walk",
   "spoken": "The Coleps run from you."
  },
  "the colony is one cell smaller": {
@@ -6456,7 +6461,7 @@
  },
  "you are the big one now": {
   "say": "You are the big one now!",
-  "from": "src",
+  "from": "walk",
   "spoken": "You are the big one now!"
  },
  "you are whole again, and a good deal bigger": {

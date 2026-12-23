@@ -96,30 +96,33 @@ export const talking = () => !!voiceEl && !voiceEl.paused && !voiceEl.ended;
 export function say(name: string, again = 180) {
   narr.asked.push(name); const now = performance.now() / 1000;
   if (muted() || vol.voice <= 0 || now - (said.get(name) ?? -1e9) < again) return;
-  // An animal or a body never cuts off the story of an origin or a sea: it waits for it (only the latest one waits).
-  if (talking() && /^(origin|sea)_/.test(narr.playing) && /^(beast|plan)_/.test(name)) { next = name; return; }
+  // Dec 23 2026 (Collins: "once its starts saying something new lines CAN NOT TRIGGER or its in a constant state of saying a few words then
+  // something else triggers"): nothing cuts the narrator off. A line asked for while he talks waits for him (only the latest one waits).
+  if (talking()) { next = name; return; }
   said.set(name, now); hushVoice(); const el = new Audio(`voice/${name}.webm`); el.volume = Math.min(1, vol.voice); voiceEl = el; narr.playing = name;
   const done = () => { if (voiceEl === el) { voiceEl = null; narr.playing = ''; level(); const n = next; next = ''; if (n) say(n); else if (waitRead && performance.now() - waitRead.at < 6000) { const w = waitRead; waitRead = null; sayRead(w.names, w.end); } else waitRead = null; } };
   el.onended = el.onerror = done; el.play().then(level, done);
 }
 /** Dec 23 2026: the words on screen, read by the same narrator (src/read.ts): a sentence a file (voice/read_<hash>.webm), one after the
- *  other. A new reading cuts off the one before; a story (an origin, a sea, an animal, a body) is never cut off by one: the newest reading
+ *  other. Nothing cuts him off (Dec 23 2026): a new reading waits for the one before, as for a story (an origin, a sea, an animal, a body) is never cut off by one: the newest reading
  *  waits for it, and is dropped if the story ran on for more than six seconds after it was asked. `end` is called when it has all been
  *  said, cut off or dropped (the tablet's questions wait on it). */
 let chain = 0, waitRead: { names: string[]; at: number; end?: () => void } | null = null;
 export const story = () => talking() && /^(origin|sea|beast|plan)_/.test(narr.playing);
 export function sayRead(names: string[], end?: () => void) {
   if (muted() || vol.voice <= 0 || !names.length) { end?.(); return; }
-  if (story()) { waitRead?.end?.(); waitRead = { names, at: performance.now(), end }; return; }
+  /* Dec 23 2026: nothing cuts the narrator off, a reading included: the newest one waits for him to finish */ if (talking()) { waitRead?.end?.(); waitRead = { names, at: performance.now(), end }; return; }
   hushVoice(); const my = ++chain; let i = 0;
   const one = () => {
     if (my !== chain) { end?.(); return; } if (i >= names.length) { end?.(); return; }
     const name = names[i++], el = new Audio(`voice/${name}.webm`); el.volume = Math.min(1, vol.voice); voiceEl = el; narr.playing = name;
-    const done = () => { if (voiceEl !== el) { end?.(); return; } voiceEl = null; narr.playing = ''; if (i >= names.length) { level(); end?.(); return; } setTimeout(one, 90); };
+    const done = () => { if (voiceEl !== el) { end?.(); return; } voiceEl = null; narr.playing = ''; if (i >= names.length) { level(); end?.(); afterRead(); return; } setTimeout(one, 90); };
     el.onended = el.onerror = done; el.play().then(level, done);
   };
   one();
 }
+/** A reading has been said to its end: what waited for it goes next (a line asked for more than six seconds ago is dropped: it is old news). */
+function afterRead() { const n = next; next = ''; if (n) { say(n); return; } if (waitRead && performance.now() - waitRead.at < 6000) { const w = waitRead; waitRead = null; sayRead(w.names, w.end); } else if (waitRead) { waitRead.end?.(); waitRead = null; } }
 /** Stops the narrator now. */
 export function hushVoice() { const el = voiceEl; voiceEl = null; narr.playing = ''; next = ''; chain++; if (el) { const f = el.onended as (() => void) | null; el.onended = el.onerror = null; el.pause(); el.removeAttribute('src'); el.load(); f?.(); } level(); }
 /** The settings slider moved. */

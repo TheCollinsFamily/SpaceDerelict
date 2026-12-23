@@ -76,7 +76,11 @@ const mouse = { x: 0, y: 0, l: false, r: false, used: false }, down = new Set<st
 function shutBeast(x: CanvasRenderingContext2D, id: string, cx: number, cy: number, len: number, t: number, lock: number) {
   x.save(); x.filter = 'brightness(0) invert(.85) blur(' + Math.max(1.5, len / 90).toFixed(1) + 'px) opacity(.55)'; drawBeast(x, id, cx, cy, len * 1.02, t);
   x.filter = 'grayscale(.85) brightness(.62) contrast(1.1)'; drawBeast(x, id, cx, cy, len, t); x.filter = 'none';
-  const w = x.canvas.width, s = lock, X = w - s * 0.95, Y = s * 0.35; x.globalAlpha = 0.92; x.lineWidth = Math.max(1.5, s * 0.11); x.strokeStyle = '#e9c77a'; x.fillStyle = 'rgba(20, 30, 36, .85)';
+  lockGlyph(x, lock); x.restore();
+}
+/** The small gold padlock in a shut tile's top-right corner (s: its size). */
+function lockGlyph(x: CanvasRenderingContext2D, s: number) {
+  x.save(); const w = x.canvas.width, X = w - s * 0.95, Y = s * 0.35; x.globalAlpha = 0.92; x.lineWidth = Math.max(1.5, s * 0.11); x.strokeStyle = '#e9c77a'; x.fillStyle = 'rgba(20, 30, 36, .85)';
   x.beginPath(); x.arc(X + s * 0.32, Y + s * 0.36, s * 0.2, Math.PI, 0); x.stroke(); x.beginPath(); x.roundRect(X, Y + s * 0.34, s * 0.64, s * 0.5, s * 0.08); x.fill(); x.stroke();
   x.fillStyle = '#e9c77a'; x.beginPath(); x.arc(X + s * 0.32, Y + s * 0.56, s * 0.06, 0, Math.PI * 2); x.fill(); x.restore();
 }
@@ -133,13 +137,34 @@ function cellOpen(d: Deep, intro: number, line: string) {
   if (m.runs === 0 && m.open.length === 1 && m.top === 0) { go('plain', 0); return; }
   let sel: StrainKey = m.last && isOpen(m, m.last) ? m.last : 'plain', w = Math.min(m.level ?? m.top, m.top);
   const tile = (s: (typeof STRAINS)[number]) => { const open = isOpen(m, s.key), n = progress(m, s);
-    return `<button class="strain${open ? '' : ' shut'}" data-s="${s.key}"><i class="cdot" style="--c:${s.color}"></i><b>${s.name}</b>${open ? `<span>${s.gift}</span>${s.cost ? `<small>${s.cost}</small>` : ''}` : `<span class="deed">${s.deed!.text}</span><span class="cbar"><i style="width:${n / s.deed!.n * 100}%"></i></span><small>${n} of ${s.deed!.n}</small>`}</button>`; };
-  deepShow(`<h2>The cell: a run of its own</h2><p class="lead">Pick the cell you start as, and how deep the water is. A new cell opens by a deed in the cell stage. Finish a run in the deepest water open to open the next.</p><div class="strains">${STRAINS.map(tile).join('')}</div><div class="water"><button id="cw-less" aria-label="Shallower">−</button><div><b id="cw-name"></b><span id="cw-rule"></span><small id="cw-best"></small></div><button id="cw-more" aria-label="Deeper">+</button></div><p class="dim">Cell runs: ${m.runs}, finished ${m.wins}.</p><nav><button id="cr-go" class="main">Start</button>${KIDS_CELL ? '' : '<button id="dg-home">Back to the title</button>'}</nav>`, (el) => {
-    el.classList.add('cellpick'); const show2 = () => { el.querySelectorAll<HTMLElement>('.strain').forEach((b) => b.classList.toggle('on', b.dataset.s === sel)); $('cw-name').textContent = WATERS[w].name; $('cw-rule').textContent = w ? WATERS[w].rule + (w > 1 ? ' And everything above it.' : '') : WATERS[w].rule; const b = m.best[w]; $('cw-best').textContent = b ? 'Your best here: ' + mmss(b) : 'Not finished here yet.'; $<HTMLButtonElement>('cw-less').disabled = !w; $<HTMLButtonElement>('cw-more').disabled = w >= m.top; };
+    return `<button class="strain${open ? '' : ' shut'}" data-s="${s.key}"><canvas class="cpic" width="220" height="220"></canvas><b>${s.name}</b>${open ? '' : `<span class="deed">${s.deed!.text}</span><span class="cbar"><i style="width:${n / s.deed!.n * 100}%"></i></span><small>${n} of ${s.deed!.n}</small>`}</button>`; };
+  /* Dec 23 2026 (Collins, of "The cell: a run of its own" and its paragraph of rules, over grey dots: "this is not how you start a documentary ...
+   * where are the images ... the choices you have should be intuative dont say it"): it opens as a film does, the time and the place, read by the
+   * narrator; each cell is its own living picture (its gift is what you see on it: cilia, a shell, darts, a gold crown); the gift of the one you
+   * pick is one short line under them; no rules are explained. */
+  deepShow(`<div class="docopen"><p class="when">1,800 million years ago.</p><p class="where">Shallow water, over the microbial mats.</p></div><div class="strains">${STRAINS.map(tile).join('')}</div><div class="water"><button id="cw-less" aria-label="Shallower">−</button><div><span id="cw-pips"></span><b id="cw-name"></b><span id="cw-rule"></span><small id="cw-best"></small></div><button id="cw-more" aria-label="Deeper">+</button></div><nav><button id="cr-go" class="main">Start</button>${KIDS_CELL ? '' : '<button id="dg-home">Back to the title</button>'}</nav>`, (el) => {
+    el.classList.add('cellpick'); cellPics(el, d); const show2 = () => { el.querySelectorAll<HTMLElement>('.strain').forEach((b) => b.classList.toggle('on', b.dataset.s === sel)); { const s = STRAIN[sel], g = el.querySelector<HTMLElement>('.strain.on .gift'); el.querySelectorAll('.strain .gift').forEach((x) => x.remove()); const b = el.querySelector<HTMLElement>('.strain.on'); if (b && s.key !== 'plain') b.insertAdjacentHTML('beforeend', `<span class="gift">${s.gift}${s.cost ? ` <small>${s.cost}</small>` : ''}</span>`); void g; } $('cw-name').textContent = WATERS[w].name; $('cw-rule').textContent = w ? WATERS[w].rule + (w > 1 ? ' And everything above it.' : '') : WATERS[w].rule; const b = m.best[w]; $('cw-best').textContent = b ? 'Your best here: ' + mmss(b) : ''; el.querySelector('.water')!.setAttribute('style', `--deep:${w / (WATERS.length - 1)}`); $('cw-pips').innerHTML = WATERS.map((_, i) => `<i class="${i <= w ? 'on' : i <= m.top ? '' : 'shut'}"></i>`).join(''); $<HTMLButtonElement>('cw-less').disabled = !w; $<HTMLButtonElement>('cw-more').disabled = w >= m.top; };
     el.querySelectorAll<HTMLButtonElement>('.strain').forEach((b) => { b.onclick = () => { const s = STRAIN[b.dataset.s as StrainKey]; au.sfx.ui(); if (isOpen(m, s.key)) { sel = s.key; show2(); readAloud(`${s.name}. ${s.gift} ${s.cost}`); } else readAloud(`${s.name}. Not open yet. ${s.deed!.text}. So far ${progress(m, s)} of ${s.deed!.n}.`); }; });
     $('cw-less').onclick = () => { w = Math.max(0, w - 1); au.sfx.ui(); show2(); readAloud(WATERS[w].name + '. ' + WATERS[w].rule); }; $('cw-more').onclick = () => { w = Math.min(m.top, w + 1); au.sfx.ui(); show2(); readAloud(WATERS[w].name + '. ' + WATERS[w].rule); };
     el.querySelector<HTMLButtonElement>('#dg-home')?.addEventListener('click', () => { deep = null; deepHide(); show('title'); });
     $('cr-go').onclick = () => { au.sfx.ui(); go(sel, w); }; show2(); });
+}
+/** What each cell carries, drawn on it: its gift is what you see. */
+const STRAIN_PARTS: Record<StrainKey, { add: DeepPart[]; cells?: number }> = { plain: { add: [] }, crowned: { add: [] }, armoured: { add: ['shell'] }, swift: { add: ['cilia'] }, sunproof: { add: ['pili'] }, hunter: { add: ['darts'] }, quick: { add: [], cells: 2 } };
+/** The cell picker's living pictures: each tile's cell, drawn by the game's own cell painter, swimming in place; a shut one greyed, with the lock. Runs while the picker shows. */
+function cellPics(el: HTMLElement, d: Deep) {
+  const tiles = [...el.querySelectorAll<HTMLButtonElement>('.strain')].map((b) => { const k = b.querySelector('canvas')!, x = k.getContext('2d')!, key = b.dataset.s as StrainKey, P = STRAIN_PARTS[key]; return { b, k, x, key, v: new DeepView(k, x), has: new Set<DeepPart>([...d.has, ...P.add]), lvs: Object.fromEntries(P.add.map((p) => [p, 1])) as Partial<Record<DeepPart, number>>, cells: P.cells ?? 1, col: STRAIN[key].color }; });
+  const t0 = performance.now(), frame = () => { if (!el.isConnected || el.hidden || !el.classList.contains('cellpick')) return; const t = (performance.now() - t0) / 1000;
+    for (const p of tiles) { const { x, k } = p, C = k.width / 2, shut = p.b.classList.contains('shut'), on = p.b.classList.contains('on'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, k.width, k.height);
+      const g = x.createRadialGradient(C, C, 10, C, C, C); g.addColorStop(0, shut ? 'rgba(120,140,140,.16)' : p.col + (on ? '55' : '30')); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, k.width, k.height);
+      x.save(); if (shut) x.filter = 'grayscale(.9) brightness(.55) contrast(1.1)'; const bob = Math.sin(t * 1.3 + C) * 3, s = 1 + (on ? 0.04 * Math.sin(t * 2.2) : 0); x.translate(C, C + bob); x.scale(s, s); x.rotate(Math.sin(t * 0.5 + p.cells) * 0.25); x.translate(-C, -C);
+      try { p.v.spots = []; p.v.mini(d, p.has, p.lvs, C, C, p.cells > 1 ? 52 : 66, p.cells); } catch { x.fillStyle = p.col; x.beginPath(); x.arc(C, C, 60, 0, Math.PI * 2); x.fill(); }
+      x.restore(); x.filter = 'none';
+      if (p.key === 'sunproof') { /* a thin sun-gold sheen: the rays slide off it */ x.save(); x.globalAlpha = shut ? 0.25 : 0.7; x.strokeStyle = '#ffb86b'; x.lineWidth = 3; x.shadowColor = '#ffb86b'; x.shadowBlur = 12; x.beginPath(); x.arc(C, C + bob, 76, 0, Math.PI * 2); x.stroke(); x.restore(); }
+      if (p.key === 'crowned') { x.save(); x.translate(C, C - 78 + bob); x.fillStyle = shut ? '#6d6a5e' : '#ffd36e'; x.strokeStyle = shut ? '#8f8b7c' : '#fff1c2'; x.lineWidth = 2; x.shadowColor = shut ? 'transparent' : '#ffd36e'; x.shadowBlur = 14; x.beginPath(); x.moveTo(-30, 12); x.lineTo(-30, -6); x.lineTo(-15, 4); x.lineTo(0, -14); x.lineTo(15, 4); x.lineTo(30, -6); x.lineTo(30, 12); x.closePath(); x.fill(); x.stroke(); x.restore(); }
+      if (shut) lockGlyph(x, k.height * 0.2); }
+    requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
 }
 /** The run counted into the record, as a block for the end card. */
 /** Round 59: the end card brags about THIS run, two or three facts from its log (Deep.savedCells, lostCells, symAt, nears, cells), big and short.
@@ -243,12 +268,12 @@ const DV_CSS = `
   #deep-ui .dv-tabs button.on { background: #e9d9a8 !important; color: #10282c !important; border-color: #fff2c4; }
   #deep-ui .dv-tabs button .dot { position: absolute; top: -4px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: #9dff86; box-shadow: 0 0 8px #9dff86; }
   #deep-ui .dv-tabs .shake { animation: dvshake .35s; }
-  .dv-main { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.6vw; min-height: 0; }
+  .dv-main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1.6vw; min-height: 0; }
   .dv-col { display: flex; flex-direction: column; gap: .55em; justify-content: center; }
   .dv-col.l { align-items: flex-end; } .dv-col.r { align-items: flex-start; }
   .dv-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: .6em; }
   .dv-stage canvas { width: min(61vh, 460px); height: min(61vh, 460px); border-radius: 50%; box-shadow: 0 0 60px rgba(120,220,240,.18), inset 0 0 0 2px rgba(160,230,240,.25); cursor: pointer; }
-  .dv-say { min-height: 2.9em; max-width: 30em; text-align: center; font-size: .98rem; line-height: 1.45; color: rgba(232,220,192,.78); }
+  .dv-say { /* Dec 23 2026 (Collins: hovering made "evrythign pop appart"): the caption is exactly as wide as the cell and tall enough for three lines, so what it says never moves the organelles */ width: min(61vh, 460px); height: 4.6em; overflow: hidden; text-align: center; font-size: .98rem; line-height: 1.45; color: rgba(232,220,192,.78); }
   #deep-ui .dv-say b { font-size: 1.05rem; margin-right: .3em; } #deep-ui .dv-say em { display: block; color: #ffd690; }
   .dv-chip { position: relative; display: flex; align-items: center; gap: .7em; width: min(19.5vw, 265px); padding: .35em .7em .35em .4em; border-radius: 40px; border: 2px solid rgba(160,230,240,.18); background: rgba(6,30,36,.78); color: #e8dcc0; text-align: left; font: inherit; cursor: pointer; transition: transform .15s, border-color .15s, background .15s, opacity .15s; }
   .dv-col.l .dv-chip { flex-direction: row-reverse; text-align: right; padding: .35em .4em .35em .7em; }
@@ -472,7 +497,7 @@ function deepHappen(e: DeepEv) {
     case 'feast': setTimeout(() => dview?.tell('Lots of small food here! Eat it all to grow back fast.', 3.5, { k: 'feast' }), 2600); break;
     case 'nibbled': sfx.alarm(); say('The Coleps are nibbling you! Tap to dash. It shakes them off.', 4, { k: 'nibbled', must: true }); break;
     case 'colshake': if (e.first) say('Shaken off! They need a moment to come back.', 2.5, { k: 'colshake' }); break;
-    case 'outgrow': sfx.big(); say('You are the big one now! The Coleps run from you. Catch them!', 3.5, { k: 'outgrow' }); break;
+    case 'outgrow': sfx.big(); say('Now the Coleps are the smaller ones, and they scatter.', 3.5, { k: 'outgrow' }); break;
     case 'bossgone': if (e.back) say(`The Stentor got away and tore off ${e.cost} DNA! It will be back, angrier.`, 4, { k: 'bossgone', must: true }); else say('The Stentor is gone for good. No crown this time.', 3.5, { k: 'bossgone2' }); break;
     case 'rematch': sfx.alarm(); say('The Stentor is back, and angrier! Watch its crown, then go for its foot.', 4, { k: 'rematch', must: true }); break;
     case 'scatgulp': sfx.eat(Math.min(9, 2 + e.n)); break;
