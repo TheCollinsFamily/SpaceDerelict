@@ -4,7 +4,7 @@
  *  slow motion when you nearly die is good .... scale of something enrmous is good"). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Deep, DIDI, type Thing } from '../src/deep';
+import { Deep, DIDI, LACRY, type Thing } from '../src/deep';
 
 const still = { dx: 0, dy: 0, dash: false };
 const prey = (d: Deep, r: number): Thing => ({ id: 9001, k: 'prey', x: d.me.x + 300, y: d.me.y, vx: 0, vy: 0, a: 0, r, hp: 4, t: 0, got: 0, stuck: false, c: 0 });
@@ -172,4 +172,49 @@ test('round 53: the hunters spawned in play are not all Didinium, and each divis
   assert.ok((n.lacry ?? 0) >= 1 && (n.helio ?? 0) >= 1 && (n.coleps ?? 0) >= 3, JSON.stringify(n)); assert.ok((n.didi ?? 0) < (n.lacry ?? 0) + (n.helio ?? 0) + (n.coleps ?? 0), 'Didinium are the minority');
   const skins: string[] = []; for (let div = 0; div < 4; div++) { const e = new Deep(1); e.calm = 0; e.time = 30; e.div = div; e.riserDiv = -1; e.me.got = e.need * 0.6; for (let i = 0; i < 60 * 2 && !e.risers.length; i++) { e.step(1 / 60, still); e.evs = []; } skins.push(e.risers[0]?.skin ?? '-'); }
   assert.equal(new Set(skins).size, 4, skins.join(','));
+});
+
+/* Round 54: the turn-arounds: what hunted you becomes what you eat. */
+const evk = (d: Deep, into: string[]) => { into.push(...d.evs.map((e) => e.k)); d.evs = []; };
+test('round 54: outgrow a Coleps pack and it scatters; you chase it down, each gulp feeding you more', () => {
+  const d = new Deep(1); quiet(d); const pack = [0, 1, 2, 3].map((i) => hunter(d, 'coleps', 0.55, 160 + i * 25, (i - 1.5) * 40)); d.things = [...pack]; const evs: string[] = [];
+  const got0 = d.me.got; d.step(1 / 60, still); evk(d, evs); assert.ok(evs.includes('outgrow'), 'the moment is marked'); assert.ok(pack.every((t) => t.scat), 'the whole pack scatters');
+  for (let i = 0; i < 60 * 14 && pack.some((t) => t.hp > 0); i++) { const live = pack.filter((t) => t.hp > 0).sort((a, b) => Math.hypot(a.x - d.me.x, a.y - d.me.y) - Math.hypot(b.x - d.me.x, b.y - d.me.y))[0]; const dx = live.x - d.me.x, dy = live.y - d.me.y, dd = Math.hypot(dx, dy) || 1; d.me.hp = d.me.max; d.meals = []; d.step(1 / 60, { dx: dx / dd, dy: dy / dd, dash: false }); evk(d, evs); }
+  const n = evs.filter((k) => k === 'scatgulp').length; assert.ok(n >= 3, 'a chasing cell catches most of the pack: ' + n); assert.ok(d.me.got > got0 + d.need * 0.15, 'each one a burst of food');
+});
+test('round 54: dodge the swan cell and its neck is stuck out; bite its head for a big mouthful', () => {
+  const d = new Deep(1); quiet(d); const l = hunter(d, 'lacry', 1.35, 190); d.things = [l]; const evs: string[] = []; const got0 = d.me.got;
+  /* one dash sideways on the warning, then let go */ let dashed = false; for (let i = 0; i < 60 * 5 && !evs.includes('neckstuck'); i++) { d.me.hp = d.me.max; const winding = (l.nk ?? -1) >= 0 && (l.nk ?? 0) < LACRY.wind; d.step(1 / 60, winding ? { dx: 0, dy: 1, dash: !dashed } : still); if (winding) dashed = true; if ((l.nk ?? -1) < 0) { d.me.vx = 0; d.me.vy = 0; } evk(d, evs); }
+  assert.ok(evs.includes('neckstuck') && !evs.includes('neck'), 'missed, the neck is stuck: ' + evs.join(','));
+  for (let i = 0; i < 60 * LACRY.stuck && !evs.includes('neckbite'); i++) { const na = l.na!, bx = l.x + Math.cos(na) * l.r * 1.3, by = l.y + Math.sin(na) * l.r * 1.3, ex = l.x + Math.cos(na) * (l.r * 1.45 + (l.nl ?? 0)), ey = l.y + Math.sin(na) * (l.r * 1.45 + (l.nl ?? 0)), sx = ex - bx, sy = ey - by, u = Math.max(0, Math.min(1, ((d.me.x - bx) * sx + (d.me.y - by) * sy) / (sx * sx + sy * sy || 1))), hx = bx + sx * u, hy = by + sy * u, dx = hx - d.me.x, dy = hy - d.me.y, dd = Math.hypot(dx, dy) || 1; d.step(1 / 60, { dx: dx / dd, dy: dy / dd, dash: false }); evk(d, evs); }
+  assert.ok(evs.includes('neckbite'), 'rushing the head bites it'); assert.ok((l.bit ?? 0) > 0.5 && d.me.got > got0 + d.need * 0.1, 'a big chunk: ' + (l.bit ?? 0).toFixed(2));
+});
+test('round 54: caught in a sun cell, two dashes tear you free; its rays pulled in, you bite it to death', () => {
+  const d = new Deep(1); quiet(d); const h = hunter(d, 'helio', 1.2, 60); d.things = [h]; const evs: string[] = [];
+  for (let i = 0; i < 60 * 4 && !evs.includes('torefree'); i++) { d.me.hp = d.me.max; d.me.breath = 1; d.step(1 / 60, { dx: -1, dy: 0, dash: i % 30 === 0 }); evk(d, evs); }
+  assert.ok(evs.includes('torefree'), 'a dash in its rays tears you free: ' + evs.join(',')); assert.ok((h.shy ?? 0) > 3, 'its rays pulled in');
+  for (let i = 0; i < 60 * 4 && h.hp > 0; i++) { const dx = h.x - d.me.x, dy = h.y - d.me.y, dd = Math.hypot(dx, dy) || 1; d.me.hp = d.me.max; d.step(1 / 60, { dx: dx / dd, dy: dy / dd, dash: false }); evk(d, evs); }
+  assert.ok(h.hp <= 0 && evs.includes('kill'), 'eaten while soft');
+});
+const stentor = (d: Deep) => { const a = Math.PI; return { id: 77, k: 'didi', x: d.me.x + 330, y: d.me.y, vx: 0, vy: 0, a, r: d.base * 3.6, hp: 6, t: 0, got: 0, stuck: false, c: 0, riser: true, boss: true, skin: 'cl_stentor', fight: true } as Thing; };
+test('round 54: the Stentor warns, then sucks you toward its mouth; a cell that lets it is bitten, one that swims off gets away', () => {
+  const d = new Deep(1); quiet(d); const s = stentor(d); d.things = [s]; const evs: string[] = []; const hp0 = d.me.max;
+  for (let i = 0; i < 60 * 9; i++) { d.step(1 / 60, still); evk(d, evs); }
+  assert.ok(evs.filter((k) => k === 'vortex').length >= 2, 'named, then the crown spins (the warning): ' + evs.join(','));
+  assert.ok(d.me.hp < hp0 || d.deaths > 0, 'a cell that sits still is sucked in and bitten');
+  const e = new Deep(1); quiet(e); const s2 = stentor(e); e.things = [s2]; let hurt = false;
+  for (let i = 0; i < 60 * 9; i++) { const sucking = s2.suck !== undefined; const hp = e.me.hp; e.step(1 / 60, { dx: -1, dy: 0.3, dash: sucking && e.me.breath > 0.5 }); if (e.me.hp < hp) hurt = true; e.evs = []; }
+  assert.ok(!hurt, 'swimming away from its mouth when the crown spins, you get away');
+});
+test('round 54: the Stentor foot is its weak spot; bringing it down is a trophy carried into the Cambrian', () => {
+  const bitesToKill = (foot: boolean) => { const d = new Deep(1); quiet(d); const s = stentor(d); s.suck = undefined; s.vt = 1e9; d.things = [s]; let t = 0;
+    for (; t < 60 * 20 && s.hp > 0; t++) { const back = foot ? Math.PI : Math.PI / 2, a = s.a + back; d.me.x = s.x + Math.cos(a) * (s.r + d.me.r - 4); d.me.y = s.y + Math.sin(a) * (s.r + d.me.r - 4); d.me.vx = d.me.vy = 0; d.me.hp = d.me.max; d.step(1 / 60, still); d.evs = d.evs.filter((e) => e.k === 'trophy'); }
+    return { t, trophy: d.trophy, dna: d.dna }; };
+  const f = bitesToKill(true), side = bitesToKill(false);
+  assert.ok(f.t < side.t * 0.75, 'the foot kills it faster: ' + f.t + ' vs ' + side.t); assert.ok(f.trophy && f.dna >= Deep.TROPHY, 'the trophy, as DNA');
+});
+test('round 54: down to your last life the game notices, and notices again when you get away', () => {
+  const d = new Deep(1); quiet(d); d.things = []; d.me.hp = 2; const evs: string[] = [];
+  d.harm(1, d.me.x + 20, d.me.y, true); evk(d, evs); assert.ok(evs.includes('lastpip') && d.slowT > 0, 'slow motion and the line');
+  for (let i = 0; i < 60 * 5; i++) { d.step(1 / 60, still); evk(d, evs); } assert.ok(evs.includes('pipsafe'), 'you got away');
 });

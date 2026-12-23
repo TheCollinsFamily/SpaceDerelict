@@ -1,5 +1,5 @@
 /** Draws the deep past (deep.ts): a world of molecules and single cells, the rewind into it, and its own small HUD. */
-import { LADDER, LACRY, DEEP_GIANTS, COPY_AT, DIDI, DIE, Deep, DeepEv, DeepPart, INVENT, Kind, Meal, PURPLES, SOURCE, STAGES, Thing, partName } from './deep';
+import { LADDER, LACRY, VORTEX, DEEP_GIANTS, COPY_AT, DIDI, DIE, Deep, DeepEv, DeepPart, INVENT, Kind, Meal, PURPLES, SOURCE, STAGES, Thing, partName } from './deep';
 import { ORIGINS } from './origins';
 import { pic, preload } from './draw';
 /** Round 41: the painted cells (tools/art/cells.cjs), drawn through a dark-field microscope and cut so the black is see-through. */
@@ -117,6 +117,7 @@ export class DeepView {
   dt0 = 0; split = 0; gone: { x: number; y: number; a: number; t: number; name: string; st: number; r: number; wall?: boolean }[] = [];
   leave(d: Deep, names: string[]) { names.forEach((name, i) => { const a = d.me.a + PI + (i ? 0.9 : -0.9); this.gone.push({ x: d.me.x + cos(a) * d.me.r * 2.3, y: d.me.y + sin(a) * d.me.r * 2.3, a, t: 0, name, st: d.stage, r: d.me.r, wall: d.stage === 1 && d.has.has('shell') }); }); }
   /** Round 39: a part whose genes you just took, shown at the top for a few seconds. */ pops: { part: DeepPart; lv: number; from: Kind; n: number; t: number }[] = [];
+  /** Round 54: the red pulse round the screen while you are down to your last life. */ pipFx = 0;
   fx: Fx[] = []; cam = { x: 0, y: 0 }; z = 1; /** Round 48: the zoom asked for by the moment (Deep.zoom), eased. */ zf = 1; deadC = new Map<string, HTMLCanvasElement | null>(); flashT = 0; shake = 0; say = ''; sayT = 0; /** Seconds left of the move out from the film's last frame, where the cell fills the middle of the screen; round 47: and how long it was (it was always 4). */ intro = 0; intro0 = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { preload(CELL_ART);
     /* round 47: the ghost finger waits for the child's own finger */ if (KIDS && typeof addEventListener === 'function' && !DeepView.heard) { DeepView.heard = true; addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { DeepView.down = true; DeepView.touched = true; } }, true); const up = () => { DeepView.down = false; DeepView.upAt = performance.now(); }; addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); } }
@@ -425,6 +426,18 @@ export class DeepView {
       case 'pinch': this.loomT = 0; break;
       case 'lap': this.flashT = 0.3; this.shake = max(this.shake, 22); this.punch = 1; this.loomT = 0; break;
       case 'scar': this.punch = 0.6; break;
+      /* round 54: the turn-arounds hit */ case 'outgrow': this.flashT = 0.18; this.shake = max(this.shake, 10); this.punch = 0.8; break;
+      case 'scatgulp': this.punch = 0.35 + 0.1 * min(3, e.n); this.hits.push({ x: e.x, y: e.y, t: 0, a: 0, s: random() * 9 }); break;
+      case 'neckstuck': this.flashT = 0.08; break;
+      case 'neckbite': this.flashT = 0.15; this.shake = max(this.shake, 12); this.punch = 0.9; this.hits.push({ x: e.x, y: e.y, t: 0, a: 0, s: random() * 9 }); break;
+      case 'thrash': this.shake = max(this.shake, 7); break;
+      case 'torefree': this.flashT = 0.14; this.shake = max(this.shake, 12); this.punch = 0.7; break;
+      case 'vortex': if (!e.first) this.shake = max(this.shake, 4); break;
+      case 'closecall': this.flashT = 0.1; this.shake = max(this.shake, 8); break;
+      case 'weak': this.hits.push({ x: e.x, y: e.y, t: 0, a: 0, s: random() * 9 }); this.punch = 0.5; break;
+      case 'trophy': this.flashT = 0.3; this.punch = 1; break;
+      case 'lastpip': this.shake = max(this.shake, 14); this.pipFx = 1; break;
+      case 'pipsafe': this.flashT = 0.12; this.pipFx = 0; break;
       /* round 53: the swan cell's neck hits you; a sun cell's ray stings */ case 'neck': this.shake = max(this.shake, 9); this.punch = 0.5; this.hits.push({ x: e.x, y: e.y, t: 0, a: 0, s: random() * 9 }); break;
       case 'sting': this.shake = max(this.shake, 3); break;
       case 'torn': this.tornT = 0.9; this.tornAt = { x: e.x, y: e.y, a: e.a, r: e.r }; this.flashT = 0.18; this.shake = max(this.shake, 16); this.punch = 1; break;
@@ -535,6 +548,7 @@ export class DeepView {
       if (img) { const L = g.L * Z, h = L * img.height / img.width; c.translate(W / 2 + (g.x - P.x) * Z, H / 2 + (g.y - P.y) * Z); c.rotate(g.a); c.globalAlpha = 0.93; c.drawImage(img, -L / 2, -h / 2, L, h); c.globalAlpha = 1;
         /* the water rushing into its mouth */ const mx = L * 0.44; c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(190,235,240,.35)'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 34; i++) { const a = i * 2.39996, q = ((t * 0.8 + i * 0.137) % 1), rr = 560 * Z * (1 - q), x = mx + cos(a) * rr, y = sin(a) * rr; c.moveTo(x, y); c.lineTo(mx + cos(a) * rr * 0.86, sin(a) * rr * 0.86); } c.stroke(); }
       c.restore(); }
+    /* round 54: down to your last life: the screen's edge beats red, like a heart, until you get away */ if (d.pipT > 0 && d.me.hp > 0) { const hb = (d.time * 1.6) % 1, pulse = 0.35 + 0.5 * (hb < 0.15 ? hb / 0.15 : Math.exp(-(hb - 0.15) * 5)); c.save(); const vg = c.createRadialGradient(W / 2, H / 2, min(W, H) * 0.3, W / 2, H / 2, hypot(W, H) * 0.6); vg.addColorStop(0, 'rgba(180,0,0,0)'); vg.addColorStop(1, `rgba(190,10,10,${0.55 * pulse})`); c.fillStyle = vg; c.fillRect(0, 0, W, H); c.restore(); }
     if (d.slowT > 0 || this.flashT > 0) { const k = min(1, d.slowT / 0.3); this.flashT = max(0, this.flashT - 1 / 60); c.save(); c.globalCompositeOperation = 'saturation'; c.fillStyle = `rgba(128,128,128,${0.75 * k})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; const v = c.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, hypot(W, H) * 0.55); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${0.6 * k})`); c.fillStyle = v; c.fillRect(0, 0, W, H); if (this.flashT > 0) { c.fillStyle = `rgba(255,255,255,${this.flashT * 2})`; c.fillRect(0, 0, W, H); } c.restore(); }
   }
   draw(d: Deep, dt: number) {
@@ -838,13 +852,15 @@ export class DeepView {
         if (big) { c.save(); c.shadowColor = 'rgba(255,50,30,.6)'; c.shadowBlur = 26; c.fillStyle = 'rgba(60,8,4,.22)'; c.beginPath(); c.ellipse(-r * 0.4, 0, r * 1.15, r * 0.95, 0, 0, TAU); c.fill(); c.restore(); }
         lens(r * 1.2, r * 0.95, -r * 0.4); c.save(); c.translate(-r * 0.2 - wind * r * 0.15, 0); const b = 0.03 * sin(t * 3); c.scale(1 + b + 0.06 * wind, 1 - b + 0.05 * wind); this.spr('cl_lacry', r * 3.6); c.restore();
         /* the neck shooting out: a long pale-jade line from the painted head, a crowned knob at its end; a red glow on the head while it aims (the tell) */
-        if (nl > 1) { c.save(); c.strokeStyle = 'rgba(170,240,210,.85)'; c.lineCap = 'round'; c.lineWidth = r * 0.12; c.shadowColor = 'rgba(160,255,220,.6)'; c.shadowBlur = 10; c.beginPath(); c.moveTo(r * 1.3, 0); for (let i = 1; i <= 12; i++) { const x = r * 1.3 + (hx - r * 1.3) * i / 12; c.lineTo(x, sin(i * 0.9 + t * 9) * r * 0.06 * (1 - i / 12)); } c.stroke(); c.restore(); }
-        { const gl = max(wind, nl > 1 ? 0.7 : 0), g = c.createRadialGradient(hx, 0, 0, hx, 0, r * (0.35 + 0.5 * gl)); g.addColorStop(0, big ? `rgba(255,90,60,${0.35 + 0.6 * gl})` : 'rgba(200,255,230,.4)'); g.addColorStop(1, 'rgba(255,80,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(hx, 0, r * (0.35 + 0.5 * gl), 0, TAU); c.fill();
+        /* round 54: a missed neck hangs out, its head limp and glowing gold: bite it */ if ((q.stk ?? 0) > 0) { const pp = 0.6 + 0.4 * sin(t * 12); c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(255,220,110,${0.85 * pp})`; c.lineWidth = r * 0.07; c.beginPath(); c.arc(hx, 0, r * (0.42 + 0.08 * pp), 0, TAU); c.stroke(); c.restore(); }
+        if (nl > 1) { c.save(); c.strokeStyle = (q.stk ?? 0) > 0 ? 'rgba(220,240,200,.7)' : 'rgba(170,240,210,.85)'; c.lineCap = 'round'; c.lineWidth = r * 0.12; c.shadowColor = 'rgba(160,255,220,.6)'; c.shadowBlur = 10; c.beginPath(); c.moveTo(r * 1.3, 0); for (let i = 1; i <= 12; i++) { const x = r * 1.3 + (hx - r * 1.3) * i / 12; c.lineTo(x, sin(i * 0.9 + t * 9) * r * 0.06 * (1 - i / 12)); } c.stroke(); c.restore(); }
+        { const gl = (q.stk ?? 0) > 0 ? 0 : max(wind, nl > 1 ? 0.7 : 0), g = c.createRadialGradient(hx, 0, 0, hx, 0, r * (0.35 + 0.5 * gl)); g.addColorStop(0, big ? `rgba(255,90,60,${0.35 + 0.6 * gl})` : 'rgba(200,255,230,.4)'); g.addColorStop(1, 'rgba(255,80,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(hx, 0, r * (0.35 + 0.5 * gl), 0, TAU); c.fill();
           c.fillStyle = 'rgba(210,255,235,.9)'; c.beginPath(); c.arc(hx, 0, r * 0.13, 0, TAU); c.fill(); c.strokeStyle = 'rgba(230,255,240,.75)'; c.lineWidth = this.lk; for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.33; c.beginPath(); c.moveTo(hx + cos(a) * r * 0.13, sin(a) * r * 0.13); c.lineTo(hx + cos(a) * r * 0.3, sin(a) * r * 0.3 + sin(t * 14 + i) * r * 0.03); c.stroke(); } }
         return true; }
       case 'helio': { if (!pic('cl_helio')) return false; const big = !!this.me && r > this.me.r * d.gulp, me = this.me, held = big && me ? sm((r * 2.4 + me.r - hypot(me.x - q.x, me.y - q.y)) / (r * 0.6)) : 0; c.rotate(-q.a + q.id * 0.9 + t * 0.03);
         if (big) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 2.3); g.addColorStop(0, `rgba(255,120,60,${0.1 + 0.25 * held})`); g.addColorStop(1, 'rgba(255,90,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 2.3, 0, TAU); c.fill(); c.restore(); }
-        lens(r * 1.05, r * 1.05, 0, 0.3); const b = 1 + 0.02 * sin(t * 1.3); c.scale(b, b); this.spr('cl_helio', r * 4.5); return true; }
+        lens(r * 1.05, r * 1.05, 0, 0.3); const shy = q.shy ?? 0, pin = shy > 0 ? min(1, shy * 3, (4.5 - shy) * 4) : 0, b = (1 + 0.02 * sin(t * 1.3)) * (1 - 0.38 * pin); c.scale(b, b); this.spr('cl_helio', r * 4.5);
+        /* round 54: rays pulled in, it is soft: a gold ring says bite it */ if (pin > 0) { const pp = 0.6 + 0.4 * sin(t * 9); c.strokeStyle = `rgba(255,220,110,${0.8 * pin * pp})`; c.lineWidth = r * 0.08; c.beginPath(); c.arc(0, 0, r * 1.25 / b, 0, TAU); c.stroke(); } return true; }
       case 'coleps': { if (!pic('cl_coleps')) return false; const big = !!this.me && r > this.me.r * d.gulp;
         if (big) { c.save(); c.shadowColor = 'rgba(255,60,30,.55)'; c.shadowBlur = 16; c.fillStyle = 'rgba(60,10,4,.25)'; c.beginPath(); c.ellipse(0, 0, r * 1.45, r * 0.95, 0, 0, TAU); c.fill(); c.restore(); }
         lens(r * 1.4, r * 0.85); const b = 0.04 * sin(t * 9 + q.id); c.rotate(b * 0.5); this.spr('cl_coleps', r * 3.1); return true; }
@@ -879,6 +895,12 @@ export class DeepView {
         // The striking end: a mouth that glows hot, brighter as it is about to strike or while it hunts you, so you can read which end is dangerous.
         { const mx = r * 1.47, R = r * (0.42 + 0.35 * warn + 0.4 * hunt), p = 0.75 + 0.25 * sin(t * (6 + 8 * hunt)), g = c.createRadialGradient(mx, 0, 0, mx, 0, R); g.addColorStop(0, `rgba(255,80,50,${min(1, (0.5 + 0.45 * warn + 0.4 * hunt) * p)})`); g.addColorStop(1, 'rgba(255,60,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(mx, 0, R, 0, TAU); c.fill(); }
         c.globalAlpha = 1 - 0.4 * bit; this.spr(SK, W * SKW); c.globalAlpha = 1;
+        /* round 54: the Stentor: its foot glows gold (bite there), its crown spins up before it sucks (the warning), and the water's pull is drawn as streaks into its mouth */
+        if (q.boss && SK === 'cl_stentor') { const fp = ((q.stun ?? 0) > 0.3 && q.suck === undefined ? 1.6 : 1) * (0.6 + 0.4 * sin(t * ((q.stun ?? 0) > 0.3 ? 12 : 6))), fx0 = -r * 1.75; c.save(); c.globalCompositeOperation = 'lighter'; const fg = c.createRadialGradient(fx0, 0, 0, fx0, 0, r * 0.55); fg.addColorStop(0, `rgba(255,220,120,${0.55 * fp})`); fg.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = fg; c.beginPath(); c.arc(fx0, 0, r * 0.55, 0, TAU); c.fill(); c.strokeStyle = `rgba(255,230,150,${0.8 * fp})`; c.lineWidth = r * 0.04; c.beginPath(); c.arc(fx0, 0, r * (0.32 + 0.06 * fp), 0, TAU); c.stroke(); c.restore();
+          const su = q.suck; if (su !== undefined) { const spin = min(1, su / VORTEX.spin), pull = su > VORTEX.spin && su < VORTEX.spin + VORTEX.pull ? 1 : 0, mx = r * 1.55; c.save(); c.globalCompositeOperation = 'lighter';
+            const cg = c.createRadialGradient(mx, 0, 0, mx, 0, r * (0.6 + 0.5 * spin)); cg.addColorStop(0, `rgba(255,90,60,${0.25 + 0.45 * spin})`); cg.addColorStop(1, 'rgba(255,60,40,0)'); c.fillStyle = cg; c.beginPath(); c.arc(mx, 0, r * (0.6 + 0.5 * spin), 0, TAU); c.fill();
+            if (pull) { c.strokeStyle = 'rgba(200,240,255,.38)'; c.lineCap = 'round'; c.lineWidth = r * 0.035; for (let i = 0; i < 18; i++) { const a0 = i / 18 * TAU + t * 2.2, ph = ((t * 1.6 + i * 0.37) % 1), R0 = r * (1.2 + 4.2 * (1 - ph)); c.beginPath(); for (let j = 0; j <= 6; j++) { const R = R0 - j * r * 0.18, a = a0 + j * 0.16; if (R < r * 0.2) break; const x = mx + cos(a) * R, y = sin(a) * R; if (j) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); } }
+            c.restore(); } }
         // Its two girdles of cilia, beating: faster and brighter while it hunts you.
         { const f = 8 + 24 * hunt, L = r * (0.2 + 0.1 * hunt); c.strokeStyle = `rgba(255,236,200,${0.3 + 0.45 * hunt})`; c.lineWidth = r * 0.025 * this.lk; c.beginPath(); const nh = r > 20 ? 14 : 8; for (const gx of [-0.76, 0.39]) for (const sd of [-1, 1]) for (let i = 0; i < nh; i++) { const x = r * (gx + (i - (nh - 1) / 2) * 0.03 * 8 / nh), y = sd * r * (gx < 0 ? 0.76 : 0.7), b = 0.7 * sin(t * f - i * 0.8); c.moveTo(x, y); c.lineTo(x + sin(b) * L, y + sd * cos(b) * L); } c.stroke(); }
         { const mx = r * 1.47; c.fillStyle = 'rgba(40,6,4,.85)'; c.beginPath(); c.ellipse(mx, 0, r * 0.07, r * 0.13 + r * 0.05 * max(warn, hunt), 0, 0, TAU); c.fill(); c.strokeStyle = `rgba(255,150,110,${min(1, 0.7 + 0.3 * max(warn, hunt))})`; c.lineWidth = this.lk * (1.2); c.lineCap = 'round'; for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.32, L = r * (0.16 + 0.1 * warn + 0.08 * hunt); c.beginPath(); c.moveTo(mx + cos(a) * r * 0.12, sin(a) * r * 0.16); c.lineTo(mx + cos(a) * (r * 0.12 + L), sin(a) * (r * 0.16 + L)); c.stroke(); } c.lineCap = 'butt';
