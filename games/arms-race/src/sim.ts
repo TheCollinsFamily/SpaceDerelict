@@ -277,6 +277,8 @@ export class Sim {
   /** The crown waits for the first hunter of the sea: a sea with none (The Quiet Garden) does not use it up. */
   crownWait = false;
   crownSee() { if (!this.crownWait || this.crown <= 0) return; if (!this.npcs.some((n) => n.b.hunts && !n.apex && !n.g)) return; this.crownWait = false; this.crown--; this.dread = this.crownT = 30; this.evs.push({ k: 'crown', left: this.crown }); }
+  /** Round 58: the first animal is a different one (the road the cell took into the Cambrian): born again here, as that start. */
+  bornAs(id: string) { const g = newGenome(id), m = this.me; this.me = this.body(g, m.x, m.y, this.size()); for (const p of live(g)) this.parts.add(p.k); const h = this.hist[this.hist.length - 1]; if (h && h.gen === 1) h.g = cloneGenome(g); }
   takeCell(h: ReturnType<Sim['fromCell']>) { for (const [, k] of h.placed) this.parts.add(k); this.dna += h.refund.reduce((a, [, n]) => a + n, 0); this.banked = this.dna; const m = this.me; this.me = this.body(cloneGenome(oval(h.g, this.tier)), m.x, m.y, this.size()); }
   /** Food needed to outgrow this sea. */
   get need() { return NEED[this.tier] * (this.run ? PACE[this.tier] * (this.m('hurry') ? 0.8 : 1) * (this.cond === 'thin' ? 0.75 : 1) : 1); }

@@ -1,0 +1,640 @@
+[
+ {
+  "done": true,
+  "mins": 3.534583333334325,
+  "lines": [
+   {
+    "t": 0.2,
+    "s": "Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet."
+   },
+   {
+    "t": 2.4,
+    "s": "Digested. Only now does it feed you: watch the bar."
+   },
+   {
+    "t": 2.7,
+    "s": "A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them."
+   },
+   {
+    "t": 7.3,
+    "s": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays."
+   },
+   {
+    "t": 14.1,
+    "s": "Something big is coming up from below you: a Didinium!"
+   },
+   {
+    "t": 15.4,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 20,
+    "s": "A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them."
+   },
+   {
+    "t": 39.5,
+    "s": "Something big has noticed you."
+   },
+   {
+    "t": 40.1,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 53.1,
+    "s": "You came out of it bigger. Amoebas fit in you now. What swam below you is your size now, and bigger things are already down there."
+   },
+   {
+    "t": 53.1,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 55.1,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 60.7,
+    "s": "A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side."
+   },
+   {
+    "t": 61.1,
+    "s": "A current is carrying you, and everything else in the water."
+   },
+   {
+    "t": 73.9,
+    "s": "Something big is rising behind you: a Dileptus!"
+   },
+   {
+    "t": 75,
+    "s": "Something enormous is coming."
+   },
+   {
+    "t": 100.5,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 119.8,
+    "s": "You came out of it bigger."
+   },
+   {
+    "t": 119.8,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 121.8,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 122.9,
+    "s": "It missed, and its neck is stuck out! Bite its head!"
+   },
+   {
+    "t": 130.6,
+    "s": "It missed, and its neck is stuck out! Bite its head!"
+   },
+   {
+    "t": 136.3,
+    "s": "Two swan cells are coming up, one on each side of you!"
+   },
+   {
+    "t": 148,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 156.5,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 158,
+    "s": "You came out of it bigger."
+   },
+   {
+    "t": 158,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 160,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 173,
+    "s": "The biggest hunter in this water is rising, right under you: a Stentor!"
+   },
+   {
+    "t": 175.4,
+    "s": "The giant Stentor! It sucks the water into its mouth. Its glowing foot is its weak spot: bite it there."
+   },
+   {
+    "t": 178.4,
+    "s": "Its crown is spinning! Swim away from its mouth!"
+   },
+   {
+    "t": 181.8,
+    "s": "It is dizzy! Get to its glowing foot and bite!"
+   },
+   {
+    "t": 183.7,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 185.7,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 185.8,
+    "s": "Its crown is spinning! Swim away from its mouth!"
+   },
+   {
+    "t": 187.4,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 189.2,
+    "s": "It is dizzy! Get to its glowing foot and bite!"
+   },
+   {
+    "t": 192.7,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 202.4,
+    "s": "Last division. Now find a cell of your own kind."
+   },
+   {
+    "t": 202.4,
+    "s": "You came out of it bigger. Amoebas fit in you now."
+   },
+   {
+    "t": 204.4,
+    "s": "You came out of it bigger. Amoebas fit in you now."
+   },
+   {
+    "t": 206.6,
+    "s": "Two cells, one: half of you, half of it."
+   }
+  ],
+  "cards": [],
+  "divs": 4,
+  "cells": 4,
+  "per": 11.882588706822082,
+  "kinds": {
+   "Swallowed whole, in a bag of your own membrane: a food vacuo": 1,
+   "Digested. Only now does it feed you: watch the bar.": 1,
+   "A pack of Coleps! Their armour is too hard to bite, and they": 1,
+   "A sun cell! Its sticky rays hold you and sting. Keep away fr": 1,
+   "Something big is coming up from below you: a Didinium!": 1,
+   "You are the big one now! The Coleps run from you. Catch them": 5,
+   "A dead animal from the world above has sunk to the mat. Ever": 1,
+   "Something big has noticed you.": 1,
+   "You came out of it bigger. Amoebas fit in you now. What swam": 1,
+   "The daughters stay together.": 6,
+   "A swan cell! It shoots its long neck out at you. When its he": 1,
+   "A current is carrying you, and everything else in the water.": 1,
+   "Something big is rising behind you: a Dileptus!": 1,
+   "Something enormous is coming.": 1,
+   "You came out of it bigger.": 2,
+   "It missed, and its neck is stuck out! Bite its head!": 2,
+   "Two swan cells are coming up, one on each side of you!": 1,
+   "Full. Your food vacuoles are still digesting.": 4,
+   "The biggest hunter in this water is rising, right under you:": 1,
+   "The giant Stentor! It sucks the water into its mouth. Its gl": 1,
+   "Its crown is spinning! Swim away from its mouth!": 2,
+   "It is dizzy! Get to its glowing foot and bite!": 2,
+   "Last division. Now find a cell of your own kind.": 1,
+   "You came out of it bigger. Amoebas fit in you now.": 2,
+   "Two cells, one: half of you, half of it.": 1
+  },
+  "under4": 26
+ },
+ {
+  "done": true,
+  "mins": 3.2777777777785517,
+  "lines": [
+   {
+    "t": 0.2,
+    "s": "Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet."
+   },
+   {
+    "t": 2.4,
+    "s": "Digested. Only now does it feed you: watch the bar."
+   },
+   {
+    "t": 2.6,
+    "s": "A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side."
+   },
+   {
+    "t": 11.2,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 14,
+    "s": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays."
+   },
+   {
+    "t": 20.1,
+    "s": "Something big is coming up from below you: a Didinium!"
+   },
+   {
+    "t": 22.3,
+    "s": "A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them."
+   },
+   {
+    "t": 34.5,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 58.4,
+    "s": "You came out of it bigger. Amoebas fit in you now."
+   },
+   {
+    "t": 58.5,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 60.4,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 71.4,
+    "s": "Something big is rising behind you: a Dileptus!"
+   },
+   {
+    "t": 71.5,
+    "s": "Three in a row! Each one feeds you more."
+   },
+   {
+    "t": 73.9,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 75,
+    "s": "Something enormous is coming."
+   },
+   {
+    "t": 77.9,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 78,
+    "s": "Its mouth nearly had you."
+   },
+   {
+    "t": 91.9,
+    "s": "You are splitting in two, and it is on you. Keep away from its mouth!"
+   },
+   {
+    "t": 93.3,
+    "s": "It tore away your other half, and the food you stored. Eat, and split again."
+   },
+   {
+    "t": 97.4,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 112.8,
+    "s": "You came out of it bigger."
+   },
+   {
+    "t": 112.8,
+    "s": "Your new daughter has a scar, from the one that was taken."
+   },
+   {
+    "t": 114.8,
+    "s": "Your new daughter has a scar, from the one that was taken."
+   },
+   {
+    "t": 132.3,
+    "s": "Two swan cells are coming up, one on each side of you!"
+   },
+   {
+    "t": 132.8,
+    "s": "Something is swallowing you! Swim away from it!"
+   },
+   {
+    "t": 142.2,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 149.2,
+    "s": "You are splitting in two, and it is on you. Keep away from its mouth!"
+   },
+   {
+    "t": 149.2,
+    "s": "Three in a row! Each one feeds you more."
+   },
+   {
+    "t": 149.4,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 151,
+    "s": "You came out of it bigger."
+   },
+   {
+    "t": 151,
+    "s": "Now there are two of you, and it runs. Bite it from behind!"
+   },
+   {
+    "t": 151.6,
+    "s": "Now there are two of you, and it runs. Bite it from behind!"
+   },
+   {
+    "t": 151.6,
+    "s": "New cell to start as: the Armoured cell!"
+   },
+   {
+    "t": 156,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 158.2,
+    "s": "The biggest hunter in this water is rising, right under you: a Stentor!"
+   },
+   {
+    "t": 160.6,
+    "s": "The giant Stentor! It sucks the water into its mouth. Its glowing foot is its weak spot: bite it there."
+   },
+   {
+    "t": 163.6,
+    "s": "Its crown is spinning! Swim away from its mouth!"
+   },
+   {
+    "t": 164,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 167,
+    "s": "It is dizzy! Get to its glowing foot and bite!"
+   },
+   {
+    "t": 171,
+    "s": "Its crown is spinning! Swim away from its mouth!"
+   },
+   {
+    "t": 184.2,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 186.2,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 186.4,
+    "s": "Last division. Now find a cell of your own kind."
+   },
+   {
+    "t": 186.4,
+    "s": "You came out of it bigger. Amoebas fit in you now."
+   },
+   {
+    "t": 188.4,
+    "s": "You came out of it bigger. Amoebas fit in you now."
+   },
+   {
+    "t": 191.2,
+    "s": "Two cells, one: half of you, half of it."
+   }
+  ],
+  "cards": [],
+  "divs": 4,
+  "cells": 3,
+  "per": 14.033898305081433,
+  "kinds": {
+   "Swallowed whole, in a bag of your own membrane: a food vacuo": 1,
+   "Digested. Only now does it feed you: watch the bar.": 1,
+   "A swan cell! It shoots its long neck out at you. When its he": 1,
+   "You are the big one now! The Coleps run from you. Catch them": 7,
+   "A sun cell! Its sticky rays hold you and sting. Keep away fr": 1,
+   "Something big is coming up from below you: a Didinium!": 1,
+   "A pack of Coleps! Their armour is too hard to bite, and they": 1,
+   "You came out of it bigger. Amoebas fit in you now.": 3,
+   "The daughters stay together.": 3,
+   "Something big is rising behind you: a Dileptus!": 1,
+   "Three in a row! Each one feeds you more.": 2,
+   "Something enormous is coming.": 1,
+   "Full. Your food vacuoles are still digesting.": 3,
+   "Its mouth nearly had you.": 1,
+   "You are splitting in two, and it is on you. Keep away from i": 2,
+   "It tore away your other half, and the food you stored. Eat, ": 1,
+   "You came out of it bigger.": 2,
+   "Your new daughter has a scar, from the one that was taken.": 2,
+   "Two swan cells are coming up, one on each side of you!": 1,
+   "Something is swallowing you! Swim away from it!": 1,
+   "Now there are two of you, and it runs. Bite it from behind!": 2,
+   "New cell to start as: the Armoured cell!": 1,
+   "The biggest hunter in this water is rising, right under you:": 1,
+   "The giant Stentor! It sucks the water into its mouth. Its gl": 1,
+   "Its crown is spinning! Swim away from its mouth!": 2,
+   "It is dizzy! Get to its glowing foot and bite!": 1,
+   "Last division. Now find a cell of your own kind.": 1,
+   "Two cells, one: half of you, half of it.": 1
+  },
+  "under4": 31
+ },
+ {
+  "done": true,
+  "mins": 3.3877777777786426,
+  "lines": [
+   {
+    "t": 0.2,
+    "s": "Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet."
+   },
+   {
+    "t": 2.4,
+    "s": "Digested. Only now does it feed you: watch the bar."
+   },
+   {
+    "t": 2.6,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 9.1,
+    "s": "A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them."
+   },
+   {
+    "t": 13,
+    "s": "A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side."
+   },
+   {
+    "t": 17.4,
+    "s": "Something big is coming up from below you: a Didinium!"
+   },
+   {
+    "t": 28,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 31.9,
+    "s": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays."
+   },
+   {
+    "t": 45.4,
+    "s": "It missed, and its neck is stuck out! Bite its head!"
+   },
+   {
+    "t": 50.4,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 68.6,
+    "s": "You came out of it bigger. Amoebas fit in you now."
+   },
+   {
+    "t": 68.6,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 70.6,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 75,
+    "s": "Something enormous is coming."
+   },
+   {
+    "t": 78.3,
+    "s": "Its mouth nearly had you."
+   },
+   {
+    "t": 95.6,
+    "s": "Something big is rising behind you: a Dileptus!"
+   },
+   {
+    "t": 96,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 117.3,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 122.6,
+    "s": "You came out of it bigger."
+   },
+   {
+    "t": 122.6,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 124.6,
+    "s": "The daughters stay together."
+   },
+   {
+    "t": 138.6,
+    "s": "Two swan cells are coming up, one on each side of you!"
+   },
+   {
+    "t": 153.8,
+    "s": "You are splitting in two, and it is on you. Keep away from its mouth!"
+   },
+   {
+    "t": 155.6,
+    "s": "You came out of it bigger."
+   },
+   {
+    "t": 155.6,
+    "s": "Now there are two of you, and it runs. Bite it from behind!"
+   },
+   {
+    "t": 155.9,
+    "s": "Now there are two of you, and it runs. Bite it from behind!"
+   },
+   {
+    "t": 177.8,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 178.5,
+    "s": "The biggest hunter in this water is rising, right under you: a Stentor!"
+   },
+   {
+    "t": 179.4,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 179.6,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 180.9,
+    "s": "The giant Stentor! It sucks the water into its mouth. Its glowing foot is its weak spot: bite it there."
+   },
+   {
+    "t": 182,
+    "s": "Full. Your food vacuoles are still digesting."
+   },
+   {
+    "t": 183.1,
+    "s": "Splitting, with the giant on you. Keep away from its mouth!"
+   },
+   {
+    "t": 183.9,
+    "s": "Its crown is spinning! Swim away from its mouth!"
+   },
+   {
+    "t": 185.5,
+    "s": "Last division. Now find a cell of your own kind."
+   },
+   {
+    "t": 185.5,
+    "s": "You came out of it bigger."
+   },
+   {
+    "t": 185.5,
+    "s": "Two of you against the giant. It runs! Bite it from behind!"
+   },
+   {
+    "t": 185.7,
+    "s": "Two of you against the giant. It runs! Bite it from behind!"
+   },
+   {
+    "t": 187.3,
+    "s": "It is dizzy! Get to its glowing foot and bite!"
+   },
+   {
+    "t": 191.3,
+    "s": "Its crown is spinning! Swim away from its mouth!"
+   },
+   {
+    "t": 194.7,
+    "s": "It is dizzy! Get to its glowing foot and bite!"
+   },
+   {
+    "t": 197.8,
+    "s": "Two cells, one: half of you, half of it."
+   }
+  ],
+  "cards": [],
+  "divs": 4,
+  "cells": 3,
+  "per": 12.397507379465514,
+  "kinds": {
+   "Swallowed whole, in a bag of your own membrane: a food vacuo": 1,
+   "Digested. Only now does it feed you: watch the bar.": 1,
+   "Full. Your food vacuoles are still digesting.": 4,
+   "A pack of Coleps! Their armour is too hard to bite, and they": 1,
+   "A swan cell! It shoots its long neck out at you. When its he": 1,
+   "Something big is coming up from below you: a Didinium!": 1,
+   "You are the big one now! The Coleps run from you. Catch them": 5,
+   "A sun cell! Its sticky rays hold you and sting. Keep away fr": 1,
+   "It missed, and its neck is stuck out! Bite its head!": 1,
+   "You came out of it bigger. Amoebas fit in you now.": 1,
+   "The daughters stay together.": 4,
+   "Something enormous is coming.": 1,
+   "Its mouth nearly had you.": 1,
+   "Something big is rising behind you: a Dileptus!": 1,
+   "You came out of it bigger.": 3,
+   "Two swan cells are coming up, one on each side of you!": 1,
+   "You are splitting in two, and it is on you. Keep away from i": 1,
+   "Now there are two of you, and it runs. Bite it from behind!": 2,
+   "The biggest hunter in this water is rising, right under you:": 1,
+   "The giant Stentor! It sucks the water into its mouth. Its gl": 1,
+   "Splitting, with the giant on you. Keep away from its mouth!": 1,
+   "Its crown is spinning! Swim away from its mouth!": 2,
+   "Last division. Now find a cell of your own kind.": 1,
+   "Two of you against the giant. It runs! Bite it from behind!": 2,
+   "It is dizzy! Get to its glowing foot and bite!": 2,
+   "Two cells, one: half of you, half of it.": 1
+  },
+  "under4": 27
+ }
+]

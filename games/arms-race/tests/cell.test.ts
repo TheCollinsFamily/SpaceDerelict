@@ -28,7 +28,7 @@ test('eating a kind gives its genes: every n of them, the next part it carries, 
 });
 
 test('a division waits to be fitted; fitting puts on what you have the genes for, as many as there is room for, at the level you have', () => {
-  const d = new Deep(1); feedOn(d, 'prey', 12); feedOn(d, 'alga', 3); d.me.got = d.need + 1; d.feed(0, false); assert.ok(d.fit); d.step(1, { dx: 1, dy: 0, dash: false }); assert.equal(d.time, 0, 'the world waits');
+  const d = new Deep(1); d.org.centri = 2; /* round 58: cilia grow on basal bodies (centrioles level 2) */ feedOn(d, 'prey', 12); feedOn(d, 'alga', 3); d.me.got = d.need + 1; d.feed(0, false); assert.ok(d.fit); d.step(1, { dx: 1, dy: 0, dash: false }); assert.equal(d.time, 0, 'the world waits');
   d.apply(['cilia', 'vacuole', 'eyespot', 'shell']); assert.equal(d.held, 2); assert.equal(d.lv('cilia'), 2); assert.ok(!d.has.has('shell'), 'no genes, no part'); assert.ok(!d.fit); assert.deepEqual(d.fresh, []);
   const slow = d.speed; d.apply(['cilia', 'vacuole', 'eyespot'], true); assert.equal(d.cells, 2); assert.equal(d.room, 4); assert.equal(d.held, 3); assert.ok(d.speed < slow * 1.01);
   d.apply(['eyespot']); assert.ok(!d.has.has('cilia'), 'a part can be taken off'); assert.equal(d.cells, 2, 'staying together stays');

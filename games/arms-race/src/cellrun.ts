@@ -46,7 +46,7 @@ export const nextStrain = (m: CellMeta) => STRAINS.filter((s) => s.deed && !isOp
 export function startRun(d: Deep, strain: StrainKey, water: number) {
   d.strain = strain; d.water = water; const me = d.me;
   if (strain === 'crowned') { me.max += 1; me.got = d.need * 0.5; }
-  if (strain === 'swift') { d.ulv.cilia = Math.max(d.ulv.cilia ?? 0, 1); d.has.add('cilia'); d.lvs.cilia = d.ulv.cilia; me.max -= 1; }
+  if (strain === 'swift') { d.ulv.cilia = Math.max(d.ulv.cilia ?? 0, 1); d.has.add('cilia'); d.lvs.cilia = d.ulv.cilia; d.org.centri = Math.max(d.org.centri ?? 1, 2) /* round 58: cilia stand on basal bodies */; me.max -= 1; }
   if (strain === 'hunter') { d.ulv.darts = Math.max(d.ulv.darts ?? 0, 1); d.has.add('darts'); d.lvs.darts = d.ulv.darts; }
   if (strain === 'sunproof' || strain === 'quick') me.max -= 1;
   if (water >= 4) me.max = Math.min(me.max, 3);

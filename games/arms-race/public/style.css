@@ -363,3 +363,43 @@ button.main:not(:disabled):active { box-shadow: 0 1px 0 rgba(120, 86, 30, .55); 
 
 /* Round 57: on the tablet Cambrian tile a shut animal keeps its dark picture, name and progress bar; its deed is read aloud on tap, so the printed deed (which made the tiles too tall for the 1007x602 screen) is not drawn there. */
 .kids.sea .plan.shut .deed { display: none; }
+/* Round 58: the division screen: organelles at its heart, the parts beside them, the colony along the bottom. */
+#deep-ui.fitwide { justify-content: flex-start; gap: .7em; padding: 2vh 2vw; }
+#deep-ui.fitwide h2 { font-size: 1.7rem; } #deep-ui.fitwide .lead { font-size: .95rem; }
+#deep-ui .fit2 { display: grid; grid-template-columns: auto minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.2em; width: 100%; max-width: 1640px; align-items: start; }
+#deep-ui .fit2 h3 { margin: 0 0 .45em; font-size: 1.15rem; font-weight: 600; display: flex; align-items: baseline; gap: .5em; flex-wrap: wrap; color: #fff4d8; } #deep-ui .fit2 h3 > small { font-weight: 400; }
+#deep-ui .fit2 .fit-me canvas { width: min(380px, calc(100vh - 520px)); height: min(380px, calc(100vh - 520px)); border-radius: 50%; border: 2px solid rgba(160, 230, 240, .35); box-shadow: 0 0 40px rgba(120, 220, 240, .15); cursor: crosshair; touch-action: none; }
+#deep-ui .orgsay { width: 380px; min-height: 4.4em; margin: .2em 0 0; padding: .55em .8em; border-radius: 10px; background: rgba(10, 40, 46, .85); border: 1px solid rgba(255, 230, 128, .35); line-height: 1.4; font-size: .92rem; }
+#deep-ui .orgsay b { display: block; font-size: 1.05rem; color: #ffe680; }
+#deep-ui .mat { margin-left: auto; font-size: .95rem; font-weight: 400; color: #ffe0a8; display: inline-flex; align-items: center; gap: .3em; } #deep-ui .mat b { font-size: 1.15rem; color: #ffe0a8; }
+#deep-ui i.hexi { position: static; display: inline-block; width: .95em; height: .85em; background: #ffc46a; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); vertical-align: -.08em; }
+#fit-orgs { display: flex; flex-direction: column; gap: .35em; max-height: calc(100vh - 430px); overflow-y: auto; padding-right: .3em; }
+#deep-ui .orow { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) auto; gap: .55em; align-items: center; padding: .45em .6em; border-radius: 9px; border: 1px solid rgba(160, 230, 240, .16); background: rgba(10, 40, 46, .7); }
+#deep-ui .orow.have { background: rgba(14, 56, 62, .9); border-color: rgba(160, 230, 240, .32); } #deep-ui .orow.hl { border-color: #ffe680; box-shadow: 0 0 14px rgba(255, 230, 128, .25); }
+#deep-ui .orow i.odot { position: static; width: 1em; height: 1em; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+#deep-ui .orow .otext { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1em .5em; } #deep-ui .orow .otext b { font-size: 1rem; } #deep-ui .orow .otext span { flex-basis: 100%; font-size: .8rem; } #deep-ui .orow .otext em { flex-basis: 100%; font-size: .8rem; color: #9ff0ff; } #deep-ui .orow .otext small { flex-basis: 100%; }
+#deep-ui .pips { display: inline-flex; gap: 3px; } #deep-ui .pips i { position: static; width: .6em; height: .6em; border-radius: 50%; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .3); } #deep-ui .pips i.on { background: #ffe680; border-color: #fff3b0; }
+#deep-ui .orow .ob { font: inherit; font-size: .85rem; padding: .4em .75em; border-radius: 7px; border: 1px solid #ffc46a; background: rgba(90, 60, 10, .55); color: #fff4d8; cursor: pointer; white-space: nowrap; } #deep-ui .orow .ob:hover { background: rgba(140, 95, 20, .8); }
+#deep-ui .orow .ob.undo { border-color: rgba(160, 230, 240, .5); background: rgba(10, 40, 46, .9); } #deep-ui .orow .why, #deep-ui .orow .top { font-size: .78rem; color: rgba(232, 220, 192, .55); text-align: right; max-width: 9em; }
+#deep-ui .genes .fit-parts { grid-template-columns: 1fr; max-height: calc(100vh - 430px); gap: .4em; }
+#deep-ui .genes .fit-parts > * { flex-direction: row; align-items: center; text-align: left; gap: .6em; padding: .4em .6em; }
+#deep-ui .genes .fit-parts > * > div { display: flex; flex-direction: column; gap: .1em; } #deep-ui .genes .fit-parts canvas { width: 64px; height: 64px; flex: none; }
+#deep-ui .genes .fit-parts em { font-size: .8rem; } #deep-ui .genes .fit-parts small.need { color: #ffb08a; }
+#deep-ui .genes .fit-parts button.on::after { top: auto; bottom: .35em; left: auto; right: .6em; }
+#deep-ui .genes .room { margin-left: auto; font-size: .82rem; font-weight: 400; }
+#deep-ui .trade { width: 100%; max-width: 1640px; display: flex; gap: 1em; align-items: center; flex-wrap: wrap; padding: .6em 1em; border-radius: 10px; border: 1px solid rgba(143, 227, 255, .55); background: rgba(10, 46, 60, .9); }
+#deep-ui .trade[hidden] { display: none; } #deep-ui .trade > b { color: #8fe3ff; } #deep-ui .trade > span { flex: 1 1 24em; } #deep-ui .trade ol { margin: 0; padding-left: 1.3em; font-size: .88rem; } #deep-ui .trade li.ok { color: #9dff86; } #deep-ui .trade li.ok::marker { content: '\2713  '; }
+#deep-ui .trade .cbar { display: inline-block; width: 6em; height: 6px; margin-left: .5em; background: rgba(255, 255, 255, .15); border-radius: 3px; overflow: hidden; vertical-align: middle; } #deep-ui .trade .cbar i { position: static; display: block; height: 100%; background: #ffe680; }
+#deep-ui .trade button { font: inherit; padding: .5em 1.2em; border-radius: 8px; border: 1px solid #9ff0ff; background: #0f4a52; color: #fff4d8; cursor: pointer; }
+#deep-ui .colony2 { width: 100%; max-width: 1640px; display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; gap: 1.1em; align-items: center; padding: .45em .8em; border-radius: 14px; border: 2px solid rgba(255, 214, 110, .5); background: linear-gradient(90deg, rgba(60, 48, 14, .85), rgba(10, 40, 46, .85)); }
+#deep-ui .colony2 canvas { width: 220px; height: 125px; border-radius: 10px; }
+#deep-ui .colony2 h3 { margin: 0 0 .3em; font-size: 1.2rem; color: #ffe08a; display: flex; align-items: center; gap: .6em; } #deep-ui .colony2 p { margin: 0 0 .3em; font-size: .92rem; line-height: 1.4; }
+#fit-colpips { display: inline-flex; gap: 5px; } #fit-colpips i { position: static; width: 1.05em; height: 1.05em; border-radius: 50%; border: 2px solid rgba(255, 236, 170, .45); background: rgba(255, 255, 255, .08); } #fit-colpips i.on { background: #b8f4ff; border-color: #fff; } #fit-colpips i.new { box-shadow: 0 0 10px #ffe680; border-color: #ffe680; }
+#deep-ui .colbtns { display: flex; flex-direction: column; gap: .5em; } #deep-ui .colbtns button { font: inherit; font-size: 1rem; padding: .55em 1.2em; border-radius: 9px; border: 1px solid rgba(255, 236, 170, .5); background: rgba(10, 40, 46, .9); color: #fff4d8; cursor: pointer; }
+#deep-ui .colbtns button.on { border-color: #ffe680; background: rgba(110, 86, 20, .9); box-shadow: 0 0 14px rgba(255, 230, 128, .3); } #deep-ui .colbtns button:disabled { opacity: .4; }
+@media (max-width: 1300px) { #deep-ui .fit2 { grid-template-columns: auto minmax(0, 1fr); } #deep-ui .fit2 .genes { grid-column: 1 / -1; } #deep-ui .fit2 .fit-me canvas { width: 300px; height: 300px; } #deep-ui .orgsay { width: 300px; } }
+/* Round 58: the road into the Cambrian, on the end card and above the start picker. */
+#deep-ui .road { max-width: 60em; padding: .7em 1em; border-radius: 12px; border: 1px solid rgba(255, 214, 110, .5); background: rgba(40, 34, 12, .75); display: flex; flex-direction: column; gap: .35em; }
+#deep-ui .road h3 { margin: 0; color: #ffe08a; } #deep-ui .road p { margin: 0; } #deep-ui .roadpics { display: flex; gap: .7em; flex-wrap: wrap; } #deep-ui .roadpics figure { margin: 0; text-align: center; } #deep-ui .roadpics canvas { width: 180px; height: 100px; border-radius: 8px; background: rgba(10, 40, 46, .9); } #deep-ui .roadpics figcaption { font-style: italic; font-size: .9rem; }
+#s-road { grid-column: 1 / -1; display: flex; gap: .2em .8em; align-items: baseline; flex-wrap: wrap; padding: .5em .9em; border-radius: 10px; border: 1px solid rgba(255, 214, 110, .55); background: rgba(40, 34, 12, .7); } #s-road[hidden] { display: none; } #s-road b { font-size: 1.15em; color: #ffe08a; } #s-road span { flex-basis: 100%; color: var(--dim); }
+body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.roadpick #s-step, body.roadpick #s-diff, body.roadpick #s-deep, body.roadpick #s-hard-line { display: none !important; }

@@ -19,7 +19,10 @@ test('the inventions change what they say', () => {
   const a = new Deep(0), b = new Deep(0); b.has.add('motor'); assert.ok(b.speed > a.speed * 1.9); const c = new Deep(1); const s = c.gulp; c.unlock('pseudo'); c.apply(['pseudo']); assert.ok(c.gulp > s);
   const w = new Deep(0, 'pyrite'); w.things = [{ id: 1, k: 'cheat', x: w.me.x + 10, y: w.me.y, vx: 0, vy: 0, a: 0, r: 6, hp: 1, t: 1, got: 0, stuck: false, c: 0 }]; w.step(1 / 30, { dx: 0, dy: 0, dash: false }); assert.ok(!w.things.some((t) => t.stuck));
 });
-test('what is eaten may stay', () => { const d = new Deep(1); let n = 0; for (let i = 0; i < 200; i++) { d.things = [{ id: i, k: 'blue', x: d.me.x, y: d.me.y, vx: 0, vy: 0, a: 0, r: 5, hp: 1, t: 0, got: 0, stuck: false, c: 0 }]; d.me.got = 0; d.move(d.things[0], 1 / 30); } n = d.guests.filter((g) => g === 'chloro').length; assert.equal(n, 1); });
+/* round 58 (Collins: "chloroplast upgrade should only happen when you have cell walls"): a blue-green bacterium stays only in a walled cell */
+test('what is eaten may stay: a chloroplast only in a cell with a wall', () => { const eat = (d: Deep) => { for (let i = 0; i < 200; i++) { d.things = [{ id: i, k: 'blue', x: d.me.x, y: d.me.y, vx: 0, vy: 0, a: 0, r: 5, hp: 1, t: 0, got: 0, stuck: false, c: 0 }]; d.me.got = 0; d.move(d.things[0], 1 / 30); } return d.guests.filter((g) => g === 'chloro').length; };
+  const soft = new Deep(1), evs: string[] = []; assert.equal(eat(soft), 0, 'no wall, no chloroplast'); assert.ok(soft.evs.some((e) => e.k === 'nochloro'), 'and it says why'); void evs;
+  const walled = new Deep(1); walled.unlock('shell'); walled.apply(['shell']); assert.equal(eat(walled), 1, 'a wall: the first one stays'); });
 test('every origin of life has its film, its science, and its gift', async () => {
   const { ORIGINS } = await import('../src/origins'), fs = await import('node:fs'), path = await import('node:path');
   assert.equal(ORIGINS.length, 10); for (const o of ORIGINS) { assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'film', 'o_' + o.key + '.webm')), o.key); assert.ok(o.slides.join(' ').length > 200 && o.gives.length > 20 && o.who.length > 8, o.key); }
