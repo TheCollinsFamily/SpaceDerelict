@@ -91,7 +91,9 @@ export const sfx = {
  *  headless check (always ?mute) can see which line was asked for without anything being heard. */
 export const narr = { asked: [] as string[], playing: '' };
 let voiceEl: HTMLAudioElement | null = null, next = ''; const said = new Map<string, number>();
-export const talking = () => !!voiceEl && !voiceEl.paused && !voiceEl.ended;
+export const talking = () => (!!voiceEl && !voiceEl.paused && !voiceEl.ended) || between;
+/** In the short breath between two sentences of one reading: he is still talking (Dec 23 2026: nothing cuts in there either). */
+let between = false;
 /** Speaks a line. `again`: seconds before the same line may be said again, so a sea or a species just told is not told twice running. */
 export function say(name: string, again = 180) {
   narr.asked.push(name); const now = performance.now() / 1000;
@@ -116,7 +118,7 @@ export function sayRead(names: string[], end?: () => void) {
   const one = () => {
     if (my !== chain) { end?.(); return; } if (i >= names.length) { end?.(); return; }
     const name = names[i++], el = new Audio(`voice/${name}.webm`); el.volume = Math.min(1, vol.voice); voiceEl = el; narr.playing = name;
-    const done = () => { if (voiceEl !== el) { end?.(); return; } voiceEl = null; narr.playing = ''; if (i >= names.length) { level(); end?.(); afterRead(); return; } setTimeout(one, 90); };
+    const done = () => { if (voiceEl !== el) { end?.(); return; } voiceEl = null; narr.playing = ''; if (i >= names.length) { level(); end?.(); afterRead(); return; } between = true; setTimeout(() => { between = false; one(); }, 90); };
     el.onended = el.onerror = done; el.play().then(level, done);
   };
   one();
@@ -124,6 +126,6 @@ export function sayRead(names: string[], end?: () => void) {
 /** A reading has been said to its end: what waited for it goes next (a line asked for more than six seconds ago is dropped: it is old news). */
 function afterRead() { const n = next; next = ''; if (n) { say(n); return; } if (waitRead && performance.now() - waitRead.at < 6000) { const w = waitRead; waitRead = null; sayRead(w.names, w.end); } else if (waitRead) { waitRead.end?.(); waitRead = null; } }
 /** Stops the narrator now. */
-export function hushVoice() { const el = voiceEl; voiceEl = null; narr.playing = ''; next = ''; chain++; if (el) { const f = el.onended as (() => void) | null; el.onended = el.onerror = null; el.pause(); el.removeAttribute('src'); el.load(); f?.(); } level(); }
+export function hushVoice() { between = false; const el = voiceEl; voiceEl = null; narr.playing = ''; next = ''; chain++; if (el) { const f = el.onended as (() => void) | null; el.onended = el.onerror = null; el.pause(); el.removeAttribute('src'); el.load(); f?.(); } level(); }
 /** The settings slider moved. */
 export const voiceLevel = () => { if (voiceEl) voiceEl.volume = Math.min(1, vol.voice); if (vol.voice <= 0) hushVoice(); };
