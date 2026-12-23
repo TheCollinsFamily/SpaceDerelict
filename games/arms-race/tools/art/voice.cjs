@@ -18,7 +18,8 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawnSync } = require('child_process');
 const G = path.join(__dirname, '..', '..'), OUT = path.join(G, 'public', 'voice'), RAW = path.join(__dirname, 'raw', 'voice'), MADE = path.join(__dirname, 'voice-made.json');
 const API = 'https://api.rfab.ai', VOICE = 'gem-charon';
-const DIRECTION = 'Warm, calm nature-documentary narrator telling a curious ten-year-old about the deep past. Natural, steady pace, never slow or drawn out; gentle wonder in the voice. Not theatrical.';
+// Dec 23 2026, Collins: "it should sound like a nature documentary think walking with monsters the game". The register of a big BBC-style prehistoric documentary (never an imitation of any real narrator): grave, awed, life-or-death, measured.
+const DIRECTION = 'A British nature-documentary narrator in the grand style of the great prehistoric-life television series: a deep, rich, measured voice full of awe and quiet gravity, as if each moment were a life-or-death drama half a billion years ago. Unhurried but never slow; let the danger and the wonder land; a hint of a smile at the small victories. Not cartoonish, not a children\'s voice, not theatrical shouting.';
 
 const LINES = {
   origin: {
