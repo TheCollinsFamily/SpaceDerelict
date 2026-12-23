@@ -28,3 +28,9 @@ third sighting can expire while the first two are visible. Memory lasts one body
   and no page errors. In 08-hatched the brood and player are clear of the HUD.
 
 Build passed. Existing paintings, $0 spent. Camera and captions only, no balance changes.
+
+The full npm test run stalled. The limited rerun recorded 223 passes and a
+narrator coverage failure before it stopped during the unlocked starts. After
+rebasing onto 4f2f9caa, all four scar tests passed again. Narrator sentence
+coverage now passes, but the voice bank still names missing or empty audio
+files during the voice remake (follow-up 12f34f0b). No full-suite pass.
