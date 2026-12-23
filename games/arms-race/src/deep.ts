@@ -262,7 +262,7 @@ export class Deep {
    *  second and a half, so the first thing a child sees is the cell eat and the goal fill; the rest lead on, a little apart, for the finger to follow. */
   lure() {
     const me = this.me, a0 = me.a, bend = random() < 0.5 ? 1 : -1;
-    for (let i = 0; i < 7; i++) { const d = (i ? 64 : 50) + i * 58, a = a0 + bend * 0.55 * sin(i * 0.62), k: Kind = i % 3 === 1 ? 'alga' : 'bact'; this.things.push({ id: ids++, k, x: me.x + cos(a) * d, y: me.y + sin(a) * d, vx: 0, vy: 0, a: random() * 7, r: k === 'alga' ? 9 : 6, hp: 1, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4), lure: this.time + (i === 0 ? 4 : 7 + i) }); }
+    for (let i = 0; i < 7; i++) { const d = (i ? 64 : 44 /* round 55: 50 missed the 2.5 s first meal by a hair once in 500 openings */) + i * 58, a = a0 + bend * 0.55 * sin(i * 0.62), k: Kind = i % 3 === 1 ? 'alga' : 'bact'; this.things.push({ id: ids++, k, x: me.x + cos(a) * d, y: me.y + sin(a) * d, vx: 0, vy: 0, a: random() * 7, r: k === 'alga' ? 9 : 6, hp: 1, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4), lure: this.time + (i === 0 ? 4 : 7 + i) }); }
   }
   fill(all = false) {
     const me = this.me, near = (n: number, k: (t: Thing) => boolean) => this.things.filter(k).length < n, put = (k: Kind, r: number, hp = 1, far = 0) => { const a = random() * 2 * PI, d = far || (all ? rnd(90, SPAN) : rnd(560, SPAN)); this.things.push({ id: ids++, k, x: me.x + cos(a) * d, y: me.y + sin(a) * d, vx: 0, vy: 0, a: random() * 7, r, hp, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4) }); };
