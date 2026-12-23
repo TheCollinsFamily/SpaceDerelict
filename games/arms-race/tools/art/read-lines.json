@@ -1774,6 +1774,11 @@
   "from": "pattern",
   "spoken": "Deeper water is open."
  },
+ "didinia fit in you now": {
+  "say": "Didinia fit in you now.",
+  "from": "walk",
+  "spoken": "Didinia fit in you now."
+ },
  "didinium": {
   "say": "Didinium",
   "from": "src",
@@ -2878,6 +2883,11 @@
   "say": "Into the Cambrian: *",
   "from": "pattern",
   "spoken": "Into the Cambrian."
+ },
+ "into the cambrian: the armoured road": {
+  "say": "Into the Cambrian: The armoured road.",
+  "from": "walk",
+  "spoken": "Into the Cambrian: The armoured road."
  },
  "into the cambrian: the garden road": {
   "say": "Into the Cambrian: The garden road.",
