@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cell stage, round 59: before and after</title>
+<style>
+body{margin:0;background:#0d1417;color:#e8e4da;font:16px/1.5 Georgia,serif}
+main{max-width:1340px;margin:0 auto;padding:24px 28px 80px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:24px;margin:44px 0 8px;border-top:1px solid #2c3a3f;padding-top:22px}h3{font-size:18px;margin:18px 0 6px;color:#ffd98a}
+p{max-width:980px}.lead{font-size:18px}
+table.score{border-collapse:collapse;margin:14px 0 6px;font-size:15px}
+.score th,.score td{border:1px solid #33454b;padding:7px 12px;text-align:left;vertical-align:top}
+.score th{background:#18262b}.big{color:#8ef0a6;font-weight:bold}.part{color:#ffd36b;font-weight:bold}.card{color:#ff9a8a;font-weight:bold}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.pair figure,.strip figure{margin:0;background:#141f23;border:1px solid #2c3a3f;border-radius:8px;padding:8px}
+.pair .tag{display:inline-block;font:bold 13px sans-serif;padding:2px 8px;border-radius:4px;margin-bottom:6px}
+.A .tag{background:#5a3a3a;color:#ffd7d0}.B .tag{background:#2d5a3c;color:#d4ffe0}
+img{width:100%;display:block;border-radius:4px}
+figcaption{font-size:14px;color:#b9c4c4;margin-top:6px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.strip.two{grid-template-columns:repeat(2,1fr)}
+.verdict{background:#16241f;border-left:4px solid #8ef0a6;padding:8px 14px;margin:10px 0;max-width:980px}
+.verdict.mid{border-color:#ffd36b;background:#232114}
+.nums{font-family:ui-monospace,Consolas,monospace;font-size:14px;color:#cfe}
+.foot{font-size:13px;color:#8a9a9a;margin-top:50px}
+</style></head><body><main>
+<h1>The cell stage, round 59: before and after</h1>
+<p class="lead">The division screen is now built around the cell. The three payoff moments are now real moments instead of a card or a line of text. There is a new stake: a hard bite can knock a cell out of your colony. Near misses get a heartbeat, and the end card brags about what happened in your run. Every picture is a real 1280×720 screenshot of the built game, except the tablet shots, which are 1007×602.</p>
+
+<table class="score">
+<tr><th></th><th>A. BEFORE (round 58)</th><th>B. AFTER (round 59)</th><th>Verdict</th></tr>
+<tr><th>Division screen</th><td>A spreadsheet: 3 columns of small text, 3,582 characters</td><td>The cell in the centre, organelles round it, 480 characters (-87%). A click grows the organelle in the cell at once</td><td class="big">Works. Your eye lands on the cell first</td></tr>
+<tr><th>Tablet division</th><td>A whole card of words</td><td>No printed words. Round organelle buttons beside the cell and a round ▶ button</td><td class="big">Works</td></tr>
+<tr><th>Endosymbiosis</th><td>A card: "Something you ate is still alive inside you"</td><td>A 4.8 s moment. The camera pushes in until the cell fills the screen, the bacterium escapes the food bag, divides and lights the cell</td><td class="big">Feels big</td></tr>
+<tr><th>Whip → cilia</th><td>Nothing, only a line of text</td><td>A 4.4 s moment: a wave of cilia, with "before" (the whip cell circling its food) and "after" (darting between food) panels</td><td class="part">Good. The panels are small, so it reads as a reward but not a jaw-drop</td></tr>
+<tr><th>Colony → first sex</th><td>A white fade and a card</td><td>Two moments, 3.4 s + 5.6 s: the colony pulses and calls, then the chromosomes halve, the two cells merge, and a new cell is born</td><td class="big">The stage's climax now</td></tr>
+<tr><th>Stakes</th><td>None: nothing you had could be lost</td><td>A bite knocks a colony cell loose. Swim into her within 7 s or lose her</td><td class="big">Works. Tested both ways</td></tr>
+<tr><th>Near miss</th><td>A small flash</td><td>The edges pulse twice and the music drops out under two heartbeats</td><td class="part">Works. Quiet on purpose (no words)</td></tr>
+<tr><th>End card brag</th><td>A long paragraph</td><td>2-3 facts from this run, big and short. On the tablet: pictures and dots</td><td class="big">Works</td></tr>
+</table>
+
+<h2>1. The division screen</h2>
+<div class="pair"><figure class="A"><span class="tag">A. BEFORE</span><img src="before-fit.jpg"><figcaption>Round 58: rows of paragraphs. The cell is a small circle in the corner.</figcaption></figure>
+<figure class="B"><span class="tag">B. AFTER</span><img src="after-fit.jpg"><figcaption>Round 59: the cell is the centre. Each organelle shows one short line ("Burns food for energy"). Parts and the colony are tabs.</figcaption></figure></div>
+<h3>B. AFTER: point, grow, see it change</h3>
+<div class="strip"><figure><img src="after-fithover.jpg"><figcaption>Hover: the full job and what the next level does show in one caption under the cell.</figcaption></figure>
+<figure><img src="after-fitgrow1.jpg"><figcaption>Click the ER: a ring pops round it in the cell, and you hear a sound.</figcaption></figure>
+<figure><img src="after-fitgrow3.jpg"><figcaption>Click the Golgi body: it grows in the cell and the glow moves to it.</figcaption></figure>
+<figure><img src="after-fitp.jpg"><figcaption>Parts tab: the whip and eyespot are on; cilia wait behind centrioles.</figcaption></figure>
+<figure><img src="after-fitc.jpg"><figcaption>Colony tab: keep the daughter or let her go. "4 cells bring a mate: the first sex."</figcaption></figure>
+<figure><img src="play-07-division-4.jpg"><figcaption>In a real play (the pilot steering): the 4th division, with a walled cell and chloroplasts.</figcaption></figure></div>
+<p class="nums">Words on screen (innerText): before 3,582 characters / 660 words. After: organelles tab 480 / 81, parts tab 329 / 66, colony tab 253 / 50, hover caption +203.</p>
+<h3>The tablet (1007×602)</h3>
+<div class="pair"><figure class="A"><span class="tag">A. BEFORE</span><img src="before-kids.jpg"><figcaption>Round 58 on the tablet.</figcaption></figure>
+<figure class="B"><span class="tag">B. AFTER</span><img src="after-kids.jpg"><figcaption>Round 59: no printed words. A tap on a round organelle grows it with a pop, and the narrator says its name and job. ▶ goes on.</figcaption></figure></div>
+
+<h2>2. Endosymbiosis: the bacterium that stays</h2>
+<div class="pair"><figure class="A"><span class="tag">A. BEFORE</span><img src="before-sym-0.jpg"><figcaption>Round 58: the game stops for a card.</figcaption></figure>
+<figure class="B"><span class="tag">B. AFTER</span><img src="after-sym-1.jpg"><figcaption>Round 59: the camera pushes in on the cell, and the bacterium is in its food bag with lysosomes closing in.</figcaption></figure></div>
+<h3>B. AFTER, frame by frame (4.8 s; a tap skips it)</h3>
+<div class="strip"><figure><img src="after-sym-0.jpg"><figcaption>0.5 s: the push begins; the bag with the bacterium.</figcaption></figure>
+<figure><img src="after-sym-1.jpg"><figcaption>1.15 s: lysosomes close in to digest it.</figcaption></figure>
+<figure><img src="after-sym-2.jpg"><figcaption>1.6 s: the bag cracks and it wriggles free.</figcaption></figure>
+<figure><img src="after-sym-3.jpg"><figcaption>2.3 s: it swims to its new home.</figcaption></figure>
+<figure><img src="after-sym-4.jpg"><figcaption>3.0 s: it divides. It is alive inside you.</figcaption></figure>
+<figure><img src="after-sym-5.jpg"><figcaption>3.8 s: the light wave, then the cell glows and rays burst out.</figcaption></figure></div>
+<h3>The same moment at the end of first life (the first mitochondrion)</h3>
+<div class="strip"><figure><img src="after-mito-0.jpg"><figcaption>0.6 s</figcaption></figure><figure><img src="after-mito-3.jpg"><figcaption>3.3 s: it divides, and the light comes</figcaption></figure><figure><img src="after-mitocard.jpg"><figcaption>Then the card, cut from 408 to 215 characters.</figcaption></figure></div>
+<div class="verdict">Verdict: this feels big. The cell fills the screen, the world slows to a tenth, and the line "Against the odds, the bacterium lives on inside the cell: the first chloroplast" comes only when it lights up.</div>
+
+<h2>3. Whip → cilia</h2>
+<div class="pair"><figure class="A"><span class="tag">A. BEFORE</span><img src="before-cilia-0.jpg"><figcaption>Round 58: the cilia just appear. The only sign is a line about the food vacuole.</figcaption></figure>
+<figure class="B"><span class="tag">B. AFTER</span><img src="after-cilia-2.jpg"><figcaption>Round 59: before (left, the whip cell circles a food dot it cannot reach) and after (right, gold, the cilia cell darts dot to dot).</figcaption></figure></div>
+<div class="strip"><figure><img src="after-cilia-0.jpg"><figcaption>0.3 s: the push begins.</figcaption></figure>
+<figure><img src="after-cilia-1.jpg"><figcaption>0.9 s: a wave runs round the cilia; the "before" panel.</figcaption></figure>
+<figure><img src="after-cilia-3.jpg"><figcaption>2.4 s: the "after" panel lights gold.</figcaption></figure></div>
+<div class="verdict mid">Verdict: a clear reward, but smaller than the other two. The two panels are small next to the cell. They show the difference honestly but do not hit as hard as the endosymbiosis moment.</div>
+
+<h2>4. The colony of four, and the first sex</h2>
+<div class="pair"><figure class="A"><span class="tag">A. BEFORE</span><img src="before-sexcard.jpg"><figcaption>Round 58: a white fade over the colony, then a card.</figcaption></figure>
+<figure class="B"><span class="tag">B. AFTER</span><img src="after-sex-2.jpg"><figcaption>Round 59: the stage goes dark around the two cells. Each nucleus has halved its chromosomes (4 X shapes to 2: meiosis), and the cells merge.</figcaption></figure></div>
+<h3>B. AFTER: the colony calls (3.4 s)</h3>
+<div class="strip"><figure><img src="after-colony-0.jpg"><figcaption>The colony of 4 pulses.</figcaption></figure><figure><img src="after-colony-3.jpg"><figcaption>Its call rings out.</figcaption></figure><figure><img src="after-colony-4.jpg"><figcaption>The ring widens toward a cell of your own kind.</figcaption></figure></div>
+<h3>B. AFTER: the first sex (5.6 s)</h3>
+<div class="strip"><figure><img src="after-sex-0.jpg"><figcaption>0.5 s: you, and a cell of your own kind (shifted colour), each with 4 chromosomes.</figcaption></figure>
+<figure><img src="after-sex-1.jpg"><figcaption>1.2 s: they come together.</figcaption></figure>
+<figure><img src="after-sex-2.jpg"><figcaption>2.1 s: halved to 2 each; the seam glows.</figcaption></figure>
+<figure><img src="after-sex-3.jpg"><figcaption>2.9 s: one cell, the nuclei fused, chromosomes mixed from both.</figcaption></figure>
+<figure><img src="after-sex-4.jpg"><figcaption>3.6 s: born: rings and rays.</figcaption></figure>
+<figure><img src="after-sex-5.jpg"><figcaption>5.0 s: white bloom into the end card.</figcaption></figure></div>
+<div class="verdict">Verdict: this is the climax now, not a card. You see the science (halve, merge, mix) without reading a word.</div>
+
+<h2>5. The stake: a bite knocks a cell out of your colony</h2>
+<p>From the second cell onward, a hard bite can knock one colony cell loose. She takes her 2 lives with her and drifts off on the far side from the biter. A dashed tether and a ring count down 7 seconds. Swim into her and she rejoins; miss it and she drifts into the dark. On the tablet she has 16 seconds and swims back to you by herself.</p>
+<div class="strip"><figure><img src="after-stake-0.jpg"><figcaption>A colony of 3.</figcaption></figure>
+<figure><img src="after-stake-1.jpg"><figcaption>A bite: one cell is knocked loose, and the countdown ring starts.</figcaption></figure>
+<figure><img src="after-stake-2.jpg"><figcaption>"A bite tears one cell from the colony. Swim into her before she drifts away."</figcaption></figure>
+<figure><img src="after-stake-3.jpg"><figcaption>Caught her: she rejoins (back to 3 cells).</figcaption></figure>
+<figure><img src="after-stake-4.jpg"><figcaption>A second bite, too far: the ring runs red.</figcaption></figure>
+<figure><img src="after-stake-5.jpg"><figcaption>"She drifts off into the dark. The colony is one cell smaller."</figcaption></figure></div>
+<div class="verdict"><b>Why this stake.</b> The colony is what the stage's climax costs: four cells bring the mate and the first sex. So losing a cell costs you progress toward the best moment, and it is never a death. Getting her back is a skill, a quick chase, so every rescue is a small high of its own. It also makes the cell wall and spring threads matter twice, because neither lets a bite knock her loose. It never happens to your last cell or once the way to the mate is open.<br>
+<span class="nums">Measured with the pilot in tests/cell59.test.ts. Careful pilot: 9 knocked loose, 9 taken back, 0 lost, runs of 3.3-4.2 min. Careless pilot: 11 knocked loose, 1 taken back, 8 lost, runs of 2.5-4.6 min. Both still finish. The tablet pilot loses none.</span></div>
+
+<h2>6. Near misses</h2>
+<p>A near miss is a hunter's lunge that misses by a hair, a slip out of a vortex's mouth, or getting away on your last life. The screen's edges pulse twice like a heartbeat, and the music drops out for a second under two low thumps. There are no words, and it happens at most once in 20 s. On the tablet the pulse comes alone, at half strength. Every near miss is counted for the end card. (Sound not heard here: this computer stays silent while testing.)</p>
+<div class="strip"><figure><img src="after-near-0.jpg"><figcaption>0.05 s: first beat.</figcaption></figure><figure><img src="after-near-2.jpg"><figcaption>0.3 s: between beats.</figcaption></figure><figure><img src="after-near-3.jpg"><figcaption>0.55 s: second beat.</figcaption></figure></div>
+<div class="strip two"><figure><img src="play-05-nearmiss.jpg"><figcaption>In a real play: the pulse as "Something enormous is coming."</figcaption></figure></div>
+
+<h2>7. The end card brags about this run</h2>
+<p>The end card picks 2-3 facts from this run's log: cells you took back (or lost), when your first chloroplast settled in, how many times you escaped by a hair, and how many cells you fused at. They replace the long paragraph the card had. On the tablet, each fact is a picture with a dot for each time, the narrator reads the words, and the only button is a round ⟳ (again).</p>
+<div class="pair"><figure class="B"><span class="tag">B. AFTER</span><img src="after-sexcard.jpg"><figcaption>"Bites tore 2 cells from the colony, and every one was brought back." "The first chloroplast settled in at 1:12." "Escaped the hunters by a hair 3 times."</figcaption></figure>
+<figure class="B"><span class="tag">B. AFTER, tablet</span><img src="after-kidsend.jpg"><figcaption>The tablet: no printed words. Each fact is a picture with dots, plus one round button.</figcaption></figure></div>
+
+<h2>8. Played to the end</h2>
+<p>The pilot played the whole cell stage in the real page, at 1280×720, with the real moments, division screens and cards. It grew 3 organelles at each division and clicked Divide. The run took 165 s of game time: divisions at 38, 55, 123 and 157 s, the spiral-bacterium moment at 27 s, a near miss at 77 s, the colony and first-sex moments at 157-164 s, and the end card at 165 s, with 0 page errors. An earlier play showed that a long hunt could swallow a whole division screen. That is fixed: the screen now opens after 15 s, except during a boss fight.</p>
+<div class="strip"><figure><img src="play-01-moment-sym.jpg"><figcaption>27 s: the spiral bacterium stays.</figcaption></figure><figure><img src="play-08-moment-colony.jpg"><figcaption>157 s: the colony calls.</figcaption></figure><figure><img src="play-09-moment-sex.jpg"><figcaption>164 s: the first sex.</figcaption></figure></div>
+
+<p class="foot">For an engineer or an AI, the technical write-up is in DESIGN.md, under "Round 59". The shot tool is tools/cell59.cjs and the full-play tool is tools/play59.cjs.</p>
+</main></body></html>

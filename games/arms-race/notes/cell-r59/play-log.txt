@@ -1,0 +1,56 @@
+div 1 at 23 s (fit false, card false, beat )
+moment sym at 27 s
+division 1 at 38 s (The cell divides: 1 of 4)
+div 2 at 47 s (fit false, card false, beat )
+division 2 at 55 s (The cell divides: 2 of 4)
+near miss at 77 s
+div 3 at 113 s (fit false, card false, beat )
+division 3 at 123 s (The cell divides: 3 of 4)
+div 4 at 149 s (fit false, card false, beat )
+division 4 at 157 s (The cell divides: 4 of 5)
+moment colony at 157 s
+moment sex at 164 s
+end card at 165 s: {"beat":"","card":true,"fit":false,"brag":true,"on":true,"h2":"Two become one: the first sex","t":164.96010333335187,"cells":5,"nears":6,"saved":0,"lost":0,"deaths":0,"near":false,"div":4,"dfit":false,"split":0}
+real seconds 201
+errors 0
+lines read (last 30): [
+ "Something big is rising behind you: a Dileptus!",
+ "The cell divides: 1 of 4",
+ "Nucleus. The nucleus holds your genes: the plans for everything the cell makes.",
+ "Endoplasmic reticulum. The ER is a maze of folded membrane round the nucleus: the rough part makes proteins and new membrane, the smooth part breaks down poisons.",
+ "You are the big one now! The Coleps run from you. Catch them!",
+ "Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.",
+ "A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them.",
+ "The cell divides: 2 of 4",
+ "Golgi body. The Golgi body packs what the cell makes into little bags and ships them where they are needed.",
+ "Something big has noticed you.",
+ "Two swan cells are coming up, one on each side of you!",
+ "Something enormous is coming.",
+ "A current is carrying you, and everything else in the water.",
+ "Something is swallowing you! Swim away from it!",
+ "A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.",
+ "New cell to start as: the Armoured cell!",
+ "The thing that hunted you is your food now.",
+ "The cell divides: 3 of 4",
+ "It missed, and its neck is stuck out! Bite its head!",
+ "The biggest hunter in this water is rising, right under you: a Stentor!",
+ "The giant Stentor! It sucks the water into its mouth. Its glowing foot is its weak spot: bite it there.",
+ "Its crown is spinning! Swim away from its mouth!",
+ "It is dizzy! Get to its glowing foot and bite!",
+ "Splitting, with the giant on you. Keep away from its mouth!",
+ "Two of you against the giant. Bite it from behind!",
+ "The cell divides: 4 of 5",
+ "Ribosomes. Ribosomes read the genes and build proteins: they are the cell's builders and its repair crew.",
+ "A colony of 5! A cell of your own kind is coming. Find it and join it: the first sex.",
+ "Two cells, one: half of you, half of it.",
+ "Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). The first chloroplast settled in at 0:44. Escaped the hunters by a hair 6 times. The line fused at 5 cells. An eyespot becomes compound eye, on your first animal. Darts becomes stinging cells, on your first animal. A cell wall becomes sclerite plate, on your first animal. 5 cells together become 3 more body segments: more room for parts. A whip: your animal already has flagellum, so 30 DNA back. Sticky rays: it has no organ to become, so 30 DNA back. Into the Cambrian: The garden road. A wall and chloroplasts: a cell that lives on light. Your line grazes the light's green, or carries algae inside it. You bring 201 DNA with you."
+]
+no narrator file: [
+ "A spiral bacterium clings on, wriggling at the cell's edge.",
+ "Against the odds, the bacterium lives on inside the cell: the first chloroplast.",
+ "From now on, light is food.",
+ "Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation).",
+ "The first chloroplast settled in at 0:44.",
+ "Escaped the hunters by a hair 6 times.",
+ "The line fused at 5 cells."
+]

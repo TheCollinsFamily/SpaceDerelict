@@ -64,11 +64,6 @@
   "from": "pattern",
   "spoken": ""
  },
- "* building stuff": {
-  "say": "* building stuff",
-  "from": "pattern",
-  "spoken": ""
- },
  "* call a mate": {
   "say": "* Call a mate",
   "from": "pattern",
@@ -79,15 +74,15 @@
   "from": "pattern",
   "spoken": "A part came off."
  },
+ "* cells bring a mate: the first sex": {
+  "say": "* cells bring a mate: the first sex.",
+  "from": "pattern",
+  "spoken": "With enough cells, a mate comes along: the first sex."
+ },
  "* cells together become * more body segment*: more room for parts": {
   "say": "* cells together become * more body segment*: more room for parts",
   "from": "pattern",
   "spoken": "Cells together become more of the body, with more room for parts."
- },
- "* cells: after your fourth division a cell of your own kind will come: the first sex": {
-  "say": "* cells: after your fourth division a cell of your own kind will come: the first sex.",
-  "from": "pattern",
-  "spoken": "After your fourth division, a cell of your own kind will come: the first sex."
  },
  "* costs * dna": {
   "say": "* costs * DNA.",
@@ -144,11 +139,6 @@
   "from": "pattern",
   "spoken": "Millions of years ago."
  },
- "* more to keep for a colony of *": {
-  "say": "* more to keep for a colony of *.",
-  "from": "pattern",
-  "spoken": "You need to keep more for a colony."
- },
  "* not yet passed on": {
   "say": "* not yet passed on",
   "from": "pattern",
@@ -163,11 +153,6 @@
   "say": "* now uses your *.",
   "from": "pattern",
   "spoken": "It now uses something of yours."
- },
- "* of * cells * a colony of *, after the giant, brings a cell of your own kind: the first sex": {
-  "say": "* of * cells * A colony of *, after the giant, brings a cell of your own kind: the first sex.",
-  "from": "pattern",
-  "spoken": "Once the giant is behind you, a colony brings a cell of your own kind: the first sex."
  },
  "* of * found": {
   "say": "* of * found.",
@@ -339,6 +324,21 @@
   "from": "src",
   "spoken": "A bigger part covers more sockets, and does more with each of them than small ones would."
  },
+ "a bite cost the colony one cell": {
+  "say": "A bite cost the colony one cell.",
+  "from": "src",
+  "spoken": "A bite cost the colony one cell."
+ },
+ "a bite tears one cell from the colony": {
+  "say": "A bite tears one cell from the colony.",
+  "from": "src",
+  "spoken": "A bite tears one cell from the colony."
+ },
+ "a bite tore a cell away, and she was brought back": {
+  "say": "A bite tore a cell away, and she was brought back.",
+  "from": "src",
+  "spoken": "A bite tore a cell away, and she was brought back."
+ },
  "a bristle worm from utah, named after the sandworms of dune": {
   "say": "A bristle worm from Utah, named after the sandworms of Dune.",
   "from": "walk",
@@ -368,11 +368,6 @@
   "say": "A cell full of them: even more.",
   "from": "src",
   "spoken": "A cell full of them: even more."
- },
- "a cell has one or the other": {
-  "say": "A cell has one or the other.",
-  "from": "src",
-  "spoken": "A cell has one or the other."
  },
  "a cell of your own kind glows nearby": {
   "say": "A cell of your own kind glows nearby.",
@@ -413,6 +408,11 @@
   "say": "A cell wall",
   "from": "src",
   "spoken": "A cell wall"
+ },
+ "a chemical sense becomes antenna, on your first animal": {
+  "say": "A chemical sense becomes antenna, on your first animal.",
+  "from": "walk",
+  "spoken": "A chemical sense becomes antenna, on your first animal."
  },
  "a chemical sense": {
   "say": "A chemical sense",
@@ -539,6 +539,11 @@
   "from": "src",
   "spoken": "A gut helps."
  },
+ "a hard bite can knock one loose": {
+  "say": "A hard bite can knock one loose.",
+  "from": "src",
+  "spoken": "A hard bite can knock one loose."
+ },
  "a hard wall outside your skin: bites on you do half, but it is heavy and you cannot stretch round big prey": {
   "say": "A hard wall outside your skin: bites on you do half, but it is heavy and you cannot stretch round big prey.",
   "from": "src",
@@ -581,7 +586,7 @@
  },
  "a line that mixes tries new bodies every generation": {
   "say": "A line that mixes tries new bodies every generation.",
-  "from": "src",
+  "from": "walk",
   "spoken": "A line that mixes tries new bodies every generation."
  },
  "a line you lost is still alive in these waters": {
@@ -844,6 +849,11 @@
   "from": "src",
   "spoken": "A spinning tail: you swim twice as fast."
  },
+ "a spiral bacterium clings on, wriggling at the cell's edge": {
+  "say": "A spiral bacterium clings on, wriggling at the cell's edge.",
+  "from": "src",
+  "spoken": "A spiral bacterium clings on, wriggling at the cell's edge."
+ },
  "a spirochete": {
   "say": "A spirochete",
   "from": "src",
@@ -954,11 +964,6 @@
   "from": "src",
   "spoken": "A way out"
  },
- "a whip is fast but turns in wide arcs": {
-  "say": "A whip is fast but turns in wide arcs.",
-  "from": "src",
-  "spoken": "A whip is fast but turns in wide arcs."
- },
  "a whip is one long hair at the back of a cell": {
   "say": "A whip is one long hair at the back of a cell.",
   "from": "src",
@@ -988,6 +993,11 @@
   "say": "Again and again in these years the deep water went bad and the trilobites died back.",
   "from": "src",
   "spoken": "Again and again in these years the deep water went bad and the trilobites died back."
+ },
+ "against the odds, the bacterium lives on inside the cell: the first chloroplast": {
+  "say": "Against the odds, the bacterium lives on inside the cell: the first chloroplast.",
+  "from": "src",
+  "spoken": "Against the odds, the bacterium lives on inside the cell: the first chloroplast."
  },
  "alkaline vents": {
   "say": "Alkaline vents",
@@ -1139,6 +1149,11 @@
   "from": "src",
   "spoken": "Animals to begin as Any games together count."
  },
+ "another bacterium survives inside: one more mitochondrion": {
+  "say": "Another bacterium survives inside: one more mitochondrion.",
+  "from": "src",
+  "spoken": "Another bacterium survives inside: one more mitochondrion."
+ },
  "another cell run": {
   "say": "Another cell run",
   "from": "src",
@@ -1169,6 +1184,11 @@
   "from": "src",
   "spoken": "Arrows show you the nearest food."
  },
+ "arrows to genes you need": {
+  "say": "Arrows to genes you need",
+  "from": "src",
+  "spoken": "Arrows to genes you need"
+ },
  "as a grazer": {
   "say": "As a grazer",
   "from": "src",
@@ -1188,11 +1208,6 @@
   "say": "As it always was.",
   "from": "src",
   "spoken": "As it always was."
- },
- "at its best": {
-  "say": "At its best",
-  "from": "src",
-  "spoken": "At its best"
  },
  "at its first mating, a plain body to shape yourself": {
   "say": "At its first mating, a plain body to shape yourself.",
@@ -1233,11 +1248,6 @@
   "say": "Bacteria make bacteriocins, poisons for their own close relatives, the ones that want what they want.",
   "from": "src",
   "spoken": "Bacteria make bacteriocins, poisons for their own close relatives, the ones that want what they want."
- },
- "basal bodies to grow them on: centrioles at level # (now *) *": {
-  "say": "Basal bodies to grow them on: centrioles at level 2 (now *) *",
-  "from": "pattern",
-  "spoken": "To grow them, you need basal bodies. Those come from centrioles at level two."
  },
  "beat like tiny oars, to swim and turn": {
   "say": "Beat like tiny oars, to swim and turn",
@@ -1339,6 +1349,11 @@
   "from": "src",
   "spoken": "Bite now."
  },
+ "bites cost the colony * cells": {
+  "say": "Bites cost the colony * cells.",
+  "from": "pattern",
+  "spoken": "Bites cost the colony some of its cells."
+ },
  "bites on you do even less": {
   "say": "Bites on you do even less.",
   "from": "src",
@@ -1348,6 +1363,11 @@
   "say": "Bites on you hurt half again as much.",
   "from": "src",
   "spoken": "Bites on you hurt half again as much."
+ },
+ "bites tore * cells from the colony, and every one was brought back": {
+  "say": "Bites tore * cells from the colony, and every one was brought back.",
+  "from": "pattern",
+  "spoken": "Bites tore cells from the colony, and every one was brought back."
  },
  "blue-green bacteria": {
   "say": "blue-green bacteria",
@@ -1379,10 +1399,25 @@
   "from": "src",
   "spoken": "Bring down the giant Stentor"
  },
- "build them in organelles": {
-  "say": "build them in Organelles",
+ "building stuff": {
+  "say": "building stuff",
   "from": "src",
-  "spoken": "build them in Organelles"
+  "spoken": "building stuff"
+ },
+ "builds proteins, mends you": {
+  "say": "Builds proteins, mends you",
+  "from": "src",
+  "spoken": "Builds proteins, mends you"
+ },
+ "burns fat for food": {
+  "say": "Burns fat for food",
+  "from": "src",
+  "spoken": "Burns fat for food"
+ },
+ "burns food for energy": {
+  "say": "Burns food for energy",
+  "from": "src",
+  "spoken": "Burns food for energy"
  },
  "burst at *": {
   "say": "burst at *",
@@ -1544,11 +1579,6 @@
   "from": "src",
   "spoken": "Cilia are tiny hairs all around a cell."
  },
- "cilia beat all round you, so you swim any way at once and slip round hunters": {
-  "say": "Cilia beat all round you, so you swim any way at once and slip round hunters.",
-  "from": "src",
-  "spoken": "Cilia beat all round you, so you swim any way at once and slip round hunters."
- },
  "cilia beating in waves": {
   "say": "Cilia beating in waves",
   "from": "src",
@@ -1559,10 +1589,15 @@
   "from": "walk",
   "spoken": "Cilia becomes cilia, on your first animal."
  },
- "cilia instead of the whip": {
-  "say": "Cilia instead of the whip?",
+ "cilia grow from centrioles": {
+  "say": "Cilia grow from centrioles.",
   "from": "src",
-  "spoken": "Cilia instead of the whip?"
+  "spoken": "Cilia grow from centrioles."
+ },
+ "cilia: thousands of tiny oars": {
+  "say": "Cilia: thousands of tiny oars.",
+  "from": "src",
+  "spoken": "Cilia: thousands of tiny oars."
  },
  "ciliates have a fixed mouth, the cytostome, with a funnel of cilia sweeping food into it": {
   "say": "Ciliates have a fixed mouth, the cytostome, with a funnel of cilia sweeping food into it.",
@@ -1603,6 +1638,11 @@
   "say": "Cling to a cell far bigger than you, throw a veil over it and pour in digestive juice.",
   "from": "src",
   "spoken": "Cling to a cell far bigger than you, throw a veil over it and pour in digestive juice."
+ },
+ "cling to giants and digest them": {
+  "say": "Cling to giants and digest them",
+  "from": "src",
+  "spoken": "Cling to giants and digest them"
  },
  "coleps bites do half": {
   "say": "Coleps bites do half.",
@@ -1744,6 +1784,11 @@
   "from": "walk",
   "spoken": "Digested."
  },
+ "digests your meals": {
+  "say": "Digests your meals",
+  "from": "src",
+  "spoken": "Digests your meals"
+ },
  "dive into it and you suffocate": {
   "say": "Dive into it and you suffocate.",
   "from": "src",
@@ -1834,6 +1879,11 @@
   "from": "src",
   "spoken": "Each capsule is packed in the Golgi and waits docked under the skin, ready to fire at a touch."
  },
+ "each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation": {
+  "say": "Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation).",
+  "from": "src",
+  "spoken": "Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation)."
+ },
  "each centriole is nine triplets of microtubules in a ring": {
   "say": "Each centriole is nine triplets of microtubules in a ring.",
   "from": "src",
@@ -1854,6 +1904,11 @@
   "from": "src",
   "spoken": "Each half is a new cell."
  },
+ "each meal counts more": {
+  "say": "Each meal counts more",
+  "from": "src",
+  "spoken": "Each meal counts more"
+ },
  "each needs the other to be made": {
   "say": "Each needs the other to be made.",
   "from": "src",
@@ -1869,10 +1924,10 @@
   "from": "src",
   "spoken": "Eat 12 hunters from behind"
  },
- "eat * more * to get it": {
-  "say": "Eat * more * to get it",
+ "eat * more *": {
+  "say": "Eat * more *",
   "from": "pattern",
-  "spoken": "Eat some more to get it."
+  "spoken": "Eat some more."
  },
  "eat it all to grow back fast": {
   "say": "Eat it all to grow back fast.",
@@ -1883,11 +1938,6 @@
   "say": "Eat only plants and you get more health and stronger weapons, other grazers join you, and grazing fills a stampede: for a few seconds nothing can stop you.",
   "from": "src",
   "spoken": "Eat only plants and you get more health and stronger weapons, other grazers join you, and grazing fills a stampede: for a few seconds nothing can stop you."
- },
- "eat the cells listed on the left of the screen: each kind gives you its genes": {
-  "say": "Eat the cells listed on the left of the screen: each kind gives you its genes.",
-  "from": "src",
-  "spoken": "Eat the cells listed on the left of the screen: each kind gives you its genes."
  },
  "eat the purple bacteria": {
   "say": "Eat the purple bacteria.",
@@ -2013,6 +2063,16 @@
   "say": "Energy: you swim faster and dash sooner.",
   "from": "src",
   "spoken": "Energy: you swim faster and dash sooner."
+ },
+ "escaped the hunters by a hair * times": {
+  "say": "Escaped the hunters by a hair * times.",
+  "from": "pattern",
+  "spoken": "You escaped the hunters by a hair."
+ },
+ "escaped the hunters by a hair, once": {
+  "say": "Escaped the hunters by a hair, once.",
+  "from": "src",
+  "spoken": "Escaped the hunters by a hair, once."
  },
  "euglena has a red spot that shades a light sensor as it spins, and steers toward the sun": {
   "say": "Euglena has a red spot that shades a light sensor as it spins, and steers toward the sun.",
@@ -2154,6 +2214,11 @@
   "from": "src",
   "spoken": "False feet: the cell pours itself out in arms and wraps them around its food."
  },
+ "faster alone, but no colony": {
+  "say": "Faster alone, but no colony",
+  "from": "src",
+  "spoken": "Faster alone, but no colony"
+ },
  "faster hunters, deeper bites": {
   "say": "Faster hunters, deeper bites.",
   "from": "src",
@@ -2188,6 +2253,11 @@
   "say": "Fastest, and one more life.",
   "from": "src",
   "spoken": "Fastest, and one more life."
+ },
+ "fastest, but turns wide": {
+  "say": "Fastest, but turns wide",
+  "from": "src",
+  "spoken": "Fastest, but turns wide"
  },
  "fat feeds you a quarter more, and heals you more": {
   "say": "Fat feeds you a quarter more, and heals you more.",
@@ -2243,6 +2313,11 @@
   "say": "Finish a run in",
   "from": "src",
   "spoken": "Finish a run in"
+ },
+ "fire poison darts": {
+  "say": "Fire poison darts",
+  "from": "src",
+  "spoken": "Fire poison darts"
  },
  "first # min of go *: *": {
   "say": "first 3 min of go *: *",
@@ -2356,8 +2431,13 @@
  },
  "from now on you do not split: you call a mate": {
   "say": "From now on you do not split: you call a mate.",
-  "from": "src",
+  "from": "walk",
   "spoken": "From now on you do not split: you call a mate."
+ },
+ "from now on, light is food": {
+  "say": "From now on, light is food.",
+  "from": "src",
+  "spoken": "From now on, light is food."
  },
  "from the family of the first giants": {
   "say": "From the family of the first giants.",
@@ -2404,20 +2484,10 @@
   "from": "src",
   "spoken": "From the ice The end of the Ordovician, in the last sea of a run."
  },
- "from what you ate": {
-  "say": "from what you ate",
-  "from": "src",
-  "spoken": "from what you ate"
- },
  "full": {
   "say": "Full.",
   "from": "walk",
   "spoken": "Full."
- },
- "full: take one off, or keep your daughter for more room": {
-  "say": "(full: take one off, or keep your daughter for more room)",
-  "from": "src",
-  "spoken": "full: take one off, or keep your daughter for more room"
  },
  "full: wait for your food vacuoles to digest before you swallow more": {
   "say": "Full: wait for your food vacuoles to digest before you swallow more.",
@@ -2468,11 +2538,6 @@
   "say": "genes from the Paramecia I ate",
   "from": "kids",
   "spoken": "genes from the Paramecia I ate"
- },
- "genes you took by eating": {
-  "say": "genes you took by eating",
-  "from": "src",
-  "spoken": "genes you took by eating"
  },
  "get away": {
   "say": "Get away!",
@@ -2554,15 +2619,20 @@
   "from": "src",
   "spoken": "Graze on algae and plankton, or bite small animals and eat the pieces."
  },
- "grow one more": {
-  "say": "Grow one more",
-  "from": "src",
-  "spoken": "Grow one more"
- },
  "grow to divide: * of **": {
   "say": "Grow to divide: * of **",
   "from": "pattern",
   "spoken": "Grow to divide."
+ },
+ "grow your centrioles to level # first": {
+  "say": "Grow your centrioles to level 2 first.",
+  "from": "src",
+  "spoken": "Grow your centrioles to level 2 first."
+ },
+ "grows whips and cilia": {
+  "say": "Grows whips and cilia",
+  "from": "src",
+  "spoken": "Grows whips and cilia"
  },
  "günter wächtershäuser, #": {
   "say": "Günter Wächtershäuser, 1988",
@@ -2604,6 +2674,11 @@
   "from": "src",
   "spoken": "Harder than the last."
  },
+ "heal by yourself": {
+  "say": "Heal by yourself",
+  "from": "src",
+  "spoken": "Heal by yourself"
+ },
  "heat hurts you half as much, and parasites take half as much": {
   "say": "Heat hurts you half as much, and parasites take half as much.",
   "from": "src",
@@ -2633,6 +2708,11 @@
   "say": "Hold on while it melts.",
   "from": "src",
   "spoken": "Hold on while it melts."
+ },
+ "holds your genes": {
+  "say": "Holds your genes",
+  "from": "src",
+  "spoken": "Holds your genes"
  },
  "how cells divide": {
   "say": "how cells divide",
@@ -2725,7 +2805,7 @@
   "spoken": "In Paramecium a star of canals gathers water from all over the cell and feeds it into the vacuole, which squeezes it out."
  },
  "in the animal: *": {
-  "say": "In the animal: *",
+  "say": "In the animal: *.",
   "from": "pattern",
   "spoken": ""
  },
@@ -2758,11 +2838,6 @@
   "say": "In you, DNA holds the recipes and proteins do the work.",
   "from": "src",
   "spoken": "In you, DNA holds the recipes and proteins do the work."
- },
- "inside a cell every part of it has a job": {
-  "say": "Inside a cell Every part of it has a job.",
-  "from": "src",
-  "spoken": "Inside a cell Every part of it has a job."
  },
  "inside it were amino acids, and later some of the letters of rna, made in space": {
   "say": "Inside it were amino acids, and later some of the letters of RNA, made in space.",
@@ -3091,7 +3166,7 @@
  },
  "it went on living inside you, making energy, and you gave it food and shelter": {
   "say": "It went on living inside you, making energy, and you gave it food and shelter.",
-  "from": "src",
+  "from": "walk",
   "spoken": "It went on living inside you, making energy, and you gave it food and shelter."
  },
  "it will be back, angrier": {
@@ -3219,15 +3294,10 @@
   "from": "src",
   "spoken": "Keep eating without a pause: you swim faster and get more from every bite."
  },
- "keep her: stay together": {
-  "say": "Keep her: stay together",
+ "keep her": {
+  "say": "Keep her",
   "from": "src",
-  "spoken": "Keep her: stay together"
- },
- "keep it": {
-  "say": "Keep it",
-  "from": "src",
-  "spoken": "Keep it"
+  "spoken": "Keep her"
  },
  "keep swimming": {
   "say": "Keep swimming",
@@ -3414,6 +3484,16 @@
   "from": "src",
   "spoken": "Make something else smaller, or add a body segment."
  },
+ "makes food from light": {
+  "say": "Makes food from light",
+  "from": "src",
+  "spoken": "Makes food from light"
+ },
+ "makes membrane, breaks poisons": {
+  "say": "Makes membrane, breaks poisons",
+  "from": "src",
+  "spoken": "Makes membrane, breaks poisons"
+ },
  "many bacteria throw out a hair, grip, and pull it back in, so that they jerk along a surface": {
   "say": "Many bacteria throw out a hair, grip, and pull it back in, so that they jerk along a surface.",
   "from": "src",
@@ -3488,11 +3568,6 @@
   "say": "Mitochondria",
   "from": "src",
   "spoken": "Mitochondria"
- },
- "more come by dividing inside you, as the bacteria they were": {
-  "say": "More come by dividing inside you, as the bacteria they were.",
-  "from": "src",
-  "spoken": "More come by dividing inside you, as the bacteria they were."
  },
  "more life": {
   "say": "More life.",
@@ -3583,11 +3658,6 @@
   "say": "Needs a cell wall",
   "from": "src",
   "spoken": "Needs a cell wall"
- },
- "needs centrioles at level # (organelles): every cilium grows from a basal body": {
-  "say": "Needs centrioles at level 2 (Organelles): every cilium grows from a basal body.",
-  "from": "src",
-  "spoken": "Needs centrioles at level 2 (Organelles): every cilium grows from a basal body."
  },
  "new cell to start as: *": {
   "say": "New cell to start as: *.",
@@ -3694,10 +3764,10 @@
   "from": "src",
   "spoken": "No line starts stronger than the first one did."
  },
- "no parts yet": {
-  "say": "No parts yet.",
+ "no parts yet: eat other cells for their genes": {
+  "say": "No parts yet: eat other cells for their genes.",
   "from": "src",
-  "spoken": "No parts yet."
+  "spoken": "No parts yet: eat other cells for their genes."
  },
  "no plan an animal ever had, yet": {
   "say": "No plan an animal ever had, yet.",
@@ -3713,6 +3783,11 @@
   "say": "No room for another that size.",
   "from": "src",
   "spoken": "No room for another that size."
+ },
+ "no room": {
+  "say": "No room.",
+  "from": "src",
+  "spoken": "No room."
  },
  "no wall: a soft cell that can stretch, swallow and change its shape": {
   "say": "No wall: a soft cell that can stretch, swallow and change its shape.",
@@ -3868,6 +3943,11 @@
   "say": "Nothing: it just tears in half",
   "from": "src",
   "spoken": "Nothing: it just tears in half"
+ },
+ "now the cell can turn on the spot": {
+  "say": "Now the cell can turn on the spot.",
+  "from": "src",
+  "spoken": "Now the cell can turn on the spot."
  },
  "now there are two of you, and it runs": {
   "say": "Now there are two of you, and it runs.",
@@ -4084,6 +4164,11 @@
   "from": "src",
   "spoken": "Outswim them."
  },
+ "packs and ships: one more life": {
+  "say": "Packs and ships: one more life",
+  "from": "src",
+  "spoken": "Packs and ships: one more life"
+ },
  "panspermia goes further: that life itself came, on rock thrown from another world": {
   "say": "Panspermia goes further: that life itself came, on rock thrown from another world.",
   "from": "src",
@@ -4169,16 +4254,6 @@
   "from": "pattern",
   "spoken": ""
  },
- "point at anything inside the cell to see what it does": {
-  "say": "Point at anything inside the cell to see what it does.",
-  "from": "src",
-  "spoken": "Point at anything inside the cell to see what it does."
- },
- "point at one": {
-  "say": "Point at one.",
-  "from": "src",
-  "spoken": "Point at one."
- },
  "poison darts": {
   "say": "poison darts",
   "from": "src",
@@ -4198,6 +4273,11 @@
   "say": "Pour fatty acids into water and they make bubbles on their own: hollow balls, with a skin two molecules thick.",
   "from": "src",
   "spoken": "Pour fatty acids into water and they make bubbles on their own: hollow balls, with a skin two molecules thick."
+ },
+ "prefers-reduced-motion: reduce": {
+  "say": "(prefers-reduced-motion: reduce)",
+  "from": "src",
+  "spoken": "prefers-reduced-motion: reduce"
  },
  "press a key": {
   "say": "Press a key",
@@ -4354,11 +4434,6 @@
   "from": "src",
   "spoken": "Room for two parts in each cell."
  },
- "room: * of **": {
-  "say": "Room: * of **",
-  "from": "pattern",
-  "spoken": ""
- },
  "rooted to the sea floor": {
   "say": "Rooted to the sea floor",
   "from": "src",
@@ -4399,6 +4474,11 @@
   "from": "src",
   "spoken": "Second color"
  },
+ "see big hunters coming": {
+  "say": "See big hunters coming",
+  "from": "src",
+  "spoken": "See big hunters coming"
+ },
  "seeds from space": {
   "say": "Seeds from space",
   "from": "src",
@@ -4421,7 +4501,7 @@
  },
  "sex is older than animals: almost every complex cell alive can do it, so their common ancestor probably could, perhaps # million years ago or more": {
   "say": "Sex is older than animals: almost every complex cell alive can do it, so their common ancestor probably could, perhaps 1,800 million years ago or more.",
-  "from": "src",
+  "from": "walk#",
   "spoken": "Sex is older than animals: almost every complex cell alive can do it, so their common ancestor probably could, perhaps 1,800 million years ago or more."
  },
  "shaihuludia": {
@@ -4444,15 +4524,10 @@
   "from": "src",
   "spoken": "Shallow water"
  },
- "she stays: room for two more parts, two more lives, a little slower": {
-  "say": "She stays: room for two more parts, two more lives, a little slower.",
+ "she drifts off into the dark": {
+  "say": "She drifts off into the dark.",
   "from": "src",
-  "spoken": "She stays: room for two more parts, two more lives, a little slower."
- },
- "she swims off on her own": {
-  "say": "She swims off on her own.",
-  "from": "src",
-  "spoken": "She swims off on her own."
+  "spoken": "She drifts off into the dark."
  },
  "shook off a parasite": {
   "say": "Shook off a parasite",
@@ -4594,10 +4669,10 @@
   "from": "src",
   "spoken": "Something in this egg is different"
  },
- "something is built on it": {
-  "say": "Something is built on it",
+ "something is built on it: take that back first": {
+  "say": "Something is built on it: take that back first.",
   "from": "src",
-  "spoken": "Something is built on it"
+  "spoken": "Something is built on it: take that back first."
  },
  "something is looking for you": {
   "say": "Something is looking for you.",
@@ -4626,7 +4701,7 @@
  },
  "something you ate is still alive inside you": {
   "say": "Something you ate is still alive inside you",
-  "from": "src",
+  "from": "walk",
   "spoken": "Something you ate is still alive inside you"
  },
  "species taken": {
@@ -4709,10 +4784,15 @@
   "from": "src",
   "spoken": "Stay together"
  },
- "staying together": {
-  "say": "Staying together",
+ "stay together: room for two more parts, two more lives": {
+  "say": "Stay together: room for two more parts, two more lives",
   "from": "src",
-  "spoken": "Staying together"
+  "spoken": "Stay together: room for two more parts, two more lives"
+ },
+ "staying together": {
+  "say": "Staying together.",
+  "from": "src",
+  "spoken": "Staying together."
  },
  "sticky rays are long stiff spikes all around a cell": {
   "say": "Sticky rays are long stiff spikes all around a cell.",
@@ -4724,11 +4804,6 @@
   "from": "src",
   "spoken": "Sticky rays"
  },
- "still * short of *: you divide again.*": {
-  "say": "Still * short of *: you divide again.*",
-  "from": "pattern",
-  "spoken": "Still not enough, so you divide again."
- },
  "still swimming, * million years ago": {
   "say": "Still swimming, * million years ago",
   "from": "pattern",
@@ -4738,6 +4813,11 @@
   "say": "Stings, nibbles and poisons hurt you a fifth less.",
   "from": "src",
   "spoken": "Stings, nibbles and poisons hurt you a fifth less."
+ },
+ "stop a bite, stun the biter": {
+  "say": "Stop a bite, stun the biter",
+  "from": "src",
+  "spoken": "Stop a bite, stun the biter"
  },
  "straight out the other side": {
   "say": "Straight out the other side",
@@ -4779,6 +4859,11 @@
   "from": "src",
   "spoken": "Swallow a purple bacterium"
  },
+ "swallow one": {
+  "say": "Swallow one",
+  "from": "src",
+  "spoken": "Swallow one"
+ },
  "swallow what is smaller than you": {
   "say": "Swallow what is smaller than you.",
   "from": "src",
@@ -4809,6 +4894,11 @@
   "from": "src",
   "spoken": "Swift cell"
  },
+ "swim any way, turn on the spot": {
+  "say": "Swim any way, turn on the spot",
+  "from": "src",
+  "spoken": "Swim any way, turn on the spot"
+ },
  "swim away from it": {
   "say": "Swim away from it!",
   "from": "src",
@@ -4823,6 +4913,11 @@
   "say": "Swim away to let go.",
   "from": "src",
   "spoken": "Swim away to let go."
+ },
+ "swim into her before she drifts away": {
+  "say": "Swim into her before she drifts away.",
+  "from": "src",
+  "spoken": "Swim into her before she drifts away."
  },
  "swim into the glowing purple bacteria to eat them": {
   "say": "Swim into the glowing purple bacteria to eat them.",
@@ -4864,10 +4959,10 @@
   "from": "src",
   "spoken": "Swim up."
  },
- "take back": {
-  "say": "Take back",
+ "take a part off, or keep your daughter for two more": {
+  "say": "Take a part off, or keep your daughter for two more.",
   "from": "src",
-  "spoken": "Take back"
+  "spoken": "Take a part off, or keep your daughter for two more."
  },
  "take something off first": {
   "say": "Take something off first.",
@@ -4878,6 +4973,16 @@
   "say": "Takes off your *",
   "from": "pattern",
   "spoken": "This takes off a part you already have."
+ },
+ "tap a part to put it on or take it off": {
+  "say": "Tap a part to put it on or take it off.",
+  "from": "src",
+  "spoken": "Tap a part to put it on or take it off."
+ },
+ "tap an organelle to grow it": {
+  "say": "Tap an organelle to grow it.",
+  "from": "src",
+  "spoken": "Tap an organelle to grow it."
  },
  "tap the right one": {
   "say": "Tap the right one.",
@@ -5099,6 +5204,11 @@
   "from": "src",
   "spoken": "The Coleps run from you."
  },
+ "the colony is one cell smaller": {
+  "say": "The colony is one cell smaller.",
+  "from": "src",
+  "spoken": "The colony is one cell smaller."
+ },
  "the crack closes in # seconds": {
   "say": "The crack closes in 30 seconds.",
   "from": "src",
@@ -5128,6 +5238,11 @@
   "say": "The first change",
   "from": "src",
   "spoken": "The first change"
+ },
+ "the first chloroplast settled in at *": {
+  "say": "The first chloroplast settled in at *.",
+  "from": "pattern",
+  "spoken": "The first chloroplast settled in."
  },
  "the first mitochondrion": {
   "say": "The first mitochondrion",
@@ -5309,6 +5424,11 @@
   "from": "src",
   "spoken": "The light is going"
  },
+ "the line fused at * cells": {
+  "say": "The line fused at * cells.",
+  "from": "pattern",
+  "spoken": "The line fused together."
+ },
  "the murchison meteorite fell in australia in #": {
   "say": "The Murchison meteorite fell in Australia in 1969.",
   "from": "src",
@@ -5363,11 +5483,6 @@
   "say": "The pallium can spread over a chain of diatoms many times the dinoflagellate's own size.",
   "from": "src",
   "spoken": "The pallium can spread over a chain of diatoms many times the dinoflagellate's own size."
- },
- "the parts inside a cell, each with its job": {
-  "say": "the parts inside a cell, each with its job",
-  "from": "src",
-  "spoken": "the parts inside a cell, each with its job"
  },
  "the parts you found go on there": {
   "say": "The parts you found go on there.",
@@ -5491,7 +5606,7 @@
  },
  "the third purple bacterium you ate was not digested": {
   "say": "The third purple bacterium you ate was not digested.",
-  "from": "src",
+  "from": "walk",
   "spoken": "The third purple bacterium you ate was not digested."
  },
  "the tides carry you: you get your breath back much sooner": {
@@ -5538,11 +5653,6 @@
   "say": "Their armour is too hard to bite, and they nibble at you.",
   "from": "src",
   "spoken": "Their armour is too hard to bite, and they nibble at you."
- },
- "their genes: eat paramecia, * of # *": {
-  "say": "Their genes: eat Paramecia, * of 3 *",
-  "from": "pattern",
-  "spoken": "To get their genes, eat three Paramecia."
  },
  "then the sea cooled, and cleared, and filled with plankton as it had never been filled before": {
   "say": "Then the sea cooled, and cleared, and filled with plankton as it had never been filled before.",
@@ -5676,7 +5786,7 @@
  },
  "this happened, probably once, perhaps two billion years ago": {
   "say": "This happened, probably once, perhaps two billion years ago.",
-  "from": "src",
+  "from": "walk",
   "spoken": "This happened, probably once, perhaps two billion years ago."
  },
  "this is one guess, and the game tells you where it guesses": {
@@ -5693,11 +5803,6 @@
   "say": "This is the last",
   "from": "src",
   "spoken": "This is the last"
- },
- "this is your last division alone: after it a cell of your kind comes anyway": {
-  "say": "(This is your last division alone: after it a cell of your kind comes anyway.)",
-  "from": "src",
-  "spoken": "This is your last division alone: after it a cell of your kind comes anyway."
  },
  "this one has *": {
   "say": "This one has *.",
@@ -5809,11 +5914,6 @@
   "from": "src",
   "spoken": "Touched by a hunter, it fires them: each springs out into a long thread in a few thousandths of a second."
  },
- "trade the whip for cilia": {
-  "say": "Trade the whip for cilia",
-  "from": "src",
-  "spoken": "Trade the whip for cilia"
- },
  "turn on the thing that chases you, and meet its mouth at a dash with a weapon or spines in front, three times": {
   "say": "Turn on the thing that chases you, and meet its mouth at a dash with a weapon or spines in front, three times.",
   "from": "src",
@@ -5843,11 +5943,6 @@
   "say": "Two cells, one: half of you, half of it.",
   "from": "src",
   "spoken": "Two cells, one: half of you, half of it."
- },
- "two cells": {
-  "say": "Two cells!",
-  "from": "src",
-  "spoken": "Two cells!"
  },
  "two feelers taste the water: arrows at the edge point to the cells whose genes you still need": {
   "say": "Two feelers taste the water: arrows at the edge point to the cells whose genes you still need.",
@@ -5886,7 +5981,7 @@
  },
  "until now you split, and every daughter was a copy": {
   "say": "Until now you split, and every daughter was a copy.",
-  "from": "src",
+  "from": "walk",
   "spoken": "Until now you split, and every daughter was a copy."
  },
  "unused too long, your line has lost: *": {
@@ -5903,6 +5998,11 @@
   "say": "Walks or crawls",
   "from": "src",
   "spoken": "Walks or crawls"
+ },
+ "wall first": {
+  "say": "Wall first",
+  "from": "src",
+  "spoken": "Wall first"
  },
  "waptia": {
   "say": "Waptia.",
@@ -6274,11 +6374,6 @@
   "from": "src",
   "spoken": "With any of these:"
  },
- "with her your colony is big enough: a cell of your own kind will come, and the first sex": {
-  "say": "With her your colony is big enough: a cell of your own kind will come, and the first sex.",
-  "from": "src",
-  "spoken": "With her your colony is big enough: a cell of your own kind will come, and the first sex."
- },
  "with what you wear": {
   "say": "With what you wear:",
   "from": "src",
@@ -6318,6 +6413,11 @@
   "say": "Works * times as hard as a small one.",
   "from": "pattern",
   "spoken": "It works harder than a small one."
+ },
+ "wrap and swallow big cells": {
+  "say": "Wrap and swallow big cells",
+  "from": "src",
+  "spoken": "Wrap and swallow big cells"
  },
  "write it in dna": {
   "say": "Write it in DNA",
@@ -6841,7 +6941,7 @@
  },
  "you fused with a cell of your own kind: each of you gave half its genes, and the new cell is a mix of both, like neither parent": {
   "say": "You fused with a cell of your own kind: each of you gave half its genes, and the new cell is a mix of both, like neither parent.",
-  "from": "src",
+  "from": "walk",
   "spoken": "You fused with a cell of your own kind: each of you gave half its genes, and the new cell is a mix of both, like neither parent."
  },
  "you got * by eating *": {
@@ -7464,11 +7564,6 @@
   "from": "src",
   "spoken": "Your chemistry turns over on its own: you feed a little all the time."
  },
- "your colony": {
-  "say": "Your colony",
-  "from": "src",
-  "spoken": "Your colony"
- },
  "your darts hit much harder": {
   "say": "Your darts hit much harder.",
   "from": "src",
@@ -7478,11 +7573,6 @@
   "say": "Your darts reload faster and reach farther.",
   "from": "src",
   "spoken": "Your darts reload faster and reach farther."
- },
- "your daughter gets what you build and fit now": {
-  "say": "Your daughter gets what you build and fit now.",
-  "from": "src",
-  "spoken": "Your daughter gets what you build and fit now."
  },
  "your dna is kept": {
   "say": "Your DNA is kept.",
@@ -7516,7 +7606,7 @@
  },
  "your line goes on to the cambrian": {
   "say": "Your line goes on to the Cambrian.",
-  "from": "src",
+  "from": "walk",
   "spoken": "Your line goes on to the Cambrian."
  },
  "your line grazes the light's green, or carries algae inside it": {
