@@ -62,6 +62,8 @@ How the page is filled, reviewed and published, with every trap met so far: `C:\
   the cell stage. Added the FIRST, THE CELL section to the long description and four cell-stage screenshots, real 1920x1080 frames from
   build e65be154: 14-cell-stentor, 15-cell-swan, 16-cell-coleps, 17-cell-sun (sha1 67e87bf5, c3a39b69, d3767902, 0ebf46b3).
 
+- Dec 23 2026 (round 56): the FIRST, THE CELL section now ends with the crown carrying into the Cambrian, and a paragraph that either stage can be played on its own as a roguelite (cells to start as, waters, the Cambrian ladder). Updated in Steamworks the same day.
+
 ## Basic info
 
 - Developer / publisher: The Pragmatist Foundation. Type: Game. Not free. Release date: "Coming soon".
@@ -83,7 +85,9 @@ Every claim here is in the game today. Nothing planned is mentioned.
 Before dinosaurs, before fish with bones, before anything had walked on land, animals invented eyes, jaws, armor and the chase. You are one of them.
 
 [h2]FIRST, THE CELL[/h2]
-Go back before animals. Pick one of ten real ideas of how life began, then live as a single cell in a drop of water, 1,800 million years ago. Swallow what is smaller than you and take genes from what you eat: cilia from a Paramecium, a whip from Euglena, false feet from an amoeba. Grow and divide. Hunter cells come up from below, each beaten its own way: make the swan cell miss and bite its neck, tear free of the sun cell's sticky rays, outgrow the armoured Coleps and run them down. At the last division a giant Stentor rises, sucking the water into its mouth. Bring it down for DNA to carry into the Cambrian.
+Go back before animals. Pick one of ten real ideas of how life began, then live as a single cell in a drop of water, 1,800 million years ago. Swallow what is smaller than you and take genes from what you eat: cilia from a Paramecium, a whip from Euglena, false feet from an amoeba. Grow and divide. Hunter cells come up from below, each beaten its own way: make the swan cell miss and bite its neck, tear free of the sun cell's sticky rays, outgrow the armoured Coleps and run them down. At the last division a giant Stentor rises, sucking the water into its mouth. Bring it down and its crown goes with you into the Cambrian, where the first hunters run from you.
+
+Love one stage more than the other? Play either on its own. The cell is a roguelite of its own: seven cells to start as, each won by a deed, and six waters to go down through, each harder than the last, down to one where a single burst ends the run. The Cambrian alone has its own ladder, 27 animals to open and 74 mutations to find.
 
 [h2]EAT, KILL, STEAL[/h2]
 Begin as one of nine real animals, 5 millimetres long: a carnivore, a herbivore or an omnivore. Eighteen more open as you eat them. Swim with the mouse, dash to strike or escape. Kill something with spines and spines are yours to grow.
