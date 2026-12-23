@@ -107,3 +107,36 @@ test('round 51: each division a new threat: ahead, a bigger one behind, two from
   assert.ok(seen[1].r > seen[0].r && seen[3].r > 2.2, 'bigger, then the giant: ' + seen.map((q) => q.r.toFixed(2)).join(' '));
   assert.deepEqual(seen.map((q) => q.boss), [false, false, false, true]);
 });
+
+test('round 52: the pair at the third division come up on opposite sides of you, mouths toward you', () => {
+  const d = new Deep(1); d.calm = 0; d.time = 30; d.nextCarcass = 1e9; d.nextGiant = 1e9; d.div = 2; d.me.a = 0; d.me.got = d.need * 0.35; d.me.r = d.base * 1.21; d.things = [];
+  for (let i = 0; i < 30 * 6 && !(d.risers.length === 2 && d.risers.every((R) => R.phase === 'up')); i++) { d.things = d.things.filter((t) => d.risers.some((R) => R.id === t.id)); d.me.hp = d.me.max; d.step(1 / 30, { dx: 0.6, dy: 0.3, dash: false }); d.evs = []; }
+  const up = d.risers.map((R) => d.things.find((q) => q.id === R.id)!).filter(Boolean); assert.equal(up.length, 2, 'both up');
+  const a = up.map((t) => Math.atan2(t.y - d.me.y, t.x - d.me.x)), gap = Math.abs(((a[0] - a[1]) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
+  assert.ok(gap > 2.6, 'on opposite sides of you: ' + gap.toFixed(2) + ' rad apart');
+  for (const t of up) { const toMe = Math.atan2(d.me.y - t.y, d.me.x - t.x), off = Math.abs(((t.a - toMe) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI); assert.ok(off < 0.5, 'mouth toward you'); }
+});
+
+test('round 52: the giant dies and the turn comes: you swell, they all run, you eat them, and only then can you join a cell', () => {
+  const d = new Deep(1); d.calm = 0; d.time = 30; d.nextCarcass = 1e9; d.nextGiant = 1e9; d.div = 4; d.open = true; d.things = []; const evs: string[] = [];
+  const g = { id: 77, k: 'didi', x: d.me.x + 200, y: d.me.y, vx: 0, vy: 0, a: 0, r: d.base * 3.6, hp: 0, t: 0, got: 0, stuck: false, c: 0, riser: true, boss: true } as Thing;
+  const kin = { id: 78, k: 'kin', x: d.me.x, y: d.me.y + d.me.r + 10, vx: 0, vy: 0, a: 0, r: d.me.r, hp: 1, t: 0, got: 0, stuck: false, c: 0 } as Thing; d.things.push(kin);
+  const r0 = d.me.r; d.kill(g); assert.ok(d.lapT > 15, 'the lap starts'); assert.equal(d.things.filter((t) => t.lapper).length, 10, 'ten hunters around you');
+  const tick = (n: number, chase = false) => { for (let i = 0; i < n; i++) { const me = d.me, q = chase ? d.things.filter((t) => t.lapper && t.hp > 0).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] : null, a = q ? Math.atan2(q.y - me.y, q.x - me.x) : 0;
+    me.hp = me.max; d.step(1 / 30, q ? { dx: Math.cos(a), dy: Math.sin(a), dash: false } : { dx: 0, dy: 0, dash: false }); evs.push(...d.evs.map((e) => e.k)); d.evs = []; } };
+  tick(30 * 2, true); assert.ok(d.me.r > r0 * 1.8, 'you swell to full size: ' + (d.me.r / r0).toFixed(2)); assert.ok(d.zoom < 0.9, 'the camera pulls out'); assert.ok(!d.ending, 'touching your kin does not end it during the lap');
+  const near = d.things.filter((t) => t.lapper && t.hp > 0).map((t) => Math.hypot(t.x - d.me.x, t.y - d.me.y));
+  tick(30 * 14, true); assert.ok(d.lapAte >= 4, 'chased, you eat several: ' + d.lapAte); assert.ok(evs.includes('kill'));
+  tick(30 * 4); assert.equal(d.lapT, 0); assert.ok(evs.includes('lapEnd')); assert.ok(!d.things.some((t) => t.lapper && t.hp > 0), 'the rest are gone'); assert.ok(near.length > 0);
+  d.things.push({ ...kin, id: 79, x: d.me.x, y: d.me.y + d.me.r + kin.r, vx: 0, vy: 0 }); tick(30 * 6); assert.ok(d.ending > 0 || d.stage !== 1, 'now joining a cell ends the stage');
+});
+
+test('round 52: a daughter torn away is remembered: the next one carries a scar', () => {
+  const d = new Deep(1); d.calm = 0; d.time = 30; d.nextCarcass = 1e9; d.nextGiant = 1e9; const evs: string[] = [];
+  const t = { id: 70, k: 'didi', x: d.me.x + 50, y: d.me.y, vx: 0, vy: 0, a: Math.PI, r: d.base * 2, hp: 6, t: 0, got: 0, stuck: false, c: 0, riser: true } as Thing; d.things = [t];
+  d.torn(t); assert.ok(d.scar); d.things = []; d.risers = [];
+  d.feed(d.need, false); evs.push(...d.evs.map((e) => e.k)); d.evs = []; assert.ok(evs.includes('scar'), 'told');
+  const s = d.things.find((q) => q.k === 'kin' && q.scar); assert.ok(s, 'a scarred daughter by you');
+  if (d.fit) d.autoFit(); for (let i = 0; i < 30 * 5; i++) { d.me.hp = d.me.max; d.step(1 / 30, { dx: 0, dy: 0, dash: false }); d.evs = []; }
+  assert.ok(s!.hp > 0 && Math.hypot(s!.x - d.me.x, s!.y - d.me.y) < 600, 'she stays by you a while, so you see her');
+});

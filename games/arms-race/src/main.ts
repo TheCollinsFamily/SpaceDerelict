@@ -157,7 +157,42 @@ function pickOrigin() {
 /** Round 39 (Collins: "unlockable things you can pick between and configer on cell division"): the cell divides and the daughter is fitted.
  *  The parts whose genes you have taken by eating are cards with their picture; a tap puts one on or takes it off, the cell is drawn as it
  *  will be, and staying together makes room for two more. Parts not yet taken show what to eat for them. */
+/** Round 52: on the children's tablets the division is the reward, not a parts menu: the new part big and lit, the cell changing as it goes on
+ *  (a pop with no sound), and two words a 7-year-old can read. The cell is fitted the way a player who does not think about it would (Deep.autoFit).
+ *  The heading keeps "The cell divides: N of 4" (small) because the children's question hangs on it (src/kidsask.ts). */
+function kidsFit(d: Deep) {
+  if (!document.getElementById('kfit-css')) { const s = document.createElement('style'); s.id = 'kfit-css'; s.textContent = `
+    #deep-ui.kfit-on { background: radial-gradient(circle at 50% 45%, rgba(20,70,80,.96), rgba(2,10,14,.98) 70%); }
+    .kfit { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; gap: 6px; text-align: center; }
+    .kfit-h { font-size: 15px; opacity: .55; margin: 0; letter-spacing: .08em; text-transform: uppercase; }
+    .kfit-row { display: flex; align-items: center; justify-content: center; gap: 28px; }
+    .kfit-stage { position: relative; width: min(46vh, 420px); height: min(46vh, 420px); }
+    .kfit-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .kfit-rays { position: absolute; inset: -18%; border-radius: 50%; background: repeating-conic-gradient(rgba(255,222,130,.28) 0 7deg, transparent 7deg 22deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: kfitspin 14s linear infinite, kfitin .5s .7s both; }
+    .kfit-badge { position: relative; width: min(30vh, 260px); height: min(30vh, 260px); border-radius: 50%; box-shadow: 0 0 60px 18px rgba(255,214,110,.55), inset 0 0 40px rgba(255,236,170,.5); border: 6px solid #ffd56a; animation: kfitpop .7s .7s cubic-bezier(.2,1.8,.4,1) both; overflow: hidden; }
+    .kfit-badge canvas { width: 100%; height: 100%; display: block; }
+    .kfit-w { font-size: min(11vh, 84px); font-weight: 800; color: #ffe9a0; text-shadow: 0 0 24px rgba(255,200,90,.9), 0 4px 0 #6a4a10; margin: 4px 0; animation: kfitpop .6s 1s cubic-bezier(.2,1.8,.4,1) both; }
+    .kfit-go { font-size: 40px !important; padding: 14px 64px !important; border-radius: 40px !important; animation: kfitin .4s 1.6s both; }
+    @keyframes kfitpop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes kfitin { 0% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes kfitspin { to { transform: rotate(360deg); } }`; document.head.appendChild(s); }
+  const k0 = d.fresh.find((k) => d.ulv[k]) ?? null, word = k0 ? cellPart(k0).split(' ').pop()!.toLowerCase() : '', two = k0 ? `New ${word}!` : 'Two cells!';
+  const before = new Set<DeepPart>(INVENT[1].map((i) => i.key).filter((k) => d.has.has(k))), after = new Set<DeepPart>([...before, ...(k0 ? [k0] : [])]), lvs = { ...d.ulv } as Partial<Record<DeepPart, number>>;
+  deepShow(`<div class="kfit"><h2 class="kfit-h">The cell divides: ${d.div} of ${d.divs}</h2><div class="kfit-row"><div class="kfit-stage"><div class="kfit-rays"></div><canvas id="kfit-cv" width="520" height="520"></canvas></div>${k0 ? '<div class="kfit-badge"><canvas id="kfit-part" width="300" height="300"></canvas></div>' : ''}</div><p class="kfit-w">${two}</p><nav><button id="dg-on" class="main kfit-go">Go!</button></nav></div>`, (el) => {
+    el.classList.add('kfit-on'); const ui = dui(); ui.classList.add('kfit-on');
+    const cv = el.querySelector('#kfit-cv') as HTMLCanvasElement, x = cv.getContext('2d')!, v = new DeepView(cv, x), t0 = performance.now();
+    const pcv = el.querySelector('#kfit-part') as HTMLCanvasElement | null; if (pcv && k0) { const px = pcv.getContext('2d')!, pv = new DeepView(pcv, px), g = px.createRadialGradient(150, 150, 0, 150, 150, 160); g.addColorStop(0, '#fff6c8'); g.addColorStop(0.35, '#3a8a8a'); g.addColorStop(1, '#06222a'); px.fillStyle = g; px.fillRect(0, 0, 300, 300); pv.mini(d, new Set([k0]), { [k0]: lvs[k0] }, 150, 150, 92); }
+    const frame = () => { if (!cv.isConnected) return; const s = (performance.now() - t0) / 1000, popT = 0.7, on = s >= popT, k = on ? Math.min(1, (s - popT) / 0.5) : 0;
+      x.clearRect(0, 0, 520, 520); const bounce = on ? 1 + 0.18 * Math.sin(k * Math.PI) * (1 - k * 0.5) : 1, n = d.cells;
+      x.save(); x.translate(260, 260); x.scale(bounce, bounce); x.translate(-260, -260); v.mini(d, on ? after : before, lvs, 260, 260, n > 1 ? 120 : 150, n); x.restore();
+      if (on && k < 1) { /* the pop: a white ring bursting out, sparks, no sound */ x.save(); x.globalAlpha = 1 - k; x.strokeStyle = '#fff3c0'; x.lineWidth = 18 * (1 - k) + 2; x.beginPath(); x.arc(260, 260, 150 + 120 * k, 0, Math.PI * 2); x.stroke(); x.fillStyle = '#ffe08a'; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, q = 170 + 90 * k; x.beginPath(); x.arc(260 + Math.cos(a) * q, 260 + Math.sin(a) * q, 9 * (1 - k) + 2, 0, Math.PI * 2); x.fill(); } x.restore(); }
+      requestAnimationFrame(frame); };
+    frame();
+    (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { const cells = d.cells; d.autoFit(); if (d.cells === cells) dview!.leave(d, ['Your sister']); ui.classList.remove('kfit-on'); deepHide(); };
+  });
+}
 function fitScreen(d: Deep) {
+  if (KIDS) { kidsFit(d); return; }
   const all = d.unlocked, lvs = Object.fromEntries(all.map((k) => [k, d.ulv[k]!])) as Partial<Record<DeepPart, number>>, src = (k: DeepPart) => SOURCE[(Object.keys(SOURCE) as Kind[]).find((q) => SOURCE[q]!.gives.includes(k))!]!;
   const sel = new Set<DeepPart>(all.filter((k) => d.has.has(k))); let colony = false; const room = () => d.room + (colony ? 2 : 0); for (const k of d.fresh) if (sel.size < room() && !rivals(k).some((x) => sel.has(x))) sel.add(k);
   const locked = (Object.keys(SOURCE) as Kind[]).map((q) => ({ q, n: d.next(q) })).filter(({ n }) => n && !d.ulv[n.k]);
@@ -229,7 +264,9 @@ function deepHappen(e: DeepEv) {
     case 'made': dview!.tell(e.boss ? 'Two of you against the giant. It runs! Bite it from behind!' : 'Now there are two of you, and it runs. Bite it from behind!', 3); break;
     case 'torn': sfx.eat(3); dview!.tell('It tore away your other half, and the food you stored. Eat, and split again.', 4); break;
     case 'escaped': dview!.tell('It got away this time.', 2.5); break;
-    case 'revenge': sfx.eat(3); dview!.tell(e.boss ? 'You and your daughter brought down the giant. Nothing in this water hunts you now.' : 'The thing that hunted you is your food now.', 4); break;
+    /* round 52 */ case 'lapEnd': dview!.tell(e.n > 0 ? `You ate ${e.n} of them! Now find a cell like you, and join it.` : 'Now find a cell like you, and join it.', 4); break;
+    case 'scar': dview!.tell('Your new daughter has a scar, from the one that was taken.', 3.5); break;
+    case 'revenge': sfx.eat(3); dview!.tell(e.boss ? 'You brought down the giant! Now you are the biggest thing here, and they all run from you. Catch them!' : 'The thing that hunted you is your food now.', 4); break;
     case 'grown': { const names = e.fits.map((k) => SOURCE[k]?.many).filter(Boolean); const rise = told48.has('rise') ? '' : ' What swam below you is your size now, and bigger things are already down there.'; told48.add('rise'); dview!.tell((names.length ? `You came out of it bigger. ${names.join(' and ')} fit in you now.` : 'You came out of it bigger.') + rise, 5); break; }
     case 'fuse': sfx.open(); dview!.tell('Two cells, one: half of you, half of it.', 4); break;
   }
