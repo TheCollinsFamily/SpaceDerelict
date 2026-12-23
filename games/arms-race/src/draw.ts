@@ -18,9 +18,11 @@ export function pic(name: string): HTMLImageElement | null {
   let i = pics.get(name); if (!i) { i = new Image(); i.src = 'art/' + name + '.webp'; i.decode?.().catch(() => {}); pics.set(name, i); }
   return i.complete && i.naturalWidth ? i : null;
 }
-/** Fetches pictures and unpacks them, so that the first time one is drawn does not stop the game. */
-export function preload(names: string[]): Promise<void> {
-  return Promise.all([...new Set(names)].map((n) => { pic(n); return pics.get(n)!.decode().catch(() => {}); })).then(() => {});
+/** Fetches pictures and unpacks them, so that the first time one is drawn does not stop the game. Round 57: `each` is told after every
+ * picture is in (how many, of how many), for the loading screen's bar. */
+export function preload(names: string[], each?: (done: number, all: number) => void): Promise<void> {
+  const list = [...new Set(names)]; let done = 0;
+  return Promise.all(list.map((n) => { pic(n); return pics.get(n)!.decode().catch(() => {}).then(() => { each?.(++done, list.length); }); })).then(() => {});
 }
 /** Pictures every sea uses. */
 export const COMMON = ['f_algae', 'f_algae2', 'f_toxic', 'f_plankton', 'f_plankton2', 'f_mat', 'f_meat', 'f_meat2', 'u_puff', 'u_ice'];
