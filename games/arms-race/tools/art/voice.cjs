@@ -358,7 +358,7 @@ async function readLines() {
   for (const [k, v] of all) {
     const o = old[k], fills = k.includes('*') || v.from === 'walk#';
     if (o && (o.fixed || o.say === v.say || fills && o.spoken !== undefined && o.say.replace(/\d[\d,]*/g, '#') === v.say.replace(/\d[\d,]*/g, '#'))) out[k] = { ...o, say: o.fixed ? o.say : v.say, from: v.from };
-    else if (!fills) out[k] = { say: v.say, from: v.from, spoken: v.say };
+    else if (!fills) out[k] = { say: v.say, from: v.from, spoken: v.say.replace(/^\(\s*(.*?)\s*\)([.!?]?)$/, '$1$2') };
     else { out[k] = { say: v.say, from: v.from }; ask.push(k); }
   }
   // Chunks of 40, every chunk at once.
@@ -389,7 +389,7 @@ async function hear(l) {
   for (let i = 0; i < 3; i++) {
     try {
       const r = await fetch(API + '/api/audio/transcribe', { method: 'POST', headers: { 'X-API-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ audioBase64: fs.readFileSync(mp3).toString('base64'), language: 'en' }) });
-      const j = await r.json(); if (r.ok) { spent.stt += j.tokensBilled ?? 0; const w = (s) => (s.toLowerCase().match(/[a-z']+/g) ?? []).map((x) => x.replace(/'/g, '')); const want = w(l.text), got = new Set(w(j.text ?? '')); const heardN = w(j.text ?? '').length; /* the voice sometimes talks on about something else when given a few odd words: that is a miss */ return { text: j.text ?? '', score: heardN > want.length * 2 + 6 ? 0 : want.length ? want.filter((x) => got.has(x)).length / want.length : 1 }; }
+      const j = await r.json(); if (r.ok) { spent.stt += j.tokensBilled ?? 0; const w = (s) => (s.toLowerCase().match(/[a-z']+/g) ?? []).map((x) => x.replace(/'/g, '')); const want = w(l.text), got = new Set(w(j.text ?? '')); const heardN = w(j.text ?? '').length; /* the voice sometimes talks on about something else when given a few odd words: that is a miss */ return { text: j.text ?? '', runaway: heardN > want.length * 2 + 6, score: heardN > want.length * 2 + 6 ? 0 : want.length ? want.filter((x) => got.has(x)).length / want.length : 1 }; }
       console.log(`${l.name}: transcribe HTTP ${r.status}`);
     } catch (e) { console.log(`${l.name}: transcribe ${e.message}`); }
     await sleep(3000 * (i + 1));
@@ -423,7 +423,9 @@ if (require.main === module) (async () => {
       const mp3 = path.join(RAW, l.name + '.mp3');
       fs.writeFileSync(mp3, await speak(l)); spent.tts += l.text.length;
       let h = await hear(l);
-      if (h.score >= 0 && h.score < 0.8) { const two = mp3.replace(/\.mp3$/, '.take2.mp3'); fs.writeFileSync(two, await speak(l)); spent.tts += l.text.length; const h2 = await hear(l, two); if (h2.score > h.score) { h = h2; fs.renameSync(two, mp3); } else fs.unlinkSync(two); }
+      // Up to two more takes while under 80% is heard; the best is kept. A take where the voice talked on about something else is never kept.
+      for (let take = 2; take <= 3 && h.score >= 0 && h.score < 0.8; take++) { const two = mp3.replace(/\.mp3$/, '.take.mp3'); fs.writeFileSync(two, await speak(l)); spent.tts += l.text.length; const h2 = await hear(l, two); if (h2.score > h.score || h.runaway && !h2.runaway) { h = h2; fs.renameSync(two, mp3); } else fs.unlinkSync(two); }
+      if (h.runaway) throw new Error(l.name + ': the voice said something else in every take: "' + l.text + '"');
       if (h.score >= 0 && h.score < 0.8) deaf.push(`${l.name} (${Math.round(h.score * 100)}%): asked "${l.text}" heard "${h.text}"`);
       encode(mp3, path.join(OUT, l.name + '.webm'));
       made[l.name] = hash(l.text); ok++;
