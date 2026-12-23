@@ -59,6 +59,7 @@ const mine = () => { sim.hands = true; sim.shut = new Set(shutParts(meta.batches
 type Mode = 'age' | 'deep' | 'ask' | 'draft' | 'grave' | 'lines' | 'film' | 'fork' | 'title' | 'start' | 'play' | 'edit' | 'pause' | 'log' | 'set' | 'end' | 'card';
 /** The bot that plays inside armsrace.step(n, true), for the walk's played lineage (round 37). */
 let stepBot: Bot | null = null;
+let trophyNow = false; /* round 54 */
 let mode: Mode = 'title', sim = demo(), bot: Bot | null = new Bot(), before: Mode = 'title', acc = 0, last = 0, saveT = 0, hinted = new Set<string>(), binding: Action | null = null, speed = 1, /** A dodge slows the water for an instant. */ slowT = 0;
 const mouse = { x: 0, y: 0, l: false, r: false, used: false }, down = new Set<string>(); let dashQ = false, shockQ = false, leftQ = false;
 function demo() {
@@ -239,7 +240,7 @@ function deepFrame(dt: number) {
 function deepHappen(e: DeepEv) {
   const sfx = au.sfx; dview!.hear(e);
   switch (e.k) {
-    case 'kill': sfx.eat(5); dview!.tell('You got behind a hunter and ate it. Its insides spill out: eat them.', 3); break;
+    case 'kill': sfx.eat(5); if (trophyNow) { trophyNow = false; break; } dview!.tell('You got behind a hunter and ate it. Its insides spill out: eat them.', 3); break;
     case 'eat': if (Math.random() < 0.35) sfx.eat(Math.floor(Math.random() * 6)); break;
     case 'hurt': sfx.hurt(); break; case 'shake': sfx.dash(); dview!.tell(e.n > 1 ? `Shook off ${e.n} parasites` : 'Shook off a parasite', 2); break;
     case 'dying': sfx.die(); dview!.tell('Your skin burst! A copy of you drifts on, far from here, with half of what it had.', 5); break;
@@ -250,7 +251,7 @@ function deepHappen(e: DeepEv) {
     case 'merge': sfx.open(); dview!.tell('The third one did not die. It lives inside you.', 5); break;
     case 'colony': sfx.open(); dview!.tell('The daughters stay together.', 4); break;
     /* Round 42: the science said at the moment you do it, once each, in a kid's words */
-    case 'vacuole': if (e.first) dview!.tell('Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.', 4.5); break;
+    case 'vacuole': if (e.first) { const vl = () => dview!.tell('Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.', 4.5); /* round 54: never over a payoff line still being read (it hid "You outgrew the Coleps!") */ if (dview!.sayT > 1.5) setTimeout(vl, dview!.sayT * 1000 / Math.max(0.25, speed)); else vl(); } break;
     case 'digested': if (e.first) dview!.tell('Digested. Only now does it feed you: watch the bar.', 4); break;
     case 'full': dview!.tell('Full. Your food vacuoles are still digesting.', 2); break;
     case 'loom': if (!loomTold) { loomTold = true; dview!.tell('Something big has noticed you.', 3); } break;
@@ -275,7 +276,7 @@ function deepHappen(e: DeepEv) {
     case 'vortex': if (e.first) dview!.tell('The giant Stentor! It sucks the water into its mouth. Its glowing foot is its weak spot: bite it there.', 4.5); else dview!.tell('Its crown is spinning! Swim away from its mouth!', 2.2); break;
     case 'dizzy': dview!.tell('It is dizzy! Get to its glowing foot and bite!', 2.2); break;
     case 'closecall': sfx.dodge(); dview!.tell('Close! You slipped out of its mouth.', 2.5); break;
-    case 'trophy': sfx.grow(); dview!.tell(`You brought down the Stentor! ${e.dna} DNA, to take into the Cambrian.`, 4); break;
+    case 'trophy': sfx.grow(); trophyNow = true; /* the kill line that follows it in the same step stays quiet */ dview!.tell(`You brought down the Stentor! ${e.dna} DNA, to take into the Cambrian.`, 4); break;
     case 'lastpip': sfx.alarm(); dview!.tell('One life left! Get away!', 2.5); break;
     case 'pipsafe': sfx.find(); dview!.tell('That was close! You got away with your last life.', 3); break;
     /* round 53: the first of each new hunter you meet is named, with how to beat it */
