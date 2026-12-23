@@ -1,0 +1,61 @@
+/** Round 56 (Collins, Dec 23 2026: "making the start to the cell stage only or the cambrien stage only work as the own stand alone
+ *  rouglites with unlocks and the like for people who strongly prefer one stage ... and for the way they display and work on the
+ *  mudpuppy os"). The cell stage played on its own is a run: you pick a cell to start as (each one opened by a deed in the cell stage),
+ *  and how deep the water is (finish on a water to open the next one down). The record of it is kept in the game's meta, for good. */
+import type { Deep } from './deep';
+
+export type StrainKey = 'plain' | 'crowned' | 'armoured' | 'swift' | 'sunproof' | 'hunter' | 'quick';
+export type CellDeedKey = 'stentor' | 'coleps' | 'neck' | 'torefree' | 'kills' | 'runs';
+export interface Strain { key: StrainKey; name: string; gift: string; cost: string; color: string; deed?: { k: CellDeedKey; n: number; text: string } }
+export const STRAINS: Strain[] = [
+  { key: 'plain', name: 'Plain cell', gift: 'Nothing to start with: everything is still to win.', cost: '', color: '#7fd8d0' },
+  { key: 'crowned', name: 'Crowned cell', gift: 'You start half way to your first division, with one more life.', cost: 'None: it is the Stentor\u2019s prize.', color: '#ffd36e', deed: { k: 'stentor', n: 1, text: 'Bring down the giant Stentor' } },
+  { key: 'armoured', name: 'Armoured cell', gift: 'Coleps bites do half.', cost: 'You swim a little slower.', color: '#c9a36a', deed: { k: 'coleps', n: 4, text: 'Outgrow a pack of Coleps 4 times' } },
+  { key: 'swift', name: 'Swift cell', gift: 'You start with cilia.', cost: 'One less life.', color: '#9fe39a', deed: { k: 'neck', n: 8, text: 'Make a swan cell miss 8 times' } },
+  { key: 'sunproof', name: 'Sun-proof cell', gift: 'A sun cell\u2019s rays cannot hold you.', cost: 'One less life.', color: '#ffb86b', deed: { k: 'torefree', n: 5, text: 'Tear free of a sun cell 5 times' } },
+  { key: 'hunter', name: 'Hunter cell', gift: 'You start with darts.', cost: 'Your first division needs a fifth more food.', color: '#ff9a8a', deed: { k: 'kills', n: 12, text: 'Eat 12 hunters from behind' } },
+  { key: 'quick', name: 'Quick cell', gift: 'Every division needs a fifth less food.', cost: 'One less life.', color: '#b9a6ff', deed: { k: 'runs', n: 3, text: 'Finish 3 cell runs' } },
+];
+export const STRAIN = Object.fromEntries(STRAINS.map((s) => [s.key, s])) as Record<StrainKey, Strain>;
+
+/** How deep the water is: each one has its own rule and everything above it. Finish a run on the deepest open water to open the next. */
+export const WATERS = [
+  { name: 'Shallow water', rule: 'As it always was.' },
+  { name: 'Busy water', rule: 'Bites on you hurt half again as much.' },
+  { name: 'The angry giant', rule: 'The Stentor is angry from the first time it rises.' },
+  { name: 'Thin water', rule: 'Every division needs a quarter more food.' },
+  { name: 'Three lives', rule: 'You have three lives at most.' },
+  { name: 'One copy', rule: 'Burst once and the run is over.' },
+] as const;
+
+export interface CellMeta { runs: number; wins: number; deeds: Partial<Record<CellDeedKey, number>>; open: StrainKey[]; top: number; best: Record<number, number>; last?: StrainKey; level?: number }
+export const newCellMeta = (): CellMeta => ({ runs: 0, wins: 0, deeds: {}, open: ['plain'], top: 0, best: {} });
+export const isOpen = (m: CellMeta, k: StrainKey) => k === 'plain' || m.open.includes(k);
+export const progress = (m: CellMeta, s: Strain) => (s.deed ? Math.min(s.deed.n, Math.floor(m.deeds[s.deed.k] ?? 0)) : 0);
+
+/** Counts a deed; returns the cells it opened. */
+export function countDeed(m: CellMeta, k: CellDeedKey, n = 1): Strain[] {
+  m.deeds[k] = (m.deeds[k] ?? 0) + n; const got: Strain[] = [];
+  for (const s of STRAINS) if (s.deed && s.deed.k === k && !isOpen(m, s.key) && (m.deeds[k] ?? 0) >= s.deed.n) { m.open.push(s.key); got.push(s); }
+  return got;
+}
+/** The shut cell nearest to opening, to show as what is next. */
+export const nextStrain = (m: CellMeta) => STRAINS.filter((s) => s.deed && !isOpen(m, s.key)).sort((a, b) => progress(m, b) / b.deed!.n - progress(m, a) / a.deed!.n)[0];
+
+/** Sets a fresh cell-stage Deep up as this run's cell, in this water. */
+export function startRun(d: Deep, strain: StrainKey, water: number) {
+  d.strain = strain; d.water = water; const me = d.me;
+  if (strain === 'crowned') { me.max += 1; me.got = d.need * 0.5; }
+  if (strain === 'swift') { d.ulv.cilia = Math.max(d.ulv.cilia ?? 0, 1); d.has.add('cilia'); d.lvs.cilia = d.ulv.cilia; me.max -= 1; }
+  if (strain === 'hunter') { d.ulv.darts = Math.max(d.ulv.darts ?? 0, 1); d.has.add('darts'); d.lvs.darts = d.ulv.darts; }
+  if (strain === 'sunproof' || strain === 'quick') me.max -= 1;
+  if (water >= 4) me.max = Math.min(me.max, 3);
+  me.hp = me.max;
+}
+/** A finished run (or a lost one, in the deepest water): counted into the record. What it opened comes back. */
+export function endRun(m: CellMeta, won: boolean, secs: number, water: number) {
+  m.runs++; let deeper = false, best = false; const opened: Strain[] = [];
+  if (won) { m.wins++; if (!(m.best[water] <= secs)) { m.best[water] = Math.round(secs); best = true; } if (water >= m.top && m.top < WATERS.length - 1) { m.top = water + 1; deeper = true; } opened.push(...countDeed(m, 'runs')); }
+  return { deeper, best, opened };
+}
+export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;

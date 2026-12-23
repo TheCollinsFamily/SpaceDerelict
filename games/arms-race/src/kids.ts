@@ -59,7 +59,7 @@ function setUp() {
     .kids:not(.sea) #title, .kids:not(.sea) #start, .kids:not(.sea) #hint, .kids:not(.sea) #hud, .kids:not(.sea) #pause, .kids #film span { display: none !important; }
     .kids.sea #title, .kids.sea #s-deep, .kids.sea #s-back, .kids.sea #p-quit, .kids.sea #t-quit { display: none !important; }
     .kids.sea button { min-height: 48px; touch-action: manipulation; }
-    .kids.sea .plan.shut, .kids.sea #s-lines, .kids.sea #start .seg, .kids.sea #s-step, .kids.sea #s-diff, .kids.sea #s-hard-line { display: none !important; }
+    .kids.sea #s-lines, .kids.sea #start .seg, .kids.sea #s-step, .kids.sea #s-diff, .kids.sea #s-hard-line { display: none !important; }
     .kids.sea #start { overflow-y: auto; } .kids.sea #s-go { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 1.4em; padding: .45em 2em; z-index: 3; box-shadow: 0 4px 18px rgba(0,0,0,.6); }
     .kids #deep-ui { font-size: 17px; } .kids #deep-ui button { min-height: 52px; touch-action: manipulation; }
     .kids #deep-ui .fit canvas#fit-cv { max-height: 34vh; width: auto; }`;
