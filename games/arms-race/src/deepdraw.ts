@@ -119,6 +119,7 @@ export class DeepView {
   /** Round 39: a part whose genes you just took, shown at the top for a few seconds. */ pops: { part: DeepPart; lv: number; from: Kind; n: number; t: number }[] = [];
   /** Round 54: the red pulse round the screen while you are down to your last life. */ pipFx = 0;
   /** round 54: smoothed frame rate, and how much of the drifting background life to draw (0.3 to 1) */ fpsE = 60; fxK = 1; fxT = 6;
+  /** round 55: the swell when you outgrow a pack, seconds left (1.6 at the start) */ bigP = 0;
   fx: Fx[] = []; cam = { x: 0, y: 0 }; z = 1; /** Round 48: the zoom asked for by the moment (Deep.zoom), eased. */ zf = 1; deadC = new Map<string, HTMLCanvasElement | null>(); flashT = 0; shake = 0; say = ''; sayT = 0; /** Seconds left of the move out from the film's last frame, where the cell fills the middle of the screen; round 47: and how long it was (it was always 4). */ intro = 0; intro0 = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { preload(CELL_ART);
     /* round 47: the ghost finger waits for the child's own finger */ if (KIDS && typeof addEventListener === 'function' && !DeepView.heard) { DeepView.heard = true; addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { DeepView.down = true; DeepView.touched = true; } }, true); const up = () => { DeepView.down = false; DeepView.upAt = performance.now(); }; addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); } }
@@ -427,7 +428,9 @@ export class DeepView {
       case 'pinch': this.loomT = 0; break;
       case 'lap': this.flashT = 0.3; this.shake = max(this.shake, 22); this.punch = 1; this.loomT = 0; break;
       case 'scar': this.punch = 0.6; break;
-      /* round 54: the turn-arounds hit */ case 'outgrow': this.flashT = 0.18; this.shake = max(this.shake, 10); this.punch = 0.8; break;
+      /* round 54: the turn-arounds hit */ case 'outgrow': this.flashT = 0.18; this.shake = max(this.shake, 10); this.punch = 0.8; this.bigP = 1.6; break;
+      case 'rematch': this.flashT = 0.25; this.shake = max(this.shake, 14); break;
+      case 'bossgone': this.shake = max(this.shake, 8); break;
       case 'scatgulp': this.punch = 0.35 + 0.1 * min(3, e.n); this.hits.push({ x: e.x, y: e.y, t: 0, a: 0, s: random() * 9 }); break;
       case 'neckstuck': this.flashT = 0.08; break;
       case 'neckbite': this.flashT = 0.15; this.shake = max(this.shake, 12); this.punch = 0.9; this.hits.push({ x: e.x, y: e.y, t: 0, a: 0, s: random() * 9 }); break;
@@ -967,7 +970,7 @@ export class DeepView {
   cell(d: Deep) {
     const c = this.c, me = d.me, h = d.has, t = d.time; if (this.rcap > 0 && (me.r <= this.rcap || this.still)) this.rcap = 0; const r = this.rcap > 0 ? this.rcap : me.r; c.save(); c.translate(me.x, me.y);
     /* Round 42: the gulp of each swallow, and a warm glow while you eat a hunter's spill (Collins: "a big pile of food I can feel myself grow from"). */
-    if (!this.still) { if (this.sw) c.scale(1 + this.sw, 1 + this.sw); if (this.fed > 0.01) { const f = min(1, this.fed), g = c.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 1.9); g.addColorStop(0, `rgba(255,200,110,${0.3 * f})`); g.addColorStop(1, 'rgba(255,190,100,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.9, 0, TAU); c.fill(); } }
+    if (!this.still) { if (this.bigP > 0) { /* round 55: "I'm the big one now": you puff up and settle, and a gold ring rolls out from you */ this.bigP = max(0, this.bigP - this.dt0); const k = 1 - this.bigP / 1.6, s = 1 + 0.42 * sin(PI * min(1, k * 2.2)) * (1 - k * 0.6); c.save(); c.strokeStyle = `rgba(255,214,120,${0.85 * (1 - k)})`; c.lineWidth = this.lk * (6 * (1 - k) + 1); c.beginPath(); c.arc(0, 0, r * (1.25 + 2.2 * k), 0, TAU); c.stroke(); c.restore(); c.scale(s, s); } if (this.sw) c.scale(1 + this.sw, 1 + this.sw); if (this.fed > 0.01) { const f = min(1, this.fed), g = c.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 1.9); g.addColorStop(0, `rgba(255,200,110,${0.3 * f})`); g.addColorStop(1, 'rgba(255,190,100,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.9, 0, TAU); c.fill(); } }
     if (h.has('toxin')) { c.fillStyle = `rgba(190,90,255,${0.1 + 0.05 * sin(t * 3)})`; c.beginPath(); c.arc(0, 0, r * 1.5, 0, TAU); c.fill(); }
     if (me.wrap > 0) { c.strokeStyle = '#e6c8ff'; c.lineWidth = this.lk * (4); c.beginPath(); c.arc(0, 0, r + 14, -PI / 2, -PI / 2 + TAU * min(1, me.wrap / 2.2)); c.stroke(); }
     c.rotate(me.a + (this.still ? 0 : this.jolt));
@@ -1111,7 +1114,7 @@ export class DeepView {
     const stuck = d.stage === 0 && d.things.some((q) => q.stuck); this.tipT -= dt; if (this.tipT <= 0) this.tipS = ''; this.tipA += ((this.tipT > 0 || stuck ? 1 : 0) - this.tipA) * min(1, dt * 2.5);
     if (this.tipA > 0.01) { c.textAlign = 'center'; c.font = `${16 * u}px Georgia, serif`; c.fillStyle = `rgba(232,220,192,${0.8 * this.tipA})`; c.fillText(stuck || !this.tipS ? this.tip(d) : this.tipS, W / 2, H - 34 * u); }
     this.popUp(d, dt, u);
-    /* the news lines sit under the title and its bar, small, clear of the cell in the middle */ if (this.sayT > 0) { this.sayT -= dt; c.globalAlpha = min(1, this.sayT); c.font = `600 ${18 * u}px Georgia, serif`; c.fillStyle = '#fff4d8'; c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 6 * u; c.fillText(this.say, W / 2, by + (d.stage ? 64 : 72) * u); c.shadowBlur = 0; }
+    /* the news lines sit under the title and its bar, small, clear of the cell in the middle */ if (this.sayT > 0) { /* round 55: big enough for a 7-year-old on a tablet to read, on a dark plate, wrapped to two lines */ this.sayT -= dt; c.globalAlpha = min(1, this.sayT); const fs = (KIDS ? 46 : 38) * u, mw = W * 0.8; c.font = `700 ${fs}px Georgia, serif`; c.textAlign = 'center'; const lines: string[] = []; let ln = ''; for (const w of this.say.split(' ')) { const tr = ln ? ln + ' ' + w : w; if (ln && c.measureText(tr).width > mw) { lines.push(ln); ln = w; } else ln = tr; } if (ln) lines.push(ln); const lh = fs * 1.2, y0 = by + (d.stage ? 64 : 72) * u + fs * 0.55, bw = min(W * 0.9, max(...lines.map((l) => c.measureText(l).width)) + fs * 1.4), bh = lh * lines.length + fs * 0.45; c.fillStyle = 'rgba(4,16,20,.66)'; c.beginPath(); c.roundRect(W / 2 - bw / 2, y0 - fs * 1.02, bw, bh, fs * 0.45); c.fill(); c.fillStyle = '#fff4d8'; c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 6 * u; lines.forEach((l, i) => c.fillText(l, W / 2, y0 + i * lh)); c.shadowBlur = 0; c.globalAlpha = 1; }
     c.restore();
   }
   /** Round 47 (Collins: "When the cell first appears, what does a 5-year-old see that makes him stay? ... a visible goal"): the children's

@@ -204,7 +204,7 @@ export type Ev =
   | { k: 'runs'; b: Beast; was: boolean } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number; row: number } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other' | 'arm'; clink?: boolean; blood: string }
   | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey; from?: string } | { k: 'log'; b: Beast; gift?: PartKey }
   | { k: 'hurt'; x: number; y: number; n: number; by: string } | { k: 'block'; x: number; y: number; why: string } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
-  | { k: 'grow'; tier: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
+  | { k: 'grow'; tier: number } | { k: 'crown'; left: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
   | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'answered'; key: AnswerKey; at: { x: number; y: number }[] } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'burst'; x: number; y: number }
   | { k: 'arm'; part: PartKey; x: number; y: number; a: number; r: number; to?: V[]; f?: number; end?: boolean } | { k: 'bond'; m: MutKey; x: number; y: number; r: number; color: string } | { k: 'scent'; x: number; y: number; big: number } | { k: 'rush' } | { k: 'trample'; x: number; y: number } | { k: 'herd'; n: number } | { k: 'ping'; x: number; y: number; a: number; near: number } | { k: 'pong'; x: number; y: number } | { k: 'feast'; x: number; y: number; dna: number } | { k: 'loan'; part: PartKey } | { k: 'help'; x: number; y: number } | { k: 'again' } | { k: 'sib'; left: number }
   | { k: 'draft' } | { k: 'mut'; m: MutKey; pair?: PairKey } | { k: 'feat'; f: FeatKey } | { k: 'egg'; n: number } | { k: 'extinct'; by: string } | { k: 'relict'; name: string; dead?: boolean } | { k: 'tail' } | { k: 'nofood'; x: number; y: number; plant: boolean };
@@ -213,7 +213,7 @@ export interface Snap { tier: number; gen: number; g: Genome }
 export type Difficulty = 'easy' | 'normal' | 'hard';
 /** use: the buttons with weapons on them that are down. */
 export interface Input { dx: number; dy: number; dash: boolean; shock: boolean; use?: Slot[] }
-export interface Save { v: 2; marks?: SeaMark[]; sexAt?: number; g: Genome; tier: number; growth: number; dna: number; banked: number; gen: number; parts: PartKey[]; log: Record<string, number>; hist: Snap[]; diff: Difficulty; time: number; plant: number; meat: number; kills: number; deaths: number; done: boolean; sites?: number[]; giant?: string; answers?: Partial<Record<AnswerKey, number>>; press?: Partial<Record<AnswerKey, number>>; fork?: Way[]; run?: Run; /** What lives inside the line's cells since the deep past: mitochondria, a chloroplast, a spirochete. */ inner?: Guest[] }
+export interface Save { v: 2; marks?: SeaMark[]; sexAt?: number; crown?: number; g: Genome; tier: number; growth: number; dna: number; banked: number; gen: number; parts: PartKey[]; log: Record<string, number>; hist: Snap[]; diff: Difficulty; time: number; plant: number; meat: number; kills: number; deaths: number; done: boolean; sites?: number[]; giant?: string; answers?: Partial<Record<AnswerKey, number>>; press?: Partial<Record<AnswerKey, number>>; fork?: Way[]; run?: Run; /** What lives inside the line's cells since the deep past: mitochondria, a chloroplast, a spirochete. */ inner?: Guest[] }
 export interface Way { site: number; giant: string; cond?: CondKey }
 
 const DIFF = { easy: { hurt: 0.5, speed: 0.88, lose: 0 }, normal: { hurt: 1.5, speed: 1.04, lose: 0.5 }, hard: { hurt: 2, speed: 1.12, lose: 1 } } as const;
@@ -270,6 +270,8 @@ export class Sim {
     const extra = Math.max(0, Math.min(cells - 1, segCap(t) - (g.segs ?? 0))); if (extra) { g.segs = (g.segs ?? 0) + extra; g.len += 0.06 * extra; }
     return { g, placed, refund, extra };
   }
+  /** Round 55: you brought down the Stentor: the first animal starts bigger, and the crown goes with it (see go()). */
+  stentor() { this.crown = 2; this.growth = max(this.growth, this.need * 0.35); }
   takeCell(h: ReturnType<Sim['fromCell']>) { for (const [, k] of h.placed) this.parts.add(k); this.dna += h.refund.reduce((a, [, n]) => a + n, 0); this.banked = this.dna; const m = this.me; this.me = this.body(cloneGenome(oval(h.g, this.tier)), m.x, m.y, this.size()); }
   /** Food needed to outgrow this sea. */
   get need() { return NEED[this.tier] * (this.run ? PACE[this.tier] * (this.m('hurry') ? 0.8 : 1) * (this.cond === 'thin' ? 0.75 : 1) : 1); }
@@ -315,7 +317,7 @@ export class Sim {
   tell(k: DeedKey, n = 1) { this.did[k] = BEST.has(k) ? max(this.did[k] ?? 0, n) : (this.did[k] ?? 0) + n; }
   shots: Shot[] = []; mines: Mine[] = []; scents: Scent[] = []; later: { t: number; go: () => void }[] = []; lastScent = -99;
   /** Seconds for which every ordinary hunter keeps away: it has seen what you did to the giant. */
-  dread = 0;
+  dread = 0; /** Round 55: the Stentor's crown, won in the cell stage: how many seas with hunters are left in which they run from you at first, and the seconds left of it in this one. */ crown = 0; crownT = 0;
   /** A grazer's anger: how full it is (1: the next dash is a stampede), and how long the stampede still lasts. */
   ire = 0; rush = 0;
   get followers() { return this.npcs.filter((n) => n.herd && n.hp > 0); }
@@ -345,11 +347,11 @@ export class Sim {
   static load(old: Save): Sim {
     const s = upgrade(old); if (s.run) ladderRun(s.run);
     const m = new Sim(s.g, s.diff);
-    Object.assign(m, { run: s.run ?? null, tier: s.tier, growth: s.growth, dna: s.dna, banked: s.banked, gen: s.gen, log: s.log, hist: s.hist, time: s.time, plant: s.plant, meat: s.meat, kills: s.kills, deaths: s.deaths, done: s.done && s.tier >= LAST, sites: s.sites ?? [], answers: s.answers ?? {}, press: s.press ?? {}, inner: s.inner ?? [], marks: s.marks ?? [], sexAt: s.sexAt ?? -1 }); m.giant = s.giant ?? m.T.giants[0]; m.tally(); m.called = s.gen > 1; s.g = bare(s.g); if (!s.g.first) for (let i = 0; i < 14 && !fits(s.g, m.tier); i++) s.g.more = (s.g.more ?? 0) + 1;
+    Object.assign(m, { run: s.run ?? null, tier: s.tier, growth: s.growth, dna: s.dna, banked: s.banked, gen: s.gen, log: s.log, hist: s.hist, time: s.time, plant: s.plant, meat: s.meat, kills: s.kills, deaths: s.deaths, done: s.done && s.tier >= LAST, sites: s.sites ?? [], answers: s.answers ?? {}, press: s.press ?? {}, inner: s.inner ?? [], marks: s.marks ?? [], sexAt: s.sexAt ?? -1, crown: s.crown ?? 0 }); m.giant = s.giant ?? m.T.giants[0]; m.tally(); m.called = s.gen > 1; s.g = bare(s.g); if (!s.g.first) for (let i = 0; i < 14 && !fits(s.g, m.tier); i++) s.g.more = (s.g.more ?? 0) + 1;
     m.parts = new Set(s.parts); m.me = m.body(s.g, 0, 300, m.size()); m.npcs = []; m.food = []; m.populate(true); m.shore = !m.done && m.growth >= m.need && (m.tier === SHORE || m.tier === LAST);
     if (s.fork) { m.fork = s.fork; m.evs.push({ k: 'fork' }); } if (m.run?.draft) m.evs.push({ k: 'draft' }); else m.deal(); return m;
   }
-  save(): Save { return { v: 2, g: bare(this.me.g), tier: this.tier, growth: this.growth, dna: this.dna, banked: this.banked, gen: this.gen, parts: [...this.parts], log: this.log, hist: this.hist, diff: this.diff, time: this.time, plant: this.plant, meat: this.meat, kills: this.kills, deaths: this.deaths, done: this.done, sites: this.sites, giant: this.giant, answers: this.answers, press: this.press, ...(this.fork ? { fork: this.fork } : {}), ...(this.run ? { run: this.run } : {}), ...(this.inner.length ? { inner: this.inner } : {}), ...(this.marks.length ? { marks: this.marks } : {}), ...(this.sexAt >= 0 ? { sexAt: this.sexAt } : {}) }; }
+  save(): Save { return { v: 2, g: bare(this.me.g), tier: this.tier, growth: this.growth, dna: this.dna, banked: this.banked, gen: this.gen, parts: [...this.parts], log: this.log, hist: this.hist, diff: this.diff, time: this.time, plant: this.plant, meat: this.meat, kills: this.kills, deaths: this.deaths, done: this.done, sites: this.sites, giant: this.giant, answers: this.answers, press: this.press, ...(this.fork ? { fork: this.fork } : {}), ...(this.run ? { run: this.run } : {}), ...(this.inner.length ? { inner: this.inner } : {}), ...(this.marks.length ? { marks: this.marks } : {}), ...(this.sexAt >= 0 ? { sexAt: this.sexAt } : {}), ...(this.crown ? { crown: this.crown } : {}) }; }
 
   /** How hard things bite at this step. It stops climbing so steeply once the Cambrian is over. */
   get might() { return min(7, this.tier) + max(0, this.tier - 7) * 0.35; }
@@ -893,7 +895,7 @@ export class Sim {
   /** On into the next sea. What answered the player mostly stays behind with the animals that grew it. */
   go(w: Way) {
     this.me.scars = undefined; this.fork = null; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
-    this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier });
+    this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier }); if (this.crown > 0) { /* round 55: the Stentor's crown: the hunters run from you for the first 30 s, and you start this sea a little grown */ this.crown--; this.dread = this.crownT = 30; this.growth = max(this.growth, this.need * 0.25); this.evs.push({ k: 'crown', left: this.crown }); }
   }
   /** A generation has passed for the sea as well: the strongest habit since the last one is answered, and an answer nobody needs any more fades. */
   respond() {
@@ -1078,7 +1080,7 @@ export class Sim {
   crowd = 0;
   /** Grazers keep company with one that only grazes. Together they are harder to pick from, and when the stampede comes they run in it. */
   stepHerd(dt: number) {
-    const me = this.me, st = me.st; this.dread = max(0, this.dread - dt); if (this.rush > 0) this.rush = max(0, this.rush - dt); if ((this.herdT -= dt) > 0) { if (this.rush > 0) this.trample(); return; } this.herdT = 0.5; if (this.rush > 0) this.trample();
+    const me = this.me, st = me.st; this.dread = max(0, this.dread - dt); this.crownT = max(0, this.crownT - dt); if (this.rush > 0) this.rush = max(0, this.rush - dt); if ((this.herdT -= dt) > 0) { if (this.rush > 0) this.trample(); return; } this.herdT = 0.5; if (this.rush > 0) this.trample();
     this.bleeds = st.kits.has('trail') && this.npcs.some((n) => n.bleed > 0 && hypot(n.x - me.x, n.y - me.y) < 700); const all = this.followers; this.crowd = all.length; if (!st.graze) { for (const n of all) n.herd = false; this.ire = 0; return; }
     if (this.flow < 0.3 || all.length >= 4 + (this.m('herd') ? 2 : 0)) return; const n = this.npcs.find((n) => !n.herd && n.hp > 0 && !n.b.hunts && n.b.life === 'swim' && n.state === 'calm' && !n.nose && !n.puppet && n.len > 48 && n.len < 190 && hypot(n.x - me.x, n.y - me.y) < 420); if (!n) return;
     n.herd = true; n.lead = undefined; for (const o of this.npcs) if (o.lead === n) o.lead = undefined; n.kin = false; this.evs.push({ k: 'herd', n: all.length + 1 });

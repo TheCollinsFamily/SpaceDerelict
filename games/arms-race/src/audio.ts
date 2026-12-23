@@ -55,6 +55,7 @@ export const sfx = {
   log: () => { tone(659, 0.4, 0.07, 'sine'); tone(988, 0.6, 0.05, 'sine', 988, 0.12); },
   call: () => { tone(220, 0.9, 0.2, 'sine', 330); tone(330, 1.1, 0.14, 'sine', 495, 0.5); },
   alarm: () => { tone(74, 1.3, 0.36, 'sawtooth', 52); tone(78, 1.3, 0.25, 'sawtooth', 55); },
+  /** round 55: you outgrew a pack: a deep swell and a rising chord */ big: () => { tone(48, 1.4, 0.55, 'sine', 150); [262, 330, 392, 523, 659].forEach((f, i) => tone(f, 1.1, 0.11, 'triangle', f * 1.03, 0.12 + i * 0.08)); },
   grow: () => { tone(55, 3.2, 0.5, 'sine', 110); [220, 277, 330, 440, 554].forEach((f, i) => tone(f, 2.4, 0.09, 'triangle', f, 0.4 + i * 0.28)); hiss(2.8, 0.25, 200, 0.6, 1600); },
   die: () => { tone(110, 1.8, 0.45, 'sawtooth', 28); hiss(1.2, 0.4, 500, 0.6, 60); },
   /** The terrors: something coming, its voice, a blow, and the eyes. */

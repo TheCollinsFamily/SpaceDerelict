@@ -4,7 +4,8 @@
  *  slow motion when you nearly die is good .... scale of something enrmous is good"). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Deep, DIDI, LACRY, type Thing } from '../src/deep';
+import { Deep, DIDI, LACRY, COLEPS_ARMOR, type Thing } from '../src/deep';
+import { newGenome, Sim } from '../src/sim';
 
 const still = { dx: 0, dy: 0, dash: false };
 const prey = (d: Deep, r: number): Thing => ({ id: 9001, k: 'prey', x: d.me.x + 300, y: d.me.y, vx: 0, vy: 0, a: 0, r, hp: 4, t: 0, got: 0, stuck: false, c: 0 });
@@ -217,4 +218,31 @@ test('round 54: down to your last life the game notices, and notices again when 
   const d = new Deep(1); quiet(d); d.things = []; d.me.hp = 2; const evs: string[] = [];
   d.harm(1, d.me.x + 20, d.me.y, true); evk(d, evs); assert.ok(evs.includes('lastpip') && d.slowT > 0, 'slow motion and the line');
   for (let i = 0; i < 60 * 5; i++) { d.step(1 / 60, still); evk(d, evs); } assert.ok(evs.includes('pipsafe'), 'you got away');
+});
+
+/* Round 55: the payoffs land: a prize you feel in the Cambrian, a loss that costs, a size jump you see. */
+test('round 55: a Coleps pack is armoured until you are clearly bigger; outgrowing it pulls the camera back', () => {
+  const d = new Deep(1); quiet(d); const r = d.me.r / d.base; const close = [0, 1, 2, 3].map((i) => hunter(d, 'coleps', r * 0.68, 160 + i * 25, (i - 1.5) * 40)); d.things = [...close]; const evs: string[] = [];
+  d.step(1 / 60, still); evk(d, evs); assert.ok(!evs.includes('outgrow') && !close.some((t) => t.scat), 'at 1.5x wider they are still too hard');
+  const e = new Deep(1); quiet(e); const pack = [0, 1, 2, 3].map((i) => hunter(e, 'coleps', r * (COLEPS_ARMOR - 0.05), 160 + i * 25, (i - 1.5) * 40)); e.things = [...pack]; const ev2: string[] = [];
+  e.step(1 / 60, still); evk(e, ev2); assert.ok(ev2.includes('outgrow') && pack.every((t) => t.scat), 'clearly bigger, they scatter'); assert.ok(e.bigT > 2 && e.zoom < 0.8, 'the camera pulls back: ' + e.zoom);
+});
+test('round 55: losing the Stentor costs DNA and it comes back angrier for a rematch; lose again and it is gone', () => {
+  const d = new Deep(1); quiet(d); d.div = 4; d.riserDiv = 3; d.dna = 30; d.fitLater = true; const s = stentor(d); d.things = [s]; d.risers = [{ x: s.x, y: s.y, a: s.a, r: s.r, t: 0, id: s.id, phase: 'fight', boss: true, ft: 74.95, skin: 'cl_stentor' }]; const evs: string[] = []; let gone: any = null;
+  const away = () => { d.me.hp = d.me.max; d.me.x = s.x - 1400; d.me.y = s.y; };
+  for (let i = 0; i < 60 * 6; i++) { away(); d.step(1 / 60, still); for (const e of d.evs) if (e.k === 'bossgone') gone = e; evk(d, evs); }
+  assert.ok(gone && gone.back && gone.cost === 15 && d.dna === 15, 'it tore off DNA, and will be back: ' + JSON.stringify(gone));
+  for (let i = 0; i < 60 * 26; i++) { d.me.hp = d.me.max; d.step(1 / 60, still); evk(d, evs); }
+  assert.ok(!d.fit, 'you cannot leave the stage before the rematch');
+  for (let i = 0; i < 60 * 12 && !d.things.some((t) => t.angry); i++) { d.me.hp = d.me.max; d.step(1 / 60, still); evk(d, evs); }
+  assert.ok(evs.includes('rematch'), 'it comes back'); const b = d.things.find((t) => t.angry && t.boss); assert.ok(b, 'risen, angry'); d.step(1 / 60, still); evk(d, evs); assert.equal(d.risers[0].phase, 'fight', 'and it fights at once');
+  d.risers[0].ft = 74.95; gone = null; for (let i = 0; i < 60 * 40; i++) { d.me.hp = d.me.max; d.step(1 / 60, still); for (const e of d.evs) if (e.k === 'bossgone') gone = e; evk(d, evs); }
+  assert.ok(gone && !gone.back, 'the second time it is gone for good'); assert.equal(evs.filter((k) => k === 'rematch').length, 1, 'one rematch only'); assert.ok(d.fit || d.open || !d.fitLater, 'and the stage can end');
+});
+test('round 55: the Stentor crown: your first animal starts bigger, and in the next two seas with hunters they run from you at first', () => {
+  const s = new Sim(newGenome('arrow'), 'normal'); const len0 = s.size(); s.stentor(); assert.ok(s.size() > len0 * 1.1, 'bigger from the start: ' + s.size().toFixed(0) + ' vs ' + len0.toFixed(0));
+  s.zoomLeft = 1; s.gain(5000, true); s.go(s.fork![0]); assert.ok(s.evs.some((e) => e.k === 'crown'), 'the crown is named'); assert.equal(s.dread, 30); assert.ok(s.crownT === 30 && s.crown === 1);
+  s.npcs = []; s.populate(true); const h = s.npcs.find((n) => n.b.hunts && !n.apex && !n.g); assert.ok(h, 'a hunter here'); assert.ok(s.fears(h!), 'it runs from you');
+  s.zoomLeft = 1; s.gain(5000, true); s.go(s.fork![0]); assert.ok(s.crown === 0 && s.dread === 30, 'the second sea too');
+  s.zoomLeft = 1; s.gain(5000, true); s.go(s.fork![0]); assert.equal(s.dread, 0, 'then it is spent');
 });
