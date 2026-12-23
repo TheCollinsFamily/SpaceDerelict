@@ -223,6 +223,11 @@ function deepHappen(e: DeepEv) {
     case 'latch': if (!told48.has(e.on)) { told48.add(e.on); dview!.tell(e.on === 'wound' ? 'Inside the wound. You feed from within, and nothing far off can see you. Swim out when something comes.' : 'In through its mouth. Now you digest it from the inside.', 5); } sfx.eat(3); break;
     case 'giant': dview!.tell('Something enormous is coming.', 3); break;
     case 'gulped': dview!.tell('Its mouth nearly had you.', 2.5); break;
+    /* round 50: the hunter from below, the split under threat, and the payoff */
+    case 'shadow': dview!.tell('Something big is coming up from below you.', 3); break;
+    case 'pinch': dview!.tell('You are splitting in two, and it is on you. Hold on!', 2.5); break;
+    case 'made': dview!.tell('You made it. Now look at it.', 3); break;
+    case 'revenge': sfx.eat(3); dview!.tell('The thing that hunted you is your food now.', 3.5); break;
     case 'grown': { const names = e.fits.map((k) => SOURCE[k]?.many).filter(Boolean); const rise = told48.has('rise') ? '' : ' What swam below you is your size now, and bigger things are already down there.'; told48.add('rise'); dview!.tell((names.length ? `You came out of it bigger. ${names.join(' and ')} fit in you now.` : 'You came out of it bigger.') + rise, 5); break; }
     case 'fuse': sfx.open(); dview!.tell('Two cells, one: half of you, half of it.', 4); break;
   }

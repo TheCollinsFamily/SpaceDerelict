@@ -419,6 +419,9 @@ export class DeepView {
       case 'close': this.flashT = 0.12; this.shake = max(this.shake, 6); break;
       case 'giant': this.shake = max(this.shake, 4); break;
       case 'gulped': this.shake = max(this.shake, 16); break;
+      case 'surface': this.shake = max(this.shake, 7); break;
+      case 'made': this.flashT = 0.1; this.shake = max(this.shake, 5); break;
+      case 'revenge': this.flashT = 0.22; this.shake = max(this.shake, 20); this.punch = 1; break;
       case 'latch': this.stop = max(this.stop, 0.06); break;
       case 'loom': { const me = this.me; if (me) { /* round 46 (Collins: "a hunter shows up"): red waves roll in from the side it comes from, and you flinch away from it */ const a = Math.atan2(e.y - me.y, e.x - me.x), la = adiff(a, me.a); for (let i = 0; i < NS; i++) { const dd = adiff(i / NS * TAU, la); this.sb.vel[i] += me.r * (-9 * gs(dd, 0.5) + 3.5 * gs(abs(dd) - PI, 0.8)); } this.sb.svx -= cos(la) * me.r * 2.2; this.sb.svy -= sin(la) * me.r * 2.2; this.sb.pvx -= cos(la) * me.r * 3; this.sb.pvy -= sin(la) * me.r * 3; this.jv += (la > 0 ? -1 : 1) * 5; this.shake = max(this.shake, 6); this.loomT = 1.8; this.loomA = a; } } this.cue('loom', 'A big hunter bites with its glowing front. Swim round behind it and eat it from the back.', 9); break;
       case 'grown': this.grew = { was: e.was, r: e.r, fits: new Set(e.fits), at: -1 }; break;
@@ -441,6 +444,17 @@ export class DeepView {
       c.strokeStyle = f > 0 ? 'rgba(225,150,120,.5)' : 'rgba(130,110,95,.35)'; c.lineWidth = this.lk * 1.2; c.stroke(); if (f > 0) { c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,190,140,${0.22 * f * pu})`; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(cos(i * 2.1) * R * 0.55, sin(i * 1.7) * R * 0.2, R * 0.09, 0, TAU); c.fill(); } } c.restore(); }
   }
   /** Round 48: inside something (the wound's torn rim or the Paramecium's skin over you); where you can latch; your latch filling. */
+  /** Round 50: the hunter from below. Its shadow passes over you (a dark shape between you and the light, bigger than it, soft), the split
+   *  under threat (a furrow pinching across you, a red rim, the time left as an arc), and the hit when you swallow it. World coordinates. */
+  riserFx(d: Deep, t: number) {
+    const c = this.c, R = d.riser, me = d.me;
+    if (R && R.phase === 'below') { const O = this.farB('cl_didi'); if (O) { const k = min(1, R.t / 0.8) * (R.t > 2.6 ? max(0, 1 - (R.t - 2.6) / 0.6) : 1), S = R.r * 2 * 2.6; c.save(); c.translate(R.x, R.y); c.rotate(R.a + PI / 2); c.globalAlpha = 0.62 * k; c.drawImage(O, -S / 2, -S / 2, S, S); c.restore(); } }
+    if (d.splitT > 0) { const k = 1 - d.splitT / 1.8, p = 0.5 + 0.5 * sin(t * 14); c.save(); c.translate(me.x, me.y); c.rotate(me.a + PI / 2);
+      c.strokeStyle = `rgba(40,8,8,${0.5 + 0.4 * k})`; c.lineWidth = me.r * (0.1 + 0.25 * k); c.beginPath(); c.moveTo(-me.r * 1.05, 0); c.quadraticCurveTo(0, me.r * 0.3 * k, me.r * 1.05, 0); c.stroke();
+      c.strokeStyle = `rgba(255,70,60,${0.35 + 0.35 * p})`; c.lineWidth = this.lk * 3; c.beginPath(); c.arc(0, 0, me.r * 1.22, 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(255,235,200,.9)'; c.lineWidth = this.lk * 4; c.beginPath(); c.arc(0, 0, me.r * 1.42, -PI / 2, -PI / 2 + TAU * k); c.stroke(); c.restore(); }
+    const S = R && R.phase === 'spent' ? d.things.find((q) => q.id === R.id) : undefined; if (S) { const p = 0.5 + 0.5 * sin(t * 6); c.save(); c.strokeStyle = `rgba(255,220,120,${0.3 + 0.4 * p})`; c.lineWidth = this.lk * 2.5; c.setLineDash([6 * this.lk, 6 * this.lk]); c.beginPath(); c.arc(S.x, S.y, S.r * 1.6, 0, TAU); c.stroke(); c.restore(); }
+  }
   latchFx(d: Deep, t: number) {
     const c = this.c, me = d.me, I = d.inside;
     if (I) { c.save(); c.translate(me.x, me.y); if (I.k === 'wound') { c.fillStyle = 'rgba(80,20,12,.42)'; c.beginPath(); c.arc(0, 0, me.r * 1.02, 0, TAU); c.fill(); c.strokeStyle = 'rgba(150,50,35,.9)'; c.lineWidth = me.r * 0.35; c.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * TAU, rr = me.r * (1.05 + 0.12 * sin(i * 2.3 + t * 2)); c.lineTo(cos(a) * rr, sin(a) * rr); } c.stroke(); }
@@ -478,7 +492,7 @@ export class DeepView {
     for (const b of this.bl) { const hunting = this.morsels.some((m) => m.by === b && !m.eat); b.turnT -= dt; if (b.turnT <= 0 && !hunting) { b.turnT = 3 + brr() * 5; b.tA = b.a + (brr() - 0.5) * 1.6; } let da = b.tA - b.a; da = Math.atan2(sin(da), cos(da)); b.a += da * min(1, dt * 0.9); const v = b.sp * (hunting ? 1.7 : 1) * (1 + 0.15 * sin(this.vt * 2.2 + b.s)); b.x += cos(b.a) * v * dt; b.y += sin(b.a) * v * dt; b.pulse = max(0, b.pulse - dt * 1.5);
       if (b.up) b.up += dt / 1.8; const k = min(1, b.up), fadeIn = min(1, (this.vt - b.born) / 1.5), al = 0.62 * fadeIn * (b.up ? 1 - k * k : 1), S = b.s * 2 * (1 + 0.06 * sin(b.pulse * PI)) * (1 + 0.45 * k), animal = b.k.startsWith('a_');
       c.save(); c.translate(b.x, b.y); c.rotate(animal ? b.a : b.a + PI / 2 * 0); if (animal && cos(b.a) < 0) { c.rotate(PI); c.scale(-1, 1); }
-      const B = this.blurred(b.k, 1.5, 280, ' saturate(0.65) brightness(0.72)'); if (B) { c.globalAlpha = al * (1 - 0.7 * k); c.drawImage(B, -S / 2, -S / 2, S, S); }
+      /* round 50: read as an animal, not smoke: a dark outline round a clear body, dimmed for depth (soft and pale it read as a smear) */ const O = this.farB(b.k), B = this.blurred(b.k, 0.6, 280, ' saturate(0.7) brightness(0.66)'); if (O) { c.globalAlpha = al * 1.25 * (1 - 0.7 * k); const So = S * 1.07; c.drawImage(O, -So / 2, -So / 2, So, So); } if (B) { c.globalAlpha = min(1, al * 1.3) * (1 - 0.7 * k); c.drawImage(B, -S / 2, -S / 2, S, S); }
       if (k > 0) { const sharp = this.blurred(b.k, 0.5, 240); if (sharp) { c.globalAlpha = al * min(1, k * 2.5); c.drawImage(sharp, -S / 2, -S / 2, S, S); } }
       c.restore(); }
     c.restore();
@@ -571,7 +585,7 @@ export class DeepView {
     // Swallowed: pulled into you, shrinking, then a bubble inside where it is digested.
     /* round 45: while you burst the sea goes dark round you */ if (d.dying > 0 && !this.still) { const k = 1 - d.dying / DIE; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(16,0,6,${0.5 * sm(k / 0.25)})`; c.fillRect(0, 0, W, H); c.restore(); }
     /* round 45: the feeding veil spread over the big cell you cling to */ if (me.clamp) { const q = d.things.find((x) => x.id === me.clamp); if (q) { const k = q.dig ?? 0, w = 1 + 0.06 * sin(d.time * 3), long = q.k === 'prey' ? [1.62, 0.76] : [1.1, 1.1]; /* the sheet takes the shape of what it covers (a Paramecium is long) */ c.save(); c.globalAlpha = 0.25 + 0.45 * k; c.fillStyle = 'rgba(255,170,215,1)'; c.beginPath(); c.ellipse(q.x, q.y, q.r * long[0] * w, q.r * long[1] * w, q.a, 0, TAU); c.fill(); c.globalAlpha = 1; c.strokeStyle = 'rgba(255,225,245,.9)'; c.lineWidth = 2 * this.lk; c.setLineDash([6 * this.lk, 5 * this.lk]); c.lineDashOffset = -d.time * 30; c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(255,240,250,.8)'; for (let i = 0; i < 8; i++) { const a = i * 2.4 + d.time * 0.7, b = q.r * (0.3 + 0.6 * frac(i * 0.37 + d.time * 0.4)); c.beginPath(); c.arc(q.x + cos(a) * b, q.y + sin(a) * b, q.r * 0.05, 0, TAU); c.fill(); } c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 5 * this.lk; c.beginPath(); c.arc(q.x, q.y, q.r * 1.25, -PI / 2, -PI / 2 + TAU * k); c.stroke(); c.restore(); } }
-    this.cell(d); this.grown(d); /* round 48 */ if (st === 1 && !this.still) this.latchFx(d, t);
+    this.cell(d); this.grown(d); /* round 48 */ if (st === 1 && !this.still) this.latchFx(d, t); /* round 50 */ if (st === 1) this.riserFx(d, t);
     /* round 45: spring threads firing: a fan of long straight threads shot out at the biter */ this.trs = this.trs.filter((q) => (q.t += dt) < 0.6); for (const q of this.trs) { const k = q.t / 0.6, e = 1 - (1 - min(1, k * 3)) ** 2, R0 = me.r; c.save(); c.globalAlpha = 1 - k; c.strokeStyle = 'rgba(255,250,215,.95)'; c.lineWidth = 1.6 * this.lk; c.beginPath(); for (let i = 0; i < 16; i++) { const a = q.a + (i - 7.5) * 0.09, L = R0 * (1.2 + 2.2 * e) * (0.7 + 0.3 * frac(i * 0.618)); c.moveTo(me.x + cos(a) * R0, me.y + sin(a) * R0); c.lineTo(me.x + cos(a) * (R0 + L), me.y + sin(a) * (R0 + L)); } c.stroke(); c.restore(); }
     /* round 42 follow-up: your sister, swimming off, is drawn over your whip (it crossed over her) */
     this.gone = this.gone.filter((q) => (q.t += dt) < 3.2); for (const q of this.gone) { const k = q.t / 3.2, mv = q.t * 70 + 150 * (1 - Math.exp(-q.t * 3)), x = q.x + cos(q.a) * mv, y = q.y + sin(q.a) * mv; c.save(); c.globalAlpha = 0.75 * (1 - k); c.translate(x, y);

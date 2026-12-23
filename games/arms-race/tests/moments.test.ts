@@ -14,7 +14,7 @@ test('a carcass comes, with its scavengers and two big hunters guarding it, and 
   const c = d.carcass!; assert.ok(c, 'a carcass is put'); assert.equal(c.wounds.length, 3);
   d.me.x = c.x + 1300; d.me.y = c.y; d.fill();
   const on = d.things.filter((t) => t.home === c.id); assert.ok(on.filter((t) => t.k === 'bact').length >= 4, 'food on it');
-  for (let i = 0; i < 6; i++) d.fill(); assert.equal(d.things.filter((t) => t.home === c.id && t.k === 'didi' && t.r > 20).length, 2, 'two guards, no more');
+  for (let i = 0; i < 14; i++) d.fill() /* a guard placed too near you waits for a later fill */; assert.equal(d.things.filter((t) => t.home === c.id && t.k === 'didi' && t.r > 20).length, 2, 'two guards, no more');
   // Into a wound: hold still on it and you are inside, fed from within.
   d.things = []; const w = c.wounds[0], p = d.woundAt(c, w); d.me.x = p.x; d.me.y = p.y; d.me.vx = d.me.vy = 0;
   for (let i = 0; i < 30; i++) d.step(1 / 30, still); assert.equal(d.inside?.k, 'wound');
@@ -67,4 +67,18 @@ test('the layer below and the giants behind are all real paintings (round 49)', 
   const fs = await import('node:fs'); const names = [...new Set([...LADDER.flat(), ...DEEP_GIANTS])];
   for (const n of names) assert.ok(fs.existsSync('public/art/' + n + '.webp'), n + ' is missing');
   assert.equal(LADDER.length, 5, 'one rung for each division and the last');
+});
+
+test('round 50: the hunter from below comes up, the split under it is slow, and after it it is smaller than you and your food', () => {
+  const d = new Deep(1); d.calm = 0; d.time = 30; d.nextCarcass = 1e9; d.nextGiant = 1e9; d.me.got = d.need * 0.35; const evs: string[] = [];
+  const tick = (n: number, inp = still) => { for (let i = 0; i < n; i++) { d.things = d.things.filter((t) => d.riser && t.id === d.riser.id); d.me.hp = d.me.max; d.step(1 / 30, inp); evs.push(...d.evs.map((e) => e.k)); d.evs = []; } };
+  tick(10); assert.equal(d.riser?.phase, 'below', 'first only its shadow'); assert.ok(evs.includes('shadow'));
+  tick(30 * 4); assert.equal(d.riser?.phase, 'up', 'then it surfaces'); assert.ok(evs.includes('surface'));
+  const t = d.things.find((q) => q.id === d.riser!.id)!; assert.ok(t.r > d.me.r * 1.1, 'bigger than you: ' + t.r + ' vs ' + d.me.r);
+  t.x = d.me.x + 400; t.y = d.me.y; const div = d.div, fast = d.speed; d.feed(d.need, false);
+  assert.ok(d.splitT > 0, 'with it on you the split is slow'); assert.equal(d.div, div, 'not split yet'); assert.ok(d.speed < fast * 0.5, 'and you can barely swim'); assert.ok(evs.includes('pinch') || d.evs.some((e) => e.k === 'pinch'));
+  tick(30 * 2); assert.equal(d.div, div + 1, 'made it'); assert.ok(evs.includes('made'));
+  if (d.fit) d.autoFit(); tick(30 * 3);
+  const s = d.things.find((q) => q.id === d.riser!.id)!; assert.equal(d.riser?.phase, 'spent'); assert.ok(s.r <= d.me.r * d.gulp, 'now smaller than you: ' + s.r.toFixed(1) + ' vs ' + d.me.r.toFixed(1));
+  s.x = d.me.x + d.me.r * 0.6; s.y = d.me.y; s.vx = s.vy = 0; tick(2); assert.ok(evs.includes('revenge'), 'and you eat it'); assert.equal(d.riser, null);
 });
