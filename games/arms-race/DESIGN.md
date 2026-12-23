@@ -15,6 +15,14 @@ hunted food patch); latching on in the right place (a wound, a Paramecium's mout
 near miss; something enormous passing (an animal of the next stage, its mouth drawing the water in). Each one: the prize and the danger
 both visible before you commit, and a payoff that changes the go.
 
+**The layer below (round 49, Collins: "not a lot of giant things passing behind, which is one of the keys of that first stage of Spore").**
+Spore's cell stage always shows life bigger than you below the play, out of focus; as you grow, "objects that are in the background draw to
+the foreground" (the Spore wiki), so what was scenery becomes your peer and then your prey, and the next size up appears below. Ours: two or
+three things several times your size always swim below (dimmer, less colour, a little soft: depth), now and then catching something; at each
+division they rise into your layer and the next rung appears (LADDER in src/deep.ts, ending with the real sub-millimetre Cambrian animals,
+the Orsten fauna and Saccorhytus, a look ahead at the Cambrian stage); and every 20 to 35 seconds an animal of the next stage passes far
+behind as a huge dark shape. Keep the background a ladder of sizes, never the same cells as the play made faint.
+
 ## The one idea
 
 The Cambrian was an arms race: eyes, jaws, shells and speed appeared because other things had them. Spore's cell stage is
