@@ -1,14 +1,20 @@
 /** Round 47 (Collins, Dec 22 2026: "it needs to read things for them ... I mean it should for evryone so they learn"): every card and line
- *  of words the game shows is read aloud, for every player, in the browser's own voice. A new reading cuts off the one before (the newest
- *  words are the ones on screen). Off with ?mute (every headless check) or the narrator's volume at 0 in Settings. The tablet's questions
- *  (kidsask.ts) speak on their own and silence this first. */
-import { muted, vol } from './audio';
+ *  of words the game shows is read aloud, for every player. Dec 23 2026 (Collins: "whatever you used for audio is fucking awful and
+ *  obviously a computer talking, we have way better on rfab"): read by the game's own narrator, never the browser's voice. Each sentence
+ *  plays a file the RFab narrator made (tools/art/voice.cjs --read, the same voice as the origins, seas and animals); a sentence with no
+ *  file is silent and is logged in `readMissed`, and tests/readvoice.test.ts fails while any sentence the game can show has none.
+ *  A new reading cuts off the one before (the newest words are the ones on screen). Off with ?mute or the narrator's volume at 0. */
+import { sayRead, hushVoice, narr } from './audio';
+import { sentences, clipFor } from './readkey';
+import { READ_BANK } from './readvoice';
 
-type Win = { speechSynthesis?: SpeechSynthesis };
-const synth = () => (typeof window !== 'undefined' ? (window as unknown as Win).speechSynthesis : undefined);
+const bank = { exact: new Set(READ_BANK.exact), silent: new Set(READ_BANK.silent), patterns: READ_BANK.patterns.map(([k, h]) => [new RegExp(k), h] as [RegExp, string]) };
 let last = '', lastAt = -1e9;
 /** What was asked to be read, newest last, muted or not, so a headless check can see it without hearing it. */
 export const readLog: string[] = [];
+/** Every sentence asked to be read this visit (for the harvest walk, tools/readwalk.cjs), and those the narrator has no file for. */
+export const readHeard = new Set<string>(), readMissed = new Set<string>();
+if (typeof window !== 'undefined') (window as unknown as { armsraceRead: unknown }).armsraceRead = { heard: readHeard, missed: readMissed, clipsFor: (t: string) => clipsFor(t) };
 
 /** Plain words from a card's HTML: headings and paragraphs, not its buttons. */
 export function cardWords(el: HTMLElement): string {
@@ -16,11 +22,18 @@ export function cardWords(el: HTMLElement): string {
   return parts.join('. ').replace(/\.\s*\./g, '.').replace(/\s+/g, ' ').trim();
 }
 
-export function readAloud(text: string) {
-  const t = text.replace(/[·•]/g, ',').replace(/\s+/g, ' ').trim(); if (!t) return;
-  const now = performance.now(); if (t === last && now - lastAt < 8000) return; last = t; lastAt = now;
-  readLog.push(t); if (readLog.length > 50) readLog.shift();
-  const s = synth(); if (!s || muted() || vol.voice <= 0 || typeof SpeechSynthesisUtterance !== 'function') return;
-  try { s.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.95; u.volume = Math.min(1, vol.voice); s.speak(u); } catch { /* no voice here */ }
+/** The narrator's files for a text, in order (sentences it has no file for are left out, and logged). */
+export function clipsFor(text: string): string[] {
+  const out: string[] = [];
+  for (const s of sentences(text)) { readHeard.add(s); const c = clipFor(bank, s); if (c === null) { readMissed.add(s); if (readMissed.size < 400) console.warn('[read] no narrator file: ' + s); } else if (c) out.push(c); }
+  return out;
 }
-export function hushRead() { last = ''; try { synth()?.cancel(); } catch { /* none */ } }
+
+export function readAloud(text: string, end?: () => void) {
+  const t = text.replace(/[·•]/g, ',').replace(/\s+/g, ' ').trim(); if (!t) { end?.(); return; }
+  const now = performance.now(); if (t === last && now - lastAt < 8000 && !end) return; last = t; lastAt = now;
+  readLog.push(t); if (readLog.length > 50) readLog.shift();
+  sayRead(clipsFor(t), end);
+}
+/** Stops a reading now (an origin, a sea or an animal being told is left alone). */
+export function hushRead() { last = ''; if (/^read_/.test(narr.playing)) hushVoice(); }

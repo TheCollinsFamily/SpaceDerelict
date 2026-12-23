@@ -14,7 +14,8 @@
  *
  * The log (`[cell] ask ...`, `[cell] answered ...`) says what was asked, the choices, the right one's number and how it went.
  */
-import { hushRead } from './read';
+import { hushRead, clipsFor } from './read';
+import { sayRead } from './audio';
 import type { Deep, DeepEv, DeepPart, Kind } from './deep';
 import { DeepView } from './deepdraw';
 
@@ -22,6 +23,11 @@ interface Bridge {
   cellAnswer?(skill: string, curr: string, q: string, right: boolean, dontKnow: boolean, choices: number, what: string): number;
   cellSchool?(): string;
   cellSchoolAnswer?(key: string, choice: string): string;
+  /** Dec 23 2026 (kiosk/CellStage.kt): a line in Mudpuppy's own voice, never Android's (false: his voice cannot be had now), whether one
+   *  is still being said, and stop. */
+  cellSay?(text: string): boolean;
+  cellSaying?(): boolean;
+  cellHush?(): void;
 }
 const tablet = (): Bridge | undefined => (window as unknown as { MudpuppyTablet?: Bridge }).MudpuppyTablet;
 const log = (line: string) => console.log('[cell] ' + line);
@@ -158,7 +164,7 @@ export function ownQuestions(t: Taught, older: boolean): Own[] {
     const { k, from } = t.parts[t.parts.length - 1], p = PART[k]!, many = MANY[from] ?? 'cells';
     const r = { label: `Genes from the ${many} I ate`, spoken: `genes from the ${many} I ate` };
     const { choices, right } = three(r, [{ label: 'A present from the sunlight', spoken: 'a present from the sunlight' }, { label: 'The grains of sand at the very bottom', spoken: 'the grains of sand at the very bottom' }, { label: 'The bubbles rising in the warm water', spoken: 'the bubbles rising in the warm water' }]);
-    out.push({ kind: 'own', key: 'genes-from-food', skill: 'science.genes', curr: 'sci.8.genetics', teach: `You got ${p.name} by eating ${many}. Cells really can take genes from what they eat, and the genes build new parts.`, text: `Where did your ${p.name} come from?`, choices, right, why: `From the genes of the ${many} you ate. Cells can take genes from what they eat.`, what: 'genes from food' });
+    out.push({ kind: 'own', key: 'genes-from-food', skill: 'science.genes', curr: 'sci.8.genetics', teach: `You got ${p.name} by eating ${many}. Cells really can take genes from what they eat, and the genes build new parts.`, text: `Where did your ${p.name.replace(/^(a|an) /, '')} come from?`, choices, right, why: `From the genes of the ${many} you ate. Cells can take genes from what they eat.`, what: 'genes from food' });
   }
   if (t.hunter) {
     const { choices, right } = three({ label: 'Other cells, swallowed whole', spoken: 'other cells, swallowed whole' }, [{ label: 'Little stones from the sea floor', spoken: 'little stones from the sea floor' }, { label: 'Only the sunshine and the air', spoken: 'only the sunshine and the air' }, { label: 'Nothing at all, ever', spoken: 'nothing at all, ever' }]);
@@ -180,7 +186,7 @@ function pick(): Q | null {
   const known = (k: string) => (m.right[k] ?? 0) >= 2;
   const missed = own.find((q) => m.missed.includes(q.key));
   const fresh = own.find((q) => !(q.key in m.right) && !m.missed.includes(q.key));
-  const school = (): School | null => { try { const s = tablet()?.cellSchool?.(); if (!s) return null; const j = JSON.parse(s); return { kind: 'school', ...j }; } catch { return null; } };
+  const school = (): School | null => { try { if (!canSay()) return null; const s = tablet()?.cellSchool?.(); if (!s) return null; const j = JSON.parse(s); return { kind: 'school', ...j }; } catch { return null; } };
   // A miss first (it comes back until it is right), then what this go taught that he has never answered; a School question every
   // other time; then anything taught that he does not know yet; then a School question; then a review.
   if (missed) return missed;
@@ -193,16 +199,26 @@ function pick(): Q | null {
 
 // ── Reading aloud ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+/* Dec 23 2026 (Collins: "whatever you used for audio is fucking awful and obviously a computer talking, we have way better on rfab"):
+ * never the computer's voice. The page's own questions are read by the game's narrator, from files made for every sentence they can
+ * have (tools/art/voice.cjs --read collects them all from ownQuestions). A Mudpuppy School question is the tablet's (any words, any
+ * numbers), so Mudpuppy says it in his own voice (MudpuppyTablet.cellSay); a tablet without that does not get School questions here. */
 let reading = 0;
+/** The narrator reads it; resolves when it has been said (or at once, muted, or when it has no file). */
 function speak(text: string): Promise<void> {
+  return new Promise((done) => { let over = false; const end = () => { if (over) return; over = true; clearTimeout(t); setTimeout(done, 150); }; const t = setTimeout(end, Math.max(4000, text.length * 120)); sayRead(clipsFor(text), end); });
+}
+const canSay = () => typeof tablet()?.cellSay === 'function';
+/** Mudpuppy says it (a School question): resolves when he has finished, or at once if his voice cannot be had. */
+function mudpuppy(text: string): Promise<void> {
   return new Promise((done) => {
-    const s = (window as unknown as { speechSynthesis?: SpeechSynthesis }).speechSynthesis;
-    const t = setTimeout(done, Math.max(1500, text.length * 85));
-    if (!s || typeof SpeechSynthesisUtterance !== 'function') return;
-    try { const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.onend = () => { clearTimeout(t); setTimeout(done, 150); }; u.onerror = () => { clearTimeout(t); done(); }; s.speak(u); } catch { /* no voice: the timer goes on */ }
+    let ok = false; try { ok = !!tablet()?.cellSay?.(text); } catch { /* bridge gone */ } if (!ok) { done(); return; }
+    const until = performance.now() + Math.max(5000, text.length * 120) + 8000;
+    const wait = () => { let on = false; try { on = !!tablet()?.cellSaying?.(); } catch { /* none */ } if (on && performance.now() < until) setTimeout(wait, 120); else setTimeout(done, 150); };
+    setTimeout(wait, 300);
   });
 }
-const hush = () => { reading++; hushRead(); try { (window as unknown as { speechSynthesis?: SpeechSynthesis }).speechSynthesis?.cancel(); } catch { /* none */ } };
+const hush = () => { reading++; hushRead(); try { tablet()?.cellHush?.(); } catch { /* none */ } };
 
 // ── The card ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -225,14 +241,16 @@ function show(q: Q, d: Deep | null, div: number) {
   const rightIx = q.kind === 'own' ? q.right : -1;
   log(`ask ${q.kind} ${q.key} at division ${div}: '${q.text}' [${choices.map((c) => c.part ?? (c.nuc ? 'nucleus:' + c.nuc : c.label)).join(' / ')}]${q.kind === 'own' ? ` right #${q.right + 1}` : ''}`);
 
-  // Read it all: the teaching, the question, then each choice with its button lit, then "I don't know yet" lit.
+  // Read it all: the teaching, the question, then each choice with its button lit, then "I don't know yet" lit. The page's own question
+  // by the narrator, a School question by Mudpuppy himself, every line of it.
+  const say = q.kind === 'own' ? speak : mudpuppy;
   const run = ++reading;
   const lit = (i: number) => { btns.forEach((b, j) => b.classList.toggle('lit', j === i)); dk.classList.toggle('lit', i === -2); };
   (async () => {
-    if (run !== reading) return; await speak(q.kind === 'own' ? q.teach : 'A question from Mudpuppy School.');
-    if (run !== reading) return; await speak(q.kind === 'own' ? q.text : q.spoken || q.text);
-    if (q.kind === 'own' || q.readChoices) for (let i = 0; i < choices.length; i++) { if (run !== reading) return; lit(i); await speak(choices[i].spoken || choices[i].label); }
-    if (run !== reading) return; lit(-2); await speak("Or tap: I don't know yet."); if (run === reading) lit(-1);
+    if (run !== reading) return; await say(q.kind === 'own' ? q.teach : 'A question from Mudpuppy School.');
+    if (run !== reading) return; await say(q.kind === 'own' ? q.text : q.spoken || q.text);
+    if (q.kind === 'own' || q.readChoices) for (let i = 0; i < choices.length; i++) { if (run !== reading) return; lit(i); await say(choices[i].spoken || choices[i].label); }
+    if (run !== reading) return; lit(-2); await say("Or tap: I don't know yet."); if (run === reading) lit(-1);
     heardAll = true;
   })();
   // A young child's answer is taken once it was read to him (25 s at most); every child's after the first second (a finger already down).
@@ -253,7 +271,7 @@ function show(q: Q, d: Deep | null, div: number) {
     dk.style.visibility = 'hidden';
     if (right) {
       why.innerHTML = `<div>Right!</div>${coins > 0 ? `<div class="coin"><i></i>+${coins} coin${coins === 1 ? '' : 's'}</div>` : ''}`;
-      speak(['Yes! That is right!', 'Right!', 'You got it!'][Math.floor(Math.random() * 3)]);
+      void say(['Yes! That is right!', 'Right!', 'You got it!'][Math.floor(Math.random() * 3)]);
       // It goes by itself (a tap to close it would land on the division card under it once it is gone).
       setTimeout(close, 2600);
       return;
@@ -263,7 +281,7 @@ function show(q: Q, d: Deep | null, div: number) {
     why.textContent = line;
     const kind = dontKnow ? ["That's okay! Now you will know.", 'Good to say so!', "No problem. Let's learn it."][Math.floor(Math.random() * 3)] : 'Not that one.';
     const run2 = ++reading;
-    (async () => { await speak(`${kind} ${line}`); if (run2 === reading && rIx >= 0) await speak('Tap the right one.'); })();
+    (async () => { await say(`${kind} ${line}`); if (run2 === reading && rIx >= 0) await say('Tap the right one.'); })();
     const go = () => { clearTimeout(auto); log(`did the right one: ${q.key}`); close(); };
     const auto = setTimeout(close, 14_000);
     if (rIx >= 0) { const b = btns[rIx], at = performance.now(); b.onclick = () => { if (performance.now() - at > 700) go(); }; } else setTimeout(close, 4000);

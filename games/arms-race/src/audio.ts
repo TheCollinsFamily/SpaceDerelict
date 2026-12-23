@@ -80,10 +80,28 @@ export function say(name: string, again = 180) {
   // An animal or a body never cuts off the story of an origin or a sea: it waits for it (only the latest one waits).
   if (talking() && /^(origin|sea)_/.test(narr.playing) && /^(beast|plan)_/.test(name)) { next = name; return; }
   said.set(name, now); hushVoice(); const el = new Audio(`voice/${name}.webm`); el.volume = Math.min(1, vol.voice); voiceEl = el; narr.playing = name;
-  const done = () => { if (voiceEl === el) { voiceEl = null; narr.playing = ''; level(); const n = next; next = ''; if (n) say(n); } };
+  const done = () => { if (voiceEl === el) { voiceEl = null; narr.playing = ''; level(); const n = next; next = ''; if (n) say(n); else if (waitRead && performance.now() - waitRead.at < 6000) { const w = waitRead; waitRead = null; sayRead(w.names, w.end); } else waitRead = null; } };
   el.onended = el.onerror = done; el.play().then(level, done);
 }
+/** Dec 23 2026: the words on screen, read by the same narrator (src/read.ts): a sentence a file (voice/read_<hash>.webm), one after the
+ *  other. A new reading cuts off the one before; a story (an origin, a sea, an animal, a body) is never cut off by one: the newest reading
+ *  waits for it, and is dropped if the story ran on for more than six seconds after it was asked. `end` is called when it has all been
+ *  said, cut off or dropped (the tablet's questions wait on it). */
+let chain = 0, waitRead: { names: string[]; at: number; end?: () => void } | null = null;
+export const story = () => talking() && /^(origin|sea|beast|plan)_/.test(narr.playing);
+export function sayRead(names: string[], end?: () => void) {
+  if (muted() || vol.voice <= 0 || !names.length) { end?.(); return; }
+  if (story()) { waitRead?.end?.(); waitRead = { names, at: performance.now(), end }; return; }
+  hushVoice(); const my = ++chain; let i = 0;
+  const one = () => {
+    if (my !== chain) { end?.(); return; } if (i >= names.length) { end?.(); return; }
+    const name = names[i++], el = new Audio(`voice/${name}.webm`); el.volume = Math.min(1, vol.voice); voiceEl = el; narr.playing = name;
+    const done = () => { if (voiceEl !== el) { end?.(); return; } voiceEl = null; narr.playing = ''; if (i >= names.length) { level(); end?.(); return; } setTimeout(one, 90); };
+    el.onended = el.onerror = done; el.play().then(level, done);
+  };
+  one();
+}
 /** Stops the narrator now. */
-export function hushVoice() { const el = voiceEl; voiceEl = null; narr.playing = ''; next = ''; if (el) { el.onended = el.onerror = null; el.pause(); el.removeAttribute('src'); el.load(); } level(); }
+export function hushVoice() { const el = voiceEl; voiceEl = null; narr.playing = ''; next = ''; chain++; if (el) { const f = el.onended as (() => void) | null; el.onended = el.onerror = null; el.pause(); el.removeAttribute('src'); el.load(); f?.(); } level(); }
 /** The settings slider moved. */
 export const voiceLevel = () => { if (voiceEl) voiceEl.volume = Math.min(1, vol.voice); if (vol.voice <= 0) hushVoice(); };

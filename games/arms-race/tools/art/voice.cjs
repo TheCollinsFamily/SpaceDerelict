@@ -2,7 +2,12 @@
  * The narrator: every spoken line in the game, and the tool that turns them into sound through the RFab API.
  *   node tools/art/voice.cjs              make every line whose file is missing or whose words changed (all at once)
  *   node tools/art/voice.cjs origin_rna sea_burgess   make (again) only these
- *   node tools/art/voice.cjs --check      list game keys with no line, and lines with no game key; makes nothing
+ *   node tools/art/voice.cjs --walk       THE ONE COMMAND after any change to words the game shows: plays the game headless and muted
+ *                                         (tools/readwalk.cjs) to hear what it reads, then makes every missing line, words on screen included
+ *   node tools/art/voice.cjs --check      list game keys with no line, and lines with no game key, and run tests/readvoice.test.ts; makes nothing
+ * The words on screen (src/read.ts, every card and line the game reads aloud, and the tablet's questions) are made on every run too:
+ * one file a sentence, public/voice/read_<hash>.webm, from tools/art/read-lines.json (see readLines below). Each made line is heard
+ * back by RFab speech to text, and made once more if under 80% of its words are heard.
  *   node tools/art/voice.cjs --encode     turn the kept mp3s into the game files again (free)
  * Files: public/voice/<kind>_<key>.webm (Opus, mono, 32 kbit/s). The API's mp3s are kept in tools/art/raw/voice (not in git).
  * tools/art/voice-made.json remembers the words each file was made from, so editing a line here and running this again remakes it.
@@ -298,17 +303,21 @@ function check() {
 
 async function speak(l) {
   const key = (process.env.RFAB_API_KEY || '').trim();
-  for (let i = 0; i < 4; i++) {
+  // The voice's provider takes 1,000 lines a minute (its own limit, said in its 429): a line turned away waits as long as it is told
+  // (plus a random few seconds, so the waiting ones do not all come back at once) and tries again, up to 12 times.
+  for (let i = 0; i < 12; i++) {
+    let wait = 4000 * Math.min(i + 1, 4);
     try {
       const r = await fetch(API + '/api/audio/synthesize', { method: 'POST', headers: { 'X-API-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ text: l.text, voice: VOICE, format: 'mp3', direction: DIRECTION }) });
       const b = Buffer.from(await r.arrayBuffer());
       if (r.ok && b.length > 2000) return b;
-      console.log(`${l.name}: HTTP ${r.status} ${b.toString().slice(0, 200)}`);
+      const said = b.toString(), m = /retry in (\d+)s|Rate limit/i.exec(said);
+      if (m) wait = (Number(m[1]) || 10) * 1000 + Math.random() * 6000; else console.log(`${l.name}: HTTP ${r.status} ${said.slice(0, 200)}`);
       if (r.status === 402 || r.status === 401) throw new Error('stop');
     } catch (e) { if (e.message === 'stop') throw e; console.log(`${l.name}: ${e.message}`); }
-    await sleep(4000 * (i + 1));
+    await sleep(wait);
   }
-  throw new Error(l.name + ': no sound after 4 tries');
+  throw new Error(l.name + ': no sound after 12 tries');
 }
 
 /** mp3 → Opus in WebM: mono, 32 kbit/s, the silence at both ends trimmed. */
@@ -319,26 +328,110 @@ function encode(mp3, out) {
   if (r.status) throw new Error('ffmpeg: ' + r.stderr);
 }
 
+// ── The words on screen (src/read.ts): read sentence by sentence by this same narrator ─────────────────────────────────────────────
+// tools/art/read-collect.cjs finds every sentence; tools/art/read-lines.json keeps, for each, what the narrator SAYS ("spoken"): the
+// sentence itself, or, for one the code fills in (a number, a name: "So far 3 of 8"), the same thing said without the part that changes
+// (written by a model once, then kept; edit it there by hand and run this again to remake that file; "" = silent on purpose).
+// The game's bank, src/readvoice.ts, is written from it. Files: public/voice/read_<hash>.webm.
+const READ = path.join(__dirname, 'read-lines.json'), BANK = path.join(G, 'src', 'readvoice.ts'), CHAT = 'claude:claude-opus-5-6';
+const REWRITE = `You write what a calm nature-documentary narrator SAYS for a line of words shown in a video game about early life (cells, the Cambrian sea).
+Each line below has parts the game fills in while playing: * is a word or name, # is a number. The screen still shows the line with them filled in; the narrator's file is made once, so the spoken version must NOT contain *, #, or any guessed number or name. Say the same thing naturally without them, short, in plain words a ten-year-old follows, as one person talking ("So far * of #" -> "Not there yet."; "You ate # of them!" -> "You ate them!"; "Two * are coming up, one on each side of you!" -> "Two of them are coming up, one on each side of you!"). Keep fixed facts that are written out in words. If nothing worth saying is left without the filled-in parts (a bare score, a counter, a menu label, a list of stats), answer "" (silent).
+Answer ONLY a JSON object mapping each line's number to its spoken text.`;
+
+async function chat(prompt) {
+  const key = (process.env.RFAB_API_KEY || '').trim();
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(API + '/api/chat/completions', { method: 'POST', headers: { 'X-API-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: CHAT, messages: [{ role: 'user', content: prompt }], maxTokens: 8000, temperature: 0.2 }) });
+      const j = await r.json(); if (r.ok && j.content) { spent.chat += j.tokensBilled ?? 0; return j.content; }
+      console.log('chat: HTTP ' + r.status + ' ' + JSON.stringify(j).slice(0, 200)); if (r.status === 402 || r.status === 401) throw new Error('stop');
+    } catch (e) { if (e.message === 'stop') throw e; console.log('chat: ' + e.message); }
+    await sleep(4000 * (i + 1));
+  }
+  throw new Error('chat: no answer after 4 tries');
+}
+const spent = { chat: 0, tts: 0, stt: 0 };
+
+/** Every sentence, with what is said for it; asks the model for the lines the code fills in that have no spoken form yet (all at once). */
+async function readLines() {
+  const { R, all } = require('./read-collect.cjs').collect(), old = fs.existsSync(READ) ? JSON.parse(fs.readFileSync(READ, 'utf8')) : {}, out = {}, ask = [];
+  for (const [k, v] of all) {
+    const o = old[k], fills = k.includes('*') || v.from === 'walk#';
+    if (o && (o.fixed || o.say === v.say || fills && o.spoken !== undefined && o.say.replace(/\d[\d,]*/g, '#') === v.say.replace(/\d[\d,]*/g, '#'))) out[k] = { ...o, say: o.fixed ? o.say : v.say, from: v.from };
+    else if (!fills) out[k] = { say: v.say, from: v.from, spoken: v.say };
+    else { out[k] = { say: v.say, from: v.from }; ask.push(k); }
+  }
+  // Chunks of 40, every chunk at once.
+  const chunks = []; for (let i = 0; i < ask.length; i += 40) chunks.push(ask.slice(i, i + 40));
+  if (chunks.length) console.log(`${ask.length} lines the code fills in: asking ${CHAT} how to say them (${chunks.length} requests at once)`);
+  await Promise.all(chunks.map(async (c) => {
+    const masked = c.map((k, i) => `${i + 1}. ${out[k].from === 'walk#' ? out[k].say.replace(/\d[\d,]*(\.\d+)?/g, '#') : out[k].say}`).join('\n');
+    const txt = await chat(REWRITE + '\n\n' + masked), j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+    c.forEach((k, i) => { const s = String(j[i + 1] ?? j[String(i + 1)] ?? '').trim(); out[k].spoken = /[*#]|\d/.test(s) ? '' : s; });
+  }));
+  fs.writeFileSync(READ, JSON.stringify(Object.fromEntries(Object.entries(out).sort()), null, 1) + '\n');
+  // The game's bank.
+  const exact = [], silent = [], patterns = [];
+  for (const [k, v] of Object.entries(out)) {
+    const h = R.hashOf(k);
+    if (!v.spoken) silent.push(h);
+    if (k.includes('*')) patterns.push([R.patternRe(k).source, h, k.replace(/\*/g, '').length]); else if (v.spoken) exact.push(h);
+  }
+  patterns.sort((a, b) => b[2] - a[2]);
+  fs.writeFileSync(BANK, `// Made by tools/art/voice.cjs --read from tools/art/read-lines.json: never edit by hand.\nimport type { Bank } from './readkey';\nexport const READ_BANK: Bank = ${JSON.stringify({ exact: exact.sort(), silent: silent.sort(), patterns: patterns.map(([s, h]) => [s, h]) })};\n`);
+  console.log(`read: ${Object.keys(out).length} sentences, ${exact.length} exact, ${patterns.length} patterns, ${silent.length} silent on purpose`);
+  return Object.entries(out).filter(([, v]) => v.spoken).map(([k, v]) => ({ name: 'read_' + R.hashOf(k), text: v.spoken }));
+}
+
+/** Speech to text on a made file (RFab transcription): how many of the words asked for were heard. */
+async function hear(l) {
+  const key = (process.env.RFAB_API_KEY || '').trim(), mp3 = path.join(RAW, l.name + '.mp3');
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(API + '/api/audio/transcribe', { method: 'POST', headers: { 'X-API-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ audioBase64: fs.readFileSync(mp3).toString('base64'), language: 'en' }) });
+      const j = await r.json(); if (r.ok) { spent.stt += j.tokensBilled ?? 0; const w = (s) => (s.toLowerCase().match(/[a-z']+/g) ?? []).map((x) => x.replace(/'/g, '')); const want = w(l.text), got = new Set(w(j.text ?? '')); const heardN = w(j.text ?? '').length; /* the voice sometimes talks on about something else when given a few odd words: that is a miss */ return { text: j.text ?? '', score: heardN > want.length * 2 + 6 ? 0 : want.length ? want.filter((x) => got.has(x)).length / want.length : 1 }; }
+      console.log(`${l.name}: transcribe HTTP ${r.status}`);
+    } catch (e) { console.log(`${l.name}: transcribe ${e.message}`); }
+    await sleep(3000 * (i + 1));
+  }
+  return { text: '', score: -1 };
+}
+
+/** Files in public/voice/read_* that no sentence uses any more: removed, so the folder holds only what the game can play. */
+function prune(lines) { const keep = new Set(lines.map((l) => l.name + '.webm')); let n = 0; for (const f of fs.readdirSync(OUT)) if (/^read_/.test(f) && !keep.has(f)) { fs.unlinkSync(path.join(OUT, f)); n++; } if (n) console.log(`removed ${n} read files no sentence uses`); }
+
 module.exports = { LINES, VOICE, DIRECTION };
 if (require.main === module) (async () => {
   const args = process.argv.slice(2);
-  if (args.includes('--check')) process.exit(check() ? 1 : 0);
+  if (args.includes('--walk')) { const w = spawnSync(process.execPath, [path.join(G, 'tools', 'readwalk.cjs')], { stdio: 'inherit', cwd: G }); if (w.status) { console.log('the walk failed'); process.exit(1); } }
+  if (args.includes('--check')) { const bad = check(); const r = spawnSync(process.execPath, [path.join(G, 'tools', 'test-one.cjs'), 'readvoice'], { stdio: 'inherit', cwd: G }); process.exit(bad || r.status ? 1 : 0); }
   fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(RAW, { recursive: true });
   // --encode: only turn the kept mp3s into the game's files again (after a change to encode()); nothing is paid for.
   if (args.includes('--encode')) { const ls = all().filter((l) => fs.existsSync(path.join(RAW, l.name + '.mp3'))); for (const l of ls) encode(path.join(RAW, l.name + '.mp3'), path.join(OUT, l.name + '.webm')); console.log(`encoded ${ls.length}`); return; }
   const made = fs.existsSync(MADE) ? JSON.parse(fs.readFileSync(MADE, 'utf8')) : {};
-  const todo = all().filter((l) => args.length ? args.includes(l.name) : made[l.name] !== hash(l.text) || !fs.existsSync(path.join(OUT, l.name + '.webm')));
-  console.log(`${todo.length} of ${all().length} lines to make, all at once`);
-  const t0 = Date.now(); let ok = 0, bad = [];
-  // Every line needs no other's result, so every request goes out together (no pool, no waves).
+  // The words on screen come with every run (they are the lines most often added to): collected, spoken forms asked for, bank written.
+  const reads = await readLines(); prune(reads);
+  for (const k of Object.keys(made)) if (/^read_/.test(k) && !reads.some((l) => l.name === k)) delete made[k];
+  const every = [...all(), ...reads], named = args.filter((a) => !a.startsWith('--'));
+  const todo = every.filter((l) => named.length ? named.includes(l.name) : made[l.name] !== hash(l.text) || !fs.existsSync(path.join(OUT, l.name + '.webm')));
+  console.log(`${todo.length} of ${every.length} lines to make, all at once`);
+  const t0 = Date.now(); let ok = 0, bad = [], deaf = [];
+  // Every line needs no other's result, so every request goes out together (no pool, no waves). Each made line is then heard by
+  // speech to text; one with under 80% of its words heard is made once more, and kept only if it is heard better.
   await Promise.all(todo.map(async (l) => {
     try {
       const mp3 = path.join(RAW, l.name + '.mp3');
-      fs.writeFileSync(mp3, await speak(l)); encode(mp3, path.join(OUT, l.name + '.webm'));
+      fs.writeFileSync(mp3, await speak(l)); spent.tts += l.text.length;
+      let h = await hear(l);
+      if (h.score >= 0 && h.score < 0.8) { const two = mp3.replace(/\.mp3$/, '.take2.mp3'); fs.writeFileSync(two, await speak(l)); spent.tts += l.text.length; const h2 = await hear(l, two); if (h2.score > h.score) { h = h2; fs.renameSync(two, mp3); } else fs.unlinkSync(two); }
+      if (h.score >= 0 && h.score < 0.8) deaf.push(`${l.name} (${Math.round(h.score * 100)}%): asked "${l.text}" heard "${h.text}"`);
+      encode(mp3, path.join(OUT, l.name + '.webm'));
       made[l.name] = hash(l.text); ok++;
     } catch (e) { bad.push(l.name); console.log('FAILED ' + e.message); }
   }));
   fs.writeFileSync(MADE, JSON.stringify(Object.fromEntries(Object.entries(made).sort()), null, 1) + '\n');
   console.log(`made ${ok}, failed ${bad.length}${bad.length ? ': ' + bad.join(' ') : ''}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  console.log(`spent: ${spent.tts} characters spoken, ${spent.chat} tokens on spoken forms, ${spent.stt} tokens on hearing`);
+  if (deaf.length) console.log(`${deaf.length} heard badly (kept the better take):\n  ` + deaf.join('\n  '));
   if (bad.length) process.exit(1);
 })();
