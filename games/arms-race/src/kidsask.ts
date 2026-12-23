@@ -162,7 +162,7 @@ export function ownQuestions(t: Taught, older: boolean): Own[] {
   }
   if (t.hunter) {
     const { choices, right } = three({ label: 'Other cells, swallowed whole', spoken: 'other cells, swallowed whole' }, [{ label: 'Little stones from the sea floor', spoken: 'little stones from the sea floor' }, { label: 'Only the sunshine and the air', spoken: 'only the sunshine and the air' }, { label: 'Nothing at all, ever', spoken: 'nothing at all, ever' }]);
-    out.push({ kind: 'own', key: 'didinium-eats', skill: 'science.food-chains', curr: 'sci.3.food-chains', teach: 'That big cell coming at you was a Didinium. It is a hunter: it swallows other cells whole.', text: 'What does the big hunter eat?', choices, right, why: 'A Didinium eats other cells. It swallows them whole.', what: 'the big hunter' });
+    out.push({ kind: 'own', key: 'didinium-eats', skill: 'science.food-chains', curr: 'sci.3.food-chains', teach: 'That big cell coming at you was a hunter. Hunters like Didinium swallow other cells whole.', text: 'What does the big hunter eat?', choices, right, why: 'A Didinium eats other cells. It swallows them whole.', what: 'the big hunter' });
   }
   if (t.vacuole) {
     const { choices, right } = three({ label: 'Into a bag inside the cell', spoken: 'into a bag inside the cell' }, [{ label: 'Straight out the other side', spoken: 'straight out the other side' }, { label: 'Up into the sky above', spoken: 'up into the sky above' }, { label: 'Back into the water at once', spoken: 'back into the water at once' }]);

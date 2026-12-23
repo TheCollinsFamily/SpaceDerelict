@@ -259,12 +259,14 @@ function deepHappen(e: DeepEv) {
     case 'giant': dview!.tell('Something enormous is coming.', 3); break;
     case 'gulped': dview!.tell('Its mouth nearly had you.', 2.5); break;
     /* round 50: the hunter from below, the split under threat, and the payoff */
-    case 'shadow': dview!.tell(e.boss ? 'The biggest hunter in this water is rising, right under you.' : e.n > 1 ? 'Two of them are coming up, one on each side of you!' : e.behind ? 'Something big is rising behind you.' : 'Something big is coming up from below you.', 3); break;
+    case 'shadow': dview!.tell(e.boss ? 'The biggest hunter in this water is rising, right under you: a Stentor!' : e.n > 1 ? `Two ${e.name ?? 'hunters'} are coming up, one on each side of you!` : e.behind ? `Something big is rising behind you: a ${e.name ?? 'hunter'}!` : `Something big is coming up from below you: a ${e.name ?? 'hunter'}!`, 3); break;
     case 'pinch': dview!.tell(e.boss ? 'Splitting, with the giant on you. Keep away from its mouth!' : 'You are splitting in two, and it is on you. Keep away from its mouth!', 2.5); break;
     case 'made': dview!.tell(e.boss ? 'Two of you against the giant. It runs! Bite it from behind!' : 'Now there are two of you, and it runs. Bite it from behind!', 3); break;
     case 'torn': sfx.eat(3); dview!.tell('It tore away your other half, and the food you stored. Eat, and split again.', 4); break;
     case 'escaped': dview!.tell('It got away this time.', 2.5); break;
     /* round 52 */ case 'lapEnd': dview!.tell(e.n > 0 ? `You ate ${e.n} of them! Now find a cell like you, and join it.` : 'Now find a cell like you, and join it.', 4); break;
+    /* round 53: the first of each new hunter you meet is named, with how to beat it */
+    case 'meet': { const L: Partial<Record<string, string>> = { lacry: 'A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side.', helio: 'A sun cell! Its sticky rays hold you and sting. Keep away from the rays.', coleps: 'A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them.', didi: 'A Didinium! It swallows cells whole. Get behind it and bite its back.' }; const s = L[e.kind]; if (s) dview!.tell(s, 4); break; }
     case 'scar': dview!.tell('Your new daughter has a scar, from the one that was taken.', 3.5); break;
     case 'revenge': sfx.eat(3); dview!.tell(e.boss ? 'You brought down the giant! Now you are the biggest thing here, and they all run from you. Catch them!' : 'The thing that hunted you is your food now.', 4); break;
     case 'grown': { const names = e.fits.map((k) => SOURCE[k]?.many).filter(Boolean); const rise = told48.has('rise') ? '' : ' What swam below you is your size now, and bigger things are already down there.'; told48.add('rise'); dview!.tell((names.length ? `You came out of it bigger. ${names.join(' and ')} fit in you now.` : 'You came out of it bigger.') + rise, 5); break; }

@@ -140,3 +140,36 @@ test('round 52: a daughter torn away is remembered: the next one carries a scar'
   if (d.fit) d.autoFit(); for (let i = 0; i < 30 * 5; i++) { d.me.hp = d.me.max; d.step(1 / 30, { dx: 0, dy: 0, dash: false }); d.evs = []; }
   assert.ok(s!.hp > 0 && Math.hypot(s!.x - d.me.x, s!.y - d.me.y) < 600, 'she stays by you a while, so you see her');
 });
+
+/* Round 53 (Collins: "a massive lack of diversity of threats at the cell stage, it's basically only those bottle-looking things across sizes"). */
+const hunter = (d: Deep, k: Thing['k'], r: number, dx: number, dy = 0): Thing => ({ id: 9100 + d.things.length, k, x: d.me.x + dx, y: d.me.y + dy, vx: 0, vy: 0, a: Math.atan2(-dy, -dx), r: d.base * r, hp: 6, t: 0, got: 0, stuck: false, c: 0 } as Thing);
+const quiet = (d: Deep) => { d.calm = 0; d.time = 30; d.nextCarcass = 1e9; d.nextGiant = 1e9; d.fill = () => {}; };
+const pinned = (d: Deep, secs: number, each?: () => void) => { const x = d.me.x, y = d.me.y; for (let i = 0; i < 60 * secs; i++) { d.me.hp = d.me.max; d.step(1 / 60, still); d.me.x = x; d.me.y = y; d.me.vx = d.me.vy = 0; each?.(); } };
+test('round 53: the swan cell winds up, shoots its neck out across the gap and hits you; dodging during the wind-up makes it miss', () => {
+  const d = new Deep(1); quiet(d); const l = hunter(d, 'lacry', 1.35, 190); d.things = [l]; const evs: string[] = [];
+  let maxNeck = 0; pinned(d, 4, () => { maxNeck = Math.max(maxNeck, l.nl ?? 0); evs.push(...d.evs.map((e) => e.k)); d.evs = []; });
+  assert.ok(evs.includes('neckwind'), 'it warns first: ' + evs.join(',')); assert.ok(evs.includes('neck'), 'the neck hits a cell that stays put'); assert.ok(maxNeck > l.r * 2.5, 'the neck reaches far past its body: ' + maxNeck.toFixed(0));
+  assert.ok(evs.includes('meet'), 'the narrator names it');
+  const e = new Deep(1); quiet(e); const m = hunter(e, 'lacry', 1.35, 190); e.things = [m]; const ev2: string[] = [];
+  for (let i = 0; i < 60 * 4; i++) { e.me.hp = e.me.max; const dodge = (m.nk ?? -1) >= 0; e.step(1 / 60, dodge ? { dx: 0, dy: 1, dash: true } : still); if (!dodge) { e.me.vx = 0; e.me.vy = 0; } ev2.push(...e.evs.map((x) => x.k)); e.evs = []; if (ev2.includes('neckwind') && (m.nk ?? -1) < 0) break; }
+  assert.ok(ev2.includes('neckwind') && !ev2.includes('neck'), 'a cell that swims sideways on the warning is missed: ' + ev2.join(','));
+});
+test('round 53: the sun cell holds you in its rays and stings; the Coleps pack nibbles; small ones are food', () => {
+  const d = new Deep(1); quiet(d); d.things = [hunter(d, 'helio', 1.2, 60)]; const evs: string[] = [];
+  const x0 = d.me.x; for (let i = 0; i < 60 * 1; i++) { d.me.hp = d.me.max; d.step(1 / 60, { dx: -1, dy: 0, dash: false }); evs.push(...d.evs.map((e) => e.k)); d.evs = []; }
+  assert.ok(evs.includes('sting'), 'it stings'); const held = Math.abs(d.me.x - x0);
+  const f = new Deep(1); quiet(f); f.things = []; const fx = f.me.x; for (let i = 0; i < 60 * 1; i++) f.step(1 / 60, { dx: -1, dy: 0, dash: false });
+  assert.ok(held < Math.abs(f.me.x - fx) * 0.75, 'the rays slow you: ' + held.toFixed(0) + ' vs free ' + Math.abs(f.me.x - fx).toFixed(0));
+  const c = new Deep(1); quiet(c); c.things = [0, 1, 2, 3].map((i) => hunter(c, 'coleps', 0.85, 200 + i * 20, i * 25)); const ce: string[] = [];
+  pinned(c, 5, () => { ce.push(...c.evs.map((e) => e.k)); c.evs = []; }); assert.ok(ce.includes('steal'), 'the pack reaches you and nibbles');
+  const s = new Deep(1); quiet(s); const small = hunter(s, 'lacry', 0.4, 30); s.things = [small]; let ate = false;
+  for (let i = 0; i < 60 * 6 && !ate; i++) { const dx = small.x - s.me.x, dy = small.y - s.me.y, dd = Math.hypot(dx, dy) || 1; s.step(1 / 60, { dx: dx / dd, dy: dy / dd, dash: false }); ate = !s.things.includes(small) || small.hp <= 0 || small.got > 0; s.evs = []; }
+  assert.ok(ate, 'a small swan cell can be caught and eaten');
+});
+test('round 53: the hunters spawned in play are not all Didinium, and each division rises a different species', () => {
+  const d = new Deep(1); d.time = 30; for (let i = 0; i < 60 * 40; i++) { d.me.hp = d.me.max; d.step(1 / 60, still); d.evs = []; }
+  const n: Record<string, number> = {}; for (const t of d.things) n[t.k] = (n[t.k] ?? 0) + 1;
+  assert.ok((n.lacry ?? 0) >= 1 && (n.helio ?? 0) >= 1 && (n.coleps ?? 0) >= 3, JSON.stringify(n)); assert.ok((n.didi ?? 0) < (n.lacry ?? 0) + (n.helio ?? 0) + (n.coleps ?? 0), 'Didinium are the minority');
+  const skins: string[] = []; for (let div = 0; div < 4; div++) { const e = new Deep(1); e.calm = 0; e.time = 30; e.div = div; e.riserDiv = -1; e.me.got = e.need * 0.6; for (let i = 0; i < 60 * 2 && !e.risers.length; i++) { e.step(1 / 60, still); e.evs = []; } skins.push(e.risers[0]?.skin ?? '-'); }
+  assert.equal(new Set(skins).size, 4, skins.join(','));
+});
