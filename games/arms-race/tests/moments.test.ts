@@ -61,3 +61,10 @@ test('a walled cell keeps its wall through every division (the promo films showe
   const d = new Deep(1); d.calm = 1e9; d.ulv.shell = 1; d.apply(['shell']); assert.ok(d.has.has('shell'));
   for (let n = 0; n < 3; n++) { d.things = []; d.feed(d.need, false); assert.ok(d.fit, 'a division waits to be fitted'); d.autoFit(); assert.ok(d.has.has('shell'), 'still walled after division ' + (n + 1)); }
 });
+
+test('the layer below and the giants behind are all real paintings (round 49)', async () => {
+  const { LADDER, DEEP_GIANTS } = await import('../src/deep');
+  const fs = await import('node:fs'); const names = [...new Set([...LADDER.flat(), ...DEEP_GIANTS])];
+  for (const n of names) assert.ok(fs.existsSync('public/art/' + n + '.webp'), n + ' is missing');
+  assert.equal(LADDER.length, 5, 'one rung for each division and the last');
+});

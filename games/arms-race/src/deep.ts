@@ -118,6 +118,19 @@ export const CARCASS_ART = ['a_olenoides', 'a_redlichia', 'a_eoredlichia', 'a_si
 export const GIANT_ART = ['a_anomalocaris', 'a_amplectobelua', 'a_hurdia'];
 /** Where a Paramecium's mouth (its oral groove) is, on the painting, along and across it as a share of its size r. */
 export const MOUTH = { u: 0.25, v: 0.66 };
+/** Round 49 (Collins: "not a lot of giant things passing behind, which is one of the keys of that first stage of Spore"). Spore's cell stage
+ *  always shows, below the play and out of focus, life bigger than you; as you grow it comes up into your layer and becomes your peer, and
+ *  the next size up appears below. LADDER[div] is what swims below you before division div+1: the cells you will be able to face after it,
+ *  and at the top, the real sub-millimetre animals of the Cambrian (the Orsten animals of Sweden, Saccorhytus of China), the very next size
+ *  up from a cell and a look ahead at the next stage. DEEP_GIANTS: the animals of that stage, passing far behind. */
+export const LADDER: string[][] = [
+  ['cl_didi', 'cl_amoeba', 'cl_prey'],
+  ['cl_amoeba', 'cl_foram', 'cl_didi'],
+  ['cl_foram', 'cl_proto', 'cl_amoeba', 'a_saccorhytus'],
+  ['a_saccorhytus', 'a_skara', 'a_rehbachiella', 'cl_foram'],
+  ['a_skara', 'a_rehbachiella', 'a_bredocaris', 'a_agnostus', 'a_saccorhytus'],
+];
+export const DEEP_GIANTS = ['a_anomalocaris', 'a_amplectobelua', 'a_hurdia', 'a_peytoia', 'a_titanokorys', 'a_cambroraster', 'a_opabinia', 'a_sidneyia', 'a_waptia', 'a_pikaia', 'a_nectocaris', 'a_marrella'];
 export interface Vent { x: number; y: number; r: number }
 export interface Cell { x: number; y: number; vx: number; vy: number; a: number; /** Round 43: how fast you are turning (radians a second): it eases toward the turn you ask for, it never jumps. */ av?: number; /** Round 44: seconds left of the "being swallowed" warning: set while something eats you slowly (a big amoeba, a bigger rival) rather than biting. */ drain?: number; /** Round 44: where it is eating you from. */ drainA?: number; /** Round 45: seconds until the spring threads have reloaded. */ trc?: number; /** Round 45: the id of the big cell your feeding veil clings to (0: none), and where on it (relative to its heading). */ clamp?: number; clampA?: number; r: number; hp: number; max: number; got: number; breath: number; dashT: number; hurt: number; cool: number; wrap: number; spin: number; /** Round 42: the whip's beat (radians): each stroke is a push, so the cell surges and coasts about three times a second. Drawn from this. */ stroke?: number }
 export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'fuse' } | { k: 'burst' } | { k: 'dying'; x: number; y: number; r: number; a: number } | { k: 'tricho'; x: number; y: number; a: number } | { k: 'clamp'; x: number; y: number } | { k: 'melt'; x: number; y: number; r: number; kind: Kind } | { k: 'kill'; x: number; y: number; r: number; a?: number } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } } | { k: 'purple'; n: number } | { k: 'gene'; part: DeepPart; lv: number; from: Kind; n: number }
