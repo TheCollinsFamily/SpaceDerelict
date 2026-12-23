@@ -557,3 +557,30 @@ whip; and above all, "the whole cell game's point was to teach about organelles 
 - **Lines**: `DeepView.tell` gate: once a run per key unless `news`, 7 s apart (2.5 s for `must`), one line waiting up to 8 s. Measured with
   `tools/lines.cjs`: 12.7 lines/min, 51 repeats before; 6.7 lines/min, 0 repeats after.
 - Tests: `tests/cell58.test.ts`. Page: `notes/cell-r58/index.html`.
+
+## Round 59: the division screen is the cell; the big moments are moments (2026-12-23)
+
+- **Division screen** (`fitScreen`): the live cell is the centre (520 px), with organelle chips in two columns round it. Each chip has an
+  icon, pips and one short line (`OrgDef.short`, "Burns food for energy"); the fuller line and the next level's effect only in a caption
+  on hover. A click on a chip, or on the organelle in the drawn cell, grows it at once with a pop and glow (`popFx`) and a sound
+  (`sfx.organ`). Parts and colony are tabs. Default view: 3,582 characters on screen before, 480 after (-87%).
+- **Tablet** (`kidsFit`): no printed words: round organelle buttons bob beside the cell, Go is a round ▶, each tap is read aloud.
+- **Moments** (`DeepView.beat`): endosymbiosis (sym, 4.8 s), cilia after the whip (4.4 s, a before/after of how the cell moves), the
+  colony of 4 calling a mate (3.4 s), the first sex (5.6 s: meiosis halves the chromosomes, the cells merge, the new cell is born). The
+  camera pushes in until the cell's radius fills a share of the screen (`BEAT_FILL`; a seventh of the push under reduced motion); the
+  stage's clock runs at a tenth and no card opens; a tap, click or key skips after 0.35 s. One documentary line each, said at once
+  (`tell(..., { now })`).
+- **Stakes** (`Deep.knock`, `LOOSE`): a hard bite in stage 1 knocks one colony cell loose. She takes her 2 lives and drifts off on the
+  far side from the biter. Swim into her within 7 s (16 s on the tablet, where she swims back herself) or she is gone. A wall halves
+  the bite and spring threads stop it, so neither knocks her loose. Never once the way out is open, never the last cell. Why this one:
+  the colony is the currency of the stage's climax (the first sex at 4 cells), so losing a cell costs progress towards the best moment
+  without ever being a death; the fix is a skill (a quick chase), so a rescue is a small high of its own; and the wall and spring threads
+  gain a second job. Pilot check (`tests/cell59.test.ts`): careful, 9 knocked loose and 9 taken back; careless, 8 of 11 lost; both finish.
+- **Near misses** (`Deep.nearMiss`): a lunge missing by a hair, a slip out of a vortex, or getting away on the last life. The screen's
+  edges pulse twice and the music drops out for a second under two heartbeats (`sfx.near`), at most once in 20 s, no words. On the
+  tablet, the pulse alone at half strength.
+- **The end card brags**: two or three facts from this run (cells taken back or lost, when the first chloroplast settled in, escapes by
+  a hair, cells at the fusion), in place of the card's long paragraph. On the tablet the end card is those pictures (a dot each time),
+  read aloud, and a round "again" button.
+- Test hook `armsrace.drive()`: the pilot steers a real game (real moments, cards and division screens): `tools/play59.cjs`. Shots:
+  `tools/cell59.cjs`. Page: `notes/cell-r59/index.html`.

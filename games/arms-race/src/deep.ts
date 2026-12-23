@@ -418,7 +418,7 @@ export class Deep {
       else if (R.phase === 'spent' && hypot(t.x - me.x, t.y - me.y) > 1500) { t.hp = 0; R.id = -9; this.evs.push({ k: 'escaped' }); }
     }
     this.risers = this.risers.filter((R) => R.id !== -9);
-    /* the question waits until the payoff has played (2.5 s) */ if (this.fitLater && !this.risers.length && this.lapT <= 0 && this.rematchAt < 0) { if (this.fitAt < 0) this.fitAt = this.time + 2.5; else if (this.time >= this.fitAt) { this.fitLater = false; this.fitAt = -1; this.fit = true; } }
+    /* the question waits until the payoff has played (2.5 s) */ /* round 59: a long hunt no longer swallows a division screen (the pilot played a whole division without one): after 15 s it opens anyway, unless a boss is being fought */ if (this.fitLater && this.rematchAt < 0 && ((!this.risers.length && this.lapT <= 0) || (this.time - this.fitSince > 15 && !this.risers.some((R) => R.boss)))) { if (this.fitAt < 0) this.fitAt = this.time + 2.5; else if (this.time >= this.fitAt) { this.fitLater = false; this.fitAt = -1; this.fit = true; } }
   }
   /** Round 51: the split you made under it: your daughter stays and turns on it with you. */
   twin() { const me = this.me; if (!this.risers.some((R) => R.phase !== 'below')) return; const a = me.a + PI / 2, q = me.r * 2.1, scar = this.scarNext; this.scarNext = false;
@@ -685,10 +685,10 @@ export class Deep {
   feed(v: number, fat: boolean) { const me = this.me; if (fat && this.stage === 1 && this.olv('perox')) v *= 1 + 0.25 * this.olv('perox') /* round 58: peroxisomes burn fat */; me.got += v; if (this.stage === 1) this.mat += v * MAT; if (this.stage === 1 && !this.copy && me.got >= this.need * COPY_AT) { this.copy = true; this.evs.push({ k: 'copy', x: me.x, y: me.y }); } this.dna += v * 0.5; if (fat) me.hp = min(me.max, me.hp + v * 0.3); if (this.stage === 0) me.got = min(me.got, this.need); else if (me.got >= this.need && !this.open && !this.fit && !this.ending) { /* round 50: with the hunter from below on you, the split is slow and you are open */ const rt = this.risers.filter((R) => R.phase === 'up').map((R) => this.things.find((t) => t.id === R.id && t.hp > 0)).find((t) => t && hypot(t.x - me.x, t.y - me.y) < 900); if (rt) { if (this.splitT <= 0) { this.splitT = (rt.boss ? 2.4 : 1.8) * (this.olv('centri') >= 3 ? 0.75 : 1); this.evs.push({ k: 'pinch', boss: !!rt.boss }); } } else if (this.splitT <= 0) this.divide(); } }
   /** The cell divides (only the cell: first life has no divisions now). The daughter waits to be fitted. */
   /** Round 51: a split made under a hunter waits to fit the daughter (and her question) until the hunt is over. */
-  fitLater = false; fitAt = -1;
+  fitLater = false; fitAt = -1; fitSince = 0;
   divide(later = false) {
     const me = this.me, was = this.base; this.div++; this.copy = false; me.got = 0; me.hp = me.max; this.dna += 10; this.evs.push({ k: 'divide', stage: this.stage, n: this.div }); if (this.stage === 1 && this.base > was) { const fits = [...new Set(this.things.filter((t) => t.hp > 0 && t.k !== 'kin' && t.k !== 'rival' && t.k !== 'cheat' && t.r <= this.base * this.gulp && t.r > was * this.gulp && hypot(t.x - me.x, t.y - me.y) < 900).map((t) => t.k))]; this.evs.push({ k: 'grown', r: this.base, was, fits }); }
-    if (later) this.fitLater = true; else this.fit = true;
+    if (later) { this.fitLater = true; this.fitSince = this.time; } else this.fit = true;
     if (this.scar && this.stage === 1) { this.scar = false; this.scarNext = true; if (!this.risers.some((R) => R.phase !== 'below')) { this.scarNext = false; const a = me.a + PI / 2, q = me.r * 2.1; this.things.push({ id: ids++, k: 'kin', x: me.x + cos(a) * q, y: me.y + sin(a) * q, vx: 0, vy: 0, a: me.a, r: me.r * 0.95, hp: 1, t: 0, got: 0, stuck: false, c: 0, ally: true, scar: true } as Thing); this.evs.push({ k: 'scar' }); } }
   }
   /** Fit the daughter: these parts of the cell on her (as many as there is room for, each at the level you have the genes for), and
