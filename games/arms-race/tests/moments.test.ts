@@ -124,7 +124,7 @@ test('round 52: the giant dies and the turn comes: you swell, they all run, you 
   const r0 = d.me.r; d.kill(g); assert.ok(d.lapT > 15, 'the lap starts'); assert.equal(d.things.filter((t) => t.lapper).length, 10, 'ten hunters around you');
   const tick = (n: number, chase = false) => { for (let i = 0; i < n; i++) { const me = d.me, q = chase ? d.things.filter((t) => t.lapper && t.hp > 0).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] : null, a = q ? Math.atan2(q.y - me.y, q.x - me.x) : 0;
     me.hp = me.max; d.step(1 / 30, q ? { dx: Math.cos(a), dy: Math.sin(a), dash: false } : { dx: 0, dy: 0, dash: false }); evs.push(...d.evs.map((e) => e.k)); d.evs = []; } };
-  tick(30 * 2, true); assert.ok(d.me.r > r0 * 1.8, 'you swell to full size: ' + (d.me.r / r0).toFixed(2)); assert.ok(d.zoom < 0.9, 'the camera pulls out'); assert.ok(!d.ending, 'touching your kin does not end it during the lap');
+  tick(30 * 2, true); assert.ok(d.me.r > r0 * 1.8, 'you swell to full size: ' + (d.me.r / r0).toFixed(2)); assert.ok(d.zoom < 0.9 || d.slowT > 0, 'the camera pulls out'); assert.ok(!d.ending, 'touching your kin does not end it during the lap');
   const near = d.things.filter((t) => t.lapper && t.hp > 0).map((t) => Math.hypot(t.x - d.me.x, t.y - d.me.y));
   tick(30 * 14, true); assert.ok(d.lapAte >= 4, 'chased, you eat several: ' + d.lapAte); assert.ok(evs.includes('kill'));
   tick(30 * 4); assert.equal(d.lapT, 0); assert.ok(evs.includes('lapEnd')); assert.ok(!d.things.some((t) => t.lapper && t.hp > 0), 'the rest are gone'); assert.ok(near.length > 0);

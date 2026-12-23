@@ -284,7 +284,7 @@ export class Deep {
   /** Round 51: one or two at once (the third division), the giant at the last. */
   risers: Riser[] = []; get riser(): Riser | null { return this.risers[0] ?? null; } set riser(r: Riser | null) { this.risers = r ? [r] : []; }
   riserDiv = -1; /** Round 50: the split under threat: seconds left of a slow, vulnerable division. */ splitT = 0;
-  get zoom() { /* round 52: pulled out over the victory lap */ if (this.lapT > 0) return this.slowT > 0 ? 0.85 : 0.6; const g = this.giant; if (g && hypot(g.x - this.me.x, g.y - this.me.y) < g.L * 0.5 + 2300) return 0.42; return this.slowT > 0 ? 1.2 : 1; }
+  get zoom() { /* round 52: pulled out over the victory lap */ if (this.lapT > 0) return this.slowT > 0 ? 1 : 0.85 /* the camera already backs off as you grow; a little more, so you still see yourself swell */; const g = this.giant; if (g && hypot(g.x - this.me.x, g.y - this.me.y) < g.L * 0.5 + 2300) return 0.42; return this.slowT > 0 ? 1.2 : 1; }
   woundAt(c: Carcass, w: Wound) { const ca = cos(c.a), sa = sin(c.a), lx = w.u * c.L, ly = w.v * c.L; return { x: c.x + lx * ca - ly * sa, y: c.y + lx * sa + ly * ca }; }
   /** A Paramecium's mouth, in the water; depth: how far in from its edge (0 at the edge, 1 at its middle). */
   mouthOf(t: Thing, depth = 0) { const lx = MOUTH.u * t.r, ly = MOUTH.v * t.r * (1 - depth), ca = cos(t.a), sa = sin(t.a); return { x: t.x + lx * ca - ly * sa, y: t.y + lx * sa + ly * ca }; }
@@ -323,7 +323,7 @@ export class Deep {
       else if (R.phase === 'spent' && hypot(t.x - me.x, t.y - me.y) > 1500) { t.hp = 0; R.id = -9; this.evs.push({ k: 'escaped' }); }
     }
     this.risers = this.risers.filter((R) => R.id !== -9);
-    /* the question waits until the payoff has played (2.5 s) */ if (this.fitLater && !this.risers.length) { if (this.fitAt < 0) this.fitAt = this.time + 2.5; else if (this.time >= this.fitAt) { this.fitLater = false; this.fitAt = -1; this.fit = true; } }
+    /* the question waits until the payoff has played (2.5 s) */ if (this.fitLater && !this.risers.length && this.lapT <= 0) { if (this.fitAt < 0) this.fitAt = this.time + 2.5; else if (this.time >= this.fitAt) { this.fitLater = false; this.fitAt = -1; this.fit = true; } }
   }
   /** Round 51: the split you made under it: your daughter stays and turns on it with you. */
   twin() { const me = this.me; if (!this.risers.some((R) => R.phase !== 'below')) return; const a = me.a + PI / 2, q = me.r * 2.1, scar = this.scarNext; this.scarNext = false;
