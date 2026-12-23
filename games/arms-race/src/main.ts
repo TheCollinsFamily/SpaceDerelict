@@ -70,6 +70,16 @@ let stepBot: Bot | null = null;
 let trophyNow = false; /* round 54 */
 let mode: Mode = 'title', sim = demo(), bot: Bot | null = new Bot(), before: Mode = 'title', acc = 0, last = 0, saveT = 0, hinted = new Set<string>(), binding: Action | null = null, speed = 1, /** A dodge slows the water for an instant. */ slowT = 0;
 const mouse = { x: 0, y: 0, l: false, r: false, used: false }, down = new Set<string>(); let dashQ = false, shockQ = false, leftQ = false;
+/** Dec 23 2026 (review: "Show shut animals as their real art, desaturated and dimmed with a lock or a rim light, so I can see what I'm working toward"):
+ *  a shut animal is drawn as itself, faded to grey-blue and dimmed, over a soft pale rim of its own outline, with a small gold lock in the corner.
+ *  It was a pure black or grey hatched cut-out, which read as missing art (a smooth worm like Wronascolex became a blob). */
+function shutBeast(x: CanvasRenderingContext2D, id: string, cx: number, cy: number, len: number, t: number, lock: number) {
+  x.save(); x.filter = 'brightness(0) invert(.85) blur(' + Math.max(1.5, len / 90).toFixed(1) + 'px) opacity(.55)'; drawBeast(x, id, cx, cy, len * 1.02, t);
+  x.filter = 'grayscale(.85) brightness(.62) contrast(1.1)'; drawBeast(x, id, cx, cy, len, t); x.filter = 'none';
+  const w = x.canvas.width, s = lock, X = w - s * 0.95, Y = s * 0.35; x.globalAlpha = 0.92; x.lineWidth = Math.max(1.5, s * 0.11); x.strokeStyle = '#e9c77a'; x.fillStyle = 'rgba(20, 30, 36, .85)';
+  x.beginPath(); x.arc(X + s * 0.32, Y + s * 0.36, s * 0.2, Math.PI, 0); x.stroke(); x.beginPath(); x.roundRect(X, Y + s * 0.34, s * 0.64, s * 0.5, s * 0.08); x.fill(); x.stroke();
+  x.fillStyle = '#e9c77a'; x.beginPath(); x.arc(X + s * 0.32, Y + s * 0.56, s * 0.06, 0, Math.PI * 2); x.fill(); x.restore();
+}
 function demo() {
   const s = new Sim(newGenome('radio'), 'easy'); s.tier = 5; s.sites[5] = 0; /* Dec 23 2026: always the Burgess cliff and its waterfall behind the title (it was one of six at random, some dark and muddy) */ s.growth = 10; const g = oval(newGenome('radio'), 5); g.parts = []; g.girth = [0.8, 1, 1.15, 1.2, 1.05];
   for (const [k, size, at, side] of [['grasp', 2, 1, 0], ['tail', 2, 0, 0], ['eye', 2, 0.87, -1], ['eye', 1, 0.72, -1], ['spine', 1, 0.55, -1], ['spine', 1, 0.45, -1], ['spine', 2, 0.32, -1], ['spine', 1, 0.2, -1], ['feeler', 1, 0.95, -1], ['flaps', 2, 0.55, 1], ['flaps', 1, 0.3, 1], ['gill', 1, 0.75, 1]] as [PartKey, number, number, -1 | 0 | 1][]) addPart(g, 5, k, size, at, side);
@@ -162,8 +172,8 @@ function chosen() {
   if (no) return; const x = $<HTMLCanvasElement>('s-oval').getContext('2d')!; preload(['b_' + (COAT[p.id] ?? p.key)]).then(() => { const g = oval(newGenome(plan), 0); x.clearRect(0, 0, 300, 84); drawBody(x, { ...straight(g, 150, 42, 270), amp: 0 }, 0); });
 }
 function parade(dt: number) {
-  still += dt; for (const [k, id, no] of small) { const x = k.getContext('2d')!; x.clearRect(0, 0, k.width, k.height); x.filter = no ? 'brightness(0) invert(.62) opacity(.42)' : 'none'; const len = Math.min(k.width * 0.88, k.height * 0.88 / RATIO[id]); drawBeast(x, id, k.width / 2, k.height / 2, len, still); }
-  const k = $<HTMLCanvasElement>('s-big'), x = k.getContext('2d')!, id = START[peek ?? plan].beast; sea(x, k, 'garden'); x.filter = peek && shut(peek) ? 'grayscale(1) brightness(.5) contrast(1.3)' : 'none'; /* Dec 23 2026: a shut animal is its own art in shadow, not a pure black cut-out (a smooth worm like Wronascolex read as a blob) */ drawBeast(x, id, k.width / 2, k.height * 0.5, Math.min(k.width * 0.74, k.height * 0.74 / RATIO[id]), still); x.filter = 'none';
+  still += dt; for (const [k, id, no] of small) { const x = k.getContext('2d')!; x.clearRect(0, 0, k.width, k.height); const len = Math.min(k.width * 0.88, k.height * 0.88 / RATIO[id]); if (no) shutBeast(x, id, k.width / 2, k.height / 2, len, still, k.height * 0.34); else { x.filter = 'none'; drawBeast(x, id, k.width / 2, k.height / 2, len, still); } }
+  const k = $<HTMLCanvasElement>('s-big'), x = k.getContext('2d')!, id = START[peek ?? plan].beast; sea(x, k, 'garden'); { const len = Math.min(k.width * 0.74, k.height * 0.74 / RATIO[id]); if (peek && shut(peek)) shutBeast(x, id, k.width / 2, k.height * 0.5, len, still, k.height * 0.16); else drawBeast(x, id, k.width / 2, k.height * 0.5, len, still); } x.filter = 'none';
 }
 function sea(x: CanvasRenderingContext2D, k: HTMLCanvasElement, bg: string) { const i = pic('bg_' + bg); x.clearRect(0, 0, k.width, k.height); if (!i) return; const z = Math.max(k.width / i.naturalWidth, k.height / i.naturalHeight); x.drawImage(i, (k.width - i.naturalWidth * z) / 2, (k.height - i.naturalHeight * z) / 2, i.naturalWidth * z, i.naturalHeight * z); }
 $('s-back').onclick = () => show('title');
