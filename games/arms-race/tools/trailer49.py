@@ -30,10 +30,21 @@ def main():
     lst = W + '/list-49.txt'; open(lst, 'w').write(''.join(f"file '{s}'\n" for s in segs))
     silent = W + '/silent-49.mp4'; run('-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', silent)
     d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', silent], capture_output=True, text=True).stdout)
-    m1, m2 = G + '/promo/trailer/music/b-synth.mp3', G + '/promo/trailer/music/c-primal.mp3'; x = 2.0
+    # Dec 23 2026 (Collins: "I would also have the nature documentary feel for the trailer"): the documentary score he picked on Dec 21
+    # all through (its opening for the cell, a later passage for the Cambrian), and the game's narrator over it (tools/trailer-voice.cjs),
+    # the music dipping under each line (sidechain).
+    import json, importlib.util as iu
+    doc = G + '/promo/trailer/music/a-documentary.mp3'; x = 2.0
+    lines = json.loads(subprocess.run(['node', '-e', "console.log(JSON.stringify(require(process.argv[1]).LINES))", G + '/tools/trailer-voice.cjs'], capture_output=True, text=True).stdout)
+    vin = []; vf = []
+    for i, (n, at, _) in enumerate(lines):
+        vin += ['-i', G + '/promo/trailer-49/voice/' + n + '.mp3']; ms = int(at * 1000)
+        vf.append(f'[{3 + i}:a]aresample=48000,adelay={ms}|{ms},volume=1.5[v{i}]')
+    nv = len(lines); vmix = ''.join(f'[v{i}]' for i in range(nv)) + f'amix=inputs={nv}:normalize=0:duration=longest,apad,atrim=0:{d:.3f},asplit=2[vo][vk]'
     full = OUT + '/evolution-cambrian-explosion-trailer.mp4'
-    run('-i', silent, '-i', m1, '-i', m2, '-filter_complex',
-        f'[1:a]atrim=0:{ncell + x / 2:.3f},afade=t=in:st=0:d=0.5[a1];[2:a]atrim=0:{d - ncell + x:.3f}[a2];[a1][a2]acrossfade=d={x}[am];[am]atrim=0:{d:.3f},afade=t=out:st={d - 3:.3f}:d=3[a]',
+    run('-i', silent, '-i', doc, '-i', doc, *vin, '-filter_complex',
+        f'[1:a]aresample=48000,atrim=0:{ncell + x / 2:.3f},afade=t=in:st=0:d=0.5[a1];[2:a]aresample=48000,atrim=start=36:duration={d - ncell + x:.3f},asetpts=PTS-STARTPTS[a2];[a1][a2]acrossfade=d={x}[am0];[am0]atrim=0:{d:.3f},afade=t=out:st={d - 3:.3f}:d=3,volume=0.9[am];'
+        + ';'.join(vf) + ';' + vmix + ';[am][vk]sidechaincompress=threshold=0.02:ratio=8:attack=30:release=600:makeup=1[duck];[duck][vo]amix=inputs=2:normalize=0:duration=first[a]',
         '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', '30',
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', full)
     print('trailer', round(d, 1), 's', round(os.path.getsize(full) / 1e6, 1), 'MB ->', full)
