@@ -240,7 +240,7 @@ export class Deep {
   sight() { return (this.stage ? 560 : 420) * (this.has.has('eyespot') ? 1.6 * this.up('eyespot', 0.15) : 1); }
   enter(stage: Stage) {
     this.stage = stage; this.div = 0; this.copy = false; this.open = false; this.ending = 0; this.things = []; this.vents = []; const me = this.me; me.got = 0; this.meals = []; me.r = stage ? 22 : 16; me.max = me.hp = stage ? 6 : this.is('lipid') ? 6 : 4; if (this.has.has('wall') && !stage) me.hp = me.max += 2; me.wrap = 0;
-    /* round 50 */ this.riser = null; this.riserDiv = -1; this.splitT = 0;
+    /* round 50 */ this.riser = null; this.riserDiv = -1; this.splitT = 0; if (this.fitLater) { this.fitLater = false; this.fitAt = -1; this.fit = true; }
     /* round 48 */ this.carcass = null; this.giant = null; this.inside = null; this.slowT = 0; this.nextCarcass = this.time + 20; this.nextGiant = this.time + 75;
     if (stage === 1 && !this.guests.includes('mito')) this.guests.push('mito'); this.fill(true); if (stage === 1) this.lure();
   }
@@ -299,9 +299,9 @@ export class Deep {
   rise(dt: number) {
     const me = this.me; if (this.stage !== 1 || this.ending || this.dying > 0) return;
     const lead = this.risers[0];
-    if (this.splitT > 0) { this.splitT -= dt; if (this.splitT <= 0) { this.splitT = 0; if (me.hp > 0) { const boss = !!lead?.boss; this.divide(); this.evs.push({ k: 'made', boss }); this.slowCool = 0; this.close(boss ? 1.6 : 1.1); this.twin(); } } }
+    if (this.splitT > 0) { this.splitT -= dt; if (this.splitT <= 0) { this.splitT = 0; if (me.hp > 0) { const boss = !!lead?.boss; this.divide(true); this.evs.push({ k: 'made', boss }); this.slowCool = 0; this.close(boss ? 1.6 : 1.1); this.twin(); } } }
     if (!this.risers.length && this.riserDiv !== this.div && this.div < 4 && me.got >= this.need * 0.3 && this.time >= this.calm && !this.inside && !this.giant) {
-      const i = this.div; this.riserDiv = i; const boss = i >= 3, size = [1.85, 2.1, 1.8, 3.0][i] * this.base /* you are 1.2 to 1.6 times your base while you feed toward a split */;
+      const i = this.div; this.riserDiv = i; const boss = i >= 3, size = [1.85, 2.1, 1.8, 3.6][i] * this.base /* you are 1.2 to 1.6 times your base while you feed toward a split */;
       /* each division a different threat: ahead of you; behind you; one each side; the giant right under you */
       const angs = i === 0 ? [me.a + rnd(-0.5, 0.5)] : i === 1 ? [me.a + PI + rnd(-0.4, 0.4)] : i === 2 ? [me.a + PI / 2, me.a - PI / 2] : [me.a + rnd(-0.3, 0.3)], far = boss ? 420 : 620;
       for (const a of angs) { const x = me.x + cos(a) * far, y = me.y + sin(a) * far; this.risers.push({ x, y, a: atan2(me.y - y, me.x - x), r: size, t: 0, id: -1, phase: 'below', boss }); }
@@ -322,12 +322,13 @@ export class Deep {
       else if (R.phase === 'spent' && hypot(t.x - me.x, t.y - me.y) > 1500) { t.hp = 0; R.id = -9; this.evs.push({ k: 'escaped' }); }
     }
     this.risers = this.risers.filter((R) => R.id !== -9);
+    /* the question waits until the payoff has played (2.5 s) */ if (this.fitLater && !this.risers.length) { if (this.fitAt < 0) this.fitAt = this.time + 2.5; else if (this.time >= this.fitAt) { this.fitLater = false; this.fitAt = -1; this.fit = true; } }
   }
   /** Round 51: the split you made under it: your daughter stays and turns on it with you. */
   twin() { const me = this.me; if (!this.risers.some((R) => R.phase !== 'below')) return; const a = me.a + PI / 2, q = me.r * 2.1;
     this.things.push({ id: ids++, k: 'kin', x: me.x + cos(a) * q, y: me.y + sin(a) * q, vx: 0, vy: 0, a: me.a, r: me.r * 0.95, hp: 1, t: 0, got: 0, stuck: false, c: 0, ally: true } as Thing); }
   /** Round 51: its mouth on you mid-split: it tears your other half away and the food you stored, and goes back down full. */
-  torn(t: Thing) { const me = this.me; this.splitT = 0; me.got = min(me.got, this.need * 0.4); this.copy = false; t.sated = 0; t.stun = 1.2;
+  torn(t: Thing) { const me = this.me; this.splitT = 0; me.got = min(me.got, this.need * 0.4); this.copy = false; t.sated = 0; t.stun = 0.35;
     this.evs.push({ k: 'torn', x: me.x, y: me.y, a: atan2(t.y - me.y, t.x - me.x), r: me.r }); this.slowCool = 0; this.close(1.2); }
   /** A bite on a big hunter's back: yours, or your daughter's. */
   bite(t: Thing, ally: boolean) { const h = this.has, me = this.me; t.bit = (t.bit ?? 0) + DIDI.chomp * (ally ? 0.8 : (1 + (h.has('pseudo') ? 0.35 : 0) + (h.has('mouth') ? 0.25 : 0)) * (me.r >= t.r ? 1.4 : 1)) * (t.boss ? 0.45 : 1); t.ow = 0; t.stun = 0.28;
@@ -447,7 +448,7 @@ export class Deep {
       case 'foram': sp = 0.15; break;
       case 'bact': case 'blue': case 'spiro': flee(120, 40); sp = 0.4; break;
       case 'purple': if (this.stage === 0) { flee(170, 70 + 6 * this.purples); sp = 0.55; } else { flee(120, 40); sp = 0.4; } break;
-      case 'didi': { /* round 51: full of your other half, it sinks back down (and does not bite again) */ if (t.sated !== undefined) { t.sated += dt; t.stun = max(0, (t.stun ?? 0) - dt); flee(2000, 70); sp = 1; break; }
+      case 'didi': { /* round 51: full of your other half, it sinks back down (and does not bite again) */ if (t.sated !== undefined) { t.sated += dt; t.stun = max(0, (t.stun ?? 0) - dt); if (t.stun <= 0) { const want = atan2(t.y - me.y, t.x - me.x), da = ((want - t.a) % TAU + TAU * 1.5) % TAU - PI; t.a += max(-2.5 * dt, min(2.5 * dt, da)); ax = cos(t.a) * 170; ay = sin(t.a) * 170; } sp = 1; break; }
         /* round 51: outnumbered by you and your daughter it runs, the same size it was: its back is to you, so a touch is a bite */
         if (t.spent) { const al = this.things.find((o) => o.ally && o.hp > 0), fx = t.x - me.x + (al ? t.x - al.x : 0), fy = t.y - me.y + (al ? t.y - al.y : 0), want = atan2(fy, fx), da = ((want - t.a) % TAU + TAU * 1.5) % TAU - PI;
           t.stun = max(0, (t.stun ?? 0) - dt); if (t.stun <= 0) t.a += max(-2.2 * dt, min(2.2 * dt, da)); const v = t.stun > 0 ? 0 : this.speed * 0.72; ax = cos(t.a) * v; ay = sin(t.a) * v; sp = 1;
@@ -524,9 +525,11 @@ export class Deep {
   copy = false;
   feed(v: number, fat: boolean) { const me = this.me; me.got += v; if (this.stage === 1 && !this.copy && me.got >= this.need * COPY_AT) { this.copy = true; this.evs.push({ k: 'copy', x: me.x, y: me.y }); } this.dna += v * 0.5; if (fat) me.hp = min(me.max, me.hp + v * 0.3); if (this.stage === 0) me.got = min(me.got, this.need); else if (me.got >= this.need && !this.open && !this.fit && !this.ending) { /* round 50: with the hunter from below on you, the split is slow and you are open */ const rt = this.risers.filter((R) => R.phase === 'up').map((R) => this.things.find((t) => t.id === R.id && t.hp > 0)).find((t) => t && hypot(t.x - me.x, t.y - me.y) < 900); if (rt) { if (this.splitT <= 0) { this.splitT = rt.boss ? 2.4 : 1.8; this.evs.push({ k: 'pinch', boss: !!rt.boss }); } } else if (this.splitT <= 0) this.divide(); } }
   /** The cell divides (only the cell: first life has no divisions now). The daughter waits to be fitted. */
-  divide() {
+  /** Round 51: a split made under a hunter waits to fit the daughter (and her question) until the hunt is over. */
+  fitLater = false; fitAt = -1;
+  divide(later = false) {
     const me = this.me, was = this.base; this.div++; this.copy = false; me.got = 0; me.hp = me.max; this.dna += 10; this.evs.push({ k: 'divide', stage: this.stage, n: this.div }); if (this.stage === 1 && this.base > was) { const fits = [...new Set(this.things.filter((t) => t.hp > 0 && t.k !== 'kin' && t.k !== 'rival' && t.k !== 'cheat' && t.r <= this.base * this.gulp && t.r > was * this.gulp && hypot(t.x - me.x, t.y - me.y) < 900).map((t) => t.k))]; this.evs.push({ k: 'grown', r: this.base, was, fits }); }
-    if (this.div >= this.divs) this.open = true; this.fit = true;
+    if (this.div >= this.divs) this.open = true; if (later) this.fitLater = true; else this.fit = true;
   }
   /** Fit the daughter: these parts of the cell on her (as many as there is room for, each at the level you have the genes for), and
    *  whether she stays joined to you (one more cell, room for two more). The first life's parts stay as they were. */
