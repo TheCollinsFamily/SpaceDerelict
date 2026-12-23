@@ -240,3 +240,123 @@ nav .jump { font-size: .85em; opacity: .7; margin: .6em 0 -.2em; }
 #deep-ui .runrec { width: 100%; max-width: 760px; padding: 8px 14px; border-radius: 10px; background: rgba(10,30,34,.85); border-left: 4px solid #ffd36e; } #deep-ui .runrec h3 { margin: 0 0 4px; } #deep-ui .runrec p { margin: 3px 0; } #deep-ui .runrec .new { color: #ffe08a; }
 #deep-ui.cellpick { gap: .6em; } #deep-ui.cellpick .lead { font-size: .92em; }
 .kids #deep-ui .strain { min-height: 84px; } .kids #deep-ui.cellpick .lead { display: none; }
+
+/* ── Polish pass (round 56p, Collins: "no nice looking starter … just very unprofessional all around"): one type scale, one button
+   family with hover / press / focus, screens that fade in, cards that rise in a short stagger, panels behind the menus, and no
+   canvas words showing through a card. The look is the game's own (dark sea, bone and warm gold, the old serif), refined. ── */
+:root { --gold: #f0b45c; --gold-hi: #ffd796; --panel: rgba(4, 18, 24, .9); --panel-line: rgba(232, 220, 192, .16); --ease: cubic-bezier(.2, .8, .2, 1); --r: 6px; }
+/* Buttons: one family. Hover warms the edge and lifts a pixel; press sinks; focus is a gold ring. */
+button { border-radius: var(--r); transition: background-color .16s, border-color .16s, color .16s, box-shadow .2s, transform .12s var(--ease), opacity .2s; }
+button:not(:disabled):hover { border-color: rgba(240, 180, 92, .6); background-color: rgba(240, 180, 92, .12); box-shadow: 0 0 0 1px rgba(240, 180, 92, .14), 0 6px 18px rgba(0, 0, 0, .28); }
+button:not(:disabled):active { transform: translateY(1px) scale(.985); box-shadow: none; transition-duration: .05s; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(240, 180, 92, .18); }
+button.main { background: linear-gradient(180deg, #fff3d6, #e6d3a8); color: #14222a; border-color: #f6e7c4; box-shadow: 0 2px 0 rgba(120, 86, 30, .55), 0 8px 22px rgba(0, 0, 0, .35); letter-spacing: .01em; }
+button.main:not(:disabled):hover { background: linear-gradient(180deg, #fff9e9, #f3dfae); border-color: #fff4d6; box-shadow: 0 2px 0 rgba(120, 86, 30, .55), 0 0 22px rgba(255, 215, 150, .35), 0 10px 26px rgba(0, 0, 0, .4); }
+button.main:not(:disabled):active { box-shadow: 0 1px 0 rgba(120, 86, 30, .55); }
+/* Screens fade in rather than pop; what sits on them rises in. */
+@keyframes scrIn { from { opacity: 0; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(12px); } }
+.screen:not([hidden]):not(#hud) { animation: scrIn .3s ease-out; }
+#start:not([hidden]) .pickup, #set:not([hidden]) .box, #pause:not([hidden]) .box, #lines:not([hidden]) .wide, #log:not([hidden]) .wide, #ask:not([hidden]) .box, #age:not([hidden]) .wide, #end:not([hidden]) .wide { animation: riseIn .4s var(--ease) both; }
+/* A centred screen that is taller than the window scrolls from its top, never cut off above it. */
+.dim { align-items: safe center; }
+/* Thin gold scroll bars on every scrolling panel. */
+.box, .wide, .pickup, #deep-ui, #ed-parts, #ed-right, #ed-info, #p-muts, .side, #deep-ui .fit-parts { scrollbar-width: thin; scrollbar-color: rgba(240, 180, 92, .45) transparent; }
+
+/* The title: one primary choice, a left edge that lights on hover, the menu laid in with a short stagger. */
+#title { background: linear-gradient(90deg, rgba(2, 11, 15, .86), rgba(2, 11, 15, .34) 42%, transparent 66%), radial-gradient(ellipse at 70% 120%, transparent 40%, rgba(2, 9, 12, .55)); }
+#title .sub { letter-spacing: .01em; animation: riseIn .9s .35s var(--ease) both; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+#title nav { gap: .42em; }
+#title nav button { min-width: 16.5em; padding: .62em 1.2em; position: relative; background-color: rgba(4, 22, 28, .66); backdrop-filter: blur(3px); animation: riseIn .5s var(--ease) both; }
+#title nav button:not(.main)::before { content: ''; position: absolute; left: -1px; top: 18%; bottom: 18%; width: 3px; border-radius: 2px; background: var(--gold); opacity: 0; transform: scaleY(.3); transition: opacity .18s, transform .22s var(--ease); }
+#title nav button:not(.main):not(:disabled):hover, #title nav button:not(.main):focus-visible { transform: translateX(5px); }
+#title nav button:not(.main):hover::before, #title nav button:not(.main):focus-visible::before { opacity: 1; transform: none; }
+#title nav button.main { font-size: 1.08em; padding: .72em 1.3em; }
+#title nav .jump { font-size: .74em; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); opacity: 1; margin: .9em 0 .05em .1em; animation: scrIn .6s .45s both; }
+#title nav > :nth-child(1) { animation-delay: .25s; } #title nav > :nth-child(2) { animation-delay: .29s; } #title nav > :nth-child(3) { animation-delay: .33s; } #title nav > :nth-child(5) { animation-delay: .4s; } #title nav > :nth-child(6) { animation-delay: .44s; } #title nav > :nth-child(7) { animation-delay: .48s; } #title nav > :nth-child(8) { animation-delay: .52s; } #title nav > :nth-child(9) { animation-delay: .56s; } #title nav > :nth-child(10) { animation-delay: .6s; } #title nav > :nth-child(11) { animation-delay: .64s; } #title nav > :nth-child(12) { animation-delay: .68s; } #title nav > :nth-child(13) { animation-delay: .72s; }
+@media (max-height: 760px) { #title nav button { padding: .5em 1.1em; } #title .sub { margin: .35em 0 1.3em; } #title h1 img { max-height: 40vh; } }
+
+/* The Cambrian start: tiles that answer the pointer, a panel behind the big animal, the bar of choices in one line. */
+.pickup > h2 { animation: riseIn .45s var(--ease) both; }
+.plan { border-radius: var(--r); transition: background-color .16s, border-color .16s, box-shadow .2s, transform .16s var(--ease); }
+.plan:not(.shut):not(:disabled):hover { transform: translateY(-2px); border-color: var(--c); }
+.plan.on { box-shadow: inset 0 0 0 1px var(--c), 0 0 18px color-mix(in srgb, var(--c) 35%, transparent) !important; }
+.diet { animation: riseIn .45s var(--ease) both; } .diet:nth-child(2) { animation-delay: .06s; } .diet:nth-child(3) { animation-delay: .12s; }
+.pickup aside { border: 1px solid var(--panel-line); border-radius: var(--r); overflow: hidden; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); animation: riseIn .5s .14s var(--ease) both; }
+.bottom { padding-top: .2em; } .seg button { border-radius: 0; } .seg button:first-child { border-radius: var(--r) 0 0 var(--r); } .seg button:last-child { border-radius: 0 var(--r) var(--r) 0; } #s-step b { display: grid; place-items: center; }
+.seg button:not(:disabled):hover { box-shadow: none; transform: none; }
+#s-go { font-size: 1.25em; padding: .6em 2.4em; text-align: center; }
+/* Short windows (the tablet's 1007 x 602, a small laptop): the animals' pictures shrink so the whole picker shows. */
+@media (max-height: 680px) { .pickup { gap: .5em 1em; } .pickup > h2 { font-size: 1.8em; } .diet header b { font-size: 1.3em; } .diet header { padding-bottom: .3em; } .plan canvas { height: 6.5vh; object-fit: contain; } .plan { padding: .25em .4em .35em; } #s-big { max-height: 26vh; object-fit: cover; } #s-who { padding: .7em 1em .8em; gap: .4em; } #s-who h2 { font-size: 1.7em; } }
+.kids.sea #start .pickup { padding-bottom: 4.6em; }
+
+/* Panels behind Settings, the pause, the unlocks and the species book: the menu sits on something, not on the open sea. */
+#set .box, #pause .box { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 10px; padding: 1.5em 1.8em 1.4em; box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 210, .05); }
+#set .box h2, #pause .box h2 { border-bottom: 1px solid var(--panel-line); padding-bottom: .4em; margin-bottom: .6em; }
+#set .box { width: min(46em, 92vw); max-height: 92vh; display: flex; flex-direction: column; }
+#set .box > label:first-of-type { margin-top: 0; }
+#set label { font-weight: 600; } #set label.chk { font-weight: 400; margin-top: .55em; }
+#set .chks { display: flex; flex-wrap: wrap; gap: 0 1.6em; }
+#v-keys { grid-template-columns: 1fr 1fr; gap: .3em 1.6em; overflow-y: auto; flex: 1 1 auto; min-height: 6em; padding-right: .3em; }
+#v-keys div { gap: .6em; border-bottom: 1px solid rgba(232, 220, 192, .07); padding: .12em 0; } #v-keys div span, #v-keys div > :first-child { line-height: 1.2; font-size: .94em; }
+#v-keys button { min-width: 5.8em; flex: none; font-variant-numeric: tabular-nums; }
+#set .foot { flex: none; border-top: 1px solid var(--panel-line); padding-top: 1em; margin-top: 1em; }
+#set .foot button { text-align: center; } #set-back { min-width: 8em; }
+@media (max-width: 900px) { #v-keys { grid-template-columns: 1fr; } }
+#pause { justify-content: center; } #pause .box { width: min(24em, 90vw); text-align: center; } #pause nav { justify-items: stretch; gap: .5em; } #pause nav button { min-width: 0; text-align: center; }
+#pause .box h2 { font-size: 2.6em; letter-spacing: .02em; }
+#lines .wide, #log .wide { background: linear-gradient(180deg, rgba(3, 14, 19, .78), rgba(3, 14, 19, .9)); border: 1px solid var(--panel-line); border-radius: 10px; padding: 0 1.6em 1.6em; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+#lines .foot.top, #log .foot.top { position: sticky; top: 0; z-index: 3; margin: 0 -1.6em 1em; padding: 1.1em 1.6em .9em; background: rgba(4, 17, 22, .97); border-bottom: 1px solid var(--panel-line); backdrop-filter: blur(6px); }
+#lines .foot.top span, #log .foot.top span { font-size: .9em; }
+#n-list h3, #l-list h3 { padding-bottom: .3em; border-bottom: 1px solid rgba(232, 220, 192, .08); }
+.batch, .spec, .lost div { border-radius: var(--r); transition: border-color .16s, background-color .16s, transform .16s var(--ease); }
+.batch:hover, .spec:hover { border-color: rgba(240, 180, 92, .45); transform: translateY(-1px); }
+.batch.got { box-shadow: inset 0 0 0 1px rgba(240, 180, 92, .18); }
+.spec { border: 1px solid var(--panel-line); }
+
+/* The cell stage's cards (#deep-ui): the sea behind is blurred and darkened so no word drawn on the canvas shows through; the card's
+   parts rise in, one after another; the buttons are the game's own buttons, in a row. */
+#deep-ui { background: radial-gradient(ellipse at 50% 40%, rgba(4, 20, 26, .78), rgba(1, 7, 10, .9) 75%); backdrop-filter: blur(7px) saturate(.8); -webkit-backdrop-filter: blur(7px) saturate(.8); animation: scrIn .3s ease-out; }
+#deep-ui > * { animation: riseIn .42s var(--ease) both; }
+#deep-ui > :nth-child(2) { animation-delay: .05s; } #deep-ui > :nth-child(3) { animation-delay: .1s; } #deep-ui > :nth-child(4) { animation-delay: .15s; } #deep-ui > :nth-child(5) { animation-delay: .2s; } #deep-ui > :nth-child(6) { animation-delay: .25s; } #deep-ui > :nth-child(n+7) { animation-delay: .3s; }
+#deep-ui h2 { font-family: var(--old); font-weight: 400; font-size: 2.6rem; letter-spacing: .01em; text-shadow: 0 2px 14px rgba(0, 0, 0, .6); text-align: center; }
+#deep-ui h2::after { content: ''; display: block; width: 3.2em; height: 2px; margin: .32em auto 0; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .8; }
+#deep-ui .lead { font-size: 1.02rem; color: rgba(232, 220, 192, .86); }
+#deep-ui .room { max-width: 52em; margin: 0; text-align: center; font-size: .88rem; line-height: 1.45; color: rgba(232, 220, 192, .62); }
+#deep-ui p.dim { background: none; display: block; color: rgba(232, 220, 192, .6); font-size: .9rem; }
+#deep-ui nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .7em; margin-top: .3em; }
+#deep-ui nav button { font-family: var(--ui); font-size: 1.05rem; font-weight: 600; min-width: 11em; padding: .7em 1.6em; border-radius: var(--r); border: 1px solid var(--line); background: rgba(6, 28, 35, .8); color: var(--bone); text-align: center; }
+#deep-ui nav button.main { background: linear-gradient(180deg, #fff3d6, #e6d3a8); color: #14222a; border-color: #f6e7c4; font-size: 1.15rem; min-width: 13em; }
+#deep-ui .picks > *, #deep-ui .origins button { border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+#deep-ui .hand { max-width: 52em; }
+/* The run's own picker: tiles that lift and glow, the chosen one in gold, the water a real control. */
+#deep-ui .strain { transition: border-color .16s, background-color .16s, transform .16s var(--ease), box-shadow .2s; animation: riseIn .4s var(--ease) both; }
+#deep-ui .strain:nth-child(2) { animation-delay: .14s; } #deep-ui .strain:nth-child(3) { animation-delay: .17s; } #deep-ui .strain:nth-child(4) { animation-delay: .2s; } #deep-ui .strain:nth-child(5) { animation-delay: .23s; } #deep-ui .strain:nth-child(6) { animation-delay: .26s; } #deep-ui .strain:nth-child(7) { animation-delay: .29s; } #deep-ui .strain:nth-child(1) { animation-delay: .11s; }
+#deep-ui .strain:hover, #deep-ui .strain:focus-visible { transform: translateY(-2px); border-color: rgba(255, 211, 110, .55); background: rgba(16, 44, 50, .92); box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }
+#deep-ui .strain.on { box-shadow: 0 0 0 1px #ffd36e, 0 0 24px rgba(255, 211, 110, .28); }
+#deep-ui .strain.on::after { content: ''; position: absolute; right: 10px; top: 10px; width: 9px; height: 9px; border-radius: 50%; background: #ffd36e; box-shadow: 0 0 8px #ffd36e; }
+#deep-ui .strain.shut:hover { transform: none; }
+#deep-ui .strain .cdot { transition: transform .3s var(--ease); } #deep-ui .strain:hover .cdot, #deep-ui .strain.on .cdot { transform: scale(1.08); }
+#deep-ui .water { border: 1px solid var(--panel-line); padding: 8px 10px; }
+#deep-ui .water b { font-family: var(--old); font-weight: 400; font-size: 1.35rem; }
+#deep-ui .water button { display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 211, 110, .5); background: rgba(6, 28, 35, .8); color: #ffe7b0; font-family: var(--ui); }
+#deep-ui .water button:disabled { opacity: .28; border-color: var(--line); color: var(--bone); }
+#deep-ui .water #cw-best { color: #ffd36e; }
+/* The run's record on its end card. */
+#deep-ui .runrec { padding: 12px 18px; border: 1px solid rgba(255, 211, 110, .22); border-left: 4px solid #ffd36e; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+#deep-ui .runrec h3 { font-family: var(--old); font-weight: 400; font-size: 1.35rem; color: #fff4d8; }
+#deep-ui .runrec p { font-size: .95rem; line-height: 1.45; color: rgba(232, 220, 192, .85); }
+#deep-ui .runrec b { font-size: inherit; font-weight: 600; }
+#deep-ui .runrec .new { color: #ffe08a; } #deep-ui .runrec .new b { color: #fff1c4; }
+/* The division card. */
+#deep-ui .fit-parts > * { box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+#deep-ui .fit-parts button.on { box-shadow: 0 0 0 1px #ffe680, 0 0 22px rgba(255, 230, 128, .25); }
+#deep-ui .fit-parts > * { animation: riseIn .4s var(--ease) both; } #deep-ui .fit-parts > :nth-child(2) { animation-delay: .04s; } #deep-ui .fit-parts > :nth-child(3) { animation-delay: .08s; } #deep-ui .fit-parts > :nth-child(4) { animation-delay: .12s; } #deep-ui .fit-parts > :nth-child(5) { animation-delay: .16s; } #deep-ui .fit-parts > :nth-child(n+6) { animation-delay: .2s; }
+#deep-ui .fit-me canvas { box-shadow: 0 0 50px rgba(120, 220, 240, .18), 0 20px 50px rgba(0, 0, 0, .45); }
+#deep-ui .why { color: rgba(232, 220, 192, .6); }
+@media (max-height: 760px) { #deep-ui { gap: .7em; padding: 2.5vh 3vw; } #deep-ui h2 { font-size: 2.1rem; } #deep-ui .fit-me canvas { width: 300px; height: 300px; } }
+
+/* Motion is a nicety: off when the system asks for less. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; } .screen, #deep-ui, #deep-ui > *, .pickup, .box, .wide, .plan, .diet, .strain, #title nav button { animation: none !important; } button:not(:disabled):hover, .plan:hover, .strain:hover, .batch:hover, .spec:hover { transform: none !important; } }
+#title nav { justify-items: stretch; width: max-content; } #title nav .jump { justify-self: start; }
+#lines .batches { grid-template-columns: repeat(auto-fill, minmax(20em, 1fr)); }

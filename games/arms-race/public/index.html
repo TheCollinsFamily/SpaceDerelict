@@ -83,7 +83,7 @@
   <div class="left">
     <h1><img src="art/u_logo.webp" alt="Evolution: Cambrian Explosion"></h1>
     <p class="sub">545 million years ago, something grew teeth.</p>
-    <nav><button id="t-go" class="main" hidden></button><button id="t-go2" hidden></button><button id="t-camp" class="main">Campaign</button><span class="jump">Or jump into one stage:</span><button id="t-life">First life</button><button id="t-cell">The cell</button><button id="t-new">The Cambrian</button><button id="t-log">Species book</button><button id="t-lines">Unlocks and lost lines</button><button id="t-film">Watch the intro</button><button id="t-set">Settings</button><button id="t-quit">Quit</button></nav>
+    <nav><button id="t-go" hidden></button><button id="t-go2" hidden></button><button id="t-camp" class="main">Campaign</button><span class="jump">Or jump into one stage:</span><button id="t-life">First life</button><button id="t-cell">The cell</button><button id="t-new">The Cambrian</button><button id="t-log">Species book</button><button id="t-lines">Unlocks and lost lines</button><button id="t-film">Watch the intro</button><button id="t-set">Settings</button><button id="t-quit">Quit</button></nav>
   </div>
 </section>
 
@@ -142,7 +142,7 @@
 
 <section id="set" class="screen dim" hidden><div class="box"><h2>Settings</h2>
   <label>Effects<input id="v-fx" type="range" min="0" max="100"></label><label>Music and sea<input id="v-music" type="range" min="0" max="100"></label><label>Narrator (all the way left is off)<input id="v-voice" type="range" min="0" max="100"></label>
-  <label class="chk"><input id="v-gore" type="checkbox">Blood</label><label class="chk"><input id="v-shake" type="checkbox">Screen shake</label><label class="chk"><input id="v-cards" type="checkbox">Pause to show each new species</label>
+  <div class="chks"><label class="chk"><input id="v-gore" type="checkbox">Blood</label><label class="chk"><input id="v-shake" type="checkbox">Screen shake</label><label class="chk"><input id="v-cards" type="checkbox">Pause to show each new species</label></div>
   <h3>Keys</h3><div id="v-keys"></div><div class="foot"><button id="v-reset">Default keys</button><button id="set-back" class="main">Done</button></div></div></section>
 
 <section id="end" class="screen dim" hidden><div class="wide"><h2 id="e-head"></h2><p id="e-chose"></p><canvas id="e-line"></canvas><div id="e-nums"></div><div id="e-text"></div><div class="foot"><button id="e-new">New lineage</button><button id="e-on" class="main"></button></div></div></section>
