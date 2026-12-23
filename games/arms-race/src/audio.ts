@@ -25,7 +25,7 @@ function chord() {
   setTimeout(chord, 10500);
 }
 function tone(f: number, len: number, g: number, type: OscillatorType = 'sine', to = f, delay = 0, out?: GainNode) { if (!ac) return; const t = ac.currentTime + delay, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len); a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(g, t + Math.min(0.03, len * 0.2)); a.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(a).connect(out ?? fx); o.start(t); o.stop(t + len + 0.05); }
-function hiss(len: number, g: number, freq: number, q = 1, to = freq, type: BiquadFilterType = 'bandpass') { if (!ac) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, to), t + len); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(a).connect(fx); s.start(t, Math.random()); s.stop(t + len + 0.05); }
+function hiss(len: number, g: number, freq: number, q = 1, to = freq, type: BiquadFilterType = 'bandpass', delay = 0) { if (!ac) return; const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, to), t + len); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(a).connect(fx); s.start(t, Math.random()); s.stop(t + len + 0.05); }
 /** The music steps back for a moment. */
 function duck(s: number) { if (!ac || hushed) return; const t = ac.currentTime; music.gain.setTargetAtTime(bed() * 0.2, t, 0.06); music.gain.setTargetAtTime(bed(), t + s, 0.5); }
 export const sfx = {
@@ -63,6 +63,22 @@ export const sfx = {
   roar: () => { duck(4); tone(62, 2.4, 0.7, 'sawtooth', 31); tone(93, 2, 0.35, 'sawtooth', 44); hiss(2.2, 0.8, 240, 0.7, 70); }, slam: () => { tone(58, 0.8, 0.9, 'sine', 24); hiss(0.5, 0.9, 700, 0.6, 90); tone(140, 0.25, 0.4, 'square', 50); },
   look: () => { duck(3); tone(880, 2.6, 0.05, 'sine', 830); tone(932, 2.6, 0.05, 'sine', 880); for (let i = 0; i < 5; i++) { tone(52, 0.16, 0.6, 'sine', 38, 0.2 + i * 0.56); tone(48, 0.16, 0.45, 'sine', 34, 0.38 + i * 0.56); } },
   rumble: () => { hiss(4, 0.9, 90, 0.5, 60, 'lowpass'); },
+  /** Round 59: an organelle grows on the division screen (lv: its new level): a soft pop and a chime that climbs, higher each level. */
+  organ: (lv = 1) => { tone(170, 0.16, 0.32, 'sine', 80); hiss(0.07, 0.22, 2600, 3, 900); const b = [523.3, 659.3, 784][Math.min(2, Math.max(0, lv - 1))]; [1, 1.25, 1.5, 2].forEach((m, i) => tone(b * m, 0.55 - i * 0.06, 0.1, 'triangle', b * m, 0.05 + i * 0.06)); tone(b * 4, 0.7, 0.03, 'sine', b * 4, 0.3); },
+  /** Round 59, the moments (DeepView.beat). sym: a low hush, the food bag cracking open at 1.3 s, and the light coming up at 3 s. */
+  sym: () => { duck(5.5); tone(55, 4.4, 0.4, 'sine', 82); hiss(1.2, 0.12, 260, 0.7, 700); for (let i = 0; i < 7; i++) tone(1300 + Math.random() * 1700, 0.06, 0.07, 'square', 420, 1.3 + i * 0.035); hiss(0.4, 0.35, 3000, 1, 500, 'bandpass', 1.3);
+    tone(98, 2.6, 0.35, 'sine', 98, 3.0); [196, 247, 294, 392, 494, 587, 784, 988].forEach((f, i) => { tone(f, 2.2 - i * 0.1, 0.1, 'triangle', f, 3.0 + i * 0.07); tone(f * 1.003, 2.4, 0.04, 'sine', f, 3.05 + i * 0.07); }); },
+  /** cilia: a whoosh, then a shimmer climbing as the wave runs round you, and a bright chord. */
+  cilia: () => { duck(4.5); hiss(0.8, 0.3, 300, 0.8, 3200); for (let i = 0; i < 14; i++) tone(880 * 2 ** ([0, 2, 4, 7, 9, 12, 14][i % 7] / 12) * (i >= 7 ? 2 : 1), 0.35, 0.04, 'sine', 880, 0.35 + i * 0.06); [523.3, 659.3, 784, 1046.5].forEach((f, i) => tone(f, 1.8, 0.09, 'triangle', f, 1.25 + i * 0.05)); tone(130.8, 2.2, 0.25, 'sine', 130.8, 1.2); },
+  /** colony: a heartbeat, one beat a cell, then the call going out. */
+  colony: () => { duck(4); for (let i = 0; i < 4; i++) { tone(72, 0.2, 0.55, 'sine', 40, 0.1 + i * 0.32); tone(64, 0.16, 0.35, 'sine', 36, 0.24 + i * 0.32); } [196, 247, 294, 392, 494, 587].forEach((f, i) => tone(f, 1.8, 0.09, 'triangle', f, 1.85 + i * 0.06)); tone(220, 1.2, 0.18, 'sine', 330, 2.1); tone(330, 1.3, 0.12, 'sine', 495, 2.5); },
+  /** sex: two notes drawing together into one, the halves joining in a chord, and a swell as the new cell is born. */
+  sex: () => { duck(6.5); tone(311, 2.0, 0.08, 'sine', 392, 0.3); tone(494, 2.0, 0.08, 'sine', 392, 0.3); tone(392, 1.0, 0.1, 'triangle', 392, 2.3); hiss(0.6, 0.3, 500, 0.7, 2400, 'bandpass', 2.6);
+    tone(55, 3.2, 0.5, 'sine', 110, 2.8); [261.6, 329.6, 392, 523.3, 659.3, 784, 1046.5].forEach((f, i) => { tone(f, 2.4 - i * 0.12, 0.11, 'triangle', f, 3.0 + i * 0.09); tone(f * 1.004, 2.6, 0.05, 'sine', f, 3.05 + i * 0.09); }); for (let i = 0; i < 9; i++) tone(1568 * 2 ** ([0, 4, 7, 12][i % 4] / 12), 0.5, 0.03, 'sine', 1568, 3.6 + i * 0.11); },
+  /** The stakes: a colony cell knocked loose (a tear and a falling note), taken back (a rising three), lost (two notes falling away). */
+  loose: () => { hiss(0.25, 0.5, 1400, 1, 300); tone(420, 0.6, 0.22, 'triangle', 180); },
+  rejoin: () => [392, 523.3, 659.3, 784].forEach((f, i) => tone(f, 0.4, 0.12, 'triangle', f, i * 0.07)),
+  lost: () => { tone(330, 1.1, 0.12, 'sine', 220); tone(262, 1.3, 0.1, 'sine', 165, 0.35); },
   ui: () => tone(520, 0.05, 0.06, 'sine', 620), snap: () => { tone(260, 0.07, 0.14, 'triangle', 420); },
 };
 

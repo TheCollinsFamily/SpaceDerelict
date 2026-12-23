@@ -80,6 +80,7 @@ function countSteps() {
     const before = this.evs.length, was = this.deaths, live = (window as unknown as { armsrace?: { deep: Deep | null } }).armsrace?.deep === this;
     step.call(this, dt, inp);
     if (live && go && this.stage === 1 && go.t === 0 && QUIET > 0) this.calm = Math.max(this.calm, this.time + QUIET);
+    /* round 59: on the tablet a colony cell knocked loose swims back to you herself, with longer to reach her (deep.ts LOOSE) */ if (live) this.gentle = true;
     if (!live || !go || this.stage !== 1) return;
     go.t += dt;
     for (let i = before; i < this.evs.length; i++) {

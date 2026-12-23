@@ -21,7 +21,7 @@ import * as au from './audio';
 import { pad, point, poll } from './pad';
 import { ACTIONS, Action, bind, keys, label, reset } from './keys';
 import { CELL_TO, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE } from './deep';
-import { CELL_ART, DeepView, rewind, SPLIT } from './deepdraw';
+import { CELL_ART, DeepView, rewind, SPLIT, orgIcon, popFx } from './deepdraw';
 import { STRAINS, STRAIN, WATERS, newCellMeta, isOpen, progress, countDeed, nextStrain, startRun, endRun, mmss, type CellDeedKey, type StrainKey } from './cellrun';
 import { RULE, hueName, seenHue } from './select';
 import type { Change } from './sim';
@@ -182,7 +182,7 @@ let deepAuto = false, deep: Deep | null = null, dview: DeepView | null = null, r
 const dui = () => $('deep-ui'), science = (o: Origin) => o.slides.slice(0, -1).join(' ');
 function toDeep(why: 'first' | 'start') { if (why === 'first') deepOnly = null; deep = null; deepCard = false; dview ??= new DeepView(scene.cv, scene.cv.getContext('2d')!); au.setDanger(0); show('deep'); if (why === 'first') rewT = 0; else pickOrigin(); }
 function deepShow(html: string, wire: (el: HTMLElement) => void) { if (dview) dview.sayT = 0; /* round 56: no news line showing through a card */ const el = dui(); el.innerHTML = html; el.hidden = false; deepCard = true; wire(el); /* round 47: every card is read aloud */ readAloud(cardWords(el)); }
-function deepHide() { dui().classList.remove('cellpick'); dui().hidden = true; dui().innerHTML = ''; deepCard = false; last = performance.now(); }
+function deepHide() { dui().classList.remove('cellpick', 'dv-on', 'kfit-on'); dui().hidden = true; dui().innerHTML = ''; deepCard = false; last = performance.now(); }
 function pickOrigin() {
   rewT = -1; const tried = new Set(meta.origins ?? []);
   deepShow(`<h2>How did life begin?</h2><p class="lead">Nobody knows. Here are the ideas scientists have had. Pick one: you start as it says, and it gives you something to start with.</p><div class="origins">${ORIGINS.map((o) => `<button data-o="${o.key}" style="--pic:url(art/op_${o.key}.webp)"><b>${o.name}</b><small>${o.who}</small><span>${science(o)}</span><em>${o.gives}</em>${tried.has(o.key) ? '<i>Tried</i>' : ''}</button>`).join('')}</div>`, (el) => el.querySelectorAll<HTMLButtonElement>('[data-o]').forEach((b) => { b.onclick = () => { const o = ORIGINS.find((x) => x.key === b.dataset.o)!; au.sfx.ui(); meta.origins = [...new Set([...(meta.origins ?? []), o.key])]; keepMeta(); deepHide(); deep = new Deep(0, o.key); deep.only = deepOnly === 0 ? 0 : null; au.say('origin_' + o.key, 0); film('o_' + o.key, () => { show('deep'); last = performance.now(); dview!.intro = 4; dview!.tell(o.slides[o.slides.length - 1].replace(/^Begin /, 'You begin '), 6); }); }; }));
@@ -190,102 +190,176 @@ function pickOrigin() {
 /** Round 39 (Collins: "unlockable things you can pick between and configer on cell division"): the cell divides and the daughter is fitted.
  *  The parts whose genes you have taken by eating are cards with their picture; a tap puts one on or takes it off, the cell is drawn as it
  *  will be, and staying together makes room for two more. Parts not yet taken show what to eat for them. */
-/** Round 52: on the children's tablets the division is the reward, not a parts menu: the new part big and lit, the cell changing as it goes on
- *  (a pop with no sound), and two words a 7-year-old can read. The cell is fitted the way a player who does not think about it would (Deep.autoFit).
- *  The heading keeps "The cell divides: N of 4" (small) because the children's question hangs on it (src/kidsask.ts). */
+/** Round 59 (the owner's reviewer, after round 58: "the division screen is now a spreadsheet ... that screen should be the best moment of each
+ *  round, where you watch your cell get stronger"): the cell is the star. It is drawn big in the middle, live; the organelles stand round it,
+ *  each a button with its own picture, its name, its job in a few words and what its next level costs. A click on one (or on it inside the
+ *  cell) grows it there and then: it is drawn bigger or more of it at once, its colour flares out of it, and it chimes (sfx.organ). The full
+ *  sentence of its job and what the next level does come only on pointing at it. Parts and the colony are their own tabs round the same cell.
+ *  The words on the screen were cut by more than half (measured by tools/cell59.cjs: notes/cell-r59). */
+const DV_CSS = `
+  #deep-ui.dv-on { padding: 2vh 3vw; gap: 0; background: radial-gradient(ellipse at 50% 52%, rgba(16,62,72,.93), rgba(2,10,14,.97) 72%); }
+  .dv { display: grid; grid-template-rows: auto auto 1fr auto; width: 100%; max-width: 1240px; height: 100%; gap: 1.2vh; }
+  .dv-top { display: flex; align-items: center; justify-content: center; gap: 1.4em; position: relative; }
+  #deep-ui .dv-top h2 { font-size: 1.55rem; }
+  .dv-stuff { position: absolute; right: 0; display: flex; align-items: center; gap: .35em; font: 600 1.25rem Georgia, serif; color: #ffd690; }
+  #deep-ui .dv-stuff small { font-weight: 400; font-size: .85rem; } #deep-ui .dv-hex { position: static; display: inline-block; width: .9em; height: .9em; background: #ffc46a; clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); vertical-align: -.1em; }
+  #deep-ui .dv-tabs { display: flex; justify-content: center; gap: .5em; }
+  #deep-ui .dv-tabs button { font: 600 1rem Georgia, serif; padding: .35em 1.3em; border-radius: 30px; border: 1px solid rgba(160,230,240,.3); background: rgba(6,30,36,.8); color: rgba(232,220,192,.8); cursor: pointer; position: relative; }
+  #deep-ui .dv-tabs button.on { background: #e9d9a8 !important; color: #10282c !important; border-color: #fff2c4; }
+  #deep-ui .dv-tabs button .dot { position: absolute; top: -4px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: #9dff86; box-shadow: 0 0 8px #9dff86; }
+  #deep-ui .dv-tabs .shake { animation: dvshake .35s; }
+  .dv-main { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.6vw; min-height: 0; }
+  .dv-col { display: flex; flex-direction: column; gap: .55em; justify-content: center; }
+  .dv-col.l { align-items: flex-end; } .dv-col.r { align-items: flex-start; }
+  .dv-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: .6em; }
+  .dv-stage canvas { width: min(61vh, 460px); height: min(61vh, 460px); border-radius: 50%; box-shadow: 0 0 60px rgba(120,220,240,.18), inset 0 0 0 2px rgba(160,230,240,.25); cursor: pointer; }
+  .dv-say { min-height: 2.9em; max-width: 30em; text-align: center; font-size: .98rem; line-height: 1.45; color: rgba(232,220,192,.78); }
+  #deep-ui .dv-say b { font-size: 1.05rem; margin-right: .3em; } #deep-ui .dv-say em { display: block; color: #ffd690; }
+  .dv-chip { position: relative; display: flex; align-items: center; gap: .7em; width: min(19.5vw, 265px); padding: .35em .7em .35em .4em; border-radius: 40px; border: 2px solid rgba(160,230,240,.18); background: rgba(6,30,36,.78); color: #e8dcc0; text-align: left; font: inherit; cursor: pointer; transition: transform .15s, border-color .15s, background .15s, opacity .15s; }
+  .dv-col.l .dv-chip { flex-direction: row-reverse; text-align: right; padding: .35em .4em .35em .7em; }
+  .dv-chip canvas { width: 46px; height: 46px; flex: none; border-radius: 50%; background: radial-gradient(circle, rgba(40,110,120,.7), rgba(4,24,30,.9)); }
+  .dv-chip .dv-t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  #deep-ui .dv-chip b { font-size: 1rem; line-height: 1.15; } #deep-ui .dv-chip small { font-size: .78rem; color: rgba(232,220,192,.66); line-height: 1.25; }
+  .dv-pips { display: inline-flex; gap: 3px; margin: 2px 0; } .dv-col.l .dv-pips { justify-content: flex-end; }
+  .dv-pips i { position: static !important; width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); }
+  .dv-pips i.on { background: var(--c); border-color: #fff; box-shadow: 0 0 6px var(--c); }
+  .dv-cost { flex: none; font: 600 .95rem Georgia, serif; color: #ffd690; white-space: nowrap; }
+  .dv-chip.can { border-color: rgba(255,214,120,.75); box-shadow: 0 0 16px rgba(255,200,100,.25); }
+  .dv-chip.can:hover, .dv-chip.hl { transform: scale(1.05); border-color: #fff0b8; background: rgba(30,70,70,.9); }
+  .dv-chip.poor .dv-cost { color: rgba(255,170,140,.85); } .dv-chip.shut { opacity: .5; } .dv-chip.shut .dv-cost { font: italic 400 .8rem Georgia, serif; color: rgba(232,220,192,.6); }
+  .dv-chip.top .dv-cost { color: #9dff86; }
+  .dv-chip.pop { animation: dvpop .5s cubic-bezier(.2,1.8,.4,1); } .dv-chip.no { animation: dvshake .35s; }
+  .dv-chip .dv-u { position: absolute; top: -8px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: #233c40; color: #fff; font-size: 15px; line-height: 1; padding: 0; cursor: pointer; }
+  .dv-col.r .dv-u { right: -6px; } .dv-col.l .dv-u { left: -6px; }
+  .dv-chip.part.on { border-color: #ffe680; background: rgba(60,70,30,.85); box-shadow: 0 0 18px rgba(255,230,128,.3); }
+  .dv-chip.part.on .dv-cost::before { content: '✓'; color: #ffe680; font-size: 1.2rem; }
+  .dv-chip.locked { opacity: .45; filter: grayscale(.8); border-style: dashed; cursor: default; }
+  .dv-chip .new { position: static !important; color: #9dff86 !important; font: 600 .72rem system-ui, sans-serif !important; letter-spacing: .06em; }
+  .dv-big { width: min(21vw, 290px); padding: .9em 1.1em; border-radius: 18px; flex-direction: column !important; align-items: flex-start; gap: .2em; }
+  .dv-col.l .dv-big { align-items: flex-end; }
+  .dv-big.on { border-color: #ffe680; background: rgba(60,70,30,.85); box-shadow: 0 0 18px rgba(255,230,128,.3); }
+  .dv-cpips { display: flex; gap: 6px; justify-content: center; } .dv-cpips i { position: static !important; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); }
+  .dv-cpips i.on { background: #b8f4ff; border-color: #fff; } .dv-cpips i.new { background: #ffe680; box-shadow: 0 0 10px #ffe680; }
+  #deep-ui .dv-go { display: flex; justify-content: center; } #deep-ui .dv-go button { font-size: 1.25rem; padding: .5em 3.2em; border-radius: 40px; background: linear-gradient(#fff2cf, #e2c98a); color: #14282c; border: none; font-weight: 600; }
+  @keyframes dvpop { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+  @keyframes dvshake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  @media (prefers-reduced-motion: reduce) { .dv-chip.pop, .dv-chip.no, #deep-ui .dv-tabs .shake { animation: none; } }`;
+const css59 = (id: string, text: string) => { if (document.getElementById(id)) return; const s = document.createElement('style'); s.id = id; s.textContent = text; document.head.appendChild(s); };
+/** Draws each organelle's picture into the canvases marked data-oi. */
+const drawIcons = (el: HTMLElement) => el.querySelectorAll<HTMLCanvasElement>('canvas[data-oi]').forEach((cv) => { const x = cv.getContext('2d')!; x.clearRect(0, 0, cv.width, cv.height); orgIcon(x, cv.dataset.oi as Org, cv.width / 2, cv.height / 2, cv.width * 0.72); });
+/** The few words a lock on an organelle needs (Deep.can's reason, shorter). */
+const whyShort = (why: string) => /wall/.test(why) ? 'Wall first' : /^Needs (.*) first$/.test(why) ? why.replace(/^Needs (.*) first$/, '$1 first') : /Swallow/.test(why) ? 'Swallow one' : why;
+/** Organelles whose job was read aloud this run, on being grown (once each, not every time). */
+const toldOrg = new WeakMap<Deep, Set<Org>>();
+/** Round 52 / 59: on the children's tablets the division is the reward. Round 59: no printed words at all (the heading is there for the
+ *  question, src/kidsask.ts, and is not shown): the cell big and live in the middle; the organelles that can grow now stand beside it as big
+ *  round pictures that bob; a tap grows one in the cell at once, with its flare and chime, and its job is read aloud. The new part, if any,
+ *  is the picture in the gold ring. Go (an arrow) fits the rest the way a player who does not think about it would (Deep.autoFit). */
 function kidsFit(d: Deep) {
-  if (!document.getElementById('kfit-css')) { const s = document.createElement('style'); s.id = 'kfit-css'; s.textContent = `
+  css59('kfit-css', `
     #deep-ui.kfit-on { background: radial-gradient(circle at 50% 45%, rgba(20,70,80,.96), rgba(2,10,14,.98) 70%); }
-    .kfit { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; gap: 6px; text-align: center; }
-    .kfit-h { font-size: 15px; opacity: .55; margin: 0; letter-spacing: .08em; text-transform: uppercase; }
-    .kfit-row { display: flex; align-items: center; justify-content: center; gap: 28px; }
-    .kfit-stage { position: relative; width: min(46vh, 420px); height: min(46vh, 420px); }
+    .kfit { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; gap: 10px; text-align: center; }
+    .kfit-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+    .kfit-row { display: flex; align-items: center; justify-content: center; gap: 26px; }
+    .kfit-stage { position: relative; width: min(62vh, 430px); height: min(62vh, 430px); }
     .kfit-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .kfit-rays { position: absolute; inset: -18%; border-radius: 50%; background: repeating-conic-gradient(rgba(255,222,130,.28) 0 7deg, transparent 7deg 22deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: kfitspin 14s linear infinite, kfitin .5s .7s both; }
-    .kfit-badge { position: relative; width: min(30vh, 260px); height: min(30vh, 260px); border-radius: 50%; box-shadow: 0 0 60px 18px rgba(255,214,110,.55), inset 0 0 40px rgba(255,236,170,.5); border: 6px solid #ffd56a; animation: kfitpop .7s .7s cubic-bezier(.2,1.8,.4,1) both; overflow: hidden; }
+    .kfit-orgs { display: grid; grid-template-columns: repeat(2, auto); gap: 14px; }
+    .kfit-o { position: relative; width: min(16vh, 100px); height: min(16vh, 100px); border-radius: 50%; border: 4px solid #ffd56a; background: radial-gradient(circle, rgba(60,130,140,.95), rgba(6,34,42,.95)); box-shadow: 0 0 22px rgba(255,214,110,.55); padding: 0; cursor: pointer; animation: kfitbob 1.6s ease-in-out infinite; touch-action: manipulation; }
+    .kfit-o:nth-child(2n) { animation-delay: .4s; } .kfit-o:nth-child(3n) { animation-delay: .8s; }
+    .kfit-o canvas { width: 100%; height: 100%; display: block; }
+    #deep-ui .kfit-o .plus { position: absolute; right: -6px; top: -6px; width: 32px; height: 32px; border-radius: 50%; background: #9dff86; color: #10301a; font: 800 26px/31px system-ui, sans-serif; text-align: center; box-shadow: 0 0 10px #9dff86; }
+    .kfit-o.done { animation: kfitpop .45s cubic-bezier(.2,1.8,.4,1); border-color: #9dff86; box-shadow: 0 0 22px rgba(157,255,134,.6); }
+    #deep-ui .kfit-o.done .plus { display: none; } .kfit-o.gone { opacity: .35; filter: grayscale(.6); animation: none; box-shadow: none; border-color: rgba(255,255,255,.3); }
+    .kfit-badge { position: relative; width: min(30vh, 220px); height: min(30vh, 220px); border-radius: 50%; box-shadow: 0 0 60px 18px rgba(255,214,110,.55), inset 0 0 40px rgba(255,236,170,.5); border: 6px solid #ffd56a; animation: kfitpop .7s .7s cubic-bezier(.2,1.8,.4,1) both; overflow: hidden; }
     .kfit-badge canvas { width: 100%; height: 100%; display: block; }
-    .kfit-w { font-size: min(11vh, 84px); font-weight: 800; color: #ffe9a0; text-shadow: 0 0 24px rgba(255,200,90,.9), 0 4px 0 #6a4a10; margin: 4px 0; animation: kfitpop .6s 1s cubic-bezier(.2,1.8,.4,1) both; }
-    .kfit-go { font-size: 40px !important; padding: 14px 64px !important; border-radius: 40px !important; animation: kfitin .4s 1.6s both; }
+    #deep-ui .kfit-go { width: 112px !important; height: 112px !important; min-width: 0 !important; border-radius: 50% !important; padding: 0 0 0 8px !important; font-size: 54px !important; line-height: 1; animation: kfitin .4s 1.2s both; box-shadow: 0 0 30px rgba(255,230,160,.45); }
     @keyframes kfitpop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     @keyframes kfitin { 0% { opacity: 0; } 100% { opacity: 1; } }
-    @keyframes kfitspin { to { transform: rotate(360deg); } }`; document.head.appendChild(s); }
-  /* round 58: the organelles are built first (as autoFit would), so the cell shown is the one she will be, and a new one is the badge when no new part came */ const builtK = d.autoBuild(); d.evs = d.evs.filter((e) => e.k !== 'built');
-  const k0 = d.fresh.find((k) => d.ulv[k] && (k !== 'cilia' || d.olv('centri') >= 2)) ?? null, o0 = !k0 && builtK.length ? builtK[builtK.length - 1] : null, word = k0 ? cellPart(k0).split(' ').pop()!.toLowerCase() : '', two = k0 ? `New ${word}!` : o0 ? `New ${ORG[o0].one}!` : 'Two cells!';
+    @keyframes kfitbob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.04); } }
+    @keyframes kfitspin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .kfit-o, .kfit-rays { animation: none; } }`);
+  const k0 = d.fresh.find((k) => d.ulv[k] && (k !== 'cilia' || d.olv('centri') >= 2)) ?? null;
   const before = new Set<DeepPart>(INVENT[1].map((i) => i.key).filter((k) => d.has.has(k))), after = new Set<DeepPart>([...before, ...(k0 ? [k0] : [])]), lvs = { ...d.ulv } as Partial<Record<DeepPart, number>>;
-  deepShow(`<div class="kfit"><h2 class="kfit-h">The cell divides: ${d.div} of ${d.divs}</h2><div class="kfit-row"><div class="kfit-stage"><div class="kfit-rays"></div><canvas id="kfit-cv" width="520" height="520"></canvas></div>${k0 || o0 ? '<div class="kfit-badge"><canvas id="kfit-part" width="300" height="300"></canvas></div>' : ''}</div><p class="kfit-w">${two}</p><nav><button id="dg-on" class="main kfit-go">Go!</button></nav></div>`, (el) => {
-    el.classList.add('kfit-on'); const ui = dui(); ui.classList.add('kfit-on');
-    const cv = el.querySelector('#kfit-cv') as HTMLCanvasElement, x = cv.getContext('2d')!, v = new DeepView(cv, x), t0 = performance.now();
+  const order: Org[] = ['er', 'golgi', 'centri', 'lyso', 'mito', 'nucleus', 'ribo', 'perox', 'chloro'], grow = order.filter((o) => d.can(o).ok).slice(0, 6);
+  deepShow(`<div class="kfit"><h2 class="kfit-h">The cell divides: ${d.div} of ${d.divs}</h2><div class="kfit-row">${grow.length ? `<div class="kfit-orgs">${grow.map((o) => `<button class="kfit-o" data-b="${o}" aria-label="${ORG[o].name}"><canvas data-oi="${o}" width="160" height="160"></canvas><i class="plus">+</i></button>`).join('')}</div>` : ''}<div class="kfit-stage"><div class="kfit-rays"></div><canvas id="kfit-cv" width="560" height="560"></canvas></div>${k0 ? '<div class="kfit-badge"><canvas id="kfit-part" width="300" height="300"></canvas></div>' : ''}</div><nav><button id="dg-on" class="main kfit-go" aria-label="Go">▶</button></nav></div>`, (el) => {
+    el.classList.add('kfit-on'); const ui = dui(); ui.classList.add('kfit-on'); drawIcons(el);
+    const cv = el.querySelector('#kfit-cv') as HTMLCanvasElement, x = cv.getContext('2d')!, v = new DeepView(cv, x), t0 = performance.now(), C = 280;
     const pcv = el.querySelector('#kfit-part') as HTMLCanvasElement | null; if (pcv && k0) { const px = pcv.getContext('2d')!, pv = new DeepView(pcv, px), g = px.createRadialGradient(150, 150, 0, 150, 150, 160); g.addColorStop(0, '#fff6c8'); g.addColorStop(0.35, '#3a8a8a'); g.addColorStop(1, '#06222a'); px.fillStyle = g; px.fillRect(0, 0, 300, 300); pv.mini(d, new Set([k0]), { [k0]: lvs[k0] }, 150, 150, 92); }
-    else if (pcv && o0) { const px = pcv.getContext('2d')!, pv = new DeepView(pcv, px), g = px.createRadialGradient(150, 150, 0, 150, 150, 160); g.addColorStop(0, '#fff6c8'); g.addColorStop(0.35, '#3a8a8a'); g.addColorStop(1, '#06222a'); px.fillStyle = g; px.fillRect(0, 0, 300, 300); pv.hl = o0; pv.mini(d, new Set(), {}, 150, 150, 110, 1, { org: o0 === 'mito' || o0 === 'chloro' ? {} : { [o0]: d.olv(o0) }, guests: o0 === 'mito' || o0 === 'chloro' ? d.guests.filter((q) => q === o0) : [] }); readAloud(`${ORG[o0].name}. ${ORG[o0].job}`); }
-    /* round 58: tap anything inside the cell: it lights up and its job is read aloud (no words on the children's screen) */ let kspots: { o: Org; x: number; y: number; r: number }[] = [], khl: Org | null = null; cv.onpointerdown = (e) => { const r = cv.getBoundingClientRect(), X = (e.clientX - r.left) * cv.width / r.width, Y = (e.clientY - r.top) * cv.height / r.height; let best: Org | null = null, bd = 1e9; for (const s of kspots) { const q = Math.hypot(s.x - X, s.y - Y) - s.r; if (q < 22 && q < bd) { bd = q; best = s.o; } } if (best) { khl = best; au.sfx.ui(); readAloud(`${ORG[best].name}. ${ORG[best].job}`); } };
-    const frame = () => { if (!cv.isConnected) return; const s = (performance.now() - t0) / 1000, popT = 0.7, on = s >= popT, k = on ? Math.min(1, (s - popT) / 0.5) : 0;
-      x.clearRect(0, 0, 520, 520); const bounce = on ? 1 + 0.18 * Math.sin(k * Math.PI) * (1 - k * 0.5) : 1, n = d.cells;
-      x.save(); x.translate(260, 260); x.scale(bounce, bounce); x.translate(-260, -260); v.spots = []; v.hl = khl; v.mini(d, on ? after : before, lvs, 260, 260, n > 1 ? 120 : 150, n, { org: d.org, guests: d.guests }); kspots = v.spots; v.spots = null; x.restore();
-      if (on && k < 1) { /* the pop: a white ring bursting out, sparks, no sound */ x.save(); x.globalAlpha = 1 - k; x.strokeStyle = '#fff3c0'; x.lineWidth = 18 * (1 - k) + 2; x.beginPath(); x.arc(260, 260, 150 + 120 * k, 0, Math.PI * 2); x.stroke(); x.fillStyle = '#ffe08a'; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, q = 170 + 90 * k; x.beginPath(); x.arc(260 + Math.cos(a) * q, 260 + Math.sin(a) * q, 9 * (1 - k) + 2, 0, Math.PI * 2); x.fill(); } x.restore(); }
+    let kspots: { o: Org; x: number; y: number; r: number }[] = [], khl: Org | null = null, pop: { o: Org; t0: number } | null = null;
+    /* tap anything inside the cell: it lights up and its job is read aloud */ cv.onpointerdown = (e) => { const r = cv.getBoundingClientRect(), X = (e.clientX - r.left) * cv.width / r.width, Y = (e.clientY - r.top) * cv.height / r.height; let best: Org | null = null, bd = 1e9; for (const s of kspots) { const q = Math.hypot(s.x - X, s.y - Y) - s.r; if (q < 24 && q < bd) { bd = q; best = s.o; } } if (best) { khl = best; au.sfx.ui(); readAloud(`${ORG[best].name}. ${ORG[best].job}`); } };
+    el.querySelectorAll<HTMLButtonElement>('.kfit-o').forEach((b) => { b.onclick = () => { const o = b.dataset.b as Org; if (!d.build(o)) { au.sfx.snap(); return; } d.evs = d.evs.filter((e) => e.k !== 'built'); au.sfx.organ(d.olv(o)); pop = { o, t0: performance.now() }; khl = o; readAloud(`${ORG[o].name}. ${ORG[o].job}`);
+      b.classList.remove('done'); void b.offsetWidth; b.classList.add('done'); el.querySelectorAll<HTMLButtonElement>('.kfit-o').forEach((q) => { const ok = d.can(q.dataset.b as Org).ok; q.classList.toggle('gone', !ok); q.disabled = !ok; }); }; });
+    const frame = () => { if (!cv.isConnected) return; const now = performance.now(), s = (now - t0) / 1000, popT = 0.7, on = s >= popT, k = on ? Math.min(1, (s - popT) / 0.5) : 0, pk = pop ? (now - pop.t0) / 700 : 1;
+      x.clearRect(0, 0, 560, 560); const bounce = (on ? 1 + 0.18 * Math.sin(k * Math.PI) * (1 - k * 0.5) : 1) * (pk < 1 ? 1 + 0.06 * Math.sin(pk * Math.PI) : 1), n = d.cells;
+      x.save(); x.translate(C, C); x.scale(bounce, bounce); x.translate(-C, -C); v.spots = []; v.hl = khl; v.mini(d, on ? after : before, lvs, C, n > 1 ? C - 60 : C, n > 1 ? 108 : 168, n, { org: d.org, guests: d.guests }); kspots = v.spots; v.spots = null; x.restore();
+      if (pop && pk < 1) { const sp = kspots.find((q) => q.o === pop!.o); popFx(x, sp?.x ?? C, sp?.y ?? C, Math.max(16, sp?.r ?? 30), pk, ORG[pop.o].color); } else pop = null;
+      if (on && k < 1 && k0) { x.save(); x.globalAlpha = 1 - k; x.strokeStyle = '#fff3c0'; x.lineWidth = 18 * (1 - k) + 2; x.beginPath(); x.arc(C, C, 160 + 120 * k, 0, Math.PI * 2); x.stroke(); x.restore(); }
       requestAnimationFrame(frame); };
     frame();
     (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { const cells = d.cells; d.autoFit(); if (d.cells === cells) dview!.leave(d, ['Your sister']); ui.classList.remove('kfit-on'); deepHide(); };
   });
 }
-/** Round 58 (Collins: "the whole cell game's point was to teach about organelles and what they do"; "the keeping daughter cells with you ...
- *  in the ui should be treated differently than other upgrades"; "no idea how to get [cilia]"). The division screen has three parts, each
- *  its own kind of choice: the ORGANELLES at the heart (built or grown out of the building stuff you took in; the cell drawn large, and
- *  anything inside it named with its job when pointed at or tapped), the PARTS whose genes you took by eating (as before), and the COLONY:
- *  keep your daughter or let her go, its own track along the bottom, toward the colony that brings the first sex. A whip can be traded for
- *  cilia here, and the screen says what that takes. */
+/** The few words for each part on its button (its whole sentence comes on pointing at it). */
+const PART_SHORT: Partial<Record<DeepPart, string>> = { cilia: 'Swim any way, turn on the spot', whip: 'Fastest, but turns wide', pseudo: 'Wrap and swallow big cells', eyespot: 'See big hunters coming', vacuole: 'Heal by yourself', darts: 'Fire poison darts', shell: 'Bites do half; heavy', tricho: 'Stop a bite, stun the biter', rays: 'Food sticks to you; slower', taste: 'Arrows to genes you need', veil: 'Cling to giants and digest them', mouth: 'Each meal counts more' };
 function fitScreen(d: Deep) {
   if (KIDS) { kidsFit(d); return; }
+  css59('dv-css', DV_CSS);
   const all = d.unlocked, lvs = Object.fromEntries(all.map((k) => [k, d.ulv[k]!])) as Partial<Record<DeepPart, number>>, src = (k: DeepPart) => SOURCE[(Object.keys(SOURCE) as Kind[]).find((q) => SOURCE[q]!.gives.includes(k))!]!;
   const sel = new Set<DeepPart>(all.filter((k) => d.has.has(k))); let colony = d.cells < 6; const room = () => d.room + (colony ? 2 : 0); for (const k of d.fresh) if (k !== 'cilia' || d.olv('centri') >= 2) if (sel.size < room() && !rivals(k).some((x) => sel.has(x))) sel.add(k);
   const built: Org[] = [], locked = (Object.keys(SOURCE) as Kind[]).map((q) => ({ q, n: d.next(q) })).filter(({ n }) => n && !d.ulv[n.k]);
-  const carry = (k: DeepPart) => { const to = CELL_TO[k] as PartKey | undefined; return to ? `In the animal: ${PART[to].name.toLowerCase()}` : ''; };
-  const hex = '<i class="hexi"></i>', pips = (n: number) => `<span class="pips">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const told = toldOrg.get(d) ?? new Set<Org>(); toldOrg.set(d, told);
   const head = d.div <= 4 ? `The cell divides: ${d.div} of ${d.divs}` : `The cell divides: ${d.div}`;
-  deepShow(`<h2>${head}</h2><p class="lead">Your daughter gets what you build and fit now. Point at anything inside the cell to see what it does.</p>
-    <div class="fit2"><div class="fit-me"><canvas id="fit-cv" width="440" height="440"></canvas><p class="orgsay" id="fit-say"><b>Inside a cell</b> Every part of it has a job. Point at one.</p></div>
-    <div class="orgs"><h3>Organelles <small>the parts inside a cell, each with its job</small><span class="mat">${hex}<b id="fit-mat"></b> building stuff <small>from what you ate</small></span></h3><div id="fit-orgs"></div></div>
-    <div class="genes"><h3>Parts <small>genes you took by eating</small><span class="room" id="fit-room"></span></h3><div class="fit-parts">${all.map((k) => `<button data-k="${k}"><canvas width="96" height="96"></canvas><div>${(d.ulv[k] ?? 1) > 1 ? `<small class="lvl">${cellPart(k)} · level ${d.ulv[k]}</small>` : ''}<b>${cellPart(k, d.ulv[k])}</b><em>${partDoes(k, d.ulv[k])}</em><small>Genes from ${src(k).many}. ${carry(k)}</small>${k === 'cilia' ? '<small class="need" data-need="cilia"></small>' : ''}</div>${d.fresh.includes(k) ? '<i>New</i>' : ''}</button>`).join('')}
-    ${locked.map(({ q, n }) => `<div class="locked" data-l="${n!.k}"><canvas width="96" height="96"></canvas><div><b>${cellPart(n!.k)}</b><small>Eat ${n!.left} more ${n!.left === 1 ? SOURCE[q]!.name : SOURCE[q]!.many} to get it</small></div></div>`).join('')}
-    ${all.length ? '' : '<p class="none">No parts yet. Eat the cells listed on the left of the screen: each kind gives you its genes.</p>'}</div></div></div>
-    <div class="trade" id="fit-trade" hidden></div>
-    <div class="colony2" id="fit-col"><canvas id="fit-colcv" width="300" height="170"></canvas><div class="coltext"><h3>Your colony <span id="fit-colpips"></span></h3><p id="fit-colsay"></p><small>${COLONY.science}</small></div><div class="colbtns"><button id="fit-keep">Keep her: stay together</button><button id="fit-go">Let her go</button></div></div>
-    <nav><button id="dg-on" class="main">Divide</button></nav>`, (el) => {
-    el.classList.add('fitwide');
-    const mk = (cv: HTMLCanvasElement) => { const x = cv.getContext('2d')!, v = new DeepView(cv, x); return { x, v, cv }; };
+  const orgChip = (o: OrgDef) => `<div class="dv-chip org" data-o="${o.key}" style="--c:${o.color}"><canvas data-oi="${o.key}" width="92" height="92"></canvas><span class="dv-t"><b>${o.name}</b><span class="dv-pips"></span><small>${o.short}</small></span><span class="dv-cost"></span><button class="dv-u" data-u="${o.key}" title="Take back" hidden>↶</button></div>`;
+  const partChip = (k: DeepPart) => `<button class="dv-chip part" data-k="${k}"><canvas width="92" height="92"></canvas><span class="dv-t"><b>${cellPart(k, d.ulv[k])}</b><small>${PART_SHORT[k] ?? ''}</small>${d.fresh.includes(k) ? '<i class="new">NEW</i>' : ''}</span><span class="dv-cost"></span></button>`;
+  const lockChip = ({ q, n }: { q: Kind; n: ReturnType<Deep['next']> }) => `<div class="dv-chip locked" data-l="${n!.k}"><canvas width="92" height="92"></canvas><span class="dv-t"><b>${cellPart(n!.k)}</b><small>Eat ${n!.left} more ${n!.left === 1 ? SOURCE[q]!.name : SOURCE[q]!.many}</small></span></div>`;
+  const parts = [...all.map(partChip), ...locked.slice(0, Math.max(0, 10 - all.length)).map(lockChip)], ph = Math.ceil(parts.length / 2);
+  const ORG_L = ORGS.slice(0, 5), ORG_R = ORGS.slice(5);
+  deepShow(`<div class="dv"><div class="dv-top"><h2>${head}</h2><span class="dv-stuff" title="Building stuff, from what you ate">${'<i class="dv-hex"></i>'}<span id="fit-mat"></span> <small>building stuff</small></span></div>
+    <nav class="dv-tabs"><button data-tab="org" class="on">Organelles</button><button data-tab="parts">Parts <span id="fit-room"></span>${d.fresh.length ? '<i class="dot"></i>' : ''}</button><button data-tab="col">Colony <span id="fit-colpips"></span></button></nav>
+    <div class="dv-main"><div class="dv-col l" data-for="org">${ORG_L.map(orgChip).join('')}</div><div class="dv-col l" data-for="parts" hidden>${parts.slice(0, ph).join('')}${all.length ? '' : '<div class="dv-say">No parts yet: eat other cells for their genes.</div>'}</div><div class="dv-col l" data-for="col" hidden><button class="dv-chip dv-big" id="fit-keep"><b>Keep her</b><small>Stay together: room for two more parts, two more lives</small></button></div>
+      <div class="dv-stage"><canvas id="fit-cv" width="520" height="520"></canvas><div class="dv-say" id="fit-say"></div></div>
+      <div class="dv-col r" data-for="org">${ORG_R.map(orgChip).join('')}</div><div class="dv-col r" data-for="parts" hidden>${parts.slice(ph).join('')}</div><div class="dv-col r" data-for="col" hidden><button class="dv-chip dv-big" id="fit-go"><b>Let her go</b><small>Faster alone, but no colony</small></button></div></div>
+    <nav class="dv-go"><button id="dg-on" class="main">Divide</button></nav></div>`, (el) => {
+    el.classList.add('dv-on'); dui().classList.add('dv-on'); drawIcons(el);
     const water = (x: CanvasRenderingContext2D, w: number, h = w) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.7); g.addColorStop(0, '#1a5a64'); g.addColorStop(1, '#04161d'); x.fillStyle = g; x.fillRect(0, 0, w, h); };
-    const big = mk(el.querySelector('#fit-cv') as HTMLCanvasElement), col = mk(el.querySelector('#fit-colcv') as HTMLCanvasElement); let hover: Org | null = null;
-    el.querySelectorAll<HTMLElement>('[data-k], [data-l]').forEach((b) => { const k = (b.dataset.k ?? b.dataset.l) as DeepPart, m = mk(b.querySelector('canvas')!); water(m.x, 96); m.v.mini(d, new Set([k]), { [k]: b.dataset.l ? 1 : lvs[k] }, 48, 48, 25); });
-    const orgRow = (o: OrgDef) => { const L = d.olv(o.key), cn = d.can(o.key), mine = built.includes(o.key), nx = L < 3 ? o.does[L] : '', verb = L === 0 ? 'Build' : o.how === 'eaten' ? 'Grow one more' : 'Upgrade';
-      const act = mine && L > 0 ? `<button class="ob undo" data-u="${o.key}">Take back</button>` : L >= 3 ? '<span class="top">At its best</span>' : cn.ok ? `<button class="ob" data-b="${o.key}">${verb} · ${d.cost(o.key)}${hex}</button>` : `<span class="why">${cn.why}</span>`;
-      return `<div class="orow${L ? ' have' : ''}${hover === o.key ? ' hl' : ''}" data-o="${o.key}"><i class="odot" style="--c:${o.color}"></i><div class="otext"><b>${o.name}</b>${pips(L)}<span>${o.job}</span>${nx ? `<em>${L ? 'Next' : 'Gives'}: ${nx}</em>` : `<em>${o.does[2]}</em>`}${o.how === 'eaten' && L ? '<small>More come by dividing inside you, as the bacteria they were.</small>' : ''}</div>${act}</div>`; };
-    const trade = () => { const t = $('fit-trade'), whip = sel.has('whip') || d.has.has('whip'); if (!whip || sel.has('cilia')) { t.hidden = true; return; } t.hidden = false; const n = d.next('prey'), got = d.ulv.cilia ? 3 : n && n.k === 'cilia' ? n.got : 0, ce = d.olv('centri');
-      t.innerHTML = `<b>Cilia instead of the whip?</b><span>A whip is fast but turns in wide arcs. Cilia beat all round you, so you swim any way at once and slip round hunters. A cell has one or the other.</span><ol><li class="${d.ulv.cilia ? 'ok' : ''}">Their genes: eat Paramecia, <b>${got} of 3</b>${d.ulv.cilia ? '' : '<span class="cbar"><i style="width:' + got / 3 * 100 + '%"></i></span>'}</li><li class="${ce >= 2 ? 'ok' : ''}">Basal bodies to grow them on: centrioles at level 2 <b>(now ${ce})</b>${ce < 2 ? ' <small>build them in Organelles</small>' : ''}</li></ol>${d.ulv.cilia && ce >= 2 ? '<button id="fit-swap" class="main">Trade the whip for cilia</button>' : ''}`;
-      $('fit-swap')?.addEventListener('click', () => { sel.delete('whip'); sel.add('cilia'); au.sfx.snap(); draw(); }); };
-    const draw = () => { water(big.x, 440); big.v.spots = []; big.v.hl = hover; big.v.mini(d, sel, lvs, 220, 220, 150, 1, { org: d.org, guests: d.guests }); spots = big.v.spots; big.v.spots = null;
-      $('fit-orgs').innerHTML = ORGS.map(orgRow).join(''); $('fit-mat').textContent = String(Math.floor(d.mat)); wireOrgs();
-      $('fit-room').textContent = `Room: ${sel.size} of ${room()}${sel.size >= room() && all.length > sel.size ? ' (full: take one off, or keep your daughter for more room)' : ''}`;
-      el.querySelectorAll<HTMLElement>('[data-k]').forEach((b) => b.classList.toggle('on', sel.has(b.dataset.k as DeepPart)));
-      const nc = el.querySelector<HTMLElement>('[data-need="cilia"]'); if (nc) nc.textContent = d.olv('centri') >= 2 ? '' : 'Needs centrioles at level 2 (Organelles): every cilium grows from a basal body.';
-      const cells = d.cells + (colony ? 1 : 0), goal = COLONY_GOAL; water(col.x, 300, 170); col.v.mini(d, new Set(), {}, colony ? 170 : 150, 85, 30, cells, { org: {}, guests: [] }); if (!colony) { /* she swims off: a faint daughter going away */ col.x.save(); col.x.globalAlpha = 0.35; col.x.setLineDash([5, 5]); col.x.strokeStyle = '#cfefff'; col.x.lineWidth = 2; col.x.beginPath(); col.x.arc(255, 60, 24, 0, Math.PI * 2); col.x.stroke(); col.x.restore(); }
-      $('fit-colpips').innerHTML = Array.from({ length: Math.max(goal, cells) }, (_, i) => `<i class="${i < cells ? 'on' : ''}${i === cells - 1 && colony ? ' new' : ''}"></i>`).join('');
-      const after = d.div >= 4 ? (cells >= goal ? 'With her your colony is big enough: a cell of your own kind will come, and the first sex.' : `Still ${goal - cells} short of ${goal}: you divide again.${d.div + 1 >= LONE ? ' (This is your last division alone: after it a cell of your kind comes anyway.)' : ''}`) : cells >= goal ? `${goal} cells: after your fourth division a cell of your own kind will come: the first sex.` : `${goal - cells} more to keep for a colony of ${goal}.`;
-      $('fit-colsay').innerHTML = `<b>${cells} of ${goal} cells</b> ${colony ? 'She stays: room for two more parts, two more lives, a little slower.' : 'She swims off on her own.'} A colony of ${goal}, after the giant, brings a cell of your own kind: the first sex. ${after}`;
-      $('fit-keep').classList.toggle('on', colony); $('fit-go').classList.toggle('on', !colony); ($('fit-keep') as HTMLButtonElement).disabled = d.cells >= 6; trade(); };
-    let spots: { o: Org; x: number; y: number; r: number }[] = [];
-    const say = (o: Org | null, read = false) => { const D = o ? ORG[o] : null; $('fit-say').innerHTML = D ? `<b>${D.name}</b> ${D.job}` : '<b>Inside a cell</b> Every part of it has a job. Point at one.'; if (D && read) readAloud(`${D.name}. ${D.job}`); };
-    const at = (e: PointerEvent) => { const cv = big.cv, r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height; let best: Org | null = null, bd = 1e9; for (const s of spots) { const q = Math.hypot(s.x - x, s.y - y) - s.r; if (q < 14 && q < bd) { bd = q; best = s.o; } } return best; };
-    big.cv.onpointermove = (e) => { const o = at(e); if (o !== hover) { hover = o; say(o); draw(); } }; big.cv.onpointerleave = () => { if (hover) { hover = null; say(null); draw(); } };
-    big.cv.onpointerdown = (e) => { const o = at(e); hover = o; say(o, true); draw(); };
-    function wireOrgs() { el.querySelectorAll<HTMLElement>('.orow').forEach((r) => { r.onpointerenter = () => { const o = r.dataset.o as Org; if (o !== hover) { hover = o; say(o); big.v.hl = o; water(big.x, 440); big.v.mini(d, sel, lvs, 220, 220, 150, 1, { org: d.org, guests: d.guests }); el.querySelectorAll('.orow').forEach((q) => q.classList.toggle('hl', q === r)); } }; });
-      el.querySelectorAll<HTMLButtonElement>('[data-b]').forEach((b) => { b.onclick = () => { const o = b.dataset.b as Org; if (d.build(o)) { built.push(o); au.sfx.part(); hover = o; say(o, true); d.evs = d.evs.filter((e) => e.k !== 'built'); draw(); } }; });
-      el.querySelectorAll<HTMLButtonElement>('[data-u]').forEach((b) => { b.onclick = () => { const o = b.dataset.u as Org; if (ORGS.some((q) => q.need === o && d.olv(q.key) > 0 && d.olv(o) === 1)) { b.textContent = 'Something is built on it'; return; } d.unbuild(o); built.splice(built.lastIndexOf(o), 1); au.sfx.snap(); draw(); }; }); }
-    el.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((b) => { b.onclick = () => { const k = b.dataset.k as DeepPart;
-      if (k === 'cilia' && d.olv('centri') < 2 && !sel.has(k)) { hover = 'centri'; say('centri', true); draw(); $('fit-room').classList.remove('shake'); void $('fit-room').offsetWidth; return; }
-      if (sel.has(k)) sel.delete(k); else if (rivals(k).some((x) => sel.has(x))) { /* round 44: an either/or group (deep.ts EITHER): one swaps for the other */ for (const x of rivals(k)) sel.delete(x); sel.add(k); } else if (sel.size < room()) sel.add(k); else { $('fit-room').classList.remove('shake'); void $('fit-room').offsetWidth; $('fit-room').classList.add('shake'); return; }
-      au.sfx.snap(); draw(); }; });
-    $('fit-keep').onclick = () => { if (d.cells >= 6) return; colony = true; au.sfx.snap(); draw(); }; $('fit-go').onclick = () => { colony = false; while (sel.size > room()) sel.delete([...sel].pop()!); au.sfx.snap(); draw(); };
-    draw();
-    (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.part(); if (!colony) dview!.leave(d, ['Your sister']); d.apply([...sel], colony); el.classList.remove('fitwide'); deepHide(); };
+    const cv = el.querySelector('#fit-cv') as HTMLCanvasElement, x = cv.getContext('2d')!, v = new DeepView(cv, x), C = 260;
+    el.querySelectorAll<HTMLElement>('[data-k], [data-l]').forEach((b) => { const k = (b.dataset.k ?? b.dataset.l) as DeepPart, m = b.querySelector('canvas')!, mx = m.getContext('2d')!, mv = new DeepView(m, mx); water(mx, 92); mv.mini(d, new Set([k]), { [k]: b.dataset.l ? 1 : lvs[k] }, 46, 46, 25); });
+    let tab: 'org' | 'parts' | 'col' = 'org', hover: Org | null = null, hoverK: DeepPart | null = null, spots: { o: Org; x: number; y: number; r: number }[] = [], pop: { o: Org | null; t0: number; col: string } | null = null;
+    const sayEl = $('fit-say'), idle = () => tab === 'org' ? 'Tap an organelle to grow it.' : tab === 'parts' ? 'Tap a part to put it on or take it off.' : `<b>${COLONY_GOAL} cells bring a mate: the first sex.</b> A hard bite can knock one loose.`;
+    const say = (o: Org | null, read = false) => { const D = o ? ORG[o] : null, L = o ? d.olv(o) : 0; sayEl.innerHTML = D ? `<b>${D.name}</b> ${D.job}${L < 3 ? `<em>Next: ${D.does[L]}</em>` : ''}` : idle(); if (D && read) readAloud(`${D.name}. ${D.job}`); };
+    const sayPart = (k: DeepPart | null) => { sayEl.innerHTML = k ? `<b>${cellPart(k, d.ulv[k])}</b> ${partDoes(k, d.ulv[k])}${CELL_TO[k] ? `<em>In the animal: ${PART[CELL_TO[k] as PartKey].name.toLowerCase()}. Genes from ${src(k).many}.</em>` : ''}` : idle(); };
+    const pips = (L: number) => [1, 2, 3].map((i) => `<i class="${i <= L ? 'on' : ''}"></i>`).join('');
+    const refresh = () => { $('fit-mat').textContent = String(Math.floor(d.mat)); $('fit-room').textContent = `${sel.size}/${room()}`;
+      const cells = d.cells + (colony ? 1 : 0); $('fit-colpips').textContent = `${Math.min(cells, COLONY_GOAL)}/${COLONY_GOAL}`;
+      el.querySelectorAll<HTMLElement>('.dv-chip.org').forEach((ch) => { const o = ch.dataset.o as Org, L = d.olv(o), cn = d.can(o), cost = ch.querySelector('.dv-cost')!; ch.querySelector('.dv-pips')!.innerHTML = pips(L);
+        ch.classList.toggle('can', cn.ok); ch.classList.toggle('top', L >= 3); ch.classList.toggle('poor', !cn.ok && /building stuff/.test(cn.why)); ch.classList.toggle('shut', !cn.ok && L < 3 && !/building stuff/.test(cn.why)); ch.classList.toggle('hl', hover === o);
+        cost.innerHTML = L >= 3 ? 'Full' : cn.ok || /building stuff/.test(cn.why) ? `${d.cost(o)}<i class="dv-hex"></i>` : whyShort(cn.why); (ch.querySelector('.dv-u') as HTMLElement).hidden = !built.includes(o); });
+      el.querySelectorAll<HTMLElement>('.dv-chip.part').forEach((b) => b.classList.toggle('on', sel.has(b.dataset.k as DeepPart)));
+      $('fit-keep').classList.toggle('on', colony); $('fit-go').classList.toggle('on', !colony); ($('fit-keep') as HTMLButtonElement).disabled = d.cells >= 6; };
+    const shake = (n: Element) => { n.classList.remove('no', 'shake'); void (n as HTMLElement).offsetWidth; n.classList.add(n.tagName === 'BUTTON' && n.closest('.dv-tabs') ? 'shake' : 'no'); };
+    const grow = (o: Org) => { const ch = el.querySelector(`.dv-chip.org[data-o="${o}"]`)!; if (!d.build(o)) { shake(ch); sayEl.innerHTML = `<b>${ORG[o].name}</b> ${d.can(o).why}.`; au.sfx.snap(); return; }
+      built.push(o); d.evs = d.evs.filter((e) => e.k !== 'built'); au.sfx.organ(d.olv(o)); pop = { o, t0: performance.now(), col: ORG[o].color }; hover = o; say(o, !told.has(o)); told.add(o); ch.classList.remove('pop'); void (ch as HTMLElement).offsetWidth; ch.classList.add('pop'); refresh(); };
+    const setTab = (t: typeof tab) => { tab = t; el.querySelectorAll<HTMLElement>('[data-for]').forEach((c) => { c.hidden = c.dataset.for !== t; }); el.querySelectorAll<HTMLElement>('.dv-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t)); hover = null; hoverK = null; say(null); };
+    el.querySelectorAll<HTMLButtonElement>('.dv-tabs button').forEach((b) => { b.onclick = () => { au.sfx.ui(); setTab(b.dataset.tab as typeof tab); }; });
+    const at = (e: PointerEvent) => { const r = cv.getBoundingClientRect(), X = (e.clientX - r.left) * cv.width / r.width, Y = (e.clientY - r.top) * cv.height / r.height; let best: Org | null = null, bd = 1e9; for (const s of spots) { const q = Math.hypot(s.x - X, s.y - Y) - s.r; if (q < 16 && q < bd) { bd = q; best = s.o; } } return best; };
+    cv.onpointermove = (e) => { const o = at(e); if (o !== hover) { hover = o; say(o); refresh(); } }; cv.onpointerleave = () => { if (hover) { hover = null; say(null); refresh(); } };
+    cv.onpointerdown = (e) => { const o = at(e); if (!o) return; if (tab !== 'org') setTab('org'); hover = o; if (d.can(o).ok) grow(o); else { say(o, true); refresh(); } };
+    el.querySelectorAll<HTMLElement>('.dv-chip.org').forEach((ch) => { const o = ch.dataset.o as Org; ch.onpointerenter = () => { hover = o; say(o); refresh(); }; ch.onpointerleave = () => { if (hover === o) { hover = null; say(null); refresh(); } };
+      ch.onclick = (e) => { if ((e.target as HTMLElement).closest('.dv-u')) return; grow(o); }; });
+    el.querySelectorAll<HTMLButtonElement>('.dv-u').forEach((b) => { b.onclick = () => { const o = b.dataset.u as Org; if (ORGS.some((q) => q.need === o && d.olv(q.key) > 0 && d.olv(o) === 1 && built.includes(q.key))) { shake(b.parentElement!); sayEl.textContent = 'Something is built on it: take that back first.'; return; } d.unbuild(o); built.splice(built.lastIndexOf(o), 1); au.sfx.snap(); refresh(); }; });
+    el.querySelectorAll<HTMLButtonElement>('.dv-chip.part').forEach((b) => { const k = b.dataset.k as DeepPart; b.onpointerenter = () => { hoverK = k; sayPart(k); }; b.onpointerleave = () => { if (hoverK === k) { hoverK = null; sayPart(null); } };
+      b.onclick = () => { if (k === 'cilia' && d.olv('centri') < 2 && !sel.has(k)) { setTab('org'); hover = 'centri'; refresh(); sayEl.innerHTML = '<b>Cilia grow from centrioles.</b> Grow your centrioles to level 2 first.'; shake(el.querySelector('.dv-chip.org[data-o="centri"]')!); return; }
+        if (sel.has(k)) sel.delete(k); else if (rivals(k).some((q) => sel.has(q))) { /* round 44: an either/or pair: one swaps for the other */ for (const q of rivals(k)) sel.delete(q); sel.add(k); } else if (sel.size < room()) sel.add(k); else { shake(el.querySelector('.dv-tabs [data-tab="parts"]')!); shake(b); sayEl.innerHTML = '<b>No room.</b> Take a part off, or keep your daughter for two more.'; return; }
+        au.sfx.snap(); if (sel.has(k)) { pop = { o: null, t0: performance.now(), col: 'rgba(255,230,140,.9)' }; } refresh(); }; });
+    $('fit-keep').onclick = () => { if (d.cells >= 6) return; colony = true; au.sfx.snap(); pop = { o: null, t0: performance.now(), col: 'rgba(184,244,255,.9)' }; refresh(); }; $('fit-go').onclick = () => { colony = false; while (sel.size > room()) sel.delete([...sel].pop()!); au.sfx.snap(); refresh(); };
+    $('fit-keep').onpointerenter = () => { sayEl.innerHTML = `<b>Staying together.</b> ${COLONY.science}`; }; $('fit-keep').onpointerleave = () => say(null);
+    const frame = () => { if (!cv.isConnected) return; const now = performance.now(), pk = pop ? (now - pop.t0) / 700 : 1, b = pk < 1 ? 1 + 0.05 * Math.sin(pk * Math.PI) : 1, n = tab === 'col' ? d.cells + (colony ? 1 : 0) : 1;
+      water(x, 520); x.save(); x.translate(C, C); x.scale(b, b); x.translate(-C, -C); v.spots = []; v.hl = hover; v.mini(d, sel, lvs, C, n > 1 ? C - 70 : sel.has('whip') ? C - 22 : C, n > 1 ? 96 : 168, n, { org: d.org, guests: d.guests }); spots = v.spots; v.spots = null; x.restore();
+      if (pop && pk < 1) { const sp = pop.o ? spots.find((q) => q.o === pop!.o) : null; popFx(x, sp?.x ?? C, sp?.y ?? C, Math.max(18, sp ? sp.r : 60), pk, pop.col); } else pop = null;
+      requestAnimationFrame(frame); };
+    refresh(); say(null); frame();
+    (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.part(); if (!colony) dview!.leave(d, ['Your sister']); d.apply([...sel], colony); el.classList.remove('dv-on'); dui().classList.remove('dv-on'); deepHide(); };
   });
 }
 const told48 = new Set<string>(); let loomTold = false;
@@ -301,7 +375,8 @@ function deepFrame(dt: number) {
   const d = deep;
   if (!deepCard) {
     for (const e of d.evs) deepHappen(e); d.evs = [];
-    if (d.fit && dview!.split <= 0 && !deepAuto) fitScreen(d);
+    /* round 59: a big moment (DeepView.beat): the world runs at a tenth of its speed, nothing steers, and no card opens under it */ if (dview!.beat) { d.step(Math.min(dt, 0.05) * 0.1, { dx: 0, dy: 0, dash: false }); for (const e of d.evs) deepHappen(e); d.evs = []; }
+    else if (d.fit && dview!.split <= 0 && !deepAuto) fitScreen(d);
     else if (d.lost) { const rec = cellRecord(d, false); deepShow(`<h2>Your line has ended</h2><p class="lead">In ${WATERS[d.water].name}, one burst ends the run.</p>${rec}<nav><button id="dg-again" class="main">Another cell run</button>${KIDS_CELL ? '' : '<button id="dg-home">Back to the title</button>'}</nav>`, (el) => { el.querySelector<HTMLButtonElement>('#dg-again')!.onclick = () => { au.sfx.ui(); deep = null; deepHide(); into(1); }; el.querySelector<HTMLButtonElement>('#dg-home')?.addEventListener('click', () => { deep = null; deepHide(); show('title'); }); }); }
     else if (d.done && d.stage === 0) deepShow(`<h2>First life: done</h2><p class="lead">You ate purple bacteria, and the third stayed alive inside you. It will become the first mitochondrion, and you a true cell: that is the next stage.</p><nav><button id="dg-next" class="main">Go on: the cell</button><button id="dg-home">Back to the title</button></nav>`, (el) => { (el.querySelector('#dg-next') as HTMLButtonElement).onclick = () => { au.sfx.ui(); d.done = false; d.only = null; deepOnly = null; d.enter(1); d.evs.push({ k: 'divide', stage: 1, n: 0 }); deepHide(); }; (el.querySelector('#dg-home') as HTMLButtonElement).onclick = () => { deep = null; deepHide(); show('title'); }; });
     else if (d.done) { const rk = d.road(); const hand = sim.fromCell([...d.has], d.cells, CELL_TO), nm = (k: string) => k === 'colony' ? 'Staying together' : [...INVENT[0], ...INVENT[1]].find((i) => i.key === k)?.name ?? k, handHtml = `<ul class="hand">${hand.placed.map(([k, p]) => `<li>${nm(k)} <b>becomes ${PART[p].name.toLowerCase()}</b>, on your first animal</li>`).join('')}${hand.extra ? `<li>${d.cells} cells together <b>become ${hand.extra} more body segment${hand.extra > 1 ? 's' : ''}</b>: more room for parts</li>` : ''}${hand.refund.map(([k, n, why]) => `<li>${nm(k)}: <span class="back">${why}, so ${n} DNA back</span></li>`).join('')}</ul>`; const g = d.guests, count = (k: Guest) => g.filter((q) => q === k).length, dna = Math.round(d.dna), runRec = deepOnly === 1 ? cellRecord(d, true) : ''; deepShow(`<h2>Two become one: the first sex</h2><p class="lead">Until now you split, and every daughter was a copy. You fused with a cell of your own kind: each of you gave half its genes, and the new cell is a mix of both, like neither parent. A line that mixes tries new bodies every generation. From now on you do not split: you call a mate. Your line goes on to the Cambrian.</p><p class="room">Sex is older than animals: almost every complex cell alive can do it, so their common ancestor probably could, perhaps 1,800 million years ago or more. Halving the genes is meiosis; the fusing is fertilisation.</p>${handHtml}${runRec}<div class="picks">${(['mito', 'chloro', 'spiro'] as Guest[]).filter(count).map((k) => `<div><b>${GUEST[k].name}${count(k) > 1 ? ' ×' + count(k) : ''}</b><em>${{ mito: 'In the Cambrian: a little faster, and your breath comes back sooner.', chloro: 'In the Cambrian: you heal faster, and food goes further.', spiro: 'In the Cambrian: you turn faster, and swim a little faster.' }[k]}</em><span>${GUEST[k].science}</span></div>`).join('')}</div>${d.trophy ? `<p class="lead"><b>You brought down the Stentor, and wear its crown.</b> Your first animal starts bigger, and in the first two seas with hunters they smell the Stentor on you and run from you at first. Its body also gave you ${Deep.TROPHY} of this DNA.</p>` : ''}${roadHtml(rk)}<p class="lead">You bring ${dna} DNA with you.</p><nav><button id="dg-on" class="main">Into the Cambrian</button>${deepOnly === 1 && !KIDS_CELL ? '<button id="dg-again">Another cell run</button>' : ''}${deepOnly !== null ? '<button id="dg-home">Back to the title</button>' : ''}</nav>`, (el) => { el.querySelector<HTMLButtonElement>('#dg-again')?.addEventListener('click', () => { au.sfx.ui(); deep = null; deepHide(); into(1); }); el.querySelector<HTMLButtonElement>('#dg-home')?.addEventListener('click', () => { deep = null; deepHide(); show('title'); }); roadPics(el, rk); (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); /* round 58: first the animal, on the road the cell took, in the start picker; then the hand-off */ const finish = () => { cellRoad = null; if (began(sim.me.g).id !== plan) sim.bornAs(plan); const hand = sim.fromCell([...d.has], d.cells, CELL_TO); if (d.trophy) { sim.stentor(); if (KIDS_CELL) try { localStorage.setItem('armsrace-crown', '1'); } catch {} /* the tablet's Cambrian tile wears it next */ } sim.takeCell(hand); sim.wearCrown(); deepOnly = null; sim.inner = [...g]; sim.dna += dna; sim.sexAt = sim.dna; meta.deep = (meta.deep ?? 0) + 1; keepMeta(); deep = null; deepHide(); write(); const on = () => { show('play'); scene.snap(sim); }; if (seen('a_garden')) on(); else film('a_garden', () => { localStorage.setItem('arms-race.film.a_garden', '1'); on(); }); }; if (KIDS_CELL) { finish(); return; } cellRoad = rk; cellFinish = finish; deepHide(); readPlan = ''; cards(); show('start'); }; }); }
@@ -323,19 +398,24 @@ function deepHappen(e: DeepEv) {
     case 'eat': if (Math.random() < 0.35) sfx.eat(Math.floor(Math.random() * 6)); break;
     case 'hurt': sfx.hurt(); break; case 'shake': sfx.dash(); say('Shook off a parasite: a dash does it.', 2, { k: 'shake' }); break;
     case 'dying': sfx.die(); say('Your skin burst! A copy of you drifts on, far from here, with half of what it had.', 5, { k: 'dying', news: true, must: true }); break;
-    case 'divide': sfx.grow(); if (e.n > 0 && !deepAuto) dview!.split = SPLIT; if (e.stage === 1 && e.n === 0) { deepShow(`<h2>The first mitochondrion</h2><p class="lead">The third purple bacterium you ate was not digested. It went on living inside you, making energy, and you gave it food and shelter. Every complex cell since, yours included, carries its children.</p><p class="lead">This happened, probably once, perhaps two billion years ago. Lynn Margulis argued for it for years against nearly everyone, and was right. Next: the cell, 1,800 million years ago.</p><nav><button id="dg-on" class="main">Go on</button></nav>`, (el) => { (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); deepHide(); }; }); } break;
+    case 'divide': sfx.grow(); if (e.n > 0 && !deepAuto) dview!.split = SPLIT; if (e.stage === 1 && e.n === 0) { deepShow(`<h2>The first mitochondrion</h2><p class="lead">Every complex cell since, yours included, carries its children. Lynn Margulis argued for it for years against nearly everyone, and was right.</p><p class="lead">Next: the cell, 1,800 million years ago.</p><nav><button id="dg-on" class="main">Go on</button></nav>`, (el) => { (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); deepHide(); }; }); } break;
     /* round 58: the way out opens when the colony is big enough (or, alone, at the last division) */
-    case 'opened': sfx.open(); say(e.colony ? `A colony of ${e.cells}! A cell of your own kind is coming. Find it and join it: the first sex.` : 'Even alone, your line is ready. A cell of your own kind is coming: find it and join it.', 5, { k: 'opened', must: true }); break;
+    case 'opened': if (e.colony && !deepAuto) { v.beatGo('colony', { go: () => { sfx.colony(); say(`A colony of ${e.cells}! A cell of your own kind is coming. Find it and join it: the first sex.`, 5, { k: 'opened', must: true }); } }); break; } sfx.open(); say(e.colony ? `A colony of ${e.cells}! A cell of your own kind is coming. Find it and join it: the first sex.` : 'Even alone, your line is ready. A cell of your own kind is coming: find it and join it.', 5, { k: 'opened', must: true }); break;
     case 'purple': if (e.n === 1) say(`One purple bacterium eaten. ${PURPLES - 1} to go.`, 3); break;
     case 'gene': sfx.part(); break;
     case 'built': break;
-    case 'guest': sfx.part(); { const g = GUEST[e.g]; deepShow(`<h2>Something you ate is still alive inside you</h2><div class="picks"><div><b>${g.name}</b><small>from ${g.from}</small><em>${g.does}</em><span>${g.science}</span></div></div><nav><button id="dg-on" class="main">Keep it</button></nav>`, (el) => { (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); deepHide(); }; }); } break;
+    /* round 59: endosymbiosis is a moment, not a card (DeepView.beat 'sym') */ case 'guest': { const g = e.g, line = { mito: 'It stayed alive inside you: one more mitochondrion.', chloro: 'It stayed alive inside you: your first chloroplast. Now light feeds you.', spiro: 'A spiral bacterium stayed, wriggling at your edge.' }[g]; if (deepAuto) { sfx.part(); say(line, 4, { k: 'guest' + g }); break; } v.beatGo('sym', { g, go: () => { sfx.sym(); say(line, 4.5, { k: 'guest' + g, must: true }); } }); } break;
+    /* round 59, the stakes: a colony cell knocked loose, taken back, or lost */
+    case 'loose': sfx.loose(); v.shake = Math.max(v.shake, 10); say('A bite knocked one of your colony loose! Swim into her to take her back.', 4, { k: 'loose', must: true }); break;
+    case 'rejoin': sfx.rejoin(); if (deep) v.payoff(deep.me); break;
+    case 'lostcell': sfx.lost(); say('Too late: she drifted away. Your colony is one cell smaller.', 4, { k: 'lostcell', must: true }); break;
+    /* round 59: cilia, after the whip: a moment */ case 'ciliagot': if (deepAuto) break; v.beatGo('cilia', { whip: e.whip, go: () => { sfx.cilia(); say('Cilia! Now you can turn on the spot.', 4, { k: 'ciliagot', must: true }); } }); break;
     /* round 58 (Collins: "chloroplast upgrade should only happen when you have cell walls") */
     case 'nochloro': say('That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, you digest it.', 4.5, { k: 'nochloro', must: true }); break;
     case 'chlorolost': say('Without your wall, your chloroplasts could not stay.', 3.5, { k: 'chlorolost' }); break;
     /* round 58 (Collins: "it made me want cilia ... but no idea how to get them") */
     case 'ciliagenes': sfx.find(); say('You have the genes for cilia! At your next division you can trade your whip for them.', 4.5, { k: 'ciliagenes', must: true }); break;
-    case 'merge': sfx.open(); say('The third one did not die. It lives inside you.', 5); break;
+    case 'merge': if (deepAuto) { sfx.open(); say('The third one did not die. It lives inside you.', 5); break; } /* round 59: the first mitochondrion is a moment; first life's fade to the cell starts as it ends */ v.beatGo('sym', { g: 'mito', go: () => { sfx.sym(); say('The third one did not die. It lives inside you.', 5); }, end: () => { if (deep && deep.stage === 0) deep.ending = Math.max(deep.ending, 3.2); } }); break;
     case 'colony': sfx.open(); break; /* round 58: the colony grows on screen and on the division card; no line */
     /* Round 42: the science said at the moment you do it, once each, in a kid's words */
     case 'vacuole': if (e.first) say('Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.', 4.5, { k: 'vacuole' }); break;
@@ -376,7 +456,7 @@ function deepHappen(e: DeepEv) {
     case 'scar': say('Your new daughter has a scar, from the one that was taken.', 3.5, { k: 'scar' }); break;
     case 'revenge': sfx.eat(3); say(e.boss ? 'You brought down the giant! Now you are the biggest thing here, and they all run from you. Catch them!' : 'The thing that hunted you is your food now.', 4, { k: 'revenge' + e.boss }); break;
     case 'grown': { if (grewD !== deep) { grewD = deep; grewFits = new Set(); grewSaid = false; } const names = e.fits.map((k) => SOURCE[k]?.many).filter(Boolean) as string[]; /* the first time; after that only when something new now fits in you */ const fresh = names.filter((n) => !grewFits.has(n)); names.forEach((n) => grewFits.add(n)); if (!grewSaid) { grewSaid = true; say((names.length ? `You came out of it bigger. ${names.join(' and ')} fit in you now.` : 'You came out of it bigger.') + ' What swam below you is your size now.', 5, { k: 'grown' }); } else if (fresh.length) say(`${fresh.join(' and ')} fit in you now.`, 3.5, { k: 'grown-' + fresh.join() }); break; }
-    case 'fuse': sfx.open(); say('Two cells, one: half of you, half of it.', 4, { k: 'fuse', must: true }); break;
+    case 'fuse': if (deepAuto) { sfx.open(); say('Two cells, one: half of you, half of it.', 4, { k: 'fuse', must: true }); break; } /* round 59: the first sex is the stage's last and biggest moment; the stage's white fade picks up where it ends */ v.beatGo('sex', { go: () => { sfx.sex(); say('Two cells, one: half of you, half of it.', 4, { k: 'fuse', must: true }); }, end: () => { if (deep) deep.ending = Math.max(deep.ending, 4.6); } }); break;
   }
 }
 /** Round 58: what the "you came out of it bigger" line has already named, this run. */
@@ -392,7 +472,7 @@ function begin() {
 
 // ── Input ────────────────────────────────────────────────────────────────────
 cv.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.used = true; });
-cv.addEventListener('pointerdown', (e) => { mouse.used = true; mouse.x = e.clientX; mouse.y = e.clientY; if (moment) { skipMoment(); return; } if (e.button === 0) leftQ = mouse.l = true; if (e.button === 2) shockQ = mouse.r = true; });
+cv.addEventListener('pointerdown', (e) => { mouse.used = true; mouse.x = e.clientX; mouse.y = e.clientY; if (moment) { skipMoment(); return; } /* round 59 */ if (mode === 'deep' && dview?.beat && !deepCard) { dview.beatSkip(); return; } if (e.button === 0) leftQ = mouse.l = true; if (e.button === 2) shockQ = mouse.r = true; });
 addEventListener('pointerup', (e) => { if (e.button === 0) mouse.l = false; if (e.button === 2) mouse.r = false; });
 $('moment').onpointerdown = () => skipMoment();
 addEventListener('contextmenu', (e) => e.preventDefault());
@@ -401,6 +481,7 @@ addEventListener('keydown', (e) => {
   if (mode === 'film') { e.preventDefault(); if (!e.repeat) endFilm(); return; }
   if (mode === 'fork' || mode === 'draft') { if (e.code === 'Escape') { over = mode; show('pause'); } return; } if (mode === 'grave') return;
   /* Round 38 (Collins: "esekape while in the game is doing nothing"): the deep past pauses like the sea does, and comes back with its card. */
+  /* round 59: a big moment in the cell stage is skipped like a film */ if (mode === 'deep' && dview?.beat && !deepCard && ['Space', 'Enter', keys.dash].includes(e.code)) { e.preventDefault(); if (!e.repeat) dview.beatSkip(); return; }
   if (mode === 'deep' && e.code === 'Escape') { e.preventDefault(); if (!e.repeat) { over = 'deep'; show('pause'); } return; }
   if (mode === 'card') { if (['Escape', 'Space', 'Enter', keys.dash, keys.mate].includes(e.code)) { e.preventDefault(); if (!e.repeat) closeCard(); } return; }
   if (mode === 'ask') { if ([keys.mate, 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); if (!e.repeat) $(document.activeElement === $('a-no') && e.code !== keys.mate ? 'a-no' : 'a-go').click(); } else if (e.code === 'Escape') $('a-no').click(); return; }
