@@ -17,7 +17,7 @@ const dist = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist'))
   for (let r = 0; r < runs; r++) {
     const res = await p.evaluate(async () => {
       const A = window.armsrace; localStorage.setItem('arms-race.intro', '1'); A.begin('arrow', 'normal', 0); A.set.cards = false; A.deepAt(1, 'soup', true);
-      const d = A.deep, v = A.dview, lines = [], cards = []; const tell = v.tell.bind(v); v.tell = (s, t) => { lines.push({ t: +A.deep.time.toFixed(1), s }); tell(s, t); };
+      const d = A.deep, v = A.dview, lines = [], cards = []; const tell = v.tell.bind(v); v.tell = (s, t, o) => { const n0 = v.told; tell(s, t, o); /* round 58 builds gate the line: count it only when it is shown (told goes up); older builds show every call */ if (n0 === undefined || v.told > n0) lines.push({ t: +A.deep.time.toFixed(1), s }); };
       const ui = document.getElementById('deep-ui'); const mo = new MutationObserver(() => { const h = ui.querySelector('h2'); if (!ui.hidden && h && cards[cards.length - 1]?.s !== h.textContent) cards.push({ t: +A.deep.time.toFixed(1), s: h.textContent }); }); mo.observe(ui, { childList: true, subtree: true, attributes: true });
       let n = 0; while (!d.done && d.time < 20 * 60 && n++ < 20000) { A.deepTick(120); if (n % 20 === 0) await new Promise((q) => setTimeout(q, 0)); }
       mo.disconnect(); return { done: d.done, mins: d.time / 60, lines, cards, divs: d.div, cells: d.cells };

@@ -1,0 +1,351 @@
+[
+ {
+  "done": true,
+  "mins": 3.1731944444451505,
+  "lines": [
+   {
+    "t": 0.2,
+    "s": "Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet."
+   },
+   {
+    "t": 2.4,
+    "s": "Digested. Only now does it feed you: watch the bar."
+   },
+   {
+    "t": 5,
+    "s": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays."
+   },
+   {
+    "t": 17.9,
+    "s": "A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them."
+   },
+   {
+    "t": 26,
+    "s": "A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them."
+   },
+   {
+    "t": 29.5,
+    "s": "Something big is coming up from below you: a Didinium!"
+   },
+   {
+    "t": 37.5,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 45.5,
+    "s": "Something big has noticed you."
+   },
+   {
+    "t": 56.2,
+    "s": "You are splitting in two, and it is on you. Keep away from its mouth!"
+   },
+   {
+    "t": 63.9,
+    "s": "It tore away your other half, and the food you stored. Eat, and split again."
+   },
+   {
+    "t": 75,
+    "s": "Something enormous is coming."
+   },
+   {
+    "t": 82.7,
+    "s": "You came out of it bigger. Amoebas fit in you now. What swam below you is your size now."
+   },
+   {
+    "t": 94.8,
+    "s": "Something big is rising behind you: a Dileptus!"
+   },
+   {
+    "t": 99.1,
+    "s": "That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, you digest it."
+   },
+   {
+    "t": 118.6,
+    "s": "Now there are two of you, and it runs. Bite it from behind!"
+   },
+   {
+    "t": 126.4,
+    "s": "Two swan cells are coming up, one on each side of you!"
+   },
+   {
+    "t": 137.2,
+    "s": "Shaken off! They need a moment to come back."
+   },
+   {
+    "t": 154.9,
+    "s": "You have the genes for cilia! At your next division you can trade your whip for them."
+   },
+   {
+    "t": 163.1,
+    "s": "The biggest hunter in this water is rising, right under you: a Stentor!"
+   },
+   {
+    "t": 168.5,
+    "s": "Its crown is spinning! Swim away from its mouth!"
+   },
+   {
+    "t": 171.9,
+    "s": "It is dizzy! Get to its glowing foot and bite!"
+   },
+   {
+    "t": 179.7,
+    "s": "Didinia fit in you now."
+   },
+   {
+    "t": 184.9,
+    "s": "Two cells, one: half of you, half of it."
+   }
+  ],
+  "cards": [],
+  "divs": 4,
+  "cells": 5,
+  "per": 7.248216396024124,
+  "kinds": {
+   "Swallowed whole, in a bag of your own membrane: a food vacuo": 1,
+   "Digested. Only now does it feed you: watch the bar.": 1,
+   "A sun cell! Its sticky rays hold you and sting. Keep away fr": 1,
+   "A pack of Coleps! Their armour is too hard to bite, and they": 1,
+   "A dead animal from the world above has sunk to the mat. Ever": 1,
+   "Something big is coming up from below you: a Didinium!": 1,
+   "You are the big one now! The Coleps run from you. Catch them": 1,
+   "Something big has noticed you.": 1,
+   "You are splitting in two, and it is on you. Keep away from i": 1,
+   "It tore away your other half, and the food you stored. Eat, ": 1,
+   "Something enormous is coming.": 1,
+   "You came out of it bigger. Amoebas fit in you now. What swam": 1,
+   "Something big is rising behind you: a Dileptus!": 1,
+   "That blue-green bacterium could have stayed as a chloroplast": 1,
+   "Now there are two of you, and it runs. Bite it from behind!": 1,
+   "Two swan cells are coming up, one on each side of you!": 1,
+   "Shaken off! They need a moment to come back.": 1,
+   "You have the genes for cilia! At your next division you can ": 1,
+   "The biggest hunter in this water is rising, right under you:": 1,
+   "Its crown is spinning! Swim away from its mouth!": 1,
+   "It is dizzy! Get to its glowing foot and bite!": 1,
+   "Didinia fit in you now.": 1,
+   "Two cells, one: half of you, half of it.": 1
+  },
+  "under4": 4
+ },
+ {
+  "done": true,
+  "mins": 2.628333333333613,
+  "lines": [
+   {
+    "t": 2.4,
+    "s": "Digested. Only now does it feed you: watch the bar."
+   },
+   {
+    "t": 5,
+    "s": "A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them."
+   },
+   {
+    "t": 14,
+    "s": "Something big has noticed you."
+   },
+   {
+    "t": 18.1,
+    "s": "Something big is coming up from below you: a Didinium!"
+   },
+   {
+    "t": 25.5,
+    "s": "A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them."
+   },
+   {
+    "t": 30.2,
+    "s": "That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, you digest it."
+   },
+   {
+    "t": 37.8,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 50.8,
+    "s": "You came out of it bigger. What swam below you is your size now."
+   },
+   {
+    "t": 55.4,
+    "s": "Something big is rising behind you: a Dileptus!"
+   },
+   {
+    "t": 75,
+    "s": "Something enormous is coming."
+   },
+   {
+    "t": 88.3,
+    "s": "Two swan cells are coming up, one on each side of you!"
+   },
+   {
+    "t": 95.9,
+    "s": "You are splitting in two, and it is on you. Keep away from its mouth!"
+   },
+   {
+    "t": 100,
+    "s": "A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side."
+   },
+   {
+    "t": 107.9,
+    "s": "The thing that hunted you is your food now."
+   },
+   {
+    "t": 110.4,
+    "s": "The biggest hunter in this water is rising, right under you: a Stentor!"
+   },
+   {
+    "t": 115.8,
+    "s": "Its crown is spinning! Swim away from its mouth!"
+   },
+   {
+    "t": 119.2,
+    "s": "It is dizzy! Get to its glowing foot and bite!"
+   },
+   {
+    "t": 147.9,
+    "s": "A colony of 5! A cell of your own kind is coming. Find it and join it: the first sex."
+   },
+   {
+    "t": 152.2,
+    "s": "Two cells, one: half of you, half of it."
+   }
+  ],
+  "cards": [],
+  "divs": 4,
+  "cells": 5,
+  "per": 7.2289156626498325,
+  "kinds": {
+   "Digested. Only now does it feed you: watch the bar.": 1,
+   "A pack of Coleps! Their armour is too hard to bite, and they": 1,
+   "Something big has noticed you.": 1,
+   "Something big is coming up from below you: a Didinium!": 1,
+   "A dead animal from the world above has sunk to the mat. Ever": 1,
+   "That blue-green bacterium could have stayed as a chloroplast": 1,
+   "You are the big one now! The Coleps run from you. Catch them": 1,
+   "You came out of it bigger. What swam below you is your size ": 1,
+   "Something big is rising behind you: a Dileptus!": 1,
+   "Something enormous is coming.": 1,
+   "Two swan cells are coming up, one on each side of you!": 1,
+   "You are splitting in two, and it is on you. Keep away from i": 1,
+   "A swan cell! It shoots its long neck out at you. When its he": 1,
+   "The thing that hunted you is your food now.": 1,
+   "The biggest hunter in this water is rising, right under you:": 1,
+   "Its crown is spinning! Swim away from its mouth!": 1,
+   "It is dizzy! Get to its glowing foot and bite!": 1,
+   "A colony of #! A cell of your own kind is coming. Find it an": 1,
+   "Two cells, one: half of you, half of it.": 1
+  },
+  "under4": 3
+ },
+ {
+  "done": true,
+  "mins": 3.4313888888897615,
+  "lines": [
+   {
+    "t": 2.4,
+    "s": "Digested. Only now does it feed you: watch the bar."
+   },
+   {
+    "t": 5.4,
+    "s": "A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them."
+   },
+   {
+    "t": 20,
+    "s": "A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them."
+   },
+   {
+    "t": 27.5,
+    "s": "Something big is coming up from below you: a Didinium!"
+   },
+   {
+    "t": 35.5,
+    "s": "Something big has noticed you."
+   },
+   {
+    "t": 65,
+    "s": "You are the big one now! The Coleps run from you. Catch them!"
+   },
+   {
+    "t": 75,
+    "s": "Something enormous is coming."
+   },
+   {
+    "t": 80.2,
+    "s": "That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, you digest it."
+   },
+   {
+    "t": 85.6,
+    "s": "It missed, and its neck is stuck out! Bite its head!"
+   },
+   {
+    "t": 102.9,
+    "s": "Something big is rising behind you: a Dileptus!"
+   },
+   {
+    "t": 133.8,
+    "s": "You are splitting in two, and it is on you. Keep away from its mouth!"
+   },
+   {
+    "t": 141.7,
+    "s": "The thing that hunted you is your food now."
+   },
+   {
+    "t": 147.7,
+    "s": "Two swan cells are coming up, one on each side of you!"
+   },
+   {
+    "t": 155.1,
+    "s": "In through its mouth. Now you digest it from the inside."
+   },
+   {
+    "t": 162.4,
+    "s": "Now there are two of you, and it runs. Bite it from behind!"
+   },
+   {
+    "t": 178.2,
+    "s": "The biggest hunter in this water is rising, right under you: a Stentor!"
+   },
+   {
+    "t": 183.6,
+    "s": "Its crown is spinning! Swim away from its mouth!"
+   },
+   {
+    "t": 187,
+    "s": "It is dizzy! Get to its glowing foot and bite!"
+   },
+   {
+    "t": 195.6,
+    "s": "A colony of 5! A cell of your own kind is coming. Find it and join it: the first sex."
+   },
+   {
+    "t": 200.4,
+    "s": "Two cells, one: half of you, half of it."
+   }
+  ],
+  "cards": [],
+  "divs": 4,
+  "cells": 5,
+  "per": 5.828543673600072,
+  "kinds": {
+   "Digested. Only now does it feed you: watch the bar.": 1,
+   "A pack of Coleps! Their armour is too hard to bite, and they": 1,
+   "A dead animal from the world above has sunk to the mat. Ever": 1,
+   "Something big is coming up from below you: a Didinium!": 1,
+   "Something big has noticed you.": 1,
+   "You are the big one now! The Coleps run from you. Catch them": 1,
+   "Something enormous is coming.": 1,
+   "That blue-green bacterium could have stayed as a chloroplast": 1,
+   "It missed, and its neck is stuck out! Bite its head!": 1,
+   "Something big is rising behind you: a Dileptus!": 1,
+   "You are splitting in two, and it is on you. Keep away from i": 1,
+   "The thing that hunted you is your food now.": 1,
+   "Two swan cells are coming up, one on each side of you!": 1,
+   "In through its mouth. Now you digest it from the inside.": 1,
+   "Now there are two of you, and it runs. Bite it from behind!": 1,
+   "The biggest hunter in this water is rising, right under you:": 1,
+   "Its crown is spinning! Swim away from its mouth!": 1,
+   "It is dizzy! Get to its glowing foot and bite!": 1,
+   "A colony of #! A cell of your own kind is coming. Find it an": 1,
+   "Two cells, one: half of you, half of it.": 1
+  },
+  "under4": 2
+ }
+]

@@ -16,7 +16,7 @@ const path = require('path'), { chromium } = require('playwright'), dist = path.
   if (kidsOnly) {
     await p.goto(url + '?kids&mute&noblur'); await p.waitForSelector('body.ready'); await p.waitForTimeout(4000);
     await p.evaluate(() => { const d = armsrace.deep; d.unlock('eyespot'); if (d.mat !== undefined) d.mat = 6; d.me.got = d.need + 1; d.feed(0, false); });
-    await p.waitForTimeout(5200); await shot('kidsfit');
+    await p.waitForTimeout(5200); { /* the question before the division is its own test (kidsask); here it is put away to see the division card */ await p.evaluate(() => document.getElementById('kask')?.remove()); await p.waitForTimeout(600); } await shot('kidsfit');
     const hit = await p.evaluate(() => { const v = armsrace.dview, cv = document.querySelector('#kfit-cv'); if (!cv) return null; const r = cv.getBoundingClientRect(); return { x: r.left + r.width * 0.5 + r.width * 0.17, y: r.top + r.height * 0.5 - r.height * 0.0 }; });
     if (hit) { await p.mouse.click(hit.x, hit.y); await p.waitForTimeout(400); await shot('kidsfit-tap'); console.log('read', await p.evaluate(() => armsrace.readLog.slice(-2).join(' | '))); }
     console.log('errors', errs); await b.close(); return;
@@ -48,7 +48,7 @@ const path = require('path'), { chromium } = require('playwright'), dist = path.
   await p.waitForTimeout(1800); await shot('endcard');
   await p.evaluate(() => { const ui = document.getElementById('deep-ui'); ui.scrollTop = ui.scrollHeight; }); await p.waitForTimeout(300); await shot('endcard-low');
   await p.click('#dg-on'); await p.waitForTimeout(2500); await shot('picker'); console.log('mode after', await p.evaluate(() => armsrace.mode));
-  if (await p.evaluate(() => armsrace.mode === 'start')) { await p.click('#s-go'); await p.waitForTimeout(2500); await shot('after-pick'); console.log('mode', await p.evaluate(() => armsrace.mode), 'animal', await p.evaluate(() => armsrace.sim.me.g.plan)); }
+  if (await p.evaluate(() => armsrace.mode === 'start')) { await p.waitForTimeout(1500); await p.click('#s-go', { force: true }); await p.waitForTimeout(5000); await shot('after-pick'); console.log('mode', await p.evaluate(() => armsrace.mode), 'animal', await p.evaluate(() => armsrace.sim.me.g.plan)); }
   // 6. Whip on, the genes for cilia taken, at a division; 7. centrioles built.
   await fresh(); await p.waitForTimeout(1500);
   await p.evaluate(() => { const d = armsrace.deep; d.unlock('whip'); d.apply(['whip']); d.ate.prey = 3; d.took.prey = 1; d.unlock('cilia'); if (d.mat !== undefined) d.mat = 5; d.div = 2; d.me.got = d.need + 1; d.feed(0, false); });

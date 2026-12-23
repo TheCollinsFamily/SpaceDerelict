@@ -1324,12 +1324,12 @@ export class DeepView {
    *  GAP seconds of the view's clock, and a warning (o.must) needs only MUST_GAP; a line that comes too soon waits (one at a time, for up to
    *  8 s) and is then said, or dropped. The game's routine events say nothing at all (main.ts deepHappen). */
   static GAP = 7; static MUST_GAP = 2.5; /** The gate's clock: the stage's own seconds (it stops under a card and slows in slow motion). */ get clock() { return this.dref?.time ?? this.vt; }
-  private said = new Set<string>(); private lastSay = -99; private wait: { s: string; t: number; k: string; at: number } | null = null; private sayD: Deep | null = null; told = 0;
+  private said = new Set<string>(); private lastSay = -99; private wait: { s: string; t: number; k: string; at: number; must?: boolean } | null = null; private sayD: Deep | null = null; told = 0;
   tell(s: string, t = 4, o: { k?: string; news?: boolean; must?: boolean } = {}) { const k = o.k ?? s, now = this.clock; if (!o.news && this.said.has(k)) return; const gap = now - this.lastSay;
-    if (gap < (o.must ? DeepView.MUST_GAP : DeepView.GAP)) { if (!this.wait || o.must) this.wait = { s, t, k, at: now }; return; } this.said.add(k); this.wait = null; this.lastSay = now; this.told++;
+    if (gap < (o.must ? DeepView.MUST_GAP : DeepView.GAP)) { if (!this.wait || o.must) this.wait = { s, t, k, at: now, must: o.must }; return; } this.said.add(k); this.wait = null; this.lastSay = now; this.told++;
     if (this.split > 0 || (this.grew && this.grew.at < 0)) { this.held = [s, t]; return; } this.say = s; this.sayT = t; /* round 47: read aloud, for everyone (not by the hidden warm-up copy) */ if (!this.quiet) readAloud(s); }
   /** Round 58: the line that waited for the gap, said once the gap is past (within 8 s), and the run's memory cleared for a new cell. */
-  private sayOn(d: Deep) { if (d !== this.sayD) { this.sayD = d; this.said.clear(); this.wait = null; this.lastSay = -99; } const w = this.wait; if (!w) return; if (this.clock - w.at > 8) { this.wait = null; return; } if (this.clock - this.lastSay >= DeepView.GAP) { this.wait = null; this.tell(w.s, w.t, { k: w.k, news: true }); } }
+  private sayOn(d: Deep) { if (d !== this.sayD) { this.sayD = d; this.said.clear(); this.wait = null; this.lastSay = -99; } const w = this.wait; if (!w) return; if (this.clock - w.at > 8) { this.wait = null; return; } if (this.clock - this.lastSay >= (w.must ? DeepView.MUST_GAP : DeepView.GAP)) { this.wait = null; this.tell(w.s, w.t, { k: w.k, news: true, must: w.must }); } }
   /** Round 47: a hidden copy drawn only to warm the graphics card (main.ts) reads nothing aloud. */
   quiet = false;
   tip(d: Deep) {

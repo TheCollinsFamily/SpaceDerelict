@@ -537,3 +537,23 @@ personal message. A survivor you wounded still gets the ivory name.
 - tests/scars.test.ts covers twins, temporary fear, growth, giants, the kill and a new body.
   tools/scars.cjs stages the two encounters in notes/screens/scars-{hunter,reversal}.jpg.
   Existing animal paintings and animated canvas type. RFab spend $0.
+
+## Round 58: the cell stage teaches the cell (2026-12-23)
+
+Collins, after playing it: lines came far too often; keeping daughters should be its own colony track and the way to the first sex;
+chloroplasts only with a wall; wall and chloroplasts should choose what you become in the Cambrian; cilia should be findable after the
+whip; and above all, "the whole cell game's point was to teach about organelles and what they do".
+
+- **Organelles** (`ORGS` in `src/deep.ts`): nucleus, ribosomes, ER, Golgi, lysosomes, peroxisomes, centrioles, mitochondria, chloroplasts,
+  three levels each, the true job of each being its effect (nucleus: room for parts; ribosomes: mending; ER: less harm from stings and
+  poison; Golgi, after ER: reload and a life; lysosomes, after Golgi: faster digesting; peroxisomes: fat food; centrioles: turning, and
+  level 2 needed for cilia). Built from building stuff (`mat`, 5.5% of food eaten). Mitochondria and chloroplasts are never built from
+  nothing: they come by swallowing their bacteria (endosymbiosis), then grow in number. Drawn in the cell, more at each level; pointed at
+  or tapped, named with their job (read aloud on the tablet). The fit screen (`fitScreen` in `src/main.ts`) is organelles / parts / colony.
+- **Colony**: `COLONY_GOAL` 4 cells after the 4th division opens the way to the mate; alone, at division `LONE` (6). Its own panel and HUD pips.
+- **Chloroplasts need a wall** (`shell`): without one a blue-green bacterium is digested (`nochloro`), and removing the wall loses them.
+- **Roads** (`ROADS`, `Deep.road()`): no wall = hunt, wall = armour, wall + chloroplasts = garden. The campaign's end card shows it and the
+  start picker opens next with only that road's starts open (`cellRoad` in main.ts); a title-screen Cambrian game is unchanged.
+- **Lines**: `DeepView.tell` gate: once a run per key unless `news`, 7 s apart (2.5 s for `must`), one line waiting up to 8 s. Measured with
+  `tools/lines.cjs`: 12.7 lines/min, 51 repeats before; 6.7 lines/min, 0 repeats after.
+- Tests: `tests/cell58.test.ts`. Page: `notes/cell-r58/index.html`.
