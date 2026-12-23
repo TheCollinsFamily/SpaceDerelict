@@ -69,16 +69,41 @@ test('the layer below and the giants behind are all real paintings (round 49)', 
   assert.equal(LADDER.length, 5, 'one rung for each division and the last');
 });
 
-test('round 50: the hunter from below comes up, the split under it is slow, and after it it is smaller than you and your food', () => {
+test('round 51: the hunter from below surfaces close and bigger than you; split under it and your daughter and you bring it down, the same size', () => {
   const d = new Deep(1); d.calm = 0; d.time = 30; d.nextCarcass = 1e9; d.nextGiant = 1e9; d.me.got = d.need * 0.35; const evs: string[] = [];
-  const tick = (n: number, inp = still) => { for (let i = 0; i < n; i++) { d.things = d.things.filter((t) => d.riser && t.id === d.riser.id); d.me.hp = d.me.max; d.step(1 / 30, inp); evs.push(...d.evs.map((e) => e.k)); d.evs = []; } };
+  const keep = (t: { id: number; ally?: boolean; riser?: boolean }) => t.ally || d.risers.some((R) => R.id === t.id) || t.riser;
+  const tick = (n: number, inp = still) => { for (let i = 0; i < n; i++) { d.things = d.things.filter((t) => keep(t) || t.k === 'fat' || t.k === 'base'); d.me.hp = d.me.max; d.step(1 / 30, inp); evs.push(...d.evs.map((e) => e.k)); d.evs = []; } };
   tick(10); assert.equal(d.riser?.phase, 'below', 'first only its shadow'); assert.ok(evs.includes('shadow'));
-  tick(30 * 4); assert.equal(d.riser?.phase, 'up', 'then it surfaces'); assert.ok(evs.includes('surface'));
-  const t = d.things.find((q) => q.id === d.riser!.id)!; assert.ok(t.r > d.me.r * 1.1, 'bigger than you: ' + t.r + ' vs ' + d.me.r);
-  t.x = d.me.x + 400; t.y = d.me.y; const div = d.div, fast = d.speed; d.feed(d.need, false);
-  assert.ok(d.splitT > 0, 'with it on you the split is slow'); assert.equal(d.div, div, 'not split yet'); assert.ok(d.speed < fast * 0.5, 'and you can barely swim'); assert.ok(evs.includes('pinch') || d.evs.some((e) => e.k === 'pinch'));
+  tick(30 * 6); assert.equal(d.riser?.phase, 'up', 'then it surfaces'); assert.ok(evs.includes('surface'));
+  const t = d.things.find((q) => q.id === d.riser!.id)!; assert.ok(t.r > d.me.r * 1.25, 'big enough to eat you: ' + t.r.toFixed(1) + ' vs ' + d.me.r.toFixed(1));
+  const r0 = t.r; t.x = d.me.x + 400; t.y = d.me.y; t.a = 0; /* facing away: you split behind it */ const div = d.div, fast = d.speed; d.feed(d.need, false);
+  assert.ok(d.splitT > 0, 'with it near the split is slow'); assert.equal(d.div, div, 'not split yet'); assert.ok(d.speed < fast * 0.5, 'and you can barely swim');
   tick(30 * 2); assert.equal(d.div, div + 1, 'made it'); assert.ok(evs.includes('made'));
-  if (d.fit) d.autoFit(); tick(30 * 3);
-  const s = d.things.find((q) => q.id === d.riser!.id)!; assert.equal(d.riser?.phase, 'spent'); assert.ok(s.r <= d.me.r * d.gulp, 'now smaller than you: ' + s.r.toFixed(1) + ' vs ' + d.me.r.toFixed(1));
-  s.x = d.me.x + d.me.r * 0.6; s.y = d.me.y; s.vx = s.vy = 0; tick(2); assert.ok(evs.includes('revenge'), 'and you eat it'); assert.equal(d.riser, null);
+  const al = d.things.find((q) => q.ally); assert.ok(al, 'your daughter stays and fights');
+  if (d.fit) d.autoFit(); tick(5);
+  assert.equal(d.riser?.phase, 'spent', 'outnumbered, it runs'); assert.equal(t.r, r0, 'the same size it was: nothing shrinks'); assert.ok(t.r > d.me.r * d.gulp, 'too big to swallow whole');
+  /* chase it: steer at it; you and she bite its back until it dies */
+  let n = 0; while (t.hp > 0 && n++ < 30 * 30) tick(1, { ...still, dx: Math.cos(Math.atan2(t.y - d.me.y, t.x - d.me.x)), dy: Math.sin(Math.atan2(t.y - d.me.y, t.x - d.me.x)) });
+  assert.ok(t.hp <= 0, 'brought down within 30 s: ' + (n / 30).toFixed(1) + ' s, bit ' + (t.bit ?? 0).toFixed(2)); assert.ok(evs.includes('revenge'), 'the payoff'); assert.equal(d.risers.length, 0);
+});
+
+test('round 51: its mouth on you mid-split tears your other half away, with the food you stored, and it goes back down', () => {
+  const d = new Deep(1); d.calm = 0; d.time = 30; d.nextCarcass = 1e9; d.nextGiant = 1e9; d.me.got = d.need * 0.35; const evs: string[] = [];
+  const tick = (n: number) => { for (let i = 0; i < n; i++) { d.things = d.things.filter((t) => d.risers.some((R) => R.id === t.id)); d.me.hp = d.me.max; d.step(1 / 30, still); evs.push(...d.evs.map((e) => e.k)); d.evs = []; } };
+  tick(30 * 6); const t = d.things.find((q) => q.id === d.riser!.id)!; assert.ok(t, 'it is up');
+  const div = d.div; d.feed(d.need, false); assert.ok(d.splitT > 0);
+  /* it comes at you mouth first */ let n = 0; while (d.splitT > 0 && n++ < 200) { t.x = d.me.x + Math.cos(0) * (t.r + d.me.r - 2); t.y = d.me.y; t.a = Math.PI; t.t = 1; t.stun = 0; tick(1); }
+  assert.ok(evs.includes('torn'), 'torn'); assert.equal(d.div, div, 'no division'); assert.ok(d.me.got <= d.need * 0.4 + 1e-6, 'the food you stored is gone: ' + (d.me.got / d.need).toFixed(2));
+  tick(30 * 4); assert.equal(d.risers.length, 0, 'full, it goes back down'); assert.ok(!d.things.some((q) => q.ally), 'no daughter');
+});
+
+test('round 51: each division a new threat: ahead, a bigger one behind, two from the sides, and the giant at the last', () => {
+  const seen: { n: number; r: number; behind: boolean; boss: boolean }[] = [];
+  for (let i = 0; i < 4; i++) { const d = new Deep(1); d.calm = 0; d.time = 30; d.nextCarcass = 1e9; d.nextGiant = 1e9; d.div = i; d.me.a = 0; d.me.got = d.need * 0.35; d.me.r = d.base * 1.21; d.things = [];
+    d.evs = []; d.rise(1 / 30); const e = d.evs.find((q) => q.k === 'shadow') as any; assert.ok(e, 'a shadow at division ' + i);
+    seen.push({ n: d.risers.length, r: d.risers[0].r / d.me.r, behind: d.risers[0].x < d.me.x, boss: !!d.risers[0].boss }); }
+  assert.deepEqual(seen.map((q) => q.n), [1, 1, 2, 1], 'two at once at the third');
+  assert.ok(seen[1].behind && !seen[0].behind, 'the second comes from behind');
+  assert.ok(seen[1].r > seen[0].r && seen[3].r > 2.2, 'bigger, then the giant: ' + seen.map((q) => q.r.toFixed(2)).join(' '));
+  assert.deepEqual(seen.map((q) => q.boss), [false, false, false, true]);
 });

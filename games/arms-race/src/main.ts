@@ -224,10 +224,12 @@ function deepHappen(e: DeepEv) {
     case 'giant': dview!.tell('Something enormous is coming.', 3); break;
     case 'gulped': dview!.tell('Its mouth nearly had you.', 2.5); break;
     /* round 50: the hunter from below, the split under threat, and the payoff */
-    case 'shadow': dview!.tell('Something big is coming up from below you.', 3); break;
-    case 'pinch': dview!.tell('You are splitting in two, and it is on you. Hold on!', 2.5); break;
-    case 'made': dview!.tell('You made it. Now look at it.', 3); break;
-    case 'revenge': sfx.eat(3); dview!.tell('The thing that hunted you is your food now.', 3.5); break;
+    case 'shadow': dview!.tell(e.boss ? 'The biggest hunter in this water is rising, right under you.' : e.n > 1 ? 'Two of them are coming up, one on each side of you!' : e.behind ? 'Something big is rising behind you.' : 'Something big is coming up from below you.', 3); break;
+    case 'pinch': dview!.tell(e.boss ? 'Splitting, with the giant on you. Keep away from its mouth!' : 'You are splitting in two, and it is on you. Keep away from its mouth!', 2.5); break;
+    case 'made': dview!.tell(e.boss ? 'Two of you against the giant. It runs! Bite it from behind!' : 'Now there are two of you, and it runs. Bite it from behind!', 3); break;
+    case 'torn': sfx.eat(3); dview!.tell('It tore away your other half, and the food you stored. Eat, and split again.', 4); break;
+    case 'escaped': dview!.tell('It got away this time.', 2.5); break;
+    case 'revenge': sfx.eat(3); dview!.tell(e.boss ? 'You and your daughter brought down the giant. Nothing in this water hunts you now.' : 'The thing that hunted you is your food now.', 4); break;
     case 'grown': { const names = e.fits.map((k) => SOURCE[k]?.many).filter(Boolean); const rise = told48.has('rise') ? '' : ' What swam below you is your size now, and bigger things are already down there.'; told48.add('rise'); dview!.tell((names.length ? `You came out of it bigger. ${names.join(' and ')} fit in you now.` : 'You came out of it bigger.') + rise, 5); break; }
     case 'fuse': sfx.open(); dview!.tell('Two cells, one: half of you, half of it.', 4); break;
   }

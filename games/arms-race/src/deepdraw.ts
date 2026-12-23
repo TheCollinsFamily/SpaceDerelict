@@ -420,8 +420,10 @@ export class DeepView {
       case 'giant': this.shake = max(this.shake, 4); break;
       case 'gulped': this.shake = max(this.shake, 16); break;
       case 'surface': this.shake = max(this.shake, 7); break;
-      case 'made': this.flashT = 0.1; this.shake = max(this.shake, 5); break;
-      case 'revenge': this.flashT = 0.22; this.shake = max(this.shake, 20); this.punch = 1; break;
+      case 'made': this.flashT = e.boss ? 0.2 : 0.1; this.shake = max(this.shake, e.boss ? 10 : 5); break;
+      case 'revenge': this.flashT = e.boss ? 0.4 : 0.22; this.shake = max(this.shake, e.boss ? 34 : 20); this.punch = 1; break;
+      case 'torn': this.tornT = 0.9; this.tornAt = { x: e.x, y: e.y, a: e.a, r: e.r }; this.flashT = 0.18; this.shake = max(this.shake, 16); this.punch = 1; break;
+      case 'shadow': if (e.boss) this.shake = max(this.shake, 6); break;
       case 'latch': this.stop = max(this.stop, 0.06); break;
       case 'loom': { const me = this.me; if (me) { /* round 46 (Collins: "a hunter shows up"): red waves roll in from the side it comes from, and you flinch away from it */ const a = Math.atan2(e.y - me.y, e.x - me.x), la = adiff(a, me.a); for (let i = 0; i < NS; i++) { const dd = adiff(i / NS * TAU, la); this.sb.vel[i] += me.r * (-9 * gs(dd, 0.5) + 3.5 * gs(abs(dd) - PI, 0.8)); } this.sb.svx -= cos(la) * me.r * 2.2; this.sb.svy -= sin(la) * me.r * 2.2; this.sb.pvx -= cos(la) * me.r * 3; this.sb.pvy -= sin(la) * me.r * 3; this.jv += (la > 0 ? -1 : 1) * 5; this.shake = max(this.shake, 6); this.loomT = 1.8; this.loomA = a; } } this.cue('loom', 'A big hunter bites with its glowing front. Swim round behind it and eat it from the back.', 9); break;
       case 'grown': this.grew = { was: e.was, r: e.r, fits: new Set(e.fits), at: -1 }; break;
@@ -447,14 +449,29 @@ export class DeepView {
   /** Round 50: the hunter from below. Its shadow passes over you (a dark shape between you and the light, bigger than it, soft), the split
    *  under threat (a furrow pinching across you, a red rim, the time left as an arc), and the hit when you swallow it. World coordinates. */
   riserFx(d: Deep, t: number) {
-    const c = this.c, R = d.riser, me = d.me;
-    if (R && R.phase === 'below') { const O = this.farB('cl_didi'); if (O) { const k = min(1, R.t / 0.8) * (R.t > 2.6 ? max(0, 1 - (R.t - 2.6) / 0.6) : 1), S = R.r * 2 * 2.6; c.save(); c.translate(R.x, R.y); c.rotate(R.a + PI / 2); c.globalAlpha = 0.62 * k; c.drawImage(O, -S / 2, -S / 2, S, S); c.restore(); } }
-    if (d.splitT > 0) { const k = 1 - d.splitT / 1.8, p = 0.5 + 0.5 * sin(t * 14); c.save(); c.translate(me.x, me.y); c.rotate(me.a + PI / 2);
+    const c = this.c, me = d.me; this.tornT = max(0, this.tornT - this.dt0);
+    for (const R of d.risers) {
+      /* round 51: its shadow is its own shape, its real size, nose toward you, darkening as it nears the top */
+      if (R.phase === 'below') { const O = this.farB('cl_didi'); if (O) { const k = min(1, R.t / 0.6) * (R.t > 2.4 ? max(0.35, 1 - (R.t - 2.4) / 1.2) : 1), S = R.r * 3.1 * 1.12; c.save(); c.translate(R.x, R.y); c.rotate(R.a); c.globalAlpha = 0.78 * k; c.drawImage(O, -S / 2, -S / 2, S, S); c.restore(); } continue; }
+      const q = d.things.find((o) => o.id === R.id && o.hp > 0); if (!q) continue;
+      /* the tell before it lunges: a red path from its mouth to you while it winds up facing you */
+      if (R.phase === 'up' && q.sated === undefined && q.lg !== undefined && q.lg < DIDI.wind) { const k = q.lg / DIDI.wind, mx = q.x + cos(q.a) * q.r * 1.5, my = q.y + sin(q.a) * q.r * 1.5, dd = hypot(me.x - mx, me.y - my); if (dd < 520) { const a = Math.atan2(me.y - my, me.x - mx), w = q.r * 0.9;
+        c.save(); c.translate(mx, my); c.rotate(a); const g = c.createLinearGradient(0, 0, dd, 0); g.addColorStop(0, `rgba(255,40,30,${0.55 * k})`); g.addColorStop(1, `rgba(255,40,30,${0.12 * k})`); c.fillStyle = g; c.beginPath(); c.moveTo(0, -w * 0.5); c.lineTo(dd, -me.r * 1.1); c.lineTo(dd, me.r * 1.1); c.lineTo(0, w * 0.5); c.closePath(); c.fill(); c.restore(); } }
+      /* running: a gold ring round it (yours to catch), and a bar of how close it is to dying */
+      if (R.phase === 'spent') { const p = 0.5 + 0.5 * sin(t * 6); c.save(); c.strokeStyle = `rgba(255,220,120,${0.35 + 0.4 * p})`; c.lineWidth = this.lk * 3; c.setLineDash([7 * this.lk, 6 * this.lk]); c.beginPath(); c.arc(q.x, q.y, q.r * 1.45, 0, TAU); c.stroke(); c.setLineDash([]);
+        const b = min(1, q.bit ?? 0); c.strokeStyle = 'rgba(255,240,200,.95)'; c.lineWidth = this.lk * 5; c.beginPath(); c.arc(q.x, q.y, q.r * 1.65, -PI / 2, -PI / 2 + TAU * b); c.stroke(); c.restore(); }
+    }
+    /* the split under threat: a furrow across you, a red rim close round you, a ring that fills */
+    if (d.splitT > 0) { const L = d.risers[0]?.boss ? 2.4 : 1.8, k = 1 - d.splitT / L, p = 0.5 + 0.5 * sin(t * 14); c.save(); c.translate(me.x, me.y); c.rotate(me.a + PI / 2);
       c.strokeStyle = `rgba(40,8,8,${0.5 + 0.4 * k})`; c.lineWidth = me.r * (0.1 + 0.25 * k); c.beginPath(); c.moveTo(-me.r * 1.05, 0); c.quadraticCurveTo(0, me.r * 0.3 * k, me.r * 1.05, 0); c.stroke();
-      c.strokeStyle = `rgba(255,70,60,${0.35 + 0.35 * p})`; c.lineWidth = this.lk * 3; c.beginPath(); c.arc(0, 0, me.r * 1.22, 0, TAU); c.stroke();
-      c.strokeStyle = 'rgba(255,235,200,.9)'; c.lineWidth = this.lk * 4; c.beginPath(); c.arc(0, 0, me.r * 1.42, -PI / 2, -PI / 2 + TAU * k); c.stroke(); c.restore(); }
-    const S = R && R.phase === 'spent' ? d.things.find((q) => q.id === R.id) : undefined; if (S) { const p = 0.5 + 0.5 * sin(t * 6); c.save(); c.strokeStyle = `rgba(255,220,120,${0.3 + 0.4 * p})`; c.lineWidth = this.lk * 2.5; c.setLineDash([6 * this.lk, 6 * this.lk]); c.beginPath(); c.arc(S.x, S.y, S.r * 1.6, 0, TAU); c.stroke(); c.restore(); }
+      c.strokeStyle = `rgba(255,60,50,${0.5 + 0.4 * p})`; c.lineWidth = me.r * 0.12; c.beginPath(); c.arc(0, 0, me.r * 1.12, 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(255,235,200,.95)'; c.lineWidth = me.r * 0.1; c.beginPath(); c.arc(0, 0, me.r * 1.3, -PI / 2, -PI / 2 + TAU * k); c.stroke(); c.restore(); }
+    /* the failed split: your other half, torn away into its mouth */
+    if (this.tornT > 0 && this.tornAt) { const T = this.tornAt, k = 1 - this.tornT / 0.9, q = d.things.find((o) => o.sated !== undefined && o.hp > 0), tx = q ? q.x + cos(q.a) * q.r : T.x + cos(T.a) * 200, ty = q ? q.y + sin(q.a) * q.r : T.y + sin(T.a) * 200, x = T.x + (tx - T.x) * k, y = T.y + (ty - T.y) * k;
+      c.save(); c.globalAlpha = 1 - k * 0.8; c.translate(x, y); c.scale(1 - 0.6 * k, 1 - 0.6 * k); c.fillStyle = 'rgba(150,230,220,.55)'; c.strokeStyle = 'rgba(255,90,70,.9)'; c.lineWidth = T.r * 0.08; c.beginPath(); c.arc(0, 0, T.r * 0.85, 0, TAU); c.fill(); c.stroke(); c.restore(); }
   }
+  /** Round 51: the torn half in flight (seconds left), and where it was torn from. */
+  tornT = 0; tornAt: { x: number; y: number; a: number; r: number } | null = null;
   latchFx(d: Deep, t: number) {
     const c = this.c, me = d.me, I = d.inside;
     if (I) { c.save(); c.translate(me.x, me.y); if (I.k === 'wound') { c.fillStyle = 'rgba(80,20,12,.42)'; c.beginPath(); c.arc(0, 0, me.r * 1.02, 0, TAU); c.fill(); c.strokeStyle = 'rgba(150,50,35,.9)'; c.lineWidth = me.r * 0.35; c.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * TAU, rr = me.r * (1.05 + 0.12 * sin(i * 2.3 + t * 2)); c.lineTo(cos(a) * rr, sin(a) * rr); } c.stroke(); }
@@ -807,7 +824,7 @@ export class DeepView {
       case 'foram': { if (!pic('cl_foram')) return false; c.rotate(-q.a + q.id + t * 0.04); lens(r * 1.05, r * 1.05, 0, 0.3); return this.spr('cl_foram', r * 4.6); }
       case 'amoeba': { if (!pic('cl_amoeba')) return false; const rot = q.id * 0.7 + sin(t * 0.13) * 0.4; c.rotate(-q.a + rot);
         /* round 44: one big enough to swallow you reaches for you: arms of itself flowing out toward you, dark violet and rimmed, before it ever touches you */ { const me = this.me; if (me && me.r < r * 0.95 && !this.still) { const dd = hypot(me.x - q.x, me.y - q.y); if (dd < 420) { const la = Math.atan2(me.y - q.y, me.x - q.x) - rot, k = sm((420 - dd) / 200); c.save(); c.shadowColor = 'rgba(200,60,255,.55)'; c.shadowBlur = 18; for (const [o, s] of [[0, 1], [0.45, 0.7], [-0.4, 0.75]] as [number, number][]) { const a = la + o + 0.08 * sin(t * 1.3 + o * 5), L = r * (0.9 + 0.55 * k * s + 0.12 * sin(t * 1.7 + o * 3)); c.fillStyle = 'rgba(120,70,170,.42)'; c.beginPath(); c.ellipse(cos(a) * L * 0.55, sin(a) * L * 0.55, L * 0.62, r * 0.26 * s, a, 0, TAU); c.fill(); } c.restore(); } } } const b = 0.07 * sin(t * 0.7), e = 0.05 * sin(t * 1.1 + 1); lens(r * 1.0, r * 1.0, 0, 0.22); c.scale(1 + b, 1 - b + e); const ok = this.spr('cl_amoeba', r * 2.7); { const me = this.me; if (me && me.r < r * 0.95) { c.strokeStyle = 'rgba(210,120,255,.5)'; c.lineWidth = this.lk * 2; this.blob(r * 1.02, r * 1.02, t, q.id, 0.08); c.stroke(); } } return ok; }
-      case 'kin': { if (!pic('cl_me')) return false; const p = 0.5 + 0.5 * sin(t * 4); c.strokeStyle = `rgba(255,220,140,${0.3 + 0.35 * p})`; c.lineWidth = this.lk * (2); c.setLineDash([6, 6]); c.beginPath(); c.arc(0, 0, r * 1.8, 0, TAU); c.stroke(); c.setLineDash([]);
+      case 'kin': { if (!pic('cl_me')) return false; const p = 0.5 + 0.5 * sin(t * 4); if (q.ally) c.globalAlpha *= 0; c.strokeStyle = `rgba(255,220,140,${0.3 + 0.35 * p})`; c.lineWidth = this.lk * (2); c.setLineDash([6, 6]); c.beginPath(); c.arc(0, 0, r * 1.8, 0, TAU); c.stroke(); c.setLineDash([]);
         c.save(); c.shadowColor = 'rgba(255,215,140,.55)'; c.shadowBlur = 18; c.fillStyle = 'rgba(14,26,12,.45)'; this.blob(r, r, t, q.id, 0.04); c.fill(); c.restore(); c.save(); c.clip(); this.spr('cl_me', r * 2.08); c.fillStyle = 'rgba(255,200,110,.16)'; c.fillRect(-r, -r, r * 2, r * 2); c.restore();
         c.strokeStyle = 'rgba(255,232,180,.85)'; c.lineWidth = this.lk * (1.6); c.stroke(); c.save(); c.translate(-r * 0.1, 0); c.rotate(t * 0.2); this.spr('cl_nucleus', r * 0.62); c.restore(); return true; }
       case 'didi': { if (!pic('cl_didi')) return false; const bit = q.bit ?? 0, ow = q.ow ?? 9, lg = q.lg, W = r * 3.1, rest = DIDI.wind + DIDI.strike + DIDI.rest, after = lg !== undefined && lg >= DIDI.wind + DIDI.strike && lg < rest ? 1 : 0,
