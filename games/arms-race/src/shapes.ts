@@ -47,3 +47,20 @@ export const grooveAt = (g: { segs?: number; shape?: string }, s: number, side: 
 /** Back and belly, as drawn: the shape's own lines, the back arched, the belly flatter, each with its grooves. */
 /* under a shell the back is the shell's: the back line stays the shape's own, or it shows through the shell */
 export const drawnSide = (g: { segs?: number; shape?: string; shell?: string }, s: number, side: number) => side < 0 && g.shell ? 1 : (side < 0 ? 1 + 0.24 * Math.sin(Math.PI * s) ** 1.5 : 1 - 0.14 * Math.sin(Math.PI * s)) * grooveAt(g, s, side);
+
+/**
+ * Round 74 (R65a; round 73's AI reader at sea size: "the core body is still an even, featureless oval"). What the player built sets the
+ * trunk's PROPORTIONS, big enough to read at the 100 px a body has in the sea. Drawn only, as above.
+ *  - long (two or more segments bought, or the worm outline): thin at the tail, fullest at the head, the more segments the steeper.
+ *  - swim (swimming lobes, or the torpedo outline): a deep body through the middle.
+ *  - shell (a shell that is not a coil or a cone): the trunk stays; a mantle skirt under the shell runs past the legs (draw.ts shellOn).
+ */
+export type BodyKind = 'long' | 'swim' | 'shell' | 'plain';
+export const bodyKind = (g: { shell?: string; sides?: string; shape?: string; segs?: number }): BodyKind => g.shell && g.shell !== 'cone' && g.shell !== 'spiral' ? 'shell' : g.sides === 'lobe' || g.shape === 'fish' ? 'swim' : (g.segs ?? 0) >= 2 || g.shape === 'worm' ? 'long' : 'plain';
+/** The trunk's height at s as drawn, as a share: the build's proportions. */
+export const bodyAt = (g: { shell?: string; sides?: string; shape?: string; segs?: number }, s: number) => {
+  const k = bodyKind(g), u = Math.max(0, Math.min(1, s));
+  if (k === 'long') { const t = Math.min(1, 0.55 + 0.15 * (g.segs ?? 0)); return 1 - t * 0.62 * (1 - u) ** 1.3 + 0.12 * t * bell(u, 0.82, 0.12); }
+  if (k === 'swim') return 1 + 0.5 * bell(u, 0.56, 0.2);
+  return 1;
+};

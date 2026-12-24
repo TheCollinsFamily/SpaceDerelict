@@ -662,3 +662,7 @@ R65a. The trunk of an edited body is drawn, never measured, with: a groove betwe
 ## Round 73: R65a at sea size (2026-12-24)
 
 Drawn segments are 4 + segs (round 72's six fine grooves vanished at 100 px); grooves broader (cos^7); the neck dip 26% and the head 24%. A shell other than a coil or a cone is laid in plates, one per drawn segment, each skewed so its front edge lifts 10% of the shell's height, lapping the one behind (draw.ts shellOn). Close up the outlines changed 17% (hunter), 8% (grazer), 5% (swimmer) from round 72; at 100 px it barely shows, and one AI reader still read an even oval with parts set on top. R65a is open: the trunk needs a shape of its own at sea size.
+
+## Round 74: the build sets the trunk's proportions (2026-12-24)
+
+shapes.ts bodyKind(g): 'shell' (a shell not a coil or cone), 'swim' (lobes or torpedo), 'long' (2+ segments or worm), else 'plain'. bodyAt(g, s) multiplies the drawn height (and draw.ts edge(), so parts follow): long tapers from 38-45% at the tail to full at the head; swim is up to 1.5 at the middle; shell and plain are 1. A shelled body gets a mantle skirt under the shell (0.8 of the shell's width each side, in the body's dye). Every unshelled edited body gets a darker back stroke (darkBack). Drawn only: stats pinned. Round 74's blind AI reader matched the three bodies' pairs and named the grazer, but swapped the hunter and the swimmer: the shapes now differ, but do not yet say which one hunts (it asked for a forward head and mouth on the hunter and visible side fins on the swimmer). R65a open; next is R62b.

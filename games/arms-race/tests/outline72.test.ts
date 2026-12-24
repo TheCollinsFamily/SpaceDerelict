@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGenome, oval, skin, Sim, type Genome } from '../src/sim';
-import { drawnSegs, drawnSide, grooveAt, joinAt } from '../src/shapes';
+import { bodyAt, bodyKind, drawnSegs, drawnSide, grooveAt, joinAt } from '../src/shapes';
 const G: Record<string, Partial<Genome>> = {
   hunter: { plan: 'arrow', shape: 'worm', sides: 'spike', segs: 3, len: 1, girth: [1, 0.84, 0.84, 0.84, 1] },
   grazer: { plan: 'moll', shape: 'dome', shell: 'dome', sides: 'leg', len: 0.85, girth: [1, 1.34, 1.47, 1.34, 1] },
@@ -19,4 +19,11 @@ test('the drawn outline is uneven: grooves for every segment, back unlike belly,
   assert.notEqual(Math.round(drawnSide(g, 0.4, -1) * 100), Math.round(drawnSide(g, 0.4, 1) * 100), 'back and belly differ');
   assert.ok(joinAt(0.05) < 0.4 && joinAt(0.5) > 0.95, 'a waist before the tail'); assert.ok(joinAt(0.75) < joinAt(0.89), 'a neck, then the head');
   assert.equal(drawnSide({ shell: 'dome' }, 0.5, -1), 1, 'under a shell the back is the shell');
+});
+
+test('round 74: the build sets the proportions: long tapers, swim is deep, shell gets a skirt', () => {
+  const hunter = G.hunter as Genome, grazer = G.grazer as Genome, swimmer = G.swimmer as Genome;
+  assert.equal(bodyKind(hunter), 'long'); assert.equal(bodyKind(grazer), 'shell'); assert.equal(bodyKind(swimmer), 'swim');
+  assert.ok(bodyAt(hunter, 0.1) < 0.6 * bodyAt(hunter, 0.85), 'the hunter thin at the tail, full at the head');
+  assert.ok(bodyAt(swimmer, 0.56) > 1.4, 'the swimmer deep in the middle'); assert.equal(bodyAt(grazer, 0.5), 1, 'the grazer\'s trunk as it was, under its skirt');
 });
