@@ -126,7 +126,30 @@ const into = async (only: 0 | 1 | null) => { au.start(); au.sfx.ui(); deepOnly =
      zaps you to the past"): the campaign opens in the Cambrian and goes to the past at 50 DNA; "First life" still goes straight there. */
   /* Collins: "not replay that part of future campaigns, its more for first time players to be like mores coming". */
   if (only === null && !meta.tasted) { begin(); campTrip = true; return; } begin(); if (only !== 1) { toDeep('start'); return; }
-  deep = null; deepCard = false; dview ??= new DeepView(scene.cv, scene.cv.getContext('2d')!); au.setDanger(0); deep = new Deep(1); deep.only = 1; show('deep'); last = performance.now(); cellOpen(deep, 4, '1,800 million years ago: a true cell, a nucleus and a mitochondrion inside.'); };
+  deep = null; deepCard = false; dview ??= new DeepView(scene.cv, scene.cv.getContext('2d')!); au.setDanger(0); deep = new Deep(1); deep.only = 1; show('deep'); last = performance.now(); cellOpen(deep, 4, 'A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.'); };
+/** Dec 23 2026 (Collins: "each time they get one, the game teaches what it is and does in a nature-documentary style"): the narrator's
+ *  line for each organelle the cell gets for the first time, said over its wildlife-film moment (DeepView 'org'): what it is, then what it
+ *  does for you. (The first mitochondrion and chloroplast are swallowed, and have their own moment, 'sym'.) */
+const ORG_FILM: Record<Org, string> = {
+  nucleus: 'At the heart of the cell lies the nucleus: a store of genes, the plans for everything the cell will ever make. More genes kept ready means room for more parts.',
+  ribo: 'Ribosomes: tens of thousands of tiny machines, reading the genes and building proteins. With more of them, the cell slowly mends its own wounds.',
+  er: 'Around the nucleus, folds of membrane spread out: the endoplasmic reticulum. It makes new membrane, and breaks down poisons. From now on, stings and venom hurt this cell less.',
+  golgi: 'Beside it, a stack of flattened sacs appears: the Golgi body. It packs what the cell makes and ships it where it is needed. New membrane reaches the skin, and the cell can take one more blow.',
+  lyso: 'The Golgi buds off tiny bags of acid: lysosomes. Each one empties into a meal, and food now breaks down far faster.',
+  perox: 'Small round bodies, each with a crystal at its heart: peroxisomes. They burn fat. Every fatty meal will now go further.',
+  centri: 'Beside the nucleus, two tiny barrels of tubes, set at right angles: the centrioles. Every whip and every cilium grows from one, and the cell turns more nimbly.',
+  mito: 'A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.',
+  chloro: 'Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.',
+};
+/** The organelles the cell has now (to see, when a division screen closes, which ones are new). */
+const orgsHad = (d: Deep) => new Set(ORGS.map((o) => o.key).filter((o) => d.olv(o) > 0));
+/** Each organelle the cell did not have when the division screen opened: its moment, one after another, once the screen has closed. */
+/** Each organelle the cell did not have when the division screen opened gets its film: the first as the screen closes, each next one six
+ *  seconds after the one before has ended (the narrator has said its line by then, and the player has swum a little), never over a card. */
+let orgFilmQ: Org[] = [];
+function newOrgFilms(d: Deep, had: Set<Org>) { if (deepAuto || !dview) return; for (const o of ORGS.map((x) => x.key)) if (o !== 'mito' && o !== 'chloro' && !had.has(o) && d.olv(o) > 0 && !orgFilmQ.includes(o)) orgFilmQ.push(o); if (!orgFilmQ.length) return; /* after the split has played out, not over it */ const go = () => { if (deep !== d) { orgFilmQ = []; return; } if (dview!.split > 0 || dview!.beat || deepCard || document.getElementById('kask')) { setTimeout(go, 400); return; } nextOrgFilm(d); }; go(); }
+function nextOrgFilm(d: Deep) { const o = orgFilmQ.shift(); if (!o || !dview || deep !== d) { orgFilmQ = []; return; }
+  dview.beatGo('org', { o, go: () => { au.sfx.sym(); dview!.tell(ORG_FILM[o], 7, { k: 'orgfilm' + o, must: true, now: true }); }, end: () => { if (!orgFilmQ.length) return; const later = () => { if (deep !== d) { orgFilmQ = []; return; } if (deepCard || dview?.beat || document.getElementById('kask')) { setTimeout(later, 1500); return; } nextOrgFilm(d); }; setTimeout(later, 6000); } }); }
 /** Round 56: the cell stage on its own is a run. Its record, kept for good. */
 const cm = () => (meta.cell ??= newCellMeta());
 /** A deed done in the cell stage: counted (in any cell play), and a cell it opens is said at once. */
@@ -343,7 +366,7 @@ function kidsFit(d: Deep) {
   const before = new Set<DeepPart>(INVENT[1].map((i) => i.key).filter((k) => d.has.has(k))), after = new Set<DeepPart>([...before, ...(k0 ? [k0] : [])]), lvs = { ...d.ulv } as Partial<Record<DeepPart, number>>;
   const order: Org[] = ['er', 'golgi', 'centri', 'lyso', 'mito', 'nucleus', 'ribo', 'perox', 'chloro'], grow = order.filter((o) => d.can(o).ok).slice(0, 6);
   deepShow(`<div class="kfit"><h2 class="kfit-h">The cell divides: ${d.div} of ${d.divs}</h2><div class="kfit-row">${grow.length ? `<div class="kfit-orgs">${grow.map((o) => `<button class="kfit-o" data-b="${o}" aria-label="${ORG[o].name}"><canvas data-oi="${o}" width="160" height="160"></canvas><i class="plus">+</i></button>`).join('')}</div>` : ''}<div class="kfit-stage"><div class="kfit-rays"></div><canvas id="kfit-cv" width="560" height="560"></canvas></div>${k0 ? '<div class="kfit-badge"><canvas id="kfit-part" width="300" height="300"></canvas></div>' : ''}</div><nav><button id="dg-on" class="main kfit-go" aria-label="Go">▶</button></nav></div>`, (el) => {
-    el.classList.add('kfit-on'); const ui = dui(); ui.classList.add('kfit-on'); drawIcons(el);
+    el.classList.add('kfit-on'); const ui = dui(); ui.classList.add('kfit-on'); drawIcons(el); const had = orgsHad(d);
     const cv = el.querySelector('#kfit-cv') as HTMLCanvasElement, x = cv.getContext('2d')!, v = new DeepView(cv, x), t0 = performance.now(), C = 280;
     const pcv = el.querySelector('#kfit-part') as HTMLCanvasElement | null; if (pcv && k0) { const px = pcv.getContext('2d')!, pv = new DeepView(pcv, px), g = px.createRadialGradient(150, 150, 0, 150, 150, 160); g.addColorStop(0, '#fff6c8'); g.addColorStop(0.35, '#3a8a8a'); g.addColorStop(1, '#06222a'); px.fillStyle = g; px.fillRect(0, 0, 300, 300); pv.mini(d, new Set([k0]), { [k0]: lvs[k0] }, 150, 150, 92); }
     let kspots: { o: Org; x: number; y: number; r: number }[] = [], khl: Org | null = null, pop: { o: Org; t0: number } | null = null;
@@ -357,14 +380,14 @@ function kidsFit(d: Deep) {
       if (on && k < 1 && k0) { x.save(); x.globalAlpha = 1 - k; x.strokeStyle = '#fff3c0'; x.lineWidth = 18 * (1 - k) + 2; x.beginPath(); x.arc(C, C, 160 + 120 * k, 0, Math.PI * 2); x.stroke(); x.restore(); }
       requestAnimationFrame(frame); };
     frame();
-    (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { const cells = d.cells; d.autoFit(); if (d.cells === cells) dview!.leave(d, ['Your sister']); ui.classList.remove('kfit-on'); deepHide(); };
+    (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { const cells = d.cells; d.autoFit(); if (d.cells === cells) dview!.leave(d, ['Your sister']); ui.classList.remove('kfit-on'); deepHide(); newOrgFilms(d, had); };
   });
 }
 /** The few words for each part on its button (its whole sentence comes on pointing at it). */
 const PART_SHORT: Partial<Record<DeepPart, string>> = { cilia: 'Swim any way, turn on the spot', whip: 'Fastest, but turns wide', pseudo: 'Wrap and swallow big cells', eyespot: 'See big hunters coming', vacuole: 'Heal by yourself', darts: 'Fire poison darts', shell: 'Bites do half; heavy', tricho: 'Stop a bite, stun the biter', rays: 'Food sticks to you; slower', taste: 'Arrows to genes you need', veil: 'Cling to giants and digest them', mouth: 'Each meal counts more' };
 function fitScreen(d: Deep) {
   if (KIDS) { kidsFit(d); return; }
-  css59('dv-css', DV_CSS);
+  css59('dv-css', DV_CSS); const had = orgsHad(d); /* Dec 23 2026: what is new when it closes gets its film */
   const all = d.unlocked, lvs = Object.fromEntries(all.map((k) => [k, d.ulv[k]!])) as Partial<Record<DeepPart, number>>, src = (k: DeepPart) => SOURCE[(Object.keys(SOURCE) as Kind[]).find((q) => SOURCE[q]!.gives.includes(k))!]!;
   const sel = new Set<DeepPart>(all.filter((k) => d.has.has(k))); let colony = d.cells < 6; const room = () => d.room + (colony ? 2 : 0); for (const k of d.fresh) if (k !== 'cilia' || d.olv('centri') >= 2) if (sel.size < room() && !rivals(k).some((x) => sel.has(x))) sel.add(k);
   const built: Org[] = [], locked = (Object.keys(SOURCE) as Kind[]).map((q) => ({ q, n: d.next(q) })).filter(({ n }) => n && !d.ulv[n.k]);
@@ -419,7 +442,7 @@ function fitScreen(d: Deep) {
       if (pop && pk < 1) { const sp = pop.o ? spots.find((q) => q.o === pop!.o) : null; popFx(x, sp?.x ?? C, sp?.y ?? C, Math.max(18, sp ? sp.r : 60), pk, pop.col); } else pop = null;
       requestAnimationFrame(frame); };
     refresh(); say(null); frame();
-    (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.part(); if (!colony) dview!.leave(d, ['Your sister']); d.apply([...sel], colony); el.classList.remove('dv-on'); dui().classList.remove('dv-on'); deepHide(); };
+    (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.part(); if (!colony) dview!.leave(d, ['Your sister']); d.apply([...sel], colony); el.classList.remove('dv-on'); dui().classList.remove('dv-on'); deepHide(); newOrgFilms(d, had); };
   });
 }
 const told48 = new Set<string>(); let loomTold = false;
@@ -464,7 +487,7 @@ function deepHappen(e: DeepEv) {
     case 'purple': if (e.n === 1) say(`One purple bacterium eaten. ${PURPLES - 1} to go.`, 3); break;
     case 'gene': sfx.part(); break;
     case 'built': break;
-    /* round 59: endosymbiosis is a moment, not a card (DeepView.beat 'sym') */ case 'guest': { const g = e.g, line = { mito: 'Another bacterium survives inside: one more mitochondrion.', chloro: 'Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.', spiro: 'A spiral bacterium clings on, wriggling at the cell\'s edge.' }[g]; if (deepAuto) { sfx.part(); say(line, 4, { k: 'guest' + g }); break; } v.beatGo('sym', { g, go: () => { sfx.sym(); say(line, 4.5, { k: 'guest' + g, must: true, now: true }); } }); } break;
+    /* round 59: endosymbiosis is a moment, not a card (DeepView.beat 'sym') */ case 'guest': { const g = e.g, line = { mito: deep && deep.olv('mito') === 1 ? ORG_FILM.mito : 'Another bacterium survives inside: one more mitochondrion.', chloro: 'Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.', spiro: 'A spiral bacterium clings on, wriggling at the cell\'s edge.' }[g]; if (deepAuto) { sfx.part(); say(line, 4, { k: 'guest' + g }); break; } v.beatGo('sym', { g, go: () => { sfx.sym(); say(line, 4.5, { k: 'guest' + g, must: true, now: true }); } }); } break;
     /* round 59, the stakes: a colony cell knocked loose, taken back, or lost */
     case 'loose': sfx.loose(); v.shake = Math.max(v.shake, 10); say('A bite tears one cell from the colony. Swim into her before she drifts away.', 4, { k: 'loose', must: true }); break;
     case 'rejoin': sfx.rejoin(); if (deep) v.payoff(deep.me); break;

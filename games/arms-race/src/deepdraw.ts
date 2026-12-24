@@ -1292,19 +1292,19 @@ export class DeepView {
    *  colony: the colony reaches COLONY_GOAL: each cell lights in turn, then all at once, and a ring goes out to call a cell of your kind.
    *  sex: the first sex. Two cells, each nucleus halving its genes (meiosis), meet and run together; the two halves join (fertilisation), the
    *    new cell is born in a burst of light, and the screen goes white into the stage's end. */
-  beat: { k: 'sym' | 'cilia' | 'colony' | 'sex'; t: number; T: number; g?: Guest; whip?: boolean; end?: () => void; ang: number } | null = null;
-  static BEAT_T = { sym: 4.8, cilia: 4.4, colony: 3.4, sex: 5.6 };
+  beat: { k: 'sym' | 'cilia' | 'colony' | 'sex' | 'org'; t: number; T: number; g?: Guest; whip?: boolean; o?: Org; end?: () => void; ang: number } | null = null;
+  static BEAT_T = { sym: 4.8, cilia: 4.4, colony: 3.4, sex: 5.6, org: 5.5 };
   /** Reduced motion asked for: the camera barely moves. */
   calmMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Starts a moment (go: its sound and line, at its start); one that comes while another plays waits for it. */
-  beatGo(k: 'sym' | 'cilia' | 'colony' | 'sex', o: { g?: Guest; whip?: boolean; end?: () => void; go?: () => void } = {}) { if (this.beat) { this.beatQ.push({ k, o }); return; } this.beat = { k, t: 0, T: DeepView.BEAT_T[k] * (k === 'sym' && o.g === 'spiro' ? 0.7 : 1), ang: (this.me?.a ?? 0) + 0.9, g: o.g, whip: o.whip, end: o.end }; o.go?.(); }
-  beatQ: { k: 'sym' | 'cilia' | 'colony' | 'sex'; o: { g?: Guest; whip?: boolean; end?: () => void; go?: () => void } }[] = [];
+  beatGo(k: 'sym' | 'cilia' | 'colony' | 'sex' | 'org', o: { g?: Guest; o?: Org; whip?: boolean; end?: () => void; go?: () => void } = {}) { if (this.beat) { this.beatQ.push({ k, o }); return; } this.beat = { k, t: 0, T: DeepView.BEAT_T[k] * (k === 'sym' && o.g === 'spiro' ? 0.7 : 1), ang: (this.me?.a ?? 0) + 0.9, g: o.g, o: o.o, whip: o.whip, end: o.end }; o.go?.(); }
+  beatQ: { k: 'sym' | 'cilia' | 'colony' | 'sex' | 'org'; o: { g?: Guest; o?: Org; whip?: boolean; end?: () => void; go?: () => void } }[] = [];
   /** Ends a moment now (a tap or a key); not in its first third of a second, so the tap that caused it does not skip it. */
   beatSkip() { if (this.beat && this.beat.t > 0.35) this.beat.t = this.beat.T; }
   /** How far in a moment pushes the camera, 0..1: eased in over 0.9 s, out over the last 0.6 s; a seventh of it under reduced motion. */
   beatPush() { const B = this.beat!, f = sm(B.t / 0.9) * (1 - sm((B.t - (B.T - 0.6)) / 0.6)); return f * (this.calmMotion ? 0.15 : 1); }
   /** The camera during a moment: pushed in until your cell's radius fills this share of the screen's height (never pulled out). */
-  static BEAT_FILL = { sym: 0.3, cilia: 0.2, colony: 0.15, sex: 0.24 };
+  static BEAT_FILL = { sym: 0.3, cilia: 0.2, colony: 0.15, sex: 0.24, org: 0.32 };
   beatZ(z: number, H: number, r: number) { const want = H * DeepView.BEAT_FILL[this.beat!.k] / max(8, r); return want > z ? z + (want - z) * this.beatPush() : z; }
   /** The glow of colony cell i while the colony moment plays (the cell's own frame, radius rr). */
   /** Round 59: a near miss (Deep.nearMiss): the screen's edges pulse twice like a heartbeat, red then pale, over 1.3 s (half as strong on the tablet, Deep.gentle). */
@@ -1329,9 +1329,27 @@ export class DeepView {
     if (B.k === 'sym') this.symFx(d, t, sx, sy, R, B);
     else if (B.k === 'cilia') this.ciliaFx(d, t, sx, sy, R, W, H, B.whip ?? false, io);
     else if (B.k === 'colony') this.colonyFx(d, t, sx, sy, R, W, H);
+    else if (B.k === 'org') this.orgFx(d, t, W, H, io, B);
     else this.sexFx(d, t, W, H, io);
     /* the way out of it: a thin bar at the bottom running down the seconds */ c.fillStyle = 'rgba(255,240,200,.35)'; c.fillRect(W / 2 - 60 * u, H - 18 * u, 120 * u * (1 - t / B.T), 3 * u);
     c.restore(); }
+  /** Dec 23 2026 (Collins: "each time they get one, the game teaches what it is and does in a nature-documentary style (a narrator's voice and
+   *  framing, like a wildlife film)"): a new organelle, filmed. Black bars close in from the top and bottom as in a wildlife film, the camera
+   *  is already pushed in on the cell (BEAT_FILL), the new organelle is ringed and glows (its place from DeepView.spots, taken from this
+   *  frame's drawing of the cell), and a lower third names it, with what it does for you (no words on the children's tablet: the narrator
+   *  says it). The narrator's line is main.ts ORG_FILM. */
+  orgFx(d: Deep, t: number, W: number, H: number, io: number, B: NonNullable<DeepView['beat']>) {
+    const c = this.c, o = B.o!, D = ORG[o], u = H / 900, bar = H * 0.1 * sm(t / 0.7) * (1 - sm((t - (B.T - 0.5)) / 0.5));
+    const sp = this.spots?.find((s) => s.o === o); this.spots = []; this.hl = t < B.T - 0.3 ? o : null;
+    if (sp) { const p = 0.5 + 0.5 * sin(t * 3.2), g = c.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.r * 3.2); g.addColorStop(0, D.color + Math.round(150 * io * (0.6 + 0.4 * p)).toString(16).padStart(2, '0')); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.arc(sp.x, sp.y, sp.r * 3.2, 0, TAU); c.fill(); c.restore();
+      for (let i = 0; i < 2; i++) { const k = ((t * 0.55 + i * 0.5) % 1); c.strokeStyle = `rgba(255,240,190,${(1 - k) * 0.7 * io})`; c.lineWidth = 2 * u; c.beginPath(); c.arc(sp.x, sp.y, sp.r * (1.3 + 2.4 * k), 0, TAU); c.stroke(); } }
+    c.fillStyle = '#000'; c.fillRect(0, 0, W, bar); c.fillRect(0, H - bar, W, bar);
+    if (d.gentle) return; const a = sm((t - 0.9) / 0.6) * (1 - sm((t - (B.T - 0.6)) / 0.5)); if (a <= 0.01) return;
+    const x = W * 0.94, y = H - bar - 40 * u; c.save(); c.globalAlpha = a; c.textBaseline = 'alphabetic'; c.textAlign = 'right'; /* bottom right: the bottom left holds the genes panel */ c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 10 * u;
+    const rw = 184 * u * sm((t - 0.9) / 0.5); c.fillStyle = '#ffd36e'; c.fillRect(x - rw, y - 58 * u, rw, 2 * u);
+    c.font = `italic ${Math.round(40 * u)}px Georgia, serif`; c.fillStyle = '#f6ecd4'; c.fillText(D.name, x, y - 18 * u);
+    c.font = `${Math.round(17 * u)}px Georgia, serif`; c.fillStyle = 'rgba(236,226,200,.85)'; c.fillText(D.short.toUpperCase().split('').join(String.fromCharCode(8202)), x, y + 8 * u); c.restore(); }
   /** A bacterium, drawn at (x, y) in screen pixels, length L, turned a: purple and folded inside (mitochondrion), green and stacked (chloroplast), or a spiral. */
   bug(g: Guest, x: number, y: number, L: number, a: number, glow = 0) { const c = this.c; c.save(); c.translate(x, y); c.rotate(a);
     if (glow > 0) { const gg = c.createRadialGradient(0, 0, 0, 0, 0, L * 1.6); gg.addColorStop(0, g === 'chloro' ? `rgba(120,255,160,${0.6 * glow})` : `rgba(255,214,140,${0.6 * glow})`); gg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gg; c.beginPath(); c.arc(0, 0, L * 1.6, 0, TAU); c.fill(); }
@@ -1437,7 +1455,7 @@ export class DeepView {
   tell(s: string, t = 4, o: { k?: string; news?: boolean; must?: boolean; now?: boolean } = {}) { const k = o.k ?? s, now = this.clock; if (!o.news && this.said.has(k)) return; const gap = now - this.lastSay;
     /* round 59: a big moment's one line (o.now) is said at once, over whatever was being said: the stage's clock nearly stops under a moment */
     if (!o.now && gap < (o.must ? DeepView.MUST_GAP : DeepView.GAP)) { if (!this.wait || o.must) this.wait = { s, t, k, at: now, must: o.must }; return; } this.said.add(k); this.wait = null; this.lastSay = now; this.told++;
-    if (this.split > 0 || (this.grew && this.grew.at < 0)) { this.held = [s, t]; return; } this.say = s; this.sayT = t; /* round 47: read aloud, for everyone (not by the hidden warm-up copy) */ if (!this.quiet) readAloud(s); }
+    if (!o.now && (this.split > 0 || (this.grew && this.grew.at < 0))) { this.held = [s, t]; return; } /* Dec 23 2026: a moment's own line (o.now) is never held back */ this.say = s; this.sayT = t; /* round 47: read aloud, for everyone (not by the hidden warm-up copy) */ if (!this.quiet) readAloud(s); }
   /** Round 58: the line that waited for the gap, said once the gap is past (within 8 s), and the run's memory cleared for a new cell. */
   private sayOn(d: Deep) { if (d !== this.sayD) { this.sayD = d; this.said.clear(); this.wait = null; this.lastSay = -99; } const w = this.wait; if (!w) return; if (this.clock - w.at > 8) { this.wait = null; return; } if (this.clock - this.lastSay >= (w.must ? DeepView.MUST_GAP : DeepView.GAP)) { this.wait = null; this.tell(w.s, w.t, { k: w.k, news: true, must: w.must }); } }
   /** Round 47: a hidden copy drawn only to warm the graphics card (main.ts) reads nothing aloud. */

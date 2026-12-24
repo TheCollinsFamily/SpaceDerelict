@@ -47,5 +47,5 @@ test('the wall and chloroplasts choose the road; every road has real starts and 
 
 test('cilia: with a whip, the genes from Paramecia say so, and cilia grow only on centrioles at level 2', () => {
   const d = new Deep(1); d.unlock('whip'); d.apply(['whip']); for (let i = 0; i < 3; i++) d.gene('prey'); assert.ok(d.ulv.cilia, 'three Paramecia: the genes'); assert.ok(d.evs.some((e) => e.k === 'ciliagenes'), 'told');
-  d.apply(['cilia']); assert.ok(!d.has.has('cilia'), 'no basal bodies, no cilia'); d.mat = 10; d.build('centri'); d.apply(['cilia']); assert.ok(d.has.has('cilia')); assert.ok(!d.has.has('whip'), 'one or the other');
+  d.apply(['cilia']); assert.ok(!d.has.has('cilia'), 'no basal bodies, no cilia'); d.mat = 10; d.build('centri'); d.apply(['cilia']); assert.ok(!d.has.has('cilia'), 'a new pair of centrioles is not enough'); d.build('centri'); d.apply(['cilia']); assert.ok(d.has.has('cilia'), 'centrioles at level 2: cilia'); assert.ok(!d.has.has('whip'), 'one or the other');
 });

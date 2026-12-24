@@ -156,10 +156,11 @@ test('round 53: the swan cell winds up, shoots its neck out across the gap and h
   assert.ok(ev2.includes('neckwind') && !ev2.includes('neck'), 'a cell that swims sideways on the warning is missed: ' + ev2.join(','));
 });
 test('round 53: the sun cell holds you in its rays and stings; the Coleps pack nibbles; small ones are food', () => {
-  const d = new Deep(1); quiet(d); d.things = [hunter(d, 'helio', 1.2, 60)]; const evs: string[] = [];
+  /* Dec 23 2026: a new cell has no mitochondrion now; both cells get one, as when this was written, so this measures the rays alone */
+  const d = new Deep(1); quiet(d); d.guests.push('mito'); d.things = [hunter(d, 'helio', 1.2, 60)]; const evs: string[] = [];
   const x0 = d.me.x; for (let i = 0; i < 60 * 1; i++) { d.me.hp = d.me.max; d.step(1 / 60, { dx: -1, dy: 0, dash: false }); evs.push(...d.evs.map((e) => e.k)); d.evs = []; }
   assert.ok(evs.includes('sting'), 'it stings'); const held = Math.abs(d.me.x - x0);
-  const f = new Deep(1); quiet(f); f.things = []; const fx = f.me.x; for (let i = 0; i < 60 * 1; i++) f.step(1 / 60, { dx: -1, dy: 0, dash: false });
+  const f = new Deep(1); quiet(f); f.guests.push('mito'); f.things = []; const fx = f.me.x; for (let i = 0; i < 60 * 1; i++) f.step(1 / 60, { dx: -1, dy: 0, dash: false });
   assert.ok(held < Math.abs(f.me.x - fx) * 0.75, 'the rays slow you: ' + held.toFixed(0) + ' vs free ' + Math.abs(f.me.x - fx).toFixed(0));
   const c = new Deep(1); quiet(c); c.things = [0, 1, 2, 3].map((i) => hunter(c, 'coleps', 0.85, 200 + i * 20, i * 25)); const ce: string[] = [];
   pinned(c, 5, () => { ce.push(...c.evs.map((e) => e.k)); c.evs = []; }); assert.ok(ce.includes('steal'), 'the pack reaches you and nibbles');

@@ -21,7 +21,7 @@
  },
  "# million years ago: a true cell, a nucleus and a mitochondrion inside": {
   "say": "1,800 million years ago: a true cell, a nucleus and a mitochondrion inside.",
-  "from": "src",
+  "from": "walk#",
   "spoken": "1,800 million years ago: a true cell, a nucleus and a mitochondrion inside."
  },
  "* * * pick your first animal: the ones on your road are lit": {
@@ -684,10 +684,10 @@
   "from": "src",
   "spoken": "A pack of Coleps!"
  },
- "a pair of them: one whip can grow from a basal body": {
-  "say": "A pair of them: one whip can grow from a basal body.",
+ "a pair of them: one whip can grow from a basal body, and you turn a little faster": {
+  "say": "A pair of them: one whip can grow from a basal body, and you turn a little faster.",
   "from": "src",
-  "spoken": "A pair of them: one whip can grow from a basal body."
+  "spoken": "A pair of them: one whip can grow from a basal body, and you turn a little faster."
  },
  "a paramecium has thousands of trichocysts docked under its skin": {
   "say": "A Paramecium has thousands of trichocysts docked under its skin.",
@@ -738,6 +738,11 @@
   "say": "A proton pump",
   "from": "src",
   "spoken": "A proton pump"
+ },
+ "a purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion": {
+  "say": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion.",
+  "from": "src",
+  "spoken": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion."
  },
  "a question from mudpuppy school*": {
   "say": "A question from Mudpuppy School*",
@@ -908,6 +913,11 @@
   "say": "A trilobite cousin that never bothered with the hard shell, and had a gut like a tree instead.",
   "from": "walk",
   "spoken": "A trilobite cousin that never bothered with the hard shell, and had a gut like a tree instead."
+ },
+ "a true cell: a nucleus, its ribosomes, and little else": {
+  "say": "A true cell: a nucleus, its ribosomes, and little else.",
+  "from": "src",
+  "spoken": "A true cell: a nucleus, its ribosomes, and little else."
  },
  "a wall and chloroplasts: a cell that lives on light": {
   "say": "A wall and chloroplasts: a cell that lives on light.",
@@ -1184,6 +1194,11 @@
   "from": "src",
   "spoken": "Armoured cell"
  },
+ "around the nucleus, folds of membrane spread out: the endoplasmic reticulum": {
+  "say": "Around the nucleus, folds of membrane spread out: the endoplasmic reticulum.",
+  "from": "src",
+  "spoken": "Around the nucleus, folds of membrane spread out: the endoplasmic reticulum."
+ },
  "arrows show you the nearest food": {
   "say": "Arrows show you the nearest food.",
   "from": "src",
@@ -1218,6 +1233,11 @@
   "say": "At its first mating, a plain body to shape yourself.",
   "from": "src",
   "spoken": "At its first mating, a plain body to shape yourself."
+ },
+ "at the heart of the cell lies the nucleus: a store of genes, the plans for everything the cell will ever make": {
+  "say": "At the heart of the cell lies the nucleus: a store of genes, the plans for everything the cell will ever make.",
+  "from": "src",
+  "spoken": "At the heart of the cell lies the nucleus: a store of genes, the plans for everything the cell will ever make."
  },
  "at your next division you can trade your whip for them": {
   "say": "At your next division you can trade your whip for them.",
@@ -1328,6 +1348,16 @@
   "say": "Begin on a grain of clay.",
   "from": "src",
   "spoken": "Begin on a grain of clay."
+ },
+ "beside it, a stack of flattened sacs appears: the golgi body": {
+  "say": "Beside it, a stack of flattened sacs appears: the Golgi body.",
+  "from": "src",
+  "spoken": "Beside it, a stack of flattened sacs appears: the Golgi body."
+ },
+ "beside the nucleus, two tiny barrels of tubes, set at right angles: the centrioles": {
+  "say": "Beside the nucleus, two tiny barrels of tubes, set at right angles: the centrioles.",
+  "from": "src",
+  "spoken": "Beside the nucleus, two tiny barrels of tubes, set at right angles: the centrioles."
  },
  "best in this water: **": {
   "say": "Best in this water: **.",
@@ -1904,6 +1934,11 @@
   "from": "src",
   "spoken": "Each needs the other to be made."
  },
+ "each one empties into a meal, and food now breaks down far faster": {
+  "say": "Each one empties into a meal, and food now breaks down far faster.",
+  "from": "src",
+  "spoken": "Each one empties into a meal, and food now breaks down far faster."
+ },
  "easy hunting, or good cover": {
   "say": "Easy hunting, or good cover.",
   "from": "src",
@@ -2114,6 +2149,11 @@
   "from": "src",
   "spoken": "Every division needs a quarter more food."
  },
+ "every fatty meal will now go further": {
+  "say": "Every fatty meal will now go further.",
+  "from": "src",
+  "spoken": "Every fatty meal will now go further."
+ },
  "every letter you take in counts half again": {
   "say": "Every letter you take in counts half again.",
   "from": "src",
@@ -2154,10 +2194,20 @@
   "from": "src",
   "spoken": "Every plant and seaweed descends from that meal."
  },
+ "every whip and every cilium grows from one, and the cell turns more nimbly": {
+  "say": "Every whip and every cilium grows from one, and the cell turns more nimbly.",
+  "from": "src",
+  "spoken": "Every whip and every cilium grows from one, and the cell turns more nimbly."
+ },
  "everything is coming to eat it, and the hunters with them": {
   "say": "Everything is coming to eat it, and the hunters with them.",
   "from": "src",
   "spoken": "Everything is coming to eat it, and the hunters with them."
+ },
+ "everything more, it must swallow, or build": {
+  "say": "Everything more, it must swallow, or build.",
+  "from": "src",
+  "spoken": "Everything more, it must swallow, or build."
  },
  "everything you eat counts for more": {
   "say": "Everything you eat counts for more.",
@@ -2433,6 +2483,11 @@
   "say": "From now on, light is food.",
   "from": "src",
   "spoken": "From now on, light is food."
+ },
+ "from now on, stings and venom hurt this cell less": {
+  "say": "From now on, stings and venom hurt this cell less.",
+  "from": "src",
+  "spoken": "From now on, stings and venom hurt this cell less."
  },
  "from the family of the first giants": {
   "say": "From the family of the first giants.",
@@ -2904,6 +2959,11 @@
   "from": "src",
   "spoken": "It builds a nest first"
  },
+ "it burns food with oxygen, and from now on the cell swims faster": {
+  "say": "It burns food with oxygen, and from now on the cell swims faster.",
+  "from": "src",
+  "spoken": "It burns food with oxygen, and from now on the cell swims faster."
+ },
  "it can turn up from your next line on": {
   "say": "It can turn up from your next line on.",
   "from": "src",
@@ -3044,6 +3104,11 @@
   "from": "src",
   "spoken": "It lives inside you."
  },
+ "it makes new membrane, and breaks down poisons": {
+  "say": "It makes new membrane, and breaks down poisons.",
+  "from": "src",
+  "spoken": "It makes new membrane, and breaks down poisons."
+ },
  "it may be a fossil of a world before proteins": {
   "say": "It may be a fossil of a world before proteins.",
   "from": "src",
@@ -3078,6 +3143,11 @@
   "say": "It only moves the question somewhere else, and most scientists doubt it.",
   "from": "src",
   "spoken": "It only moves the question somewhere else, and most scientists doubt it."
+ },
+ "it packs what the cell makes and ships it where it is needed": {
+  "say": "It packs what the cell makes and ships it where it is needed.",
+  "from": "src",
+  "spoken": "It packs what the cell makes and ships it where it is needed."
  },
  "it plants a seed": {
   "say": "It plants a seed",
@@ -3183,6 +3253,11 @@
   "say": "It wriggles at your edge: you turn faster and swim faster.",
   "from": "src",
   "spoken": "It wriggles at your edge: you turn faster and swim faster."
+ },
+ "italic *px georgia, serif": {
+  "say": "italic *px Georgia, serif",
+  "from": "pattern",
+  "spoken": ""
  },
  "its body also gave you * of this dna": {
   "say": "Its body also gave you * of this DNA.",
@@ -3564,6 +3639,11 @@
   "from": "src",
   "spoken": "More food from fat"
  },
+ "more genes kept ready means room for more parts": {
+  "say": "More genes kept ready means room for more parts.",
+  "from": "src",
+  "spoken": "More genes kept ready means room for more parts."
+ },
  "more life": {
   "say": "More life.",
   "from": "src",
@@ -3678,6 +3758,11 @@
   "say": "New in your species book",
   "from": "src",
   "spoken": "New in your species book"
+ },
+ "new membrane reaches the skin, and the cell can take one more blow": {
+  "say": "New membrane reaches the skin, and the cell can take one more blow.",
+  "from": "src",
+  "spoken": "New membrane reaches the skin, and the cell can take one more blow."
  },
  "new part": {
   "say": "New part",
@@ -4384,6 +4469,11 @@
   "from": "src",
   "spoken": "Ribosomes"
  },
+ "ribosomes: tens of thousands of tiny machines, reading the genes and building proteins": {
+  "say": "Ribosomes: tens of thousands of tiny machines, reading the genes and building proteins.",
+  "from": "src",
+  "spoken": "Ribosomes: tens of thousands of tiny machines, reading the genes and building proteins."
+ },
  "richard lathe, #": {
   "say": "Richard Lathe, 2004",
   "from": "src",
@@ -4558,6 +4648,11 @@
   "say": "Small again, and alive.",
   "from": "src",
   "spoken": "Small again, and alive."
+ },
+ "small round bodies, each with a crystal at its heart: peroxisomes": {
+  "say": "Small round bodies, each with a crystal at its heart: peroxisomes.",
+  "from": "src",
+  "spoken": "Small round bodies, each with a crystal at its heart: peroxisomes."
  },
  "smooth er has none: in your own liver cells it is where drugs and poisons are broken down": {
   "say": "Smooth ER has none: in your own liver cells it is where drugs and poisons are broken down.",
@@ -5309,6 +5404,11 @@
   "from": "src",
   "spoken": "The Golgi body packs what the cell makes into little bags and ships them where they are needed."
  },
+ "the golgi buds off tiny bags of acid: lysosomes": {
+  "say": "The Golgi buds off tiny bags of acid: lysosomes.",
+  "from": "src",
+  "spoken": "The Golgi buds off tiny bags of acid: lysosomes."
+ },
  "the golgi buds them off, filled with enzymes that work only in acid: the inside of a lysosome is kept sour, so a leak does the rest of the cell little harm": {
   "say": "The Golgi buds them off, filled with enzymes that work only in acid: the inside of a lysosome is kept sour, so a leak does the rest of the cell little harm.",
   "from": "src",
@@ -5723,6 +5823,11 @@
   "say": "They build what the cell needs.",
   "from": "src",
   "spoken": "They build what the cell needs."
+ },
+ "they burn fat": {
+  "say": "They burn fat.",
+  "from": "src",
+  "spoken": "They burn fat."
  },
  "they do not look up while they do": {
   "say": "They do not look up while they do.",
@@ -6388,6 +6493,11 @@
   "say": "With any of these:",
   "from": "src",
   "spoken": "With any of these:"
+ },
+ "with more of them, the cell slowly mends its own wounds": {
+  "say": "With more of them, the cell slowly mends its own wounds.",
+  "from": "src",
+  "spoken": "With more of them, the cell slowly mends its own wounds."
  },
  "with what you wear": {
   "say": "With what you wear:",
