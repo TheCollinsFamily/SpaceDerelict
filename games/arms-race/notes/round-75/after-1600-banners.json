@@ -1,0 +1,362 @@
+[
+ {
+  "shot": "after-1600-s0-01-purple-bacteria-eaten-1-of-3.jpg",
+  "stage": 0,
+  "banner": "Purple bacteria eaten: 1 of 3.",
+  "say": "Purple bacteria eaten: 1 of 3.",
+  "sayT": 2.740992307692306,
+  "beat": "",
+  "purples": 1,
+  "div": 0,
+  "divs": 0,
+  "got": 2,
+  "need": 40,
+  "has": [],
+  "guests": [],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 3.9
+ },
+ {
+  "shot": "after-1600-s0-02-the-third-one-did-not-die.jpg",
+  "stage": 0,
+  "banner": "The third one did not die. It lives inside you.",
+  "say": "",
+  "sayT": -0.01510000000000887,
+  "beat": "",
+  "purples": 3,
+  "div": 0,
+  "divs": 0,
+  "got": 4,
+  "need": 40,
+  "has": [],
+  "guests": [],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 9.8
+ },
+ {
+  "shot": "after-organelles-1-fresh-cell.jpg",
+  "what": "a fresh cell, first second",
+  "say": "Something big has noticed you.",
+  "sayT": 2.9333000000000005,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 0,
+  "need": 55,
+  "has": [],
+  "guests": [],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 1.2
+ },
+ {
+  "shot": "after-1600-s1-01-something-big-has-noticed-you.jpg",
+  "stage": 1,
+  "banner": "Something big has noticed you.",
+  "say": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+  "sayT": 11.58593076923077,
+  "beat": "sym",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 0,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 1.8
+ },
+ {
+  "shot": "after-organelles-2-first-earned.jpg",
+  "what": "the first organelle earned (the sym moment)",
+  "say": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+  "sayT": 9.586330769230765,
+  "beat": "sym",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 1,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 2
+ },
+ {
+  "shot": "after-1600-s1-02-a-purple-bacterium-swallowed-but-never.jpg",
+  "stage": 1,
+  "banner": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+  "say": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+  "sayT": 6.320630769230753,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 3,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 2.9
+ },
+ {
+  "shot": "after-1600-s1-03-digested-only-now-does-it-feed.jpg",
+  "stage": 1,
+  "banner": "Digested. Only now does it feed you: watch the bar.",
+  "say": "Digested. Only now does it feed you: watch the bar.",
+  "sayT": 4.3295538461538445,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 14,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 9.2
+ },
+ {
+  "shot": "after-1600-s1-04-something-big-is-coming-up-from.jpg",
+  "stage": 1,
+  "banner": "Something big is coming up from below you: a Didinium!",
+  "say": "Something big is coming up from below you: a Didinium!",
+  "sayT": 4.26295384615384,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 20,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 11.8
+ },
+ {
+  "shot": "after-1600-s1-05-a-sun-cell-its-sticky-rays.jpg",
+  "stage": 1,
+  "banner": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays.",
+  "say": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays.",
+  "sayT": 6.269530769230767,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 24,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 14
+ },
+ {
+  "shot": "after-1600-s1-06-now-the-coleps-are-the-smaller.jpg",
+  "stage": 1,
+  "banner": "Now the Coleps are the smaller ones, and they scatter.",
+  "say": "Now the Coleps are the smaller ones, and they scatter.",
+  "sayT": 4.363153846153843,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 27,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 21.3
+ },
+ {
+  "shot": "after-1600-s1-07-a-swan-cell-it-shoots-its.jpg",
+  "stage": 1,
+  "banner": "A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side.",
+  "say": "A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side.",
+  "sayT": 8.075707692307697,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 37,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 40.3
+ },
+ {
+  "shot": "after-1600-s1-08-a-current-is-carrying-you-and.jpg",
+  "stage": 1,
+  "banner": "A current is carrying you, and everything else in the water.",
+  "say": "A current is carrying you, and everything else in the water.",
+  "sayT": 4.597769230769227,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 44,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 61.8
+ },
+ {
+  "shot": "after-1600-s1-09-something-enormous-is-coming.jpg",
+  "stage": 1,
+  "banner": "Something enormous is coming.",
+  "say": "Something enormous is coming.",
+  "sayT": 2.3670000000000004,
+  "beat": "",
+  "purples": 0,
+  "div": 1,
+  "divs": 4,
+  "got": 2,
+  "need": 66,
+  "has": [
+   "pseudo",
+   "eyespot"
+  ],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1,
+   "er": 1
+  },
+  "t": 75.6
+ },
+ {
+  "shot": "after-1600-s1-10-a-bite-tears-one-cell-from.jpg",
+  "stage": 1,
+  "banner": "A bite tears one cell from the colony. Swim into her before she drifts away.",
+  "say": "A bite tears one cell from the colony. Swim into her before she drifts away.",
+  "sayT": 6.236130769230777,
+  "beat": "",
+  "purples": 0,
+  "div": 1,
+  "divs": 4,
+  "got": 10,
+  "need": 66,
+  "has": [
+   "pseudo",
+   "eyespot"
+  ],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1,
+   "er": 1
+  },
+  "t": 78.2
+ },
+ {
+  "shot": "after-1600-s1-11-its-mouth-nearly-had-you.jpg",
+  "stage": 1,
+  "banner": "Its mouth nearly had you.",
+  "say": "Its mouth nearly had you.",
+  "sayT": 2.3398769230769254,
+  "beat": "",
+  "purples": 0,
+  "div": 1,
+  "divs": 4,
+  "got": 25,
+  "need": 66,
+  "has": [
+   "pseudo",
+   "eyespot"
+  ],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1,
+   "er": 1
+  },
+  "t": 85.7
+ },
+ {
+  "shot": "after-1600-s1-12-something-big-is-rising-behind-you.jpg",
+  "stage": 1,
+  "banner": "Something big is rising behind you: a Dileptus!",
+  "say": "Something big is rising behind you: a Dileptus!",
+  "sayT": 3.4771230769230743,
+  "beat": "",
+  "purples": 0,
+  "div": 1,
+  "divs": 4,
+  "got": 40,
+  "need": 66,
+  "has": [
+   "pseudo",
+   "eyespot"
+  ],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1,
+   "er": 1
+  },
+  "t": 88.9
+ }
+]

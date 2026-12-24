@@ -480,7 +480,7 @@ function deepFrame(dt: number) {
  *  only MUST_GAP), and routine events (a meal, a full stomach, a colony cell staying, a better level of a part) say nothing: the screen
  *  shows them. */
 function deepHappen(e: DeepEv) {
-  const sfx = au.sfx, v = dview!, say = (s: string, t: number, o: { k?: string; news?: boolean; must?: boolean; now?: boolean } = {}) => v.tell(s, t, o); v.hear(e); const dk = ({ outgrow: 'coleps', neckstuck: 'neck', torefree: 'torefree', kill: 'kills', trophy: 'stentor' } as Partial<Record<string, CellDeedKey>>)[e.k]; if (dk && deep && deep.stage === 1) cellDeed(dk);
+  const sfx = au.sfx, v = dview!, say = (s: string, t: number, o: { k?: string; news?: boolean; must?: boolean; now?: boolean; lit?: 'count' | 'bar' | 'colony' } = {}) => v.tell(s, t, o); v.hear(e); const dk = ({ outgrow: 'coleps', neckstuck: 'neck', torefree: 'torefree', kill: 'kills', trophy: 'stentor' } as Partial<Record<string, CellDeedKey>>)[e.k]; if (dk && deep && deep.stage === 1) cellDeed(dk);
   switch (e.k) {
     case 'kill': sfx.eat(5); if (trophyNow) { trophyNow = false; break; } say('You got behind a hunter and ate it. Its insides spill out: eat them.', 3, { k: 'kill' }); break;
     case 'eat': if (Math.random() < 0.35) sfx.eat(Math.floor(Math.random() * 6)); break;
@@ -488,8 +488,8 @@ function deepHappen(e: DeepEv) {
     case 'dying': sfx.die(); say('Your skin burst! A copy of you drifts on, far from here, with half of what it had.', 5, { k: 'dying', news: true, must: true }); break;
     case 'divide': sfx.grow(); if (e.n > 0 && !deepAuto) dview!.split = SPLIT; if (e.stage === 1 && e.n === 0) { deepShow(`<h2>The first mitochondrion</h2><p class="lead">Every complex cell since, yours included, carries its children. Lynn Margulis argued for it for years against nearly everyone, and was right.</p><p class="lead">Next: the cell, 1,800 million years ago.</p><nav><button id="dg-on" class="main">Go on</button></nav>`, (el) => { (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); deepHide(); }; }); } break;
     /* round 58: the way out opens when the colony is big enough (or, alone, at the last division) */
-    case 'opened': if (e.colony && !deepAuto) { v.beatGo('colony', { go: () => { sfx.colony(); say(`A colony of ${e.cells}! A cell of your own kind is coming. Find it and join it: the first sex.`, 5, { k: 'opened', must: true, now: true }); } }); break; } sfx.open(); say(e.colony ? `A colony of ${e.cells}! A cell of your own kind is coming. Find it and join it: the first sex.` : 'Even alone, your line is ready. A cell of your own kind is coming: find it and join it.', 5, { k: 'opened', must: true }); break;
-    case 'purple': if (e.n === 1) say(`One purple bacterium eaten. ${PURPLES - 1} to go.`, 3); break;
+    case 'opened': if (e.colony && !deepAuto) { v.beatGo('colony', { go: () => { sfx.colony(); say(`A colony of ${e.cells}! A cell of your own kind is coming. Find it and join it: the first sex.`, 5, { k: 'opened', must: true, now: true, lit: 'colony' }); } }); break; } sfx.open(); say(e.colony ? `A colony of ${e.cells}! A cell of your own kind is coming. Find it and join it: the first sex.` : 'Even alone, your line is ready. A cell of your own kind is coming: find it and join it.', 5, { k: 'opened', must: true }); break;
+    case 'purple': if (e.n === 1) /* round 75 (R62b, the critic: the counter's "1 of 3" against the banner's "2 to go"): the counter's own words, and the counter lit */ say(`Purple bacteria eaten: ${e.n} of ${PURPLES}.`, 3, { k: 'purple', lit: 'count' }); break;
     case 'gene': sfx.part(); break;
     case 'built': break;
     /* round 59: endosymbiosis is a moment, not a card (DeepView.beat 'sym') */ case 'guest': { const g = e.g, line = { mito: deep && deep.olv('mito') === 1 ? ORG_FILM.mito : 'Another bacterium survives inside: one more mitochondrion.', chloro: 'Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.', spiro: 'A spiral bacterium clings on, wriggling at the cell\'s edge.' }[g]; if (deepAuto) { sfx.part(); say(line, 4, { k: 'guest' + g }); break; } v.beatGo('sym', { g, go: () => { sfx.sym(); say(line, 4.5, { k: 'guest' + g, must: true, now: true }); } }); } break;
@@ -507,7 +507,7 @@ function deepHappen(e: DeepEv) {
     case 'colony': sfx.open(); break; /* round 58: the colony grows on screen and on the division card; no line */
     /* Round 42: the science said at the moment you do it, once each, in a kid's words */
     case 'vacuole': if (e.first && !dview?.beat) say('Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.', 4.5, { k: 'vacuole' }); break;
-    case 'digested': if (e.first) say('Digested. Only now does it feed you: watch the bar.', 4, { k: 'digested' }); break;
+    case 'digested': if (e.first) say('Digested. Only now does it feed you: watch the bar.', 4, { k: 'digested', lit: 'bar' }); break;
     case 'full': break; /* round 58: the help line says it, once (deepdraw cue) */
     case 'loom': say('Something big has noticed you.', 3, { k: 'loom' }); break;
     /* round 48 */ case 'carcass': say('A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.', 5, { k: 'carcass' }); break;

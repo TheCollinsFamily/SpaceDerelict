@@ -666,3 +666,7 @@ Drawn segments are 4 + segs (round 72's six fine grooves vanished at 100 px); gr
 ## Round 74: the build sets the trunk's proportions (2026-12-24)
 
 shapes.ts bodyKind(g): 'shell' (a shell not a coil or cone), 'swim' (lobes or torpedo), 'long' (2+ segments or worm), else 'plain'. bodyAt(g, s) multiplies the drawn height (and draw.ts edge(), so parts follow): long tapers from 38-45% at the tail to full at the head; swim is up to 1.5 at the middle; shell and plain are 1. A shelled body gets a mantle skirt under the shell (0.8 of the shell's width each side, in the body's dye). Every unshelled edited body gets a darker back stroke (darkBack). Drawn only: stats pinned. Round 74's blind AI reader matched the three bodies' pairs and named the grazer, but swapped the hunter and the swimmer: the shapes now differ, but do not yet say which one hunts (it asked for a forward head and mouth on the hunter and visible side fins on the swimmer). R65a open; next is R62b.
+
+## Round 75: a banner and its counter are one thing (2026-12-24)
+
+In the cell stage a line that speaks of a counter is told with lit: 'count' | 'bar' | 'colony' (DeepView.tell, litBy by its words, so a line that waits for a gap is still lit when it shows); the hud frames that counter in gold while the line is up. The purple line says the counter's own words ("Purple bacteria eaten: 1 of 3."). tools/cell75.cjs plays first life and the cell with the pilot and shoots each banner it raises. Page: notes/round-75/index.html.
