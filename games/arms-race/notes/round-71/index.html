@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Round 71: a banner takes the screen; the "+" is the counter's</title>
+<style>body{font:17px/1.5 Georgia,serif;background:#0d1417;color:#e8dcc0;max-width:1240px;margin:0 auto;padding:24px}h1,h2{font-weight:normal}h2{margin-top:2em;border-bottom:1px solid #2c3a3e}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}img{width:100%;border:1px solid #2c3a3e}figcaption{font-size:14px;color:#b8ad94;margin-top:4px}.note{background:#16242a;padding:12px 16px;border-left:3px solid #ffd36e}table{border-collapse:collapse}td,th{border:1px solid #2c3a3e;padding:4px 10px}</style></head><body>
+<h1>Round 71: a banner takes the screen; the "+" is the counter's</h1>
+<p class="note">All pictures come from the running game in a muted headless browser (Sound not heard here). "Before" is the round 70 build (commit 7f025b6e); "after" is this round. No person has judged these.</p>
+
+<h2>1. What showed through the slope banner and the card</h2>
+<p>Round 70 cleared the sea's floating words under a screen. But two other layers are HTML laid over the sea: the species notes at the side (a note for each new kind eaten) and the hint line at the bottom. Neither went away. Worse, a kill made while the banner was up brought a new note in behind it. That is what the walk's slope shot shows. Now a banner or a card clears both at once, with no fade left behind. A note or hint that arrives while one is up waits until the screen is free (up to 10 s), so none is lost. The species book records it either way.</p>
+<p><code>tools/slope71.cjs</code> stages this exact frame in the running game. It eats two new kinds and touches a plant the mouth cannot eat, raises "The slope is giving way", eats two more new kinds under the banner, then opens the Opabiniid card over it. What was on screen, as the tool read it:</p>
+<table><tr><th></th><th>species notes</th><th>hint</th></tr><tr><td>before, banner up</td><td>2</td><td>"Your mouth cannot eat algae…"</td></tr><tr><td>before, card up</td><td>2</td><td>"Your body follows the mouse…"</td></tr><tr><td>after, banner up</td><td>0</td><td>none</td></tr><tr><td>after, card up</td><td>0</td><td>none</td></tr></table>
+<div class="pair"><figure><img src="before-1-banner.jpg"><figcaption>Before: the banner, with two species notes beside it and the hint at the bottom.</figcaption></figure><figure><img src="after-1-banner.jpg"><figcaption>After: the banner, and the animal's own bite number.</figcaption></figure></div>
+<div class="pair"><figure><img src="before-2-card.jpg"><figcaption>Before: the Opabiniid card, with the notes showing through at the top right.</figcaption></figure><figure><img src="after-2-card.jpg"><figcaption>After: only the card.</figcaption></figure></div>
+<p>The walk's own shot is renamed from <code>26-kills</code> to <code>26-slope-card</code>. The walk was rerun after the first half of the fix, so its new shot still shows faint notes. Those came from kills made after the banner was already up, which is the case the second half (waiting) fixes. So the staged pair above is the proof.</p>
+<div class="pair"><figure><img src="before-26-slope-card-walk.jpg"><figcaption>The walk's shot, round 70.</figcaption></figure><figure><img src="after-26-slope-card-walk.jpg"><figcaption>The walk's shot, rerun mid-round (before notes waited). The same notes, from kills under the banner.</figcaption></figure></div>
+
+<h2>2. Each word on its thing, and the "+" matching the counter</h2>
+<p>Round 70's words picture (<code>round70-words.jpg</code> below) was staged. My test fired the words at a point near the animal with nothing there. "not food for you" pointed at empty water because no plant had been touched. "+7.0" was a made-up number, not a meal, so "Eaten in this sea" stayed at 0. In real play "not food for you" is written where the mouth touched the plant (the event carries the plant's place), and a "+" is written where the bite was. One real fault came from that picture: stacking could push a word four lines up and away from its thing. Now it is at most two lines.</p>
+<p>A second fault turned up while checking the "+": it was the food's worth, not what the bite added to the counter. An animal that does not hunt counts each bite 1.2 times, mutations change it, and during the zoom-out a bite adds nothing to the bar. Now the "+" is what the bite actually put on "Eaten in this sea". Measured by <code>tools/slope71.cjs</code>, one big algae bite by a grazer (Kimberella):</p>
+<table><tr><th></th><th>floated</th><th>counter gained</th></tr><tr><td>before (round 70)</td><td>+3.4</td><td>4.08</td></tr><tr><td>after</td><td>+4.3</td><td>4.32 (the float is rounded to one place)</td></tr></table>
+<p>For a hunter the two were already the same (+3 for 3), because a hunter's factor is 1.</p>
+<figure><img src="round70-words.jpg" style="max-width:800px"><figcaption>Round 70's staged words picture, as the stand-in saw it.</figcaption></figure>
+
+<h2>3. This hour's player-facing prompt: R66c, the blank sea cards (narrowed, not fixed)</h2>
+<p>The first open prompt a player meets in the first hour is the sea choice's blank picture cards (R66c). What I found:</p>
+<ul>
+<li>A crossing that is played shows the pictures in its first frame. The crossing tool's frame 006 shows them.</li>
+<li>A fresh page given the walk's exact jump (straight to the fifth sea's choice) shows all three cards and both "came into / leaves it" pictures in under a second. That is the picture on the left below.</li>
+<li>Only the walk's long <code>start</code> page, many screens in, shows them blank, even though each card reports it was drawn (right).</li>
+</ul>
+<p>So it is not a missing file or a slow load. Something builds up over a long session, possibly canvas memory. A player in a long session could hit it, so R66c stays open with this finding. Added meanwhile: from halfway through a sea, the game fetches the next seas' card pictures (background, giants, two animals), so the choice never waits on them.</p>
+<div class="pair"><figure><img src="fresh-page-20-choose-sea.jpg"><figcaption>A fresh page, the walk's exact jump: every picture drawn within 1 s.</figcaption></figure><figure><img src="after-20-choose-sea.jpg"><figcaption>The walk's long page, this round: still blank. Not fixed.</figcaption></figure></div>
+<p>Not done: R70b (pause and settings shots) and R70c (the extinct screen) are walk-tool work, and neither was quick enough to fit. R70d (which ways to start to keep) is yours to decide.</p>
+<h2>Checks</h2>
+<p>Typecheck passed. <code>npm test</code>: 195 of 195. No page errors in any run. Not published to the tablets and no desktop build. The heartbeat question is still open for you.</p>
+</body></html>

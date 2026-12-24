@@ -450,7 +450,7 @@ export class Scene {
   text(x: number, y: number, text: string, color: string) { if ((this.sea?.crossT ?? 0) > 0) return; const n = /^\+(\d+(?:\.\d+)?)$/.exec(text);
     for (const f of this.fx) { if (f.kind !== 'text' || f.t > f.max * 0.7 || Math.hypot(f.x - x, f.y - y) > (n ? 90 : 220)) continue; const m = n && /^\+(\d+(?:\.\d+)?)$/.exec(f.text ?? '');
       if (m) { const v = +m[1] + +n![1]; f.text = '+' + (v >= 10 ? Math.round(v) : v.toFixed(1)); f.t = Math.min(f.t, 0.25); return; } if (!n && f.text === text) return; }
-    /* different words that would land on each other stack, one line above */ for (let i = 0; i < 4 && this.fx.some((f) => f.kind === 'text' && Math.abs(f.x - x) < 110 && Math.abs(f.y - y) < 20); i++) y -= 22;
+    /* different words that would land on each other stack, one line above */ for (let i = 0; i < 2 /* round 71: two lines at most, so a word stays by the thing it is about */ && this.fx.some((f) => f.kind === 'text' && Math.abs(f.x - x) < 110 && Math.abs(f.y - y) < 20); i++) y -= 22;
     this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: 1.1, color, kind: 'text', text }); }
 
   draw(s: Sim, dt: number, o: { still?: boolean } = {}) {
