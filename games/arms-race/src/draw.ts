@@ -444,7 +444,14 @@ export class Scene {
     c.save(); for (const p of go) { const d = hypot(p.x - me.x, p.y - me.y), a = atan2(p.y - me.y, p.x - me.x), n = min(26, floor(d / 34)); for (let i = 1; i < n; i++) { const u = (i + (1 - (this.now * 0.9) % 1)) / n, q = u * min(d, 900), w = sin(u * 9 + this.now * 1.2 + p.x * 0.01) * 24 * u; c.globalAlpha = 0.34 * (1 - d / R * 0.6) * sin(min(1, u * 1.2) * PI); const r = 13 + 9 * sin(i * 1.7); c.drawImage(puff('#e0263a'), me.x + cos(a) * q - sin(a) * w - r, me.y + sin(a) * q + cos(a) * w - r, r * 2, r * 2); } } c.restore(); void dt;
   }
   ring(x: number, y: number, r: number, color: string) { this.fx.push({ x, y, vx: 0, vy: 0, r, t: 0, max: 0.5, color, kind: 'ring' }); }
-  text(x: number, y: number, text: string, color: string) { this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: 1.1, color, kind: 'text', text }); }
+  /** Round 70 (the critic: "the game keeps writing on top of itself ... '+1.4' floating numbers, 'not food for you' labels ... stack over the
+   *  animal and over each other"): a number lands on one already rising near it and they become one sum; the same words within reach are
+   *  not written twice; and nothing floats up while you outgrow a sea (its banner and your sizes are the words then). */
+  text(x: number, y: number, text: string, color: string) { if ((this.sea?.crossT ?? 0) > 0) return; const n = /^\+(\d+(?:\.\d+)?)$/.exec(text);
+    for (const f of this.fx) { if (f.kind !== 'text' || f.t > f.max * 0.7 || Math.hypot(f.x - x, f.y - y) > (n ? 90 : 220)) continue; const m = n && /^\+(\d+(?:\.\d+)?)$/.exec(f.text ?? '');
+      if (m) { const v = +m[1] + +n![1]; f.text = '+' + (v >= 10 ? Math.round(v) : v.toFixed(1)); f.t = Math.min(f.t, 0.25); return; } if (!n && f.text === text) return; }
+    /* different words that would land on each other stack, one line above */ for (let i = 0; i < 4 && this.fx.some((f) => f.kind === 'text' && Math.abs(f.x - x) < 110 && Math.abs(f.y - y) < 20); i++) y -= 22;
+    this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: 1.1, color, kind: 'text', text }); }
 
   draw(s: Sim, dt: number, o: { still?: boolean } = {}) {
     const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = s.T; /* In an ice wave the camera pulls back, so the ice above and the dead water below are both on screen: you see the trap close. */ const crossing = !!s.fork && s.deadT <= 0; this.pull += ((crossing ? 0.6 : s.ice && !s.ice.calm ? 0.72 : 1) - this.pull) * min(1, dt * (crossing ? 1.6 : 0.7)); const mag = this.mag * this.pull; this.z = H / VIEW_H * mag; const z = this.z;
@@ -662,13 +669,13 @@ export class Scene {
   /** An animal you built, as it feels now. */
   /** Outgrowing a sea (round 32): a pale ghost of you as you hatched swims under you, each named with its size, so the growth is seen. */
   grew(s: Sim) {
-    const me = s.me, c = this.c, t = clamp((2.6 - s.crossT) / 0.9, 0, 1); if (t <= 0) return;
+    const me = s.me, c = this.c, t = clamp((2.6 - s.crossT) / 0.9, 0, 1); if (t <= 0) return; /* round 70: the words in the air when you outgrew the sea go, so the banner and your sizes are the only words */ if (this.fx.some((f) => f.kind === 'text')) this.fx = this.fx.filter((f) => f.kind !== 'text');
     const L = 100 * s.bulk, small = straight(s.mark?.before ?? me.g, 0, 0, L, this.now * 4), w = L * me.g.len, x = me.x - w / 2, y = me.y + me.len * 0.75 + 30;
     const sz = (cm: number) => cm < 1 ? `${(cm * 10).toFixed(1)} mm` : cm < 10 ? `${cm.toFixed(1)} cm` : `${Math.round(cm)} cm`;
     c.save(); c.globalAlpha = 0.6 * t; c.translate(x - small.spine[0].x + w, y - small.spine[0].y); c.filter = 'brightness(1.2)'; drawBody(c, small, s.tier); c.restore();
     c.save(); c.globalAlpha = t; c.textAlign = 'left'; c.shadowColor = '#000'; c.shadowBlur = 8; c.fillStyle = '#f0e4c8'; const z = this.z, f = Math.round(15 / z * 1.6);
     c.font = `${f}px Georgia, serif`; c.fillText('when you hatched: ' + sz(TIERS[s.tier].cm * s.bulk * me.g.len), me.x + w / 2 + 30, y + 0.35 * f);
-    /* Round 38: what the sea chose, on the animal that carries it. */ const ch = s.mark?.changes ?? []; if (ch.length) { c.fillStyle = '#ffd36e'; c.font = `600 ${Math.round(f * 1.05)}px Georgia, serif`; c.fillText('the ones that lived: ' + ch.map((q) => q.short).join(', '), me.x - w / 2, me.y - me.len * 0.7 - f); }
+    /* Round 38: what the sea chose, on the animal that carries it. Round 70: not any more: the banner's own line says it, and the two sat on each other ("the ones that lived: now blue" across "It left its mark on your line") */ const ch: { short: string }[] = []; if (ch.length) { c.fillStyle = '#ffd36e'; c.font = `600 ${Math.round(f * 1.05)}px Georgia, serif`; c.fillText('the ones that lived: ' + ch.map((q) => q.short).join(', '), me.x - w / 2, me.y - me.len * 0.7 - f); }
     c.font = `bold ${Math.round(f * 1.25)}px Georgia, serif`; c.fillStyle = '#ffe08a'; c.fillText('you now: ' + sz(s.cm() * me.g.len), me.x + me.len * 0.55 + 30, me.y + 0.4 * f); c.restore();
   }
   kin(b: Body, tier: number, look?: ReadonlySet<string>) {

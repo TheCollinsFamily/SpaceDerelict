@@ -134,6 +134,17 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - [x] **R67b. The walk's end screens come from a played run** (round 69: tools/walk.cjs parts line + linerun: the bot plays a fresh free line through the shore to the last sea, and a counted gentle run to its grave; the jumped games no longer save 40-cambrian-end, 43-end or 65-won) (round 67: the zeros the round 62 and 66 critics saw are true counts of a game
   the walk jumps straight to the last sea, s.tier = 10; the game saves and counts kills, deaths and time. A real won run must make 40-cambrian-end,
   43-end and 65-won, or the walk plays the seas fast with the bot first, so the pictures show numbers a player can get.)
+- [x] round 70 **R70a. The game writes on top of itself** (round 70's critic, an AI reader, their words: "The game keeps writing on top of
+  itself. Big serif captions, '+1.4' floating numbers, 'not food for you' labels and the last screen's leftover text all stack over the
+  animal and over each other ... Old text from the sea also shows through every overlay." Done: any screen over the sea clears its floating
+  words; numbers landing near each other become one sum; the same words are not written twice within reach; nothing floats up while you
+  outgrow a sea; the crossing's "the ones that lived" label is gone (the banner says it).)
+- [ ] **R70b. Pause and Settings shots show only the sea** (round 70's critic: "31-pause.jpg and 32-settings.jpg show only the sea, with no
+  pause or settings menu on screen. Did the menu break?") Check whether the walk shoots before the menu opens or the menu is broken.
+- [ ] **R70c. The extinct screen's numbers** (round 70's critic: "62-extinct.jpg says '4 s swimming, 1 animals killed' after 5 seas ... I don't
+  trust these numbers.") The walk kills a jumped game four times; make it a played counted run that dies, as R67b did for the wins.
+- [ ] **R70d. Which one is the game?** (round 70's critic: "Campaign, First life, The cell, The Cambrian, then Extinction or Endless, then
+  Easy/Normal/Hard ... I can't tell which one is 'the game'.") Needs his say before anything is cut; show the start screens side by side.
 - [ ] **R66c. No blank sea cards** (round 66's critic): "In 20-choose-sea all three cards are blank teal boxes ... 42-into-the-ordovician
   cuts off at Parts you lack: with nothing under it." (The Deck shot of the same screen has pictures: a load-order or timing gap.)
 - [ ] (R65a below: round 66's critic named the bodies again, unprompted, as its refund reason: "My creature looks like a collage ...
@@ -415,3 +426,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
   is ringed where it sits while the narrator is on it; a built organelle's name moved to the top right. Shot before and after at 1600 x 900
   and 1280 x 800 (tools/moment68.cjs). npm test. Page: notes/round-68/index.html. Not published to tablets.
 - Round 69 (Dec 24 2026): R67b built (end screens from bot-played lines). The swallowed mitochondrion's moment: the two drawn bacteria fade once divided, and the one in its place in the cell glows with a solid ring. Round 68's "next part" card was queued by the test: said so on its page, reshot with a part really earned. npm test. Page: notes/round-69/index.html. Not published to tablets.
+- Round 70 (Dec 24 2026, critic hour): the sea's floating words no longer freeze behind end screens (or any screen); the cell's caption is a near-solid band with a gold rule, at full strength until its last 0.3 s, stays up as long as the line takes to say, and the moment's rays keep out of it; walk end shots named per run (the counted run had overwritten the free one). Critic C (an AI reader) on a fresh walk: top problem "the game keeps writing on top of itself", built (R70a). R70b-d queued. npm test. Page: notes/round-70/index.html. Not published to tablets.

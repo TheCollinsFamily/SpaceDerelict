@@ -646,3 +646,7 @@ In the cell stage the narrator's caption (DeepView say) is a lower third: smalle
 ## Round 69: end screens from played runs, the earned mitochondrion stands out (2026-12-24)
 
 The walk's end screens (40-cambrian-end, 43-end, 65-won) are shot from games the bot played from the first egg (walk.cjs parts line and linerun), so their numbers are ones a player can get. In a swallowed organelle's moment, once the bacterium has divided its two drawn copies fade (0.7 s), and the organelle in its place in the cell gets a warm glow, a solid ring and two rings running out while the narrator is on it. Page: notes/round-69/index.html.
+
+## Round 70: one set of words at a time (2026-12-24)
+
+The sea's floating words (Scene.text) are cleared whenever any screen comes up over the sea (show(m) with m other than play): the sea stops under a screen, so they froze behind it. A floating "+n" that lands within 90 px of one still rising adds to it and becomes one sum; the same words within 220 px are not written twice; nothing floats up while you outgrow a sea (crossT), and the crossing no longer writes "the ones that lived" (the banner's subtitle says it). In the cell stage the narrator's caption is a near-solid band with a thin gold rule, full strength until its last 0.3 s, up for as long as it takes to say (1 s + words / 2.6), and the swallowed organelle's rays stop above it. Page: notes/round-70/index.html.

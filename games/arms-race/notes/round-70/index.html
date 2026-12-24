@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Round 70: one set of words at a time</title>
+<style>body{font:17px/1.5 Georgia,serif;background:#0d1417;color:#e8dcc0;max-width:1240px;margin:0 auto;padding:24px}h1,h2{font-weight:normal}h2{margin-top:2em;border-bottom:1px solid #2c3a3e}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}img{width:100%;border:1px solid #2c3a3e}figcaption{font-size:14px;color:#b8ad94;margin-top:4px}.note{background:#16242a;padding:12px 16px;border-left:3px solid #ffd36e}blockquote{border-left:3px solid #6a7a7e;margin:0;padding:4px 14px;color:#cfc4aa}</style></head><body>
+<h1>Round 70: one set of words at a time</h1>
+<p class="note">Critic hour. All pictures come from the rebuilt game in a muted headless browser (Sound not heard here). The critic is an AI reader, not a player, and no person has judged any of this yet.</p>
+
+<h2>1. Old sea words showed through the end screen</h2>
+<p>The sea stops behind a screen, so its floating words froze there ("not food for you", "riding it 3 of 5"). Now they are cleared whenever any screen comes up over the sea. The before shots are round 69's. The after shots are this round's walk, a new game with its own numbers.</p>
+<div class="pair"><figure><img src="before-40-cambrian-end.jpg"><figcaption>Before (round 69, the free line): "not food for you" and "riding it 3 of 5" behind the timeline and the numbers.</figcaption></figure><figure><img src="after-40-cambrian-end.jpg"><figcaption>After (round 70's fresh walk, the free line at the shore): nothing from the sea behind it. This run unlocked a set of parts there, and its card ("Blood nose") is up over the screen, as a player would see it. An earlier walk this round shot the same screen without a card: 948 killed, 8 deaths, 24 min, also clean behind.</figcaption></figure></div>
+<div class="pair"><figure><img src="before-40-cambrian-end-counted.jpg"><figcaption>Before (round 69's counted run at the shore): "+2.3", "caught unawares", "stolen: camera eye" behind the line.</figcaption></figure><figure><img src="after-40-cambrian-end-counted.jpg"><figcaption>After (round 70's counted run at the shore): clean behind. This run unlocked a set of parts at the shore, and its card ("Live current") is up over the screen, as a player would see it.</figcaption></figure></div>
+
+<h2>2. Which run each number came from</h2>
+<p>Round 69's report said "2153 killed, 15 deaths, 52 min". The shore screen the stand-in looked at says 1139 / 10 / 30 min. Both are real and come from the <b>same free line</b> (walk part <code>line</code>): 1139 / 10 / 30 min is that game at the shore, and 2153 / 15 / 52 min is the same game later, at the last sea (round 69's 43-end). The won screen (2498 killed, 26 min) is a <b>different game</b>, the counted run (part <code>linerun</code>). The round 69 page now says which run made each screen. No numbers were changed. One more fault turned up and is fixed: both runs saved their shore screen under the same name, so the counted run overwrote the free one. The counted run's is now <code>40-cambrian-end-counted</code>.</p>
+
+<h2>3. The narrator's caption reads at a glance</h2>
+<p>The caption sits on a near-solid band with a thin gold rule. It stays at full strength until its last 0.3 s; it used to spend its last second fading, which is when round 69's shot caught it. It also stays up as long as the line takes to say: about 2.6 words a second plus a second. This 29-word line used to get 4 s. The moment's rays now stop above the band.</p>
+<div class="pair"><figure><img src="before-desk-caption.jpg"><figcaption>Before, desktop: dim grey over the sea, with rays crossing it.</figcaption></figure><figure><img src="after-desk-1-moment.jpg"><figcaption>After, desktop, the same moment.</figcaption></figure></div>
+<div class="pair"><figure><img src="before-tab-caption.jpg"><figcaption>Before, tablet size (1280 × 800).</figcaption></figure><figure><img src="after-tab-1-moment.jpg"><figcaption>After, tablet size.</figcaption></figure></div>
+<div class="pair"><figure><img src="after-desk-1b-after-moment.jpg"><figcaption>After the moment ends, the caption is still up while the line is said (desktop).</figcaption></figure><figure><img src="after-tab-1b-after-moment.jpg"><figcaption>The same at tablet size.</figcaption></figure></div>
+
+<h2>4. The critic (Critic C, an AI reader) and its top problem</h2>
+<p>A fresh subagent saw only this round's screenshots (about 70 at 1600 × 900, the Deck screens, 15 crossing frames) and the Steam page text. Its top problem, in its words:</p>
+<blockquote>"The game keeps writing on top of itself. Big serif captions, '+1.4' floating numbers, 'not food for you' labels and the last screen's leftover text all stack over the animal and over each other ... Old text from the sea also shows through every overlay: 'the ones that lived: now blue' sits behind 'Where now?', and 'The slope is giving way' shows through the Opabiniid card."</blockquote>
+<p>What was built:</p>
+<ul>
+<li>Any screen or card over the sea clears the sea's floating words. A new-body or new-part card also takes down the banner behind it.</li>
+<li>A "+n" landing near one still rising adds to it, so one number shows instead of five. The same words are not written twice close together. Different words that would land on each other stack one line apart.</li>
+<li>While you outgrow a sea, the words already in the air go and no new ones float up. The banner and your two sizes are the only words then. The crossing's "the ones that lived: now blue" label is gone, because the banner's own line says it.</li>
+</ul>
+<div class="pair"><figure><img src="before-L05-crossing.jpg"><figcaption>Before (what the critic saw, a played crossing): "the ones that lived" across the banner's line; "+1.4" five times, "not food for you" and "in full flow" on the animal.</figcaption></figure><figure><img src="after-words.jpg"><figcaption>After, the same bursts fired at the animal at once in the running game (<code>tools/words70.cjs</code>): five "+1.4" and two "+2.8" became one "+7.0", three "not food for you" became one, and "caught unawares" sits on its own line. 9 bursts, 3 words in the air.</figcaption></figure></div>
+<div class="pair"><figure><img src="before-crossing-004-play.jpg"><figcaption>Before, the crossing tool's frame: "the ones that lived: now blue" under the banner, and a species card beside it.</figcaption></figure><figure><img src="after-crossing-004-play.jpg"><figcaption>After: the banner, "you now" and "when you hatched", and nothing else.</figcaption></figure></div>
+<div class="pair"><figure><img src="before-26-kills.jpg"><figcaption>Before: "The slope is giving way" showing through the Opabiniid card. The after walk's shot of this moment missed the card (timing), so there is no matching after picture; the fix is that opening a card now takes down the banner.</figcaption></figure><figure><img src="before-L09-crossing.jpg"><figcaption>Before, a late crossing from the walk the critic saw. (A walk earlier this round, after the first part of the fix, still had "caught unawares", "+8.5" and "not food for you" piled on the animal at this crossing; that is why words already in the air are now cleared when the crossing begins.) The last walk's line was in the editor at its crossing shots, so they are not shown as after pictures.</figcaption></figure></div>
+<p>The critic's other points are queued in <code>C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md</code>:</p>
+<ul>
+<li>R70b: the pause and settings shots show only the sea.</li>
+<li>R70c: the extinct screen's "4 s, 1 killed" comes from a jumped game.</li>
+<li>R70d: too many ways to start. Cutting any needs your say.</li>
+</ul>
+<p>The blank sea cards are already R66c. The walk's <code>start</code> part stopped once on a click; it passed when run again alone.</p>
+<h2>Checks</h2>
+<p>Typecheck passed. <code>npm test</code>: 195 of 195. No page errors in the walks, reshoots or word check. Not published to the tablets and no desktop build. The heartbeat question is still open for you.</p>
+</body></html>

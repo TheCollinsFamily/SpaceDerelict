@@ -34,7 +34,7 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
       if (s === 'age') { await ev(() => document.getElementById('ag-go').click()); await p.waitForTimeout(300); continue; }
       if (s === 'ask') { await ev(() => document.getElementById('a-no').click()); continue; }
       if (s === 'draft') { await ev(() => document.querySelector('.pick')?.click()); continue; }
-      if (s === 'end') { await p.waitForTimeout(1500); const last = await ev(() => document.getElementById('e-head').textContent !== 'The shore'); await shot(last ? '43-end' : '40-cambrian-end'); if (last) break; await ev(() => document.getElementById('e-on').click()); await p.waitForTimeout(600); continue; }
+      if (s === 'end') { await p.waitForTimeout(1500); const last = await ev(() => document.getElementById('e-head').textContent !== 'The shore'); await shot((last ? '43-end' : '40-cambrian-end') + (counted ? '-counted' : '')); /* round 70: the counted run's shore had overwritten the free line's */ if (last) break; await ev(() => document.getElementById('e-on').click()); await p.waitForTimeout(600); continue; }
       if (s === 'grave') { await p.waitForTimeout(3000); const won = await ev(() => armsrace.meta.wins > 0); await shot(won ? '65-won' : '62-extinct-played'); break; }
       if (s !== 'play') { await ev(() => armsrace.show('play')); }
       if (now.tier >= 10 && now.time > 60 * 120) break;
