@@ -75,15 +75,19 @@ const PATCH = new Set(['p_pigment_0', 'p_pigment_1', 'p_lateral', 'p_lateral_1',
 const trunkOf = (b: string) => (TRUNKS as Record<string, number[]>)[b];
 function paintedSkin(g: Genome, outline: HTMLImageElement): HTMLCanvasElement | null {
   const b = began(g).beast, i = pic('a_' + b), f = trunkOf(b); if (!i || !f) return null; const W = i.naturalWidth, H = i.naturalHeight, r = { x: f[0] * W, y: f[1] * H, w: f[2] * W, h: f[3] * H }, w = outline.naturalWidth, h = outline.naturalHeight;
-  return make('painted' + b + g.plan + g.hue, w, h, (c) => {
-    if (g.hue) c.filter = `hue-rotate(${g.hue}deg)`; c.drawImage(i, r.x, r.y, r.w, r.h, 0, 0, w, h); c.filter = 'none';
-    // round: darker toward the back and the belly, a soft light along the back, as the painting's own light falls (from above)
-    const sh = c.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(20,30,40,.55)'); sh.addColorStop(0.22, 'rgba(20,30,40,0)'); sh.addColorStop(0.72, 'rgba(20,30,40,0)'); sh.addColorStop(1, 'rgba(10,15,25,.7)'); c.fillStyle = sh; c.fillRect(0, 0, w, h);
-    c.globalCompositeOperation = 'soft-light'; const hi = c.createLinearGradient(0, 0, 0, h); hi.addColorStop(0.12, 'rgba(255,250,235,.55)'); hi.addColorStop(0.4, 'rgba(255,250,235,0)'); c.fillStyle = hi; c.fillRect(0, 0, w, h);
-    // the ends darken a little, so the snout and tail ends read as round and not cut
-    c.globalCompositeOperation = 'source-over'; const en = c.createLinearGradient(0, 0, w, 0); en.addColorStop(0, 'rgba(15,20,30,.45)'); en.addColorStop(0.1, 'rgba(15,20,30,0)'); en.addColorStop(0.9, 'rgba(15,20,30,0)'); en.addColorStop(1, 'rgba(15,20,30,.45)'); c.fillStyle = en; c.fillRect(0, 0, w, h);
-    // the outline: the plan skin's own shape, its edge pulled in a little (the old skins carry a baked blue rim light there)
-    c.globalCompositeOperation = 'destination-in'; c.filter = 'blur(1.5px)'; c.drawImage(outline, w * 0.008, h * 0.03, w * 0.984, h * 0.94); c.filter = 'none';
+  /* Round 63 (Dec 24 2026, on round 62's version: "still a symmetric pale-blue lozenge with a hard white highlight along the top ... the
+   * even edge-to-edge shading"): no light or shade of ours at all, only the painting's own; and the band is the body's whole depth, its own
+   * soft, uneven, see-through edge kept (its alpha), so the body's edge is the painting's edge. The outline only trims what would spill past
+   * the body's shape, softly. */
+  return make('painted63e' + b + g.plan + g.hue, w, h, (c) => {
+    const hue = g.hue ? `hue-rotate(${g.hue}deg) ` : '';
+    c.filter = hue + 'saturate(.92)'; c.drawImage(i, r.x, r.y, r.w, r.h, 0, 0, w, h);
+    /* matte: the painting's thin wet highlights, stretched three times their size on a bigger body, read as chrome (a fresh eye: "a bright
+     * specular highlight on every segment, like chrome or a toy"). Each pixel keeps the darker of itself and a softened copy: a thin bright
+     * streak goes, broad shapes and the painting's texture stay. */
+    c.globalCompositeOperation = 'darken'; c.filter = hue + 'saturate(.92) blur(' + Math.round(h * 0.035) + 'px)'; c.drawImage(i, r.x, r.y, r.w, r.h, 0, 0, w, h); c.filter = 'none';
+    /* the outline, drawn half again as tall, only tapers the two ends: the top and the belly are the painting's own uneven edge, not the plan's smooth curve (a fresh eye on the clipped one: "a clean vector outline") */
+    c.globalCompositeOperation = 'destination-in'; c.filter = 'blur(4px)'; c.drawImage(outline, 0, -h * 0.25, w, h * 1.5); c.filter = 'none';
   });
 }
 function skinPic(g: Genome): HTMLCanvasElement | null { const n = 'b_' + (SKIN[g.skin ?? ''] ? g.skin : g.plan), i = pic(n); if (!i) return null; const over = g.cover ? pic('b_c' + g.cover) : null;

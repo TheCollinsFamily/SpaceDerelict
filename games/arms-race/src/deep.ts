@@ -125,6 +125,10 @@ export const ROADS: Record<RoadKey, { name: string; why: string; line: string; s
   armour: { name: 'The armoured road', why: 'A wall, and no chloroplasts: a cell that guards itself.', line: 'Your line keeps a hard outside: shells, plates and folded armour.', science: 'No animal cell has a wall, but animals learnt the same trick again with whole layers of cells: the shells of trilobites and snails are made by soft cells underneath, laying down chalk and chitin.', plans: ['trilo', 'mandi', 'moll'] },
   garden: { name: 'The garden road', why: 'A wall and chloroplasts: a cell that lives on light.', line: 'Your line grazes the light\'s green, or carries algae inside it.', science: 'Animals cannot make chloroplasts, but some keep algae inside them and live on their sugar: corals, giant clams, the sea slug Elysia, and the worm Convoluta, which is green all over and never eats as an adult.', plans: ['moll', 'chord', 'lobo'] },
 };
+/** Round 63 (R62a, a fresh critic: "Playing the 'intended' campaign leaves me four animals to pick from"): the cell's road is a gift, never a gate. Every
+ *  first animal stays open; one on your road starts with this much more DNA to spend. */
+export const ROAD_GIFT = 40;
+export const onRoad = (rk: RoadKey, plan: string) => ROADS[rk].plans.includes(plan);
 export const STAGES = [
   { title: 'First life', ma: 4000, where: 'A warm pore in a vent chimney, by one idea of it', need: [40, 56, 72], line: 'Nobody knows how life began. This is one guess, and the game tells you where it guesses.' },
   { title: 'The cell', ma: 1800, where: 'Shallow water over the microbial mats', need: [55, 66, 78, 90], line: 'The cells here are modern stand-ins. Fossil cells this old show little more than outlines.' },
@@ -664,7 +668,7 @@ export class Deep {
     // Something eaten that stays.
     /* round 58: a spirochete may stay (a guess, and the game says so); a blue-green bacterium stays as your first chloroplast only in a walled cell (Collins: "chloroplast upgrade should only happen when you have cell walls"); more mitochondria and chloroplasts come by their own dividing (Deep.build) */
     if (this.stage === 1 && t.k === 'spiro' && random() < 0.1 && !this.guests.includes('spiro')) { this.guests.push('spiro'); this.evs.push({ k: 'guest', g: 'spiro' }); }
-    /* Dec 23 2026: a cell with no mitochondrion yet keeps the first purple bacterium it swallows: its first mitochondrion */ if (this.stage === 1 && t.k === 'purple' && !this.olv('mito')) { this.guests.push('mito'); if (this.symAt < 0) this.symAt = this.time; this.evs.push({ k: 'guest', g: 'mito' }); }
+    /* Dec 23 2026: a cell with no mitochondrion yet keeps the first purple bacterium it swallows: its first mitochondrion */ if (this.stage === 1 && t.k === 'purple' && !this.olv('mito')) { this.guests.push('mito'); /* round 63: not symAt, which is the first chloroplast's time for the end card */ this.evs.push({ k: 'guest', g: 'mito' }); }
     if (this.stage === 1 && t.k === 'blue' && !this.olv('chloro')) { if (this.has.has('shell')) { this.guests.push('chloro'); if (this.symAt < 0) this.symAt = this.time; this.evs.push({ k: 'guest', g: 'chloro' }); } else this.evs.push({ k: 'nochloro', x: t.x, y: t.y }); }
   }
   /** Round 42: is there a food vacuole for this? A new bag if you hold fewer than DIGEST.cap, or the newest bag if it is still taking the same food. */

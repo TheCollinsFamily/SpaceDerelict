@@ -117,10 +117,14 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - [x] **F1. The blind march** (Collins picked it, Dec 21 2026). Built out of hours: `src/march.ts`, `tests/march.test.ts`, `tools/march.cjs`.
   Ampyx lines walk the Fezouata floor nose to tail; a bite breaks the line there, it scatters and forms again on the floor.
 
-- [ ] **R62a. The cell does not punish the campaign** (round 62's critic, their words: "After the cell stage, 90-deep-21 greys out every
+- [x] **R62a. The cell does not punish the campaign** (done round 63: every start open, the road's lit with +40 DNA; 3-4 of 27 open became 9 of 27) (round 62's critic, their words: "After the cell stage, 90-deep-21 greys out every
   herbivore and almost every omnivore with 'Not on your cell's road' ... Playing the 'intended' campaign leaves me four animals to pick
   from.") "Play the campaign through the cell into the Cambrian start screen. Count the animals you can pick against a fresh start. The
   cell's road should add a gift or a lean, never take most of the grid away: build that, and show the road on the screen as a gift."
+- [ ] **R63a. A skin painted for the first body** (round 63: three blind fresh readers still score the edited Protohertzina 1-1.5 of 5,
+  "glossy toy"; its painting is a pale, see-through animal a fifth as deep as the body it is stretched over). "Paint one body skin per
+  plan in the hand of the animals' paintings (RFab image, the plan's own outline as the reference), use it where the first animal's
+  painting is too thin to stretch, and show it to a fresh reader beside the original in the sea until it scores 3 or more."
 - [ ] **R62b. The cell stage says what is on screen** (round 62's critic): first life's counter "2 of 3" against the banner "2 to go"; banners
   naming a Didinium or Coleps that is not in view; the gene list's dots not counting down after a part is taken; the division screen's
   "building stuff" beside DNA with no dot filling, and "Tap" on a PC. "Take the cell walk's screenshots and fix each line or meter that
@@ -358,3 +362,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
   girth untouched (they are stats). Start screen caption "It keeps its own skin." Editor at 1007 x 602: the suggested builds keep one row.
   Round 61's narrator lines checked: decoded and measured, all 22 heard back by speech to text to their last words, and the ER film
   played to its end in the running game. Page: notes/round-62/index.html. The critic's other points are R62a-d above.
+- Round 63 (Dec 24 2026): R62a built: the cell's road is a gift, never a gate (every first animal open; the road's lit, +40 DNA). Round 62
+  corrected: the edited Protohertzina still reads glossy to fresh eyes (highlight and shading removed, painting's own edge kept; trilobite and
+  radiodont now 3-3.5 of 5; R63a above); the tablet numbers are the pilot bot, not a child, and 144 runs each give 11 lost (new start) vs
+  22 (round 61) vs 10 (before round 61). Hatch unreachable at 1007x602 fixed. Page: notes/round-63/index.html. Not published to tablets.

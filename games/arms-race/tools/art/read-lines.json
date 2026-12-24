@@ -24,10 +24,10 @@
   "from": "walk#",
   "spoken": "1,800 million years ago: a true cell, a nucleus and a mitochondrion inside."
  },
- "* * * pick your first animal: the ones on your road are lit": {
-  "say": "* * * Pick your first animal: the ones on your road are lit.",
+ "* * * pick any first animal": {
+  "say": "* * * Pick any first animal.",
   "from": "pattern",
-  "spoken": "Pick your first animal. The ones on your road are lit."
+  "spoken": "Pick any first animal."
  },
  "* * *call a mate (*) to put it on": {
   "say": "* * *Call a mate (*) to put it on.",
@@ -243,11 +243,6 @@
   "say": "*, one idea of how it began",
   "from": "pattern",
   "spoken": "One idea of how it began."
- },
- "*: * the animals on it are lit": {
-  "say": "*: * The animals on it are lit.",
-  "from": "pattern",
-  "spoken": "The animals on this road are lit."
  },
  "*: *, so * dna back": {
   "say": "*: *, so * DNA back",
@@ -3949,11 +3944,6 @@
   "from": "src",
   "spoken": "Not met yet"
  },
- "not on your cell's road": {
-  "say": "Not on your cell's road",
-  "from": "src",
-  "spoken": "Not on your cell's road"
- },
  "not one burst": {
   "say": "Not one burst",
   "from": "src",
@@ -5568,6 +5558,11 @@
   "say": "The nucleus holds your genes: the plans for everything the cell makes.",
   "from": "src",
   "spoken": "The nucleus holds your genes: the plans for everything the cell makes."
+ },
+ "the ones on your road are lit, and bring a gift: * more dna to spend": {
+  "say": "The ones on your road are lit, and bring a gift: * more DNA to spend.",
+  "from": "pattern",
+  "spoken": "The ones on your road are lit, and they bring a gift: more DNA to spend."
  },
  "the ones that suited this sea grew up and had babies": {
   "say": "The ones that suited this sea grew up and had babies.",
@@ -7783,6 +7778,11 @@
   "say": "Your own brothers and sisters.",
   "from": "src",
   "spoken": "Your own brothers and sisters."
+ },
+ "your road's gift: +* dna": {
+  "say": "Your road's gift: +* DNA",
+  "from": "pattern",
+  "spoken": "Your road's gift: some extra DNA."
  },
  "your sister": {
   "say": "Your sister",

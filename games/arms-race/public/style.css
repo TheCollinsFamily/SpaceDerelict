@@ -420,3 +420,10 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
 
 /* Round 62: at tablet size (1007 x 602) the space between the side panels is ~175 px and the suggested builds stacked one a line over the body: one row, as many as fit */
 @media (max-width: 1280px) { #ed-kits { max-height: 2.9em; overflow: hidden; align-content: flex-start; } }
+/* Round 63 (R62a): the cell's road is a gift. Its animals are lit with a gold edge and a gift line; every other animal is open as usual. */
+.plan.onroad { border-color: rgba(255, 214, 110, .8); box-shadow: 0 0 0 1px rgba(255, 214, 110, .45), 0 0 14px rgba(255, 214, 110, .22); }
+.plan .gift { display: block; color: #ffd66e; font-size: .78em; font-weight: 600; }
+#s-who .roadgift { margin: .4em 0; padding: .45em .7em; border-radius: 8px; border: 1px solid rgba(255, 214, 110, .55); background: rgba(255, 214, 110, .08); }
+#s-who .roadgift b { color: #ffd66e; } #s-who .roadgift p { margin: .2em 0 0; font-size: .9em; }
+/* Round 63: below 1000 px wide the picker already scrolls; on a short wide screen (a 1007x602 tablet window) it did not, and Hatch sat under the bottom edge with no way to reach it (round 62 too). */
+@media (max-height: 760px) { .pickup { max-height: 96vh; overflow-y: auto; } }

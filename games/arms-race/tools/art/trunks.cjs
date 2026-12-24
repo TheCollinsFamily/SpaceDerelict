@@ -14,10 +14,15 @@ const { STARTS } = require(path.join(G, 'dist-test', 'data-trunks.cjs'));
   for (const b of [...new Set(STARTS.map((s) => s.beast))]) {
     const f = path.join(ART, 'a_' + b + '.webp'); if (!fs.existsSync(f)) { console.log('no picture', b); continue; }
     const { data, info } = await sharp(f).ensureAlpha().raw().toBuffer({ resolveWithObject: true }), W = info.width, H = info.height, A = (x, y) => data[(y * W + x) * 4 + 3];
-    let top = 0, bot = H, cols = 0;
-    for (let x = Math.floor(W * 0.32); x <= Math.floor(W * 0.68); x += Math.max(1, Math.floor(W / 60))) { let t = -1, e = -1; for (let y = 0; y < H; y++) if (A(x, y) > 230) { if (t < 0) t = y; e = y; } if (t < 0) continue; cols++; top = Math.max(top, t); bot = Math.min(bot, e); }
-    if (cols < 4 || bot - top < H * 0.08) { console.log('no solid trunk', b, top, bot); continue; }
-    const m = (bot - top) * 0.12, r = [0.26, (top + m) / H, 0.48, (bot - top - 2 * m) / H].map((v) => Math.round(v * 1000) / 1000);
+    // Round 63: the whole depth of the body, its own soft edge included (not only the solid core: that made an even capsule). For each
+    // column through the middle, the first and last row with any paint (alpha > 24); the band is the median of those, so a fin or a
+    // tentacle in one column does not stretch it.
+    const tops = [], bots = [];
+    for (let x = Math.floor(W * 0.3); x <= Math.floor(W * 0.7); x += Math.max(1, Math.floor(W / 80))) { let t = -1, e = -1; for (let y = 0; y < H; y++) if (A(x, y) > 24) { if (t < 0) t = y; e = y; } if (t >= 0) { tops.push(t); bots.push(e); } }
+    if (tops.length < 6) { console.log('no trunk', b); continue; }
+    const med = (v) => v.sort((p, q) => p - q)[Math.floor(v.length / 2)], top = med(tops), bot = med(bots);
+    if (bot - top < H * 0.08) { console.log('too thin', b, top, bot); continue; }
+    const r = [0.24, Math.max(0, top - 1) / H, 0.52, Math.min(H - top, bot - top + 3) / H].map((v) => Math.round(v * 1000) / 1000);
     out[b] = r; console.log(b.padEnd(16), r.join(' '), `(${W}x${H}, band ${Math.round(r[3] * H)} px tall)`);
   }
   fs.writeFileSync(path.join(G, 'src', 'trunks.json'), JSON.stringify(out, null, 1) + '\n'); console.log(Object.keys(out).length, 'trunks');

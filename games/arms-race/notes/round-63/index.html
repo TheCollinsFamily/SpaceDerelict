@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 63: the cell's road is a gift, not a gate</title>
+<style>
+  body { margin: 0; background: #0e1517; color: #e9e2cf; font: 17px/1.55 Georgia, serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 36px 28px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; font-weight: normal; } h2 { font-size: 1.35rem; margin: 46px 0 10px; font-weight: normal; color: #ffd98a; }
+  .sub { color: #a9b5ad; margin: 0 0 26px; } p, ul { max-width: 840px; }
+  .ask { border-left: 3px solid #ffd36e; padding: 6px 16px; background: rgba(255,211,110,.06); max-width: 840px; font-style: italic; }
+  .decide { border: 1px solid #3c5a3a; background: rgba(120,200,120,.07); padding: 10px 16px; border-radius: 6px; max-width: 840px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; } figure { margin: 0; } img { width: 100%; border-radius: 8px; display: block; border: 1px solid #2a3a3c; }
+  figcaption { font-size: .9rem; color: #b8c2bb; margin-top: 6px; } .tag { display: inline-block; font: 600 .75rem/1 system-ui, sans-serif; letter-spacing: .08em; padding: 4px 7px; border-radius: 4px; margin-right: 6px; }
+  .b { background: #4a2e2e; color: #ffcdc4; } .a { background: #234a36; color: #c8f7d8; }
+  table { border-collapse: collapse; margin-top: 10px; max-width: 900px; } td, th { padding: 7px 12px; border-bottom: 1px solid #263537; text-align: left; vertical-align: top; } th { color: #ffd98a; font-weight: normal; }
+  .note { color: #a9b5ad; font-size: .92rem; } code { font-size: .85em; color: #cfe3d8; }
+</style></head><body><main>
+<h1>Round 63: the cell's road is a gift, not a gate</h1>
+<p class="sub">Evolution: Cambrian Explosion, December 24 2026. Two corrections to round 62 first, then this hour's feature, R62a. Nothing is published to the tablets and no desktop build was made; that is Collins's call and is left open.</p>
+
+<h2>1. Is the edited body still "glossy"? Yes, the Protohertzina is.</h2>
+<p class="ask">"Put it side by side with the original painted Protohertzina at the same size and crop, in the sea among other painted animals ... say honestly whether a fresh eye would still call it glossy."</p>
+<p>Each row below is one animal, same crop, in the sea: <b>left</b> the original painted animal as it hatches, <b>middle</b> round 62's edited body, <b>right</b> round 63's. Three separate fresh readers (sub-agents who had seen nothing of the game, scoring blind, in shuffled order, 1 = glossy toy, 5 = painted and at home in the scene) looked at them.</p>
+<figure><img src="skin-arrow.jpg" alt="Protohertzina"><figcaption>Protohertzina: original · round 62 · round 63.</figcaption></figure>
+<table>
+<tr><th>Animal</th><th>Original painting</th><th>Round 62 edited body</th><th>Round 63 edited body</th></tr>
+<tr><td>Protohertzina</td><td>4, 3</td><td><b>1</b> ("a foil balloon or a fishing lure")</td><td><b>1.5</b>: "a smooth airbrushed gradient ... a plastic capsule or a cartoon sausage"</td></tr>
+<tr><td>Trilobite (Fallotaspis)</td><td>3, 2</td><td>1 ("a toy grub or a wrapped candy")</td><td>3.5: "colours closest to the seabed's"; still "a string of polished beads"</td></tr>
+<tr><td>Radiodont (Stanleycaris)</td><td>5, 2</td><td>3</td><td>3</td></tr>
+</table>
+<div class="pair">
+  <figure><img src="skin-trilo.jpg" alt="trilobite"><figcaption>Trilobite: original · round 62 · round 63. The legs' edge now shows along the belly.</figcaption></figure>
+  <figure><img src="skin-radio.jpg" alt="radiodont"><figcaption>Radiodont: original · round 62 · round 63. The flaps' own edge, not a smooth curve.</figcaption></figure>
+</div>
+<p><b>What I changed</b> (in <code>C:\Users\Merry\dev\space-derelict\games\arms-race\src\draw.ts</code>, <code>paintedSkin</code>):</p>
+<ul>
+  <li>Killed my white top highlight, the end darkening and the even top-to-belly shading. Only the painting's own light is left.</li>
+  <li>The band taken from the painting is now the body's whole depth, its own soft and uneven edge included (re-measured by <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\art\trunks.cjs</code>). The plan's outline only tapers the two ends; the back and belly are the painting's own edge.</li>
+  <li>Matte: the painting's thin wet highlights, stretched three times their size, read as chrome. Each pixel keeps the darker of itself and a softened copy, so a thin bright streak goes and the brush texture stays.</li>
+  <li>Tried and rejected: laying the painting end to end at its own proportions instead of stretching it. It left a seam, a body in two pieces: <code>C:\Users\Merry\dev\space-derelict\games\arms-race\notes\round-63\skin-arrow-tiled-rejected.jpg</code>.</li>
+</ul>
+<div class="decide"><b>Honest verdict:</b> a fresh eye would still call the Protohertzina glossy. Its painting is a pale, see-through, airbrushed animal one fifth as deep as the body it is stretched over, and no filter makes that read as brushwork. The trilobite and radiodont bodies are now about as at home as their own paintings. What would fix the Protohertzina is a skin painted for the plan's body, in the same hand as the animals; that is RFab image money and a new prompt (R63a in HOURLY.md), not done this hour. The tentacle tuft and wire tail still look stuck on, on every animal: those are the parts' own pictures, untouched.</div>
+
+<h2>2. The tablet start: a bot, not a child, and a bigger sample</h2>
+<p>Round 62's page called the game's pilot bot "a child". It is a bot steering at 60% care in the tablet's gentle mode. <b>No person has played the new start</b>, child or grown-up. "1 in 24" was too small to call it fixed, so I ran more, 144 runs of each start (the earlier batches in brackets):</p>
+<table>
+<tr><th>The pilot bot, tablet (gentle), 144 runs each</th><th>Colony cells lost</th><th>Runs that lost any</th><th>First mitochondrion within 10 s</th></tr>
+<tr><td>Before round 61: a mitochondrion inside from the start</td><td>10 (and 3 in 96)</td><td>10</td><td>144 (had it already)</td></tr>
+<tr><td>Round 61: no mitochondrion, no purple bacterium near</td><td><b>22</b></td><td>20</td><td>9</td></tr>
+<tr><td>Now: a purple bacterium in the opening trail, 122 px out</td><td><b>11</b> (and 8 in 96)</td><td>11</td><td>109 (and 69 of 96)</td></tr>
+</table>
+<p><b>What that does and doesn't show:</b> the new start loses about half as many cells as round 61's start, and about as many as the start before round 61 (10 against 11 in 144, which is noise). It is not "fixed": the bot still loses a cell in about one run in thirteen, the same as before organelles had to be earned, and losing a cell is meant to be possible. Whether a child does better or worse than the bot is unknown until a child plays it.</p>
+<p class="note">Also tried this hour, and taken back because neither helped: the purple bacterium drifting in for 45 s instead of 20 (9 lost in 96), and drifting in fast on the tablet (17 lost in 96, worse). Found and fixed on the way: since round 61, the first mitochondrion stamped the end card's "The first chloroplast settled in at …" line; only a chloroplast does now.</p>
+
+<h2>3. Built: the cell's road is a gift, not a gate (R62a)</h2>
+<p class="ask">"After the cell stage, 90-deep-21 greys out every herbivore and almost every omnivore with 'Not on your cell's road' ... Playing the 'intended' campaign leaves me four animals to pick from." (round 62's critic)</p>
+<p>Played in the running game: the campaign through the cell stage to the end card, "Into the Cambrian", the start screen, on each road, on a new save. Counted the animals you can pick:</p>
+<table>
+<tr><th>Road the cell took</th><th>Round 62: open to pick</th><th>Round 63: open to pick</th><th>Lit, with the road's gift</th></tr>
+<tr><td>Hunter road (no wall)</td><td>4 of 27</td><td>9 of 27</td><td>4</td></tr>
+<tr><td>Armoured road (a wall)</td><td>3 of 27</td><td>9 of 27</td><td>3</td></tr>
+<tr><td>Garden road (wall and chloroplasts)</td><td>3 of 27</td><td>9 of 27</td><td>3</td></tr>
+</table>
+<p>9 is every animal a new save has open; the other 18 open by their own deeds, as on a start without the cell. Now:</p>
+<ul>
+  <li>Every first animal is open whatever road the cell took.</li>
+  <li>The road's animals are lit with a gold edge and say <b>"Your road's gift: +40 DNA"</b>. The card on the right says it again with the road's reason, and the banner says "Pick any first animal".</li>
+  <li>Picking one of them adds 40 DNA to what you bring (the lean). From the cell, the first one selected is on the road; any other is one click away.</li>
+</ul>
+<div class="pair">
+  <figure><img src="road-before-armour.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>Round 62, after an armoured cell: 3 animals to pick; every other one marked "Not on your cell's road".</figcaption></figure>
+  <figure><img src="road-after-armour.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>Round 63, the same: all 9 open; Kimberella, Fallotaspis and Canadaspis lit with their gift.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="road-before-hunt.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>Round 62, hunter road: 4 to pick.</figcaption></figure>
+  <figure><img src="road-after-hunt.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>Round 63, hunter road: 9 to pick, the hunters lit.</figcaption></figure>
+</div>
+
+<h2>4. Found and fixed on the way: Hatch was out of reach at tablet size</h2>
+<p>At 1007×602 the first-animal screen ran past the bottom edge and did not scroll. The Hatch button sat 165 px below the screen in round 62 (203 px with this round's taller cards), with no way to reach it. Short screens now scroll the picker.</p>
+<div class="pair">
+  <figure><img src="road-before-tab-hunt.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>Round 62 at 1007×602: no Hatch on screen, and the wheel does nothing.</figcaption></figure>
+  <figure><img src="road-after-tab-scrolled.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>Round 63 at 1007×602, after one turn of the wheel: Hatch in reach.</figcaption></figure>
+</div>
+<p class="note">The tablet's own cell tile never shows this screen: it goes straight into the Cambrian, so the tablet itself is unchanged by sections 3 and 4.</p>
+
+<h2>5. Checked</h2>
+<ul>
+  <li>In the running game (built <code>C:\Users\Merry\dev\space-derelict\games\arms-race\dist\index.html</code>, headless Chromium, sound muted), at 1600×900 and 1007×602. All pictures above come from it; no page errors.</li>
+  <li>Sound: not heard here. After an armoured cell, picking Fallotaspis, then Kimberella: every sentence of the card had its narrator file and every file played to its end, none stopped early. Three new lines were made and heard back by RFab speech to text. One sentence ("The armoured road: A wall …") had no file; the card now says only the road's reason, which has one.</li>
+  <li>Tests: <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tests\road63.test.ts</code> (no road gate left, the gift added at the hand-off). The full suite: 234 of 234 pass.</li>
+</ul>
+</main></body></html>
