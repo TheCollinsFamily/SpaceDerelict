@@ -642,3 +642,7 @@ The cytoplasm's stream (DeepView.alive, round 42) carried two green plastids rou
 ## Round 68: an organelle earned, filmed (2026-12-24)
 
 In the cell stage the narrator's caption (DeepView say) is a lower third: smaller, centred in half the screen's width, its last line 30 px above the moment's black bar or the bottom edge, so it never covers the cell or the top bar; the bottom tip fades while it shows. A new part's card (pops) waits while a moment plays or a caption is up, at most 12 s, so two lessons never land at once. During a swallowed organelle's moment (sym) the new mitochondrion or chloroplast is ringed where it sits (DeepView.spots, as orgFx does for a built one). A built organelle's name card in its moment moved from the bottom right to the top right. Page: notes/round-68/index.html.
+
+## Round 69: end screens from played runs, the earned mitochondrion stands out (2026-12-24)
+
+The walk's end screens (40-cambrian-end, 43-end, 65-won) are shot from games the bot played from the first egg (walk.cjs parts line and linerun), so their numbers are ones a player can get. In a swallowed organelle's moment, once the bacterium has divided its two drawn copies fade (0.7 s), and the organelle in its place in the cell gets a warm glow, a solid ring and two rings running out while the narrator is on it. Page: notes/round-69/index.html.

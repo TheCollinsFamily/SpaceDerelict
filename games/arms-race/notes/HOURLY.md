@@ -131,7 +131,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
   when you leave the sea (it replayed in the next one); a tip waits for the band; the mouse and mouth lessons are given once a player.
 - [x] round 67 **R66b. The bar agrees with its number** (done: it slid 0.3 s from the last sea, so a shot just after a jump read 126 / 130 at 21%; now set at once on a new sea or a jump: 97%) (round 66's critic): "In 21-growing the Eaten in this sea bar is full while the count says
   0 / 1170. In crossing/000-play it says 132 / 130 but the bar is nearly empty." Find which is true and make the other follow it.
-- [ ] **R67b. The walk's end screens come from a played run** (round 67: the zeros the round 62 and 66 critics saw are true counts of a game
+- [x] **R67b. The walk's end screens come from a played run** (round 69: tools/walk.cjs parts line + linerun: the bot plays a fresh free line through the shore to the last sea, and a counted gentle run to its grave; the jumped games no longer save 40-cambrian-end, 43-end or 65-won) (round 67: the zeros the round 62 and 66 critics saw are true counts of a game
   the walk jumps straight to the last sea, s.tier = 10; the game saves and counts kills, deaths and time. A real won run must make 40-cambrian-end,
   43-end and 65-won, or the walk plays the seas fast with the bot first, so the pictures show numbers a player can get.)
 - [ ] **R66c. No blank sea cards** (round 66's critic): "In 20-choose-sea all three cards are blank teal boxes ... 42-into-the-ordovician
@@ -414,3 +414,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
   a new part's card waits while a moment or a caption is on (at most 12 s), as a voice line waits; the swallowed mitochondrion or chloroplast
   is ringed where it sits while the narrator is on it; a built organelle's name moved to the top right. Shot before and after at 1600 x 900
   and 1280 x 800 (tools/moment68.cjs). npm test. Page: notes/round-68/index.html. Not published to tablets.
+- Round 69 (Dec 24 2026): R67b built (end screens from bot-played lines). The swallowed mitochondrion's moment: the two drawn bacteria fade once divided, and the one in its place in the cell glows with a solid ring. Round 68's "next part" card was queued by the test: said so on its page, reshot with a part really earned. npm test. Page: notes/round-69/index.html. Not published to tablets.
