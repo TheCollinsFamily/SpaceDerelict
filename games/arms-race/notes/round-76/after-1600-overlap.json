@@ -1,0 +1,76 @@
+{
+ "count": {
+  "cut": 0,
+  "voice": 0,
+  "tip": 0,
+  "held": 8,
+  "captions": 11
+ },
+ "log": [
+  {
+   "shot": "after-1600-held-1.jpg",
+   "kind": "held",
+   "stage": 1,
+   "say": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+   "sayT": 5.9,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_18c4d53c15b47a",
+   "waited": 1,
+   "fit": "",
+   "note": "a second line was asked for while \"A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.\" had 5.9 s left; it waits"
+  },
+  {
+   "shot": "after-1600-held-2.jpg",
+   "kind": "held",
+   "stage": 1,
+   "say": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+   "sayT": 4.05,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_142b87ab8b5f76",
+   "waited": 2,
+   "fit": "",
+   "note": "a second line was asked for while \"A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.\" had 4.05 s left; it waits"
+  },
+  {
+   "shot": "after-1600-held-3.jpg",
+   "kind": "held",
+   "stage": 1,
+   "say": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+   "sayT": 3.54,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_142b87ab8b5f76",
+   "waited": 3,
+   "fit": "",
+   "note": "a second line was asked for while \"A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.\" had 3.54 s left; it waits"
+  },
+  {
+   "shot": "after-1600-click-1.jpg",
+   "kind": "click",
+   "stage": 1,
+   "say": "The Coleps are nibbling you! Click to dash. It shakes them off.",
+   "sayT": 5.1,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_07a890046cabc1",
+   "waited": 14,
+   "fit": "",
+   "note": "FORCED: the Coleps' nibbled event was pushed by the tool, as the pilot did not meet it"
+  },
+  {
+   "shot": "after-1600-click-2.jpg",
+   "kind": "click",
+   "stage": 1,
+   "say": "",
+   "sayT": 0,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_07a890046cabc1",
+   "waited": 14,
+   "fit": "Click an organelle to grow it.",
+   "note": "FORCED: the fitting screen was opened by the tool (Deep.fit set), as the pilot did not divide in this run"
+  }
+ ]
+}

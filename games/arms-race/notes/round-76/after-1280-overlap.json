@@ -1,0 +1,76 @@
+{
+ "count": {
+  "cut": 0,
+  "voice": 0,
+  "tip": 0,
+  "held": 10,
+  "captions": 13
+ },
+ "log": [
+  {
+   "shot": "after-1280-held-1.jpg",
+   "kind": "held",
+   "stage": 0,
+   "say": "Purple bacteria eaten: 1 of 3.",
+   "sayT": 0.03,
+   "tipA": 0,
+   "beat": "",
+   "voice": "",
+   "waited": 1,
+   "fit": "",
+   "note": "a second line was asked for while \"Purple bacteria eaten: 1 of 3.\" had 0.03 s left; it waits"
+  },
+  {
+   "shot": "after-1280-held-2.jpg",
+   "kind": "held",
+   "stage": 1,
+   "say": "Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.",
+   "sayT": 5.41,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_18c4d53c15b47a",
+   "waited": 1,
+   "fit": "",
+   "note": "a second line was asked for while \"Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.\" had 5.41 s left; it waits"
+  },
+  {
+   "shot": "after-1280-held-3.jpg",
+   "kind": "held",
+   "stage": 1,
+   "say": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays.",
+   "sayT": 4.47,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_1f3abc0b614869",
+   "waited": 2,
+   "fit": "",
+   "note": "a second line was asked for while \"A sun cell! Its sticky rays hold you and sting. Keep away from the rays.\" had 4.47 s left; it waits"
+  },
+  {
+   "shot": "after-1280-click-1.jpg",
+   "kind": "click",
+   "stage": 1,
+   "say": "The Coleps are nibbling you! Click to dash. It shakes them off.",
+   "sayT": 5.12,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_07a890046cabc1",
+   "waited": 10,
+   "fit": "",
+   "note": "FORCED: the Coleps' nibbled event was pushed by the tool, as the pilot did not meet it"
+  },
+  {
+   "shot": "after-1280-click-2.jpg",
+   "kind": "click",
+   "stage": 1,
+   "say": "",
+   "sayT": 0,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_07a890046cabc1",
+   "waited": 10,
+   "fit": "Click an organelle to grow it.",
+   "note": "FORCED: the fitting screen was opened by the tool (Deep.fit set), as the pilot did not divide in this run"
+  }
+ ]
+}

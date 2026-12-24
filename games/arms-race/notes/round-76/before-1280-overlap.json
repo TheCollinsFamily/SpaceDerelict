@@ -1,0 +1,128 @@
+{
+ "count": {
+  "cut": 5,
+  "voice": 4,
+  "tip": 30,
+  "held": 0,
+  "captions": 12
+ },
+ "log": [
+  {
+   "shot": "before-1280-tip-1.jpg",
+   "kind": "tip",
+   "stage": 0,
+   "say": "Purple bacteria eaten: 1 of 3.",
+   "sayT": 3.24,
+   "tipA": 0.84,
+   "beat": "",
+   "voice": "",
+   "waited": 0,
+   "fit": "",
+   "note": "the tip at 84% beside the caption"
+  },
+  {
+   "shot": "before-1280-tip-2.jpg",
+   "kind": "tip",
+   "stage": 0,
+   "say": "Purple bacteria eaten: 1 of 3.",
+   "sayT": 3.06,
+   "tipA": 0.53,
+   "beat": "",
+   "voice": "",
+   "waited": 0,
+   "fit": "",
+   "note": "the tip at 53% beside the caption"
+  },
+  {
+   "shot": "before-1280-cut-1.jpg",
+   "kind": "cut",
+   "stage": 1,
+   "say": "A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them.",
+   "sayT": 7.79,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_1ec64d1e166700",
+   "waited": 0,
+   "fit": "",
+   "note": "\"A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.\" had 2.51 s left when this line replaced it"
+  },
+  {
+   "shot": "before-1280-cut-2.jpg",
+   "kind": "cut",
+   "stage": 1,
+   "say": "That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, you digest it.",
+   "sayT": 9.41,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_1071765c7959ee",
+   "waited": 0,
+   "fit": "",
+   "note": "\"A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them.\" had 5.41 s left when this line replaced it"
+  },
+  {
+   "shot": "before-1280-voice-1.jpg",
+   "kind": "voice",
+   "stage": 1,
+   "say": "That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, you digest it.",
+   "sayT": 9.41,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_1071765c7959ee",
+   "waited": 0,
+   "fit": "",
+   "note": "as these words came up, the narrator was still saying \"Their armour is too hard to bite, and they nibble at you.\", from the line before"
+  },
+  {
+   "shot": "before-1280-cut-3.jpg",
+   "kind": "cut",
+   "stage": 1,
+   "say": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays.",
+   "sayT": 6.72,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_1071765c7959ee",
+   "waited": 0,
+   "fit": "",
+   "note": "\"That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, you digest it.\" had 7.03 s left when this line replaced it"
+  },
+  {
+   "shot": "before-1280-voice-2.jpg",
+   "kind": "voice",
+   "stage": 1,
+   "say": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays.",
+   "sayT": 6.72,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_1071765c7959ee",
+   "waited": 0,
+   "fit": "",
+   "note": "as these words came up, the narrator was still saying \"Their armour is too hard to bite, and they nibble at you.\", from the line before"
+  },
+  {
+   "shot": "before-1280-voice-3.jpg",
+   "kind": "voice",
+   "stage": 1,
+   "say": "You are splitting in two, and it is on you. Keep away from its mouth!",
+   "sayT": 6.69,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_1388987c80be2f",
+   "waited": 0,
+   "fit": "",
+   "note": "as these words came up, the narrator was still saying \"Something big has noticed you.\", from the line before"
+  },
+  {
+   "shot": "before-1280-click-1.jpg",
+   "kind": "click",
+   "stage": 1,
+   "say": "",
+   "sayT": 0,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_16a088d8c48246",
+   "waited": 0,
+   "fit": "Tap an organelle to grow it.",
+   "note": "the fitting screen at a division"
+  }
+ ]
+}

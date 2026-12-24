@@ -34,3 +34,5 @@ export function poll(mode: string, dt: number) {
   if (bt instanceof HTMLInputElement && bt.type === 'range') for (const [i, d] of [[14, -1], [15, 1]]) if (hitNow(i)) { bt.value = String(+bt.value + d * Math.max(+bt.step || 1, (+bt.max - +bt.min) / 20)); bt.dispatchEvent(new Event('input', { bubbles: true })); }
   if (hitNow(1) || hitNow(9)) press('Escape'); if (hitNow(8)) press(keys.log); was = b;
 }
+/** Round 76: a touch screen is the main pointer (prompts say Tap there, and Click on a computer). */
+export const touchFirst = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;

@@ -24,6 +24,11 @@
   "from": "walk#",
   "spoken": "1,800 million years ago: a true cell, a nucleus and a mitochondrion inside."
  },
+ "# to go": {
+  "say": "2 to go.",
+  "from": "walk#",
+  "spoken": "Still more to go."
+ },
  "* * * pick any first animal": {
   "say": "* * * Pick any first animal.",
   "from": "pattern",
@@ -203,11 +208,6 @@
   "say": "* rivals hatch with you.",
   "from": "pattern",
   "spoken": "Rivals hatch with you."
- },
- "* to go": {
-  "say": "* to go.",
-  "from": "pattern",
-  "spoken": "More to go."
  },
  "* unspent dna lost": {
   "say": "* unspent DNA lost.",
@@ -1643,6 +1643,16 @@
   "say": "Click a part to choose its form, turn it or copy it.",
   "from": "src",
   "spoken": "Click a part to choose its form, turn it or copy it."
+ },
+ "click a part to put it on or take it off": {
+  "say": "Click a part to put it on or take it off.",
+  "from": "src",
+  "spoken": "Click a part to put it on or take it off."
+ },
+ "click an organelle to grow it": {
+  "say": "Click an organelle to grow it.",
+  "from": "src",
+  "spoken": "Click an organelle to grow it."
  },
  "click to dash": {
   "say": "Click to dash.",
@@ -4146,7 +4156,7 @@
  },
  "one purple bacterium eaten": {
   "say": "One purple bacterium eaten.",
-  "from": "src",
+  "from": "walk",
   "spoken": "One purple bacterium eaten."
  },
  "only now does it feed you: watch the bar": {
@@ -4385,7 +4395,7 @@
   "spoken": "Pump out water so it does not burst"
  },
  "purple bacteria eaten: * of *": {
-  "say": "Purple bacteria eaten: * of *",
+  "say": "Purple bacteria eaten: * of *.",
   "from": "pattern",
   "spoken": ""
  },
@@ -4953,11 +4963,6 @@
   "say": "Swallow a purple bacterium",
   "from": "src",
   "spoken": "Swallow a purple bacterium"
- },
- "swallow one": {
-  "say": "Swallow one",
-  "from": "src",
-  "spoken": "Swallow one"
  },
  "swallow what is smaller than you": {
   "say": "Swallow what is smaller than you.",

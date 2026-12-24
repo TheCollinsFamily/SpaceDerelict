@@ -670,3 +670,7 @@ shapes.ts bodyKind(g): 'shell' (a shell not a coil or cone), 'swim' (lobes or to
 ## Round 75: a banner and its counter are one thing (2026-12-24)
 
 In the cell stage a line that speaks of a counter is told with lit: 'count' | 'bar' | 'colony' (DeepView.tell, litBy by its words, so a line that waits for a gap is still lit when it shows); the hud frames that counter in gold while the line is up. The purple line says the counter's own words ("Purple bacteria eaten: 1 of 3."). tools/cell75.cjs plays first life and the cell with the pilot and shoots each banner it raises. Page: notes/round-75/index.html.
+
+## Round 76: one line at the bottom at a time (2026-12-24)
+
+A line in the cell stage never starts over another: DeepView.tell queues it while the caption is up (sayT > 0) or the narrator is talking (audio.ts talking()), and sayOn says it once both have ended and the gap has passed (urgent lines wait up to 16 s, others 8 s). The only exception is a moment's own line (o.now). The stage tip hides at once under a caption. Prompts say Click on a computer and Tap on a touch screen (pad.ts touchFirst(), kept out of the files the narrator's sentence collector reads). tools/overlap76.cjs measures it in real play with the voice running in a muted browser.

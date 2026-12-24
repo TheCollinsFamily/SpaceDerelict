@@ -1,0 +1,141 @@
+{
+ "count": {
+  "cut": 5,
+  "voice": 4,
+  "tip": 32,
+  "held": 0,
+  "captions": 12
+ },
+ "log": [
+  {
+   "shot": "before-1600-tip-1.jpg",
+   "kind": "tip",
+   "stage": 0,
+   "say": "Purple bacteria eaten: 1 of 3.",
+   "sayT": 3.27,
+   "tipA": 0.92,
+   "beat": "",
+   "voice": "",
+   "waited": 0,
+   "fit": "",
+   "note": "the tip at 92% beside the caption"
+  },
+  {
+   "shot": "before-1600-tip-2.jpg",
+   "kind": "tip",
+   "stage": 0,
+   "say": "Purple bacteria eaten: 1 of 3.",
+   "sayT": 3.09,
+   "tipA": 0.58,
+   "beat": "",
+   "voice": "",
+   "waited": 0,
+   "fit": "",
+   "note": "the tip at 58% beside the caption"
+  },
+  {
+   "shot": "before-1600-cut-1.jpg",
+   "kind": "cut",
+   "stage": 1,
+   "say": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays.",
+   "sayT": 6.74,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_1cc449f1f8d870",
+   "waited": 0,
+   "fit": "",
+   "note": "\"A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.\" had 0.44 s left when this line replaced it"
+  },
+  {
+   "shot": "before-1600-cut-2.jpg",
+   "kind": "cut",
+   "stage": 1,
+   "say": "Something big is coming up from below you: a Didinium!",
+   "sayT": 4.8,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_1f3abc0b614869",
+   "waited": 0,
+   "fit": "",
+   "note": "\"A sun cell! Its sticky rays hold you and sting. Keep away from the rays.\" had 3.82 s left when this line replaced it"
+  },
+  {
+   "shot": "before-1600-voice-1.jpg",
+   "kind": "voice",
+   "stage": 1,
+   "say": "Something big is coming up from below you: a Didinium!",
+   "sayT": 4.8,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_1f3abc0b614869",
+   "waited": 0,
+   "fit": "",
+   "note": "as these words came up, the narrator was still saying \"Its sticky rays hold you and sting.\", from the line before"
+  },
+  {
+   "shot": "before-1600-cut-3.jpg",
+   "kind": "cut",
+   "stage": 1,
+   "say": "A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side.",
+   "sayT": 8.59,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_19c5288889817a",
+   "waited": 0,
+   "fit": "",
+   "note": "\"Something big is coming up from below you: a Didinium!\" had 0.81 s left when this line replaced it"
+  },
+  {
+   "shot": "before-1600-voice-2.jpg",
+   "kind": "voice",
+   "stage": 1,
+   "say": "A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side.",
+   "sayT": 8.59,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_19c5288889817a",
+   "waited": 0,
+   "fit": "",
+   "note": "as these words came up, the narrator was still saying \"Keep away from the rays.\", from the line before"
+  },
+  {
+   "shot": "before-1600-voice-3.jpg",
+   "kind": "voice",
+   "stage": 1,
+   "say": "It missed, and its neck is stuck out! Bite its head!",
+   "sayT": 5.15,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_16a088d8c48246",
+   "waited": 0,
+   "fit": "",
+   "note": "as these words came up, the narrator was still saying \"It shoots its long neck out at you.\", from the line before"
+  },
+  {
+   "shot": "before-1600-click-1.jpg",
+   "kind": "click",
+   "stage": 1,
+   "say": "The Coleps are nibbling you! Tap to dash. It shakes them off.",
+   "sayT": 5.1,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_07a890046cabc1",
+   "waited": 0,
+   "fit": "",
+   "note": "FORCED: the Coleps' nibbled event was pushed by the tool, as the pilot did not meet it"
+  },
+  {
+   "shot": "before-1600-click-2.jpg",
+   "kind": "click",
+   "stage": 1,
+   "say": "",
+   "sayT": 0,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_07a890046cabc1",
+   "waited": 0,
+   "fit": "Tap an organelle to grow it.",
+   "note": "FORCED: the fitting screen was opened by the tool (Deep.fit set), as the pilot did not divide in this run"
+  }
+ ]
+}

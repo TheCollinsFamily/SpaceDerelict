@@ -18,7 +18,7 @@ import { BODY_PLANS, BodyPlan, BUILD, BUILDS, Layer, planOf } from './bodies';
 import { beastArt, BODY_ART, drawBeast, drawBody, icon, measure, partName, PARTS_ART, pic, preload, Scene, SKIN_ART, straight, tierArt } from './draw';
 import { Editor, size } from './editor';
 import * as au from './audio';
-import { pad, point, poll } from './pad';
+import { pad, point, poll, touchFirst } from './pad';
 import { ACTIONS, Action, bind, keys, label, reset } from './keys';
 import { CELL_TO, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, ROAD_GIFT, onRoad, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE, whyShort } from './deep';
 import { CELL_ART, DeepView, rewind, SPLIT, orgIcon, popFx } from './deepdraw';
@@ -414,7 +414,7 @@ function fitScreen(d: Deep) {
     const cv = el.querySelector('#fit-cv') as HTMLCanvasElement, x = cv.getContext('2d')!, v = new DeepView(cv, x), C = 260;
     el.querySelectorAll<HTMLElement>('[data-k], [data-l]').forEach((b) => { const k = (b.dataset.k ?? b.dataset.l) as DeepPart, m = b.querySelector('canvas')!, mx = m.getContext('2d')!, mv = new DeepView(m, mx); water(mx, 92); mv.mini(d, new Set([k]), { [k]: b.dataset.l ? 1 : lvs[k] }, 46, 46, 25); });
     let tab: 'org' | 'parts' | 'col' = 'org', hover: Org | null = null, hoverK: DeepPart | null = null, spots: { o: Org; x: number; y: number; r: number }[] = [], pop: { o: Org | null; t0: number; col: string } | null = null;
-    const sayEl = $('fit-say'), idle = () => tab === 'org' ? 'Tap an organelle to grow it.' : tab === 'parts' ? 'Tap a part to put it on or take it off.' : `<b>${COLONY_GOAL} cells bring a mate: the first sex.</b> A hard bite can knock one loose.`;
+    const sayEl = $('fit-say'), touch = touchFirst() /* round 76: Click on a computer, Tap on a touch screen */, idle = () => tab === 'org' ? (touch ? 'Tap an organelle to grow it.' : 'Click an organelle to grow it.') : tab === 'parts' ? (touch ? 'Tap a part to put it on or take it off.' : 'Click a part to put it on or take it off.') : `<b>${COLONY_GOAL} cells bring a mate: the first sex.</b> A hard bite can knock one loose.`;
     const say = (o: Org | null, read = false) => { const D = o ? ORG[o] : null, L = o ? d.olv(o) : 0; sayEl.innerHTML = D ? `<b>${D.name}</b> ${D.job}${L < 3 ? `<em>Next: ${D.does[L]}</em>` : ''}` : idle(); if (D && read) readAloud(`${D.name}. ${D.job}`); };
     const sayPart = (k: DeepPart | null) => { sayEl.innerHTML = k ? `<b>${cellPart(k, d.ulv[k])}</b> ${partDoes(k, d.ulv[k])}${CELL_TO[k] ? `<em>In the animal: ${PART[CELL_TO[k] as PartKey].name.toLowerCase()}. Genes from ${src(k).many}.</em>` : ''}` : idle(); };
     const pips = (L: number) => [1, 2, 3].map((i) => `<i class="${i <= L ? 'on' : ''}"></i>`).join('');
@@ -523,7 +523,7 @@ function deepHappen(e: DeepEv) {
     /* round 52 */ case 'lapEnd': say(e.n > 0 ? `You ate ${e.n} of them!` : 'They are gone.', 3, { k: 'lapEnd' }); break;
     /* round 54: the turn-arounds, said once a run each */
     case 'feast': setTimeout(() => dview?.tell('Lots of small food here! Eat it all to grow back fast.', 3.5, { k: 'feast' }), 2600); break;
-    case 'nibbled': sfx.alarm(); say('The Coleps are nibbling you! Tap to dash. It shakes them off.', 4, { k: 'nibbled', must: true }); break;
+    case 'nibbled': sfx.alarm(); say(touchFirst() ? 'The Coleps are nibbling you! Tap to dash. It shakes them off.' : 'The Coleps are nibbling you! Click to dash. It shakes them off.', 4, { k: 'nibbled', must: true }); /* round 76: Click on a computer */ break;
     case 'colshake': if (e.first) say('Shaken off! They need a moment to come back.', 2.5, { k: 'colshake' }); break;
     case 'outgrow': sfx.big(); say('Now the Coleps are the smaller ones, and they scatter.', 3.5, { k: 'outgrow' }); break;
     case 'bossgone': if (e.back) say(`The Stentor got away and tore off ${e.cost} DNA! It will be back, angrier.`, 4, { k: 'bossgone', must: true }); else say('The Stentor is gone for good. No crown this time.', 3.5, { k: 'bossgone2' }); break;
