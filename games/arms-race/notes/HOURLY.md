@@ -409,3 +409,8 @@ His alone: the Steam fee, anything published to Steam, and the name.
   purple bacterium, with the narrator's line on screen. But every new cell DREW two green plastids in its streaming cytoplasm (round 42's
   alive()), so it looked like it had chloroplasts: they now ride only in a cell that has them. R66b built (the bar). The end screens'
   zeros are the walk's jump, not the game (R67b). npm test. Page: notes/round-67/index.html. Not published to tablets.
+- Round 68 (Dec 24 2026): the moment an organelle is earned, made a documentary moment: the narrator's caption is a lower third (above
+  the moment's black bar, or the bottom edge) instead of three big lines across the cell and the top bar; the bottom tip steps aside for it;
+  a new part's card waits while a moment or a caption is on (at most 12 s), as a voice line waits; the swallowed mitochondrion or chloroplast
+  is ringed where it sits while the narrator is on it; a built organelle's name moved to the top right. Shot before and after at 1600 x 900
+  and 1280 x 800 (tools/moment68.cjs). npm test. Page: notes/round-68/index.html. Not published to tablets.

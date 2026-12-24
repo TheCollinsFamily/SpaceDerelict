@@ -638,3 +638,7 @@ The banner ("You have outgrown ...", the terrors' words, the shore) now sits in 
 ## Round 67: a new cell shows only what it has (2026-12-24)
 
 The cytoplasm's stream (DeepView.alive, round 42) carried two green plastids round every cell from its first second, so a new cell, which has only its nucleus and ribosomes, looked as if it had chloroplasts. They now ride only in a cell that has chloroplasts (stage 1, olv(chloro) > 0); otherwise the slot carries an oil drop. The Eaten-in-this-sea bar is set at once on a new sea or a jump of more than a quarter, instead of sliding 0.3 s from where the last sea left it. Page: notes/round-67/index.html.
+
+## Round 68: an organelle earned, filmed (2026-12-24)
+
+In the cell stage the narrator's caption (DeepView say) is a lower third: smaller, centred in half the screen's width, its last line 30 px above the moment's black bar or the bottom edge, so it never covers the cell or the top bar; the bottom tip fades while it shows. A new part's card (pops) waits while a moment plays or a caption is up, at most 12 s, so two lessons never land at once. During a swallowed organelle's moment (sym) the new mitochondrion or chloroplast is ringed where it sits (DeepView.spots, as orgFx does for a built one). A built organelle's name card in its moment moved from the bottom right to the top right. Page: notes/round-68/index.html.
