@@ -614,3 +614,11 @@ Even when it got a turn, its scar looked the same whether it had recovered or wa
 - Reproduce with node tools/scars.cjs notes/screens f6. See f6-crossing and f6-late.
   Six tests in tests/scars.test.ts cover the identity, placement and timing rules.
   Existing paintings, $0 spent.
+
+## Round 61: organelles are earned, each one filmed (2026-12-23)
+
+A new cell has only its nucleus and ribosomes. Centrioles are built at a division; the first mitochondrion is a purple bacterium swallowed and kept. Each first organelle gets a wildlife-film moment (DeepView beat 'org': letterbox, the organelle ringed and glowing, a lower-third name, the narrator's line from main.ts ORG_FILM), queued after the split, never over a card or the tablet quiz. Page: notes/cell-r61/index.html.
+
+## Round 62: your first body wears its own painting (2026-12-24)
+
+A fresh critic's top problem: "The moment you first edit your animal, it stops being a creature from this world: the painted Protohertzina becomes a glossy blue-striped sausage." The plan's own skin (and a start's coat) is now the first animal's painted trunk, the solid middle band of a_<beast> (measured offline: tools/art/trunks.cjs -> src/trunks.json), stretched over the plan skin's outline and shaded round (draw.ts paintedSkin). A skin picked in Looks keeps its picture. Outline and girth are stats and are untouched. Also: round 61's "a loose cell always rejoins on the tablet" was undone; the opening trail instead holds a purple bacterium 122 px out (Deep.lure), so the slow start without a mitochondrion is short. Page: notes/round-62/index.html.

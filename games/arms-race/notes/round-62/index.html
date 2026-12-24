@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 62: your animal stays painted, and the tablet's cell start, fixed properly</title>
+<style>
+  body { margin: 0; background: #0e1517; color: #e9e2cf; font: 17px/1.55 Georgia, serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 36px 28px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; font-weight: normal; } h2 { font-size: 1.35rem; margin: 46px 0 10px; font-weight: normal; color: #ffd98a; }
+  .sub { color: #a9b5ad; margin: 0 0 26px; } p, ul { max-width: 840px; }
+  .ask { border-left: 3px solid #ffd36e; padding: 6px 16px; background: rgba(255,211,110,.06); max-width: 840px; font-style: italic; }
+  .decide { border: 1px solid #3c5a3a; background: rgba(120,200,120,.07); padding: 10px 16px; border-radius: 6px; max-width: 840px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; } figure { margin: 0; } img { width: 100%; border-radius: 8px; display: block; border: 1px solid #2a3a3c; }
+  figcaption { font-size: .9rem; color: #b8c2bb; margin-top: 6px; } .tag { display: inline-block; font: 600 .75rem/1 system-ui, sans-serif; letter-spacing: .08em; padding: 4px 7px; border-radius: 4px; margin-right: 6px; }
+  .b { background: #4a2e2e; color: #ffcdc4; } .a { background: #234a36; color: #c8f7d8; }
+  table { border-collapse: collapse; margin-top: 10px; max-width: 900px; } td, th { padding: 7px 12px; border-bottom: 1px solid #263537; text-align: left; vertical-align: top; } th { color: #ffd98a; font-weight: normal; }
+  .note { color: #a9b5ad; font-size: .92rem; } code { font-size: .85em; color: #cfe3d8; }
+</style></head><body><main>
+<h1>Round 62: your animal stays a painted animal when you first change it</h1>
+<p class="sub">Evolution: Cambrian Explosion, December 24 2026. This was a critic hour; the critic's top problem is built. First, a correction to round 61.</p>
+
+<h2>1. Round 61's tablet fix, done the right way round</h2>
+<p class="ask">"Your fix makes a cell that's knocked loose always rejoin. That changes the game so the test passes, which is the wrong way round. What does a child actually do in those first minutes that costs them the cell?" (the message passed on for Collins)</p>
+<p>I undid round 61's "a loose cell always rejoins" and measured what actually happens. The test's "child" is the game's pilot steering at 60% care. In gentle mode a knocked-loose cell swims after you at 1.25 times your own speed, so a slower cell is not, by itself, what loses her. What I found:</p>
+<ul>
+  <li>With the old start (a mitochondrion already inside), a child lost 8 colony cells in 60 runs. So losing a cell already happened on the tablet; the old 3-run test that said "loses none" passed by luck.</li>
+  <li>With round 61's start, about 3 in 12. In the runs that lost one, the cell had gone 77–94 seconds without finding a single purple bacterium, and a hunter was close. The cell was fleeing with its loose sister trailing 150–200 px behind, until her 16 seconds ran out.</li>
+  <li>The cause is how long the slow start lasts. In the cell stage, purple bacteria spawn at least 560 px away, only four at a time, and they swim away from you. Half the runs found their first one after 30–156 seconds.</li>
+</ul>
+<div class="decide"><b>Decided:</b> I fixed the start, not the losing.
+  <ul>
+    <li>Losing a knocked-loose cell is back in the game, on the tablet too.</li>
+    <li>The trail of food that opens the cell stage now holds one purple bacterium, about 120 px from you, and it drifts toward you for 20 seconds. Further along the trail, a cell that turned off early left it behind half the time.</li>
+    <li>This is for every cell that starts without a mitochondrion, the PC's stand-alone cell run as well. The first mitochondrion is the cell's first documentary moment.</li>
+  </ul></div>
+<table>
+<tr><th>Tablet runs (the pilot at 60% care)</th><th>Colony cells lost</th><th>First mitochondrion within 10 s</th></tr>
+<tr><td>Old start (a mitochondrion already inside, before round 61)</td><td>8 in 60 runs (1 of 12, 2 of 24, 5 of 24)</td><td>(had one from the start)</td></tr>
+<tr><td>Round 61's start, no purple bacterium near</td><td>3 in 12 runs</td><td>not measured; the runs that lost a cell had none at 77–94 s</td></tr>
+<tr><td>First try: a purple bacterium at the end of the trail, 354 px out</td><td>4 in 24 runs</td><td>8 of 24</td></tr>
+<tr><td>Now: a purple bacterium 122 px out, drifting in for 20 s</td><td>1 in 24 runs</td><td>15 of 24</td></tr>
+</table>
+<p class="note">The test is now honest about it. It no longer says "loses none in 3 runs". It says: over 12 tablet runs, at most 3 cells are lost (the old start lost 1 to 2.5 per 12), and the first mitochondrion comes within 10 s in at least half the runs. In the running tablet page, with nobody steering, the cell had its first mitochondrion 9 s in. Before, the nearest purple bacterium was 821 px away.</p>
+<div class="pair">
+  <figure><img src="trail-before.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>The tablet's cell stage, 1.2 s in (round 61's build): no purple bacterium anywhere on screen. The nearest was 821 px away.</figcaption></figure>
+  <figure><img src="trail-after.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>The same moment now: a purple bacterium in view, drifting in. With nobody steering, it became the first mitochondrion 9 s in.</figcaption></figure>
+</div>
+
+<h2>2. The critic</h2>
+<p>A fresh reader saw only the store text and 53 current screenshots of the first hour: the cell stage re-shot from this build, and the sea. Their top problem, in their words:</p>
+<p class="ask">"The moment you first edit your animal, it stops being a creature from this world: the painted Protohertzina becomes a glossy blue-striped sausage. Every later frame shows that cartoon blob swimming among painted fossil animals. Make the edited body look like it belongs in the painted world, because it's the thing you stare at for the whole first hour."</p>
+<p>They were right. At the first change, the painted animal was swapped for a separate skin picture: a glossy capsule with bold stripes and a blue rim light baked into its edge. Nothing in the sea looks like that.</p>
+
+<h2>3. Built: your first body wears its own painting</h2>
+<p>The body you build now wears the first animal's own painting: the middle of its trunk, where the painting is solid paint, away from head and tail. It is stretched over the body, shaded round (darker toward the back and belly, a soft light along the back, as the painting's light falls), and has no rim glow.</p>
+<ul>
+  <li>The arrow worm stays glassy, with its golden ladder of muscle.</li>
+  <li>The radiodont keeps its overlapping flaps.</li>
+  <li>The trilobite keeps its plated rings.</li>
+</ul>
+<p>This also covers the animals that started in a "coat" chosen to resemble them, such as Pikaia. Only a skin you pick yourself in Looks wears its own picture.</p>
+<p>The body's outline and fatness are untouched, because they change its stats. This is a change to how it looks, not a rebalance.</p>
+<div class="pair">
+  <figure><img src="before-arrow-editor-full.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>The first change, as the player saw it: the glassy arrow worm has become a blue-striped capsule.</figcaption></figure>
+  <figure><img src="after-arrow-editor-full.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>The same moment now: the same glassy animal, its own painting, now yours to build.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="before-radio-editor.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>Stanleycaris (the radiodont): orange tiger stripes.</figcaption></figure>
+  <figure><img src="after-radio-editor.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>Its own flaps and colours.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="before-trilo-editor.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>The trilobite: steel-blue glossy rings.</figcaption></figure>
+  <figure><img src="after-trilo-editor.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>Its own plated, rust-edged rings.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="before-pikaia-editor.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>Pikaia: the mackerel coat, with a blue rim.</figcaption></figure>
+  <figure><img src="after-pikaia-editor.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>Pikaia's own painted skin.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="before-arrow-sea.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>Hatched into the sea: the striped capsule among painted animals.</figcaption></figure>
+  <figure><img src="after-arrow-sea.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>The same: now it looks like it lives here.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="before-start-screen.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>The start screen at tablet size: "Becomes" showed the striped capsule, and the caption said "It starts out in striped glass".</figcaption></figure>
+  <figure><img src="after-start-screen.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>"Becomes" shows the painted body, and the caption says "It keeps its own skin." (with a new narrator recording).</figcaption></figure>
+</div>
+
+<h2>4. Fixed on the way: the editor at tablet size</h2>
+<p>At 1007×602 the bar of suggested builds (Ambush, Battering ram and so on) had about 175 px between the side panels, so it stacked one per line over the body. At narrow widths it now keeps a single row and shows as many as fit.</p>
+<div class="pair">
+  <figure><img src="before-tablet-editor.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>1007×602: the suggested builds stacked over the animal.</figcaption></figure>
+  <figure><img src="after-tablet-editor.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>One row at the bottom, clear of the animal (and the painted body at tablet size).</figcaption></figure>
+</div>
+
+<h2>5. The critic's other points (not built this round)</h2>
+<ul>
+  <li><b>First life's counters disagree</b> ("2 of 3" against "2 to go").</li>
+  <li><b>Cell-stage banners name animals that aren't on screen.</b></li>
+  <li><b>The gene list's dots don't count down.</b></li>
+  <li><b>The division screen:</b> "building stuff" is a second currency next to DNA, and its prompt says "Tap" on a PC.</li>
+  <li><b>The cell stage locks your Cambrian choices.</b> After it, most starting animals read "Not on your cell's road".</li>
+  <li><b>End screens show 0 kills and 0 minutes</b> beside "You got here by killing".</li>
+  <li><b>The "Deep memory" pop-up freezes giant fights.</b></li>
+</ul>
+<p>These are the next prompts in <code>C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md</code>.</p>
+
+<h2>6. Checked</h2>
+<ul>
+  <li><b>Tests:</b> <span id="suite">the full suite, 231 of 231, pass.</span> The first run had one failure: the opening test counted exactly seven pieces of food in the trail, and there are now eight (the eighth is the purple bacterium), so the test now checks for it. New permanent test: every one of the 27 starting animals has its painted trunk measured, inside its painting (<code>C:\Users\Merry\dev\space-derelict\games\arms-race\tests\trunks.test.ts</code>). The trunk bands are measured once, offline (<code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\art\trunks.cjs</code> writes <code>C:\Users\Merry\dev\space-derelict\games\arms-race\src\trunks.json</code>). The game never reads pixels, so it works the same from files in the desktop exe as on the web.</li>
+  <li><b>The running game:</b> the editor and the sea, at 1600×900 and at the tablet's 1007×602, with no page errors.</li>
+  <li><b>Sound:</b> checked two ways; I heard nothing myself, since the browser's audio output was muted.
+    <ul>
+      <li>All 22 sentences of round 61's narrator lines were decoded and measured: loudness −17 to −23 dB, peaks −1.6 to −5 dB, and each sentence's last 0.3 s quieter than its peak, so the speech ends inside the file.</li>
+      <li>RFab speech-to-text heard every sentence, including its last three words. One sentence (the first mitochondrion's) is slow: 15 words in 10.1 s. That is a slow reading, not a cut.</li>
+      <li>In the running game, the endoplasmic reticulum's film played its three sentences in order, each to its end (6.8 s, 4.2 s, 4.7 s), with none cut by another line.</li>
+    </ul></li>
+</ul>
+</main></body></html>

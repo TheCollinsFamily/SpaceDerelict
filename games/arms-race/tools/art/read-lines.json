@@ -3089,6 +3089,11 @@
   "from": "src",
   "spoken": "It is the one that runs."
  },
+ "it keeps its own skin": {
+  "say": "It keeps its own skin.",
+  "from": "src",
+  "spoken": "It keeps its own skin."
+ },
  "it lays a little egg": {
   "say": "It lays a little egg",
   "from": "src",
@@ -3173,11 +3178,6 @@
   "say": "It splits into two",
   "from": "src",
   "spoken": "It splits into two"
- },
- "it starts out in *": {
-  "say": "It starts out in *.",
-  "from": "pattern",
-  "spoken": ""
  },
  "it stays with your line to the end": {
   "say": "It stays with your line to the end.",

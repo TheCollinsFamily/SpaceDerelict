@@ -2,7 +2,8 @@
 import { encounterCards, encounterLine, Sightings } from './encounters';
 import { guards } from './war';
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
-import { FORMS, SKIN, SKINS, TRIMS } from './forms';
+import { COAT, FORMS, SKIN, SKINS, TRIMS } from './forms';
+import TRUNKS from './trunks.json';
 import type { CondKey } from './run';
 import { ease, feel, lean, Life, wounds } from './life';
 import { close, far, near, seen } from './dread';
@@ -65,7 +66,28 @@ function dyed(name: string, d: Dye, t: number, rx: number, ry: number): HTMLCanv
 }
 /** Patches of skin: they fade out at the edge instead of ending. */
 const PATCH = new Set(['p_pigment_0', 'p_pigment_1', 'p_lateral', 'p_lateral_1', 'p_lateral_2']);
+/** Round 62 (a fresh critic, Dec 24 2026: "The moment you first edit your animal, it stops being a creature from this world: the painted
+ *  Protohertzina becomes a glossy blue-striped sausage ... Make the edited body look like it belongs in the painted world"): the plan's own
+ *  skin is no longer a separate glossy picture. It is the first animal's own painting: the middle of its trunk (where the painting is solid,
+ *  away from head and tail), stretched over the plan skin's outline and shaded round, so the body you build is still the animal you were.
+ *  Chosen skins (Looks) and covers are drawn as before. */
+/** The solid band of each starting animal's trunk, as fractions of its painting [x, y, w, h]: measured by tools/art/trunks.cjs (a game run from files may not read pixels). */
+const trunkOf = (b: string) => (TRUNKS as Record<string, number[]>)[b];
+function paintedSkin(g: Genome, outline: HTMLImageElement): HTMLCanvasElement | null {
+  const b = began(g).beast, i = pic('a_' + b), f = trunkOf(b); if (!i || !f) return null; const W = i.naturalWidth, H = i.naturalHeight, r = { x: f[0] * W, y: f[1] * H, w: f[2] * W, h: f[3] * H }, w = outline.naturalWidth, h = outline.naturalHeight;
+  return make('painted' + b + g.plan + g.hue, w, h, (c) => {
+    if (g.hue) c.filter = `hue-rotate(${g.hue}deg)`; c.drawImage(i, r.x, r.y, r.w, r.h, 0, 0, w, h); c.filter = 'none';
+    // round: darker toward the back and the belly, a soft light along the back, as the painting's own light falls (from above)
+    const sh = c.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(20,30,40,.55)'); sh.addColorStop(0.22, 'rgba(20,30,40,0)'); sh.addColorStop(0.72, 'rgba(20,30,40,0)'); sh.addColorStop(1, 'rgba(10,15,25,.7)'); c.fillStyle = sh; c.fillRect(0, 0, w, h);
+    c.globalCompositeOperation = 'soft-light'; const hi = c.createLinearGradient(0, 0, 0, h); hi.addColorStop(0.12, 'rgba(255,250,235,.55)'); hi.addColorStop(0.4, 'rgba(255,250,235,0)'); c.fillStyle = hi; c.fillRect(0, 0, w, h);
+    // the ends darken a little, so the snout and tail ends read as round and not cut
+    c.globalCompositeOperation = 'source-over'; const en = c.createLinearGradient(0, 0, w, 0); en.addColorStop(0, 'rgba(15,20,30,.45)'); en.addColorStop(0.1, 'rgba(15,20,30,0)'); en.addColorStop(0.9, 'rgba(15,20,30,0)'); en.addColorStop(1, 'rgba(15,20,30,.45)'); c.fillStyle = en; c.fillRect(0, 0, w, h);
+    // the outline: the plan skin's own shape, its edge pulled in a little (the old skins carry a baked blue rim light there)
+    c.globalCompositeOperation = 'destination-in'; c.filter = 'blur(1.5px)'; c.drawImage(outline, w * 0.008, h * 0.03, w * 0.984, h * 0.94); c.filter = 'none';
+  });
+}
 function skinPic(g: Genome): HTMLCanvasElement | null { const n = 'b_' + (SKIN[g.skin ?? ''] ? g.skin : g.plan), i = pic(n); if (!i) return null; const over = g.cover ? pic('b_c' + g.cover) : null;
+  /* the plan's own skin, or the coat the first animal came with (forms.ts COAT): the painting; a skin picked in Looks is its own picture */ if (!over && (!SKIN[g.skin ?? ''] || g.skin === COAT[began(g).id])) { const p = paintedSkin(g, i); if (p) return p; }
   if (over) return make(n + g.hue + g.cover, over.naturalWidth, over.naturalHeight, (c) => {
     // The cover's own light and shade, in the colors and the pattern of the skin.
     const w = over.naturalWidth, h = over.naturalHeight, goo = g.cover === 'goo', put = (op: GlobalCompositeOperation, a: number) => { c.globalCompositeOperation = op; c.globalAlpha = a; c.filter = g.hue ? `hue-rotate(${g.hue}deg)` : 'none'; c.drawImage(i, 0, 0, w, h); c.filter = 'none'; };

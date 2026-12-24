@@ -117,6 +117,20 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - [x] **F1. The blind march** (Collins picked it, Dec 21 2026). Built out of hours: `src/march.ts`, `tests/march.test.ts`, `tools/march.cjs`.
   Ampyx lines walk the Fezouata floor nose to tail; a bite breaks the line there, it scatters and forms again on the floor.
 
+- [ ] **R62a. The cell does not punish the campaign** (round 62's critic, their words: "After the cell stage, 90-deep-21 greys out every
+  herbivore and almost every omnivore with 'Not on your cell's road' ... Playing the 'intended' campaign leaves me four animals to pick
+  from.") "Play the campaign through the cell into the Cambrian start screen. Count the animals you can pick against a fresh start. The
+  cell's road should add a gift or a lean, never take most of the grid away: build that, and show the road on the screen as a gift."
+- [ ] **R62b. The cell stage says what is on screen** (round 62's critic): first life's counter "2 of 3" against the banner "2 to go"; banners
+  naming a Didinium or Coleps that is not in view; the gene list's dots not counting down after a part is taken; the division screen's
+  "building stuff" beside DNA with no dot filling, and "Tap" on a PC. "Take the cell walk's screenshots and fix each line or meter that
+  disagrees with the picture, as one pass: one currency name, prompts by device, banners only when the thing is in view." (The walk
+  tool tools/deep.cjs still looks for the old fitting screen, .fit and .fit-parts: bring it up to the .dv- screen in passing.)
+- [ ] **R62c. The end screens count what happened** (round 62's critic): 40-cambrian-end and 43-end show 0 killed, 0 deaths, 0 min beside
+  "You got here by killing"; 65-won says "1 s swimming". "Check whether the walk's shortcuts or the game zero these; if the game, fix it."
+- [ ] **R62d. No pop-up over a giant fight** (round 62's critic): the "Deep memory" card appears three times and freezes giant fights
+  (21, 24-giant-anomalocaris-rush, 24-giant-omnidens-burst). K2 above already names it; do it with R62a.
+
 - [ ] **F2. Trilobites roll into a ball** (Collins: "good ideas", Dec 21 2026; idea 4 in `notes/Evolution - surprises from the fossils.html`).
   "A bitten trilobite (any with 'enroll' among its parts) curls into an armoured ball that a weak mouth bounces off; mandibles or a ram
   crack it. Waited near, it slowly unrolls to look whether you have gone. Draw the ball (head tucked to tail), not just a shrunk sprite.
@@ -332,3 +346,15 @@ His alone: the Steam fee, anything published to Steam, and the name.
   End labels wrap per column. Editor closes on end/grave/title/start. Suite flakes fixed at cause: populate redraws a harmless hunter while
   none can hurt you (fear test 1/60 -> 0/60); Hard 8 keeps whole giants and +2 hunters (0.53 deaths/min vs Fair 0.25-0.37); marks-fade test
   counts only npcs still in the sea (1/40 -> 0/40). Cell: backdrop blur removed (it drew a line on every tile seam).
+- 2026-12-24, round 62 (C, the critic, then a build; the heartbeat is not running on the laptop, the round was asked for directly). First:
+  round 61's tablet fix undone (a loose cell always rejoining changed the game so a test would pass). Measured instead: the old start
+  lost 8 colony cells in 60 tablet runs, round 61's 3 in 12, because the slow start lasted (purple bacteria 560 px+ away and fleeing; half
+  the runs found one after 30-156 s). Built: the opening trail holds a purple bacterium 122 px out, drifting in for 20 s (1 lost in 24; first
+  mitochondrion within 10 s in 15 of 24); the test now measures that instead of "loses none in 3 runs". The critic (store text + 53
+  current screenshots of the first hour) top problem, their words: "The moment you first edit your animal, it stops being a creature from
+  this world: the painted Protohertzina becomes a glossy blue-striped sausage." Built: the first body wears the first animal's own painted
+  trunk (draw.ts paintedSkin; bands measured offline by tools/art/trunks.cjs into src/trunks.json, for all 27 starts; tests/trunks.test.ts),
+  shaded round, no rim glow; a coat the start came with counts as its own skin; a skin picked in Looks keeps its picture. Outline and
+  girth untouched (they are stats). Start screen caption "It keeps its own skin." Editor at 1007 x 602: the suggested builds keep one row.
+  Round 61's narrator lines checked: decoded and measured, all 22 heard back by speech to text to their last words, and the ER film
+  played to its end in the running game. Page: notes/round-62/index.html. The critic's other points are R62a-d above.

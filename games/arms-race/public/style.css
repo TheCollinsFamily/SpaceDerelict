@@ -417,3 +417,6 @@ button.main:not(:disabled):active { box-shadow: 0 1px 0 rgba(120, 86, 30, .55); 
 #deep-ui .road h3 { margin: 0; color: #ffe08a; } #deep-ui .road p { margin: 0; } #deep-ui .roadpics { display: flex; gap: .7em; flex-wrap: wrap; } #deep-ui .roadpics figure { margin: 0; text-align: center; } #deep-ui .roadpics canvas { width: 180px; height: 100px; border-radius: 8px; background: rgba(10, 40, 46, .9); } #deep-ui .roadpics figcaption { font-style: italic; font-size: .9rem; }
 #s-road { grid-column: 1 / -1; display: flex; gap: .2em .8em; align-items: baseline; flex-wrap: wrap; padding: .5em .9em; border-radius: 10px; border: 1px solid rgba(255, 214, 110, .55); background: rgba(40, 34, 12, .7); } #s-road[hidden] { display: none; } #s-road b { font-size: 1.15em; color: #ffe08a; } #s-road span { flex-basis: 100%; color: var(--dim); }
 body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.roadpick #s-step, body.roadpick #s-diff, body.roadpick #s-deep, body.roadpick #s-hard-line { display: none !important; }
+
+/* Round 62: at tablet size (1007 x 602) the space between the side panels is ~175 px and the suggested builds stacked one a line over the body: one row, as many as fit */
+@media (max-width: 1280px) { #ed-kits { max-height: 2.9em; overflow: hidden; align-content: flex-start; } }

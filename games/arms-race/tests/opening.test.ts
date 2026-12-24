@@ -17,7 +17,7 @@ test('the opening: food drifts into reach and is eaten in the first two and a ha
 test('the opening: a trail of food leads on ahead, and no hunter is put close', () => {
   for (let seed = 0; seed < 40; seed++) {
     const d = new Deep(1), me = d.me, lure = d.things.filter((t) => t.lure !== undefined);
-    assert.equal(lure.length, 7);
+    /* round 62: seven pieces of food, and a purple bacterium close (a new cell has no mitochondrion): its first one */ assert.equal(lure.length, 8); const pu = lure.filter((t) => t.k === 'purple'); assert.equal(pu.length, 1); assert.ok(Math.hypot(pu[0].x - me.x, pu[0].y - me.y) < 160, 'the purple bacterium is close');
     assert.ok(lure.every((t) => Math.hypot(t.x - me.x, t.y - me.y) < 500));
     for (const t of d.things) if ((t.k === 'didi' && t.r > 20) || (t.k === 'amoeba' && t.r > 40)) assert.ok(Math.hypot(t.x - me.x, t.y - me.y) >= 790, `${t.k} ${t.r.toFixed(0)} at ${Math.hypot(t.x - me.x, t.y - me.y).toFixed(0)}`);
   }

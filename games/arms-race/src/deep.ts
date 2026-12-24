@@ -340,6 +340,10 @@ export class Deep {
   lure() {
     const me = this.me, a0 = me.a, bend = random() < 0.5 ? 1 : -1;
     for (let i = 0; i < 7; i++) { const d = (i ? 64 : 44 /* round 55: 50 missed the 2.5 s first meal by a hair once in 500 openings */) + i * 58, a = a0 + bend * 0.55 * sin(i * 0.62), k: Kind = i % 3 === 1 ? 'alga' : 'bact'; this.things.push({ id: ids++, k, x: me.x + cos(a) * d, y: me.y + sin(a) * d, vx: 0, vy: 0, a: random() * 7, r: k === 'alga' ? 9 : 6, hp: 1, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4), lure: this.time + (i === 0 ? 4 : 7 + i) }); }
+    /* Dec 24 2026: a new cell has no mitochondrion (round 61), and purple bacteria are few and far off (fill: 560 px and more, and they flee), so
+     * a cell could swim a minute and a half slow and without its first documentary moment; on the tablet that cost children colony cells (3 lost
+     * in 12 runs against 1 with the old start). The trail now holds one purple bacterium, close (122 px: further along, a cell that turned off the trail left it behind half the time), drifting in for 20 s: the first mitochondrion comes in the first
+     * minute. */ if (this.stage === 1 && !this.olv('mito')) { const d = 122, a = a0 - bend * 0.35; this.things.push({ id: ids++, k: 'purple', x: me.x + cos(a) * d, y: me.y + sin(a) * d, vx: 0, vy: 0, a: random() * 7, r: 7, hp: 1, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4), lure: this.time + 20 }); }
   }
   fill(all = false) {
     const me = this.me, near = (n: number, k: (t: Thing) => boolean) => this.things.filter(k).length < n, put = (k: Kind, r: number, hp = 1, far = 0) => { const a = random() * 2 * PI, d = far || (all ? rnd(90, SPAN) : rnd(560, SPAN)); this.things.push({ id: ids++, k, x: me.x + cos(a) * d, y: me.y + sin(a) * d, vx: 0, vy: 0, a: random() * 7, r, hp, t: random() * 5, got: 0, stuck: false, c: floor(random() * 4) }); };
@@ -727,7 +731,6 @@ export class Deep {
     if (t.loose! > 0) { t.loose! -= dt; const k = Math.exp(-dt * 1.6); t.vx *= k; t.vy *= k; if (this.gentle && t.t > 1.2) { /* she swims after you, faster than you swim */ const v = this.speed * 1.25, w = min(1, dt * 3); t.vx += (dx / d * v - t.vx) * w; t.vy += (dy / d * v - t.vy) * w; }
       const [fx, fy] = this.flow(t.x, t.y); t.x += (t.vx + fx) * dt; t.y += (t.vy + fy) * dt; t.a += dt * 0.6;
       if (t.t > 0.8 && d < me.r + t.r + 8 && this.dying <= 0 && !this.ending) { t.hp = 0; t.loose = undefined; this.cells++; me.max += 2; me.hp = min(me.max, me.hp + 1); this.savedCells++; this.evs.push({ k: 'rejoin', x: t.x, y: t.y }); return; }
-      if (this.gentle && (t.loose! <= 0 || d > SPAN)) { /* Dec 23 2026: on the children's tablet she is never lost: out of time, she joins you anyway */ t.hp = 0; t.loose = undefined; this.cells++; me.max += 2; me.hp = min(me.max, me.hp + 1); this.savedCells++; this.evs.push({ k: 'rejoin', x: t.x, y: t.y }); return; }
       if (t.loose! <= 0 || d > SPAN) { /* out of time, or out of reach */ t.loose = -1; t.t = 0; this.lostCells++; this.evs.push({ k: 'lostcell', x: t.x, y: t.y, a: atan2(-dy, -dx) }); } return; }
     /* gone: she swims away and is not seen again */ t.vx -= dx / d * 120 * dt; t.vy -= dy / d * 120 * dt; t.x += t.vx * dt; t.y += t.vy * dt; if (t.t > 12 || d > 1400) t.hp = 0; }
   /** Round 45: after the burst: a copy of you, far off, with half of what you had. */
