@@ -60,5 +60,19 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
   });
   await p.waitForTimeout(1200);
   await p.screenshot({ path: path.join(OUT, PRE + '-crossing.jpg'), type: 'jpeg', quality: 92 });
+  // Another wounded swimmer returns at the same instant. Simulate time in
+  // small steps so no frame is mistaken for two seconds out of view.
+  await p.evaluate(() => {
+    const s = armsrace.sim, prey = s.npcs[0];
+    const late = s.spawn('olenoides', -250, 66);
+    late.len = 145; late.hp = late.max; late.scars = prey.scars.map(c => ({ ...c }));
+    s.lay(late); s.time += 4;
+  });
+  await p.waitForTimeout(500);
+  for (let i = 0; i < 16; i++) await p.evaluate(() => new Promise(resolve => {
+    armsrace.sim.time += 0.2;
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
+  await p.screenshot({ path: path.join(OUT, PRE + '-late.jpg'), type: 'jpeg', quality: 92 });
   await b.close(); process.exitCode = bad ? 1 : 0;
 })().catch(e => { console.error(e); process.exit(1); });

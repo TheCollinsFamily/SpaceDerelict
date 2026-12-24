@@ -27,3 +27,24 @@ export function encounterCards<T extends Target>(targets: T[], width: number, pl
   }
   return cards;
 }
+/** Charge only the previous frame's occupants. Losing a slot to a hunter pauses the read. */
+export class Sightings<T extends object> {
+  private memory = new WeakMap<T, { last: number; left: number; turned: boolean; shown: boolean }>();
+
+  see(animal: T, now: number, bitten: number, turned: boolean) {
+    const m = this.memory.get(animal) ?? { last: bitten, left: 0, turned: false, shown: false };
+    if (now - m.last > 2 || (turned && !m.turned)) m.left = 2.8;
+    else if (m.shown) m.left = Math.max(0, m.left - (now - m.last));
+    m.last = now;
+    m.turned = turned;
+    m.shown = false;
+    this.memory.set(animal, m);
+    return m;
+  }
+}
+
+export function encounterLine(rank: number, hp: number, max: number) {
+  if (rank === 2) return 'This one bit you';
+  if (rank === 1) return 'It bit you. Now it fears you.';
+  return hp >= max ? 'You bit it. It healed.' : 'You bit it · ' + Math.min(99, Math.ceil(100 * hp / max)) + '% HP';
+}

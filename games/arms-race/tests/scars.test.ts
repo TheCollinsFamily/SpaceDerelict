@@ -1,4 +1,4 @@
-import { encounterCards } from '../src/encounters';
+import { encounterCards, encounterLine, Sightings } from '../src/encounters';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGenome, oval, scar, Sim } from '../src/sim';
@@ -72,4 +72,33 @@ test('a returning hunter and wounded prey share the view without stacking or cov
   assert.equal(crowded[0].side, 1);
   assert.equal(crowded[1].target, hunter);
   assert.equal(encounterCards([{ ...hunter, x: -1 }], 1600, player).length, 0);
+});
+test('a third survivor gets its own reading time even after both slots were taken', () => {
+  const book = new Sightings<object>();
+  const animals = [2, 1, 0].map((rank, i) => ({ x: 260 + 500 * i, y: 420, half: 90, gap: 45, rank }));
+  function frame(now: number) {
+    const targets = animals.map(a => ({ ...a, sight: book.see(a, now, 0, false) })).filter(a => a.sight.left);
+    const cards = encounterCards(targets, 1600, { x: 800, y: 450 });
+    for (const c of cards) c.target.sight.shown = true;
+    return cards.map(c => c.target.rank);
+  }
+  assert.deepEqual(frame(0), []);
+  for (let i = 0; i < 28; i++) assert.deepEqual(frame(5 + i / 10), [2, 1]);
+  assert.deepEqual(frame(7.9), [0]);
+  assert.deepEqual(frame(9), [0]);
+  assert.deepEqual(frame(10.5), [0]);
+  assert.deepEqual(frame(11), []);
+  assert.deepEqual(frame(14), [2, 1]);
+});
+
+test('a hidden prey pointer resumes and a reversal earns a fresh reading', () => {
+  const book = new Sightings<object>(), animal = {};
+  book.see(animal, 4, 0, false).shown = true;
+  book.see(animal, 5, 0, false);
+  assert.ok(Math.abs(book.see(animal, 6, 0, false).left - 1.8) < 0.001);
+  assert.equal(book.see(animal, 7, 0, true).left, 2.8);
+  assert.match(encounterLine(0, 0.1, 50), /1% HP/);
+  assert.match(encounterLine(0, 49.9, 50), /99% HP/);
+  assert.match(encounterLine(0, 50, 50), /healed/);
+  assert.equal(encounterLine(2, 4, 50), 'This one bit you');
 });

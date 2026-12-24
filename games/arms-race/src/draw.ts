@@ -1,5 +1,5 @@
 /** Evolution: Cambrian Explosion: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
-import { encounterCards } from './encounters';
+import { encounterCards, encounterLine, Sightings } from './encounters';
 import { guards } from './war';
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
 import { FORMS, SKIN, SKINS, TRIMS } from './forms';
@@ -467,24 +467,23 @@ export class Scene {
       const pos = screen(n);
       if (pos.x < 0 || pos.x > width || pos.y < 0 || pos.y > VIEW_H) continue;
       const turned = hit != null && s.outgrown(n);
-      const last = this.sightings.get(n) ?? { last: hit ?? n.scars![0].time, until: 0, turned: false };
-      if (s.time - last.last > 2 || (turned && !last.turned)) last.until = s.time + 2.8;
-      last.last = s.time; last.turned = turned; this.sightings.set(n, last);
+      const sight = this.sightings.see(n, s.time, hit ?? n.scars![0].time, turned);
+      if (!sight.left) continue;
       const rank = hit == null ? 0 : turned ? 1 : 2;
-      if (last.until <= s.time) continue;
-      const line = ['You bit this one', 'It bit you. Now it fears you.', 'This one bit you'][rank];
+      const line = encounterLine(rank, n.hp, n.max);
       const half = max(c.measureText(line).width, c.measureText(n.b.name).width) / 2 + 15;
       const gap = n.len * RATIO[n.b.id] * k * 0.5 + 22;
-      targets.push({ ...pos, n, until: last.until, rank, line, half, gap });
+      targets.push({ ...pos, n, sight, rank, line, half, gap });
     }
     if (targets.length && s.deadT <= 0) for (const card of encounterCards(targets, width, screen(me),
       vis.filter(n => n.hp > 0 && n.move !== 'fade' && n.len * k > 48)
         .map(n => ({ ...screen(n), rx: n.len * k / 2, ry: n.len * k * RATIO[n.b.id] / 2 })))) {
-      const { n, until, rank, line, half } = card.target, side = card.side;
+      const { n, sight, rank, line, half } = card.target, side = card.side;
+      sight.shown = true;
       const color = ['#ffedc1', '#87ffda', '#ff9276'][rank];
       c.save(); c.translate(n.x, n.y); c.scale(1 / k, 1 / k);
-      const x = card.x - card.target.x, y = card.y - card.target.y + side * 3 * sin(6 * (until - s.time));
-      c.globalAlpha *= min(1, (until - s.time) * 3);
+      const x = card.x - card.target.x, y = card.y - card.target.y + side * 3 * sin(6 * sight.left);
+      c.globalAlpha *= min(1, sight.left * 3);
       c.fillStyle = 'rgba(3,20,29,.88)'; c.beginPath(); c.roundRect(x - half, y - 24, half * 2, 48, 12); c.fill();
       c.fillStyle = color;
       const tip = clamp(0, x - half + 14, x + half - 14);
@@ -627,7 +626,7 @@ export class Scene {
   }
   /** The same drawing again, added on top: a flash exactly the shape of the animal. */
   glow(go: () => void) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6; go(); c.restore(); }
-  private sightings = new WeakMap<Npc, { last: number; until: number; turned: boolean }>();
+  private sightings = new Sightings<Npc>();
   private lives = new WeakMap<Body, Life>(); private sea?: Sim; private dt = 0;
   /** An animal you built, as it feels now. */
   /** Outgrowing a sea (round 32): a pale ghost of you as you hatched swims under you, each named with its size, so the growth is seen. */

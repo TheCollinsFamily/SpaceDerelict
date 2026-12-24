@@ -598,3 +598,19 @@ trilobite, the chance to finish the hunt could pass without a word.
 - Rejected a label on every survivor. A shoal could cover the fight. No changes to damage,
   spawning, saves or controls. Existing paintings, $0 spent.
 - Reproduce with node tools/scars.cjs notes/screens f5. Layout checks live in tests/scars.test.ts.
+
+## Crew round F6 (2026-12-24) - finish the hunt
+
+In F5 a wounded swimmer could spend its entire return behind two other names.
+Even when it got a turn, its scar looked the same whether it had recovered or was nearly dead.
+
+- A pointer gets 2.8 seconds. While both places are taken or the layout cannot fit
+  its name, the swimmer keeps its remaining time. A hunter can still interrupt prey.
+  Outgrowing that hunter starts a fresh reading. Memory follows the individual.
+- A returning prey animal shows its current health beside the bite reminder. Round up
+  small fractions to 1% and cap wounds at 99%. Only full health gets the healed line.
+- Rejected a third simultaneous pointer. The two already straddle the fight in the
+  crossing. No changes to damage, healing, the scent sense or what spawns.
+- Reproduce with node tools/scars.cjs notes/screens f6. See f6-crossing and f6-late.
+  Six tests in tests/scars.test.ts cover the identity, placement and timing rules.
+  Existing paintings, $0 spent.
