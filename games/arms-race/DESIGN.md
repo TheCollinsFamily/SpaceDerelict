@@ -634,3 +634,7 @@ After the cell stage every first animal stays open. The starts on the road the c
 ## Round 66: one place for a message (2026-12-24)
 
 The banner ("You have outgrown ...", the terrors' words, the shore) now sits in the sea title's band, above the animal, which the camera keeps at the middle of the screen. A banner and a title never show together: each takes the other away. A banner ends when the game leaves the sea, because hidden under a film its animation started again when the sea came back. A tip (#hint) waits for the band and for a crossing, up to 12 s, then is dropped. The first lessons (the mouse, and the mouth for each diet) are kept in localStorage arms-race.taught and given once a player, not once a page load. The division screen's mitochondria said "Wall first" because whyShort tested for "wall" before "Swallow"; whyShort moved to deep.ts with a test. Page: notes/round-66/index.html.
+
+## Round 67: a new cell shows only what it has (2026-12-24)
+
+The cytoplasm's stream (DeepView.alive, round 42) carried two green plastids round every cell from its first second, so a new cell, which has only its nucleus and ribosomes, looked as if it had chloroplasts. They now ride only in a cell that has chloroplasts (stage 1, olv(chloro) > 0); otherwise the slot carries an oil drop. The Eaten-in-this-sea bar is set at once on a new sea or a jump of more than a quarter, instead of sliding 0.3 s from where the last sea left it. Page: notes/round-67/index.html.

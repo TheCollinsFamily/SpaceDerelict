@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 67: a new cell shows only what it has</title>
+<style>
+  body { margin: 0; background: #0e1517; color: #e9e2cf; font: 17px/1.55 Georgia, serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 36px 28px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; font-weight: normal; } h2 { font-size: 1.35rem; margin: 46px 0 10px; font-weight: normal; color: #ffd98a; }
+  .sub { color: #a9b5ad; margin: 0 0 26px; } p, ul { max-width: 840px; }
+  .ask { border-left: 3px solid #ffd36e; padding: 6px 16px; background: rgba(255,211,110,.06); max-width: 840px; font-style: italic; }
+  .decide { border: 1px solid #3c5a3a; background: rgba(120,200,120,.07); padding: 10px 16px; border-radius: 6px; max-width: 840px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; } figure { margin: 0; } img { width: 100%; border-radius: 8px; display: block; border: 1px solid #2a3a3c; }
+  figcaption { font-size: .9rem; color: #b8c2bb; margin-top: 6px; } .tag { display: inline-block; font: 600 .75rem/1 system-ui, sans-serif; letter-spacing: .08em; padding: 4px 7px; border-radius: 4px; margin-right: 6px; }
+  .b { background: #4a2e2e; color: #ffcdc4; } .a { background: #234a36; color: #c8f7d8; }
+  table { border-collapse: collapse; margin-top: 10px; max-width: 900px; } td, th { padding: 7px 12px; border-bottom: 1px solid #263537; text-align: left; vertical-align: top; } th { color: #ffd98a; font-weight: normal; }
+  .note { color: #a9b5ad; font-size: .92rem; } code { font-size: .85em; color: #cfe3d8; }
+  td.up { color: #9ff0b0; }
+</style></head><body><main>
+<h1>Round 67: a new cell shows only what it has</h1>
+<p class="sub">Evolution: Cambrian Explosion, December 24 2026. First the question Collins asked at 12:23, answered from the running game; then the fault it turned up, fixed; then R66b, the bar. Headless Chromium, sound muted (?mute): nothing was heard here. No person has judged this round. Nothing is published to the tablets and no desktop build was made; that and the heartbeat stay open for Collins.</p>
+
+<h2>1. "organelles are earned right you dont just start with all of them right?"</h2>
+<p><b>Yes, they are earned.</b> In the running game, a new cell at the start of the cell stage holds its nucleus and its ribosomes and nothing else: <code>{"nucleus":1,"ribo":1}</code>, no mitochondria, no chloroplasts, no parts. Its first mitochondrion comes when it swallows a purple bacterium and keeps it. The game stops for that moment, and the narrator's words are on screen: "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster." The other organelles are built at divisions. A cell that comes through first life brings the mitochondrion it earned there, from the third purple bacterium.</p>
+<p>Files:</p>
+<ul>
+  <li>The fresh cell: <code>C:\Users\Merry\dev\space-derelict\games\arms-race\notes\round-67\after-fresh-cell.jpg</code></li>
+  <li>The first organelle earned: <code>C:\Users\Merry\dev\space-derelict\games\arms-race\notes\round-67\after-first-earned.jpg</code></li>
+</ul>
+<div class="pair"><figure><img src="after-fresh-cell.jpg" alt=""><figcaption>A fresh cell, 0.4 s in: nucleus and ribosomes only.</figcaption></figure><figure><img src="after-first-earned.jpg" alt=""><figcaption>Its first mitochondrion, earned, with the narrator's line.</figcaption></figure></div>
+
+<h2>2. The fault it turned up, fixed</h2>
+<p>The data was right, but the picture was not. Every new cell <b>drew two green plastids</b> in its streaming cytoplasm from its first second. That was round 42's "the cell feels alive" stream, and it carried them whatever the cell held. So a cell that had earned nothing looked as if it already had chloroplasts. They now ride the stream only in a cell that really has chloroplasts (a walled cell that swallowed a blue-green bacterium). In any other cell those two places carry oil drops, so the inside still moves.</p>
+<figure><img src="cell-close-before-after.jpg" alt="" style="max-width:70%"><figcaption>A fresh cell close up: before (left), two green chloroplast-like bodies; after (right), oil drops.</figcaption></figure>
+<div class="pair"><figure><img src="before-first-earned.jpg" alt=""><figcaption>Before: the first mitochondrion's moment, a chloroplast-like body on the right.</figcaption></figure><figure><img src="after-first-earned.jpg" alt=""><figcaption>After: the mitochondrion is new, and nothing green is drawn that the cell does not have.</figcaption></figure></div>
+
+<h2>3. R66b: the bar agrees with its number</h2>
+<p>Round 66's critic saw the "Eaten in this sea" bar full while the count said 0 / 1170. Both come from the same number. The bar slid for 0.3 s from where the last sea left it, and a shot just after a sea change caught the slide. Now a new sea, or a jump of more than a quarter, sets the bar at once. Measured in the running game, 60 ms after the change:</p>
+<table><tr><th>60 ms after</th><th>Number</th><th>Bar before</th><th>Bar after</th></tr>
+<tr><td>a big jump up</td><td>126 / 130</td><td>21%</td><td>97%</td></tr>
+<tr><td>a new sea</td><td>0 / 1170</td><td>18%</td><td>0%</td></tr></table>
+<div class="pair"><figure><img src="before-bar.jpg" alt=""><figcaption>Before: a new sea, 0 / 1170, the bar still showing the last one.</figcaption></figure><figure><img src="after-bar.jpg" alt=""><figcaption>After: 0 / 1170, empty.</figcaption></figure></div>
+
+<h2>4. The end screens' zeros</h2>
+<p>"0 killed, 0 min" after a won run is not something the game counts wrong. The game keeps kills, deaths and time swimming, and saves them. The end-screen pictures the critics saw were made by the walk, which jumps a fresh game straight to the last sea, so the zeros are a true count of a game that never swam. The fix is in the pictures, not the game: the walk must reach the end through a played run. That is queued as R67b, next to R62c. No numbers were faked into the screens.</p>
+
+<h2>5. Checked</h2>
+<ul>
+  <li><b>In the running game:</b> the fresh cell, its first earned organelle (twice: before and after the fix), the cell close up, and the bar. No page errors.</li>
+  <li><b>Sound:</b> not heard here; this round changes no words.</li>
+  <li><b>Tests:</b> <code>npm test</code>: 195 of 195 pass, as shipped. The simulation is untouched, so <code>test:slow</code> was not run.</li>
+  <li><b>The checks, kept to run again:</b>
+    <ul>
+      <li><code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\organelles67.cjs</code></li>
+      <li><code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\bar67.cjs</code></li>
+    </ul></li>
+</ul>
+</main></body></html>

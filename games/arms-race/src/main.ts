@@ -683,7 +683,7 @@ let hintT = 0; function hint(id: string, t: string, wait = 0) { if (bot || hinte
 function portrait(x: CanvasRenderingContext2D, b: Beast, W: number, H: number) { const i = pic('a_' + b.id); if (!i) return; const k = Math.min(W * 0.94 / i.naturalWidth, H * 0.94 / i.naturalHeight); x.drawImage(i, (W - i.naturalWidth * k) / 2, (H - i.naturalHeight * k) / 2, i.naturalWidth * k, i.naturalHeight * k); }
 
 // ── HUD ──────────────────────────────────────────────────────────────────────
-let hudKey = '', armKey = '', lastDna = 0, eggKey = '', mutKey = '', laidAt = 0;
+let barTier = -1, barW = 0, hudKey = '', armKey = '', lastDna = 0, eggKey = '', mutKey = '', laidAt = 0;
 function hud() {
   eggs(); belt();
   const s = sim, me = s.me, T = s.T, loose = Math.floor(s.dna - s.banked), hp = Math.max(0, me.hp), can = [...s.parts].some((p) => costOf(p, 1) <= s.dna) && s.dna - s.banked >= 15 || [...s.parts].some((p) => !editor.seen.has(p) && s.gen > 0 && !live(me.g).some((q) => q.k === p));
@@ -692,7 +692,7 @@ function hud() {
   $('h-when').textContent = `${T.ma} Ma`; $('h-where').textContent = T.title; $('h-size').textContent = size(s.cm() * me.g.len);
   $('h-hp').innerHTML = Array.from({ length: Math.max(Math.ceil(me.st.hp), Math.ceil(hp)) }, (_, i) => `<i${i >= me.st.hp ? ' class="fat"' : ''} style="--f:${clamp(hp - i, 0, 1)}"></i>`).join(''); $('h-hp').classList.toggle('low', hp <= me.st.hp * 0.34);
   $('h-breath').style.width = me.breath * 100 + '%'; $('h-charge').parentElement!.hidden = true; $('h-charge').style.width = me.charge * 100 + '%';
-  $('h-grow').style.width = clamp(s.growth / s.need, 0, 1) * 100 + '%'; $('h-tiers').innerHTML = TIERS.map((_, i) => `<i class="${i < s.tier ? 'was' : i === s.tier ? 'now' : ''}"></i>`).join('');
+  { /* round 67 (round 66's critic: the bar full while the count said 0 / 1170): in a new sea, or after a jump, the bar is set at once, not slid over 0.3 s from where the last sea left it */ const bar = $('h-grow'), w = clamp(s.growth / s.need, 0, 1); if (s.tier !== barTier || Math.abs(w - barW) > 0.25) { bar.style.transition = 'none'; bar.style.width = w * 100 + '%'; void bar.offsetWidth; bar.style.transition = ''; } else bar.style.width = w * 100 + '%'; barTier = s.tier; barW = w; } $('h-tiers').innerHTML = TIERS.map((_, i) => `<i class="${i < s.tier ? 'was' : i === s.tier ? 'now' : ''}"></i>`).join('');
   $('h-dna').textContent = String(Math.floor(s.dna)); $('h-loose').textContent = loose > 0 && s.D.lose ? `${loose} not yet passed on` : ''; const m = $('h-mate'); m.innerHTML = s.shore ? 'Swim up to the light' : s.mate ? 'Find your mate' : `<kbd>${pad.on ? 'Y' : label(keys.mate)}</kbd> Call a mate`; m.classList.toggle('glow', can && !s.mate && !s.shore);
 }
 const KEYS: Record<Slot, () => string> = { l: () => pad.on ? 'A' : 'Left click', r: () => pad.on ? 'X' : 'Right click', q: () => pad.on ? 'LB' : label(keys.use1), x: () => pad.on ? 'RB' : label(keys.use2), auto: () => 'Automatic' };

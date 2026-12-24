@@ -129,8 +129,11 @@ His alone: the Steam fee, anything published to Steam, and the name.
   top of my animal, and they stack ... Give each message one place on screen, let a new one replace the old one instead of piling on, and stop
   teaching the mouse after the first sea.") Done: the banner shares the sea title's band; a new one takes the old one away; a banner ends
   when you leave the sea (it replayed in the next one); a tip waits for the band; the mouse and mouth lessons are given once a player.
-- [ ] **R66b. The bar agrees with its number** (round 66's critic): "In 21-growing the Eaten in this sea bar is full while the count says
+- [x] round 67 **R66b. The bar agrees with its number** (done: it slid 0.3 s from the last sea, so a shot just after a jump read 126 / 130 at 21%; now set at once on a new sea or a jump: 97%) (round 66's critic): "In 21-growing the Eaten in this sea bar is full while the count says
   0 / 1170. In crossing/000-play it says 132 / 130 but the bar is nearly empty." Find which is true and make the other follow it.
+- [ ] **R67b. The walk's end screens come from a played run** (round 67: the zeros the round 62 and 66 critics saw are true counts of a game
+  the walk jumps straight to the last sea, s.tier = 10; the game saves and counts kills, deaths and time. A real won run must make 40-cambrian-end,
+  43-end and 65-won, or the walk plays the seas fast with the bot first, so the pictures show numbers a player can get.)
 - [ ] **R66c. No blank sea cards** (round 66's critic): "In 20-choose-sea all three cards are blank teal boxes ... 42-into-the-ordovician
   cuts off at Parts you lack: with nothing under it." (The Deck shot of the same screen has pictures: a load-order or timing gap.)
 - [ ] (R65a below: round 66's critic named the bodies again, unprompted, as its refund reason: "My creature looks like a collage ...
@@ -152,7 +155,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
   "building stuff" beside DNA with no dot filling, and "Tap" on a PC. "Take the cell walk's screenshots and fix each line or meter that
   disagrees with the picture, as one pass: one currency name, prompts by device, banners only when the thing is in view." (The walk
   tool tools/deep.cjs still looks for the old fitting screen, .fit and .fit-parts: bring it up to the .dv- screen in passing.)
-- [ ] **R62c. The end screens count what happened** (round 62's critic): 40-cambrian-end and 43-end show 0 killed, 0 deaths, 0 min beside
+- [ ] **R62c. The end screens count what happened** (round 67: see R67b; the game counts them, the walk does not play the run) (round 62's critic): 40-cambrian-end and 43-end show 0 killed, 0 deaths, 0 min beside
   "You got here by killing"; 65-won says "1 s swimming". "Check whether the walk's shortcuts or the game zero these; if the game, fix it."
 - [ ] **R62d. No pop-up over a giant fight** (round 62's critic): the "Deep memory" card appears three times and freezes giant fights
   (21, 24-giant-anomalocaris-rush, 24-giant-omnidens-burst). K2 above already names it; do it with R62a.
@@ -401,3 +404,8 @@ His alone: the Steam fee, anything published to Steam, and the name.
   say what each does in play, but the mitochondria said "Wall first" ("Swallow" has "wall" in it): now "Eat a purple bacterium". The
   critic (an AI reader, a sub-agent: 72 screenshots and the store text) named the messages stacking on the animal: R66a built. R66b-c and
   the bodies (R65a) are its other points. npm test 195/195. Page: notes/round-66/index.html. Not published to tablets.
+- Round 67 (Dec 24 2026): his question first ("organelles are earned right you dont just start with all of them right?"), in the running game:
+  a new cell holds its nucleus and ribosomes only ({nucleus:1, ribo:1}, no guests), and its first mitochondrion comes when it swallows a
+  purple bacterium, with the narrator's line on screen. But every new cell DREW two green plastids in its streaming cytoplasm (round 42's
+  alive()), so it looked like it had chloroplasts: they now ride only in a cell that has them. R66b built (the bar). The end screens'
+  zeros are the walk's jump, not the game (R67b). npm test. Page: notes/round-67/index.html. Not published to tablets.
