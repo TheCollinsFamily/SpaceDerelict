@@ -658,3 +658,7 @@ banner() and openMoment() call hush(): the side notes (toasts) and the hint go a
 ## Round 72: the edited body grows out of its parts (2026-12-24)
 
 R65a. The trunk of an edited body is drawn, never measured, with: a groove between each segment (6 + segs) on the back and, half a segment along, on the belly; a back arched 24% and a belly 14% flatter (not under a shell); a waist into the tail (28% of the height at the tip), a neck dip and a head swell round the mouth (src/shapes.ts joinAt, grooveAt, drawnSide). draw.ts uses them in lay()'s tall and sides and in its local edge(), so parts sit on the drawn skin. skin(), sockets and stats are untouched: tests/outline72.test.ts pins three editor-built bodies to round 71's numbers. Page: notes/round-72/index.html.
+
+## Round 73: R65a at sea size (2026-12-24)
+
+Drawn segments are 4 + segs (round 72's six fine grooves vanished at 100 px); grooves broader (cos^7); the neck dip 26% and the head 24%. A shell other than a coil or a cone is laid in plates, one per drawn segment, each skewed so its front edge lifts 10% of the shell's height, lapping the one behind (draw.ts shellOn). Close up the outlines changed 17% (hunter), 8% (grazer), 5% (swimmer) from round 72; at 100 px it barely shows, and one AI reader still read an even oval with parts set on top. R65a is open: the trunk needs a shape of its own at sea size.

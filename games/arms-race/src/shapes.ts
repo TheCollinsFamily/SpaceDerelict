@@ -35,13 +35,14 @@ export const shapeOf = (g: { shape?: string }): Shape => SHAPE[g.shape ?? 'oval'
  */
 const bell = (s: number, at: number, w: number) => Math.exp(-(((s - at) / w) ** 2));
 /** Segments as drawn: six, and one more for each body segment bought. */
-export const drawnSegs = (g: { segs?: number }) => 6 + (g.segs ?? 0);
+/* round 73: four, and one more for each bought (six read as fine ribbing that vanished at the 100 px a body has in the sea) */
+export const drawnSegs = (g: { segs?: number }) => 4 + (g.segs ?? 0);
 /** The waist, the neck and the head: a share of the whole height. */
-export const joinAt = (s: number) => { const t = Math.max(0, Math.min(1, (s - 0.04) / 0.36)), u = t * t * (3 - 2 * t); return (0.28 + 0.72 * u) * (1 - 0.17 * bell(s, 0.75, 0.05) + 0.16 * bell(s, 0.89, 0.06)); };
+export const joinAt = (s: number) => { const t = Math.max(0, Math.min(1, (s - 0.04) / 0.36)), u = t * t * (3 - 2 * t); return (0.28 + 0.72 * u) * (1 - 0.26 * bell(s, 0.74, 0.055) + 0.24 * bell(s, 0.89, 0.065)); };
 /** The groove between segments, at s, on one side. */
 export const grooveAt = (g: { segs?: number; shape?: string }, s: number, side: number) => {
   const n = drawnSegs(g), a = Math.min(0.4, 0.28 + 0.03 * (g.segs ?? 0)) * (g.shape === 'beads' ? 0.35 : 1), mid = Math.sin(Math.PI * Math.max(0, Math.min(1, (s - 0.08) / 0.78))) ** 0.7;
-  return 1 - a * mid * Math.abs(Math.cos(Math.PI * (n * s + (side < 0 ? 0 : 0.5)))) ** 14;
+  return 1 - a * mid * Math.abs(Math.cos(Math.PI * (n * s + (side < 0 ? 0 : 0.5)))) ** 7;
 };
 /** Back and belly, as drawn: the shape's own lines, the back arched, the belly flatter, each with its grooves. */
 /* under a shell the back is the shell's: the back line stays the shape's own, or it shows through the shell */

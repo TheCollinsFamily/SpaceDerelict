@@ -7,7 +7,7 @@ import TRUNKS from './trunks.json';
 import type { CondKey } from './run';
 import { ease, feel, lean, Life, wounds } from './life';
 import { close, far, near, seen } from './dread';
-import { drawnSide, joinAt, shapeOf } from './shapes';
+import { drawnSegs, drawnSide, joinAt, shapeOf } from './shapes';
 import { buildOf, BUILDS } from './bodies';
 import { ARMS, began, Body, Scar, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, rigOf, SEGS, shellBox, Sim, skin, TOP, V, VIEW_H } from './sim';
 
@@ -172,7 +172,12 @@ function along(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number,
 /** The shell, in one stiff piece. */
 function shellOn(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number) {
   const b = shellBox(g), i = b && dyed(`p_shell_${b.key}`, dyeOf(g), 0.34, 0.5, 1); if (!b || !i) return; const m = b.x + b.w / 2, a = past(L, m - b.w * 0.3), z = past(L, m + b.w * 0.3), q = past(L, m), an = atan2(z.y - a.y, z.x - a.x), w = b.w * W, h = b.h * W * wide, low = b.low * W * wide, al = c.globalAlpha;
-  c.save(); c.transform(cos(an), sin(an), -sin(an) * roll, cos(an) * roll, q.x, q.y); if (b.key === 'dome' || b.key === 'spiral') { c.globalAlpha = al * 0.55; c.drawImage(puff('#140806'), -w * 0.46, low - h * 0.16, w * 0.92, h * 0.24); c.globalAlpha = al; } c.drawImage(i, -w / 2, low - h, w, h); c.restore();
+  c.save(); c.transform(cos(an), sin(an), -sin(an) * roll, cos(an) * roll, q.x, q.y); if (b.key === 'dome' || b.key === 'spiral') { c.globalAlpha = al * 0.55; c.drawImage(puff('#140806'), -w * 0.46, low - h * 0.16, w * 0.92, h * 0.24); c.globalAlpha = al; }
+  /* Round 73 (R65a, the shelled body: round 72 left a shelled body's outline as it was, shell and legs): a shell that is not a coil or a cone is laid in
+   * plates, one to a segment, each lapping over the one behind it with its front edge lifted, as a chiton's are; so its top line steps, and a
+   * segment bought in the editor is one more plate. Drawn only: shellBox(), and what the shell stops, are unchanged. */
+  if (b.key === 'spiral' || b.key === 'cone') c.drawImage(i, -w / 2, low - h, w, h); else { const n = drawnSegs(g), iw = i.width, ih = i.height, pw = w / n, lift = h * 0.1; for (let j = 0; j < n; j++) { c.save(); c.transform(1, -lift / pw, 0, 1, -w / 2 + pw * j, 0); c.drawImage(i, iw * j / n, 0, iw / n * (j < n - 1 ? 1.12 : 1), ih, 0, low - h, pw * (j < n - 1 ? 1.12 : 1), h); c.restore(); } }
+  c.restore();
 }
 
 const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink', 'valve', 'nose', 'muscle', 'adrenal', 'leech', 'quills', 'boom']);
