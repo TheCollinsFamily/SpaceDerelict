@@ -1,0 +1,14 @@
+{
+ "tier": 0,
+ "phases": [
+  "play+fork 2.85s",
+  "fork+fork 3.38s",
+  "film 13.45s",
+  "age 4.43s",
+  "play 4.18s"
+ ],
+ "spans": [
+  "19.68s to 24.11s (4.4 s) in age: \"535 million years ago · Siberia and NewfoundlandThe Substrate WarWorms are tearing up the \""
+ ],
+ "pageErrors": []
+}

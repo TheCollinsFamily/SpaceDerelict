@@ -20,7 +20,7 @@ import { Editor, size } from './editor';
 import * as au from './audio';
 import { pad, point, poll } from './pad';
 import { ACTIONS, Action, bind, keys, label, reset } from './keys';
-import { CELL_TO, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, ROAD_GIFT, onRoad, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE } from './deep';
+import { CELL_TO, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, ROAD_GIFT, onRoad, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE, whyShort } from './deep';
 import { CELL_ART, DeepView, rewind, SPLIT, orgIcon, popFx } from './deepdraw';
 import { STRAINS, STRAIN, WATERS, newCellMeta, isOpen, progress, countDeed, nextStrain, startRun, endRun, mmss, type CellDeedKey, type StrainKey } from './cellrun';
 import { RULE, hueName, seenHue } from './select';
@@ -96,6 +96,8 @@ function demo() {
 function show(m: Mode) {
   /* round 47: the children's Cambrian has no title: back is the creature picker */ if (KIDS_SEA && m === 'title' && document.body.classList.contains('ready')) { counted = false; diff = 'easy'; cards(); m = 'start'; }
   /* Round 38: the end of a life closes the body editor; it stayed open under the end screen (seen in a played life). */ if ((m === 'end' || m === 'grave' || m === 'title' || m === 'start') && editor.open) editor.close();
+  /* Round 66: a banner ends when you leave the sea: hidden under a film its animation started again when the sea came back, so "You have
+     outgrown The Quiet Garden" was shown a second time in the next sea (the critic, crossing frame 048) */ if (m !== 'play') $('banner').classList.remove('go');
   mode = m; if (m !== 'deep') $('deep-ui').hidden = true; /* A trip to the deep past owed by a death never carries into another game: it is owed again at the next death. */ if (m === 'grave' || m === 'title' || m === 'start') { deepOwed = false; if (m !== 'grave') campTrip = false; } if (m === 'start') $('s-deep').hidden = !meta.deep; const demoing = m === 'title' || m === 'start'; scene.mag = demoing ? 1.9 : 1.3; scene.shift = demoing ? 150 : 0; for (const [id, on] of [['film', m === 'film'], ['title', m === 'title'], ['start', m === 'start'], ['hud', m === 'play' || m === 'pause' || m === 'card'], ['card', m === 'card'], ['pause', m === 'pause'], ['log', m === 'log'], ['set', m === 'set'], ['fork', m === 'fork'], ['end', m === 'end'], ['draft', m === 'draft'], ['grave', m === 'grave'], ['lines', m === 'lines'], ['ask', m === 'ask'], ['age', m === 'age']] as const) $(id).hidden = !on; $('hud').style.visibility = m === 'pause' || m === 'card' ? 'hidden' : '';
   document.body.classList.toggle('playing', m === 'play'); if (m === 'title') { const r = read(RUN), s = read(SAVE), at = (s: Save) => (SITES[s.tier][s.sites?.[s.tier] ?? 0] ?? TIERS[s.tier]).title; $('t-go').hidden = !r; $('t-go2').hidden = !s; if (r) $('t-go').textContent = `Continue: ${at(r)}, ${r.run!.eggs} ${r.run!.eggs === 1 ? 'egg' : 'eggs'} left`; if (s) $('t-go2').textContent = `Continue endless: ${at(s)}, generation ${s.gen}`; /* polish r56p: one primary button on the title: Continue when there is a run to go on with, else Campaign */ $('t-camp').classList.toggle('main', !r && !s); $('t-go').classList.toggle('main', !!r); $('t-go2').classList.toggle('main', !r && !!s); }
   if (m === 'pause') have($('p-muts'), true);
@@ -312,7 +314,7 @@ const DV_CSS = `
   .dv-cost { flex: none; font: 600 .95rem Georgia, serif; color: #ffd690; white-space: nowrap; }
   .dv-chip.can { border-color: rgba(255,214,120,.75); box-shadow: 0 0 16px rgba(255,200,100,.25); }
   .dv-chip.can:hover, .dv-chip.hl { transform: scale(1.05); border-color: #fff0b8; background: rgba(30,70,70,.9); }
-  .dv-chip.poor .dv-cost { color: rgba(255,170,140,.85); } .dv-chip.shut { opacity: .5; } .dv-chip.shut .dv-cost { font: italic 400 .8rem Georgia, serif; color: rgba(232,220,192,.6); }
+  .dv-chip.poor .dv-cost { color: rgba(255,170,140,.85); } .dv-chip.shut { opacity: .5; } .dv-chip.shut .dv-cost { font: italic 400 .8rem Georgia, serif; color: rgba(232,220,192,.6); white-space: normal; max-width: 6.2em; text-align: right; line-height: 1.15; } /* round 66: a longer reason ("Eat a purple bacterium") wraps in its corner, not into the button */
   .dv-chip.top .dv-cost { color: #9dff86; }
   .dv-chip.pop { animation: dvpop .5s cubic-bezier(.2,1.8,.4,1); } .dv-chip.no { animation: dvshake .35s; }
   .dv-chip .dv-u { position: absolute; top: -8px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: #233c40; color: #fff; font-size: 15px; line-height: 1; padding: 0; cursor: pointer; }
@@ -334,7 +336,7 @@ const css59 = (id: string, text: string) => { if (document.getElementById(id)) r
 /** Draws each organelle's picture into the canvases marked data-oi. */
 const drawIcons = (el: HTMLElement) => el.querySelectorAll<HTMLCanvasElement>('canvas[data-oi]').forEach((cv) => { const x = cv.getContext('2d')!; x.clearRect(0, 0, cv.width, cv.height); orgIcon(x, cv.dataset.oi as Org, cv.width / 2, cv.height / 2, cv.width * 0.72); });
 /** The few words a lock on an organelle needs (Deep.can's reason, shorter). */
-const whyShort = (why: string) => /wall/.test(why) ? 'Wall first' : /^Needs (.*) first$/.test(why) ? why.replace(/^Needs (.*) first$/, '$1 first') : /Swallow/.test(why) ? 'Swallow one' : why;
+
 /** Organelles whose job was read aloud this run, on being grown (once each, not every time). */
 const toldOrg = new WeakMap<Deep, Set<Org>>();
 /** Round 52 / 59: on the children's tablets the division is the reward. Round 59: no printed words at all (the heading is there for the
@@ -667,10 +669,17 @@ function happen(e: Ev) {
 }
 /** A sea to be told by the narrator once the player is really in it (begin() also runs behind a trip to the deep past). */
 let seaOwed = '';
-function era(_t: number) { const T = sim.T, el = $('era'); if (!bot && !stepBot) seaOwed = T.key; el.innerHTML = `<small>${T.ma} million years ago · ${T.where}</small><h2>${T.title}</h2><p>${T.line}</p>${sim.tier || sim.sites[0] ? `<span>${T.twist}</span>` : ''}`; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); el.onanimationend = () => el.classList.remove('go'); }
-function banner(a: string, b: string, cls = '') { const el = $('banner'); el.className = cls; el.innerHTML = `<b>${a}</b><span>${b}</span>`; void el.offsetWidth; el.classList.add('go'); el.onanimationend = () => el.classList.remove('go'); }
+function era(_t: number) { const T = sim.T, el = $('era'); if (!bot && !stepBot) seaOwed = T.key; el.innerHTML = `<small>${T.ma} million years ago · ${T.where}</small><h2>${T.title}</h2><p>${T.line}</p>${sim.tier || sim.sites[0] ? `<span>${T.twist}</span>` : ''}`; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); el.onanimationend = () => el.classList.remove('go'); /* round 66: one message at a time in the band: the sea's title takes the last sea's banner away */ $('banner').classList.remove('go'); }
+/** Round 66 (the critic: "your messages all land in the middle of the screen, right on top of my animal, and they stack"): a banner and a
+ *  sea's title share one band above the animal (style.css #banner, #era), and a new one takes the one before it away. */
+function banner(a: string, b: string, cls = '') { $('era').classList.remove('go'); const el = $('banner'); el.className = cls; el.innerHTML = `<b>${a}</b><span>${b}</span>`; void el.offsetWidth; el.classList.add('go'); el.onanimationend = () => el.classList.remove('go'); }
 function toast(html: string, cls: string, paint?: (el: HTMLElement) => void) { const el = document.createElement('div'); el.className = 'toast ' + cls; el.innerHTML = html; paint?.(el); const box = $('toasts'); box.prepend(el); while (box.children.length > 2) box.lastElementChild!.remove(); setTimeout(() => el.classList.add('out'), 7500); setTimeout(() => el.remove(), 8200); }
-let hintT = 0; function hint(id: string, t: string, wait = 0) { if (bot || hinted.has(id) || !t) return; hinted.add(id); setTimeout(() => { const el = $('hint'); el.textContent = t; el.classList.add('on'); clearTimeout(hintT); hintT = window.setTimeout(() => el.classList.remove('on'), 6500); }, wait); }
+/** Round 66: a tip never comes over a banner, a sea's title or a crossing (it waits for them, up to 12 s, then is dropped), and the first
+ *  lessons (TAUGHT) are given once a player, not once a page load: the critic met 'Your body follows the mouse' in the sixth sea. */
+const TAUGHT = new Set(['move', 'eat']); const taught = (): string[] => { try { return JSON.parse(localStorage.getItem('arms-race.taught') ?? '[]'); } catch { return []; } };
+const busyBand = () => $('banner').classList.contains('go') || $('era').classList.contains('go') || (mode === 'play' && sim.crossT > 0);
+let hintT = 0; function hint(id: string, t: string, wait = 0) { if (bot || hinted.has(id) || !t) return; const key = TAUGHT.has(id) ? id + ':' + (id === 'eat' ? START[plan].diet : '') : ''; if (key && taught().includes(key)) return; hinted.add(id);
+  const show = (tries: number) => { if (busyBand()) { if (tries < 15) setTimeout(() => show(tries + 1), 800); return; } if (key) try { localStorage.setItem('arms-race.taught', JSON.stringify([...new Set([...taught(), key])])); } catch {} const el = $('hint'); el.textContent = t; el.classList.add('on'); clearTimeout(hintT); hintT = window.setTimeout(() => el.classList.remove('on'), 6500); }; setTimeout(() => show(0), wait); }
 function portrait(x: CanvasRenderingContext2D, b: Beast, W: number, H: number) { const i = pic('a_' + b.id); if (!i) return; const k = Math.min(W * 0.94 / i.naturalWidth, H * 0.94 / i.naturalHeight); x.drawImage(i, (W - i.naturalWidth * k) / 2, (H - i.naturalHeight * k) / 2, i.naturalWidth * k, i.naturalHeight * k); }
 
 // ── HUD ──────────────────────────────────────────────────────────────────────

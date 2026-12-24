@@ -1,0 +1,42 @@
+moment sym at 3 s
+div 1 at 52 s (fit false, card false, beat )
+div 2 at 92 s (fit false, card false, beat )
+near miss at 106 s
+div 3 at 133 s (fit false, card false, beat )
+div 4 at 176 s (fit false, card false, beat colony:0.1)
+moment colony at 176 s
+moment sex at 194 s
+end card at 195 s: {"beat":"","card":true,"fit":false,"brag":true,"on":true,"h2":"Two become one: the first sex","t":194.95793666671017,"cells":5,"nears":1,"saved":4,"lost":0,"deaths":0,"near":false,"div":4,"dfit":false,"split":0,"rl":["The giant Stentor! It sucks the water into its mouth. Its glowing foot is its weak spot: bite it there.","Its crown is spinning! Swim away from its mouth!","It is dizzy! Get to its glowing foot and bite!","A colony of 5! A cell of your own kind is coming. Find it and join it: the first sex.","Two cells, one: half of you, half of it.","Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Bites tore 4 cells from the colony, and every one was brought back. Escaped the hunters by a hair, once. The line fused at 5 cells. False feet becomes grasping arms, on your first animal. An eyespot becomes compound eye, on your first animal. 5 cells together become 3 more body segments: more room for parts. A whip: your animal already has flagellum, so 30 DNA back. Sticky rays: it has no organ to become, so 30 DNA back. Into the Cambrian: The hunter road. No wall: a soft cell that can stretch, swallow and change its shape. Soft and free to change shape: your line becomes hunters and burrowers. You bring 198 DNA with you."],"say":"Two cells, one: half of you, half of it."}
+voice files played 39, played to their end 38, stopped early 0
+lines read with big one in them: 0 (of 0 lines asked)
+real seconds 226
+errors 0
+lines read (last 30): [
+ "Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.",
+ "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+ "A sun cell! Its sticky rays hold you and sting. Keep away from the rays.",
+ "Something big is coming up from below you: a Didinium!",
+ "Now the Coleps are the smaller ones, and they scatter.",
+ "A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.",
+ "Something big has noticed you.",
+ "That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, you digest it.",
+ "A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side.",
+ "A bite tears one cell from the colony. Swim into her before she drifts away.",
+ "Something big is rising behind you: a Dileptus!",
+ "The Coleps are nibbling you! Tap to dash. It shakes them off.",
+ "Something enormous is coming.",
+ "A spiral bacterium clings on, wriggling at the cell's edge.",
+ "It missed, and its neck is stuck out! Bite its head!",
+ "A current is carrying you, and everything else in the water.",
+ "Two swan cells are coming up, one on each side of you!",
+ "New cell to start as: the Armoured cell!",
+ "You have the genes for cilia! At your next division you can trade your whip for them.",
+ "The biggest hunter in this water is rising, right under you: a Stentor!",
+ "The giant Stentor! It sucks the water into its mouth. Its glowing foot is its weak spot: bite it there.",
+ "Its crown is spinning! Swim away from its mouth!",
+ "It is dizzy! Get to its glowing foot and bite!",
+ "A colony of 5! A cell of your own kind is coming. Find it and join it: the first sex.",
+ "Two cells, one: half of you, half of it.",
+ "Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Bites tore 4 cells from the colony, and every one was brought back. Escaped the hunters by a hair, once. The line fused at 5 cells. False feet becomes grasping arms, on your first animal. An eyespot becomes compound eye, on your first animal. 5 cells together become 3 more body segments: more room for parts. A whip: your animal already has flagellum, so 30 DNA back. Sticky rays: it has no organ to become, so 30 DNA back. Into the Cambrian: The hunter road. No wall: a soft cell that can stretch, swallow and change its shape. Soft and free to change shape: your line becomes hunters and burrowers. You bring 198 DNA with you."
+]
+no narrator file: []

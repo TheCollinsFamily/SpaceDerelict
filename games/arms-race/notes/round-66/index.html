@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 66: his three asks checked, and one place for a message</title>
+<style>
+  body { margin: 0; background: #0e1517; color: #e9e2cf; font: 17px/1.55 Georgia, serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 36px 28px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; font-weight: normal; } h2 { font-size: 1.35rem; margin: 46px 0 10px; font-weight: normal; color: #ffd98a; }
+  .sub { color: #a9b5ad; margin: 0 0 26px; } p, ul { max-width: 840px; }
+  .ask { border-left: 3px solid #ffd36e; padding: 6px 16px; background: rgba(255,211,110,.06); max-width: 840px; font-style: italic; }
+  .decide { border: 1px solid #3c5a3a; background: rgba(120,200,120,.07); padding: 10px 16px; border-radius: 6px; max-width: 840px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; } figure { margin: 0; } img { width: 100%; border-radius: 8px; display: block; border: 1px solid #2a3a3c; }
+  figcaption { font-size: .9rem; color: #b8c2bb; margin-top: 6px; } .tag { display: inline-block; font: 600 .75rem/1 system-ui, sans-serif; letter-spacing: .08em; padding: 4px 7px; border-radius: 4px; margin-right: 6px; }
+  .b { background: #4a2e2e; color: #ffcdc4; } .a { background: #234a36; color: #c8f7d8; }
+  table { border-collapse: collapse; margin-top: 10px; max-width: 900px; } td, th { padding: 7px 12px; border-bottom: 1px solid #263537; text-align: left; vertical-align: top; } th { color: #ffd98a; font-weight: normal; }
+  .note { color: #a9b5ad; font-size: .92rem; } code { font-size: .85em; color: #cfe3d8; }
+  td.up { color: #9ff0b0; }
+</style></head><body><main>
+<h1>Round 66: his three asks checked, and one place for a message</h1>
+<p class="sub">Evolution: Cambrian Explosion, December 24 2026. The critic hour. First the three things Collins asked for, shown in the running game; then the critic's top problem, built. The critic is an AI reader, a sub-agent who saw only screenshots and the store text: <b>no person has judged this round</b>. Nothing is published to the tablets and no desktop build was made; that and the heartbeat stay open for Collins.</p>
+
+<h2>1. His three open asks, in the running game</h2>
+<p><b>"A voice line must never be cut off by a new one."</b> A whole cell stage was played start to finish with the narrator really playing: Chromium's sound output was muted and nothing was heard here, but every file played as it does for a player. The run logged each voice file and whether it stopped before its end. Of 39 lines started, 38 played to their end, 1 was still playing when the stage ended, and <b>0 were stopped early</b>. In the code, a line asked for while he talks waits for him. The only things that stop him are the player closing an animal's card and a film starting. Log: <code>C:\Users\Merry\dev\space-derelict\games\arms-race\notes\round-66\cell-voice-log.txt</code></p>
+<p><b>"Cut 'you are the big one now'."</b> Gone since December 23: the words are nowhere in the game's code, and the same run read no line with "big one" in it. Outgrowing a pack now says "Now the Coleps are the smaller ones, and they scatter."</p>
+<p><b>The organelle screen says what each one does in play.</b> Each button names its effect: Nucleus "Room for more parts", Ribosomes "Heals you over time", Mitochondria "Swim and dash faster" (each mitochondrion is +10% speed, and your dash comes back sooner). But it had one real fault. The mitochondria said <b>"Wall first"</b>, though they come from eating a purple bacterium and only chloroplasts need a wall. The cause: the short label checked for "wall" before "Swallow", and "Swallow" has "wall" in it. It now says "Eat a purple bacterium", with a test.</p>
+<figure><img src="mito-button.jpg" alt="" style="max-width:60%"><figcaption>The mitochondria button, before (left) and after (right).</figcaption></figure>
+<div class="pair"><figure><img src="div66before-1-screen.jpg" alt=""><figcaption>Before: Mitochondria "Wall first".</figcaption></figure><figure><img src="div66fix-1-screen.jpg" alt=""><figcaption>After: "Eat a purple bacterium".</figcaption></figure></div>
+<figure><img src="div66fix-2-mito-hover.jpg" alt=""><figcaption>After, the mitochondria pointed at: what they are and what the next one gives.</figcaption></figure>
+
+<h2>2. The critic</h2>
+<p>An AI reader saw 72 screenshots of the current build (every screen, the Steam Deck size, one crossing between ages frame by frame) and the store text, and nothing else. Its top problem, in its words:</p>
+<div class="decide">"Your messages all land in the middle of the screen, right on top of my animal, and they stack. I get the old sea's 'You have outgrown…' over the new sea's title, a ghost line behind 'Where now?', a tutorial bar I stopped needing five seas ago, and a full-screen popup straight after. Give each message one place on screen, let a new one replace the old one instead of piling on, and stop teaching the mouse after the first sea."</div>
+<p>Its other points are queued in <code>C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md</code>:</p>
+<ul>
+  <li>The end screens' zeros (R62c, already queued).</li>
+  <li>The progress bar disagreeing with its own number (R66b).</li>
+  <li>Blank sea cards on one shot of the sea choice (R66c).</li>
+  <li>The bodies, which it named unprompted as its refund reason: "my creature looks like a collage". That is R65a, parked this hour as asked, and now named by the critic too.</li>
+</ul>
+
+<h2>3. Built: one place for a message</h2>
+<ul>
+  <li>The banner ("You have outgrown…", the terrors' words, the shore) moved from the middle of the screen, where the camera keeps your animal, to the sea title's band above it.</li>
+  <li>A banner and a sea's title never show together: each takes the other away.</li>
+  <li>A banner ends when you leave the sea. Hidden under the film, its animation started again when the sea came back, so the old sea's banner played a second time in the new one: 15 frames, about 4 seconds, in the critic's crossing. Now 0.</li>
+  <li>A tip waits until the band and the crossing are clear, instead of landing on them.</li>
+  <li>"Your body follows the mouse" and the mouth lesson are given once a player, not once each time the game is opened. Round 65's build gave both again in a second game; this one gives neither.</li>
+</ul>
+<div class="pair"><figure><img src="before-cross-003.jpg" alt=""><figcaption>Before: the banner on the animal, over "the ones that lived" and a tip.</figcaption></figure><figure><img src="after-cross-003.jpg" alt=""><figcaption>After, the same moment: the banner above, the animal's own labels clear, no tip.</figcaption></figure></div>
+<div class="pair"><figure><img src="before-cross-048.jpg" alt=""><figcaption>Before: the next sea, with the last sea's banner still under its title.</figcaption></figure><figure><img src="after-cross-048.jpg" alt=""><figcaption>After: the new sea's title alone.</figcaption></figure></div>
+<figure><img src="before-kaili.jpg" alt="" style="max-width:60%"><figcaption>Before: "Your body follows the mouse" in Kaili, the sixth sea. After, the same lesson comes only in a player's first game.</figcaption></figure>
+
+<h2>4. Checked</h2>
+<ul>
+  <li><b>In the running game:</b> headless Chromium at 1600×900, with no page errors in the cell stage, the division screen, the crossing (twice), the whole walk or the Deck screens. The screenshots in <code>C:\Users\Merry\dev\space-derelict\games\arms-race\notes\screens</code> were made again from what ships.</li>
+  <li><b>Sound:</b> not heard here. The voice check plays the files with the output muted, so it proves no line was stopped, not how they sound.</li>
+  <li><b>Tests:</b> <code>npm test</code>: 195 of 195 pass, as shipped, including the new mitochondria label test. The simulation is untouched, so <code>test:slow</code> was not run.</li>
+</ul>
+</main></body></html>

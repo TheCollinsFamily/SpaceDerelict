@@ -1,0 +1,572 @@
+{
+ "au": [
+  {
+   "k": "play",
+   "s": "read_18c4d53c15b47a.webm",
+   "t": 0,
+   "d": 0,
+   "at": 3452
+  },
+  {
+   "k": "ended",
+   "s": "read_18c4d53c15b47a.webm",
+   "t": 6.81,
+   "d": 6.81,
+   "at": 11470
+  },
+  {
+   "k": "play",
+   "s": "read_142b87ab8b5f76.webm",
+   "t": 0,
+   "d": 0,
+   "at": 11562
+  },
+  {
+   "k": "ended",
+   "s": "read_142b87ab8b5f76.webm",
+   "t": 2.43,
+   "d": 2.43,
+   "at": 14090
+  },
+  {
+   "k": "play",
+   "s": "read_1cc449f1f8d870.webm",
+   "t": 0,
+   "d": 0,
+   "at": 16231
+  },
+  {
+   "k": "ended",
+   "s": "read_1cc449f1f8d870.webm",
+   "t": 1.64,
+   "d": 1.64,
+   "at": 18005
+  },
+  {
+   "k": "play",
+   "s": "read_1f3abc0b614869.webm",
+   "t": 0,
+   "d": 0,
+   "at": 18099
+  },
+  {
+   "k": "ended",
+   "s": "read_1f3abc0b614869.webm",
+   "t": 3.77,
+   "d": 3.77,
+   "at": 22002
+  },
+  {
+   "k": "play",
+   "s": "read_19c5288889817a.webm",
+   "t": 0,
+   "d": 0,
+   "at": 22099
+  },
+  {
+   "k": "play",
+   "s": "read_1d494ce3503ea7.webm",
+   "t": 0,
+   "d": 0,
+   "at": 25056
+  },
+  {
+   "k": "ended",
+   "s": "read_19c5288889817a.webm",
+   "t": 2.82,
+   "d": 2.82,
+   "at": 25056
+  },
+  {
+   "k": "play",
+   "s": "read_18d2c5356917b2.webm",
+   "t": 0,
+   "d": 0,
+   "at": 29396
+  },
+  {
+   "k": "ended",
+   "s": "read_1d494ce3503ea7.webm",
+   "t": 4.23,
+   "d": 4.23,
+   "at": 29396
+  },
+  {
+   "k": "ended",
+   "s": "read_18d2c5356917b2.webm",
+   "t": 3.22,
+   "d": 3.22,
+   "at": 32736
+  },
+  {
+   "k": "play",
+   "s": "read_0bd0f7b6008a10.webm",
+   "t": 0,
+   "d": 0,
+   "at": 34725
+  },
+  {
+   "k": "ended",
+   "s": "read_0bd0f7b6008a10.webm",
+   "t": 4.62,
+   "d": 4.62,
+   "at": 39478
+  },
+  {
+   "k": "play",
+   "s": "read_17d2f999a4811c.webm",
+   "t": 0,
+   "d": 0,
+   "at": 39577
+  },
+  {
+   "k": "play",
+   "s": "read_1388987c80be2f.webm",
+   "t": 0,
+   "d": 0,
+   "at": 44187
+  },
+  {
+   "k": "ended",
+   "s": "read_17d2f999a4811c.webm",
+   "t": 4.47,
+   "d": 4.47,
+   "at": 44187
+  },
+  {
+   "k": "play",
+   "s": "read_112b9077a82eb3.webm",
+   "t": 0,
+   "d": 0,
+   "at": 47187
+  },
+  {
+   "k": "ended",
+   "s": "read_1388987c80be2f.webm",
+   "t": 2.89,
+   "d": 2.89,
+   "at": 47187
+  },
+  {
+   "k": "ended",
+   "s": "read_112b9077a82eb3.webm",
+   "t": 7.47,
+   "d": 7.47,
+   "at": 54767
+  },
+  {
+   "k": "play",
+   "s": "read_0403e057389d6d.webm",
+   "t": 0,
+   "d": 0,
+   "at": 54868
+  },
+  {
+   "k": "ended",
+   "s": "read_0403e057389d6d.webm",
+   "t": 2.47,
+   "d": 2.47,
+   "at": 57467
+  },
+  {
+   "k": "play",
+   "s": "read_05f9449125df27.webm",
+   "t": 0,
+   "d": 0,
+   "at": 65884
+  },
+  {
+   "k": "ended",
+   "s": "read_05f9449125df27.webm",
+   "t": 1.7,
+   "d": 1.7,
+   "at": 68203
+  },
+  {
+   "k": "play",
+   "s": "read_16a088d8c48246.webm",
+   "t": 0,
+   "d": 0,
+   "at": 68297
+  },
+  {
+   "k": "ended",
+   "s": "read_16a088d8c48246.webm",
+   "t": 2.79,
+   "d": 2.79,
+   "at": 71202
+  },
+  {
+   "k": "play",
+   "s": "read_02d72a02c8c6ea.webm",
+   "t": 0,
+   "d": 0,
+   "at": 71301
+  },
+  {
+   "k": "ended",
+   "s": "read_02d72a02c8c6ea.webm",
+   "t": 3.85,
+   "d": 3.85,
+   "at": 75288
+  },
+  {
+   "k": "play",
+   "s": "read_18f74435847e27.webm",
+   "t": 0,
+   "d": 0,
+   "at": 76414
+  },
+  {
+   "k": "ended",
+   "s": "read_18f74435847e27.webm",
+   "t": 3.86,
+   "d": 3.86,
+   "at": 80391
+  },
+  {
+   "k": "play",
+   "s": "read_1bc219f808fbfd.webm",
+   "t": 0,
+   "d": 0,
+   "at": 80484
+  },
+  {
+   "k": "play",
+   "s": "read_07a890046cabc1.webm",
+   "t": 0,
+   "d": 0,
+   "at": 83991
+  },
+  {
+   "k": "ended",
+   "s": "read_1bc219f808fbfd.webm",
+   "t": 3.39,
+   "d": 3.39,
+   "at": 83991
+  },
+  {
+   "k": "ended",
+   "s": "read_07a890046cabc1.webm",
+   "t": 2.54,
+   "d": 2.54,
+   "at": 86651
+  },
+  {
+   "k": "play",
+   "s": "read_01ed32900bb217.webm",
+   "t": 0,
+   "d": 0,
+   "at": 86746
+  },
+  {
+   "k": "ended",
+   "s": "read_01ed32900bb217.webm",
+   "t": 1.3,
+   "d": 1.3,
+   "at": 88171
+  },
+  {
+   "k": "play",
+   "s": "read_1af5cfb81990fd.webm",
+   "t": 0,
+   "d": 0,
+   "at": 88266
+  },
+  {
+   "k": "play",
+   "s": "read_0015111cdff6c1.webm",
+   "t": 0,
+   "d": 0,
+   "at": 89851
+  },
+  {
+   "k": "ended",
+   "s": "read_1af5cfb81990fd.webm",
+   "t": 1.48,
+   "d": 1.48,
+   "at": 89851
+  },
+  {
+   "k": "ended",
+   "s": "read_0015111cdff6c1.webm",
+   "t": 2.71,
+   "d": 2.71,
+   "at": 92691
+  },
+  {
+   "k": "play",
+   "s": "read_1eebe2e313b2d3.webm",
+   "t": 0,
+   "d": 0,
+   "at": 94992
+  },
+  {
+   "k": "ended",
+   "s": "read_1eebe2e313b2d3.webm",
+   "t": 5.24,
+   "d": 5.24,
+   "at": 100371
+  },
+  {
+   "k": "play",
+   "s": "read_18f4a908bae576.webm",
+   "t": 0,
+   "d": 0,
+   "at": 110504
+  },
+  {
+   "k": "ended",
+   "s": "read_18f4a908bae576.webm",
+   "t": 3.14,
+   "d": 3.14,
+   "at": 114252
+  },
+  {
+   "k": "play",
+   "s": "read_1b47a51e575850.webm",
+   "t": 0,
+   "d": 0,
+   "at": 114362
+  },
+  {
+   "k": "ended",
+   "s": "read_1b47a51e575850.webm",
+   "t": 0.99,
+   "d": 0.99,
+   "at": 115492
+  },
+  {
+   "k": "play",
+   "s": "read_0a37722111198f.webm",
+   "t": 0,
+   "d": 0,
+   "at": 121768
+  },
+  {
+   "k": "play",
+   "s": "read_00200b5f2d2c16.webm",
+   "t": 0,
+   "d": 0,
+   "at": 127077
+  },
+  {
+   "k": "ended",
+   "s": "read_0a37722111198f.webm",
+   "t": 4.7,
+   "d": 4.7,
+   "at": 127077
+  },
+  {
+   "k": "ended",
+   "s": "read_00200b5f2d2c16.webm",
+   "t": 3.47,
+   "d": 3.47,
+   "at": 130698
+  },
+  {
+   "k": "play",
+   "s": "read_06d0e6bd6f8568.webm",
+   "t": 0,
+   "d": 0,
+   "at": 131965
+  },
+  {
+   "k": "ended",
+   "s": "read_06d0e6bd6f8568.webm",
+   "t": 3.03,
+   "d": 3.03,
+   "at": 135127
+  },
+  {
+   "k": "play",
+   "s": "read_1d72ae2ef67571.webm",
+   "t": 0,
+   "d": 0,
+   "at": 142545
+  },
+  {
+   "k": "ended",
+   "s": "read_1d72ae2ef67571.webm",
+   "t": 2.37,
+   "d": 2.37,
+   "at": 145556
+  },
+  {
+   "k": "play",
+   "s": "read_00ccc2c53810a5.webm",
+   "t": 0,
+   "d": 0,
+   "at": 145647
+  },
+  {
+   "k": "ended",
+   "s": "read_00ccc2c53810a5.webm",
+   "t": 4.5,
+   "d": 4.5,
+   "at": 150256
+  },
+  {
+   "k": "play",
+   "s": "read_089f9b12697b80.webm",
+   "t": 0,
+   "d": 0,
+   "at": 166057
+  },
+  {
+   "k": "play",
+   "s": "read_039a4556a3089c.webm",
+   "t": 0,
+   "d": 0,
+   "at": 173668
+  },
+  {
+   "k": "ended",
+   "s": "read_089f9b12697b80.webm",
+   "t": 6.69,
+   "d": 6.69,
+   "at": 173668
+  },
+  {
+   "k": "ended",
+   "s": "read_039a4556a3089c.webm",
+   "t": 2.21,
+   "d": 2.21,
+   "at": 175988
+  },
+  {
+   "k": "play",
+   "s": "read_1dc77e88742d77.webm",
+   "t": 0,
+   "d": 0,
+   "at": 176079
+  },
+  {
+   "k": "play",
+   "s": "read_114f24ee6a9195.webm",
+   "t": 0,
+   "d": 0,
+   "at": 178008
+  },
+  {
+   "k": "ended",
+   "s": "read_1dc77e88742d77.webm",
+   "t": 1.83,
+   "d": 1.83,
+   "at": 178008
+  },
+  {
+   "k": "ended",
+   "s": "read_114f24ee6a9195.webm",
+   "t": 2.03,
+   "d": 2.03,
+   "at": 180150
+  },
+  {
+   "k": "play",
+   "s": "read_102ceb98973275.webm",
+   "t": 0,
+   "d": 0,
+   "at": 180246
+  },
+  {
+   "k": "ended",
+   "s": "read_102ceb98973275.webm",
+   "t": 3.21,
+   "d": 3.21,
+   "at": 183568
+  },
+  {
+   "k": "play",
+   "s": "read_07852a0b2ed9ac.webm",
+   "t": 0,
+   "d": 0,
+   "at": 193719
+  },
+  {
+   "k": "ended",
+   "s": "read_07852a0b2ed9ac.webm",
+   "t": 1.16,
+   "d": 1.16,
+   "at": 195478
+  },
+  {
+   "k": "play",
+   "s": "read_06d4e9c604718d.webm",
+   "t": 0,
+   "d": 0,
+   "at": 195575
+  },
+  {
+   "k": "ended",
+   "s": "read_06d4e9c604718d.webm",
+   "t": 3.12,
+   "d": 3.12,
+   "at": 198818
+  },
+  {
+   "k": "play",
+   "s": "read_1da324047e95fa.webm",
+   "t": 0,
+   "d": 0,
+   "at": 198915
+  },
+  {
+   "k": "ended",
+   "s": "read_1da324047e95fa.webm",
+   "t": 4.57,
+   "d": 4.57,
+   "at": 203599
+  },
+  {
+   "k": "play",
+   "s": "read_1a0b9c9628e692.webm",
+   "t": 0,
+   "d": 0,
+   "at": 214176
+  },
+  {
+   "k": "ended",
+   "s": "read_1a0b9c9628e692.webm",
+   "t": 4.81,
+   "d": 4.81,
+   "at": 219623
+  },
+  {
+   "k": "play",
+   "s": "read_06ad4e98dfc002.webm",
+   "t": 0,
+   "d": 0,
+   "at": 228819
+  }
+ ],
+ "asked": [],
+ "said": [
+  "Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.",
+  "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+  "A sun cell! Its sticky rays hold you and sting. Keep away from the rays.",
+  "Something big is coming up from below you: a Didinium!",
+  "Now the Coleps are the smaller ones, and they scatter.",
+  "A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.",
+  "Something big has noticed you.",
+  "That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, you digest it.",
+  "A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side.",
+  "A bite tears one cell from the colony. Swim into her before she drifts away.",
+  "Something big is rising behind you: a Dileptus!",
+  "The Coleps are nibbling you! Tap to dash. It shakes them off.",
+  "Something enormous is coming.",
+  "A spiral bacterium clings on, wriggling at the cell's edge.",
+  "It missed, and its neck is stuck out! Bite its head!",
+  "A current is carrying you, and everything else in the water.",
+  "Two swan cells are coming up, one on each side of you!",
+  "New cell to start as: the Armoured cell!",
+  "You have the genes for cilia! At your next division you can trade your whip for them.",
+  "The biggest hunter in this water is rising, right under you: a Stentor!",
+  "The giant Stentor! It sucks the water into its mouth. Its glowing foot is its weak spot: bite it there.",
+  "Its crown is spinning! Swim away from its mouth!",
+  "It is dizzy! Get to its glowing foot and bite!",
+  "A colony of 5! A cell of your own kind is coming. Find it and join it: the first sex.",
+  "Two cells, one: half of you, half of it.",
+  "Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Bites tore 4 cells from the colony, and every one was brought back. Escaped the hunters by a hair, once. The line fused at 5 cells. False feet becomes grasping arms, on your first animal. An eyespot becomes compound eye, on your first animal. 5 cells together become 3 more body segments: more room for parts. A whip: your animal already has flagellum, so 30 DNA back. Sticky rays: it has no organ to become, so 30 DNA back. Into the Cambrian: The hunter road. No wall: a soft cell that can stretch, swallow and change its shape. Soft and free to change shape: your line becomes hunters and burrowers. You bring 198 DNA with you."
+ ]
+}

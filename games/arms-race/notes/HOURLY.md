@@ -125,6 +125,16 @@ His alone: the Steam fee, anything published to Steam, and the name.
   "glossy toy"; its painting is a pale, see-through animal a fifth as deep as the body it is stretched over). "Paint one body skin per
   plan in the hand of the animals' paintings (RFab image, the plan's own outline as the reference), use it where the first animal's
   painting is too thin to stretch, and show it to an AI reader (a sub-agent) beside the original in the sea until it scores 3 or more."
+- [x] round 66 **R66a. One place for a message** (round 66's critic, their words: "Your messages all land in the middle of the screen, right on
+  top of my animal, and they stack ... Give each message one place on screen, let a new one replace the old one instead of piling on, and stop
+  teaching the mouse after the first sea.") Done: the banner shares the sea title's band; a new one takes the old one away; a banner ends
+  when you leave the sea (it replayed in the next one); a tip waits for the band; the mouse and mouth lessons are given once a player.
+- [ ] **R66b. The bar agrees with its number** (round 66's critic): "In 21-growing the Eaten in this sea bar is full while the count says
+  0 / 1170. In crossing/000-play it says 132 / 130 but the bar is nearly empty." Find which is true and make the other follow it.
+- [ ] **R66c. No blank sea cards** (round 66's critic): "In 20-choose-sea all three cards are blank teal boxes ... 42-into-the-ordovician
+  cuts off at Parts you lack: with nothing under it." (The Deck shot of the same screen has pictures: a load-order or timing gap.)
+- [ ] (R65a below: round 66's critic named the bodies again, unprompted, as its refund reason: "My creature looks like a collage ...
+  stickers stuck on a stretched texture." R62c, the end screens' zeros, was its first confusion.)
 - [ ] **R65a. The edited body's shape, not its skin** (round 65: every AI reader, on all 27 starts, named the same thing: "a smooth,
   even, symmetric lozenge body with tails, whips or tentacle heads that look stuck on"; no skin beat round 63's). "Make the first
   body grow out of its parts: an uneven outline (a back line and a belly line that differ, segments that break the edge), and a tail
@@ -386,3 +396,8 @@ His alone: the Steam fee, anything published to Steam, and the name.
   Two AI readers per animal, blind, in the sea: round 65 bodies averaged 2.17 painted and 3.31 same-animal, round 63's 2.69 and 3.81; none
   kept. Round 64's Protohertzina failed "the same animal" (1 and 2) and came out. Every reader named the shape (R65a). No person has judged
   any of it. Page: notes/round-65/index.html. Next C (critic) hour: round 66. Not published to tablets.
+- Round 66 (Dec 24 2026, C, the critic, then a build): first his three open asks, in the running game: no narrator line was stopped
+  early in a whole cell stage (39 played, 38 to their end, 1 still playing at the end, 0 cut); no line says "big one"; the organelle buttons
+  say what each does in play, but the mitochondria said "Wall first" ("Swallow" has "wall" in it): now "Eat a purple bacterium". The
+  critic (an AI reader, a sub-agent: 72 screenshots and the store text) named the messages stacking on the animal: R66a built. R66b-c and
+  the bodies (R65a) are its other points. npm test 195/195. Page: notes/round-66/index.html. Not published to tablets.

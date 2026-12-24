@@ -242,6 +242,10 @@ export const LACRY = { wind: 0.75, shoot: 0.18, hold: 0.35, back: 0.7, cool: 1.4
 export const RISER_SKIN = ['cl_didi', 'cl_dilep', 'cl_lacry', 'cl_stentor'], RISER_NAME = ['Didinium', 'Dileptus', 'swan cells', 'Stentor'];
 let ids = 1;
 
+/** The few words on an organelle's button that say why it cannot be had yet (Deep.can's reason, shortened). Round 66: 'Swallow' was
+ *  tested for 'wall' first, and 'Swallow' has 'wall' in it, so the mitochondria said 'Wall first' (they come from eating a purple bacterium). */
+export const whyShort = (why: string) => /^Swallow a /.test(why) ? why.replace(/^Swallow a /, 'Eat a ') : /cell wall/.test(why) ? 'Wall first' : /^Needs (.*) first$/.test(why) ? why.replace(/^Needs (.*) first$/, '$1 first') : why;
+
 export class Deep {
   stage: Stage = 0; div = 0; has = new Set<DeepPart>(); guests: Guest[] = []; things: Thing[] = []; vents: Vent[] = []; evs: DeepEv[] = []; time = 0; dna = 0; deaths = 0; /** Round 44 (Collins: "give the 4-year-olds a quieter first minute"): while the stage clock is under this, no big hunter or big amoeba comes for you (they swim and feed). Set by the kids' tablet entry (src/kids.ts) for a child under six; 0 for everyone else. */ calm = 0;
   /** Round 45: how far the screen reaches from your cell, each way (world units). The drawing sets it every frame; without one it is the
