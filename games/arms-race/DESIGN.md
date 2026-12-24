@@ -430,7 +430,7 @@ Measurement only. `Bot.wild` (shuffled shopping, tests only) and `Trip.dnaLeft` 
 
 ## Twenty-sixth round: the critic (2026-12-21)
 
-A fresh reader saw only the newest screenshots (walk and Deck), two crossing frames and `promo/STEAM-PAGE.md`. Top problem: "The creature
+An AI reader (a sub-agent) saw only the newest screenshots (walk and Deck), two crossing frames and `promo/STEAM-PAGE.md`. Top problem: "The creature
 I build always looks like the same blue pill with lumps, so the 'rebuild yourself and outgrow everything' promise never shows on screen."
 Also: too many systems at once; the editor's grey "?" wall; cards over giant fights; the same sea twice in one choice (`54-ways`);
 outgrowing a sea shows no pull-back. Would send a friend `12-china` (Amplectobelua lunging). New prompts P1, D2, K2, G2.
@@ -629,4 +629,4 @@ After the cell stage every first animal stays open. The starts on the road the c
 
 ## Round 64: a body painted for the Protohertzina (2026-12-24)
 
-The first body's skin, for starts in `PAINTED_TRUNK` (draw.ts), is a trunk painted for that body: the start's own painting redrawn by RFab image-to-image as only its trunk, murky and matte, with no rim light and no bright stripe (tools/art/trunkskin.cjs, public/art/tr_<beast>.webp; `tr_` because `t_` is the terrors' prefix). Only the Protohertzina so far: blind fresh readers scored it 3.5 against 1.5 for the stretched band; a glassier first prompt made the others worse. While a locked cell is hovered on the first-animal screen, the card on the right keeps the picked animal's height, so the screen does not re-centre. Tests: `npm test` is the everyday run (35 s); the 18 whole-game bot simulations are `npm run test:slow` (SLOW in tools/build.cjs).
+(Undone in round 65: the Protohertzina skin failed "the same animal", and no other passed; PAINTED_TRUNK is empty.) The first body's skin, for starts in `PAINTED_TRUNK` (draw.ts), is a trunk painted for that body: the start's own painting redrawn by RFab image-to-image as only its trunk, murky and matte, with no rim light and no bright stripe (tools/art/trunkskin.cjs, public/art/tr_<beast>.webp; `tr_` because `t_` is the terrors' prefix). Only the Protohertzina so far: blind AI readers scored it 3.5 against 1.5 for the stretched band; a glassier first prompt made the others worse. While a locked cell is hovered on the first-animal screen, the card on the right keeps the picked animal's height, so the screen does not re-centre. Tests: `npm test` is the everyday run (35 s); the 18 whole-game bot simulations are `npm run test:slow` (SLOW in tools/build.cjs).

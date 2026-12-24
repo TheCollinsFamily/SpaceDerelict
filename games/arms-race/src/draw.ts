@@ -27,9 +27,8 @@ export function preload(names: string[], each?: (done: number, all: number) => v
   return Promise.all(list.map((n) => { pic(n); return pics.get(n)!.decode().catch(() => {}).then(() => { each?.(++done, list.length); }); })).then(() => {});
 }
 /** Round 64 (R63a): the starting animals whose trunk is painted for the body (public/art/tr_<beast>.webp, tools/art/trunkskin.cjs). Only those that
- *  scored better with blind fresh readers than the stretched band: the Protohertzina 3.5 and 3.5 (the band 1.5). A first, glassier take
- *  for every start made the trilobite and the radiodont score worse (2 and 2.5, against 3 and 3), so they keep the band. */
-export const PAINTED_TRUNK = new Set(['protohertzina']);
+ *  beat the stretched band with blind AI readers on BOTH questions: does it look painted, and is it the same animal as its painting. */
+export const PAINTED_TRUNK = new Set<string>([]); /* Round 65: empty. Two AI readers per animal, blind, in the sea: no painted trunk (round 65's, all 27) beat round 63's band on both 'painted' and 'the same animal'; round 64's Protohertzina scored 1 and 2 on 'the same animal' (the band 3 and 4), so it came out too. notes/round-65/index.html */
 /** Pictures every sea uses. */
 export const COMMON = ['f_algae', 'f_algae2', 'f_toxic', 'f_plankton', 'f_plankton2', 'f_mat', 'f_meat', 'f_meat2', 'u_puff', 'u_ice'];
 export const PARTS_ART = [...COMMON, ...BUILDS.filter((x) => x.layer === 'cover').map((x) => 'b_c' + x.key), 'p_eye', 'p_spine', 'p_plate', 'p_tail', 'p_feeler', 'p_gill', 'p_claw', 'p_ring', 'p_dig', ...Object.keys(PART_RATIO).map((k) => 'p_' + k)];
@@ -88,11 +87,11 @@ function paintedSkin(g: Genome, outline: HTMLImageElement): HTMLCanvasElement | 
   return make((t ? 'painted64t' : 'painted63e') + b + g.plan + g.hue, w, h, (c) => {
     const hue = g.hue ? `hue-rotate(${g.hue}deg) ` : '';
     c.filter = hue + 'saturate(.92)'; c.drawImage(i, r.x, r.y, r.w, r.h, 0, 0, w, h);
-    /* matte: the painting's thin wet highlights, stretched three times their size on a bigger body, read as chrome (a fresh eye: "a bright
+    /* matte: the painting's thin wet highlights, stretched three times their size on a bigger body, read as chrome (an AI reader: "a bright
      * specular highlight on every segment, like chrome or a toy"). Each pixel keeps the darker of itself and a softened copy: a thin bright
      * streak goes, broad shapes and the painting's texture stay. */
     c.globalCompositeOperation = 'darken'; c.filter = hue + 'saturate(.92) blur(' + Math.round(h * 0.035) + 'px)'; c.drawImage(i, r.x, r.y, r.w, r.h, 0, 0, w, h); c.filter = 'none';
-    /* the outline, drawn half again as tall, only tapers the two ends: the top and the belly are the painting's own uneven edge, not the plan's smooth curve (a fresh eye on the clipped one: "a clean vector outline") */
+    /* the outline, drawn half again as tall, only tapers the two ends: the top and the belly are the painting's own uneven edge, not the plan's smooth curve (an AI reader on the clipped one: "a clean vector outline") */
     c.globalCompositeOperation = 'destination-in'; c.filter = 'blur(4px)'; c.drawImage(outline, 0, -h * 0.25, w, h * 1.5); c.filter = 'none';
   });
 }
