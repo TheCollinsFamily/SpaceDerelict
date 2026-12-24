@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 64: a body painted for the Protohertzina, a screen that holds still, and a suite that takes 35 seconds</title>
+<style>
+  body { margin: 0; background: #0e1517; color: #e9e2cf; font: 17px/1.55 Georgia, serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 36px 28px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; font-weight: normal; } h2 { font-size: 1.35rem; margin: 46px 0 10px; font-weight: normal; color: #ffd98a; }
+  .sub { color: #a9b5ad; margin: 0 0 26px; } p, ul { max-width: 840px; }
+  .ask { border-left: 3px solid #ffd36e; padding: 6px 16px; background: rgba(255,211,110,.06); max-width: 840px; font-style: italic; }
+  .decide { border: 1px solid #3c5a3a; background: rgba(120,200,120,.07); padding: 10px 16px; border-radius: 6px; max-width: 840px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; } figure { margin: 0; } img { width: 100%; border-radius: 8px; display: block; border: 1px solid #2a3a3c; }
+  figcaption { font-size: .9rem; color: #b8c2bb; margin-top: 6px; } .tag { display: inline-block; font: 600 .75rem/1 system-ui, sans-serif; letter-spacing: .08em; padding: 4px 7px; border-radius: 4px; margin-right: 6px; }
+  .b { background: #4a2e2e; color: #ffcdc4; } .a { background: #234a36; color: #c8f7d8; }
+  table { border-collapse: collapse; margin-top: 10px; max-width: 900px; } td, th { padding: 7px 12px; border-bottom: 1px solid #263537; text-align: left; vertical-align: top; } th { color: #ffd98a; font-weight: normal; }
+  .note { color: #a9b5ad; font-size: .92rem; } code { font-size: .85em; color: #cfe3d8; }
+</style></head><body><main>
+<h1>Round 64: a body painted for the Protohertzina</h1>
+<p class="sub">Evolution: Cambrian Explosion, December 24 2026. R63a built, the first-animal screen no longer jumps when you hover, and the test suite split so the everyday run takes 35 seconds. Nothing is published to the tablets and no desktop build was made; that is Collins's call and is left open.</p>
+
+<h2>1. R63a: a skin painted for the first body</h2>
+<p>A new tool, <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\art\trunkskin.cjs</code>, gives RFab image-to-image each starting animal's own painting, on green, and asks for <i>only its trunk</i>, in the plan's proportions and in the same hand. All the pictures went out at once. The plan outlines (<code>b_</code> pictures, whose measured shape is the body's stats) are untouched.</p>
+<figure><img src="skin-arrow-sea.jpg" alt="Protohertzina in the sea"><figcaption>The same crop, in the sea: <b>left</b> the original painted Protohertzina as it hatches; <b>middle</b> round 63's edited body; <b>right</b> round 64's.</figcaption></figure>
+<div class="pair">
+  <figure><img src="editor-before.jpg" alt="before"><figcaption><span class="tag b">BEFORE</span>Round 63, the first change in the editor: the pale-blue capsule.</figcaption></figure>
+  <figure><img src="editor-after.jpg" alt="after"><figcaption><span class="tag a">AFTER</span>Round 64: a mottled, matte body with a soft edge.</figcaption></figure>
+</div>
+<p>Scored blind, as last round: two fresh readers per batch, sub-agents who had seen nothing of the game, crops shuffled, 1 = glossy toy or capsule, 5 = painted and at home in the scene.</p>
+<table>
+<tr><th>Protohertzina body</th><th>Blind scores</th><th>In their words</th></tr>
+<tr><td>Original painting (as it hatches)</td><td>2.5, 4 · 3.5, 4</td><td>"translucent, delicate and well blended into the water"</td></tr>
+<tr><td>Round 63's edited body</td><td>1.5, 1.5 · 1.5, 1.5</td><td>"a plastic toy fish or a vitamin pill"</td></tr>
+<tr><td>Round 64, first prompt ("the same painting style, soft even light")</td><td>1.5, 1.5 · 1.5, 2</td><td>"still a symmetric pale-blue lozenge with a glowing golden centre stripe"</td></tr>
+<tr><td><b>Round 64, kept: murky and matte, no rim, no bright stripe</b></td><td><b>3.5, 3.5</b></td><td>"its muddy, mottled painted texture fixes the 'glossy' look the blue versions still have"</td></tr>
+</table>
+<div class="pair">
+  <figure><img src="takes-first-rejected.jpg" alt="first takes"><figcaption>First prompt: the painting itself (top left) and three takes. Faithful to the animal, and just as glassy. Rejected.</figcaption></figure>
+  <figure><img src="takes-matte.jpg" alt="matte takes"><figcaption>Second prompt: the painting (top left) and three takes; the bottom right one is in the game.</figcaption></figure>
+</div>
+<div class="decide"><b>Honest verdict:</b> the Protohertzina's body now scores 3.5, close to its own painting, and no longer reads as a capsule. Three things are left:
+  <ul>
+    <li>It is greener and darker than the pale, see-through animal you start as. It reads as painted, but it is less like that animal.</li>
+    <li>Both readers still name the symmetric lens outline, which is the plan's shape and so the stats.</li>
+    <li>The wire tail and the tentacle tuft look stuck on. Those are the parts' own pictures.</li>
+  </ul>
+  The first prompt also made a trunk for all 26 other starts. The trilobite (2) and radiodont (2.5) scored <i>worse</i> than round 63's band (3 and 3), so only the Protohertzina gets the new skin (<code>PAINTED_TRUNK</code> in <code>C:\Users\Merry\dev\space-derelict\games\arms-race\src\draw.ts</code>). The others keep round 63's look until a matte take of theirs beats it blind. Cost: 32 pictures, 85,000 tokens ($1.70).</div>
+
+<h2>2. Hovering on the first-animal screen no longer moves it</h2>
+<p>Hovering a locked animal shows its card on the right. A locked card is shorter, the screen's row took its height, and the whole screen re-centred:</p>
+<ul>
+  <li>At 1600×900, everything moved down 77 px and every cell shrank from 648 to 494 px of grid.</li>
+  <li>At 1007×602, every cell shrank by 20 px.</li>
+</ul>
+<p>Measured by script on every hover: the side panel, the columns, the road banner and Hatch. Now, while you hover, the card keeps the picked animal's height. Nothing outside the card's own text moves, on any of the cells tried at either size. A hovered card that is longer scrolls inside.</p>
+<div class="pair">
+  <figure><img src="hover-before-pc-0-none.jpg" alt=""><figcaption><span class="tag b">BEFORE</span>1600×900, nothing hovered.</figcaption></figure>
+  <figure><img src="hover-before-pc-1-capinatator.jpg" alt=""><figcaption><span class="tag b">BEFORE</span>Hovering locked Capinatator: the banner, the grid and Hatch all jump, the cells shrink.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="hover-after-pc-0-none.jpg" alt=""><figcaption><span class="tag a">AFTER</span>1600×900, nothing hovered.</figcaption></figure>
+  <figure><img src="hover-after-pc-1-capinatator.jpg" alt=""><figcaption><span class="tag a">AFTER</span>Hovering Capinatator: only the card's words change.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="hover-before-tab-1-capinatator.jpg" alt=""><figcaption><span class="tag b">BEFORE</span>1007×602, hovering Capinatator: the cells 20 px shorter than unhovered.</figcaption></figure>
+  <figure><img src="hover-after-tab-1-capinatator.jpg" alt=""><figcaption><span class="tag a">AFTER</span>1007×602, the same hover: the grid as it was.</figcaption></figure>
+</div>
+
+<h2>3. The suite was the loop</h2>
+<p>The full run took 33 minutes on this laptop, twice "stalled" at 35 tests, and I sat polling it. From round 63's run, the time per file:</p>
+<ul>
+  <li>The six <code>unlocked</code> files took 10,119 s of test time together, the three <code>shore</code> files 5,130 s.</li>
+  <li><code>runs</code>, <code>meet</code>, <code>evolve</code>, <code>care</code>, <code>danger</code> and <code>cell</code> took 1,000–2,000 s each.</li>
+  <li>All of them are whole-game bot simulations. With so many running at once, each takes most of the half hour.</li>
+  <li>The "stall" was never a hang: the TAP output prints in file order, so it sits still until the slow files finish together.</li>
+</ul>
+<p>The 18 simulation files are now a separate run:</p>
+<table>
+<tr><th>Command</th><th>What</th><th>Time here</th></tr>
+<tr><td><code>npm test</code></td><td>29 files, 194 tests: rules, cells, pictures, words, voice</td><td><b>35 s</b></td></tr>
+<tr><td><code>npm run test:slow</code></td><td>the 18 bot-simulation files (balance)</td><td>about 30 min; after any change to the sea's rules, numbers or bots</td></tr>
+<tr><td><code>npm run test:all</code></td><td>both</td><td>about 33 min</td></tr>
+</table>
+<p class="note">The list is <code>SLOW</code> in <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\build.cjs</code>, and the build stops if it names a test file that is gone.</p>
+
+<h2>4. Checked</h2>
+<ul>
+  <li><b>In the running game:</b> the built <code>C:\Users\Merry\dev\space-derelict\games\arms-race\dist\index.html</code>, headless Chromium with sound muted, at 1600×900 and 1007×602, no page errors.</li>
+  <li><b>Sound:</b> not heard here. This round adds no words and no narrator lines.</li>
+  <li><b>Tests:</b> <code>npm test</code>: 194 of 194 pass in 32 s. The first fast run had one failure: <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tests\terror.test.ts</code>, a random bot run that met no giant at sea 3 in 160 minutes. That has nothing to do with this round, and it passed 6 of 6 times run again. It is a rare flake, noted in HOURLY.md, not fixed.</li>
+  <li><b>Not run this round:</b> the slow simulation files. None of them loads the drawing or screen code changed here, and the simulation itself (<code>sim.ts</code>, <code>deep.ts</code>) is unchanged since round 63's full run passed 234 of 234.</li>
+  <li><b>A mistake, caught:</b> while removing the 26 unused trunk skins I also deleted seven existing game pictures that share the <code>t_</code> prefix (<code>t_arms</code>, <code>t_chase</code>, <code>t_face</code>, <code>t_maw</code>, <code>t_pass</code> and two more). They were restored from git unchanged before anything was committed, and the new skins now use their own prefix, <code>tr_</code>.</li>
+</ul>
+</main></body></html>

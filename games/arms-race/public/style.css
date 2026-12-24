@@ -427,3 +427,7 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
 #s-who .roadgift b { color: #ffd66e; } #s-who .roadgift p { margin: .2em 0 0; font-size: .9em; }
 /* Round 63: below 1000 px wide the picker already scrolls; on a short wide screen (a 1007x602 tablet window) it did not, and Hatch sat under the bottom edge with no way to reach it (round 62 too). */
 @media (max-height: 760px) { .pickup { max-height: 96vh; overflow-y: auto; } }
+/* Round 64: hovering a cell put a shorter card on the right (a locked animal's), the row took the card's height, and the whole screen
+   re-centred and every cell shrank (77 px at 1600x900, 20 px at 1007x602). While a cell is hovered the card keeps the picked animal's
+   height (main.ts holdCard), and scrolls inside if the hovered one is longer. */
+.pickup aside.held { overflow-y: auto; }

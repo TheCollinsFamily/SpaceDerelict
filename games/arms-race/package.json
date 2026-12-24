@@ -7,6 +7,8 @@
     "start": "node tools/build.cjs --serve",
     "build": "tsc --noEmit && node tools/build.cjs",
     "test": "node tools/build.cjs --test",
+    "test:slow": "node tools/build.cjs --test --slow",
+    "test:all": "node tools/build.cjs --test --all",
     "walk": "node tools/walk.cjs",
     "desktop": "node tools/build.cjs && electron ."
   },

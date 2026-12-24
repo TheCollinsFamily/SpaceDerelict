@@ -121,10 +121,17 @@ His alone: the Steam fee, anything published to Steam, and the name.
   herbivore and almost every omnivore with 'Not on your cell's road' ... Playing the 'intended' campaign leaves me four animals to pick
   from.") "Play the campaign through the cell into the Cambrian start screen. Count the animals you can pick against a fresh start. The
   cell's road should add a gift or a lean, never take most of the grid away: build that, and show the road on the screen as a gift."
-- [ ] **R63a. A skin painted for the first body** (round 63: three blind fresh readers still score the edited Protohertzina 1-1.5 of 5,
+- [x] **R63a. A skin painted for the first body** (round 64: Protohertzina only, blind 1.5 -> 3.5; the first prompt made the trilobite and radiodont worse; see R64a) (round 63: three blind fresh readers still score the edited Protohertzina 1-1.5 of 5,
   "glossy toy"; its painting is a pale, see-through animal a fifth as deep as the body it is stretched over). "Paint one body skin per
   plan in the hand of the animals' paintings (RFab image, the plan's own outline as the reference), use it where the first animal's
   painting is too thin to stretch, and show it to a fresh reader beside the original in the sea until it scores 3 or more."
+- [ ] **R64a. Matte trunks for the other 26 starts** (round 64: tools/art/trunkskin.cjs, the matte prompt, run for every start except the
+  Protohertzina). "Show each next to its original painting and round 63's band in the sea, blind, two readers; add a start to
+  PAINTED_TRUNK in src/draw.ts only when it beats the band. The matte prompt says murky green-blue water: an orange or copper animal
+  may need the colour words changed so it stays its own colour."
+- [ ] **R64b. terror.test.ts flakes** (round 64: "none in the garden, and at least one in every long stay" failed once, sea 3 met no giant
+  in 160 bot minutes; passed 6 of 6 again). "Find how often (50 runs) and whether a sea can really go 160 minutes with no giant; fix the
+  rule or the test, not by loosening it blind."
 - [ ] **R62b. The cell stage says what is on screen** (round 62's critic): first life's counter "2 of 3" against the banner "2 to go"; banners
   naming a Didinium or Coleps that is not in view; the gene list's dots not counting down after a part is taken; the division screen's
   "building stuff" beside DNA with no dot filling, and "Tap" on a PC. "Take the cell walk's screenshots and fix each line or meter that
@@ -366,3 +373,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
   corrected: the edited Protohertzina still reads glossy to fresh eyes (highlight and shading removed, painting's own edge kept; trilobite and
   radiodont now 3-3.5 of 5; R63a above); the tablet numbers are the pilot bot, not a child, and 144 runs each give 11 lost (new start) vs
   22 (round 61) vs 10 (before round 61). Hatch unreachable at 1007x602 fixed. Page: notes/round-63/index.html. Not published to tablets.
+- Round 64 (Dec 24 2026): R63a built: a body painted for the Protohertzina (tools/art/trunkskin.cjs, public/art/tr_protohertzina.webp), blind
+  3.5 and 3.5 against round 63's 1.5. Hovering a locked cell on the first-animal screen no longer re-centres the screen (77 px at 1600x900).
+  The suite split: npm test (29 files, 35 s) for every change; npm run test:slow (18 bot-simulation files, ~30 min) after changes to the
+  sea's rules, numbers or bots; npm run test:all for both. Page: notes/round-64/index.html. Not published to tablets.

@@ -15,7 +15,16 @@ function build() {
 }
 if (process.argv.includes('--test')) {
   const T = path.join(G, 'tests'), O = path.join(G, 'dist-test');
-  const files = fs.readdirSync(T).filter((f) => f.endsWith('.test.ts'));
+  /* Round 64: the whole-game bot simulations (balance: every start reaches the shore, a counted run fits an evening, care pays, the
+   * ladder bites) are 90% of the suite's time: 33 minutes on this laptop, every file printing nothing until the slowest is done, so it looked
+   * stalled. Measured per file in round 63's run; anything over about 7 minutes of test time is here. npm test runs the rest (rules, cells,
+   * pictures, words, voice) in a few minutes; npm run test:slow runs these, after any change to the sea's rules, numbers or bots;
+   * npm run test:all runs both. */
+  const SLOW = ['unlocked1', 'unlocked2', 'unlocked3', 'unlocked4', 'unlocked5', 'unlocked6', 'shore1', 'shore2', 'shore3', 'runs', 'meet', 'evolve', 'care', 'danger', 'cell', 'giants', 'cell59', 'ice'].map((n) => n + '.test.ts');
+  const which = process.argv.includes('--all') ? 'all' : process.argv.includes('--slow') ? 'slow' : 'fast';
+  const files = fs.readdirSync(T).filter((f) => f.endsWith('.test.ts') && (which === 'all' || (which === 'slow') === SLOW.includes(f)));
+  for (const f of SLOW) if (!fs.existsSync(path.join(T, f))) { console.error('tools/build.cjs SLOW names a test that is gone: ' + f); process.exit(1); }
+  console.log(`${which === 'all' ? 'every' : which} test file: ${files.length}`);
   esbuild.buildSync({ entryPoints: files.map((f) => path.join(T, f)), bundle: true, platform: 'node', format: 'cjs', outdir: O, outExtension: { '.js': '.cjs' }, logLevel: 'error' });
   const r = spawnSync(process.execPath, ['--test', ...files.map((f) => path.join(O, f.replace('.ts', '.cjs')))], { stdio: 'inherit' });
   process.exit(r.status);

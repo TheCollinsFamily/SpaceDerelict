@@ -26,13 +26,17 @@ export function preload(names: string[], each?: (done: number, all: number) => v
   const list = [...new Set(names)]; let done = 0;
   return Promise.all(list.map((n) => { pic(n); return pics.get(n)!.decode().catch(() => {}).then(() => { each?.(++done, list.length); }); })).then(() => {});
 }
+/** Round 64 (R63a): the starting animals whose trunk is painted for the body (public/art/tr_<beast>.webp, tools/art/trunkskin.cjs). Only those that
+ *  scored better with blind fresh readers than the stretched band: the Protohertzina 3.5 and 3.5 (the band 1.5). A first, glassier take
+ *  for every start made the trilobite and the radiodont score worse (2 and 2.5, against 3 and 3), so they keep the band. */
+export const PAINTED_TRUNK = new Set(['protohertzina']);
 /** Pictures every sea uses. */
 export const COMMON = ['f_algae', 'f_algae2', 'f_toxic', 'f_plankton', 'f_plankton2', 'f_mat', 'f_meat', 'f_meat2', 'u_puff', 'u_ice'];
 export const PARTS_ART = [...COMMON, ...BUILDS.filter((x) => x.layer === 'cover').map((x) => 'b_c' + x.key), 'p_eye', 'p_spine', 'p_plate', 'p_tail', 'p_feeler', 'p_gill', 'p_claw', 'p_ring', 'p_dig', ...Object.keys(PART_RATIO).map((k) => 'p_' + k)];
-export const BODY_ART = [...new Set(STARTS.flatMap((p) => ['b_' + p.key, 'a_' + p.beast, ...(ANIMS[p.beast] ? ['w_' + p.beast] : []), ...(BEAST[p.beast].hunts ? ['e_' + p.beast] : [])]))];
+export const BODY_ART = [...new Set(STARTS.flatMap((p) => ['b_' + p.key, 'a_' + p.beast, ...(PAINTED_TRUNK.has(p.beast) ? ['tr_' + p.beast] : []), ...(ANIMS[p.beast] ? ['w_' + p.beast] : []), ...(BEAST[p.beast].hunts ? ['e_' + p.beast] : [])]))];
 /** Every skin there is, for the editor. */
 export const SKIN_ART = SKINS.map((x) => 'b_' + x.key);
-export const beastArt = (id: string) => ['a_' + id, ...(ANIMS[id] ? ['w_' + id] : []), ...(BEAST[id].hunts ? ['e_' + id] : [])];
+export const beastArt = (id: string) => ['a_' + id, ...(PAINTED_TRUNK.has(id) ? ['tr_' + id] : []), ...(ANIMS[id] ? ['w_' + id] : []), ...(BEAST[id].hunts ? ['e_' + id] : [])];
 export function tierArt(t: number, site?: number): string[] {
   if (site === undefined) return SITES[t].flatMap((_, i) => tierArt(t, i)); const T = SITES[t][site] ?? TIERS[t], ids = new Set([...T.small, ...T.peers, ...T.hunters, T.apex, ...T.fixed]);
   const out = ['bg_' + T.bg, 'mi_' + T.bg, 'fl_' + T.bg, ...T.props.map((p) => 's_' + p)]; ids.forEach((i) => { out.push((ANIMS[i] ? 'w_' : 'a_') + i); }); T.giants.forEach((i) => ids.add(i)); [...T.hunters, ...T.giants].forEach((i) => out.push('e_' + i)); T.giants.forEach((i) => out.push((ANIMS[i] ? 'w_' : 'a_') + i)); giants(t).forEach((i) => out.push('a_' + i)); return out;
@@ -74,12 +78,14 @@ const PATCH = new Set(['p_pigment_0', 'p_pigment_1', 'p_lateral', 'p_lateral_1',
 /** The solid band of each starting animal's trunk, as fractions of its painting [x, y, w, h]: measured by tools/art/trunks.cjs (a game run from files may not read pixels). */
 const trunkOf = (b: string) => (TRUNKS as Record<string, number[]>)[b];
 function paintedSkin(g: Genome, outline: HTMLImageElement): HTMLCanvasElement | null {
-  const b = began(g).beast, i = pic('a_' + b), f = trunkOf(b); if (!i || !f) return null; const W = i.naturalWidth, H = i.naturalHeight, r = { x: f[0] * W, y: f[1] * H, w: f[2] * W, h: f[3] * H }, w = outline.naturalWidth, h = outline.naturalHeight;
+  const b = began(g).beast, t = PAINTED_TRUNK.has(b) ? pic('tr_' + b) : null, a = pic('a_' + b), f = trunkOf(b), i = t ?? a; if (!i || (!t && !f)) return null; const W = i.naturalWidth, H = i.naturalHeight, w = outline.naturalWidth, h = outline.naturalHeight;
+  /* Round 64 (R63a): the trunk painted for the body (tools/art/trunkskin.cjs: the animal's own painting redrawn as only its trunk, in the same hand, matte), whole; the band of the painting stretched is only the fallback while it loads */
+  const r = t ? { x: 0, y: 0, w: W, h: H } : { x: f![0] * W, y: f![1] * H, w: f![2] * W, h: f![3] * H };
   /* Round 63 (Dec 24 2026, on round 62's version: "still a symmetric pale-blue lozenge with a hard white highlight along the top ... the
    * even edge-to-edge shading"): no light or shade of ours at all, only the painting's own; and the band is the body's whole depth, its own
    * soft, uneven, see-through edge kept (its alpha), so the body's edge is the painting's edge. The outline only trims what would spill past
    * the body's shape, softly. */
-  return make('painted63e' + b + g.plan + g.hue, w, h, (c) => {
+  return make((t ? 'painted64t' : 'painted63e') + b + g.plan + g.hue, w, h, (c) => {
     const hue = g.hue ? `hue-rotate(${g.hue}deg) ` : '';
     c.filter = hue + 'saturate(.92)'; c.drawImage(i, r.x, r.y, r.w, r.h, 0, 0, w, h);
     /* matte: the painting's thin wet highlights, stretched three times their size on a bigger body, read as chrome (a fresh eye: "a bright
