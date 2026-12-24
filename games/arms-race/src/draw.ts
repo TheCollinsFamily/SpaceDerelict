@@ -7,7 +7,7 @@ import TRUNKS from './trunks.json';
 import type { CondKey } from './run';
 import { ease, feel, lean, Life, wounds } from './life';
 import { close, far, near, seen } from './dread';
-import { shapeOf } from './shapes';
+import { drawnSide, joinAt, shapeOf } from './shapes';
 import { buildOf, BUILDS } from './bodies';
 import { ARMS, began, Body, Scar, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, RANGE, rigOf, SEGS, shellBox, Sim, skin, TOP, V, VIEW_H } from './sim';
 
@@ -146,7 +146,8 @@ function lay(c: C2, img: CanvasImageSource, L: Pt[], o: Cut) {
   c.globalAlpha = alpha;
 }
 /** Skin offset in body lengths, as sim.skin. */
-const edge = (g: Genome, s: number, side: number, under = false) => skin(g, s, side, under);
+/** Round 72: as the body is drawn (shapes.ts joinAt, drawnSide), so parts sit on the drawn skin; skin() itself, and so every stat, is unchanged. */
+const edge = (g: Genome, s: number, side: number, under = false) => skin(g, s, side, under) * (g.first || !side ? 1 : joinAt(s) * drawnSide(g, s, side));
 /** What is repeated along the body, or branches off it. far: the row on the other side, drawn first and darker. */
 function along(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number, ph: number, far: boolean, img: HTMLCanvasElement | null, H: number) {
   const k = g.sides!, U = W / g.len, n = (k === 'lobe' ? 9 : k === 'leg' ? 8 : k === 'spike' ? 7 : 6) + (g.segs ?? 0);
@@ -177,6 +178,8 @@ function shellOn(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: numbe
 const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink', 'valve', 'nose', 'muscle', 'adrenal', 'leech', 'quills', 'boom']);
 /** How much a mouthful on its way down swells the body at s (0 tail, 1 snout). */
 export const swell = (gulps: Pose['gulps'], s: number) => { let k = 1; if (gulps) for (const q of gulps) { const u = (s - (0.9 - 0.55 * q.k)) / 0.075; k += q.big * Math.exp(-u * u) * min(1, (1 - q.k) * 3); } return min(k, 1.42); };
+/** Round 72: the back and belly lines lay() draws (shapes.ts drawnSide). */
+const drawnSides = (g: Genome): [(s: number) => number, (s: number) => number] => { const o = shapeOf(g); return [(s) => o.top(s) * drawnSide(g, s, -1), (s) => o.bot(s) * drawnSide(g, s, 1)]; };
 export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   const g = p.g, has = (k: string) => !!p.look?.has(k);
   if (g.first) { if (has('ghost')) c.globalAlpha *= 0.5; const b = began(g).beast; const track = line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03); beast(c, b, track, p.len, p.roll, p.phase * 0.16, p.bite > 0, undefined, undefined, g.hue); scars(c, track, p.scars, p.time ?? 0, p.len, p.roll, () => p.len * RATIO[b] * 0.23, true); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
@@ -194,13 +197,13 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   const img = skinPic(g), HH = r.h / r.w * W / g.len; if (g.sides) along(c, g, L, W, wide, roll, p.phase, true, img, HH);
   g.parts.forEach((q, i) => { if (!FRONT.has(q.k)) put(q, i); });
   if (img) {
-    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => (g.shell === 'cone' && s < 0.62 ? 0.72 : 1) * girthAt(g, s) * wide * swell(p.gulps, s) * (1 - 0.1 * (p.life?.dash ?? 0)) * (g.cover === 'goo' ? 1 + 0.05 * sin(p.phase * 1.4 - s * 9) : 1), sides: [shapeOf(g).top, shapeOf(g).bot] }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); if (g.sides) along(c, g, L, W, wide, roll, p.phase, false, img, HH); marks(c, g, L, W, wide, roll, has, p.phase); if (p.hurts) sores(c, g, L, W * wide, roll, p.hurts);
+    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => (g.shell === 'cone' && s < 0.62 ? 0.72 : 1) * girthAt(g, s) * joinAt(s) * wide * swell(p.gulps, s) * (1 - 0.1 * (p.life?.dash ?? 0)) * (g.cover === 'goo' ? 1 + 0.05 * sin(p.phase * 1.4 - s * 9) : 1), sides: drawnSides(g) }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); if (g.sides) along(c, g, L, W, wide, roll, p.phase, false, img, HH); marks(c, g, L, W, wide, roll, has, p.phase); if (p.hurts) sores(c, g, L, W * wide, roll, p.hurts);
     if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; lay(c, img, L, o); c.restore(); }
   }
   if (g.shell) shellOn(c, g, L, W, wide, roll);
   scars(c, L, p.scars, p.time ?? 0, W, roll, q => edge(g, q.s, q.side) * W * wide);
   // Out of the mouth of a straight shell comes the front of the body.
-  if (g.shell === 'cone' && img) { const H = r.h / r.w * W / g.len, f = 0.6; lay(c, img, L, { sx: img.width * f, sy: 0, sw: img.width * (1 - f), sh: img.height, x0: f, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 3), 20, 200), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s), sides: [shapeOf(g).top, shapeOf(g).bot] }); }
+  if (g.shell === 'cone' && img) { const H = r.h / r.w * W / g.len, f = 0.6; lay(c, img, L, { sx: img.width * f, sy: 0, sw: img.width * (1 - f), sh: img.height, x0: f, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 3), 20, 200), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s) * joinAt(s), sides: drawnSides(g) }); }
   g.parts.forEach((q, i) => { if (FRONT.has(q.k)) put(q, i); });
 }
 /** A point of the flank: s from tail to snout, v from back (-1) to belly (1). */

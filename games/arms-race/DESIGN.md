@@ -654,3 +654,7 @@ The sea's floating words (Scene.text) are cleared whenever any screen comes up o
 ## Round 71: a banner takes the screen; the "+" is the counter's (2026-12-24)
 
 banner() and openMoment() call hush(): the side notes (toasts) and the hint go at once, with no fade left behind. Sim.gain() returns what it added to growth, and the eat event carries it as `grew`: the floating "+" is that number (the diet's 1.2 for a non-hunter, mutations, a zoom that adds nothing), so it matches "Eaten in this sea"; `val` is still the food's worth. Different words stack at most two lines. Half way through a sea, the next seas' card pictures (background, giants, two animals) are fetched (warm() in hud). R66c is not closed by it: the blank cards appear only deep in the walk's long page. Page: notes/round-71/index.html.
+
+## Round 72: the edited body grows out of its parts (2026-12-24)
+
+R65a. The trunk of an edited body is drawn, never measured, with: a groove between each segment (6 + segs) on the back and, half a segment along, on the belly; a back arched 24% and a belly 14% flatter (not under a shell); a waist into the tail (28% of the height at the tip), a neck dip and a head swell round the mouth (src/shapes.ts joinAt, grooveAt, drawnSide). draw.ts uses them in lay()'s tall and sides and in its local edge(), so parts sit on the drawn skin. skin(), sockets and stats are untouched: tests/outline72.test.ts pins three editor-built bodies to round 71's numbers. Page: notes/round-72/index.html.

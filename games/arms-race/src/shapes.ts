@@ -24,3 +24,25 @@ export const SHAPES: Shape[] = [
 ];
 export const SHAPE: Record<string, Shape> = Object.fromEntries(SHAPES.map((x) => [x.key, x]));
 export const shapeOf = (g: { shape?: string }): Shape => SHAPE[g.shape ?? 'oval'] ?? SHAPES[0];
+
+/**
+ * Round 72 (R65a; every AI reader on all 27 starts, round 65: "a smooth, even, symmetric lozenge body with tails, whips or tentacle heads
+ * that look stuck on"). How the edited body is DRAWN, never what it measures: skin(), the sockets and every stat still use the shape above.
+ *  - Its segments break the edge: a shallow groove between each, on the back and, half a segment along, on the belly, so the two lines differ.
+ *  - The back arches a little and the belly runs flatter.
+ *  - The trunk narrows into a waist before the tail, and has a neck and a head round the mouth, so the tail and head grow out of it.
+ * Each is a share of the drawn height at s (0 tail, 1 snout); side -1 back, 1 belly.
+ */
+const bell = (s: number, at: number, w: number) => Math.exp(-(((s - at) / w) ** 2));
+/** Segments as drawn: six, and one more for each body segment bought. */
+export const drawnSegs = (g: { segs?: number }) => 6 + (g.segs ?? 0);
+/** The waist, the neck and the head: a share of the whole height. */
+export const joinAt = (s: number) => { const t = Math.max(0, Math.min(1, (s - 0.04) / 0.36)), u = t * t * (3 - 2 * t); return (0.28 + 0.72 * u) * (1 - 0.17 * bell(s, 0.75, 0.05) + 0.16 * bell(s, 0.89, 0.06)); };
+/** The groove between segments, at s, on one side. */
+export const grooveAt = (g: { segs?: number; shape?: string }, s: number, side: number) => {
+  const n = drawnSegs(g), a = Math.min(0.4, 0.28 + 0.03 * (g.segs ?? 0)) * (g.shape === 'beads' ? 0.35 : 1), mid = Math.sin(Math.PI * Math.max(0, Math.min(1, (s - 0.08) / 0.78))) ** 0.7;
+  return 1 - a * mid * Math.abs(Math.cos(Math.PI * (n * s + (side < 0 ? 0 : 0.5)))) ** 14;
+};
+/** Back and belly, as drawn: the shape's own lines, the back arched, the belly flatter, each with its grooves. */
+/* under a shell the back is the shell's: the back line stays the shape's own, or it shows through the shell */
+export const drawnSide = (g: { segs?: number; shape?: string; shell?: string }, s: number, side: number) => side < 0 && g.shell ? 1 : (side < 0 ? 1 + 0.24 * Math.sin(Math.PI * s) ** 1.5 : 1 - 0.14 * Math.sin(Math.PI * s)) * grooveAt(g, s, side);
