@@ -433,4 +433,4 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
    height (main.ts holdCard), and scrolls inside if the hovered one is longer. */
 .pickup aside.held { overflow-y: auto; }
 
-#h-next { display: block; font-size: .78em; color: #b8c8c2; margin-top: .15em; letter-spacing: .02em; } #h-next.ok { color: #ffe08a; } /* round 81: what the DNA buys next */
+#h-next { display: block; font-size: 1em; font-weight: 600; color: #c9d8d2; margin: .2em 0 .1em; letter-spacing: .01em; line-height: 1.2; max-width: 15em; } #h-next.ok { color: #ffe08a; } #h-next.ask::before { content: "\25B8 "; color: #f0a060; } /* round 81: what the DNA buys next */

@@ -1,0 +1,42 @@
+[
+ {
+  "tag": "sea1",
+  "tier": 0,
+  "sea": "The Quiet Garden",
+  "secs": 30,
+  "dna": 66,
+  "next": "sea asks: Pigment cells, 20",
+  "answers": {
+   "swift": 1
+  },
+  "card": false,
+  "px": {
+   "line": 14,
+   "big": 42,
+   "label": 14
+  },
+  "shot": "after-1280-sea1.jpg",
+  "box": "after-1280-sea1-box.jpg"
+ },
+ {
+  "tag": "sea1-bought",
+  "tier": 0,
+  "sea": "The Quiet Garden",
+  "secs": 46,
+  "dna": 46,
+  "next": "next: Cilia, 10",
+  "answers": {
+   "swift": 1
+  },
+  "card": false,
+  "px": {
+   "line": 14,
+   "big": 42,
+   "label": 14
+  },
+  "shot": "after-1280-sea1-bought.jpg",
+  "box": "after-1280-sea1-bought-box.jpg",
+  "bought": "Pigment cells",
+  "ok": true
+ }
+]
