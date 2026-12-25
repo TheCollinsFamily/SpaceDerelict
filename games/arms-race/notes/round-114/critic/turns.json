@@ -1,0 +1,192 @@
+[
+ {
+  "at": "/look",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f01.png",
+  "gameSeconds": 0
+ },
+ {
+  "at": "/act?x=850&y=520&ms=2000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f02.png",
+  "gameSeconds": 1.7
+ },
+ {
+  "at": "/act?x=150&y=390&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f03.png",
+  "gameSeconds": 0.9
+ },
+ {
+  "at": "/act?x=760&y=310&ms=2000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f04.png",
+  "gameSeconds": 2.9
+ },
+ {
+  "at": "/act?x=645&y=310&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f05.png",
+  "gameSeconds": 4.4
+ },
+ {
+  "at": "/act?x=1000&y=580&ms=2000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f06.png",
+  "gameSeconds": 6.4
+ },
+ {
+  "at": "/act?x=600&y=580&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f07.png",
+  "gameSeconds": 7.9
+ },
+ {
+  "at": "/act?x=1132&y=696&ms=800&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f08.png",
+  "gameSeconds": 8.7
+ },
+ {
+  "at": "/act?x=505&y=265&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f09.png",
+  "gameSeconds": 10.2
+ },
+ {
+  "at": "/act?x=600&y=200&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f10.png",
+  "gameSeconds": 11.7
+ },
+ {
+  "at": "/act?x=470&y=650&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f11.png",
+  "gameSeconds": 13.2
+ },
+ {
+  "at": "/act?x=470&y=500&ms=1200&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f12.png",
+  "gameSeconds": 13.7
+ },
+ {
+  "at": "/act?x=1132&y=631&ms=300&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f13.png",
+  "gameSeconds": 14
+ },
+ {
+  "at": "/act?x=720&y=470&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f14.png",
+  "gameSeconds": 15.5
+ },
+ {
+  "at": "/act?x=860&y=450&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f15.png",
+  "gameSeconds": 17
+ },
+ {
+  "at": "/act?x=820&y=455&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f16.png",
+  "gameSeconds": 18.5
+ },
+ {
+  "at": "/act?x=770&y=345&ms=2000&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f17.png",
+  "gameSeconds": 19.8
+ },
+ {
+  "at": "/act?x=770&y=345&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f18.png",
+  "gameSeconds": 21.3
+ },
+ {
+  "at": "/act?x=900&y=400&ms=1500&key=E",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f19.png",
+  "gameSeconds": 22.8
+ },
+ {
+  "at": "/act?x=1150&y=230&ms=3000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f20.png",
+  "gameSeconds": 24.6
+ },
+ {
+  "at": "/act?x=82&y=372&ms=500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f21.png",
+  "gameSeconds": 24.6
+ },
+ {
+  "at": "/act?x=80&y=58&ms=500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f22.png",
+  "gameSeconds": 24.6
+ },
+ {
+  "at": "/act?x=1110&y=751&ms=2000&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f23.png",
+  "gameSeconds": 26.6
+ },
+ {
+  "at": "/act?x=1000&y=450&ms=3000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f24.png",
+  "gameSeconds": 29.6
+ },
+ {
+  "at": "/act?x=840&y=575&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f25.png",
+  "gameSeconds": 31.1
+ },
+ {
+  "at": "/act?x=350&y=320&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f26.png",
+  "gameSeconds": 32.5
+ },
+ {
+  "at": "/act?x=850&y=230&ms=2500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f27.png",
+  "gameSeconds": 35
+ },
+ {
+  "at": "/act?x=100&y=260&ms=3000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f28.png",
+  "gameSeconds": 38
+ },
+ {
+  "at": "/act?x=280&y=560&ms=2000&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f29.png",
+  "gameSeconds": 40
+ },
+ {
+  "at": "/act?x=520&y=150&ms=2000&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f30.png",
+  "gameSeconds": 42
+ },
+ {
+  "at": "/act?x=1030&y=410&ms=2000&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f31.png",
+  "gameSeconds": 44
+ },
+ {
+  "at": "/act?x=870&y=640&ms=700",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f32.png",
+  "gameSeconds": 44.7
+ },
+ {
+  "at": "/act?x=740&y=580&ms=1200&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f33.png",
+  "gameSeconds": 45.9
+ },
+ {
+  "at": "/act?x=720&y=170&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f34.png",
+  "gameSeconds": 47.4
+ },
+ {
+  "at": "/act?x=600&y=620&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f35.png",
+  "gameSeconds": 48.9
+ },
+ {
+  "at": "/act?x=770&y=240&ms=800&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f36.png",
+  "gameSeconds": 49.7
+ },
+ {
+  "at": "/act?x=495&y=495&ms=600",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f37.png",
+  "gameSeconds": 50.3
+ },
+ {
+  "at": "/act?x=495&y=495&ms=600&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play114/f38.png",
+  "gameSeconds": 50.9
+ }
+]

@@ -1,0 +1,96 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 114: critic hour; the first kill plays out before the card</title><style>
+body{background:#0c1a1e;color:#dfe9e6;font:16px/1.5 Georgia,serif;max-width:1240px;margin:28px auto;padding:0 20px}h1{font-weight:400;font-size:30px}h2{font-weight:400;border-bottom:1px solid #2c4a50;padding-bottom:4px;margin-top:40px}h3{color:#f0c060;font-weight:400;margin:22px 0 6px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}.one{max-width:760px}figure{margin:0}img{max-width:100%;border:1px solid #2c4a50}figcaption{font-size:14px;color:#a9bcb8}.note{background:#13282d;border-left:3px solid #f0c060;padding:10px 14px}.warn{background:#2d1c13;border-left:3px solid #ff9a7c;padding:10px 14px}.rep{background:#101f23;border:1px solid #2c4a50;padding:6px 16px}table{border-collapse:collapse}td,th{border:1px solid #2c4a50;padding:4px 10px;text-align:left;vertical-align:top}</style></head><body>
+<h1>Round 114: critic hour. In the first sea, a kill plays out before its card</h1>
+<p class="note">One AI reader, fresh, played today's build (ba4ec134) itself; no person has judged. This hour's feature is the reader's first-ranked item after its top problem. Before is ba4ec134, after is this round. 1280 × 800. No new words, so no new narrator line. Sound not heard here.</p>
+<h2>First: what drew round 113's close-up</h2>
+<p>Traced in the browser at the frozen catch frame: the element over the middle of the screen was <code>canvas#m-cv</code> inside <code>section#moment</code>. That is the game's <b>part moment</b> (<code>openMoment</code> in <code>src/main.ts</code>): the first kill of a kind gives the line a new part, and the sea stops to show it. It is not the species-book card and not round 113's slow-down. Opening the moment also wipes the words of play off the sea, round 113's gold "+N" with them.</p>
+<p class="warn">Why round 113 showed that and not a card: its scripts turned species cards off (<code>set.cards = false</code>), and with cards off a first kill's part comes as that full-screen moment. With cards on, the default a new player has, the part is shown inside the species card instead, and the card opened 0.5 s after the kill (below). Either way the catch was buried. Round 113's frames came from the cards-off setting, which a new player never sees. This round's shots keep cards on.</p>
+<h2>How the reader played</h2>
+<p class="note"><b>Set by hand:</b> a play server (a one-off scratchpad script, not a repo tool) held today's build in a headless browser, frozen between turns. Each turn the reader moved the mouse to a point, could click or press a key, and the game played live for up to 5 s, then froze and saved a frame. A fresh game as an arrow worm on Normal; cards on; sound muted. The reader's brief told it how to act through the server and to look only at its own frames, the Steam store text and four sets from rounds 111–113 (p01 to p04, the real round frames, with no captions). It took 38 turns over about 51 s of game time.</p>
+<p class="warn"><b>Two things the server did, not the game:</b><br>(1) <b>f02, the title menu over the sea</b>, was my server's fault. Without the page flag <code>noblur</code> the game plays its intro and title for a first-time player (<code>src/main.ts</code>, the <code>seenIntro</code> line), and I left that flag off and started play through the test hook. A real new player meets the title first, then the sea. I didn't fix it in the game.<br>(2) <b>The "camera swings" top problem</b> is partly the turn-based play. The camera only leads the worm by about 0.28 s of its speed (<code>src/draw.ts</code>), but each of the reader's turns ran up to 5 s with the mouse standing still, so what it aimed at moved across the screen between looks. Live play adjusts the mouse all the time. I can't separate how much of the problem is real from these frames, so I did not build on it.</p>
+<h2>The reader's report, word for word</h2>
+<p class="note">It ran to 695 words against the brief's 600.</p>
+<div class="rep"><p><b>1. My own play (f01–f38, about 51 game seconds)</b></p>
+<p>f01 was a sea floor with "Your body follows the mouse. Click to dash." I moved the mouse once, and f02 showed the title screen ("Continue endless / Campaign") on top of the live sea. I clicked Campaign. f03 showed "The Quiet Garden" banner with "Your mouth cannot eat algae or plankton… Touch small animals with your mouth" under it, so I knew to hunt the orange tubes. They fled (f04–f05). I turned to the pink drifters (f06), touched one, and f07 was a full-screen "First kill" card for Attenborites. It froze the game, and I never saw the bite itself. After "Keep swimming", f08 showed "+6 eaten" and 10/130. Swimming through tube clumps worked well: 12 → 34 → 44 → 54 (f10, f13, f15, f16). A second full-screen card came at f12 (Saccorhytus), and a darkened "Pigment cells" reveal at f17. I pressed E at f18. f19 said "Follow the warm light", and the editor opened within 2 s (f20) without my seeing a mate. Clicking a part put it on the body (cilia f21, grasping hooks f22). I hatched (f23: "your prey is growing shells"). After that, progress almost stopped: 62 → 70 over 25 s (f24–f38). Prey kept sliding off screen as I aimed at it (f30–f32, f35–f36). Many tubes turned into dim grey shapes (f26, f33). Tubes showed "You bit it · 25% HP" (f33, f34). "A shoal is passing through" came at about 46 s (f33), but the shoal there was the dim grey blobs, not pink drifters. I never met a giant and never lost health.</p>
+
+<p><b>2. Confused, bored, screenshot, refund</b></p>
+<p>- Confused: the title menu appearing over play (f02). The camera: after each move the world swings, so a target I aimed at ends up on the other side (f29 → f30 → f31, f35). The dim grey prey: are they reachable, or background (f26, f33, f38)? Which end of my animal is the head (f11, f14)?</p>
+<p>- Bored: after hatching, 25 seconds of chasing tubes for +2 each, with no threat at all (f24–f38).</p>
+<p>- Screenshot: the Attenborites card art (f07) and the dense tube cloud I ploughed through (f13).</p>
+<p>- Refund: aiming that doesn't land. I point at food, the screen swings, and it's gone. Also two full-screen cards in my first 14 seconds.</p>
+
+<p><b>3. Sets</b></p>
+<p>- p01: b is better. The white ring sits on a drifter in open water, and the red edge glow and arrow point at the giant. a puts the ring in a clump by the rock. b's bottom hint ("Your body follows the mouse") under a giant warning is the wrong message for that moment, though.</p>
+<p>- p02: b is better. The pink shoal at 0 seconds gives a new player something soft and close to chase. a is tubes only. But b is crowded: drifters, tubes and algae all overlap on the right.</p>
+<p>- p03: b is much better. +25 eaten and 27/130 against +2 and 4/130, and the species note is a small corner panel instead of a pause. In my own play, though, the first kill still opened the full-screen card (f07), so I didn't get b's version.</p>
+<p>- p04: b is slightly better. The shoal hint no longer sits under the giant's attack. The player is very hard to read inside the giant's grip in both.</p>
+
+<p><b>4. Top problem</b></p>
+<p>Steering doesn't feel like it lands. The camera swings with every turn, so the thing I aimed at slides away or flips sides, and after the first mate the sea goes thin and dim, and progress crawls (+2 per bite, 62 → 70 in 25 s).</p>
+<p>Then, most important first:</p>
+<p>1. The first-kill full-screen card (f07, and again at f12) freezes the payoff moment. I never saw my first bite, only a page of text.</p>
+<p>2. The title menu popped up over the sea a second into play (f02). It looks like a bug and resets trust right away.</p>
+<p>3. "A shoal is passing through" at 46 s pointed at dim grey blobs I couldn't tell were food (f33). The promise and what I saw didn't match.</p>
+</div>
+<h2>Which finding was built</h2>
+<p><b>Built: its item 1</b>, "the first-kill full-screen card freezes the payoff moment. I never saw my first bite." It ranked that first after the top problem, and it matches what the stand-in saw in round 113's close-up. Its top problem (steering) is left for the reasons above. Its item 2 (f02) was the server. Its item 3, the dim grey shapes at 46 s, is noted as R114a for a later round. <b>R113a</b> (a hint while the giant bites) was not ranked: the reader met no giant. Its p01 note ("Your body follows the mouse" under a giant warning) is the same kind of problem, and R113a stays recorded.</p>
+<p>The shoal had its first test by a reader who wasn't steered: it turned to the pink drifters by itself (f06) and caught one at once (f07). The full-screen card then hid the catch.</p>
+<h2>The feature: in the first sea, a kill of yours plays out for 1.8 s before a card or a part's moment</h2>
+<p>In the first sea, when the player kills something (not the giant), any species card waits 1.8 s, and a part's moment waits as long. The sea keeps running in that time, so the player sees the bite, the meat spill, round 113's gold ring and "+N", and eats the pieces. Then the card opens as before. That's a few lines in <code>src/main.ts</code> (the <code>kill</code> case, <code>momentHold</code>). Later seas are unchanged.</p>
+<h2>Before and after: the catch, cards on</h2>
+<p class="note"><b>Set by hand:</b> a fresh game as an arrow worm on Normal, species cards on. From 5 s a script moves the real mouse every 0.1 s onto the nearest animal that arrived after the 2 s mark; there are no clicks. The page freezes itself at the frame one of those dies within 260 units (the catch, 0 s). Then the game plays on, frozen for shots at 0.4, 1.0, 1.6 and 2.4 s of real time after it, with the time spent on shots left out. Each build ran once. These are <b>one hand-steered run per build, not a measure of the payoff</b>, and the two seas differ (T111). The "before" build is round 113's, so its catch already has the gold ring.</p>
+<table><tr><th></th><th>Caught at</th><th>The game at 0.4 s</th><th>1.0 s</th><th>1.6 s</th><th>2.4 s</th></tr>
+<tr><td>Before</td><td>7.83 s (a tube)</td><td>the card, game stopped at 8.15 s</td><td>card</td><td>card</td><td>card</td></tr>
+<tr><td>After</td><td>7.60 s (a drifter)</td><td>play, 24 / 130 eaten</td><td>play, 27</td><td>play, 27</td><td>the card, game stopped at 9.05 s</td></tr></table>
+<h3>0 s: the catch, frozen</h3><div class="two"><figure><img src="before-1280-catch-0.jpg"><figcaption>Before. The gold ring and "+8" on a tube (round 113's first catch); 0 / 130.</figcaption></figure><figure><img src="after-1280-catch-0.jpg"><figcaption>After. The gold ring and "+9" on a drifter; 2 / 130.</figcaption></figure></div>
+<h3>0.4 s</h3><div class="two"><figure><img src="before-1280-catch-1.jpg"><figcaption>Before. The Saccorhytus card is already opening over the sea (first kill, with Slime glands, the new part, inside it).</figcaption></figure><figure><img src="after-1280-catch-1.jpg"><figcaption>After. "+31 eaten" over the worm in open play; 24 / 130.</figcaption></figure></div>
+<h3>1.0 s</h3><div class="two"><figure><img src="before-1280-catch-2.jpg"><figcaption>Before. The Saccorhytus card.</figcaption></figure><figure><img src="after-1280-catch-2.jpg"><figcaption>After. Still playing: 27 / 130, the drifters spreading.</figcaption></figure></div>
+<h3>1.6 s</h3><div class="two"><figure><img src="before-1280-catch-3.jpg"><figcaption>Before. The Saccorhytus card.</figcaption></figure><figure><img src="after-1280-catch-3.jpg"><figcaption>After. Still playing: 27 / 130.</figcaption></figure></div>
+<h3>2.4 s</h3><div class="two"><figure><img src="before-1280-catch-4.jpg"><figcaption>Before. The Saccorhytus card.</figcaption></figure><figure><img src="after-1280-catch-4.jpg"><figcaption>After. The card opens. It is Saccorhytus's, not the drifter's, and reads "2 of 204 species", so a tube was killed in these seconds too. I did not check which card came next.</figcaption></figure></div>
+<h2>Every frame the reader saw</h2>
+<p class="note">Its own turns, numbered as it saw them: what the turn did (the server address) and the game clock. Then the four sets, with no captions, as it had them.</p>
+<h3>f01: /look, game clock 0 s</h3><figure class="one"><img src="critic/f01.jpg"></figure>
+<h3>f02: /act?x=850&amp;y=520&amp;ms=2000, game clock 1.7 s</h3><figure class="one"><img src="critic/f02.jpg"></figure>
+<h3>f03: /act?x=150&amp;y=390&amp;ms=1500&amp;click=1, game clock 0.9 s</h3><figure class="one"><img src="critic/f03.jpg"></figure>
+<h3>f04: /act?x=760&amp;y=310&amp;ms=2000, game clock 2.9 s</h3><figure class="one"><img src="critic/f04.jpg"></figure>
+<h3>f05: /act?x=645&amp;y=310&amp;ms=1500&amp;click=1, game clock 4.4 s</h3><figure class="one"><img src="critic/f05.jpg"></figure>
+<h3>f06: /act?x=1000&amp;y=580&amp;ms=2000, game clock 6.4 s</h3><figure class="one"><img src="critic/f06.jpg"></figure>
+<h3>f07: /act?x=600&amp;y=580&amp;ms=1500, game clock 7.9 s</h3><figure class="one"><img src="critic/f07.jpg"></figure>
+<h3>f08: /act?x=1132&amp;y=696&amp;ms=800&amp;click=1, game clock 8.7 s</h3><figure class="one"><img src="critic/f08.jpg"></figure>
+<h3>f09: /act?x=505&amp;y=265&amp;ms=1500, game clock 10.2 s</h3><figure class="one"><img src="critic/f09.jpg"></figure>
+<h3>f10: /act?x=600&amp;y=200&amp;ms=1500&amp;click=1, game clock 11.7 s</h3><figure class="one"><img src="critic/f10.jpg"></figure>
+<h3>f11: /act?x=470&amp;y=650&amp;ms=1500&amp;click=1, game clock 13.2 s</h3><figure class="one"><img src="critic/f11.jpg"></figure>
+<h3>f12: /act?x=470&amp;y=500&amp;ms=1200&amp;click=1, game clock 13.7 s</h3><figure class="one"><img src="critic/f12.jpg"></figure>
+<h3>f13: /act?x=1132&amp;y=631&amp;ms=300&amp;click=1, game clock 14 s</h3><figure class="one"><img src="critic/f13.jpg"></figure>
+<h3>f14: /act?x=720&amp;y=470&amp;ms=1500, game clock 15.5 s</h3><figure class="one"><img src="critic/f14.jpg"></figure>
+<h3>f15: /act?x=860&amp;y=450&amp;ms=1500&amp;click=1, game clock 17 s</h3><figure class="one"><img src="critic/f15.jpg"></figure>
+<h3>f16: /act?x=820&amp;y=455&amp;ms=1500&amp;click=1, game clock 18.5 s</h3><figure class="one"><img src="critic/f16.jpg"></figure>
+<h3>f17: /act?x=770&amp;y=345&amp;ms=2000&amp;click=1, game clock 19.8 s</h3><figure class="one"><img src="critic/f17.jpg"></figure>
+<h3>f18: /act?x=770&amp;y=345&amp;ms=1500, game clock 21.3 s</h3><figure class="one"><img src="critic/f18.jpg"></figure>
+<h3>f19: /act?x=900&amp;y=400&amp;ms=1500&amp;key=E, game clock 22.8 s</h3><figure class="one"><img src="critic/f19.jpg"></figure>
+<h3>f20: /act?x=1150&amp;y=230&amp;ms=3000, game clock 24.6 s</h3><figure class="one"><img src="critic/f20.jpg"></figure>
+<h3>f21: /act?x=82&amp;y=372&amp;ms=500&amp;click=1, game clock 24.6 s</h3><figure class="one"><img src="critic/f21.jpg"></figure>
+<h3>f22: /act?x=80&amp;y=58&amp;ms=500&amp;click=1, game clock 24.6 s</h3><figure class="one"><img src="critic/f22.jpg"></figure>
+<h3>f23: /act?x=1110&amp;y=751&amp;ms=2000&amp;click=1, game clock 26.6 s</h3><figure class="one"><img src="critic/f23.jpg"></figure>
+<h3>f24: /act?x=1000&amp;y=450&amp;ms=3000, game clock 29.6 s</h3><figure class="one"><img src="critic/f24.jpg"></figure>
+<h3>f25: /act?x=840&amp;y=575&amp;ms=1500&amp;click=1, game clock 31.1 s</h3><figure class="one"><img src="critic/f25.jpg"></figure>
+<h3>f26: /act?x=350&amp;y=320&amp;ms=1500&amp;click=1, game clock 32.5 s</h3><figure class="one"><img src="critic/f26.jpg"></figure>
+<h3>f27: /act?x=850&amp;y=230&amp;ms=2500, game clock 35 s</h3><figure class="one"><img src="critic/f27.jpg"></figure>
+<h3>f28: /act?x=100&amp;y=260&amp;ms=3000, game clock 38 s</h3><figure class="one"><img src="critic/f28.jpg"></figure>
+<h3>f29: /act?x=280&amp;y=560&amp;ms=2000&amp;click=1, game clock 40 s</h3><figure class="one"><img src="critic/f29.jpg"></figure>
+<h3>f30: /act?x=520&amp;y=150&amp;ms=2000&amp;click=1, game clock 42 s</h3><figure class="one"><img src="critic/f30.jpg"></figure>
+<h3>f31: /act?x=1030&amp;y=410&amp;ms=2000&amp;click=1, game clock 44 s</h3><figure class="one"><img src="critic/f31.jpg"></figure>
+<h3>f32: /act?x=870&amp;y=640&amp;ms=700, game clock 44.7 s</h3><figure class="one"><img src="critic/f32.jpg"></figure>
+<h3>f33: /act?x=740&amp;y=580&amp;ms=1200&amp;click=1, game clock 45.9 s</h3><figure class="one"><img src="critic/f33.jpg"></figure>
+<h3>f34: /act?x=720&amp;y=170&amp;ms=1500&amp;click=1, game clock 47.4 s</h3><figure class="one"><img src="critic/f34.jpg"></figure>
+<h3>f35: /act?x=600&amp;y=620&amp;ms=1500&amp;click=1, game clock 48.9 s</h3><figure class="one"><img src="critic/f35.jpg"></figure>
+<h3>f36: /act?x=770&amp;y=240&amp;ms=800&amp;click=1, game clock 49.7 s</h3><figure class="one"><img src="critic/f36.jpg"></figure>
+<h3>f37: /act?x=495&amp;y=495&amp;ms=600, game clock 50.3 s</h3><figure class="one"><img src="critic/f37.jpg"></figure>
+<h3>f38: /act?x=495&amp;y=495&amp;ms=600&amp;click=1, game clock 50.9 s</h3><figure class="one"><img src="critic/f38.jpg"></figure>
+<h3>p01</h3><div class="two"><figure><img src="critic/p01-a.jpg"><figcaption>p01-a</figcaption></figure><figure><img src="critic/p01-b.jpg"><figcaption>p01-b</figcaption></figure></div>
+<h3>p02</h3><div class="two"><figure><img src="critic/p02-a.jpg"><figcaption>p02-a</figcaption></figure><figure><img src="critic/p02-b.jpg"><figcaption>p02-b</figcaption></figure></div>
+<h3>p03</h3><div class="two"><figure><img src="critic/p03-a.jpg"><figcaption>p03-a</figcaption></figure><figure><img src="critic/p03-b.jpg"><figcaption>p03-b</figcaption></figure></div>
+<h3>p04</h3><div class="two"><figure><img src="critic/p04-a.jpg"><figcaption>p04-a</figcaption></figure><figure><img src="critic/p04-b.jpg"><figcaption>p04-b</figcaption></figure></div>
+<h2>Still open</h2><p>R114a: the dim grey shapes after the first mate (f26, f33, f38), and the shoal line pointing at them. R113a; R106a and R110a (unbuilt); R106c, R106d (half), R106e, R102d (half), R110c; T104, T106, T111, T112; R86b (half), the "You can barely see…" line from R94d, the rest of R62b, R65a (parked), R66c, R70c; R70d and the heartbeat question, which need his say.</p>
+<h2>Checks</h2><p>Typecheck passed. <code>npm test</code>: 204 of 204. <b>The script ran twice:</b> the first run stopped on a shell syntax error my own edit put in its loop, after the builds and before any shot, and left the worktree. The second run, with that line fixed, removed the leftover worktree, then did the builds, shots, contact sheet and <code>npm test</code>, and removed its worktree. Before it I probed the after build once with the same script. Not published to the tablets, and no desktop build.</p></body></html>
