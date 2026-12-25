@@ -726,6 +726,9 @@ export class Sim {
         if ((!n.apex || (STYLE[b.id] === 'burrow' && me.y <= FLOOR - 950)) && d < n.len * 0.5 + 170 && abs(angDiff(atan2(ty - n.y, tx - n.x), n.a)) < 0.4) { n.state = 'coil'; n.t = this.coil; n.seen = 6; this.evs.push({ k: 'coil', b }); }
       } else {
         n.state = 'calm'; const to = follow(this, n); if (to) { tx = to.x; ty = to.y; sp = base; }
+        // Round 118 (round 118's critic: "for 50 s the first sea has no threat at all"; the bot found the giant never within 600 of it in half its runs):
+        // in the first sea a giant that cannot see you leaves small prey and drifts your way, slowly, until it can.
+        else if (n.apex && this.tier === 0 && alive && n.peace <= 0 && d > sight * 0.9) { n.prey = undefined; tx = me.x - dx / d * 300; ty = me.y - dy / d * 300; sp = base * 0.7; }
         else if (!n.prey || n.prey.hp <= 0 || hypot(n.prey.x - n.x, n.prey.y - n.y) > 700) n.prey = random() < dt * 0.35 ? this.npcs.find((o) => o !== n && !o.b.hunts && o.b.life !== 'fixed' && !o.hard && o.len < n.len * 0.8 && hypot(o.x - n.x, o.y - n.y) < 520) : undefined;
         if (to) { /* at the carcass */ } else if (n.prey) { tx = n.prey.x; ty = n.prey.y; sp = base * 1.05; n.prey.state = 'flee'; n.prey.t = 1; n.prey.from = { x: n.x, y: n.y }; n.prey.tx = n.prey.x * 2 - n.x; n.prey.ty = n.prey.y * 2 - n.y; if (this.touch(n.prey, n.x + cos(n.a) * n.len * 0.45, n.y + sin(n.a) * n.len * 0.45, n.len * 0.13) && n.bite <= 0) { n.bite = 0.8; this.evs.push({ k: 'bite', x: n.prey.x, y: n.prey.y, n: 1, by: 'other', blood: n.prey.b.blood }); this.harm(n.prey, 2.5, false, n.a); n.peace = 3; } }
         else if (n.t <= 0) this.wander(n);

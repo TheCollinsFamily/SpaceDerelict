@@ -1,0 +1,292 @@
+[
+ {
+  "at": "/look",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f01.png",
+  "gameSeconds": 0
+ },
+ {
+  "at": "/act?x=870&y=520&ms=2000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f02.png",
+  "gameSeconds": 2
+ },
+ {
+  "at": "/act?x=420&y=340&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f03.png",
+  "gameSeconds": 3.5
+ },
+ {
+  "at": "/act?x=655&y=80&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f04.png",
+  "gameSeconds": 5
+ },
+ {
+  "at": "/act?x=750&y=350&ms=800&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f05.png",
+  "gameSeconds": 5.8
+ },
+ {
+  "at": "/act?x=475&y=380&ms=800&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f06.png",
+  "gameSeconds": 5.8
+ },
+ {
+  "at": "/act?x=1132&y=709&ms=500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f07.png",
+  "gameSeconds": 6.3
+ },
+ {
+  "at": "/act?x=400&y=400&ms=900&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f08.png",
+  "gameSeconds": 7.2
+ },
+ {
+  "at": "/act?x=330&y=470&ms=900&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f09.png",
+  "gameSeconds": 7.2
+ },
+ {
+  "at": "/act?x=1132&y=687&ms=500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f10.png",
+  "gameSeconds": 7.7
+ },
+ {
+  "at": "/act?x=625&y=340&ms=900&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f11.png",
+  "gameSeconds": 8.6
+ },
+ {
+  "at": "/act?x=600&y=620&ms=700&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f12.png",
+  "gameSeconds": 9.3
+ },
+ {
+  "at": "/act?x=80&y=390&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f13.png",
+  "gameSeconds": 10.8
+ },
+ {
+  "at": "/act?x=470&y=415&ms=800&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f14.png",
+  "gameSeconds": 11.6
+ },
+ {
+  "at": "/act?x=780&y=365&ms=900&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f15.png",
+  "gameSeconds": 12.5
+ },
+ {
+  "at": "/act?x=640&y=200&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f16.png",
+  "gameSeconds": 14
+ },
+ {
+  "at": "/act?x=515&y=430&ms=900&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f17.png",
+  "gameSeconds": 14.8
+ },
+ {
+  "at": "/act?x=640&y=400&ms=500&key=E",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f18.png",
+  "gameSeconds": 15.4
+ },
+ {
+  "at": "/act?x=60&y=280&ms=2500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f19.png",
+  "gameSeconds": 17.9
+ },
+ {
+  "at": "/act?x=700&y=410&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f20.png",
+  "gameSeconds": 18.5
+ },
+ {
+  "at": "/act?x=80&y=368&ms=300&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f21.png",
+  "gameSeconds": 18.5
+ },
+ {
+  "at": "/act?x=37&y=470&ms=300&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f22.png",
+  "gameSeconds": 18.5
+ },
+ {
+  "at": "/act?x=1108&y=751&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f23.png",
+  "gameSeconds": 20.1
+ },
+ {
+  "at": "/act?x=80&y=430&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f24.png",
+  "gameSeconds": 21.5
+ },
+ {
+  "at": "/act?x=240&y=280&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f25.png",
+  "gameSeconds": 22.9
+ },
+ {
+  "at": "/act?x=720&y=290&ms=1200&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f26.png",
+  "gameSeconds": 24.1
+ },
+ {
+  "at": "/act?x=1040&y=490&ms=700&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f27.png",
+  "gameSeconds": 24.8
+ },
+ {
+  "at": "/act?x=740&y=600&ms=1200",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f28.png",
+  "gameSeconds": 26
+ },
+ {
+  "at": "/act?x=715&y=465&ms=700&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f29.png",
+  "gameSeconds": 26.7
+ },
+ {
+  "at": "/act?x=590&y=245&ms=700&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f30.png",
+  "gameSeconds": 27.4
+ },
+ {
+  "at": "/act?x=880&y=320&ms=500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f31.png",
+  "gameSeconds": 27.9
+ },
+ {
+  "at": "/act?x=820&y=370&ms=900",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f32.png",
+  "gameSeconds": 28.8
+ },
+ {
+  "at": "/act?x=790&y=420&ms=900&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f33.png",
+  "gameSeconds": 29.7
+ },
+ {
+  "at": "/act?x=430&y=300&ms=900",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f34.png",
+  "gameSeconds": 30.6
+ },
+ {
+  "at": "/act?x=330&y=430&ms=1000&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f35.png",
+  "gameSeconds": 31.6
+ },
+ {
+  "at": "/act?x=1200&y=550&ms=2500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f36.png",
+  "gameSeconds": 34.1
+ },
+ {
+  "at": "/act?x=1220&y=470&ms=4000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f37.png",
+  "gameSeconds": 37.6
+ },
+ {
+  "at": "/act?x=640&y=400&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f38.png",
+  "gameSeconds": 39.1
+ },
+ {
+  "at": "/act?x=625&y=275&ms=600&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f39.png",
+  "gameSeconds": 39.8
+ },
+ {
+  "at": "/act?x=640&y=400&ms=500&key=E",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f40.png",
+  "gameSeconds": 40.3
+ },
+ {
+  "at": "/act?x=50&y=490&ms=3000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f41.png",
+  "gameSeconds": 43.3
+ },
+ {
+  "at": "/act?x=110&y=460&ms=2500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f42.png",
+  "gameSeconds": 44.1
+ },
+ {
+  "at": "/act?x=80&y=58&ms=300&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f43.png",
+  "gameSeconds": 44.1
+ },
+ {
+  "at": "/act?x=1108&y=751&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f44.png",
+  "gameSeconds": 45.6
+ },
+ {
+  "at": "/act?x=1170&y=470&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f45.png",
+  "gameSeconds": 47.1
+ },
+ {
+  "at": "/act?x=1100&y=380&ms=1500&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f46.png",
+  "gameSeconds": 48.7
+ },
+ {
+  "at": "/act?x=665&y=375&ms=700&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f47.png",
+  "gameSeconds": 49.4
+ },
+ {
+  "at": "/act?x=450&y=265&ms=900&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f48.png",
+  "gameSeconds": 49.4
+ },
+ {
+  "at": "/act?x=1132&y=673&ms=400&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f49.png",
+  "gameSeconds": 49.8
+ },
+ {
+  "at": "/act?x=530&y=240&ms=800&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f50.png",
+  "gameSeconds": 50.6
+ },
+ {
+  "at": "/act?x=180&y=170&ms=2500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f51.png",
+  "gameSeconds": 52.3
+ },
+ {
+  "at": "/act?x=240&y=450&ms=2000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f52.png",
+  "gameSeconds": 54.3
+ },
+ {
+  "at": "/act?x=915&y=410&ms=900&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f53.png",
+  "gameSeconds": 55.2
+ },
+ {
+  "at": "/act?x=445&y=440&ms=800&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f54.png",
+  "gameSeconds": 56.1
+ },
+ {
+  "at": "/act?x=1180&y=150&ms=2000",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f55.png",
+  "gameSeconds": 58.1
+ },
+ {
+  "at": "/act?x=300&y=150&ms=1500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f56.png",
+  "gameSeconds": 59.6
+ },
+ {
+  "at": "/act?x=1000&y=250&ms=1200&click=1",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f57.png",
+  "gameSeconds": 60.8
+ },
+ {
+  "at": "/act?x=200&y=300&ms=2500",
+  "frame": "C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/play118/f58.png",
+  "gameSeconds": 63.3
+ }
+]
