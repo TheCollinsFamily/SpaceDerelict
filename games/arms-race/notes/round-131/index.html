@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 131: first-sea hunters, narration, grip, limb kinds</title>
 <style>body{font:15px/1.45 system-ui,sans-serif;background:#10161c;color:#e8e2d4;max-width:1300px;margin:0 auto;padding:18px}h1{font-size:22px}h2{font-size:18px;border-top:1px solid #334;padding-top:12px;margin-top:26px}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #445;padding:4px 10px;text-align:right}th{background:#1c2630}td:first-child,th:first-child{text-align:left}img{max-width:100%;border:1px solid #334;display:block;margin:6px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{color:#b8b0a0;font-size:13px}</style></head><body>
-<h1>Round 131 (Dec 25 2026): first-sea hunters, narration timing, the grip, four kinds of limb</h1>
+<h1>Rounds 131–132 (Dec 25 2026): first-sea hunters, narration timing, the grip, four kinds of limb, six new forms</h1>
 <p class="note">Measured by scripts and bots, then looked at by AI readers; no person has judged these yet.</p>
 
 <h2>First-sea hunters (Fair and up)</h2>
@@ -23,7 +23,13 @@
 <div class="row"><img src="grip/grip-1.jpg"><img src="grip/grip-2.jpg"></div>
 <p class="note">Only two frames this run: the one grip. What looks off: the short strand and its blood are hard to see at this zoom.</p>
 
+<h3>Round 132: the grip on a clasping arm, zoomed</h3>
+<p>90 s of the same hunt with the clasping arm: 2 grips held 8.5 s in all, 14 darts, 43 bites, 30 bleeds, no deaths; the claw was never more than 19 px from the spot it held. Frames at twice the pixels, 400×250 around the claw.</p>
+<div class="row"><img src="grip132/grip-1.jpg"><img src="grip132/grip-2.jpg"><img src="grip132/grip-3.jpg"><img src="grip132/grip-4.jpg"></div>
+<p class="note">What looks off: the claw sits on the bitten spot, so there is almost no strand left to see; the held animal's blood is pale in the game, so it reads as a whitish cloud, not red.</p>
+
 <h2>Four kinds of jointed limb</h2>
+<p>Round 132: the limb now opens in the second sea (The Substrate War), taught by Bredocaris, a crustacean that was all jointed limbs. Its age moved to the first trilobites, about 521 million years ago.</p>
 <p>Each kind is picked on the body like any form, at the same price. The line under each form is worked out from its own numbers, against the plain jointed limb. tests/limbs.test.ts checks the sim reads them: sight with an eye held, where the tip is, and how long a grip holds.</p>
 <table><tr><th>Kind</th><th>Length</th><th>A sense on it</th><th>A weapon on it reaches</th><th>A grip on it holds</th><th>Also</th></tr>
 <tr><td>Jointed limb</td><td>1×</td><td>+35%</td><td>+25%</td><td>1×</td><td></td></tr>
@@ -32,6 +38,23 @@
 <tr><td>Clasping arm</td><td>0.75×</td><td>+0%</td><td>+0%</td><td>2× (and twice the pull to tear loose)</td><td></td></tr></table>
 <h3>Jointed limb, holding pincers</h3><img src="limbs/limb-0.jpg">
 <h3>Eye stalk, holding an eye</h3><img src="limbs/limb-1.jpg">
-<h3>Long arm, holding a dart</h3><img src="limbs/limb-2.jpg">
+<h3>Long arm, holding a dart (on the belly side, turned forward, so the toolbar does not cover it)</h3><img src="limbs/limb-2.jpg">
 <h3>Clasping arm, holding pincers</h3><img src="limbs/limb-3.jpg">
+
+<h2>Six new forms of mouths, weapons and senses (round 132)</h2>
+<p>Each is a third form beside the two painted ones, at the same price. It has no painting of its own yet (every copy of the RFab key answers 401), so the game draws the plain part's painting in a tint, with marks in code: teeth, dots, drops of venom, a glow. tests/versions.test.ts checks that the sim reads each number. The comparison lines below are copied from the editor.</p>
+<table><tr><th>Form</th><th>Against the plain part (editor's line)</th></tr>
+<tr><td>Serrated hooks</td><td>bites 15% softer, wounds bleed for 4 s</td></tr>
+<tr><td>Venom jaws</td><td>bites 20% softer, bites 9% less often, poisons for 3.4 s</td></tr>
+<tr><td>Barbed dart</td><td>hits 18% softer, wounds bleed for 3 s</td></tr>
+<tr><td>Grabbing lash</td><td>hits 11% softer, no poison, slows for 2.5 s</td></tr>
+<tr><td>Glowing eye</td><td>works like a part 25% bigger, hunters see you from 6% farther</td></tr>
+<tr><td>Tasting pits</td><td>works like a part 20% smaller, food is worth 6% more</td></tr></table>
+<p class="note">Found while doing this: the line said "you hide N% better" where hunters in fact see you from farther (the Feather nose too). It now says "hunters see you from N% farther".</p>
+<h3>Serrated hooks</h3><img src="versions/hooks.jpg">
+<h3>Venom jaws</h3><img src="versions/mandible.jpg">
+<h3>Barbed dart</h3><img src="versions/dart.jpg">
+<h3>Grabbing lash</h3><img src="versions/lash.jpg">
+<h3>Glowing eye</h3><img src="versions/eye.jpg">
+<h3>Tasting pits</h3><img src="versions/nose.jpg">
 </body></html>
