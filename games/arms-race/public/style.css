@@ -449,3 +449,10 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
    pictures and the named parts ran past 800 px. A card's picture is never taller than a fifth of the screen (cropped, not squashed). */
 #fork .way canvas.sea { height: min(15vh, 11em); object-fit: cover; } /* round 87: 20vh still ran the taller card past the screen's foot */
 #fork .way .txt { gap: .4em; padding-bottom: 1em; }
+
+/* Round 96 (R94d, the round 94 critic: "Big moments are drawn too faintly. The 'is dead' headline ... [is] low-contrast grey over the water and easy to miss"):
+   the giant's death is the first big moment of a sea. Same words and size; warm gold on a dark halo, a short bright flash as it lands, held longer. */
+#banner.kill b { color: #ffd98a; text-shadow: 0 0 22px rgba(0, 0, 0, .95), 0 0 8px #000, 0 2px 3px #000; }
+#banner.kill span { color: #f3ead6; text-shadow: 0 0 12px #000, 0 1px 3px #000; }
+#banner.kill.go { animation: kill 6s; }
+@keyframes kill { 0% { opacity: 0; filter: brightness(2.4); } 5% { opacity: 1; filter: brightness(2.4); } 14% { filter: brightness(1); } 82% { opacity: 1; } 100% { opacity: 0; } }

@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 96: the giant's death reads at a glance</title><style>
+body{background:#0c1a1e;color:#dfe9e6;font:16px/1.5 Georgia,serif;max-width:1240px;margin:28px auto;padding:0 20px}h1{font-weight:400;font-size:30px}h2{font-weight:400;border-bottom:1px solid #2c4a50;padding-bottom:4px;margin-top:40px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}.one img{max-width:100%}figure{margin:0}img{max-width:100%;border:1px solid #2c4a50}figcaption{font-size:14px;color:#a9bcb8}.note{background:#13282d;border-left:3px solid #f0c060;padding:10px 14px}blockquote{border-left:3px solid #6a8a90;margin:8px 0;padding:2px 12px;color:#cfe0dc}</style></head><body>
+<h1>Round 96 (R94d): "Protohertzina is dead" now reads at a glance, and holds</h1>
+
+<h2>The moment, in the critic's words and frame</h2>
+<blockquote>Big moments are drawn too faintly. The "is dead" headline (critic-1280-sea1-t1800.jpg) and the tutorial line in critic-1280-dna.jpg ("You can barely see...") are low-contrast grey over the water and easy to miss.</blockquote>
+<p>Of those two, the one a player meets first in the first sea is the giant's death: you have just eaten the thing that ruled the water.</p>
+<div class="one"><figure><img src="critic94-1280-sea1-t1800.jpg"><figcaption>Round 94's critic frame (today's build then, the bot playing): "Protohertzina is dead" in pale grey over the blue water, already fading out.</figcaption></figure></div>
+
+<p class="note">Before is round 95 (commit f29dd3bc); after is this round. 1280 × 800. Both builds load <b>one save</b>, round 94's first-sea save. <b>Forced:</b> I fire the giant's death by hand (the giant's health set to 0 and the game's own kill event sent, as eaten by you). The banner's animation is then frozen at the same point in both builds, 1.2 s and 3.6 s in. The animal and the floor are the same in each pair. Food and plankton come back at random on loading, so they differ behind. No words changed and no narrator lines were made. No AI reader or person has judged this. Sound not heard here.</p>
+
+<h2>The cause</h2>
+<p>The banner had no colour or shadow of its own. It took the pale text colour of the screen, so over the bright first sea it read as grey on blue. It faded out after about 3 s of a 4.2 s run, and that fade is when the bot's frame caught it.</p>
+<h2>The fix (drawing only)</h2>
+<p>For the giant's death only: warm gold words on a dark halo, the same size as before. A short bright flash as it lands, then a longer hold (fully shown until about 4.9 s of 6 s). Stylesheet plus one class name; the words are the same.</p>
+
+<h2>1.2 s in, fully shown in both</h2><div><figure><img src="before-kill-band.jpg"><figcaption>Before: pale grey on blue.</figcaption></figure><figure><img src="after-kill-band.jpg"><figcaption>After: gold on a dark halo, the same size.</figcaption></figure></div>
+<h2>3.6 s in, where the critic's frame caught it</h2><div><figure><img src="before-kill36-band.jpg"><figcaption>Before: already fading, grey into the water, as in the critic's frame.</figcaption></figure><figure><img src="after-kill36-band.jpg"><figcaption>After: still fully shown.</figcaption></figure></div>
+<h2>The whole screen, 1.2 s</h2><div class="two"><figure><img src="before-1280-kill.jpg"><figcaption>Before.</figcaption></figure><figure><img src="after-1280-kill.jpg"><figcaption>After.</figcaption></figure></div>
+<h2>The whole screen, 3.6 s</h2><div class="two"><figure><img src="before-1280-kill36.jpg"><figcaption>Before.</figcaption></figure><figure><img src="after-1280-kill36.jpg"><figcaption>After.</figcaption></figure></div>
+
+<h2>Left as it is</h2><p>"You can barely see..." (the critic's other faint line) is a hint, not a big moment. It is not changed. "or click" is not back on the spurt line: round 95 tried it and the line wrapped onto two rows. The line is still underlined and clickable.</p>
+<h2>Still open</h2><p>R94b, R94c, R86b (half), the rest of R62b, R65a (parked), R66c, R70c, and R70d and the heartbeat question, which need his say. Round 98 is the next critic hour.</p>
+<h2>Checks</h2><p>Typecheck passed. <code>npm test</code>: 198 of 198. Shots: a one-off scratchpad script (not a repo tool), run once for 1.2 s and once more for 3.6 s. Not published to the tablets, and no desktop build.</p></body></html>
