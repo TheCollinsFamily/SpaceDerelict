@@ -7624,6 +7624,16 @@
   "from": "src",
   "spoken": "You heal faster."
  },
+ "you keep all *, safe": {
+  "say": "you keep all *, safe",
+  "from": "pattern",
+  "spoken": "You keep them all, safe."
+ },
+ "you keep the other *, safe": {
+  "say": "you keep the other *, safe",
+  "from": "pattern",
+  "spoken": "You keep the others, safe."
+ },
  "you lived through it": {
   "say": "You lived through it",
   "from": "src",

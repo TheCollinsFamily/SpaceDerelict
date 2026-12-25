@@ -648,7 +648,7 @@ export class Sim {
   riot() { const me = this.me; if (!me.st.kits.has('riot')) return; this.evs.push({ k: 'shock', x: me.x, y: me.y, r: 190 }); for (const n of this.npcs) if (n.hp > 0 && n.b.life !== 'fixed' && !n.frozen && !n.puppet && hypot(n.x - me.x, n.y - me.y) < 190 + n.len * 0.3) { const a = atan2(n.y - me.y, n.x - me.x); n.vx += cos(a) * 420 * (n.apex ? 0.2 : 1); n.vy += sin(a) * 420 * (n.apex ? 0.2 : 1); n.stun = max(n.stun, n.apex ? 0.2 : 0.7); this.harm(n, 1 + this.tier * 0.3, true, a, 'hardy'); } }
   scatter(c: Body) { for (let i = 0; i < 4; i++) { const p = c.spine[2 + i * 3]; this.addFood('meat', p.x, p.y, { r: 13, life: 30, vx: rnd(-25, 25), vy: rnd(-25, 25) }); } }
   die(by: string) {
-    const loose = this.m('hoard') || this.brood.some((k) => k.alive) ? 0 : max(0, this.dna - this.banked), lost = min(loose, Math.round(loose * this.D.lose * (this.me.st.pouch ? 0.5 : 1))); this.dna -= lost; this.deaths++;
+    const lost = this.atRisk(); this.dna -= lost; this.deaths++;
     this.scatter(this.me); const r = this.run; if (r) { this.count('deaths', 1, 5); this.t.stack = 0; const two = this.m('split') && r.n.split !== this.tier + 1 && this.brood.some((k) => k.alive); if (two) { r.n.split = this.tier + 1; if (this.pair('ever')) for (let i = 0; i < 3; i++) this.brood.push(this.young(i)); this.evs.push({ k: 'note', x: this.me.x, y: this.me.y - 40, t: 'it split in two' }); } else if (r.eggs <= 0) { r.over = 'lost'; r.by = by; this.mate = null; this.deadT = 9; this.feat('extinct'); this.evs.push({ k: 'die', by, lost, swap: false }, { k: 'extinct', by }); return; } else { r.eggs--; this.evs.push({ k: 'egg', n: -1 }); } }
     const swap = this.brood.some((k) => k.alive);
     this.deadT = swap ? 1.6 : 2.8; this.mate = null; this.evs.push({ k: 'die', by, lost, swap });
@@ -988,6 +988,8 @@ export class Sim {
     if (!this.tier) return; const me = this.me, ids = SITES[this.tier - 1][this.sites[this.tier - 1] ?? 0].hunters; if (!ids.length) return;
     for (let i = 0; i < 4; i++) { const n = this.spawn(pick(ids), me.x + (i % 2 ? 1 : -1) * (this.half + rnd(60, 300)), clamp(me.y + rnd(-260, 260), TOP + 160, FLOOR - 120)); n.len = rnd(52, 76); n.max = n.hp = n.len > 66 ? 2 : 1; n.was = true; n.apex = false; n.tx = me.x + rnd(-200, 200); n.ty = me.y; n.t = 6; this.lay(n); n.mx = n.x; n.my = n.y; }
   }
+  /** Round 104 (R103a): what a death now would take, one rule for the death and the DNA box: the DNA not yet passed on, times the difficulty's share (Normal half, Hard all, Easy none), halved by a pouch; none with the hoard boon or a living brood. A mate's hatch passes it all on (banked). */
+  atRisk() { const loose = this.m('hoard') || this.brood.some((k) => k.alive) ? 0 : max(0, this.dna - this.banked); return min(loose, Math.round(loose * this.D.lose * (this.me.st.pouch ? 0.5 : 1))); }
   call() {
     if (this.mate || this.deadT > 0 || this.zoomLeft < 1) return; if (this.m('virgin')) { this.called = true; this.respond(); this.evs.push({ k: 'mate' }); return; } const me = this.me, a = rnd(-0.5, 0.5) + (random() < 0.5 ? 0 : PI), d = 1100;
     this.called = true; this.t.ping = 0; this.mate = this.body(bare(me.g), me.x + cos(a) * d, clamp(me.y + sin(a) * d, TOP + 200, min(FLOOR, this.anoxia) - 250), this.size()); this.evs.push({ k: 'call' });
