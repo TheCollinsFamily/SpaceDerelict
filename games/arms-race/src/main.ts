@@ -579,7 +579,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape') { if (mode === 'play') show('pause'); else if (mode === 'pause') unpause(); else if (mode === 'log' || mode === 'set' || mode === 'lines') show(before); else if (mode === 'start' && !cellFinish) show('title'); return; }
   if (e.code === keys.log) { e.preventDefault(); if (mode === 'play') openLog('play'); else if (mode === 'log') show(before); return; }
   if (mode !== 'play' || e.repeat) return; down.add(e.code); if (['up', 'left', 'down', 'right'].some((k) => keys[k as Action] === e.code)) mouse.used = false;
-  if (e.code === keys.dash) { e.preventDefault(); dashQ = true; } if (e.code === keys.shock) shockQ = true; if (e.code === keys.mate) callMate();
+  if (e.code === keys.dash) { e.preventDefault(); dashQ = true; } if (e.code === keys.shock) shockQ = true; if (e.code === keys.mate) callMate(); else if (e.code === keys.spurt) buySpurt() /* round 85: the growth spurt's key */;
 });
 addEventListener('keyup', (e) => down.delete(e.code)); addEventListener('blur', () => { down.clear(); mouse.l = mouse.r = false; if (mode === 'play' && !bot && !/noblur/.test(location.search)) show('pause'); });
 const callMate = () => { if (!sim.mate) sim.call(); };
@@ -633,7 +633,7 @@ function happen(e: Ev) {
     case 'fork': if (bot) sim.go(sim.fork![0]); else if (sim.fork) { write(); if (!sim.run?.draft) {
       /* Round 23: the choice used to cut in 0.26 s after the last bite. Now the moment is swum through first: the sea goes on, the body
          glows, and the line says what happened; then the choice. A save loaded at a choice opens it at once (crossT stays 0). */
-      if (mode === 'play' && sim.time > 1) { sim.crossT = 2.6; S('grow'); $('era').classList.remove('go'); clearTimeout(hintT); $('hint').classList.remove('on'); /* Round 37: a sea's hint does not follow you into the next. */ banner('You have outgrown ' + sim.T.title, sim.mark ? `It left its mark on your line: ${sim.mark.what}, because ${sim.mark.why}.` : 'The sea is too small for what you have become.'); scene.ring(sim.me.x, sim.me.y, 420, '#ffe08a'); }
+      if (mode === 'play' && sim.time > 1) { sim.crossT = 2.6; S('grow'); $('era').classList.remove('go'); clearTimeout(hintT); $('hint').classList.remove('on'); /* Round 37: a sea's hint does not follow you into the next. */ banner('You have outgrown ' + sim.T.title, sim.mark ? (sim.mark.same ? `Your line ${sim.mark.why}, so this sea left it as it was.` /* round 85: was "It left its mark on your line: no change: it already fitted, because already matched the blue water." */ : `It left its mark on your line: ${sim.mark.what}, because ${sim.mark.why}.`) : 'The sea is too small for what you have become.'); scene.ring(sim.me.x, sim.me.y, 420, '#ffe08a'); }
       const open = () => { if (!sim.fork) return; if (sim.crossT > 0 || mode === 'pause') { setTimeout(open, 100); return; } if (mode === 'play') choose(); }; open();
     } } break;
     case 'draft': if (!bot && sim.run?.draft) { write(); drafting(); } break;
@@ -722,7 +722,7 @@ function nextBuy(s: Sim): { what: string; cost: number } | null {
   if (!best && free >= 1) for (const p of on) if (!p.loan && p.size < 4 && PART[p.k]) take(`bigger ${PART[p.k].name.toLowerCase()}`, costOf(p.k, p.size + 1) - costOf(p.k, p.size));
   return best;
 }
-$('h-next').onclick = () => { if ($('h-next').classList.contains('buy') && sim.spurt()) { au.sfx.find(); hudKey = ''; } };
+const buySpurt = () => { if ($('h-next').classList.contains('buy') && sim.spurt()) { au.sfx.find(); hudKey = ''; } }; $('h-next').onclick = buySpurt;
 function hud() {
   eggs(); belt(); warm();
   const s = sim, me = s.me, T = s.T, loose = Math.floor(s.dna - s.banked), hp = Math.max(0, me.hp), can = [...s.parts].some((p) => costOf(p, 1) <= s.dna) && s.dna - s.banked >= 15 || [...s.parts].some((p) => !editor.seen.has(p) && s.gen > 0 && !live(me.g).some((q) => q.k === p));
@@ -735,7 +735,7 @@ function hud() {
   $('h-dna').textContent = String(Math.floor(s.dna)); { const q = seaAsks(s), b = q ?? nextBuy(s), e = $('h-next'), n = Math.floor(s.dna), f = (v: number) => v.toLocaleString('en-US'); /* round 82: what the sea wants comes first; round 83: "best now" (the voice of "sea asks" was heard as "Seahawks"), and once the DNA is three times the next buy, the whole body is the goal */
     const rich = !q && (!b || (n >= 3 * b.cost && n >= 100)), top = rich ? bodyCeiling(s) : 0;
     const sp = rich && n >= top ? s.spurtCost() : 0; /* round 84: once the body is paid for, DNA buys a growth spurt: the goal and, when it can be had, a click */
-    e.textContent = sp ? (n < sp ? `growth spurt: ${f(n)} / ${f(sp)}` : `growth spurt, ${f(sp)}: click`) : rich ? (n < top ? `biggest body: ${f(n)} / ${f(top)}` : 'body full') : q && !q.found ? `best now: ${q.what}, not found yet` : `${q ? 'best now' : 'next'}: ${b!.what}, ${n >= b!.cost ? b!.cost : `${b!.cost - n} to go`}`; e.classList.toggle('ok', rich ? n >= top : !!b && n >= b.cost && (!q || q.found)); e.classList.toggle('ask', !rich && !!q); e.classList.toggle('buy', !!sp && n >= sp); } $('h-loose').textContent = loose > 0 && s.D.lose ? `${loose} not yet passed on` : ''; const m = $('h-mate'); m.innerHTML = s.shore ? 'Swim up to the light' : s.mate ? 'Find your mate' : `<kbd>${pad.on ? 'Y' : label(keys.mate)}</kbd> Call a mate`; m.classList.toggle('glow', can && !s.mate && !s.shore);
+    e.textContent = sp ? (n < sp ? `growth spurt: ${f(n)} / ${f(sp)}` : `growth spurt, ${f(sp)}: ${label(keys.spurt)} or click`) : rich ? (n < top ? `biggest body: ${f(n)} / ${f(top)}` : 'body full') : q && !q.found ? `best now: ${q.what}, not found yet` : `${q ? 'best now' : 'next'}: ${b!.what}, ${n >= b!.cost ? b!.cost : `${b!.cost - n} to go`}`; e.classList.toggle('ok', rich ? n >= top : !!b && n >= b.cost && (!q || q.found)); e.classList.toggle('ask', !rich && !!q); e.classList.toggle('buy', !!sp && n >= sp); } $('h-loose').textContent = loose > 0 && s.D.lose ? `${loose} not yet passed on` : ''; const m = $('h-mate'); m.innerHTML = s.shore ? 'Swim up to the light' : s.mate ? 'Find your mate' : `<kbd>${pad.on ? 'Y' : label(keys.mate)}</kbd> Call a mate`; m.classList.toggle('glow', can && !s.mate && !s.shore);
 }
 const KEYS: Record<Slot, () => string> = { l: () => pad.on ? 'A' : 'Left click', r: () => pad.on ? 'X' : 'Right click', q: () => pad.on ? 'LB' : label(keys.use1), x: () => pad.on ? 'RB' : label(keys.use2), auto: () => 'Automatic' };
 /** The weapons on buttons, with their button, darkened until they are ready again; and the stampede of a grazer. */
@@ -1011,6 +1011,7 @@ function advance(dt: number) {
   if (mode === 'play' && !bot && sim.run?.draft) drafting(); else if (mode === 'play' && !bot && sim.fork && sim.crossT <= 0 && !sim.evs.some((e) => e.k === 'fork')) choose(); /* the fork event plays the crossing first */
   const live = (mode === 'play' && !moment) || (!!bot && (mode === 'title' || mode === 'start'));
   if (live) { sim.half = scene.cv.width / 2 / scene.z; slowT = Math.max(0, slowT - dt); acc += dt * speed * (slowT > 0 ? 0.35 : 1); const st = 1 / 60; let n = 0; while (acc >= st && n++ < 8 * speed) { acc -= st; sim.step(st, bot ? bot.input(sim) : input()); const es = sim.evs; sim.evs = []; for (const e of es) happen(e); if ((mode as Mode) === 'edit') return; } }
+  scene.words = mode === 'play'; /* round 85: no words of play under a menu */
   scene.draw(sim, live ? dt : 0); if (bot && mode !== 'title' && mode !== 'start') bot = null;
   if (mode === 'play' && sim.time > 18 && sim.me.st.plant && !hinted.has('school') &&
       sim.npcs.some(n => sim.feeding(n) && Math.hypot(n.x - sim.me.x, n.y - sim.me.y) < 320))

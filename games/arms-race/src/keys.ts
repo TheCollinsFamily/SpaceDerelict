@@ -1,8 +1,8 @@
 /** Every key the game listens to, in one table. Settings shows each with a button to change it. Esc is fixed. */
-export type Action = 'up' | 'left' | 'down' | 'right' | 'dash' | 'slow' | 'shock' | 'use1' | 'use2' | 'mate' | 'log';
+export type Action = 'up' | 'left' | 'down' | 'right' | 'dash' | 'slow' | 'shock' | 'use1' | 'use2' | 'mate' | 'spurt' | 'log';
 export const ACTIONS: { id: Action; name: string; def: string }[] = [
   { id: 'up', name: 'Swim up', def: 'KeyW' }, { id: 'left', name: 'Swim left', def: 'KeyA' }, { id: 'down', name: 'Swim down', def: 'KeyS' }, { id: 'right', name: 'Swim right', def: 'KeyD' },
-  { id: 'dash', name: 'Dash (also left mouse button, when no weapon is on it)', def: 'Space' }, { id: 'slow', name: 'Swim slowly (hold)', def: 'ShiftLeft' }, { id: 'shock', name: 'Right-button weapon (also right mouse button)', def: 'KeyF' }, { id: 'use1', name: 'First weapon key', def: 'KeyQ' }, { id: 'use2', name: 'Second weapon key', def: 'KeyR' }, { id: 'mate', name: 'Call a mate', def: 'KeyE' }, { id: 'log', name: 'Species book', def: 'Tab' },
+  { id: 'dash', name: 'Dash (also left mouse button, when no weapon is on it)', def: 'Space' }, { id: 'slow', name: 'Swim slowly (hold)', def: 'ShiftLeft' }, { id: 'shock', name: 'Right-button weapon (also right mouse button)', def: 'KeyF' }, { id: 'use1', name: 'First weapon key', def: 'KeyQ' }, { id: 'use2', name: 'Second weapon key', def: 'KeyR' }, { id: 'mate', name: 'Call a mate', def: 'KeyE' }, { id: 'spurt', name: 'Growth spurt (when the body is full)', def: 'KeyG' }, { id: 'log', name: 'Species book', def: 'Tab' },
 ];
 const K = 'arms-race.keys';
 export const keys: Record<Action, string> = Object.fromEntries(ACTIONS.map((a) => [a.id, a.def])) as Record<Action, string>;

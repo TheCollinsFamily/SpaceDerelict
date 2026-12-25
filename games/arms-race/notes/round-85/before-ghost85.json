@@ -1,0 +1,30 @@
+[
+ {
+  "crossing": 3,
+  "tag": "banner",
+  "shot": "before-1280-crossing3-banner.jpg",
+  "text": "You have outgrown Chengjiang It left its mark on your line: no change: it already fitted, because already matched the blue water."
+ },
+ {
+  "crossing": 3,
+  "tag": "menu",
+  "shot": "before-1280-crossing3-menu.jpg",
+  "mode": "fork",
+  "drawsWords": true,
+  "floating": []
+ },
+ {
+  "crossing": 4,
+  "tag": "banner",
+  "shot": "before-1280-crossing4-banner.jpg",
+  "text": "You beat it 56 DNA, and something of it is yours."
+ },
+ {
+  "crossing": 4,
+  "tag": "menu",
+  "shot": "before-1280-crossing4-menu.jpg",
+  "mode": "fork",
+  "drawsWords": true,
+  "floating": []
+ }
+]

@@ -1,0 +1,47 @@
+[
+ {
+  "crossing": 3,
+  "tag": "banner",
+  "shot": "after-1280-crossing3-banner.jpg",
+  "text": "You have outgrown Chengjiang Your line already matched the blue water, so this sea left it as it was."
+ },
+ {
+  "crossing": 3,
+  "tag": "menu",
+  "shot": "after-1280-crossing3-menu.jpg",
+  "mode": "fork",
+  "drawsWords": false,
+  "floating": []
+ },
+ {
+  "crossing": 4,
+  "tag": "banner",
+  "shot": "after-1280-crossing4-banner.jpg",
+  "text": "You have outgrown The First Reefs Your line already matched the blue water, so this sea left it as it was."
+ },
+ {
+  "crossing": 4,
+  "tag": "menu",
+  "shot": "after-1280-crossing4-menu.jpg",
+  "mode": "fork",
+  "drawsWords": false,
+  "floating": []
+ },
+ {
+  "tag": "key",
+  "before": {
+   "dna": 1630,
+   "grown": 622,
+   "need": 740,
+   "line": "growth spurt, 750: G or click",
+   "loose": "749 not yet passed on"
+  },
+  "after": {
+   "dna": 880,
+   "grown": 740,
+   "need": 740,
+   "line": "growth spurt: 880 / 1,150",
+   "loose": ""
+  }
+ }
+]

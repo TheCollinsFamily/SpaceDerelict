@@ -2704,10 +2704,10 @@
   "from": "src",
   "spoken": "Grow your centrioles to level 2 first."
  },
- "growth spurt, *: click": {
-  "say": "growth spurt, *: click",
+ "growth spurt, *: * or click": {
+  "say": "growth spurt, *: * or click",
   "from": "pattern",
-  "spoken": "Time for a growth spurt. Just click!"
+  "spoken": ""
  },
  "günter wächtershäuser, #": {
   "say": "Günter Wächtershäuser, 1988",
@@ -7758,6 +7758,11 @@
   "say": "Your food vacuoles are still digesting.",
   "from": "walk",
   "spoken": "Your food vacuoles are still digesting."
+ },
+ "your line *, so this sea left it as it was": {
+  "say": "Your line *, so this sea left it as it was.",
+  "from": "pattern",
+  "spoken": "This sea left your line just as it was."
  },
  "your line goes on to the cambrian": {
   "say": "Your line goes on to the Cambrian.",
