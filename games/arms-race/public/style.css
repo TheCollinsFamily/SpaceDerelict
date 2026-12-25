@@ -493,3 +493,16 @@ body:has(#banner.go) #h-boss span { opacity: 0; }
 /* round 123 (R122f): a full first sea waiting for its giant: the eaten bar glows the giant's red */
 @keyframes waitglow { 0%, 100% { box-shadow: 0 0 0 rgba(255, 90, 70, 0); } 50% { box-shadow: 0 0 14px rgba(255, 90, 70, .9); } }
 body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease-in-out infinite; } body.waiting #h-grown { color: #ff8a70; }
+/* Round 129 (R126b, the round 126 critic: the editor "too much at once", and text cut off at 1280 x 800: the young line under Hatch (f41), the shells
+   news under the stats panel (f23), a form off its popup (f44), "Organs" under the help (f08)). What to do next stays in sight: the young line, Hatch
+   and Undo sit at the foot of the right panel, and the choices scroll above them. The news line keeps clear of the right panel. Under 1100 px wide
+   (a tablet, 1007 x 602) the panels are narrower and the title sits between them, not under the parts. */
+#ed-foot { position: sticky; bottom: -.9em; z-index: 3; margin: .4em -1.1em -.9em; padding: .2em 1.1em .9em; background: #041419; box-shadow: 0 -10px 12px -4px #041419; display: grid; gap: .3em; }
+#ed-foot #ed-brood { margin: 0; } #ed-foot #ed-undo { margin: 0; padding: .2em; font-size: .9em; }
+#ed-sea { right: 24em; } #ed-info p.first { font-size: 1.12em; }
+@media (max-width: 1100px) {
+  #ed-left { width: 21em; } #ed-parts .row { grid-template-columns: repeat(7, 1fr); } #ed-right { width: 18.5em; }
+  #ed-head { left: 23.5em; right: 21em; } #ed-sea { left: 23.5em; right: 21em; } #ed-kits { left: 23em !important; right: 20.5em !important; }
+}
+#ed-foot { grid-template-columns: 1fr auto; } #ed-foot #ed-brood { grid-column: 1 / -1; } #ed-foot #ed-undo { align-self: stretch; padding: .2em .7em; white-space: nowrap; }
+@media (max-height: 650px) { #ed-info { height: 14.5em !important; } #ed-info .sci { display: none; } /* round 129: on a short screen the science line waits */ }

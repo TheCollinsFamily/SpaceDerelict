@@ -34,6 +34,8 @@ export const sfx = {
   /** n: how many mouthfuls came right before this one. The note climbs. */
   eat: (n = 0) => { const f = 300 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21][n] / 12); tone(f, 0.1, 0.1, 'sine', f * 1.5); },
   bite: () => { hiss(0.09, 0.5, 1700, 1.4, 500); tone(130, 0.12, 0.3, 'triangle', 60); },
+  /** Round 129 (Collins, Dec 25 2026, playing a hunter in the first sea: the eating noise was "comical, not something being eaten": the climbing sine note above): in the animal seas a mouthful is a short wet tear, falling filtered noise, over a soft low thump. n only shifts it a little, so a run of mouthfuls does not play a tune. The cell stage keeps eat(). */
+  chew: (n = 0) => { const k = 1 + ((n * 7) % 5 - 2) * 0.04; hiss(0.11, 0.42, 1100 * k, 1.1, 260, 'lowpass'); hiss(0.07, 0.22, 2400 * k, 2.2, 700, 'bandpass', 0.03); tone(95 * k, 0.13, 0.22, 'sine', 55); },
   clink: () => { tone(1900, 0.09, 0.12, 'square', 1500); hiss(0.05, 0.25, 4200, 4); },
   kill: () => { hiss(0.3, 0.7, 900, 0.8, 160); tone(90, 0.35, 0.4, 'sawtooth', 38); },
   hurt: () => { tone(170, 0.32, 0.4, 'sawtooth', 62); hiss(0.2, 0.5, 500, 0.7, 130); },

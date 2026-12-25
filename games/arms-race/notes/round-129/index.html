@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 129: a calmer editor that fits (R126b), and Collins's play report</title><style>
+body{background:#0c1a1e;color:#dfe9e6;font:16px/1.5 Georgia,serif;max-width:1240px;margin:28px auto;padding:0 20px}h1{font-weight:400;font-size:30px}h2{font-weight:400;border-bottom:1px solid #2c4a50;padding-bottom:4px;margin-top:40px}h3{color:#f0c060;font-weight:400;margin:22px 0 6px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}figure{margin:0}img{max-width:100%;border:1px solid #2c4a50}figcaption{font-size:14px;color:#a9bcb8}.note{background:#13282d;border-left:3px solid #f0c060;padding:10px 14px}.warn{background:#2d1c13;border-left:3px solid #ff9a7c;padding:10px 14px}pre{white-space:pre-wrap;background:#10211f;padding:14px;font:13px/1.5 Consolas,monospace;border:1px solid #2c4a50}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.grid figcaption{font-size:12px}</style></head><body>
+<h1>Round 129: a calmer editor that fits (R126b), and fixes from Collins's own play</h1>
+<p class="note">R126b is the round 126 cold critic's problem: the editor shows too much at once, and text gets cut off at 1280 × 800. Collins wrote while I worked, about play as a hunter in the first sea, about the age films and about difficulty. This page covers the editor and the first two of those. Only AI readers have looked at the editor (the critic in round 126, then me), and no one has heard the new sound. Sound not heard here.</p>
+<h2>The editor: what comes first, and what waits</h2>
+<ul>
+<li><b>Only the parts the line knows are shown.</b> The dozens of "?" boxes are gone, and a group with none known is left out. The line under the parts still says how many kinds the line remembers.</li>
+<li><b>The help comes one step at a time.</b> Until the body changes, the help says only "Drag a part to a socket." Wheel, Click, the dots and body segments come once it has changed.</li>
+<li><b>Stat rows that are nothing now and nothing after are left out</b> (weapons, spines, armor and dodging, on a plain worm).</li>
+<li><b>The next step stays in sight.</b> The young line, Hatch and Undo sit at the foot of the right panel, and the choices scroll above them.</li>
+<li><b>Build starts open only if the whole panel fits.</b> Otherwise it starts closed, and a tab can now be closed by clicking it again. The body-plan hint waits out the first change.</li>
+<li><b>The news line and the forms popup keep between the two panels.</b> The popup is never wider than the gap.</li>
+<li><b>Under 1100 px wide (a tablet, 1007 × 602), the panels are narrower,</b> and the title sits between them. On a short screen the help box is shorter and the science line waits.</li>
+</ul>
+<h2>How it was checked</h2>
+<p class="note">A one-off script in the scratchpad (not a repo tool) opens the editor through the game's own mate event, in four of the critic's moments. Things set by hand: <b>first</b> is a new game with 32 DNA (critic f08). <b>shells</b> is round 94's save with the news set to "Your prey is growing shells" (f23). <b>forms</b> is the save with slime glands put on and picked (f44). <b>full</b> is the save with a plant-eating mouth, if the line has one, and 3 body segments (f41). Then it checks every text on the screen: is it outside its scrolling panel or the window, or under another panel or the pinned foot? Before: 7 to 33 per moment. After: none in all eight, apart from the kits the bottom row hides on purpose (4 or 5 kit names, unchanged). The tablet size is 1007 × 602, the size round 63 used for Hatch. npm test: 208 of 208, in one run at the end.</p>
+<h2>The critic's frames</h2>
+<div class="two"><figure><img src="critic-f08.jpg"><figcaption>f08: the first editor. Dozens of "?" boxes, a wall of help, and "Organs" cut off under the help box.</figcaption></figure><figure><img src="critic-f23.jpg"><figcaption>f23: the shells news running under the stats panel.</figcaption></figure></div>
+<div class="two"><figure><img src="critic-f41.jpg"><figcaption>f41: the young line cut off under Hatch.</figcaption></figure><figure><img src="critic-f44.jpg"><figcaption>f44: the third slime form running off its popup.</figcaption></figure></div>
+<h2>1. The first change (f08)</h2>
+<h3>First editor at 1280 px wide</h3><div class="two"><figure><img src="before-1280-first.jpg"><figcaption>Before (2cc48c0f).</figcaption></figure><figure><img src="after-1280-first.jpg"><figcaption>After.</figcaption></figure></div>
+<h3>First editor at 1007 px wide</h3><div class="two"><figure><img src="before-1007-first.jpg"><figcaption>Before (2cc48c0f).</figcaption></figure><figure><img src="after-1007-first.jpg"><figcaption>After.</figcaption></figure></div>
+<h2>2. The sea's news (f23)</h2>
+<h3>Shells news at 1280 px wide</h3><div class="two"><figure><img src="before-1280-shells.jpg"><figcaption>Before (2cc48c0f).</figcaption></figure><figure><img src="after-1280-shells.jpg"><figcaption>After.</figcaption></figure></div>
+<h3>Shells news at 1007 px wide</h3><div class="two"><figure><img src="before-1007-shells.jpg"><figcaption>Before (2cc48c0f).</figcaption></figure><figure><img src="after-1007-shells.jpg"><figcaption>After.</figcaption></figure></div>
+<h2>3. A part's forms (f44)</h2>
+<h3>Forms popup at 1280 px wide</h3><div class="two"><figure><img src="before-1280-forms.jpg"><figcaption>Before (2cc48c0f).</figcaption></figure><figure><img src="after-1280-forms.jpg"><figcaption>After.</figcaption></figure></div>
+<h3>Forms popup at 1007 px wide</h3><div class="two"><figure><img src="before-1007-forms.jpg"><figcaption>Before (2cc48c0f).</figcaption></figure><figure><img src="after-1007-forms.jpg"><figcaption>After.</figcaption></figure></div>
+<h2>4. A full right panel (f41)</h2>
+<h3>Plant mouth, 3 segments at 1280 px wide</h3><div class="two"><figure><img src="before-1280-full.jpg"><figcaption>Before (2cc48c0f).</figcaption></figure><figure><img src="after-1280-full.jpg"><figcaption>After.</figcaption></figure></div>
+<h3>Plant mouth, 3 segments at 1007 px wide</h3><div class="two"><figure><img src="before-1007-full.jpg"><figcaption>Before (2cc48c0f).</figcaption></figure><figure><img src="after-1007-full.jpg"><figcaption>After.</figcaption></figure></div>
+<h2>From Collins's own play (Dec 25 2026)</h2>
+<ul>
+<li><b>"Things are just popping when they are half way across the screen from me."</b> I played round 94's save as a hunter for 40 s, with a script steering the mouse. Every eat and kill happened within 93 px of the mouth. What popped far off were round 128's words: a bite added to a word up to 220 units away and restarted it there, behind the worm. Now the word moves to the new bite. A second 30 s run left none behind.</li>
+<li><b>"The noise they make is comical, not something being eaten."</b> The eat sound was a sine note that climbed a scale with each mouthful in a row. In the animal seas a mouthful is now a short wet tear over a soft low thump (<code>sfx.chew</code>); the cell stage keeps its note. <b>Not heard by anyone here.</b></li>
+<li><b>The narration with the age films.</b> The new sea's line now starts with the film when a fork leads into a new age, and runs on into play. Before, it waited for play to begin. Built, typechecked and built, but not run in a browser here.</li>
+</ul>
+<h2>Left open</h2>
+<p>R126d (full-screen interruptions) is next among the critic's findings. HOURLY's labels are kept: the stand-in's note calls it "R126c". Collins also asked about these, not built yet:</p>
+<ul><li>the branched gut explanations, and any others like them;</li><li>internal organs that should look inside the body;</li><li>names for Flagellum and Cilia in the animal seas (his to choose);</li><li>a harder, more punishing first sea.</li></ul>
+<p>"thrown off" under the giant's head stays a note. No tablet publish, no desktop build, Sound not heard here.</p>
+</body></html>
