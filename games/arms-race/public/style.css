@@ -466,3 +466,7 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
 /* Round 99 (R98a, the round 98 critic: "The banner that teaches the game's core idea, 'The sea answers you ...', is pale grey on bright water and almost unreadable"):
    round 96's gold, halo, flash and hold are now every banner's (the rules above), not the giant's death alone; a warning keeps its red, now on the halo; the terror's own look is kept. */
 #banner.bad b { color: #ff9a7c; }
+
+/* Round 108 (R106b, the round 106 critic: the giant's two lines of advice and a "sea answers you" banner stacked into five lines at the top): while a banner is up, the giant's advice steps aside (its name and bar stay) and comes back after */
+#h-boss span { transition: opacity .5s; }
+body:has(#banner.go) #h-boss span { opacity: 0; }
