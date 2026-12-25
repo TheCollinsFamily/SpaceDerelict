@@ -704,6 +704,16 @@ function seaAsks(s: Sim): { what: string; cost: number; worn: boolean; found: bo
     const have = ks.filter((p) => s.parts.has(p)).sort((a, b) => costOf(a, 1) - costOf(b, 1)), p = have[0] ?? ks[0]; return { what: PART[p].name, cost: costOf(p, 1), worn: false, found: !!have.length }; }
   return null;
 }
+/** Round 83 (R82a, the round 82 critic: "By the third sea I have over a thousand DNA and the game still tells me to save for a ten-point part"):
+ *  no one thing costs near that (the dearest part is 45, 162 at full size; a segment about 100), so the goal a big total can be told against is
+ *  the whole body: the most the editor would let you spend now, segments to the cap and the room filled with the dearest steps open to you. */
+function bodyCeiling(s: Sim): number {
+  const g = s.me.g, on = live(g), r = room(g, s.tier), n = g.segs ?? 0, cap = Math.max(n, segCap(s.tier)), steps: number[] = [];
+  for (const k of s.parts) if (PART[k] && !on.some((q) => q.k === k) && !rivalsOn(g, k).length && !(PART[k].group === 'Mouths' && on.some((q) => PART[q.k]?.group === 'Mouths'))) for (let j = 0; j < 4; j++) steps.push(costOf(k, j + 1) - (j ? costOf(k, j) : 0));
+  for (const p of on) if (!p.loan && PART[p.k]) for (let j = p.size; j < 4; j++) steps.push(costOf(p.k, j + 1) - costOf(p.k, j));
+  const free = Math.max(0, r.all - r.used + 2 * (cap - n)); steps.sort((a, b) => b - a);
+  return segCost(cap) - segCost(n) + steps.slice(0, free).reduce((a, c) => a + c, 0);
+}
 function nextBuy(s: Sim): { what: string; cost: number } | null {
   const g = s.me.g, on = live(g), r = room(g, s.tier), free = r.all - r.used; let best: { what: string; cost: number } | null = null; const take = (what: string, cost: number) => { if (cost > 0 && (!best || cost < best.cost)) best = { what, cost }; };
   /* a new part first (it changes what you can do), then room for one, then a bigger part (a size step is cheap, so it is said last), else full */
@@ -721,7 +731,9 @@ function hud() {
   $('h-hp').innerHTML = Array.from({ length: Math.max(Math.ceil(me.st.hp), Math.ceil(hp)) }, (_, i) => `<i${i >= me.st.hp ? ' class="fat"' : ''} style="--f:${clamp(hp - i, 0, 1)}"></i>`).join(''); $('h-hp').classList.toggle('low', hp <= me.st.hp * 0.34);
   $('h-breath').style.width = me.breath * 100 + '%'; $('h-charge').parentElement!.hidden = true; $('h-charge').style.width = me.charge * 100 + '%';
   { /* round 67 (round 66's critic: the bar full while the count said 0 / 1170): in a new sea, or after a jump, the bar is set at once, not slid over 0.3 s from where the last sea left it */ const bar = $('h-grow'), w = clamp(s.growth / s.need, 0, 1); if (s.tier !== barTier || Math.abs(w - barW) > 0.25) { bar.style.transition = 'none'; bar.style.width = w * 100 + '%'; void bar.offsetWidth; bar.style.transition = ''; } else bar.style.width = w * 100 + '%'; barTier = s.tier; barW = w; } $('h-tiers').innerHTML = TIERS.map((_, i) => `<i class="${i < s.tier ? 'was' : i === s.tier ? 'now' : ''}"></i>`).join('');
-  $('h-dna').textContent = String(Math.floor(s.dna)); { const q = seaAsks(s), b = q ?? nextBuy(s), e = $('h-next'), n = Math.floor(s.dna); /* round 82: what the sea asks for comes first */ e.textContent = !b ? 'body full' : q && !q.found ? `sea asks: ${q.what}, not found yet` : `${q ? 'sea asks' : 'next'}: ${b.what}, ${n >= b.cost ? b.cost : `${b.cost - n} to go`}`; e.classList.toggle('ok', !!b && n >= b.cost && (!q || q.found)); e.classList.toggle('ask', !!q); } $('h-loose').textContent = loose > 0 && s.D.lose ? `${loose} not yet passed on` : ''; const m = $('h-mate'); m.innerHTML = s.shore ? 'Swim up to the light' : s.mate ? 'Find your mate' : `<kbd>${pad.on ? 'Y' : label(keys.mate)}</kbd> Call a mate`; m.classList.toggle('glow', can && !s.mate && !s.shore);
+  $('h-dna').textContent = String(Math.floor(s.dna)); { const q = seaAsks(s), b = q ?? nextBuy(s), e = $('h-next'), n = Math.floor(s.dna), f = (v: number) => v.toLocaleString('en-US'); /* round 82: what the sea wants comes first; round 83: "best now" (the voice of "sea asks" was heard as "Seahawks"), and once the DNA is three times the next buy, the whole body is the goal */
+    const rich = !q && (!b || (n >= 3 * b.cost && n >= 100)), top = rich ? bodyCeiling(s) : 0;
+    e.textContent = rich ? (n < top ? `biggest body: ${f(n)} / ${f(top)}` : top > 0 ? `enough for your biggest body (${f(top)})` : 'body full') : q && !q.found ? `best now: ${q.what}, not found yet` : `${q ? 'best now' : 'next'}: ${b!.what}, ${n >= b!.cost ? b!.cost : `${b!.cost - n} to go`}`; e.classList.toggle('ok', rich ? n >= top : !!b && n >= b.cost && (!q || q.found)); e.classList.toggle('ask', !rich && !!q); } $('h-loose').textContent = loose > 0 && s.D.lose ? `${loose} not yet passed on` : ''; const m = $('h-mate'); m.innerHTML = s.shore ? 'Swim up to the light' : s.mate ? 'Find your mate' : `<kbd>${pad.on ? 'Y' : label(keys.mate)}</kbd> Call a mate`; m.classList.toggle('glow', can && !s.mate && !s.shore);
 }
 const KEYS: Record<Slot, () => string> = { l: () => pad.on ? 'A' : 'Left click', r: () => pad.on ? 'X' : 'Right click', q: () => pad.on ? 'LB' : label(keys.use1), x: () => pad.on ? 'RB' : label(keys.use2), auto: () => 'Automatic' };
 /** The weapons on buttons, with their button, darkened until they are ready again; and the stampede of a grazer. */

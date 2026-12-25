@@ -1364,6 +1364,16 @@
   "from": "pattern",
   "spoken": ""
  },
+ "best now": {
+  "say": "best now",
+  "from": "src",
+  "spoken": "best now"
+ },
+ "best now: *, not found yet": {
+  "say": "best now: *, not found yet",
+  "from": "pattern",
+  "spoken": "The best one now is still waiting to be found."
+ },
  "bite it from behind": {
   "say": "Bite it from behind!",
   "from": "src",
@@ -2103,6 +2113,11 @@
   "say": "Energy: you swim faster and dash sooner.",
   "from": "src",
   "spoken": "Energy: you swim faster and dash sooner."
+ },
+ "enough for your biggest body (*": {
+  "say": "enough for your biggest body (*)",
+  "from": "pattern",
+  "spoken": "That's enough for your biggest body."
  },
  "escaped the hunters by a hair * times": {
   "say": "Escaped the hunters by a hair * times.",
@@ -4573,16 +4588,6 @@
   "say": "Scavengers are coming for it, and something may follow them.",
   "from": "src",
   "spoken": "Scavengers are coming for it, and something may follow them."
- },
- "sea asks": {
-  "say": "sea asks",
-  "from": "src",
-  "spoken": "sea asks"
- },
- "sea asks: *, not found yet": {
-  "say": "sea asks: *, not found yet",
-  "from": "pattern",
-  "spoken": "The sea is asking for something you haven't found yet."
  },
  "second color": {
   "say": "Second color",
