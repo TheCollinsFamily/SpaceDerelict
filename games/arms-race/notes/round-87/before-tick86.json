@@ -1,0 +1,167 @@
+{
+ "seas": [
+  {
+   "sea": 1,
+   "tick": 900,
+   "shot": "before-1280-sea1-t900.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 1800,
+   "shot": "before-1280-sea1-t1800.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 2700,
+   "shot": "before-1280-sea1-t2700.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 3300,
+   "shot": "before-1280-sea1-menu.jpg",
+   "menu": [
+    {
+     "title": "The Substrate War",
+     "ruled": "Ruled by Capinatator, 10 cm long. 15 animals here are not in your book.",
+     "parts": [
+      "Ribbon fin (new in this age)",
+      "Blood nose (new in this age)",
+      "Soft legs (new in this age)",
+      "Proboscis (new in this age)",
+      "Quills (new in this age)",
+      "Pressure line (new in this age)",
+      "Touch bristles",
+      "Sclerite plate"
+     ],
+     "named": 8,
+     "gapPx": 19,
+     "offPx": -42
+    },
+    {
+     "title": "The Phosphate Shallows",
+     "ruled": "Ruled by Timorebestia, 30 cm long. 10 animals here are not in your book.",
+     "parts": [
+      "Blood nose (new in this age)",
+      "Hinged shell (new in this age)",
+      "Proboscis (new in this age)",
+      "Ribbon fin (new in this age)",
+      "Quills (new in this age)",
+      "Pressure line (new in this age)",
+      "Touch bristles",
+      "Sclerite plate"
+     ],
+     "named": 8,
+     "gapPx": 19,
+     "offPx": -21
+    }
+   ]
+  },
+  {
+   "sea": 2,
+   "tick": 3600,
+   "shot": "before-1280-sea2-t3600.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 4500,
+   "shot": "before-1280-sea2-t4500.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 5400,
+   "shot": "before-1280-sea2-t5400.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 6300,
+   "shot": "before-1280-sea2-t6300.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 7200,
+   "shot": "before-1280-sea2-t7200.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 8100,
+   "shot": "before-1280-sea2-t8100.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 9000,
+   "shot": "before-1280-sea2-t9000.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 9900,
+   "shot": "before-1280-sea2-t9900.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 10800,
+   "shot": "before-1280-sea2-t10800.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 11700,
+   "shot": "before-1280-sea2-t11700.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 12600,
+   "shot": "before-1280-sea2-t12600.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 13500,
+   "shot": "before-1280-sea2-t13500.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 14250,
+   "shot": "before-1280-sea2-menu.jpg",
+   "menu": [
+    {
+     "title": "Chengjiang",
+     "ruled": "Ruled by Houcaris, 60 cm long. 24 animals here are not in your book.",
+     "parts": [
+      "Feathered gills (new in this age)",
+      "Antenna (new in this age)",
+      "Compound eye (new in this age)",
+      "Grasping arms (new in this age)",
+      "Tail fin (new in this age)",
+      "Eye stalks (new in this age)",
+      "Smasher claw (new in this age)",
+      "Filter comb (new in this age)"
+     ],
+     "named": 8,
+     "gapPx": 31,
+     "offPx": -44
+    },
+    {
+     "title": "Qingjiang",
+     "ruled": "Ruled by Amplectobelua, 50 cm long. 13 animals here are not in your book.",
+     "parts": [
+      "Feathered gills (new in this age)",
+      "Tail fin (new in this age)",
+      "Jet siphon (new in this age)",
+      "Snapping claw (new in this age)",
+      "Lantern organ (new in this age)",
+      "Stinging lash (new in this age)",
+      "Antenna (new in this age)",
+      "Grasping arms (new in this age)"
+     ],
+     "named": 8,
+     "gapPx": 19,
+     "offPx": -44
+    }
+   ]
+  }
+ ],
+ "menus": [],
+ "words": {
+  "frames": 2346,
+  "framesWithWord": 0,
+  "wordFrames": 0
+ }
+}

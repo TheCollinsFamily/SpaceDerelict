@@ -7799,6 +7799,11 @@
   "from": "pattern",
   "spoken": "Your line remembers the kinds of parts it has had."
  },
+ "your line, unchanged by *": {
+  "say": "Your line, unchanged by *",
+  "from": "pattern",
+  "spoken": "Your family line, still unchanged."
+ },
  "your mouth cannot eat algae or plankton: it bites meat": {
   "say": "Your mouth cannot eat algae or plankton: it bites meat.",
   "from": "src",

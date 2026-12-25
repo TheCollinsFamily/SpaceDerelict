@@ -69,7 +69,7 @@ function fire(s: Sim, c: Body, p: Placed, i: number, a: Arm, hand: boolean, shar
   const mine = c === s.me, st = c.st; if (!again && (c.cool[i] ?? 0) > 0) return; if (c.stun > 0) return;
   const root = c.len / 110, R = a.reach * (0.65 + 0.35 * SCALE[p.size]) * Math.sqrt(root) * (st.kits.has('sniper') && (p.k === 'dart' || p.k === 'popper') ? 1.5 : 1);
   let dmg = punch(p) * st.arms * share * (hand ? 1.35 : 1) * (s.run && mine ? s.heat : 1), done = false; const at = s.at(c, p.s, p.side);
-  const ev = (x: number, y: number, dir: number, r: number, to?: { x: number; y: number }[]) => { s.evs.push({ k: 'arm', part: p.k, x, y, a: dir, r, ...(to ? { to } : {}), f: p.f ?? 0 }); };
+  const ev = (x: number, y: number, dir: number, r: number, to?: { x: number; y: number }[]) => { s.evs.push({ k: 'arm', part: p.k, x, y, a: dir, r, ...(to ? { to } : {}), f: p.f ?? 0, ...(mine ? {} : { npc: true }) }); };
   const hit = (n: Npc, k = 1, x = at.x, y = at.y) => strike(s, c, n, dmg * k, atan2(n.y - y, n.x - x), a, n.x, n.y);
   switch (a.way) {
     case 'front': {

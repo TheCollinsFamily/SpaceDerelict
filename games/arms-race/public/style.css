@@ -444,4 +444,5 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
 #f-ways .way { align-self: start; }
 /* Round 86 (the round 86 critic: at the first sea choice "the row is cut off by the bottom of the screen"): the lesson, two wide
    pictures and the named parts ran past 800 px. A card's picture is never taller than a fifth of the screen (cropped, not squashed). */
-#fork .way canvas.sea { height: min(20vh, 15em); object-fit: cover; }
+#fork .way canvas.sea { height: min(15vh, 11em); object-fit: cover; } /* round 87: 20vh still ran the taller card past the screen's foot */
+#fork .way .txt { gap: .4em; padding-bottom: 1em; }
