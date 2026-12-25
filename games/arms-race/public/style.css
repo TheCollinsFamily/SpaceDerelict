@@ -469,4 +469,7 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
 
 /* Round 108 (R106b, the round 106 critic: the giant's two lines of advice and a "sea answers you" banner stacked into five lines at the top): while a banner is up, the giant's advice steps aside (its name and bar stay) and comes back after */
 #h-boss span { transition: opacity .5s; }
+/* Round 112: while the giant looms off screen, the DNA panel steps back so its glow and shadow show */
+#h-gene { transition: opacity .4s; }
+body.looming #h-gene { opacity: .3; }
 body:has(#banner.go) #h-boss span { opacity: 0; }

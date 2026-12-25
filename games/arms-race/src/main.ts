@@ -932,16 +932,16 @@ function dawnOf(a: Age, withFilm: boolean) {
 let mealAt = -1, mealSim: Sim | null = null; const HUNGRY = 15;
 /** Round 111 (R110b, the round 110 critic: "Threats are announced but not shown ('Out of sight, below you')"): while the giant is out of view, the edge it is
  *  coming from glows red, more the nearer it is, and its shadow shows in the glow, turned the way it swims. Shown, not only told. */
-function looming(n: { x: number; y: number; a: number; len: number; state: string; stun: number }) {
-  const W = cv.width, H = cv.height, r = devicePixelRatio, p = scene.toScreen(n.x, n.y); if (p.x > 0 && p.x < W && p.y > 0 && p.y < H) return;
-  const d = Math.hypot(n.x - sim.me.x, n.y - sim.me.y), near = Math.max(0, Math.min(1, 1 - (d - 500) / 1700)); if (near <= 0) return;
+function looming(n: { x: number; y: number; a: number; len: number; state: string; stun: number }): boolean {
+  const W = cv.width, H = cv.height, r = devicePixelRatio, p = scene.toScreen(n.x, n.y); if (p.x > 0 && p.x < W && p.y > 0 && p.y < H) return false;
+  const d = Math.hypot(n.x - sim.me.x, n.y - sim.me.y), near = Math.max(0, Math.min(1, 1 - (d - 500) / 1700)); if (near <= 0) return false;
   const spent = n.state === 'tired' || n.stun > 0, an = Math.atan2(p.y - H / 2, p.x - W / 2), k = Math.min(W / 2 / Math.abs(Math.cos(an) || 1e-6), H / 2 / Math.abs(Math.sin(an) || 1e-6)), ex = W / 2 + Math.cos(an) * k, ey = H / 2 + Math.sin(an) * k;
   const pulse = 0.85 + 0.15 * Math.sin(performance.now() / 300), R = (240 + 260 * near) * r, g = c.createRadialGradient(ex, ey, 0, ex, ey, R);
   g.addColorStop(0, spent ? `rgba(255,200,90,${0.7 * near * pulse})` : `rgba(255,60,40,${0.8 * near * pulse})`); g.addColorStop(1, 'rgba(255,60,40,0)');
   c.save(); c.fillStyle = g; c.fillRect(0, 0, W, H);
   /* the shadow: a long dark shape in the glow, as long as the giant is on screen (scaled), turned the way it swims, nearer the edge's middle as it comes */
   const L = Math.min(W * 0.4, n.len * scene.z * r * 0.9), sx = ex - Math.cos(an) * (L * 0.15 + 30 * r) * near, sy = ey - Math.sin(an) * (L * 0.15 + 30 * r) * near;
-  c.translate(sx, sy); c.rotate(n.a); c.filter = `blur(${Math.round(10 * r)}px)`; c.fillStyle = `rgba(4,10,14,${0.35 + 0.45 * near})`; c.beginPath(); c.ellipse(0, 0, L / 2, L / 7, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  c.translate(sx, sy); c.rotate(n.a); c.filter = `blur(${Math.round(10 * r)}px)`; c.fillStyle = `rgba(4,10,14,${0.35 + 0.45 * near})`; c.beginPath(); c.ellipse(0, 0, L / 2, L / 7, 0, 0, Math.PI * 2); c.fill(); c.restore(); return near > 0.25;
 }
 /** Arrows at the edge of the screen: your mate, a part, the shore, and what your antennae smell. */
 function marks() {
@@ -952,7 +952,7 @@ function marks() {
   /* round 110 (the round 110 critic: "a green marker in a sea full of green things I can't eat"): white, not green; and the marked animal is held (sim.lure) */
   const hungry = !bot && sim.tier === 0 && !sim.mate && !sim.shore && !sim.fork && !sim.terror && sim.deadT <= 0 && sim.time - mealAt > HUNGRY, f = hungry ? meal(sim) : undefined; sim.lure = f?.n ?? null;
   if (f) { { arrow(f.x, f.y, '#f4fbff', 15); const p = scene.toScreen(f.x, f.y), k = 0.5 + 0.5 * Math.sin(performance.now() / 260); c.save(); c.shadowColor = '#000'; c.shadowBlur = 6 * r; c.strokeStyle = `rgba(246,251,255,${0.7 + 0.3 * k})`; c.lineWidth = 4.5 * r; c.beginPath(); c.arc(p.x, p.y, (38 + 10 * k) * r, 0, Math.PI * 2); c.stroke(); c.restore(); hint('meal', 'Hungry? The white ring is food. Touch it with your mouth.'); } }
-  if (sim.mate) arrow(sim.mate.x, sim.mate.y, '#ffc07a', 17); { const n = sim.npcs.find((q) => q.apex && q.seen > 0 && q.hp > 0); if (n) { looming(n); arrow(n.x, n.y, n.state === 'tired' || n.stun > 0 ? '#ffd27a' : '#ff5a46', 18); } } /* round 94: the giant the bar names, whenever it is out of view (red; amber while it is spent) */ if (sim.shore) arrow(me.x, -1600, '#f2fff6', 19); for (const f of sim.food) if (f.kind === 'part') arrow(f.x, f.y, '#ffe08a', 13);
+  if (sim.mate) arrow(sim.mate.x, sim.mate.y, '#ffc07a', 17); { const n = sim.npcs.find((q) => q.apex && q.seen > 0 && q.hp > 0); /* round 112: the DNA panel dims while the giant looms (body.looming), so the glow and shadow are not behind it */ document.body.classList.toggle('looming', !!n && looming(n)); if (n) { arrow(n.x, n.y, n.state === 'tired' || n.stun > 0 ? '#ffd27a' : '#ff5a46', 18); } } /* round 94: the giant the bar names, whenever it is out of view (red; amber while it is spent) */ if (sim.shore) arrow(me.x, -1600, '#f2fff6', 19); for (const f of sim.food) if (f.kind === 'part') arrow(f.x, f.y, '#ffe08a', 13);
   if (me.st.smell) { const near = (x: number, y: number) => 1 - Math.hypot(x - me.x, y - me.y) / me.st.smell; const hs = sim.npcs.filter((n) => n.b.hunts && near(n.x, n.y) > 0).sort((a, b) => near(b.x, b.y) - near(a.x, a.y)).slice(0, 3); for (const n of hs) { const k = near(n.x, n.y); arrow(n.x, n.y, n.state === 'hunt' || n.state === 'lunge' ? '#ff5a46' : '#c9574a', n.apex ? 15 : 10, 0.35 + k * 0.65); } let b: { x: number; y: number } | null = null, bd = 1e9; for (const f of sim.food) if (f.kind === 'meat' ? me.st.meat : f.kind !== 'part' && me.st.plant && f.val > 1) { const d = Math.hypot(f.x - me.x, f.y - me.y); if (d < bd && d < me.st.smell) { bd = d; b = f; } } if (b) arrow(b.x, b.y, '#b9dc6a', 9, 0.8); }
 }
 

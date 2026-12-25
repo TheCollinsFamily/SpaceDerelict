@@ -842,6 +842,7 @@ export class Sim {
       if (this.deadT <= 0 && !ice.calm && (me.y < this.lid || me.y > this.anoxia)) { me.breath = max(0, me.breath - dt * (0.55 / (1 + me.st.gills * 0.35))); if (me.breath <= 0) this.hurt(me, 1, me.y < this.lid ? 'the ice' : 'the dead water', me.x, me.y, false); }
     }
     if (this.slide) { this.slide.t += dt; const s = this.slide; s.top = s.t < 3 ? FLOOR : s.t < 8 ? FLOOR - 720 * clamp((s.t - 3) / 1.6, 0, 1) : FLOOR - 720 * clamp(1 - (s.t - 8) / 3, 0, 1); if (s.t > 3 && this.deadT <= 0 && me.y > s.top + 60) this.hurt(me, 2, 'the mudslide', me.x, me.y + 60, false); if (s.t > 3 && s.t < 8) for (const n of this.npcs) if (n.b.life !== 'fixed' && n.y > s.top + 80 && random() < dt) this.harm(n, 4, false, -1.5); if (s.t > 11) this.slide = null; }
+    if (!this.firstShoal && this.tier === 0 && this.time >= 4 && this.time < 30 && !this.terror && this.zoomLeft >= 1 && this.deadT <= 0) { this.firstShoal = true; this.event('school', true); }
     if ((this.nextEvent -= dt) <= 0 && !this.terror && this.zoomLeft >= 1 && this.deadT <= 0) { this.nextEvent = rnd(55, 85) * (this.run ? 0.75 : 1); if ((this.m('carrion') || this.cond === 'storm') && random() < 0.55) { this.event('carcass'); this.nextEvent *= 0.7; } else this.event(); }
     if ((this.moultT -= dt) <= 0 && this.zoomLeft >= 1) { this.moultT = this.me.st.hunts ? rnd(80, 120) : rnd(42, 66); this.moult(); }
     if (this.shore && me.y < TOP + 130 && this.deadT <= 0) { this.shore = false; const last = this.tier >= LAST; if (this.run) this.left(); if (last && this.run) { this.run.over = 'won'; this.feat('won'); } if (last) this.done = true; else this.ashore = true; this.evs.push({ k: 'end', last }); }
@@ -857,7 +858,9 @@ export class Sim {
     const all = [...new Set([...t.small, ...t.peers, ...t.hunters].flatMap((i) => BEAST[i].parts))].filter((p) => !this.parts.has(p) && !this.closed(p)); if (!all.length) return;
     this.addFood('part', this.me.x + (random() < 0.5 ? -1 : 1) * (this.me.st.hunts ? rnd(600, 1000) : rnd(380, 640)), clamp(this.me.y + rnd(-250, 250), TOP + 200, min(FLOOR - 60, this.anoxia - 150)), { part: pick(all), vy: 6, life: 55 });
   }
-  event(kind?: Happening) {
+  /** Round 112 (R110d, the round 110 critic: "16 s of an animal hanging in mid-water with no threat and no movement"): once, early in the first sea, a shoal crosses close by; the first happening used to wait 45 s */
+  firstShoal = false;
+  event(kind?: Happening, near = false) {
     const t = this.T, me = this.me, k = kind ?? pick(t.water.slides ? ['carcass', 'slide', 'bloom', 'school'] as const : ['carcass', 'carcass', 'bloom', 'school'] as const);
     const x = me.x + (random() < 0.5 ? -1 : 1) * rnd(420, 640);
     if (k === 'carcass') {
@@ -866,7 +869,7 @@ export class Sim {
       const all = [...new Set([...ids, ...t.peers, ...t.hunters, ...t.small].flatMap((i) => BEAST[i].parts))].filter((p) => !this.parts.has(p) && !this.closed(p)); if (all.length) this.addFood('part', x, y, { part: pick(all), vy: 20, life: 70 });
       if (t.hunters.length) this.spawn(pick(t.hunters), x + 700, y);
     } else if (k === 'slide') this.slide = { t: 0, top: FLOOR };
-    else if (k === 'school') { const open = [...t.small, ...t.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); const id = pick(open.length ? open : t.small), side = x > me.x ? 1 : -1, y = clamp(me.y, TOP + 300, FLOOR - 400); for (let i = 0; i < 3; i++) { const n = this.spawn(id, me.x + side * rnd(760, 1100), y + (i - 1) * 150 + rnd(-40, 40)); n.a = side > 0 ? PI : 0; n.roll = n.d = -side as 1 | -1; n.len *= 0.85; this.lay(n); n.mx = n.x; n.my = n.y; n.tx = me.x - side * 900; n.ty = n.y; n.t = 9; this.shoal(n, i === 1 ? 8 : 6); } }
+    else if (k === 'school') { const open = [...t.small, ...t.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); const id = pick(open.length ? open : t.small), side = x > me.x ? 1 : -1, y = clamp(me.y, TOP + 300, FLOOR - 400); for (let i = 0; i < 3; i++) { const n = this.spawn(id, me.x + side * (near ? rnd(560, 720) : rnd(760, 1100)), y + (i - 1) * 150 + rnd(-40, 40)); n.a = side > 0 ? PI : 0; n.roll = n.d = -side as 1 | -1; n.len *= 0.85; this.lay(n); n.mx = n.x; n.my = n.y; n.tx = me.x - side * 900; n.ty = n.y; n.t = 9; this.shoal(n, i === 1 ? 8 : 6); } }
     else for (let i = 0; i < 40; i++) this.addFood(i % 3 ? 'plankton' : 'algae', x + rnd(-280, 280), me.y + rnd(-230, 230), { life: 50 });
     this.evs.push({ k: 'event', what: k });
   }
