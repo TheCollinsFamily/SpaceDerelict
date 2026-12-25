@@ -234,11 +234,6 @@
   "from": "pattern",
   "spoken": "One idea of how it began."
  },
- "*: *, * to go": {
-  "say": "*: *, * to go",
-  "from": "pattern",
-  "spoken": ""
- },
  "*: *, so * dna back": {
   "say": "*: *, so * DNA back",
   "from": "pattern",
@@ -1369,20 +1364,10 @@
   "from": "pattern",
   "spoken": ""
  },
- "best now": {
-  "say": "best now",
-  "from": "src",
-  "spoken": "best now"
- },
  "best now: *, not found yet": {
   "say": "best now: *, not found yet",
   "from": "pattern",
   "spoken": "The best one now is still waiting to be found."
- },
- "best to build": {
-  "say": "best to build",
-  "from": "src",
-  "spoken": "best to build"
  },
  "bite it from behind": {
   "say": "Bite it from behind!",
@@ -1459,6 +1444,16 @@
   "from": "src",
   "spoken": "Bring down the giant Stentor"
  },
+ "build next: *, * to go": {
+  "say": "build next: *, * to go",
+  "from": "pattern",
+  "spoken": "You can build something next, but you're not quite there yet."
+ },
+ "build next: *, *": {
+  "say": "build next: *, *",
+  "from": "pattern",
+  "spoken": "Here's what you can build next."
+ },
  "building stuff": {
   "say": "building stuff",
   "from": "src",
@@ -1503,6 +1498,11 @@
   "say": "Call a mate to build",
   "from": "src",
   "spoken": "Call a mate to build"
+ },
+ "call a mate to keep * safe": {
+  "say": "call a mate to keep * safe",
+  "from": "pattern",
+  "spoken": "Call a mate to keep this safe."
  },
  "call a mate with *, and your children get a body you design": {
   "say": "Call a mate with *, and your children get a body you design.",
@@ -2768,11 +2768,6 @@
   "say": "Harder than the last.",
   "from": "src",
   "spoken": "Harder than the last."
- },
- "hatch to keep * safe": {
-  "say": "hatch to keep * safe",
-  "from": "pattern",
-  "spoken": "Hatch, to keep them safe."
  },
  "heal by yourself": {
   "say": "Heal by yourself",
@@ -4503,11 +4498,6 @@
   "say": "Reach out and wrap around the food",
   "from": "src",
   "spoken": "Reach out and wrap around the food"
- },
- "ready to build": {
-  "say": "ready to build",
-  "from": "src",
-  "spoken": "ready to build"
  },
  "ready: find a cell of your own kind": {
   "say": "Ready: find a cell of your own kind",
