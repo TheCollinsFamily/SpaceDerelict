@@ -563,7 +563,10 @@ export class Scene {
     if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }
     if (s.anoxia < D) { const g = c.createLinearGradient(0, s.anoxia - 70, 0, s.anoxia + 330); g.addColorStop(0, 'rgba(70,20,60,0)'); g.addColorStop(0.3, 'rgba(66,16,52,.55)'); g.addColorStop(1, 'rgba(18,4,18,.94)'); c.fillStyle = g; c.fillRect(L, s.anoxia - 70, R - L, FLOOR + 400 - s.anoxia); for (let k = floor(L / 170) - 1; k < R / 170 + 1; k++) this.cloud(k * 170 + sin(this.now * 0.3 + k) * 40, s.anoxia + 34 + sin(this.now * 0.5 + k * 2.1) * 22, 150, '#4a123c', 0.5); }
     this.mood(s, W, H);
-    this.murk(s, T, W, H, dt); if (s.terror) close(c, s.terror, W, H, this.now);
+    this.murk(s, T, W, H, dt);
+    /* round 116 (R114a, the stand-in on round 115: "the real prey there is still dark brown on dark"): in the first sea, what a biter can eat is drawn again over the dark beyond its sight, so food reads at the edges of the screen while the water round it stays dark */
+    if (s.tier === 0 && s.me.st.hunts && s.deadT <= 0) { c.save(); c.setTransform(z, 0, 0, z, W / 2 - (this.cam.x + sx) * z, H / 2 - (this.cam.y + sy) * z); c.globalAlpha = 0.82; for (const n of s.npcs) if (preyOf(s, n) && n.x > L - 100 && n.x < R + 100 && n.y > U - 100 && n.y < D + 100) this.animal(n, n.b.id, n.phase); c.restore(); }
+    if (s.terror) close(c, s.terror, W, H, this.now);
     if (s.me.st.glow && s.deadT <= 0) { const p = this.toScreen(me.spine[4].x, me.spine[4].y), r = 300 * z, g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, r); g.addColorStop(0, 'rgba(80,220,200,.2)'); g.addColorStop(1, 'rgba(40,150,170,0)'); c.setTransform(1, 0, 0, 1, 0, 0); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(p.x - r, p.y - r, r * 2, r * 2); c.restore(); }
     if (this.flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(150,10,16,${this.flash * 0.34})`; c.fillRect(0, 0, W, H); }
   }
