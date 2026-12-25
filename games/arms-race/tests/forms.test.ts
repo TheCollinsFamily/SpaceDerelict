@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { BASIC, BODIES, costOf, PART, PART_RATIO, PARTS, PartKey, Placed, STARTS } from '../src/data';
-import { biteOf, COAT, FORMS, SKIN, SKINS, tag, Tag, TRIMS } from '../src/forms';
+import { biteOf, COAT, FORMS, formsOf, limbOf, SKIN, SKINS, tag, Tag, TRIMS } from '../src/forms';
 import { armOf } from '../src/arms';
 import { CONDS, MutKey, MUTS, newRun } from '../src/run';
 import { cloneGenome, Genome, newGenome, oval, rigOf, Sim, stats } from '../src/sim';
@@ -14,16 +14,16 @@ const TAGS: Tag[] = ['crack', 'pierce', 'hold', 'grip', 'bleed', 'gash', 'weak',
 const worth = (k: PartKey, f: number): Record<string, number> => {
   const p: Placed = { k, s: 0.5, side: PART[k].belly ? 1 : -1, rot: 0, size: 2, f }, s = stats(body(p), 6) as unknown as Record<string, unknown>, out: Record<string, number> = {}; for (const q of Object.keys(s)) if (typeof s[q] === 'number') out[q] = q === 'hide' || q === 'drag' || q === 'snap' ? -(s[q] as number) : s[q] as number;
   const w = armOf(p); if (w) for (const q of Object.keys(w) as (keyof typeof w)[]) { const v = w[q]; if (q === 'every') out.arm_every = -(v as number); else if (typeof v === 'number') out['arm_' + q] = q === 'many' && !v ? 9 : v; else if (typeof v === 'boolean') out['arm_' + q] = +v; } for (const q of ['dmg', 'every', 'reach', 'many', 'stun', 'push', 'poison', 'bleed', 'slow', 'pierce', 'leech', 'chain']) out['arm_' + q] ??= 0;
-  const b = biteOf(p); out.hurts = b ? b[0] : 0; out.quick = b ? -b[1] : -9; out.reaches = b ? b[2] : 0; for (const t of TAGS) out[t] = tag(p, t) ? 1 : 0; return out;
+  const b = biteOf(p); out.hurts = b ? b[0] : 0; out.quick = b ? -b[1] : -9; out.reaches = b ? b[2] : 0; for (const t of TAGS) out[t] = tag(p, t) ? 1 : 0; if (k === 'limb') { const l = limbOf(p); for (const q of Object.keys(l) as (keyof typeof l)[]) out['limb_' + q] = l[q]; } return out;
 };
 
 test('every part past the basics has two more forms, drawn, described, and at the same price', () => {
-  const basic = ['pore', 'spot', 'cilia', 'flagellum']; for (const p of PARTS) { const F = FORMS[p.key]; if (p.trophy || p.key === 'limb' /* Dec 25 2026: the jointed limb is drawn in code and has no forms yet (owed) */) continue; if (basic.includes(p.key)) { assert.ok(!F); continue; } assert.ok(F, p.key); F.forEach((f, i) => { art(`p_${p.key}_${i + 1}`); assert.ok(PART_RATIO[`${p.key}_${i + 1}`]); assert.ok(f.name && f.does && f.science, p.key); }); assert.notEqual(F[0].name, F[1].name); }
+  const basic = ['pore', 'spot', 'cilia', 'flagellum']; for (const p of PARTS) { const F = FORMS[p.key]; if (p.trophy) continue; if (p.key === 'limb' /* Dec 25 2026: the jointed limb and its three kinds are drawn in code, not painted */) { assert.equal(F?.length, 3); for (const f of F!) assert.ok(f.name && f.does && f.science && f.limb); continue; } if (basic.includes(p.key)) { assert.ok(!F); continue; } assert.ok(F, p.key); F.forEach((f, i) => { art(`p_${p.key}_${i + 1}`); assert.ok(PART_RATIO[`${p.key}_${i + 1}`]); assert.ok(f.name && f.does && f.science, p.key); }); assert.notEqual(F[0].name, F[1].name); }
   const names = PARTS.flatMap((p) => [p.name, ...(FORMS[p.key] ?? []).map((f) => f.name)]); assert.equal(new Set(names).size, names.length, 'two things with one name: ' + names.filter((n, i) => names.indexOf(n) !== i)); assert.ok(BASIC.length && costOf('eye', 1) > 0);
 });
 
 test('no form is simply better or simply worse: each gains something and loses something', () => {
-  for (const k of Object.keys(FORMS) as PartKey[]) { const a = [0, 1, 2].map((f) => worth(k, f)); for (const [x, y] of [[0, 1], [0, 2], [1, 2]]) { const d = Object.keys(a[0]).map((q) => [q, a[y][q] - a[x][q]] as const); assert.ok(d.some(([, v]) => v > 1e-6), `${k} ${y} gains nothing over ${x}`); assert.ok(d.some(([, v]) => v < -1e-6), `${k} ${y} gives nothing up for ${x}`); } }
+  for (const k of Object.keys(FORMS) as PartKey[]) { const a = formsOf(k).map((f) => worth(k, f)); for (const [x, y] of a.flatMap((_, i) => a.map((_, j) => [i, j]).filter(([i, j]) => i < j))) { const d = Object.keys(a[0]).map((q) => [q, a[y][q] - a[x][q]] as const); assert.ok(d.some(([, v]) => v > 1e-6), `${k} ${y} gains nothing over ${x}`); assert.ok(d.some(([, v]) => v < -1e-6), `${k} ${y} gives nothing up for ${x}`); } }
 });
 
 test('skins and second colors are free, drawn, and survive being saved', () => {

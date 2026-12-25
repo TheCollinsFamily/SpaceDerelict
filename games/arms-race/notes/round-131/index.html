@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 131: first-sea hunters, narration, grip, limb kinds</title>
+<style>body{font:15px/1.45 system-ui,sans-serif;background:#10161c;color:#e8e2d4;max-width:1300px;margin:0 auto;padding:18px}h1{font-size:22px}h2{font-size:18px;border-top:1px solid #334;padding-top:12px;margin-top:26px}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #445;padding:4px 10px;text-align:right}th{background:#1c2630}td:first-child,th:first-child{text-align:left}img{max-width:100%;border:1px solid #334;display:block;margin:6px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{color:#b8b0a0;font-size:13px}</style></head><body>
+<h1>Round 131 (Dec 25 2026): first-sea hunters, narration timing, the grip, four kinds of limb</h1>
+<p class="note">Measured by scripts and bots, then looked at by AI readers; no person has judged these yet.</p>
+
+<h2>First-sea hunters (Fair and up)</h2>
+<p>Two small Protohertzina hunt the Quiet Garden once the first 5% of the sea's food is eaten; three from Hard 4. Gentle stays empty. Bots, Fair, 24 runs a batch.</p>
+<table><tr><th>First sea</th><th>Careful won</th><th>Careless won</th><th>Careful lines ended in seas 1–11</th><th>Careless lines ended in seas 1–11</th></tr>
+<tr><td>Before (no hunters)</td><td>15 of 24</td><td>7 of 24</td><td>–</td><td>–</td></tr>
+<tr><td>Three hunters</td><td>10 of 24</td><td>4 of 24</td><td>–</td><td>–</td></tr>
+<tr><td>Two hunters, batch 1</td><td>6 of 24</td><td>8 of 24</td><td>0 0 4 2 3 3 2 1 1 0 2</td><td>0 0 4 6 3 2 0 0 0 0 1</td></tr>
+<tr><td>Two hunters, batch 2</td><td>14 of 24</td><td>9 of 24</td><td>0 0 2 3 1 3 0 0 0 0 1</td><td>0 0 7 3 1 1 1 2 0 0 0</td></tr>
+<tr><td><b>Two hunters, 48 runs</b></td><td><b>20 of 48 (42%)</b></td><td><b>17 of 48 (35%)</b></td><td>0 0 6 5 4 6 2 1 1 0 3</td><td>0 0 11 9 4 3 1 2 0 0 1</td></tr></table>
+<p>First seas alone (20 each, two hunters): the careful bot died 6 times, the careless one once; no line ended in the first sea. Batches of 24 swing by 8 wins between themselves, so the three-hunter row is within noise of the two-hunter one.</p>
+<img src="first-sea/first-sea-death.jpg" alt="Protohertzina killed you, in the Quiet Garden">
+<p class="note">1280×800. A Fair run's first sea, started at half health and swum at the nearest hunter by the script: dead at 6.5 s.</p>
+
+<h2>Narration with the film between seas</h2>
+<p>After the click that picks the way on, the age film and that sea's narration both start at 497 ms. Play begins at 14.5 s; the line is 18.7 s long, so it runs about 4 s into play. Nothing waits for play to begin.</p>
+
+<h2>The grip: the claw holds the spot it bit</h2>
+<p>60 s of scripted hunting with pincers on a jointed limb and a dart: 1 grip held 2.8 s, 7 darts, 22 bites, 11 bleeds, no deaths. The largest distance between the claw and the held spot was <b>19 px</b> (it was several hundred, a spear-like line to the middle of the animal). A giant is held for 1.2 s × the limb's hold before it tears loose (2.4 s on a clasping arm), never at once.</p>
+<div class="row"><img src="grip/grip-1.jpg"><img src="grip/grip-2.jpg"></div>
+<p class="note">Only two frames this run: the one grip. What looks off: the short strand and its blood are hard to see at this zoom.</p>
+
+<h2>Four kinds of jointed limb</h2>
+<p>Each kind is picked on the body like any form, at the same price. The line under each form is worked out from its own numbers, against the plain jointed limb. tests/limbs.test.ts checks the sim reads them: sight with an eye held, where the tip is, and how long a grip holds.</p>
+<table><tr><th>Kind</th><th>Length</th><th>A sense on it</th><th>A weapon on it reaches</th><th>A grip on it holds</th><th>Also</th></tr>
+<tr><td>Jointed limb</td><td>1×</td><td>+35%</td><td>+25%</td><td>1×</td><td></td></tr>
+<tr><td>Eye stalk</td><td>1.15×</td><td>+100%</td><td>+0%</td><td>0.5×</td><td>you see 8% farther even with nothing on it</td></tr>
+<tr><td>Long arm</td><td>1.7×</td><td>+35%</td><td>+60%</td><td>0.75×</td><td>you swim 3% slower</td></tr>
+<tr><td>Clasping arm</td><td>0.75×</td><td>+0%</td><td>+0%</td><td>2× (and twice the pull to tear loose)</td><td></td></tr></table>
+<h3>Jointed limb, holding pincers</h3><img src="limbs/limb-0.jpg">
+<h3>Eye stalk, holding an eye</h3><img src="limbs/limb-1.jpg">
+<h3>Long arm, holding a dart</h3><img src="limbs/limb-2.jpg">
+<h3>Clasping arm, holding pincers</h3><img src="limbs/limb-3.jpg">
+</body></html>

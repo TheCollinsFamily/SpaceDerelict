@@ -6,6 +6,7 @@ import { BEAST, PartKey, POWER, SCALE, TIERS, LAST } from './data';
 import { Arm, armOf, ACTIVE, Bond, BondStat, BONDS, Slot, STRIKES } from './arms';
 import { MutKey } from './run';
 import { angDiff, Body, faceOf, FLOOR, Genome, live, Npc, Placed, Sim, TOP } from './sim';
+import { limbOf } from './forms';
 
 const { cos, sin, hypot, abs, min, max, atan2, PI } = Math;
 /** T110 (round 111): read Math.random at each call, not a copy taken at load, so a seed set later (tests, tools/tick86.cjs) reaches the sim */
@@ -69,7 +70,7 @@ export function guards(s: Sim): { x: number; y: number; f: number; size: number;
 
 function fire(s: Sim, c: Body, p: Placed, i: number, a: Arm, hand: boolean, share: number, again = false) {
   const mine = c === s.me, st = c.st; if (!again && (c.cool[i] ?? 0) > 0) return; if (c.stun > 0) return;
-  const root = c.len / 110, R = a.reach * (0.65 + 0.35 * SCALE[p.size]) * Math.sqrt(root) * (st.kits.has('sniper') && (p.k === 'dart' || p.k === 'popper') ? 1.5 : 1) * (p.on ? 1.25 /* Dec 25 2026: held out on a limb, it reaches farther */ : 1);
+  const root = c.len / 110, R = a.reach * (0.65 + 0.35 * SCALE[p.size]) * Math.sqrt(root) * (st.kits.has('sniper') && (p.k === 'dart' || p.k === 'popper') ? 1.5 : 1) * (p.on ? limbOf(p.on).reach /* Dec 25 2026: held out on a limb, it reaches farther; on a long arm, farther still */ : 1);
   let dmg = punch(p) * st.arms * share * (hand ? 1.35 : 1) * (s.run && mine ? s.heat : 1), done = false; /* Dec 25 2026: from where it is and the way it is turned (sim.ts face); held by a limb, from the limb's tip */ const F = s.face(c, p), at = { x: F.x, y: F.y, n: F.dir };
   const ev = (x: number, y: number, dir: number, r: number, to?: { x: number; y: number }[]) => { s.evs.push({ k: 'arm', part: p.k, x, y, a: dir, r, ...(to ? { to } : {}), f: p.f ?? 0, ...(mine ? {} : { npc: true }) }); };
   const hit = (n: Npc, k = 1, x = at.x, y = at.y) => strike(s, c, n, dmg * k, atan2(n.y - y, n.x - x), a, n.x, n.y);

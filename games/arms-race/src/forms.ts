@@ -11,9 +11,16 @@ export type Tag = 'crack' | 'pierce' | 'hold' | 'grip' | 'bleed' | 'gash' | 'wea
 /** Shares of a stat: 0.1 is a tenth more for a medium part. hp, spines, plates, slip, flinch, heal and venom are added as they are; feel is how far. */
 export type StatKey = 'speed' | 'turn' | 'sight' | 'breathBack' | 'dash' | 'food' | 'hide' | 'bite' | 'hp' | 'spines' | 'plates' | 'slip' | 'flinch' | 'venom' | 'feel';
 /** pow: strength of what the part does anyway. bite: damage, time and reach as shares of the plain form's. bites: teeth where the plain form has none. */
-export interface Form { name: string; does: string; science: string; pow?: number; bite?: [number, number, number]; bites?: [number, number, number]; tags?: Tag[]; x?: Partial<Record<StatKey, number>>; /** For weapons: what differs from the plain one (arms.ts). */ arm?: Partial<Arm> }
+export interface Form { name: string; does: string; science: string; /** Dec 25 2026, for a jointed limb: how long it is, and what it does for what it holds (limbOf) */ limb?: Partial<Limb>; pow?: number; bite?: [number, number, number]; bites?: [number, number, number]; tags?: Tag[]; x?: Partial<Record<StatKey, number>>; /** For weapons: what differs from the plain one (arms.ts). */ arm?: Partial<Arm> }
 const f = (name: string, does: string, science: string, o: Omit<Form, 'name' | 'does' | 'science'> = {}): Form => ({ name, does, science, ...o });
-export const FORMS: Partial<Record<PartKey, [Form, Form]>> = {
+/** Dec 25 2026 (Collins: "appendages with modifiers, like an eye stalk with a modifier to perception"): len, a share of a plain limb's length; sense, how hard a sense held on it works; reach, how far a weapon held on it reaches; hold, how long a gripping mouth on it holds, and how hard a pull it takes to tear loose. */
+export interface Limb { len: number; sense: number; reach: number; hold: number }
+export const LIMB: Limb = { len: 1, sense: 1.35, reach: 1.25, hold: 1 };
+/** Most parts have two forms besides the plain one; the jointed limb has three. */
+export const FORMS: Partial<Record<PartKey, Form[]>> = {
+  limb: [f('Eye stalk', 'A sense held on it works twice as hard, and the stalk alone lets you see a little farther. A thin stalk: a weapon on it reaches no farther, and a grip on it holds half as long.', 'Stalk-eyed flies measure their rivals by the span of their eyes. Some crabs fold theirs down into grooves in the shell.', { limb: { len: 1.15, sense: 2, reach: 1, hold: 0.5 }, x: { sight: 0.08 } }),
+    f('Long arm', 'Much longer: a weapon held on it reaches farther, and it holds a little less long. You swim 3% slower.', 'Leanchoilia carried its great arms out ahead, each ending in three long whips.', { limb: { len: 1.7, reach: 1.6, hold: 0.75 }, x: { speed: -0.03 } }),
+    f('Clasping arm', 'Short and thick: a grip on it holds twice as long and takes twice the pull to tear loose. A sense on it works no harder, and a weapon reaches no farther.', 'A praying mantis holds what it catches in a cage of spines on its folded front legs.', { limb: { len: 0.75, sense: 1, reach: 1, hold: 2 } })],
   hooks: [f('Hook fan', 'Faster, softer bites.', 'Capinatator closed about fifty spines round its prey at once.', { bite: [0.72, 0.64, 1] }), f('Barbed harpoon', 'One far, heavy, slow stab.', 'A cone snail fires a single hollow tooth into a fish, on a line.', { bite: [1.5, 1.6, 1.8] })],
   rasp: [f('Chisel teeth', 'Drills shells and bites animals, but grazing is worth 10% less.', 'Limpet teeth are the strongest material known from any animal.', { bites: [1.3, 0.8, 18], tags: ['crack', 'meat'], x: { food: -0.1 } }), f('Brush tongue', 'Every mouthful is worth 12% more. You turn a little slower.', 'Lorikeets have one, and lap nectar with it.', { x: { food: 0.12, turn: -0.06 } })],
   gnath: [f('Shell crushers', 'Half again the bite, half again the wait.', 'Sidneyia was found with crushed trilobites still in its gut.', { bite: [1.5, 1.5, 1] }), f('Mill legs', 'Softer bites, but food is worth 12% more.', 'A horseshoe crab has to walk to chew.', { bite: [0.65, 1, 1], x: { food: 0.12 } })],
@@ -74,6 +81,10 @@ export const FORMS: Partial<Record<PartKey, [Form, Form]>> = {
 };
 const BASE: Partial<Record<PartKey, Tag[]>> = { cone: ['pierce'], mandible: ['crack'], gnath: ['crack'], tentacle: ['hold'], shears: ['bleed'], pincer: ['weak'] };
 export const formOf = (p: { k: PartKey; f?: number }): Form | undefined => p.f ? FORMS[p.k]?.[p.f - 1] : undefined;
+/** The plain part and each of its forms, by number. */
+export const formsOf = (k: PartKey) => [0, ...(FORMS[k] ?? []).map((_, i) => i + 1)];
+/** What a jointed limb (or the limb a part is held on) does for what it holds. */
+export const limbOf = (L?: { k: PartKey; f?: number }): Limb => ({ ...LIMB, ...(L && formOf(L)?.limb) });
 export const nameOf = (p: { k: PartKey; f?: number }) => formOf(p)?.name ?? PART[p.k].name;
 export const powerOf = (p: Placed) => POWER[p.size] * (formOf(p)?.pow ?? 1);
 /** What a mouth does: a form with tags of its own has those and not the plain ones. */

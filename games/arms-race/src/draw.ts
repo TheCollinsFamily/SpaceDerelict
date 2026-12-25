@@ -2,7 +2,7 @@
 import { encounterCards, encounterLine, Sightings } from './encounters';
 import { guards } from './war';
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
-import { COAT, FORMS, SKIN, SKINS, TRIMS } from './forms';
+import { COAT, FORMS, formsOf, limbOf, SKIN, SKINS, TRIMS } from './forms';
 import TRUNKS from './trunks.json';
 import type { CondKey } from './run';
 import { ease, feel, lean, Life, wounds } from './life';
@@ -372,9 +372,14 @@ export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: numb
     case 'spine': { const h = u * 0.24 * (L ? 0.94 + 0.14 * fear : 1); c.rotate(q.rot - (q.side ? 0.5 * (1 - fear) : 0)); im('p_spine', -h * 0.18, -h * 0.94, h * 0.368, h); break; }
     case 'plate': { const w = u * 0.27; if (!rim) c.rotate(q.rot); im('p_plate', -w / 2, -w * 0.3, w, w * 0.415, 0.75); break; }
     case 'limb': { /* Dec 25 2026 (Collins: appendages that point a part where you want it): two jointed segments out from the socket, the way it is turned; what it holds sits at the tip, pointing on */
-      const l = W * LIMB_LEN(q.size), th = l * 0.12, el = -l * 0.16 + sin(ph * 0.5) * l * 0.03, mid = -l * 0.52; c.rotate(q.rot + sin(ph * 0.45) * 0.05); c.lineCap = 'round'; c.lineJoin = 'round';
-      for (const [col, w] of [[dye.trim, th * 1.45], [dye.base, th]] as [string, number][]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0, th * 0.3); c.lineTo(el, mid); c.lineTo(0, -l); c.stroke(); }
-      c.fillStyle = dye.trim; for (const [x, y, r] of [[el, mid, 0.85], [el * 0.5, mid * 0.5, 0.55], [el * 0.5, (mid - l) / 2, 0.55]]) { c.beginPath(); c.arc(x, y, th * r, 0, 7); c.fill(); }
+      /* its kind (forms.ts limb): an eye stalk is one thin smooth stalk with an eye on the end; a long arm has a third joint; a clasping arm is short and thick, spined on the inside */
+      const base = W * LIMB_LEN(q.size), l = base * limbOf(q).len, th = base * (F === 1 ? 0.075 : F === 3 ? 0.17 : 0.12), el = -l * 0.16 + sin(ph * 0.5) * l * 0.03, mid = -l * 0.52; c.rotate(q.rot + sin(ph * 0.45) * 0.05); c.lineCap = 'round'; c.lineJoin = 'round';
+      const pts: [number, number][] = F === 2 ? [[0, th * 0.3], [el * 0.8, -l * 0.34], [-el * 0.5, -l * 0.68], [0, -l]] : [[0, th * 0.3], [el, mid], [0, -l]];
+      for (const [col, w] of [[dye.trim, th * 1.45], [dye.base, th]] as [string, number][]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0, th * 0.3); if (F === 1) c.quadraticCurveTo(el * 1.4, mid, 0, -l); else for (const [x, y] of pts.slice(1)) c.lineTo(x, y); c.stroke(); }
+      c.fillStyle = dye.trim; if (F !== 1) for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i]; c.beginPath(); c.arc(x, y, th * 0.85, 0, 7); c.fill(); }
+      if (F === 3) { c.fillStyle = '#efe3c4'; for (let i = 0; i < 4; i++) { const k = 0.2 + i * 0.2, [x0, y0] = k < 0.5 ? [el * k * 2, mid * k * 2] : [el * (2 - k * 2), mid + (-l - mid) * (k * 2 - 1)]; c.beginPath(); c.moveTo(x0 - th * 0.3, y0); c.lineTo(x0 + th * 1.1, y0 - th * 0.25); c.lineTo(x0 - th * 0.3, y0 - th * 0.5); c.fill(); } }
+      if (!q.hold && F === 1) { c.fillStyle = '#f3ecd8'; c.beginPath(); c.arc(0, -l, th * 1.6, 0, 7); c.fill(); c.fillStyle = '#16100c'; c.beginPath(); c.arc(0, -l - th * 0.35, th * 0.9, 0, 7); c.fill(); }
+      if (!q.hold && F === 3) { c.strokeStyle = '#efe3c4'; c.lineWidth = th * 0.55; c.beginPath(); c.moveTo(0, -l); c.quadraticCurveTo(th * 2.2, -l - th * 1.6, th * 1.8, -l + th * 0.6); c.stroke(); }
       if (q.hold) { c.save(); c.translate(0, -l); if (PART[q.hold.k].group === 'Mouths') c.rotate(1.25 - PI / 2); drawPart(c, { k: q.hold.k, size: q.hold.size, f: q.hold.f, s: 0.5, side: -1, rot: 0, on: q }, W, dye, p, along, roll); c.restore(); }
       break; }
     case 'feeler': { const w = u * 0.34; c.rotate(q.rot + sin(ph * 0.6) * 0.1); im('p_feeler', -w * 0.04, -w * 0.67, w, w * 0.718); break; }
@@ -843,7 +848,7 @@ export function icon(c: C2, k: PartKey, size: number, time = 0, form = 0, dye = 
 }
 /** Draws every part at a plain size and finds its edges (tools/icons.cjs). Never called in play. */
 export function measure() {
-  const out: string[] = []; for (const k of Object.keys(PART) as PartKey[]) for (const fm of FORMS[k] ? [0, 1, 2] : [0]) {
+  const out: string[] = []; for (const k of Object.keys(PART) as PartKey[]) for (const fm of formsOf(k)) {
     const key = fm ? k + fm : k, N = 1000, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d')!, old = FIT[key]; FIT[key] = [1, 0, 0]; c.translate(N / 2, N / 2); icon(c, k, 400, 0.6, fm); if (old) FIT[key] = old; else delete FIT[key];
     const d = c.getImageData(0, 0, N, N).data; let a = N, b = 0, e = N, f = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 50) { a = min(a, x); b = max(b, x); e = min(e, y); f = max(f, y); }
     const z = 400 / max(b - a, f - e); out.push(`${key}: [${z.toFixed(2)}, ${(-((a + b) / 2 - N / 2) / 400 * z).toFixed(3)}, ${(-((e + f) / 2 - N / 2) / 400 * z).toFixed(3)}]`);
