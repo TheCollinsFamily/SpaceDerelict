@@ -452,7 +452,11 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
 
 /* Round 96 (R94d, the round 94 critic: "Big moments are drawn too faintly. The 'is dead' headline ... [is] low-contrast grey over the water and easy to miss"):
    the giant's death is the first big moment of a sea. Same words and size; warm gold on a dark halo, a short bright flash as it lands, held longer. */
-#banner.kill b { color: #ffd98a; text-shadow: 0 0 22px rgba(0, 0, 0, .95), 0 0 8px #000, 0 2px 3px #000; }
-#banner.kill span { color: #f3ead6; text-shadow: 0 0 12px #000, 0 1px 3px #000; }
-#banner.kill.go { animation: kill 6s; }
+#banner b, #banner.kill b { color: #ffd98a; text-shadow: 0 0 22px rgba(0, 0, 0, .95), 0 0 8px #000, 0 2px 3px #000; }
+#banner span, #banner.kill span { color: #f3ead6; text-shadow: 0 0 12px #000, 0 1px 3px #000; }
+#banner.go:not(.terror), #banner.kill.go { animation: kill 6s; }
 @keyframes kill { 0% { opacity: 0; filter: brightness(2.4); } 5% { opacity: 1; filter: brightness(2.4); } 14% { filter: brightness(1); } 82% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Round 99 (R98a, the round 98 critic: "The banner that teaches the game's core idea, 'The sea answers you ...', is pale grey on bright water and almost unreadable"):
+   round 96's gold, halo, flash and hold are now every banner's (the rules above), not the giant's death alone; a warning keeps its red, now on the halo; the terror's own look is kept. */
+#banner.bad b { color: #ff9a7c; }
