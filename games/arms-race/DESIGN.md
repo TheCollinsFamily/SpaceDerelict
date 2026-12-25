@@ -678,3 +678,7 @@ A line in the cell stage never starts over another: DeepView.tell queues it whil
 ## Round 77: a line that counts is never out of date (2026-12-24)
 
 DeepView.tell takes stale: () => boolean. A line out of date when it is asked, when its wait ends, or after a split holds it, is never shown. One that goes out of date while up leaves in 0.3 s. The purple line uses it (deep.purples !== e.n). Any new line in the cell stage that names a count should pass one.
+
+## Round 78: what an organelle does comes first, and is never cut off (2026-12-24)
+
+The division screen's caption box keeps one size (Dec 23, so hovering moves nothing). Pointing at an organelle shows its name, then what the next level does in play (gold), then what it is. The box is 6.4rem tall, in rem so its size never follows its words. fitSay() sets all its words smaller together (the name is in em), down to 0.78rem, until they fit. tools/fitjump78.cjs measures column moves and cut-off text at both sizes.

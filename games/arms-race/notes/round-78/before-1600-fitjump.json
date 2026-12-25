@@ -1,0 +1,519 @@
+{
+ "size": "1600x900",
+ "forced": true,
+ "rest": {
+  "L": {
+   "x": 180,
+   "y": 292,
+   "w": 364,
+   "h": 350
+  },
+  "R": {
+   "x": 1056,
+   "y": 334,
+   "w": 364,
+   "h": 266
+  },
+  "cell": {
+   "x": 570,
+   "y": 199,
+   "w": 460,
+   "h": 460
+  },
+  "say": {
+   "x": 570,
+   "y": 668,
+   "w": 460,
+   "h": 67
+  },
+  "text": "Click an organelle to grow it.",
+  "clip": 0
+ },
+ "worst": {
+  "what": "the cell",
+  "moved": 0
+ },
+ "rows": [
+  {
+   "what": "the cell",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 292,
+    "w": 364,
+    "h": 350
+   },
+   "R": {
+    "x": 1056,
+    "y": 334,
+    "w": 364,
+    "h": 266
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Nucleus The nucleus holds your genes: the plans for everything the cell makes. Next: Room for one more part: more genes kept ready."
+  },
+  {
+   "what": "organelle nucleus",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 292,
+    "w": 364,
+    "h": 350
+   },
+   "R": {
+    "x": 1056,
+    "y": 334,
+    "w": 364,
+    "h": 266
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Nucleus The nucleus holds your genes: the plans for everything the cell makes. Next: Room for one more part: more genes kept ready."
+  },
+  {
+   "what": "organelle ribo",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 292,
+    "w": 364,
+    "h": 350
+   },
+   "R": {
+    "x": 1056,
+    "y": 334,
+    "w": 364,
+    "h": 266
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Ribosomes Ribosomes read the genes and build proteins: they are the cell's builders and its repair crew. Next: More of them: you mend by yourself, slowly."
+  },
+  {
+   "what": "organelle er",
+   "moved": 0,
+   "clip": 16,
+   "L": {
+    "x": 180,
+    "y": 292,
+    "w": 364,
+    "h": 350
+   },
+   "R": {
+    "x": 1056,
+    "y": 334,
+    "w": 364,
+    "h": 266
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Endoplasmic reticulum The ER is a maze of folded membrane round the nucleus: the rough part makes proteins and new membrane, the smooth part breaks down poisons. Next: Stings, nibbles and poisons hurt you a fifth less."
+  },
+  {
+   "what": "organelle golgi",
+   "moved": 0,
+   "clip": 13,
+   "L": {
+    "x": 180,
+    "y": 292,
+    "w": 364,
+    "h": 350
+   },
+   "R": {
+    "x": 1056,
+    "y": 334,
+    "w": 364,
+    "h": 266
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Golgi body The Golgi body packs what the cell makes into little bags and ships them where they are needed. Next: Darts and spring threads reload faster, and new membrane reaches your skin: one more life."
+  },
+  {
+   "what": "organelle lyso",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 292,
+    "w": 364,
+    "h": 350
+   },
+   "R": {
+    "x": 1056,
+    "y": 334,
+    "w": 364,
+    "h": 266
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Lysosomes Lysosomes are bags of digesting juice: they join your food vacuoles and break the meal down. Next: Meals digest 40% faster."
+  },
+  {
+   "what": "organelle perox",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 292,
+    "w": 364,
+    "h": 350
+   },
+   "R": {
+    "x": 1056,
+    "y": 334,
+    "w": 364,
+    "h": 266
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Peroxisomes Peroxisomes burn fats, and break down hydrogen peroxide, a poison the cell makes itself. Next: Fat feeds you a quarter more, and heals you more."
+  },
+  {
+   "what": "organelle centri",
+   "moved": 0,
+   "clip": 34,
+   "L": {
+    "x": 180,
+    "y": 292,
+    "w": 364,
+    "h": 350
+   },
+   "R": {
+    "x": 1056,
+    "y": 334,
+    "w": 364,
+    "h": 266
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Centrioles Centrioles are little bundles of tubes: they pull the copied genes apart when you divide, and every whip and cilium grows from one. Next: A pair of them: one whip can grow from a basal body, and you turn a little faster."
+  },
+  {
+   "what": "organelle mito",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 292,
+    "w": 364,
+    "h": 350
+   },
+   "R": {
+    "x": 1056,
+    "y": 334,
+    "w": 364,
+    "h": 266
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Mitochondria Mitochondria burn food with oxygen to make the cell's energy. Next: Two of them: faster, and your breath comes back sooner."
+  },
+  {
+   "what": "organelle chloro",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 292,
+    "w": 364,
+    "h": 350
+   },
+   "R": {
+    "x": 1056,
+    "y": 334,
+    "w": 364,
+    "h": 266
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Chloroplasts Chloroplasts catch sunlight and turn it into food. Next: You feed on light."
+  },
+  {
+   "what": "part chip 1",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 334,
+    "w": 364,
+    "h": 267
+   },
+   "R": {
+    "x": 1056,
+    "y": 368,
+    "w": 364,
+    "h": 197
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "An eyespot You sense big hunters coming from off screen, and which way they are. An eyespot or taste, not both. In the animal: compound eye. Genes from Euglenas."
+  },
+  {
+   "what": "part chip 2",
+   "moved": 0,
+   "clip": 16,
+   "L": {
+    "x": 180,
+    "y": 334,
+    "w": 364,
+    "h": 267
+   },
+   "R": {
+    "x": 1056,
+    "y": 368,
+    "w": 364,
+    "h": 197
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "A cell wall A hard wall outside your skin: bites on you do half, but it is heavy and you cannot stretch round big prey. A wall or false feet, not both. In the animal: sclerite plate. Genes from Forams."
+  },
+  {
+   "what": "part chip 3",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 334,
+    "w": 364,
+    "h": 267
+   },
+   "R": {
+    "x": 1056,
+    "y": 368,
+    "w": 364,
+    "h": 197
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Click a part to put it on or take it off."
+  },
+  {
+   "what": "part chip 4",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 334,
+    "w": 364,
+    "h": 267
+   },
+   "R": {
+    "x": 1056,
+    "y": 368,
+    "w": 364,
+    "h": 197
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Click a part to put it on or take it off."
+  },
+  {
+   "what": "part chip 5",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 334,
+    "w": 364,
+    "h": 267
+   },
+   "R": {
+    "x": 1056,
+    "y": 368,
+    "w": 364,
+    "h": 197
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Click a part to put it on or take it off."
+  },
+  {
+   "what": "part chip 6",
+   "moved": 0,
+   "clip": 0,
+   "L": {
+    "x": 180,
+    "y": 334,
+    "w": 364,
+    "h": 267
+   },
+   "R": {
+    "x": 1056,
+    "y": 368,
+    "w": 364,
+    "h": 197
+   },
+   "cell": {
+    "x": 570,
+    "y": 199,
+    "w": 460,
+    "h": 460
+   },
+   "say": {
+    "x": 570,
+    "y": 668,
+    "w": 460,
+    "h": 67
+   },
+   "text": "Click a part to put it on or take it off."
+  }
+ ],
+ "errors": []
+}
