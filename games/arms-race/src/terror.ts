@@ -22,7 +22,9 @@ export const TROPHY: Record<TerrorKey, PartKey> = { pass: 'sieve', maw: 'maw', a
 export const HOW: Record<TerrorKey, string> = { pass: 'Or ride on its back until it lets you go.', maw: 'Or bite its lip as it sinks back, three times.', arms: 'Or bite them as they draw back, three times.', stare: 'Or blind it as its eyes open: a shock or a cloud of ink.', chase: 'Or turn, and meet its mouth at a dash with a weapon in front, three times.' };
 export const BEATEN: Record<TerrorKey, number> = { pass: 5, maw: 3, arms: 3, stare: 2, chase: 3 };
 
-const { abs, atan2, cos, hypot, max, min, random, sin, PI } = Math, TOP = -1500, FLOOR = 1500;
+const { abs, atan2, cos, hypot, max, min, sin, PI } = Math
+/** T110 (round 111): read Math.random at each call, not a copy taken at load, so a seed set later (tests, tools/tick86.cjs) reaches the sim */
+const random = () => Math.random(), TOP = -1500, FLOOR = 1500;
 /** How long the passing one is, how far off its mouth is felt, and how wide the two that strike are. */
 export const LONG = 3000, PULL = 820, WIDE = { maw: 185, arms: 165 }, GRACE = 0.6, STILL = 75;
 const MOUTH = { u: 0.17, v: 0.1 }, SHORE = 7, clamp = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v;

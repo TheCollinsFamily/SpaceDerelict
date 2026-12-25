@@ -21,7 +21,9 @@ import { COND, CondKey, CONDS, DEAL, FeatKey, From, ladderRun, MUT, MutKey, PACE
 export type { Placed };
 
 export const VIEW_H = 900, TOP = -1500, FLOOR = 1500, RANGE = 1900;
-const { PI, sin, cos, hypot, abs, min, max, atan2, random, floor, pow, sign } = Math;
+const { PI, sin, cos, hypot, abs, min, max, atan2, floor, pow, sign } = Math;
+/** T110 (round 111): read Math.random at each call, not a copy taken at load, so a seed set later (tests, tools/tick86.cjs) reaches the sim */
+const random = () => Math.random();
 export const clamp = (v: number, a: number, b: number) => max(a, min(b, v));
 const rnd = (a: number, b: number) => a + random() * (b - a);
 const pick = <T,>(a: readonly T[]): T => a[floor(random() * a.length)];

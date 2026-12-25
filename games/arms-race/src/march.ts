@@ -11,7 +11,9 @@ import { FLOOR, type Npc, type Sim } from './sim';
 export interface Line { id: number; d: 1 | -1; /** Until when the scattered ones run. */ until: number; /** Until when they feel their way back. */ regroup: number }
 const SPECIES = 'ampyx', LONGEST = 20, SCATTER = 2.2, FIND = 5;
 let ids = 0;
-const { abs, hypot, max, min, random, sign, PI } = Math, rnd = (a: number, b: number) => a + random() * (b - a);
+const { abs, hypot, max, min, sign, PI } = Math
+/** T110 (round 111): read Math.random at each call, not a copy taken at load, so a seed set later (tests, tools/tick86.cjs) reaches the sim */
+const random = () => Math.random(), rnd = (a: number, b: number) => a + random() * (b - a);
 
 /** The living members of a line, front first. */
 export const members = (s: Sim, l: Line) => s.npcs.filter((n) => n.line === l && n.hp > 0).sort((p, q) => (q.x - p.x) * l.d);

@@ -7,7 +7,9 @@ import { Arm, armOf, ACTIVE, Bond, BondStat, BONDS, Slot, STRIKES } from './arms
 import { MutKey } from './run';
 import { angDiff, Body, FLOOR, Genome, live, Npc, Placed, Sim, TOP } from './sim';
 
-const { cos, sin, hypot, abs, min, max, atan2, random, PI } = Math;
+const { cos, sin, hypot, abs, min, max, atan2, PI } = Math;
+/** T110 (round 111): read Math.random at each call, not a copy taken at load, so a seed set later (tests, tools/tick86.cjs) reaches the sim */
+const random = () => Math.random();
 const clamp = (v: number, a: number, b: number) => max(a, min(b, v));
 
 /** A dart or a bubble on its way. */
