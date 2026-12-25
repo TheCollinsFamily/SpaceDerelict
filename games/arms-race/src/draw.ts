@@ -468,10 +468,10 @@ export class Scene {
   /** Round 70 (the critic: "the game keeps writing on top of itself ... '+1.4' floating numbers, 'not food for you' labels ... stack over the
    *  animal and over each other"): a number lands on one already rising near it and they become one sum; the same words within reach are
    *  not written twice; and nothing floats up while you outgrow a sea (its banner and your sizes are the words then). */
-  text(x: number, y: number, text: string, color: string) { if ((this.sea?.crossT ?? 0) > 0) return; const n = /^\+(\d+(?:\.\d+)?)$/.exec(text);
+  text(x: number, y: number, text: string, color: string) { if ((this.sea?.crossT ?? 0) > 0) return; const n = /^\+(\d+(?:\.\d+)?)( eaten)?$/.exec(text); /* round 105 (R102b): '+2 eaten' merges as '+2' did */
     /* round 78a: a word never lands on your own animal: one that would is set just above it, and no more than two words stay near it */ const me = this.sea?.me; if (me && this.sea!.deadT <= 0) { const m = me.spine[5], r = me.len * 0.55 + 16; if (Math.hypot(x - m.x, y - m.y) < r) y = m.y - r - 6; const near = this.fx.filter((f) => f.kind === 'text' && f.t < f.max && Math.hypot(f.x - m.x, f.y - m.y) < r + 160); if (near.length >= 2) near.sort((a, b) => b.t - a.t)[0].t = near[0].max; }
-    for (const f of this.fx) { if (f.kind !== 'text' || f.t > f.max * 0.7 || Math.hypot(f.x - x, f.y - y) > (n ? 90 : 220)) continue; const m = n && /^\+(\d+(?:\.\d+)?)$/.exec(f.text ?? '');
-      if (m) { const v = +m[1] + +n![1]; f.text = '+' + (v >= 10 ? Math.round(v) : v.toFixed(1)); f.t = Math.min(f.t, 0.25); return; } if (!n && f.text === text) return; }
+    for (const f of this.fx) { if (f.kind !== 'text' || f.t > f.max * 0.7 || Math.hypot(f.x - x, f.y - y) > (n ? 90 : 220)) continue; const m = n && /^\+(\d+(?:\.\d+)?)( eaten)?$/.exec(f.text ?? '');
+      if (m) { const v = +m[1] + +n![1]; f.text = '+' + (v >= 10 ? Math.round(v) : +v.toFixed(1)) + (n![2] ?? ''); /* round 105: '+4', never '+4.0' */ f.t = Math.min(f.t, 0.25); return; } if (!n && f.text === text) return; }
     /* different words that would land on each other stack, one line above */ for (let i = 0; i < 2 /* round 71: two lines at most, so a word stays by the thing it is about */ && this.fx.some((f) => f.kind === 'text' && Math.abs(f.x - x) < 110 && Math.abs(f.y - y) < 20); i++) y -= 22;
     this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: 1.1, color, kind: 'text', text }); }
 

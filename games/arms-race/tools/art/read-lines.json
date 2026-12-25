@@ -1004,6 +1004,16 @@
   "from": "src",
   "spoken": "Aegirocassis strained the water like a whale, and was two meters long."
  },
+ "after a mate, you keep all *": {
+  "say": "after a mate, you keep all *",
+  "from": "pattern",
+  "spoken": "After a mate, you keep them all."
+ },
+ "after a mate, you keep the other *": {
+  "say": "after a mate, you keep the other *",
+  "from": "pattern",
+  "spoken": "After a mate, you keep the other one."
+ },
  "again and again in these years the deep water went bad and the trilobites died back": {
   "say": "Again and again in these years the deep water went bad and the trilobites died back.",
   "from": "src",
@@ -7623,16 +7633,6 @@
   "say": "You heal faster.",
   "from": "src",
   "spoken": "You heal faster."
- },
- "you keep all *, safe": {
-  "say": "you keep all *, safe",
-  "from": "pattern",
-  "spoken": "You keep them all, safe."
- },
- "you keep the other *, safe": {
-  "say": "you keep the other *, safe",
-  "from": "pattern",
-  "spoken": "You keep the others, safe."
  },
  "you lived through it": {
   "say": "You lived through it",
