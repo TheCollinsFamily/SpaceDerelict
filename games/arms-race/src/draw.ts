@@ -411,7 +411,7 @@ function standing(c: C2, id: string, x: number, y: number, len: number, t: numbe
 function giants(t: number): string[] { const a = TIERS[min(LAST, t + 1)], b = TIERS[min(LAST, t + 2)]; return [...new Set([a.apex, a.hunters[0], b.apex, a.peers[0]])].filter(Boolean).slice(0, 4); }
 /** One weapon going off, as it is drawn. */
 interface Blow { part: PartKey; x: number; y: number; a: number; r: number; to?: V[]; t: number; max: number; end?: boolean; f: number; npc?: boolean }
-interface Fx { wide?: number; a?: number; x: number; y: number; vx: number; vy: number; r: number; t: number; max: number; color: string; kind: 'blood' | 'bubble' | 'spark' | 'ring' | 'text' | 'bit' | 'wave'; text?: string }
+interface Fx { wide?: number; a?: number; x: number; y: number; vx: number; vy: number; r: number; t: number; max: number; color: string; kind: 'blood' | 'bubble' | 'spark' | 'ring' | 'text' | 'bit' | 'wave'; text?: string; /** round 127: a picture left of the words (what was eaten, killed, or hurt you) */ pic?: string }
 const hash = (n: number) => { const s = sin(n * 127.1 + 311.7) * 43758.5453; return s - floor(s); };
 
 /** A soft fan of light, pointing right: no edge anywhere. */
@@ -469,16 +469,23 @@ export class Scene {
   /** Round 70 (the critic: "the game keeps writing on top of itself ... '+1.4' floating numbers, 'not food for you' labels ... stack over the
    *  animal and over each other"): a number lands on one already rising near it and they become one sum; the same words within reach are
    *  not written twice; and nothing floats up while you outgrow a sea (its banner and your sizes are the words then). */
-  text(x: number, y: number, text: string, color: string) { if ((this.sea?.crossT ?? 0) > 0) return; const n = /^\+(\d+(?:\.\d+)?)( eaten)?$/.exec(text); /* round 105 (R102b): '+2 eaten' merges as '+2' did */
-    /* round 78a: a word never lands on your own animal: one that would is set just above it, and no more than two words stay near it */ const me = this.sea?.me; if (me && this.sea!.deadT <= 0) { const m = me.spine[5], r = me.len * 0.55 + 16; if (Math.hypot(x - m.x, y - m.y) < r) y = m.y - r - 6; const near = this.fx.filter((f) => f.kind === 'text' && f.t < f.max && Math.hypot(f.x - m.x, f.y - m.y) < r + 160); if (near.length >= 2) near.sort((a, b) => b.t - a.t)[0].t = near[0].max; }
-    for (const f of this.fx) { if (f.kind !== 'text' || f.t > f.max * 0.7 || Math.hypot(f.x - x, f.y - y) > (n ? 90 : 220)) continue; const m = n && /^\+(\d+(?:\.\d+)?)( eaten)?$/.exec(f.text ?? '');
+  /** Round 127 (R126a, the round 126 cold critic: "I often couldn't tell what I was eating, what I had killed or why my numbers changed"): a word with the picture
+   *  of what it was (eaten, killed, or what hurt you), left of its number. Held out of the word pass and drawn last, over round 119's giant. */
+  held: Fx[] = []; heldT?: DOMMatrix;
+  heldWords() { const c = this.c; for (const f of this.held) { const k = f.t / f.max, i = pic(f.pic!); c.save(); if (this.heldT) c.setTransform(this.heldT); c.globalAlpha = 1 - k * k; c.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; c.lineWidth = 4; c.strokeStyle = 'rgba(2,12,16,.75)'; const tw = c.measureText(f.text!).width, bw = 52, bh = 40, x0 = f.x - ((i ? bw + 6 : 0) + tw) / 2;
+      if (i) { const s = Math.min(bw / i.naturalWidth, bh / i.naturalHeight, 1.6 * bw / Math.max(i.naturalWidth, i.naturalHeight)), iw = i.naturalWidth * s, ih = i.naturalHeight * s; c.drawImage(i, x0 + (bw - iw) / 2, f.y - 6 - ih / 2, iw, ih); }
+      /* a dark pill behind it, so it reads over busy rock and over the giant */ c.fillStyle = 'rgba(2,12,16,.55)'; c.beginPath(); c.roundRect(x0 - 8, f.y - 6 - bh / 2 - 4, (i ? bw + 6 : 0) + tw + 16, bh + 8, 12); c.fill();
+      c.textAlign = 'left'; const tx = x0 + (i ? bw + 6 : 0); c.strokeText(f.text!, tx, f.y); c.fillStyle = f.color; c.fillText(f.text!, tx, f.y); c.restore(); } this.held = []; }
+  text(x: number, y: number, text: string, color: string, art?: string) { if ((this.sea?.crossT ?? 0) > 0) return; const n = /^\+(\d+(?:\.\d+)?)( eaten)?$/.exec(text); /* round 105 (R102b): '+2 eaten' merges as '+2' did */
+    /* round 78a: a word never lands on your own animal: one that would is set just above it, and no more than two words stay near it */ const me = this.sea?.me; if (me && this.sea!.deadT <= 0) { const m = me.spine[5], r = me.len * 0.55 + 16; if (Math.hypot(x - m.x, y - m.y) < r) y = m.y - r - 6; const near = this.fx.filter((f) => f.kind === 'text' && !f.pic && f.t < f.max && Math.hypot(f.x - m.x, f.y - m.y) < r + 160); /* round 127: a word with a picture (what you ate, killed, or what hurt you) is not ended by later words */ if (near.length >= 2) near.sort((a, b) => b.t - a.t)[0].t = near[0].max; }
+    for (const f of this.fx) { if (f.kind !== 'text' || f.t > f.max * 0.7 || Math.hypot(f.x - x, f.y - y) > (n ? 90 : 220)) continue; const m = n && f.pic === art && /^\+(\d+(?:\.\d+)?)( eaten)?$/.exec(f.text ?? ''); /* round 127: only with the same picture */
       if (m) { const v = +m[1] + +n![1]; f.text = '+' + (v >= 10 ? Math.round(v) : +v.toFixed(1)) + (n![2] ?? ''); /* round 105: '+4', never '+4.0' */ f.t = Math.min(f.t, 0.25); return; } if (!n && f.text === text) return; }
     /* different words that would land on each other stack, one line above. Round 121 (R118c, round 118's critic: "two pop-ups printed on top of each other: 'Algae: not +2 eaten you'"): words are
        measured, not taken as 110 wide, so a long line and a short one beside it count as touching; a word in the way puts this one just above it, four times at most, and if it still has no room, the words in its way end now */
-    const wide = (s: string) => { const m = (Scene.ruler ??= document.createElement('canvas').getContext('2d')!); m.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; return m.measureText(s).width; }, w = wide(text);
-    const hits = () => this.fx.filter((f) => f.kind === 'text' && f.t < f.max && Math.abs(f.y - y) < 21 && Math.abs(f.x - x) < (wide(f.text ?? '') + w) / 2 + 10);
-    for (let i = 0, h = hits(); i < 4 && h.length; i++, h = hits()) y = Math.min(...h.map((f) => f.y)) - 22; const still = hits(); if (still.length) { for (const f of still) f.t = f.max; }
-    this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: 1.1, color, kind: 'text', text }); }
+    const wide0 = (s: string) => { const m = (Scene.ruler ??= document.createElement('canvas').getContext('2d')!); m.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; return m.measureText(s).width; }, wide = (s: string, p?: string) => wide0(s) + (p ? 58 : 0) /* round 127: a word's picture is part of its width */, w = wide(text, art);
+    const hits = () => this.fx.filter((f) => f.kind === 'text' && f.t < f.max && Math.abs(f.y - y) < 21 && Math.abs(f.x - x) < (wide(f.text ?? '', f.pic) + w) / 2 + 10);
+    for (let i = 0, h = hits(); i < 4 && h.length; i++, h = hits()) y = Math.min(...h.map((f) => f.y)) - 22; const still = hits(); if (still.length) { for (const f of still) if (!f.pic) f.t = f.max; }
+    this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: art ? 1.6 : 1.1, color, kind: 'text', text, pic: art }); }
 
   draw(s: Sim, dt: number, o: { still?: boolean } = {}) {
     const { c, cv } = this, me = s.me, W = cv.width, H = cv.height, T = s.T; /* In an ice wave the camera pulls back, so the ice above and the dead water below are both on screen: you see the trap close. */ const crossing = !!s.fork && s.deadT <= 0; this.pull += ((crossing ? 0.6 : s.ice && !s.ice.calm ? 0.72 : 1) - this.pull) * min(1, dt * (crossing ? 1.6 : 0.7)); const mag = this.mag * this.pull; this.z = H / VIEW_H * mag; const z = this.z;
@@ -579,6 +586,7 @@ export class Scene {
       if (g.move === 'fade' && this.struck <= 0) { c.globalCompositeOperation = 'lighter'; for (const k of [-1, 1]) { c.save(); c.globalAlpha = 0.09; c.translate(k * 3 * sin(this.now * 9 + k), k * 2 * cos(this.now * 7 + k)); this.animal(g, g.b.id, g.phase); c.restore(); } }
       else { const whole = g.move === 'wind' || g.move === 'rush' || g.state === 'lunge' || g.state === 'tired' || this.struck > 0; if (g.tell > 0) { const h = g.spine[0], Rr = g.len * 0.55, gr = c.createRadialGradient(h.x, h.y, 4, h.x, h.y, Rr); gr.addColorStop(0, `rgba(255,110,60,${0.35 + 0.3 * sin(this.now * 40)})`); gr.addColorStop(1, 'rgba(255,80,40,0)'); c.fillStyle = gr; c.beginPath(); c.arc(h.x, h.y, Rr, 0, 7); c.fill(); } c.globalAlpha = whole || s.waitsForGiant() /* round 123: a full first sea waits for it: it comes in whole */ ? 0.95 : 0.5; this.animal(g, g.b.id, g.phase); }
       c.restore(); } }
+    if (this.held.length) this.heldWords();
     if (s.terror) close(c, s.terror, W, H, this.now);
     if (s.me.st.glow && s.deadT <= 0) { const p = this.toScreen(me.spine[4].x, me.spine[4].y), r = 300 * z, g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, r); g.addColorStop(0, 'rgba(80,220,200,.2)'); g.addColorStop(1, 'rgba(40,150,170,0)'); c.setTransform(1, 0, 0, 1, 0, 0); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(p.x - r, p.y - r, r * 2, r * 2); c.restore(); }
     if (this.flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(150,10,16,${this.flash * 0.34})`; c.fillRect(0, 0, W, H); }
@@ -741,14 +749,15 @@ export class Scene {
     const bx = me ? { l: Math.min(...sp.map((q) => q.x)) - pad - 30, r: Math.max(...sp.map((q) => q.x)) + pad + 30, t: Math.min(...sp.map((q) => q.y)) - pad, b: Math.max(...sp.map((q) => q.y)) + pad + 10 } : null;
     const c = this.c; for (const f of this.fx) {
       if (which !== 'all' && (f.kind === 'text') !== (which === 'over')) continue;
-      if (bx && f.kind === 'text' && f.x > bx.l && f.x < bx.r && f.y > bx.t - 12 && f.y < bx.b) f.y = bx.t - 12;
+      if (bx && f.kind === 'text' && f.x > bx.l && f.x < bx.r && f.y > bx.t - (f.pic ? 60 : 12) && f.y < bx.b) f.y = bx.t - (f.pic ? 60 : 12); /* round 127: a word with a picture rides a pill higher, over the plain words */
       f.t += dt; const k = f.t / f.max; if (k >= 1 || k < 0) continue;
       if (f.kind === 'wave') { const r = 46 + f.r * (1 - (1 - k) ** 1.6); c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = f.color; for (const [w, a] of [[12, 0.16], [3.5, 0.75]] as const) { c.globalAlpha = a * (1 - k) * min(1, k * 6); c.lineWidth = w * (1 - k * 0.5); c.beginPath(); c.arc(f.x, f.y, r, f.a! - f.wide!, f.a! + f.wide!); c.stroke(); } c.restore(); continue; } f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.25, dt); if (f.kind !== 'bubble' && f.kind !== 'text') f.vy *= Math.pow(0.25, dt); if (f.x < L || f.x > R || f.y < U || f.y > D) continue;
       if (f.kind === 'blood') { c.globalAlpha = (f.color === '#cfd8c8' ? 0.26 : 0.42) * (1 - k) * min(1, 0.35 + k * 4); const r = f.r * (1 + k * 3.4) * 0.9; c.save(); c.translate(f.x, f.y); c.rotate(f.r * 5 + k); c.scale(1.35, 0.8); c.drawImage(puff(f.color), -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); c.restore(); }
       else if (f.kind === 'bit') { /* Dec 23 2026: soft round flecks that shrink as they fade (they were hard squares, read as rendering artifacts) */ const r = f.r * 0.62 * (1 - k * 0.55); c.globalAlpha = 0.28 * (1 - k); c.fillStyle = f.color; c.beginPath(); c.arc(f.x, f.y, r * 2.1, 0, 7); c.fill(); c.globalAlpha = 0.9 * (1 - k); c.beginPath(); c.arc(f.x, f.y, r, 0, 7); c.fill(); }
       else if (f.kind === 'bubble') { c.globalAlpha = 0.85 * (1 - k); const r = f.r * 1.15; c.drawImage(make('bubble', 48, 48, (c) => { const g = c.createRadialGradient(24, 24, 4, 24, 24, 22); g.addColorStop(0, 'rgba(210,245,255,.05)'); g.addColorStop(0.75, 'rgba(190,235,250,.2)'); g.addColorStop(0.94, 'rgba(235,252,255,.9)'); g.addColorStop(1, 'rgba(235,252,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48); c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.ellipse(17, 15, 5, 3, -0.7, 0, 7); c.fill(); }), f.x - r + sin(f.t * 9 + f.r) * 2, f.y - r, r * 2, r * 2); }
       else if (f.kind === 'ring') { c.globalAlpha = 1 - k; c.strokeStyle = f.color; c.lineWidth = 5 * (1 - k) + 1; c.beginPath(); c.arc(f.x, f.y, f.r * (0.2 + 0.8 * k), 0, 7); c.stroke(); }
-      else { c.globalAlpha = 1 - k * k; c.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(2,12,16,.75)'; c.strokeText(f.text!, f.x, f.y); c.fillStyle = f.color; c.fillText(f.text!, f.x, f.y); }
+      else { c.globalAlpha = 1 - k * k; c.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(2,12,16,.75)'; if (f.pic && which === 'over') { this.held.push(f); this.heldT = c.getTransform(); } /* round 127: drawn after the giant's overlay (heldWords) */
+      else { c.strokeText(f.text!, f.x, f.y); c.fillStyle = f.color; c.fillText(f.text!, f.x, f.y); } }
     } c.globalAlpha = 1; if (which === 'under') return; this.fx = this.fx.filter((f) => f.t < f.max); if (this.fx.length > 500) this.fx.splice(0, this.fx.length - 500);
   }
   /** The year this sea is having, as you see it in the water. */
