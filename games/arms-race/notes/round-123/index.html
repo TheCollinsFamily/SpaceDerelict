@@ -1,0 +1,111 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 123: a full sea shows why it waits</title><style>
+body{background:#0c1a1e;color:#dfe9e6;font:16px/1.5 Georgia,serif;max-width:1240px;margin:28px auto;padding:0 20px}h1{font-weight:400;font-size:30px}h2{font-weight:400;border-bottom:1px solid #2c4a50;padding-bottom:4px;margin-top:40px}h3{color:#f0c060;font-weight:400;margin:22px 0 6px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}figure{margin:0}img{max-width:100%;border:1px solid #2c4a50}figcaption{font-size:14px;color:#a9bcb8}.note{background:#13282d;border-left:3px solid #f0c060;padding:10px 14px}.warn{background:#2d1c13;border-left:3px solid #ff9a7c;padding:10px 14px}pre{white-space:pre-wrap;background:#10211f;padding:14px;font:13px/1.5 Consolas,monospace;border:1px solid #2c4a50}</style></head><body>
+<h1>Round 123 (R122f): a full first sea shows why it waits, and the giant finishes its strikes</h1>
+<p class="note">Before is round 122 (e3d4d6c9); after is this round. 1280 × 800. No AI reader or person has judged this round. No new words. Sound not heard here.</p>
+<h2>First: the bot run that died in round 122</h2>
+<p>Round 122's measure had one death in ten unseeded after runs. To see whether round 122's full-speed giant kills, I ran the bot through 20 <b>seeded</b> first seas (seeds 1 to 20, the seed set as <code>tests/seed.test.ts</code> does) on round 121's sim and on round 122's.</p>
+<ul><li><b>Natural play:</b> identical, seed for seed. 0 deaths of 20 on both. In every run the giant went for the bot (14 to 31 s) before the sea was 70% eaten, so round 122's code never switched on. That also clears the death in round 122's run 0: there the giant went for the bot at 14.3 s and the sea filled at 50.6 s, so round 122's code was off the whole run. That death came from the game as it was before.</li>
+<li><b>Forced, the critic's case</b> (the eaten count set to 72% the moment the giant appears, so round 122's chase switches on): 0 deaths of 20 on both. Giant damage across the 20 runs was 2.4 health before and 11.8 with round 122 (one run at most 2.4 of 6).</li></ul>
+<p>So round 122's giant hurts more but didn't kill in 40 seeded runs (20 natural, 20 forced; the round run repeated the same seeds). Nothing to fix there. The round run repeats both on rounds 122 and 123:</p>
+<pre>before natural seed 1 full 36.2 met 14.7 left 36.2 deaths 0 giant-damage 3.6
+before natural seed 2 full 52.7 met 16.6 left 52.7 deaths 0 giant-damage 0.0
+before natural seed 3 full 36.2 met 17.7 left 36.2 deaths 0 giant-damage 0.0
+before natural seed 4 full 47.6 met 14.6 left 47.6 deaths 0 giant-damage 5.9
+before natural seed 5 full 57.1 met 27.3 left 57.1 deaths 0 giant-damage 0.0
+before natural seed 6 full 39.0 met 18.2 left 39.0 deaths 0 giant-damage 0.0
+before natural seed 7 full 54.2 met 30.3 left 54.2 deaths 0 giant-damage 1.2
+before natural seed 8 full 39.9 met 30.7 left 39.9 deaths 0 giant-damage 1.2
+before natural seed 9 full 53.4 met 27.1 left 53.4 deaths 0 giant-damage 1.2
+before natural seed 10 full 31.7 met 14.4 left 31.7 deaths 0 giant-damage 1.2
+before natural seed 11 full 38.0 met 29.4 left 38.0 deaths 0 giant-damage 0.0
+before natural seed 12 full 58.2 met 17.0 left 58.2 deaths 0 giant-damage 2.4
+before natural seed 13 full 61.1 met 27.5 left 61.1 deaths 0 giant-damage 1.2
+before natural seed 14 full 60.0 met 21.4 left 60.0 deaths 0 giant-damage 1.2
+before natural seed 15 full 37.3 met 21.6 left 37.3 deaths 0 giant-damage 1.2
+before natural seed 16 full 41.8 met 29.7 left 41.8 deaths 0 giant-damage 5.9
+before natural seed 17 full 49.8 met 18.3 left 49.8 deaths 0 giant-damage 1.2
+before natural seed 18 full 36.3 met 23.8 left 36.3 deaths 0 giant-damage 1.2
+before natural seed 19 full 42.9 met 19.6 left 42.9 deaths 0 giant-damage 0.0
+before natural seed 20 full 62.7 met 17.7 left 62.7 deaths 0 giant-damage 3.6
+before natural SUM deaths 0/20 runs; met before leaving 20/20; mean wait after full 0.0 s (max 0.0); giant damage total 32.0
+before forced  seed 1 full 19.1 met 14.1 left 19.1 deaths 0 giant-damage 0.0
+before forced  seed 2 full 28.2 met 17.4 left 28.2 deaths 0 giant-damage 1.2
+before forced  seed 3 full 18.5 met 20.8 left 20.8 deaths 0 giant-damage 1.2
+before forced  seed 4 full 13.2 met 15.8 left 15.8 deaths 0 giant-damage 0.0
+before forced  seed 5 full 22.8 met 27.4 left 27.4 deaths 0 giant-damage 0.0
+before forced  seed 6 full 32.0 met 18.2 left 32.0 deaths 0 giant-damage 2.4
+before forced  seed 7 full 20.4 met 18.2 left 20.4 deaths 0 giant-damage 0.0
+before forced  seed 8 full 14.9 met 25.5 left 25.5 deaths 0 giant-damage 1.2
+before forced  seed 9 full 16.3 met 20.6 left 20.6 deaths 0 giant-damage 0.0
+before forced  seed 10 full 16.1 met 21.2 left 21.2 deaths 0 giant-damage 0.0
+before forced  seed 11 full 14.7 met 19.9 left 19.9 deaths 0 giant-damage 1.2
+before forced  seed 12 full 29.8 met 19.7 left 29.8 deaths 0 giant-damage 1.2
+before forced  seed 13 full 21.8 met 26.5 left 26.5 deaths 0 giant-damage 0.0
+before forced  seed 14 full 15.6 met 19.4 left 19.4 deaths 0 giant-damage 0.0
+before forced  seed 15 full 30.4 met 21.4 left 30.4 deaths 0 giant-damage 1.2
+before forced  seed 16 full 18.6 met 23.5 left 23.5 deaths 0 giant-damage 1.2
+before forced  seed 17 full 35.3 met 20.4 left 35.3 deaths 0 giant-damage 1.2
+before forced  seed 18 full 22.6 met 22.2 left 22.6 deaths 0 giant-damage 0.0
+before forced  seed 19 full 31.6 met 20.9 left 31.6 deaths 0 giant-damage 0.0
+before forced  seed 20 full 22.1 met 17.5 left 22.1 deaths 0 giant-damage 0.0
+before forced  SUM deaths 0/20 runs; met before leaving 20/20; mean wait after full 2.4 s (max 10.6); giant damage total 11.8
+after natural seed 1 full 36.2 met 14.7 left 36.2 deaths 0 giant-damage 3.6
+after natural seed 2 full 52.7 met 16.6 left 52.7 deaths 0 giant-damage 0.0
+after natural seed 3 full 36.2 met 17.7 left 36.2 deaths 0 giant-damage 0.0
+after natural seed 4 full 47.6 met 14.6 left 47.6 deaths 0 giant-damage 5.9
+after natural seed 5 full 57.1 met 27.3 left 57.1 deaths 0 giant-damage 0.0
+after natural seed 6 full 39.0 met 18.2 left 39.0 deaths 0 giant-damage 0.0
+after natural seed 7 full 54.2 met 30.3 left 54.2 deaths 0 giant-damage 1.2
+after natural seed 8 full 39.9 met 30.7 left 39.9 deaths 0 giant-damage 1.2
+after natural seed 9 full 53.4 met 27.1 left 53.4 deaths 0 giant-damage 1.2
+after natural seed 10 full 31.7 met 14.4 left 31.7 deaths 0 giant-damage 1.2
+after natural seed 11 full 38.0 met 29.4 left 38.0 deaths 0 giant-damage 0.0
+after natural seed 12 full 58.2 met 17.0 left 58.2 deaths 0 giant-damage 2.4
+after natural seed 13 full 61.1 met 27.5 left 61.1 deaths 0 giant-damage 1.2
+after natural seed 14 full 60.0 met 21.4 left 60.0 deaths 0 giant-damage 1.2
+after natural seed 15 full 37.3 met 21.6 left 37.3 deaths 0 giant-damage 1.2
+after natural seed 16 full 41.8 met 29.7 left 41.8 deaths 0 giant-damage 5.9
+after natural seed 17 full 49.8 met 18.3 left 49.8 deaths 0 giant-damage 1.2
+after natural seed 18 full 36.3 met 23.8 left 36.3 deaths 0 giant-damage 1.2
+after natural seed 19 full 42.9 met 19.6 left 42.9 deaths 0 giant-damage 0.0
+after natural seed 20 full 62.7 met 17.7 left 62.7 deaths 0 giant-damage 3.6
+after natural SUM deaths 0/20 runs; met before leaving 20/20; mean wait after full 0.0 s (max 0.0); giant damage total 32.0
+after forced  seed 1 full 19.1 met 14.1 left 19.8 deaths 0 giant-damage 0.0
+after forced  seed 2 full 22.5 met 16.4 left 22.5 deaths 0 giant-damage 0.0
+after forced  seed 3 full 21.4 met 23.2 left 24.1 deaths 0 giant-damage 1.2
+after forced  seed 4 full 14.3 met 24.7 left 30.3 deaths 0 giant-damage 1.2
+after forced  seed 5 full 24.0 met 26.8 left 32.4 deaths 0 giant-damage 1.2
+after forced  seed 6 full 21.8 met 19.8 left 25.4 deaths 0 giant-damage 0.0
+after forced  seed 7 full 13.6 met 20.3 left 25.9 deaths 0 giant-damage 1.2
+after forced  seed 8 full 17.4 met 25.7 left 31.3 deaths 0 giant-damage 1.2
+after forced  seed 9 full 11.3 met 16.1 left 21.7 deaths 0 giant-damage 1.2
+after forced  seed 10 full 11.2 met 18.2 left 23.8 deaths 0 giant-damage 0.0
+after forced  seed 11 full 17.4 met 22.6 left 29.9 deaths 0 giant-damage 0.0
+after forced  seed 12 full 18.0 met 15.9 left 21.4 deaths 0 giant-damage 2.4
+after forced  seed 13 full 24.8 met 20.7 left 26.3 deaths 0 giant-damage 1.2
+after forced  seed 14 full 15.9 met 19.7 left 40.8 deaths 0 giant-damage 2.4
+after forced  seed 15 full 24.0 met 21.6 left 27.2 deaths 0 giant-damage 0.0
+after forced  seed 16 full 26.5 met 14.7 left 26.5 deaths 0 giant-damage 0.0
+after forced  seed 17 full 26.2 met 19.2 left 26.2 deaths 0 giant-damage 0.0
+after forced  seed 18 full 21.8 met 25.1 left 25.9 deaths 0 giant-damage 1.6
+after forced  seed 19 full 16.8 met 24.1 left 29.7 deaths 0 giant-damage 0.0
+after forced  seed 20 full 27.1 met 15.8 left 27.1 deaths 0 giant-damage 1.2
+after forced  SUM deaths 0/20 runs; met before leaving 20/20; mean wait after full 7.2 s (max 24.9); giant damage total 15.8</pre>
+<p>(In the probe's own columns, "met" is the giant's first wind-up within 700, its definition from round 122. The rule changed this round; see below.)</p>
+<h2>What changed</h2>
+<ul><li><b>Why it waits, shown, not said.</b> While a full first sea waits for its giant, three things happen. The "Eaten in this sea" bar turns the giant's red and pulses. The giant's own bar comes up at the top even before you've seen it, with its existing lines, including "Out of sight, to your left". The red arrow at the screen's edge points to it. And it comes in drawn whole over the dark (round 119 drew it at half strength while closing in). No new words. <code>waitsForGiant()</code> in <code>src/sim.ts</code>; <code>src/main.ts</code> (the bar, the arrow, <code>body.waiting</code>); <code>src/draw.ts</code>; <code>public/style.css</code>.</li>
+<li><b>The strikes land.</b> "The giant has gone for you" now means it has struck and is spent within 700 ("Spent. Bite now."), not that it has wound up. So the next-seas screen comes after its run of strikes, not in the middle. A first try counted its first bite as the end; the probe showed the screen still opening on its later strikes, so that was dropped. The 25 s cap stays.</li></ul>
+<p class="warn">Costs, plainly. The full sea now waits longer: in the forced bot runs, 7.2 s on average after it filled (2.4 s in round 122), and one run hit the 25 s cap. And the player takes more of the giant: in the live run below, health 2 / 6 when the screen opened, against 3.2 before. The red eaten bar could be read as "bad" rather than "the giant is coming"; no reader has judged that.</p>
+<h2>Live: from the sea filling to the next-seas screen</h2>
+<p class="note"><b>Set by hand (round 122's live setup):</b> round 94's save (the first sea after the mate, the giant Protohertzina alive), species cards off, and the giant put 1,500 units to the worm's left, calm, with no prey picked. The sea's eaten count was set 1 short of full, and the nearest edible animal put at the worm's mouth with the mouse on it, so the next bite fills the sea while the giant is far. Live play at normal speed. The page froze the game the first time each moment came: the sea full; 3 and 6 s after; the giant's bite; 1 s after the bite; the next-seas screen. Unseeded, so the two runs differ in timing.</p>
+<h3>The sea fills</h3><div class="two"><figure><img src="before-1280-full.jpg"><figcaption>Before. "+3 eaten", the bar full and green; nothing about a giant.<br>game clock 19.32 s; play; the giant 1500 units away, calm; health 6 / 6; eaten 132/130; <b>sea waiting: no; eaten bar green; giant's bar hidden</b>.</figcaption></figure><figure><img src="after-1280-full.jpg"><figcaption>After. "+2 eaten", the bar red; the giant’s bar up, "Out of sight, to your left"; a red arrow at the left edge.<br>game clock 19.32 s; play; the giant 1500 units away, calm; health 6 / 6; eaten 131/130; <b>sea waiting: yes; eaten bar red; giant's bar up, "Out of sight, to your left."</b>.</figcaption></figure></div>
+<h3>3 s later</h3><div class="two"><figure><img src="before-1280-full+3.jpg"><figcaption>Before. Playing on, green bar, nothing about why.<br>game clock 22.33 s; play; the giant 1794 units away, calm; health 6 / 6; eaten 135/130; <b>sea waiting: no; eaten bar green; giant's bar hidden</b>.</figcaption></figure><figure><img src="after-1280-full+3.jpg"><figcaption>After. The red bar, the giant’s bar, and the arrow with its dark shadow at the left edge.<br>game clock 22.33 s; play; the giant 982 units away, calm; health 6 / 6; eaten 133/130; <b>sea waiting: yes; eaten bar red; giant's bar up, "Out of sight, to your left."</b>.</figcaption></figure></div>
+<h3>6 s later</h3><div class="two"><figure><img src="before-1280-full+6.jpg"><figcaption>Before. Still nothing of the giant.<br>game clock 25.33 s; play; the giant 1228 units away, calm; health 6 / 6; eaten 135/130; <b>sea waiting: no; eaten bar green; giant's bar hidden</b>.</figcaption></figure><figure><img src="after-1280-full+6.jpg"><figcaption>After. The giant coming in, whole, at the left; the worm ahead of it.<br>game clock 25.33 s; play; the giant 423 units away, hunt; health 6 / 6; eaten 133/130; <b>sea waiting: yes; eaten bar red; giant's bar up</b>.</figcaption></figure></div>
+<h3>The bite</h3><div class="two"><figure><img src="before-1280-bite.jpg"><figcaption>Before. The giant shows whole at the worm (round 119); health 4.8; the bar green.<br>game clock 29.92 s; play; the giant 369 units away, hunt/fade; health 4.8 / 6; eaten 135/130; <b>sea waiting: no; eaten bar green; giant's bar up</b>.</figcaption></figure><figure><img src="after-1280-bite.jpg"><figcaption>After. The same; the bar red.<br>game clock 25.58 s; play; the giant 376 units away, hunt/fade; health 4.8 / 6; eaten 133/130; <b>sea waiting: yes; eaten bar red; giant's bar up</b>.</figcaption></figure></div>
+<h3>1 s after the bite</h3><div class="two"><figure><img src="before-1280-bite+1.jpg"><figcaption>Before. The giant over the worm.<br>game clock 30.93 s; play; the giant 46 units away, hunt/fade; health 4.8 / 6; eaten 135/130; <b>sea waiting: no; eaten bar green; giant's bar up</b>.</figcaption></figure><figure><img src="after-1280-bite+1.jpg"><figcaption>After. "thrown off"; health 3.2; still waiting (bar red): the giant isn’t spent yet.<br>game clock 26.6 s; play; the giant 183 units away, hunt/fade; health 3.2 / 6; eaten 133/130; <b>sea waiting: yes; eaten bar red; giant's bar up</b>.</figcaption></figure></div>
+<h3>The next-seas screen</h3><div class="two"><figure><img src="before-1280-off.jpg"><figcaption>Before. It opens 4.0 s after the first bite, after a second strike (health 3.2).<br>game clock 33.9 s; <b>the next-seas choice</b>; the giant 247 units away, hunt; health 3.2 / 6; eaten 135/130; <b>sea waiting: no; eaten bar green; giant's bar up</b>.</figcaption></figure><figure><img src="after-1280-off.jpg"><figcaption>After. It opens once the giant is spent, 4.8 s after the first bite, after a third strike (health 2).<br>game clock 30.42 s; <b>the next-seas choice</b>; the giant 242 units away, hunt; health 2 / 6; eaten 133/130; <b>sea waiting: no; eaten bar green; giant's bar up</b>.</figcaption></figure></div>
+<p>In this run the before build also let a second strike land before its screen opened: the screen's own fade-in gave it time. What before couldn't promise is shown in round 122's run, where it opened as the giant wound up.</p>
+<h2>Kept as notes, not built (HOURLY)</h2><p>R122a, the critic's top problem ("asks for no skill"), and the halo crowding: a wall of glowing orange prey in the after frames (R116a's halo note, and here at the bite and 3 s).</p>
+<h2>Still open</h2><p>R122a, R122c, R122d, R122e; R122f's wording question (does the red bar read as the giant coming?); R118a, R118b, R118c (the rest), R118d, R118e; R116a and R119a; R113a; R106a and R110a (unbuilt); R106c, R106d (half, and its small-move question), R106e, R110c; T104, T106, T111, T112; R70d and the heartbeat question, which need his say.</p>
+<h2>Checks</h2><p>Typecheck passed. The round script was written once, passed <code>bash -n</code> and ran once: both builds (before in a worktree at round 122), the live frames, the contact sheet, the seeded bot measures on both, <code>npm test</code> 206 of 206, and the worktree removed. The script, copied from round 122's, still held the line copying round 122's critic frames into this round's folder; I removed that copy before committing (the frames stay in round 122's folder). No server was started this round. Scripts are one-off scratchpad scripts, not repo tools. Not published to the tablets, and no desktop build.</p></body></html>

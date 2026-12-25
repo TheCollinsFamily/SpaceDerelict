@@ -1054,9 +1054,12 @@ export class Sim {
     let k = 1; if (f.kind === 'meat') { if (this.m('carrion')) k *= 1.4; if (this.m('larvae')) k *= 0.85; } if (f.kind === 'algae' && !f.bad && this.m('toxin')) k *= 0.75; if (this.m('baleen')) k *= f.kind === 'plankton' ? 2.5 : 0.67;
     if (this.m('frenzy')) { const t = this.t; t.chain = t.meal > 0 ? min(this.pair('net') ? 28 : 16, t.chain + 1) : 0; t.meal = 1.5; k *= 0.67 + t.chain / 12; } return k;
   }
+  /** Round 123: true while a full first sea waits for its giant. */
+  waitsForGiant() { return this.tier === 0 && this.giantWait >= 0 && !this.giantMet && this.growth >= this.need && !this.fork; }
   /** Round 122: the first sea notes when its giant has gone for you, and a full sea that waits on that is looked at again every step. */
   giantTick() { if (this.tier !== 0) return; const me = this.me;
-    if (!this.giantMet && this.npcs.some((n) => n.apex && n.hp > 0 && (n.move === 'wind' || n.move === 'rush' || n.state === 'lunge') && hypot(n.x - me.x, n.y - me.y) < 700)) this.giantMet = true;
+    // round 123 (R122f: the next-seas screen cut off the giant's strikes): it has gone for you once it has struck and is spent near you (all its strikes done), not when it first winds up
+    if (!this.giantMet && this.npcs.some((n) => n.apex && n.hp > 0 && n.state === 'tired' && hypot(n.x - me.x, n.y - me.y) < 700)) this.giantMet = true;
     if (this.giantWait >= 0 && !this.fork && this.growth >= this.need) this.checkGrow(); }
   /** What goes on by itself from moment to moment. */
   stepRun(dt: number) {

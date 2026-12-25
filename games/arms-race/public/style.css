@@ -478,3 +478,7 @@ body:has(#banner.go) #h-boss span { opacity: 0; }
 #h-life, #h-prog, #h-life > * { transition: opacity .25s, background-color .25s; } #h-prog.under, #h-gene.under { opacity: .3; }
 /* round 121 (the stand-in on round 120: "Health is what a player checks in a fight"): the Health panel fades but its pips and its "Health 6 / 6" line stay whole */
 #h-life.under { background-color: rgba(3, 16, 21, .14); } #h-life.under > * { opacity: .3; } #h-life.under > #h-hp, #h-life.under > .lab:has(#h-hpn) { opacity: 1; }
+
+/* round 123 (R122f): a full first sea waiting for its giant: the eaten bar glows the giant's red */
+@keyframes waitglow { 0%, 100% { box-shadow: 0 0 0 rgba(255, 90, 70, 0); } 50% { box-shadow: 0 0 14px rgba(255, 90, 70, .9); } }
+body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease-in-out infinite; } body.waiting #h-grown { color: #ff8a70; }
