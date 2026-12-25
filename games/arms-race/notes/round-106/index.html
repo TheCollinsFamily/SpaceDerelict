@@ -1,0 +1,90 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 106: critic hour; the crossing card says its colour move</title><style>
+body{background:#0c1a1e;color:#dfe9e6;font:16px/1.5 Georgia,serif;max-width:1240px;margin:28px auto;padding:0 20px}h1{font-weight:400;font-size:30px}h2{font-weight:400;border-bottom:1px solid #2c4a50;padding-bottom:4px;margin-top:40px}h3{color:#f0c060;font-weight:400;margin:22px 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.one{max-width:820px}figure{margin:0}img{max-width:100%;border:1px solid #2c4a50}figcaption{font-size:14px;color:#a9bcb8}.note{background:#13282d;border-left:3px solid #f0c060;padding:10px 14px}.warn{background:#2d1c13;border-left:3px solid #ff9a7c;padding:10px 14px}pre{white-space:pre-wrap;background:#10232a;padding:14px;font:14px/1.5 Consolas,monospace;color:#d8e6e2}</style></head><body>
+<h1>Round 106 (critic hour, R102c): the crossing card says its colour move; one AI reader on rounds 103 to 106</h1>
+<p class="note">Before is round 105 (commit b300b391); after is this round. 1280 × 800, from round 94's first-sea save, frozen. The critic is one AI reader; no person has judged. One new narrator line was made ("leaves"), unheard here. Sound not heard here.</p>
+<h2>The feature: R102c, the natural-selection card's two pictures look alike</h2>
+<p>The card says "now blue", but the two pictures showed the same blue-looking animal, so nothing seemed to change. Two things changed:</p><ul>
+<li><b>The body is drawn smaller in each picture</b> (about two thirds), with more water round it. Before, it ran past the picture's edges. It still reaches the left edge, so it is not yet whole.</li>
+<li><b>Each caption carries a dot of the colour the body is seen as</b>: "● came in", "● leaves". The colour's name is added only when the two names differ. In this save both are "blue" (the hue moves inside one name), so the words stay off and the dots show the move: a darker blue to a greener blue.</li></ul>
+<p class="note"><b>Made by hand:</b> the crossing is started by setting the animal ashore and calling the game's own <code>onward()</code>. The game then runs until the sea choice opens and is frozen there.</p>
+<div class="two"><figure><img src="before-cross-close.jpg"><figcaption>Before: "Came into The Quiet Garden" and "Leaves it"; the animal fills both pictures.</figcaption></figure><figure><img src="after-cross-close.jpg"><figcaption>After: smaller animals (still touching the left edge); "● came in" and "● leaves", the two dots slightly different blues.</figcaption></figure></div>
+<div class="two"><figure><img src="before-1280-cross.jpg"><figcaption>Before, whole screen.</figcaption></figure><figure><img src="after-1280-cross.jpg"><figcaption>After, whole screen.</figcaption></figure></div>
+<p class="warn">It is still a small difference. The colour moved inside "blue", so the two animals still look nearly alike, and the critic said so (p21): "the two pictures still show no visible change in either build". That stays open as R106d.</p>
+<h2>Round 105's two open points</h2>
+<h3>The keep line's width at 4, 58 and a three-digit amount</h3><p>Measured in the page: the gap between the line's text and the box's left edge. At 4 DNA: "after a mate, you keep all 4", one line, 19 px. At 58: 13 px. At a real 158 DNA the keep line was empty in this save (why was not checked), so <b>a three-digit line, "after a mate, you keep the other 148", was written into the box by hand</b>: one line, 13 px, the box widening by 4 px. No overflow, so nothing was shortened.</p>
+<div class="three"><figure><img src="after-box-dna4.jpg"><figcaption>4 DNA.</figcaption></figure><figure><img src="after-box-dna58.jpg"><figcaption>58 DNA.</figcaption></figure><figure><img src="after-box-dna158.jpg"><figcaption>58 DNA with a three-digit keep line written in by hand.</figcaption></figure></div>
+<h3>Round 105's eat frames: why the water differs</h3><p>They were not the same tick in the sense of the same water. The save keeps the player, not the other animals and plankton, so each load puts those back at random. The dark blobs in the after frames are plankton placed by that load, not a change of the build. Round 105's page called the save "frozen", which is true of the player and the clock, not of what swims around it.</p>
+<h2>The critic: one AI reader, rounds 103 to 106</h2>
+<p class="note">It was given the store text and the numbered frames below, with no captions, as in round 102. Its report follows the frames.</p>
+<p class="warn"><b>Two mistakes in what it was given:</b><br>• <b>c11 was not a real screen.</b> It is the width check above: "the other 148" written by hand into a box showing 58. The critic's "plain contradiction" there is mine, not the game's.<br>• <b>c01 to c05 came from this round's second build, not the final one.</b> Their file times (03:48) are before the last build (03:50), so the script's last run did not rewrite them. That build differs only in the crossing captions, which still named the colour ("came in blue", "leaves blue"). c15 and p21 are from the final build.</p>
+<h2>The frames it saw</h2>
+<h3>c01</h3><div class="one"><figure><img src="critic/c01.jpg"><figcaption>c01.jpg: from round-106/today/critic-1280-sea1-t900.jpg</figcaption></figure></div>
+<h3>c02</h3><div class="one"><figure><img src="critic/c02.jpg"><figcaption>c02.jpg: from round-106/today/critic-1280-sea1-t1800.jpg</figcaption></figure></div>
+<h3>c03</h3><div class="one"><figure><img src="critic/c03.jpg"><figcaption>c03.jpg: from round-106/today/critic-1280-sea1-t2700.jpg</figcaption></figure></div>
+<h3>c04</h3><div class="one"><figure><img src="critic/c04.jpg"><figcaption>c04.jpg: from round-106/today/critic-1280-sea1-t3600.jpg</figcaption></figure></div>
+<h3>c05</h3><div class="one"><figure><img src="critic/c05.jpg"><figcaption>c05.jpg: from round-106/today/critic-1280-sea1-menu.jpg</figcaption></figure></div>
+<h3>c06</h3><div class="one"><figure><img src="critic/c06.jpg"><figcaption>c06.jpg: from round-106/today/after-1280-answer.jpg</figcaption></figure></div>
+<h3>c07</h3><div class="one"><figure><img src="critic/c07.jpg"><figcaption>c07.jpg: from round-106/today/after-1280-boss.jpg</figcaption></figure></div>
+<h3>c08</h3><div class="one"><figure><img src="critic/c08.jpg"><figcaption>c08.jpg: from round-106/today/after-eat-2.jpg</figcaption></figure></div>
+<h3>c09</h3><div class="one"><figure><img src="critic/c09.jpg"><figcaption>c09.jpg: from round-106/after-1280-dna58.jpg</figcaption></figure></div>
+<h3>c10</h3><div class="one"><figure><img src="critic/c10.jpg"><figcaption>c10.jpg: from round-106/after-1280-dna4.jpg</figcaption></figure></div>
+<h3>c11</h3><div class="one"><figure><img src="critic/c11.jpg"><figcaption>c11.jpg: from round-106/after-box-dna158.jpg</figcaption></figure></div>
+<h3>c12</h3><div class="one"><figure><img src="critic/c12.jpg"><figcaption>c12.jpg: from round-106/today/after-1280-t2s.jpg</figcaption></figure></div>
+<h3>c13</h3><div class="one"><figure><img src="critic/c13.jpg"><figcaption>c13.jpg: from round-106/today/after-1280-t9s.jpg</figcaption></figure></div>
+<h3>c14</h3><div class="one"><figure><img src="critic/c14.jpg"><figcaption>c14.jpg: from round-106/today/after-1280-nofood.jpg</figcaption></figure></div>
+<h3>c15</h3><div class="one"><figure><img src="critic/c15.jpg"><figcaption>c15.jpg: from round-106/after-1280-cross.jpg</figcaption></figure></div>
+<h3>p16 (a, b)</h3><div class="two"><figure><img src="critic/p16-a.jpg"><figcaption>p16-a.jpg: from round-103/before-box-dna58.jpg</figcaption></figure><figure><img src="critic/p16-b.jpg"><figcaption>p16-b.jpg: from round-103/after-box-dna58.jpg</figcaption></figure></div>
+<h3>p17 (a, b)</h3><div class="two"><figure><img src="critic/p17-a.jpg"><figcaption>p17-a.jpg: from round-104/before-box-dna4.jpg</figcaption></figure><figure><img src="critic/p17-b.jpg"><figcaption>p17-b.jpg: from round-104/after-box-dna4.jpg</figcaption></figure></div>
+<h3>p18 (a, b)</h3><div class="two"><figure><img src="critic/p18-a.jpg"><figcaption>p18-a.jpg: from round-105/before-box-dna58.jpg</figcaption></figure><figure><img src="critic/p18-b.jpg"><figcaption>p18-b.jpg: from round-105/after-box-dna58.jpg</figcaption></figure></div>
+<h3>p19 (a, b)</h3><div class="two"><figure><img src="critic/p19-a.jpg"><figcaption>p19-a.jpg: from round-105/before-boss-close.jpg</figcaption></figure><figure><img src="critic/p19-b.jpg"><figcaption>p19-b.jpg: from round-105/after-boss-close.jpg</figcaption></figure></div>
+<h3>p20 (a, b)</h3><div class="two"><figure><img src="critic/p20-a.jpg"><figcaption>p20-a.jpg: from round-105/before-eat-2.jpg</figcaption></figure><figure><img src="critic/p20-b.jpg"><figcaption>p20-b.jpg: from round-105/after-eat-2.jpg</figcaption></figure></div>
+<h3>p21 (a, b)</h3><div class="two"><figure><img src="critic/p21-a.jpg"><figcaption>p21-a.jpg: from round-106/before-cross-close.jpg</figcaption></figure><figure><img src="critic/p21-b.jpg"><figcaption>p21-b.jpg: from round-106/after-cross-close.jpg</figcaption></figure></div>
+<h2>Its report, as it gave it</h2><pre>One AI reader, round 106 (store text plus 27 frames, no captions)
+
+Confusing
+- The DNA box (c06, c07, c09, c12, c13) holds four numbers: 58, "Cilia, 10", "lose 29" and "keep the other 48". It also has three small grey lines of if-this-then-that. I had to work out that 48 = 58 - 10 and 29 = half. A buyer won't do that sum mid-fight.
+- c11 shows "58" in big type but "after a mate, you keep the other 148". That is a plain contradiction: either the "1" of 158 is cut off the big number, or the line is wrong. That line also nearly touches the box's left edge.
+- c01 has only "keep the other 36" and no "die before a mate" line, so the box changes shape from frame to frame.
+- The button wording keeps changing: "Find your mate" (c01, c02), "Call a mate to build" (c03, c06) and "Call a mate" (c10).
+- In c05 and c15 the result is "now blue", but it "came in blue" and the two pictures look the same colour. So what changed?
+- c05 and c15 swap rulers and silhouettes between the same two seas. Capinatator rules The Substrate War in c05 and The Phosphate Shallows in c15. That's fine if seas are random, odd if not.
+- c01's "Something answered. Follow the warm light." doesn't tell me what answered or where the light is.
+- c02 has a stray "1" floating beside the prey. c03 has a "...1 eaten" label cut off at the left edge.
+
+Boring
+c06, c07, c09, c12 and c13 are the same moment: a small animal floating in the middle of an empty seabed, 53/130, 58 DNA. Only the text changes. Five of fifteen frames look like nothing is happening.
+
+Would screenshot for a friend
+- c05 or c15: the sea-choice cards with the giant silhouettes and the fossil sites.
+- c12: the "New in your species book: Aldanella" card.
+- c02: the Protohertzina giant bar under the big "your prey is getting faster" banner.
+
+Would refund
+If play turns out to be what c02 and c04 suggest. c02 is a stack of text at the top: giant bar, two lines of advice, a banner and a subline. c04 is a dimmed, half-faded screen where nothing can be read. Pretty water I spend reading instructions isn't the "eat, kill, steal" the store promises.
+
+Sets
+- p16: b is better. "die before a mate: lose 29" says plainly what is at risk, where a's "keep 29 safe" was vague. But b drops what you keep.
+- p17: b is worse. "you keep all 4, safe" sits directly above "lose 2", and they read as a contradiction.
+- p18: b is better. Risk comes first, and "after a mate" makes the keep line clearly conditional, so the two lines no longer clash.
+- p19: b is better. The white text with a halo is sharper and easier to read over the bright water.
+- p20: b is better. "+4 eaten" says what the number means; "+4.0" looked like a debug value.
+- p21: b is slightly better. The colour dots tie "came in / leaves" to "now blue". But the two pictures still show no visible change in either build.
+
+Top problem
+The DNA box asks you to do sums with four numbers in tiny grey text, and its own frames disagree with each other: c11 says 58 but "keep the other 148", and c01 shows a different set of lines. I can't tell at a glance what pressing E costs or saves.
+
+More problems
+1. The text at the top piles up when a giant and a "sea answers you" banner arrive together (c02). Reading crowds out the scene.
+2. The natural-selection card (c05, c15, p21) shows two pictures that look the same, so the game's best teaching moment has nothing to see.
+3. Floating labels and leftovers are messy: the stray "1" in c02, the clipped "...1 eaten" in c03, and the faded mid-change screen in c04. They make the build look unfinished.
+</pre>
+<h2>What it found, as items (recorded in HOURLY, not built)</h2><ul>
+<li><b>R106a, the DNA box asks for sums</b>: four numbers and three small grey if-lines; the lines change from frame to frame (c01 shows "keep the other 36" with no risk line). Recorded, not built this round, as asked.</li>
+<li><b>R106b, the top of the screen piles up</b> when a giant's bar and a "the sea answers you" banner arrive together (c02).</li>
+<li><b>R106c, stray numbers</b>: a lone "1" beside the prey (c02), a "…1 eaten" cut off at the left edge (c03), and a dimmed mid-change screen (c04).</li>
+<li><b>R106d, the crossing's two pictures still look alike</b> when the colour moves inside one name (p21, c15).</li>
+<li><b>R106e, the mate button's words keep changing</b>: "Find your mate", "Call a mate to build", "Call a mate" (c01, c03, c10).</li></ul>
+<p>Not made items: "Follow the warm light" (already R102d), and the giants' seas swapping between runs (c05, c15). They are drawn at random each run, which is how it is meant to work.</p>
+<h2>Still open</h2><p>R106a to R106e, R102d, T104, R86b (half), the "You can barely see..." line from R94d, the rest of R62b, R65a (parked), R66c, R70c, and R70d and the heartbeat question, which need his say.</p>
+<h2>Checks</h2><p>Typecheck passed. The script ran three times. The first stopped at its critic-frame step because the sea choice was not open when shot (the crossing needs the game to run). I fixed that, and the second ran clean. The third followed a caption change (no colour names when both are the same). In its <code>npm test</code> the narrator check failed for the new caption word. After that word was made, <code>npm test</code> ran on its own and one more test ("none in the garden…") failed. A rerun passed 198 of 198, which is another flaky test like T104. Shots: one-off scratchpad scripts, not repo tools. Not published to the tablets, and no desktop build.</p></body></html>

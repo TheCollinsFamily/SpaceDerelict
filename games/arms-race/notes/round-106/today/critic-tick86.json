@@ -1,0 +1,30 @@
+{
+ "seas": [
+  {
+   "sea": 1,
+   "tick": 900,
+   "shot": "critic-1280-sea1-t900.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 1800,
+   "shot": "critic-1280-sea1-t1800.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 2700,
+   "shot": "critic-1280-sea1-t2700.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 3600,
+   "shot": "critic-1280-sea1-t3600.jpg"
+  }
+ ],
+ "menus": [],
+ "words": {
+  "frames": 580,
+  "framesWithWord": 0,
+  "wordFrames": 0
+ }
+}

@@ -249,6 +249,11 @@
   "from": "pattern",
   "spoken": "Call a mate to put it on."
  },
+ "*came in*": {
+  "say": "*came in*",
+  "from": "pattern",
+  "spoken": "Something came in."
+ },
  "*px georgia, serif": {
   "say": "*px Georgia, serif",
   "from": "pattern",
@@ -1523,11 +1528,6 @@
   "say": "Call a mate",
   "from": "src",
   "spoken": "Call a mate"
- },
- "came into *": {
-  "say": "Came into *",
-  "from": "pattern",
-  "spoken": ""
  },
  "can go on a button": {
   "say": "Can go on a button.",
@@ -3488,11 +3488,6 @@
   "say": "Leave the animals and graze.",
   "from": "src",
   "spoken": "Leave the animals and graze."
- },
- "leaves it": {
-  "say": "Leaves it",
-  "from": "src",
-  "spoken": "Leaves it"
  },
  "left click": {
   "say": "Left click",

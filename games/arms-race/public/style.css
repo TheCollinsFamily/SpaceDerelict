@@ -440,7 +440,9 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
 /* Round 103 (R102a): where a part you can pay for arrives, under its name */ #h-loop { display: block; color: #e8d9a8; margin: 0 0 .15em; }
 #h-loop:empty { display: none; }
 /* Round 104 (R103a): what a mate leaves you */ #h-keep { display: block; color: #c9d8d2; margin: 0 0 .15em; }
-#h-keep:empty { display: none; } #h-next.ask::before { content: "\25B8 "; color: #f0a060; } /* round 81: what the DNA buys next */
+#h-keep:empty { display: none; }
+/* Round 106 (R102c): the colour dot in a crossing's before and after captions */
+#f-chose figcaption .hue { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-right: .35em; vertical-align: -.05em; box-shadow: 0 0 0 1px rgba(255,255,255,.5); } #h-next.ask::before { content: "\25B8 "; color: #f0a060; } /* round 81: what the DNA buys next */
 #h-next.buy { cursor: pointer; color: #ffe08a; text-decoration: underline dotted; pointer-events: auto; } #h-next.buy:hover { color: #fff3c0; } /* round 84: the growth spurt, bought by a click */
 
 /* Round 86: a name under each part a sea offers; the row no longer holds a fixed empty height, and the card ends at its last line */
