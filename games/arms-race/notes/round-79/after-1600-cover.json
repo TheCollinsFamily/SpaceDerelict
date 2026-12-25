@@ -1,0 +1,173 @@
+[
+ {
+  "seaKey": "first-sea",
+  "i": 1,
+  "shot": "after-1600-first-sea-1.jpg",
+  "sea": "garden",
+  "hud": 0,
+  "fxMeet": 57,
+  "fxOn": 0,
+  "kinds": [
+   "blood",
+   "bit"
+  ],
+  "wordsOn": 1,
+  "wordsNear": 2,
+  "words": [
+   "+2.5",
+   "+2.5"
+  ],
+  "y": 0.5524146236809263,
+  "boxPx": 24648
+ },
+ {
+  "seaKey": "first-sea",
+  "i": 2,
+  "shot": "after-1600-first-sea-2.jpg",
+  "sea": "garden",
+  "hud": 0,
+  "fxMeet": 0,
+  "fxOn": 0,
+  "kinds": [],
+  "wordsOn": 0,
+  "wordsNear": 0,
+  "words": [],
+  "y": 0.5126248906360726,
+  "boxPx": 28034
+ },
+ {
+  "seaKey": "first-sea",
+  "i": 3,
+  "shot": "after-1600-first-sea-3.jpg",
+  "sea": "garden",
+  "hud": 0,
+  "fxMeet": 57,
+  "fxOn": 0,
+  "kinds": [
+   "blood",
+   "bit"
+  ],
+  "wordsOn": 1,
+  "wordsNear": 1,
+  "words": [
+   "+5.0"
+  ],
+  "y": 0.47705618887532686,
+  "boxPx": 31554
+ },
+ {
+  "seaKey": "mud-floor",
+  "i": 1,
+  "shot": "after-1600-mud-floor-1.jpg",
+  "sea": "mud",
+  "hud": 0,
+  "fxMeet": 0,
+  "fxOn": 0,
+  "kinds": [],
+  "wordsOn": 0,
+  "wordsNear": 0,
+  "words": [],
+  "y": 0.5668326370279821,
+  "boxPx": 23381
+ },
+ {
+  "seaKey": "mud-floor",
+  "i": 2,
+  "shot": "after-1600-mud-floor-2.jpg",
+  "sea": "mud",
+  "hud": 0,
+  "fxMeet": 48,
+  "fxOn": 0,
+  "kinds": [
+   "blood",
+   "bit"
+  ],
+  "wordsOn": 0,
+  "wordsNear": 1,
+  "words": [
+   "+4.0"
+  ],
+  "y": 0.6383833949444639,
+  "boxPx": 25223
+ },
+ {
+  "seaKey": "mud-floor",
+  "i": 3,
+  "shot": "after-1600-mud-floor-3.jpg",
+  "sea": "mud",
+  "hud": 0,
+  "fxMeet": 27,
+  "fxOn": 0,
+  "kinds": [
+   "blood",
+   "bit"
+  ],
+  "wordsOn": 1,
+  "wordsNear": 1,
+  "words": [
+   "+2"
+  ],
+  "y": 0.6091854833364635,
+  "boxPx": 34003
+ },
+ {
+  "seaKey": "linyi",
+  "i": 1,
+  "shot": "after-1600-linyi-1.jpg",
+  "sea": "linyi",
+  "hud": 0,
+  "fxMeet": 59,
+  "fxOn": 0,
+  "kinds": [
+   "blood",
+   "bit"
+  ],
+  "wordsOn": 0,
+  "wordsNear": 2,
+  "words": [
+   "2",
+   "not food for you"
+  ],
+  "y": 1.455829793126165,
+  "boxPx": 18295
+ },
+ {
+  "seaKey": "linyi",
+  "i": 2,
+  "shot": "after-1600-linyi-2.jpg",
+  "sea": "linyi",
+  "hud": 0,
+  "fxMeet": 35,
+  "fxOn": 0,
+  "kinds": [
+   "blood",
+   "bit"
+  ],
+  "wordsOn": 0,
+  "wordsNear": 2,
+  "words": [
+   "+2",
+   "+2"
+  ],
+  "y": 0.38746787048914,
+  "boxPx": 25913
+ },
+ {
+  "seaKey": "linyi",
+  "i": 3,
+  "shot": "after-1600-linyi-3.jpg",
+  "sea": "linyi",
+  "hud": 0,
+  "fxMeet": 8,
+  "fxOn": 0,
+  "kinds": [
+   "bubble",
+   "blood"
+  ],
+  "wordsOn": 0,
+  "wordsNear": 0,
+  "words": [],
+  "y": 0.4700640334430483,
+  "boxPx": 14179
+ }
+]

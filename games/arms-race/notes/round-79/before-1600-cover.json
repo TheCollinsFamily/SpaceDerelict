@@ -1,0 +1,166 @@
+[
+ {
+  "seaKey": "first-sea",
+  "i": 1,
+  "shot": "before-1600-first-sea-1.jpg",
+  "sea": "garden",
+  "hud": 0,
+  "fxMeet": 0,
+  "fxOn": 0,
+  "kinds": [],
+  "wordsOn": 0,
+  "wordsNear": 0,
+  "words": [],
+  "y": 0.5516083217246467,
+  "boxPx": 38732
+ },
+ {
+  "seaKey": "first-sea",
+  "i": 2,
+  "shot": "before-1600-first-sea-2.jpg",
+  "sea": "garden",
+  "hud": 0,
+  "fxMeet": 32,
+  "fxOn": 32,
+  "kinds": [
+   "blood",
+   "bit"
+  ],
+  "wordsOn": 1,
+  "wordsNear": 1,
+  "words": [
+   "+4.0"
+  ],
+  "y": 0.37132331097807286,
+  "boxPx": 34234
+ },
+ {
+  "seaKey": "first-sea",
+  "i": 3,
+  "shot": "before-1600-first-sea-3.jpg",
+  "sea": "garden",
+  "hud": 0.2582315945246023,
+  "fxMeet": 24,
+  "fxOn": 24,
+  "kinds": [
+   "blood",
+   "bit",
+   "ring"
+  ],
+  "wordsOn": 0,
+  "wordsNear": 0,
+  "words": [],
+  "y": 0.2499884038735309,
+  "boxPx": 42709
+ },
+ {
+  "seaKey": "mud-floor",
+  "i": 1,
+  "shot": "before-1600-mud-floor-1.jpg",
+  "sea": "mud",
+  "hud": 0,
+  "fxMeet": 0,
+  "fxOn": 0,
+  "kinds": [],
+  "wordsOn": 0,
+  "wordsNear": 1,
+  "words": [
+   "+2.1"
+  ],
+  "y": 0.30937668605569113,
+  "boxPx": 32321
+ },
+ {
+  "seaKey": "mud-floor",
+  "i": 2,
+  "shot": "before-1600-mud-floor-2.jpg",
+  "sea": "mud",
+  "hud": 0,
+  "fxMeet": 32,
+  "fxOn": 32,
+  "kinds": [
+   "blood",
+   "bit"
+  ],
+  "wordsOn": 0,
+  "wordsNear": 1,
+  "words": [
+   "+4.2"
+  ],
+  "y": 0.6024609257630505,
+  "boxPx": 29448
+ },
+ {
+  "seaKey": "mud-floor",
+  "i": 3,
+  "shot": "before-1600-mud-floor-3.jpg",
+  "sea": "mud",
+  "hud": 0,
+  "fxMeet": 0,
+  "fxOn": 0,
+  "kinds": [],
+  "wordsOn": 0,
+  "wordsNear": 0,
+  "words": [],
+  "y": 0.3605184782696948,
+  "boxPx": 29009
+ },
+ {
+  "seaKey": "linyi",
+  "i": 1,
+  "shot": "before-1600-linyi-1.jpg",
+  "sea": "linyi",
+  "hud": 0,
+  "fxMeet": 27,
+  "fxOn": 27,
+  "kinds": [
+   "blood",
+   "bit"
+  ],
+  "wordsOn": 0,
+  "wordsNear": 2,
+  "words": [
+   "+2.3",
+   "not food for you"
+  ],
+  "y": 1.5110615823315625,
+  "boxPx": 22216
+ },
+ {
+  "seaKey": "linyi",
+  "i": 2,
+  "shot": "before-1600-linyi-2.jpg",
+  "sea": "linyi",
+  "hud": 0,
+  "fxMeet": 14,
+  "fxOn": 14,
+  "kinds": [
+   "bubble"
+  ],
+  "wordsOn": 0,
+  "wordsNear": 2,
+  "words": [
+   "+2.3",
+   "missed you"
+  ],
+  "y": 0.48278311387383444,
+  "boxPx": 13102
+ },
+ {
+  "seaKey": "linyi",
+  "i": 3,
+  "shot": "before-1600-linyi-3.jpg",
+  "sea": "linyi",
+  "hud": 0,
+  "fxMeet": 0,
+  "fxOn": 0,
+  "kinds": [],
+  "wordsOn": 0,
+  "wordsNear": 1,
+  "words": [
+   "missed you"
+  ],
+  "y": 0.3780779236946719,
+  "boxPx": 19126
+ }
+]

@@ -462,6 +462,7 @@ export class Scene {
    *  animal and over each other"): a number lands on one already rising near it and they become one sum; the same words within reach are
    *  not written twice; and nothing floats up while you outgrow a sea (its banner and your sizes are the words then). */
   text(x: number, y: number, text: string, color: string) { if ((this.sea?.crossT ?? 0) > 0) return; const n = /^\+(\d+(?:\.\d+)?)$/.exec(text);
+    /* round 78a: a word never lands on your own animal: one that would is set just above it, and no more than two words stay near it */ const me = this.sea?.me; if (me && this.sea!.deadT <= 0) { const m = me.spine[5], r = me.len * 0.55 + 16; if (Math.hypot(x - m.x, y - m.y) < r) y = m.y - r - 6; const near = this.fx.filter((f) => f.kind === 'text' && f.t < f.max && Math.hypot(f.x - m.x, f.y - m.y) < r + 160); if (near.length >= 2) near.sort((a, b) => b.t - a.t)[0].t = near[0].max; }
     for (const f of this.fx) { if (f.kind !== 'text' || f.t > f.max * 0.7 || Math.hypot(f.x - x, f.y - y) > (n ? 90 : 220)) continue; const m = n && /^\+(\d+(?:\.\d+)?)$/.exec(f.text ?? '');
       if (m) { const v = +m[1] + +n![1]; f.text = '+' + (v >= 10 ? Math.round(v) : v.toFixed(1)); f.t = Math.min(f.t, 0.25); return; } if (!n && f.text === text) return; }
     /* different words that would land on each other stack, one line above */ for (let i = 0; i < 2 /* round 71: two lines at most, so a word stays by the thing it is about */ && this.fx.some((f) => f.kind === 'text' && Math.abs(f.x - x) < 110 && Math.abs(f.y - y) < 20); i++) y -= 22;
@@ -473,7 +474,7 @@ export class Scene {
     this.sea = s; this.dt = dt; this.now += dt; this.meX = me.spine[3].x; this.meY = me.spine[3].y;
     this.fade = max(0, this.fade - dt / 3); this.flash = max(0, this.flash - dt * 3);
     if (!o.still) { const k = 1 - Math.pow(0.004, dt), mid = me.spine[5]; this.cam.x += (mid.x + me.vx * 0.28 - this.shift - this.cam.x) * k; this.cam.y += (mid.y + me.vy * 0.2 - this.cam.y) * k; if (hypot(mid.x - this.cam.x, mid.y - this.cam.y) > 1500) this.snap(s); }
-    const hv = VIEW_H / 2 / mag; this.cam.y = clamp(this.cam.y, TOP + hv - 160, FLOOR - hv + 150);
+    /* round 78a: on the floor the camera may go lower (the ground is drawn 300 below it), so your animal sits clear of the bottom fifth, where the health, the eaten bar, DNA and the hints are: it used to sit under them (s01a-mud) */ const hv = VIEW_H / 2 / mag; this.cam.y = clamp(this.cam.y, TOP + hv - 160, FLOOR - hv + max(150, min(280, hv * 0.46 + 40)));
     this.cam.shake = max(0, this.cam.shake - dt * 30); const sx = (random() - 0.5) * this.cam.shake, sy = (random() - 0.5) * this.cam.shake;
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.imageSmoothingQuality = 'medium';
     this.back(T.bg, 1, W, H); if (this.old && this.fade > 0) this.back(this.old, this.fade, W, H);
@@ -548,9 +549,9 @@ export class Scene {
     if (s.terror) near({ c, z, now: this.now, L, R, U, D, tier: s.tier }, s.terror);
     for (const b of s.brood) this.kin(b, s.tier, s.look);
     /* Round 37 (the critic: several copies of you and no way to tell which one you steer): a gold halo and a marker over the one you steer, whenever a mate or a brood is near. */ if (s.deadT <= 0 && (s.mate || s.brood.some((b) => b.alive))) this.you(me);
+    /* round 78a: weapons, rings, clouds and sparks first, then your animal on top of them, then the words */ this.war(s, dt); this.particles(dt, L, R, U, D, 'under');
     if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; if (me.shockT > 0) this.arcs(me); }
-    this.war(s, dt);
-    this.particles(dt, L, R, U, D);
+    this.particles(dt, L, R, U, D, 'over');
     this.front(T.props, L, R, D, s);
     if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }
     if (s.anoxia < D) { const g = c.createLinearGradient(0, s.anoxia - 70, 0, s.anoxia + 330); g.addColorStop(0, 'rgba(70,20,60,0)'); g.addColorStop(0.3, 'rgba(66,16,52,.55)'); g.addColorStop(1, 'rgba(18,4,18,.94)'); c.fillStyle = g; c.fillRect(L, s.anoxia - 70, R - L, FLOOR + 400 - s.anoxia); for (let k = floor(L / 170) - 1; k < R / 170 + 1; k++) this.cloud(k * 170 + sin(this.now * 0.3 + k) * 40, s.anoxia + 34 + sin(this.now * 0.5 + k * 2.1) * 22, 150, '#4a123c', 0.5); }
@@ -705,8 +706,12 @@ export class Scene {
     c.translate(m.x, top); c.scale(k, k); c.beginPath(); c.moveTo(-20, -24); c.lineTo(20, -24); c.lineTo(0, 2); c.closePath(); c.lineWidth = 5; c.strokeStyle = 'rgba(5,23,33,.85)'; c.stroke(); c.fillStyle = '#ffd36e'; c.fill(); c.restore();
   }
   arcs(b: Body) { const c = this.c, m = b.spine[6]; c.strokeStyle = `rgba(190,235,255,${b.shockT * 2})`; c.lineWidth = 2.5; for (let i = 0; i < 9; i++) { const a = random() * 6.28, r = 90 + random() * 170; c.beginPath(); c.moveTo(m.x, m.y); for (let k = 1; k <= 6; k++) c.lineTo(m.x + cos(a) * r * k / 6 + (random() - 0.5) * 34, m.y + sin(a) * r * k / 6 + (random() - 0.5) * 34); c.stroke(); } }
-  particles(dt: number, L: number, R: number, U: number, D: number) {
+  /** Round 78a (the critic: "I lost it in a pale blob under rings, clouds and five floating labels"): 'under' draws every effect but
+   *  the words, before your animal, so rings, clouds and sparks sit under it; 'over' draws the words, after it. */
+  static fxUnder = true;
+  particles(dt: number, L: number, R: number, U: number, D: number, which: 'under' | 'over' | 'all' = 'all') {
     const c = this.c; for (const f of this.fx) {
+      if (which !== 'all' && (f.kind === 'text') !== (which === 'over')) continue;
       f.t += dt; const k = f.t / f.max; if (k >= 1 || k < 0) continue;
       if (f.kind === 'wave') { const r = 46 + f.r * (1 - (1 - k) ** 1.6); c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = f.color; c.globalAlpha = 0.22 * (1 - k); c.lineWidth = 4; c.beginPath(); c.arc(f.x, f.y, r * 0.7, 0, 7); c.stroke(); for (const [w, a] of [[34, 0.22], [10, 1]] as const) { c.globalAlpha = a * (1 - k) * min(1, k * 6); c.lineWidth = w * (1 - k * 0.5); c.beginPath(); c.arc(f.x, f.y, r, f.a! - f.wide!, f.a! + f.wide!); c.stroke(); } c.restore(); continue; } f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.25, dt); if (f.kind !== 'bubble' && f.kind !== 'text') f.vy *= Math.pow(0.25, dt); if (f.x < L || f.x > R || f.y < U || f.y > D) continue;
       if (f.kind === 'blood') { c.globalAlpha = (f.color === '#cfd8c8' ? 0.26 : 0.42) * (1 - k) * min(1, 0.35 + k * 4); const r = f.r * (1 + k * 3.4) * 0.9; c.save(); c.translate(f.x, f.y); c.rotate(f.r * 5 + k); c.scale(1.35, 0.8); c.drawImage(puff(f.color), -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); c.restore(); }
@@ -714,7 +719,7 @@ export class Scene {
       else if (f.kind === 'bubble') { c.globalAlpha = 0.85 * (1 - k); const r = f.r * 1.15; c.drawImage(make('bubble', 48, 48, (c) => { const g = c.createRadialGradient(24, 24, 4, 24, 24, 22); g.addColorStop(0, 'rgba(210,245,255,.05)'); g.addColorStop(0.75, 'rgba(190,235,250,.2)'); g.addColorStop(0.94, 'rgba(235,252,255,.9)'); g.addColorStop(1, 'rgba(235,252,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48); c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.ellipse(17, 15, 5, 3, -0.7, 0, 7); c.fill(); }), f.x - r + sin(f.t * 9 + f.r) * 2, f.y - r, r * 2, r * 2); }
       else if (f.kind === 'ring') { c.globalAlpha = 1 - k; c.strokeStyle = f.color; c.lineWidth = 5 * (1 - k) + 1; c.beginPath(); c.arc(f.x, f.y, f.r * (0.2 + 0.8 * k), 0, 7); c.stroke(); }
       else { c.globalAlpha = 1 - k * k; c.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(2,12,16,.75)'; c.strokeText(f.text!, f.x, f.y); c.fillStyle = f.color; c.fillText(f.text!, f.x, f.y); }
-    } c.globalAlpha = 1; this.fx = this.fx.filter((f) => f.t < f.max); if (this.fx.length > 500) this.fx.splice(0, this.fx.length - 500);
+    } c.globalAlpha = 1; if (which === 'under') return; this.fx = this.fx.filter((f) => f.t < f.max); if (this.fx.length > 500) this.fx.splice(0, this.fx.length - 500);
   }
   /** The year this sea is having, as you see it in the water. */
   mood(s: Sim, W: number, H: number) {
