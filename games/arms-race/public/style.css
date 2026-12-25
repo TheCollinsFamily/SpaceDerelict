@@ -515,3 +515,5 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 /* Dec 25 2026: your animal on the age screen, in the new sea */
 #age .wide { position: relative; } #ag-me { position: absolute; top: 1em; right: 1.2em; width: 340px; height: 146px; border-radius: 10px; border: 1px solid rgba(240, 212, 138, .35); }
 #age #ag-line, #age h2, #age #ag-have { margin-right: 360px; }
+/* round 135: other new parts on the same card */
+#m-text .also { display: flex; flex-wrap: wrap; gap: .4em 1.2em; justify-content: center; margin-top: .7em; } #m-text .also figure { margin: 0; display: flex; align-items: center; gap: .4em; } #m-text .also canvas { width: 2.6em; height: 2.6em; } #m-text .also figcaption { text-align: left; line-height: 1.2; } #m-text .also b { display: block; color: #fff4d8; } #m-text .also small { display: block; opacity: .7; font-size: .8em; }

@@ -698,8 +698,9 @@ export class Sim {
   /** A bite stopped sends a wave back, with the parts for it. */
   riot() { const me = this.me; if (!me.st.kits.has('riot')) return; this.evs.push({ k: 'shock', x: me.x, y: me.y, r: 190 }); for (const n of this.npcs) if (n.hp > 0 && n.b.life !== 'fixed' && !n.frozen && !n.puppet && hypot(n.x - me.x, n.y - me.y) < 190 + n.len * 0.3) { const a = atan2(n.y - me.y, n.x - me.x); n.vx += cos(a) * 420 * (n.apex ? 0.2 : 1); n.vy += sin(a) * 420 * (n.apex ? 0.2 : 1); n.stun = max(n.stun, n.apex ? 0.2 : 0.7); this.harm(n, 1 + this.tier * 0.3, true, a, 'hardy'); } }
   scatter(c: Body) { for (let i = 0; i < 4; i++) { const p = c.spine[2 + i * 3]; this.addFood('meat', p.x, p.y, { r: 13, life: 30, vx: rnd(-25, 25), vy: rnd(-25, 25) }); } }
+  /** Who killed you last (rebirth: it is eating). */ killedBy = '';
   die(by: string) {
-    const lost = this.atRisk(); this.dna -= lost; this.deaths++;
+    const lost = this.atRisk(); this.dna -= lost; this.deaths++; this.killedBy = by;
     this.scatter(this.me); const r = this.run; if (r) { this.count('deaths', 1, 5); this.t.stack = 0; const two = this.m('split') && r.n.split !== this.tier + 1 && this.brood.some((k) => k.alive); if (two) { r.n.split = this.tier + 1; if (this.pair('ever')) for (let i = 0; i < 3; i++) this.brood.push(this.young(i)); this.evs.push({ k: 'note', x: this.me.x, y: this.me.y - 40, t: 'it split in two' }); } else if (r.eggs <= 0) { r.over = 'lost'; r.by = by; this.mate = null; this.deadT = 9; this.feat('extinct'); this.evs.push({ k: 'die', by, lost, swap: false }, { k: 'extinct', by }); return; } else { r.eggs--; this.evs.push({ k: 'egg', n: -1 }); } }
     const swap = this.brood.some((k) => k.alive);
     this.deadT = swap ? 1.6 : 2.8; this.mate = null; this.evs.push({ k: 'die', by, lost, swap });
@@ -707,7 +708,7 @@ export class Sim {
   /** You go on as one of the brood if one still lives, or hatch from an egg somewhere quieter. */
   rebirth() {
     const k = this.brood.find((b) => b.alive);
-    if (k) { this.brood = this.brood.filter((b) => b !== k); k.len = this.size() * k.g.len; k.hp = k.st.hp * (this.run && this.run.level > 0 ? 0.6 : 1) /* Dec 25 2026 (Collins: "more punishing"): a young one that takes over is not fresh; on Fair and up it starts at 60% health */; k.hurt = 1.6; this.me = k; }
+    if (k) { this.brood = this.brood.filter((b) => b !== k); k.len = this.size() * k.g.len; k.hp = k.st.hp * (this.run && this.run.level > 0 ? 0.6 : 1) /* Dec 25 2026 (Collins: "more punishing"): a young one that takes over is not fresh; on Fair and up it starts at 60% health */; k.hurt = 1.6; this.me = k; /* round 135 (a real-time run: 'One of your young takes over, right here', and the same Timorebestia killed it 5 s later, then the next 5 s after): the hunter that killed you is eating, and those close by are drawn to it; a few seconds to get away, as after a hatch */ for (const n of this.npcs) if (n.b.hunts && hypot(n.x - k.x, n.y - k.y) < 700) { n.peace = max(n.peace ?? 0, n.b.name === this.killedBy || n.apex ? 5 : 3.5); n.state = 'calm'; } }
     else { const x = this.me.x + (random() < 0.5 ? -1 : 1) * 2600; this.me = this.body(this.me.g, x, rnd(-300, 600), this.size()); this.me.hurt = 2; this.npcs = []; this.food = []; this.populate(true); this.populateFood(true); this.npcs = this.npcs.filter((n) => !n.b.hunts || hypot(n.x - x, n.y - this.me.y) > 1000); }
   }
 
