@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 131: first-sea hunters, narration, grip, limb kinds</title>
 <style>body{font:15px/1.45 system-ui,sans-serif;background:#10161c;color:#e8e2d4;max-width:1300px;margin:0 auto;padding:18px}h1{font-size:22px}h2{font-size:18px;border-top:1px solid #334;padding-top:12px;margin-top:26px}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #445;padding:4px 10px;text-align:right}th{background:#1c2630}td:first-child,th:first-child{text-align:left}img{max-width:100%;border:1px solid #334;display:block;margin:6px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{color:#b8b0a0;font-size:13px}</style></head><body>
-<h1>Rounds 131–133 (Dec 25 2026): first-sea hunters, narration timing, the grip, four kinds of limb, six new forms</h1>
+<h1>Rounds 131–134 (Dec 25 2026): first-sea hunters, narration timing, the grip, four kinds of limb, six new forms</h1>
 <p class="note">Measured by scripts and bots, then looked at by AI readers; no person has judged these yet.</p>
 
 <h2>First-sea hunters (Fair and up)</h2>
@@ -77,4 +77,21 @@
 <h3>Grabbing lash</h3><img src="versions/lash.jpg">
 <h3>Glowing eye</h3><img src="versions/eye.jpg">
 <h3>Tasting pits</h3><img src="versions/nose.jpg">
+<h2>Movement and defense versions (round 134)</h2>
+<p>Each is a third version beside the two painted ones, drawn in code over the plain part's painting: fin rays fanning past a tail, a row of spines along a flap's edge, two rows of studs on a plate, dark bands across armor. tests/versions.test.ts checks that the sim reads each number.</p>
+<table><tr><th>Version</th><th>Against the plain part (editor's line)</th></tr>
+<tr><td>Fringed tail</td><td>works like a part 15% smaller, your dash is 12% stronger</td></tr>
+<tr><td>Spined flaps</td><td>works like a part 20% smaller, stabs what touches you, 39% as hard as a medium spine</td></tr>
+<tr><td>Heavy plate</td><td>works like a part 40% bigger (covers more, stops more bites), you swim 5% slower</td></tr>
+<tr><td>Light armor</td><td>works like a part 30% smaller (closed less long), you swim 3% faster</td></tr></table>
+<h3>Fringed tail</h3><img src="movdef/tail.jpg">
+<h3>Spined flaps</h3><img src="movdef/flaps.jpg">
+<h3>Heavy plate</h3><img src="movdef/plate.jpg">
+<h3>Light armor</h3><img src="movdef/enroll.jpg">
+<h3>Also this round</h3>
+<ul>
+<li><b>Venom jaws:</b> two long fangs now stick out past the front of the jaws, and the venom drops hang from them (versions/mandible.jpg, retaken).</li>
+<li><b>The limb in sea 2:</b> once in each sea, while the line has no jointed limb, a school of four of its teacher (Bredocaris in the second sea) swims 260 to 380 px ahead of you. Five runs where the bot only swims and eats: 4 of 5 learned the limb in sea 2. Before the change, the same five runs also got 5 of 5, so the old miss was my hunting script chasing the nearest other teacher, not the sea.</li>
+<li><b>Grabbing lash and Tasting pits in fights:</b> a Fair run started with a lash (the bot then also put a lash on the limb): 198 lash strikes, 145 animals slowed, 554 poisonings in all (venom from other parts too), to sea 5. A run started with a nose wearing Tasting pits: food value 1.115, 323 eaten in two seas.</li>
+</ul>
 </body></html>
