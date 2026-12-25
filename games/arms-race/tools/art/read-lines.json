@@ -134,6 +134,11 @@
   "from": "pattern",
   "spoken": "There are new kinds of part here."
  },
+ "* lost if you die now": {
+  "say": "* lost if you die now",
+  "from": "pattern",
+  "spoken": "If you die now, you'll lose what you've gained."
+ },
  "* million years ago , *": {
   "say": "* million years ago , *",
   "from": "pattern",
@@ -143,11 +148,6 @@
   "say": "* million years ago.",
   "from": "pattern",
   "spoken": "Millions of years ago."
- },
- "* not yet passed on": {
-  "say": "* not yet passed on",
-  "from": "pattern",
-  "spoken": "Not yet passed on."
  },
  "* nothing out of the way": {
   "say": "* Nothing out of the way.",
