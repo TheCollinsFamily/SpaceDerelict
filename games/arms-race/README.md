@@ -59,6 +59,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 |---|---|
 | Title, with a live sea behind it | BUILT |
 | New lineage: 9 real animals in three columns (carnivores, herbivores, omnivores) and 9 more, each opened by eating three of it in any run; Extinction with its ladder, or Endless with 3 difficulties | BUILT |
+| At sea choice, sweep the pointer over the right portrait to compare inherited changes. The DNA panel names an available build even with a large reserve. | BUILT |
 | 11 stretches of time in two chapters, each a choice of two or three real fossil sites (25 seas), each with its own animals, water and giants | BUILT |
 | Intro film at first launch (any key skips; "Watch the intro" on the title), a film between the chapters and one at the end | BUILT, NOT HEARD by anyone yet |
 | Ice that comes down, a sea that drains away: water you cannot breathe from above | BUILT |

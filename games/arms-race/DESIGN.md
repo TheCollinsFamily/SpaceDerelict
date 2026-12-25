@@ -682,3 +682,23 @@ DeepView.tell takes stale: () => boolean. A line out of date when it is asked, w
 ## Round 78: what an organelle does comes first, and is never cut off (2026-12-24)
 
 The division screen's caption box keeps one size (Dec 23, so hovering moves nothing). Pointing at an organelle shows its name, then what the next level does in play (gold), then what it is. The box is 6.4rem tall, in rem so its size never follows its words. fitSay() sets all its words smaller together (the name is in em), down to 0.78rem, until they fit. tools/fitjump78.cjs measures column moves and cut-off text at both sizes.
+
+## Crew round F7. See what survived (2026-12-25)
+
+The round 122 player saw two nearly identical animals and a target of
+"biggest body" with no idea what it bought. Both hid the effect of a build.
+
+- **At the crossing.** Hold the pose and the water still. Wipe from the
+  old body to the new one once, then let the player move the seam with the
+  mouse. Leaving restores the descendant. Both specimens stay side by side.
+  The new trait sits under its animal. Wide colour samples show a change
+  even within blue. Unchanged lines keep a single picture.
+- **In the water.** Keep showing a specific purchase, its price and the DNA
+  left after mating. The ceiling still determines when to suggest a growth
+  spurt. It was an estimate of spending capacity, never a price.
+- Rejected a zoom alone. The first Deck capture showed why the tail was
+  missing. straight() takes the centre, and we had already subtracted half
+  a length. Centring once leaves room for the whole animal.
+
+Guardrails in tools/walk.cjs check the 206 DNA case, a half sweep, pointer
+exit, pause and selecting the second sea. No changes to survival or prices.

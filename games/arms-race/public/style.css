@@ -442,7 +442,18 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
 /* Round 104 (R103a): what a mate leaves you */ #h-keep { display: block; color: #c9d8d2; margin: 0 0 .15em; }
 #h-keep:empty { display: none; }
 /* Round 106 (R102c): the colour dot in a crossing's before and after captions */
-#f-chose figcaption .hue { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-right: .35em; vertical-align: -.05em; box-shadow: 0 0 0 1px rgba(255,255,255,.5); } #h-next.ask::before { content: "\25B8 "; color: #f0a060; } /* round 81: what the DNA buys next */
+#f-chose .pair { position: relative; }
+#f-chose .pair:has(small) { padding-bottom: 1.4em; }
+#f-chose .pair small { position: absolute; bottom: 0; width: 100%; text-align: center; color: #c4ddd9; }
+#f-chose .sample { position: relative; }
+#f-chose .reveal { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); cursor: ew-resize; }
+#f-chose .now:has(.reveal) .sample { cursor: ew-resize; }
+#f-chose .comparing .reveal { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+#f-chose .comparing::after { content: ""; position: absolute; inset: 0 auto 0 var(--cut); width: 2px; background: white; box-shadow: 0 0 6px black; pointer-events: none; }
+#f-chose figcaption { display: flex; align-items: center; justify-content: space-between; gap: .35em; margin-top: .55em; }
+#f-chose figcaption strong { color: #fff1cd; }
+#f-chose figcaption span { border-bottom: .5em solid var(--tone); padding: 0 .3em .15em; min-width: 5em; }
+#h-next.ask::before { content: "\25B8 "; color: #f0a060; } /* round 81: what the DNA buys next */
 #h-next.buy { cursor: pointer; color: #ffe08a; text-decoration: underline dotted; pointer-events: auto; } #h-next.buy:hover { color: #fff3c0; } /* round 84: the growth spurt, bought by a click */
 
 /* Round 86: a name under each part a sea offers; the row no longer holds a fixed empty height, and the card ends at its last line */

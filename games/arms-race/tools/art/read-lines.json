@@ -249,11 +249,6 @@
   "from": "pattern",
   "spoken": "Call a mate to put it on."
  },
- "*came in*": {
-  "say": "*came in*",
-  "from": "pattern",
-  "spoken": "Something came in."
- },
  "*px georgia, serif": {
   "say": "*px Georgia, serif",
   "from": "pattern",
@@ -1434,11 +1429,6 @@
   "from": "src",
   "spoken": "blue-green bacteria"
  },
- "body full": {
-  "say": "body full",
-  "from": "src",
-  "spoken": "body full"
- },
  "body plan: *, as * had it": {
   "say": "Body plan: *, as * had it.",
   "from": "pattern",
@@ -1518,6 +1508,11 @@
   "say": "Call a mate to build",
   "from": "src",
   "spoken": "Call a mate to build"
+ },
+ "call a mate to redesign": {
+  "say": "call a mate to redesign",
+  "from": "src",
+  "spoken": "call a mate to redesign"
  },
  "call a mate with *, and your children get a body you design": {
   "say": "Call a mate with *, and your children get a body you design.",
@@ -3758,6 +3753,11 @@
   "say": "Most parts come in three forms at the same price.",
   "from": "src",
   "spoken": "Most parts come in three forms at the same price."
+ },
+ "move across the right picture to compare": {
+  "say": "Move across the right picture to compare",
+  "from": "src",
+  "spoken": "Move across the right picture to compare"
  },
  "moved to the skin it is called a basal body, and a cilium or a whip is built up out of it, with the same nine-fold pattern inside": {
   "say": "Moved to the skin it is called a basal body, and a cilium or a whip is built up out of it, with the same nine-fold pattern inside.",
@@ -7858,11 +7858,6 @@
   "say": "Your line remembers * of * kinds of part.",
   "from": "pattern",
   "spoken": "Your line remembers the kinds of parts it has had."
- },
- "your line, unchanged by *": {
-  "say": "Your line, unchanged by *",
-  "from": "pattern",
-  "spoken": "Your family line, still unchanged."
  },
  "your mouth cannot eat algae or plankton: it bites meat": {
   "say": "Your mouth cannot eat algae or plankton: it bites meat.",
