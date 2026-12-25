@@ -74,11 +74,6 @@
   "from": "pattern",
   "spoken": ""
  },
- "* call a mate": {
-  "say": "* Call a mate",
-  "from": "pattern",
-  "spoken": "Call a mate."
- },
  "* came off": {
   "say": "* came off.",
   "from": "pattern",
@@ -1489,10 +1484,20 @@
   "from": "pattern",
   "spoken": "Call a mate."
  },
+ "call a mate to build": {
+  "say": "Call a mate to build",
+  "from": "src",
+  "spoken": "Call a mate to build"
+ },
  "call a mate with *, and your children get a body you design": {
   "say": "Call a mate with *, and your children get a body you design.",
   "from": "pattern",
   "spoken": "Call a mate, and your children get a body you design."
+ },
+ "call a mate": {
+  "say": "Call a mate",
+  "from": "src",
+  "spoken": "Call a mate"
  },
  "came into *": {
   "say": "Came into *",
