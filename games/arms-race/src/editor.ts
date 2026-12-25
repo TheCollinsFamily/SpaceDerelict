@@ -8,10 +8,10 @@ import { rivalsOf, ANSWER, AnswerKey, BEAST, costOf, GROUPS, KITS, kitsOf, MEMOR
 import { faceOf, holds, LIMB_LEN, turnRange } from './sim';
 import { limbOf } from './forms';
 import { clearFor, rivalsOn, addPart, CROWD, live, roomFor, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, oval, refuses, room, settle, Sim, skin, sockets, segCap, segCost, socketS, spotFor, stats, taken, works } from './sim';
-import { drawBeast, drawBody, drawPart, dyeOf, icon, pic, preload, SKIN_ART, straight } from './draw';
+import { drawBeast, drawBody, drawPart, dyeOf, icon, paintCol, pic, preload, segTints, SKIN_ART, straight } from './draw';
 import { SHAPES, shapeOf } from './shapes';
 import { BODY_PLANS, Build, BUILDS, buildOf, LAYERS, missing, planOf } from './bodies';
-import { Form, formOf, FORMS, formsOf, LIMB, nameOf, SKIN, SKINS, tag, Tag, TRIMS } from './forms';
+import { Form, formOf, FORMS, formsOf, LIMB, nameOf, PAINTS, SKIN, SKINS, tag, Tag, TRIMS } from './forms';
 /**
  * Dec 25 2026 (Collins: "the branched gut variations' explanations are confusing and unclear, do we have this problem elsewhere": yes, "Softer.", "Weaker
  * strokes.", "Less health." with no number and no "than what"). Under every form, worked out from its own numbers: how it differs from the plain part.
@@ -60,14 +60,14 @@ export class Editor {
     addEventListener('pointerup', () => { if (!this.open) return; this.grip = null; if (this.drag) this.drop(); });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('wheel', (e) => { if (!this.open || (e.target !== cv && !this.drag)) return; const d = -Math.sign(e.deltaY); if (this.drag) { this.resize(this.drag.p, d, -1); return; } if (this.hover >= 0) { this.resize(this.g.parts[this.hover], d, this.hover); return; } const i = this.station(); if (i >= 0) this.fatten(i, this.g.girth[i] + d * 0.06); }, { passive: true });
-    ($('ed-hue') as HTMLInputElement).oninput = (e) => { this.g.hue = +(e.target as HTMLInputElement).value; this.recolor(); };
+    ($('ed-hue') as HTMLInputElement).oninput = (e) => { this.g.hue = +(e.target as HTMLInputElement).value; this.paints(this.g.skin ?? this.g.plan); this.recolor(); };
     ($('ed-len') as HTMLInputElement).oninput = (e) => this.stretch(+(e.target as HTMLInputElement).value / 100);
     $('ed-undo').onclick = () => { this.g = cloneGenome(this.from); this.pick(-1); this.sliders(); this.shapes(); this.skins(); this.recolor(); this.refresh(); sfx.ui(); };
     $('ed-go').onclick = () => { if (this.problem()) return; this.close(); this.done(this.g); };
     const t = (id: string, go: (p: Placed, i: number) => void) => { $(id).onclick = () => { const p = this.g.parts[this.sel]; if (p) go(p, this.sel); }; };
     /* Round 129 (R126b, at a tablet's 1007 x 602 the body's length and segments ran off the panel): a tab can also be closed, by clicking it again (null: neither is open) */
     const tab = this.tab = (look: boolean | null) => { $('ed-looks').hidden = look !== true; $('ed-build').hidden = look !== false; $('ed-t-look').classList.toggle('on', look === true); $('ed-t-build').classList.toggle('on', look === false); }; $('ed-t-build').onclick = () => { tab($('ed-t-build').classList.contains('on') ? null : false); sfx.ui(); }; $('ed-t-look').onclick = () => { tab($('ed-t-look').classList.contains('on') ? null : true); sfx.ui(); };
-    $('ed-seg-more').onclick = () => this.segment(1); $('ed-seg-less').onclick = () => this.segment(-1);
+    $('ed-seg-more').onclick = () => { this.segment(1); this.skins(); }; $('ed-seg-less').onclick = () => { this.segment(-1); this.skins(); };
     t('tb-use', (p) => { const k = p.k, now = binds(this.g)[k] ?? 'auto', at = SLOTS.indexOf(now), next = SLOTS[(at + 1) % SLOTS.length], was = (Object.entries(binds(this.g)) as [PartKey, Slot][]).find(([q, s]) => q !== k && s === next && next !== 'auto'); this.g.keys = { ...this.g.keys, [k]: next, ...(was ? { [was[0]]: 'auto' } : {}) }; sfx.ui(); this.tool(); this.refresh(); });
     t('tb-less', (p, i) => this.resize(p, -1, i)); t('tb-more', (p, i) => this.resize(p, 1, i)); t('tb-left', (p) => this.turn(p, 1)); t('tb-right', (p) => this.turn(p, -1)); t('tb-copy', (p) => this.copy(p)); t('tb-off', (_p, i) => this.off(i));
   }
@@ -106,7 +106,15 @@ export class Editor {
   /** The skins, and the colors the parts end in. They cost nothing and change nothing but looks. */
   skins() {
     const box = $('ed-skins'), now = this.g.skin ?? this.g.plan; box.innerHTML = ''; for (const k of SKINS) { const b = document.createElement('button'), i = pic('b_' + k.key); b.title = k.name; b.setAttribute('aria-label', k.name); b.className = k.key === now ? 'on' : ''; const c = document.createElement('canvas'); c.width = 96; c.height = 44; if (i) c.getContext('2d')!.drawImage(i, i.naturalWidth * 0.26, 0, i.naturalWidth * 0.48, i.naturalHeight, 0, 0, 96, 44); b.append(c); b.onclick = () => { this.g.skin = k.key; sfx.ui(); this.skins(); this.recolor(); this.refresh(); }; box.append(b); }
+    this.paints(now);
     $('ed-skin').textContent = SKIN[now].name; const t = $('ed-trims'); t.innerHTML = ''; TRIMS.forEach((col, n) => { const b = document.createElement('button'); b.className = (this.g.trim ?? 0) === n ? 'on' : ''; b.style.setProperty('background', n ? col : SKIN[now].trim, 'important'); b.title = n ? 'Second color' : "The skin's own second color"; b.setAttribute('aria-label', b.title + ' ' + (n || '')); b.onclick = () => { this.g.trim = n; sfx.ui(); this.skins(); this.recolor(); }; t.append(b); });
+  }
+  /** Dec 25 2026: pattern, back, belly and segment tints (Genome.paint; draw.ts paintOn). The skin's own colour is the first dot. */
+  paints(now: string) {
+    const P = this.g.paint ??= {}, own = dyeOf(this.g).base, set = () => { sfx.ui(); this.skins(); this.recolor(); };
+    const pats = $('ed-pats'); pats.innerHTML = ''; for (const [k, name] of [['', 'Plain'], ['stripes', 'Stripes'], ['spots', 'Spots'], ['bands', 'Bands']] as const) { const b = document.createElement('button'); b.textContent = name; b.className = (P.pat ?? '') === k ? 'on' : ''; b.onclick = () => { if (k) P.pat = k; else delete P.pat; set(); }; pats.append(b); }
+    for (const [id, w] of [['ed-backs', 'back'], ['ed-bellies', 'belly']] as const) { const box = $(id); box.innerHTML = ''; PAINTS.forEach((col, n) => { const b = document.createElement('button'); b.className = (P[w] ?? 0) === n ? 'on' : ''; b.style.setProperty('background', n ? paintCol(this.g, n) : own, 'important'); b.setAttribute('aria-label', (w === 'back' ? 'Back ' : 'Belly ') + (n || 'own')); b.onclick = () => { if (n) P[w] = n; else delete P[w]; set(); }; box.append(b); }); }
+    const box = $('ed-segtints'); box.innerHTML = ''; for (let i = 0; i < segTints(this.g); i++) { const t = P.seg?.[i] ?? 0, b = document.createElement('button'); b.style.setProperty('background', t ? paintCol(this.g, t) : own, 'important'); b.setAttribute('aria-label', 'Segment ' + (i + 1)); b.textContent = String(i + 1); b.onclick = () => { const seg = P.seg ??= []; while (seg.length <= i) seg.push(0); seg[i] = (seg[i] + 1) % PAINTS.length; set(); }; box.append(b); }
   }
   /** The cards show parts in the body's own colors. */
   recolor() { clearTimeout(this.paint); this.paint = window.setTimeout(() => { if (this.open) { this.cards(); this.refresh(); this.tool(); } }, 120); }

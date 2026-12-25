@@ -506,3 +506,8 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 }
 #ed-foot { grid-template-columns: 1fr auto; } #ed-foot #ed-brood { grid-column: 1 / -1; } #ed-foot #ed-undo { align-self: stretch; padding: .2em .7em; white-space: nowrap; }
 @media (max-height: 650px) { #ed-info { height: 14.5em !important; } #ed-info .sci { display: none; } /* round 129: on a short screen the science line waits */ }
+
+/* Dec 25 2026: Looks: pattern, back, belly, segment tints */
+#ed-pats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .2em; } #ed-pats button { padding: .15em 0; min-width: 0; font-size: .85em; } #ed-pats .on, #ed-segtints .on { border-color: var(--amber); }
+#ed-looks .dots { display: grid; grid-template-columns: repeat(11, 1fr); gap: .25em; } #ed-looks .dots button { padding: 0; aspect-ratio: 1; border-radius: 50%; min-width: 0; } #ed-looks .dots .on { outline: 2px solid var(--amber); outline-offset: 1px; }
+#ed-segtints { display: flex; gap: .25em; } #ed-segtints button { flex: 1; min-width: 0; height: 1.6em; padding: 0; border-radius: 3px; }

@@ -2,7 +2,7 @@
 import { encounterCards, encounterLine, Sightings } from './encounters';
 import { guards } from './war';
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
-import { COAT, FORMS, formsOf, limbOf, Mark, SKIN, SKINS, TRIMS } from './forms';
+import { COAT, FORMS, formsOf, limbOf, Mark, PAINTS, SKIN, SKINS, TRIMS } from './forms';
 import TRUNKS from './trunks.json';
 import type { CondKey } from './run';
 import { ease, feel, lean, Life, wounds } from './life';
@@ -53,7 +53,7 @@ function tinted(name: string, color: string, amount: number): HTMLCanvasElement 
 }
 /** The two colors of a body's parts: where they meet the skin, and where they end. */
 export interface Dye { base: string; trim: string }
-const turned = (hex: string, by: number) => { if (!by) return hex; const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = max(r, g, b), mn = min(r, g, b), d = mx - mn, l = (mx + mn) / 2, h = !d ? 0 : (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; return `hsl(${Math.round(h + by + 720) % 360},${Math.round(d / (1 - abs(2 * l - 1) || 1) * 100)}%,${Math.round(l * 100)}%)`; };
+export const turned = (hex: string, by: number) => { if (!by) return hex; const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = max(r, g, b), mn = min(r, g, b), d = mx - mn, l = (mx + mn) / 2, h = !d ? 0 : (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; return `hsl(${Math.round(h + by + 720) % 360},${Math.round(d / (1 - abs(2 * l - 1) || 1) * 100)}%,${Math.round(l * 100)}%)`; };
 export const dyeOf = (g: Genome): Dye => { const k = SKIN[g.skin ?? g.plan] ?? SKIN.arrow; return { base: turned(k.base, g.hue), trim: g.trim ? TRIMS[g.trim] : turned(k.trim, g.hue) }; };
 const BONE: Dye = { base: '#a87c54', trim: '#f2e4c8' };
 /** A part in its body's colors: the body's own at the root (rx, ry of the picture), so it grows out of the skin, turning into the second color at the tip. */
@@ -218,11 +218,29 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
     const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => (g.shell === 'cone' && s < 0.62 ? 0.72 : 1) * girthAt(g, s) * joinAt(s) * bodyAt(g, s) * wide * swell(p.gulps, s) * (1 - 0.1 * (p.life?.dash ?? 0)) * (g.cover === 'goo' ? 1 + 0.05 * sin(p.phase * 1.4 - s * 9) : 1), sides: drawnSides(g) }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); if (g.sides) along(c, g, L, W, wide, roll, p.phase, false, img, HH); marks(c, g, L, W, wide, roll, has, p.phase); darkBack(c, g, L, W * wide, roll); if (p.hurts) sores(c, g, L, W * wide, roll, p.hurts);
     if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; lay(c, img, L, o); c.restore(); }
   }
+  if (img && g.paint) paintOn(c, g, L, W, roll);
   if (g.shell) shellOn(c, g, L, W, wide, roll);
   scars(c, L, p.scars, p.time ?? 0, W, roll, q => edge(g, q.s, q.side) * W * wide);
   // Out of the mouth of a straight shell comes the front of the body.
   if (g.shell === 'cone' && img) { const H = r.h / r.w * W / g.len, f = 0.6; lay(c, img, L, { sx: img.width * f, sy: 0, sw: img.width * (1 - f), sh: img.height, x0: f, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 3), 20, 200), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s) * joinAt(s) * bodyAt(g, s), sides: drawnSides(g) }); }
   g.parts.forEach((q, i) => { if (FRONT.has(q.k)) put(q, i); });
+}
+/** How many tints a body takes: the body it began with and each segment bought. */
+export const segTints = (g: Genome) => 1 + (g.segs ?? 0);
+/** A Looks colour as this line wears it: turned with the line's shade, as the skin is, so the colour the sea selects (select.ts) still shows on a painted body. */
+export const paintCol = (g: Genome, i: number) => turned(PAINTS[i], g.hue);
+/** Looks (Genome.paint) laid over the skin, inside the body's own outline: colour turns the painting's hue and keeps its light and shade; the pattern darkens it. */
+function paintOn(c: C2, g: Genome, L: Pt[], W: number, roll: number) {
+  const P = g.paint!, n = 26, area = (s0: number, s1: number, v0: number, v1: number) => { c.beginPath(); for (let i = 0; i <= n; i++) { const q = flank(g, L, W, roll, s0 + (s1 - s0) * i / n, v0); i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); } for (let i = n; i >= 0; i--) { const q = flank(g, L, W, roll, s0 + (s1 - s0) * i / n, v1); c.lineTo(q.x, q.y); } c.closePath(); };
+  c.save(); area(0.02, 0.98, -0.98, 0.98); c.clip();
+  const soft = 'blur(' + max(1, W * 0.012).toFixed(1) + 'px)', tint = (col: string, a: number) => { c.globalCompositeOperation = 'color'; c.globalAlpha = a; c.fillStyle = col; c.filter = soft; c.fill(); c.filter = 'none'; };
+  if (P.back) { area(0, 1, -1.1, -0.02); tint(paintCol(g, P.back), 0.55); } if (P.belly) { area(0, 1, 0.02, 1.1); tint(paintCol(g, P.belly), 0.55); }
+  const k = segTints(g); (P.seg ?? []).forEach((t, i) => { if (t && i < k) { area(0.02 + 0.96 * i / k, 0.02 + 0.96 * (i + 1) / k, -1.05, 1.05); tint(paintCol(g, t), 0.45); } });
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = '#2a1c14';
+  if (P.pat === 'stripes') for (let i = 0; i < 13; i++) { const s = 0.1 + i * 0.065; c.globalAlpha = 0.6; c.beginPath(); for (let j = 0; j <= 8; j++) { const q = flank(g, L, W, roll, s + 0.012 * Math.sin(j), -1.05 + j * 0.24); j ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); } for (let j = 8; j >= 0; j--) { const q = flank(g, L, W, roll, s + 0.02 - 0.014 * (abs(j - 4) / 4) + 0.012 * Math.sin(j), -1.05 + j * 0.24); c.lineTo(q.x, q.y); } c.fill(); }
+  else if (P.pat === 'bands') for (let i = 0; i < 4; i++) { area(0.16 + i * 0.2, 0.25 + i * 0.2, -1.1, 1.1); c.globalAlpha = 0.72; c.filter = soft; c.fill(); c.filter = 'none'; }
+  else if (P.pat === 'spots') { const r = max(1.2, W * 0.016); for (let i = 0; i < 9; i++) for (const v of [-0.62, -0.25, 0.2]) { const q = flank(g, L, W, roll, 0.12 + i * 0.09 + (v > -0.3 && v < 0 ? 0.045 : 0), v); c.globalAlpha = 0.62; c.beginPath(); c.ellipse(q.x, q.y, r * (v > 0 ? 0.75 : 1.1), r * (v > 0 ? 0.6 : 0.9) * abs(roll), q.a, 0, 7); c.fill(); } }
+  c.restore();
 }
 /** Round 74 (the AI reader: "the pale hunter fades into the water"): a darker back, as most animals in open water have, and a fainter dark belly line, so the trunk's outline holds against the sea. Not under a shell, which is the back. */
 function darkBack(c: C2, g: Genome, L: Pt[], W: number, roll: number) { c.save(); c.lineCap = c.lineJoin = 'round'; c.globalCompositeOperation = 'multiply';

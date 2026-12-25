@@ -11,6 +11,7 @@
  * chroma-weighted mean hue of the upper 55% of each sea painting for the water, the lowest 22% for the floor, and of each body skin).
  */
 import type { Genome } from './sim';
+import { hexHue, PAINTS } from './forms';
 
 /** Each sea painting's water and floor hue, and how coloured the floor is (a grey floor reads as no colour: use the water). */
 const SEA: Record<string, [number, number, number]> = {
@@ -26,7 +27,8 @@ const SKIN_HUE: Record<string, number> = { arrow: 207, bark: 24, bristle: 353, c
 const MORE: Record<string, string> = { red: 'redder', 'orange-brown': 'more orange-brown', 'sandy brown': 'browner', olive: 'more olive', green: 'greener', 'sea green': 'more sea green', blue: 'bluer', 'deep blue': 'bluer', violet: 'more violet', pink: 'pinker' };
 const wrap = (h: number) => ((h % 360) + 360) % 360, arc = (a: number, b: number) => ((b - a + 540) % 360) - 180;
 /** The colour you see on the body now. */
-export const seenHue = (g: Genome) => wrap((SKIN_HUE[g.skin ?? ''] ?? SKIN_HUE[g.plan] ?? 200) + g.hue);
+/** Dec 25 2026: a back painted in Looks is what hunters see from above, so it is the colour the sea selects on (paintCol turns it with g.hue, as the skin). */
+export const seenHue = (g: Genome) => wrap((g.paint?.back ? hexHue(PAINTS[g.paint.back]) : SKIN_HUE[g.skin ?? ''] ?? SKIN_HUE[g.plan] ?? 200) + g.hue);
 /** A colour's everyday name. */
 export const hueName = (h: number) => { h = wrap(h); return h < 15 || h >= 345 ? 'red' : h < 32 ? 'orange-brown' : h < 52 ? 'sandy brown' : h < 72 ? 'olive' : h < 150 ? 'green' : h < 172 ? 'sea green' : h < 235 ? 'blue' : h < 275 ? 'deep blue' : h < 315 ? 'violet' : 'pink'; };
 

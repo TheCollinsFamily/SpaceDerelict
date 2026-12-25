@@ -105,6 +105,10 @@ export const SKINS: Skin[] = [
   s('lava', 'Cooling lava', '#4a2a24', '#ff7a1e'), s('moon', 'Moon jelly', '#a894d0', '#f4e8ff'), s('bark', 'Octopus mottle', '#9a7048', '#eccf98'), s('shield', 'Studded armor', '#6c2c34', '#d8b070'), s('ember', 'Night lights', '#2a2830', '#ffb040'), s('mosaic', 'Mandarin', '#1f86b0', '#ff9a2e'),
 ];
 /** Second colors to choose from. The first is the skin's own. */
+/** Dec 25 2026: the colours Looks offers for back, belly and segments (index 0 is the skin's own; Genome.paint). */
+export const PAINTS = ['', '#f2e6c8', '#f0c02a', '#ee7a26', '#d8342a', '#ee6fa8', '#9a52e8', '#3a6ee8', '#2ec8d4', '#4cbf50', '#2a2a30'];
+/** A colour's hue in degrees. */
+export const hexHue = (hex: string) => { const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); if (!d) return 0; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
 export const TRIMS = ['', '#f4ead2', '#ffcf3a', '#ff8a2a', '#e8392c', '#ff7fb4', '#a45cf0', '#3f7cf4', '#38d8e0', '#58cf5a', '#b8e03c', '#3a3038'];
 /** What each starting animal's body wears at its first mating. */
 export const COAT: Record<string, string> = { capinatator: 'opal', lyrarapax: 'coral', wiwaxia: 'scales', metaspriggina: 'ray', collinsium: 'poison', olenoides: 'shield', canadia: 'koi', amiskwia: 'moon', opabinia: 'ember', halkieria: 'bark', pikaia: 'mackerel', hallucigenia: 'nudi', naraoia: 'toad', shaihuludia: 'lava', tokummia: 'mosaic' };
