@@ -1,0 +1,134 @@
+[
+ {
+  "tick": 300,
+  "shot": "before-1280-boom-0300.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 826,
+  "line": "best now: Mandibles, 30",
+  "loose": "381 lost if you die now"
+ },
+ {
+  "tick": 600,
+  "shot": "before-1280-boom-0600.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 828,
+  "line": "best now: Mandibles, 30",
+  "loose": "382 lost if you die now"
+ },
+ {
+  "tick": 900,
+  "shot": "before-1280-boom-0900.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 848,
+  "line": "best now: Mandibles, 30",
+  "loose": "392 lost if you die now"
+ },
+ {
+  "tick": 1200,
+  "shot": "before-1280-boom-1200.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 864,
+  "line": "best now: Mandibles, 30",
+  "loose": "400 lost if you die now"
+ },
+ {
+  "tick": 1500,
+  "shot": "before-1280-boom-1500.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 893,
+  "line": "best now: Mandibles, 30",
+  "loose": "414 lost if you die now"
+ },
+ {
+  "tick": 1800,
+  "shot": "before-1280-boom-1800.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 899,
+  "line": "best now: Mandibles, 30",
+  "loose": "417 lost if you die now"
+ },
+ {
+  "tick": 2100,
+  "shot": "before-1280-boom-2100.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 901,
+  "line": "best now: Mandibles, 30",
+  "loose": "418 lost if you die now"
+ },
+ {
+  "tick": 2400,
+  "shot": "before-1280-boom-2400.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 901,
+  "line": "best now: Mandibles, 30",
+  "loose": "418 lost if you die now"
+ },
+ {
+  "tick": 2700,
+  "shot": "before-1280-boom-2700.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 901,
+  "line": "best now: Mandibles, 30",
+  "loose": "418 lost if you die now"
+ },
+ {
+  "tick": 3000,
+  "shot": "before-1280-boom-3000.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 901,
+  "line": "best now: Mandibles, 30",
+  "loose": "418 lost if you die now"
+ },
+ {
+  "tick": 3300,
+  "shot": "before-1280-boom-3300.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 919,
+  "line": "best now: Mandibles, 30",
+  "loose": "427 lost if you die now"
+ },
+ {
+  "tick": 3600,
+  "shot": "before-1280-boom-3600.jpg",
+  "mode": "play",
+  "dead": false,
+  "sea": "Chengjiang",
+  "parts": "boom+club",
+  "dna": 919,
+  "line": "best now: Mandibles, 30",
+  "loose": "427 lost if you die now"
+ }
+]

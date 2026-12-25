@@ -54,6 +54,11 @@
   "from": "pattern",
   "spoken": "There are animals here that are not in your book."
  },
+ "* at risk until you hatch": {
+  "say": "* at risk until you hatch",
+  "from": "pattern",
+  "spoken": "It's all at risk until you hatch."
+ },
  "* ate the last of them at *": {
   "say": "* ate the last of them at *.",
   "from": "pattern",
@@ -133,11 +138,6 @@
   "say": "* kinds of part are new here.",
   "from": "pattern",
   "spoken": "There are new kinds of part here."
- },
- "* lost if you die now": {
-  "say": "* lost if you die now",
-  "from": "pattern",
-  "spoken": "If you die now, you'll lose what you've gained."
  },
  "* million years ago , *": {
   "say": "* million years ago , *",
