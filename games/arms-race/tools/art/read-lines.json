@@ -239,6 +239,11 @@
   "from": "pattern",
   "spoken": "So you get some DNA back."
  },
+ "*: not food for you": {
+  "say": "*: not food for you",
+  "from": "pattern",
+  "spoken": "That's not food for you."
+ },
  "*call a mate (*) to put it on": {
   "say": "*Call a mate (*) to put it on.",
   "from": "pattern",
@@ -3988,11 +3993,6 @@
   "say": "None: it is the Stentor’s prize.",
   "from": "src",
   "spoken": "None: it is the Stentor’s prize."
- },
- "not food for you": {
-  "say": "not food for you",
-  "from": "src",
-  "spoken": "not food for you"
  },
  "not found yet": {
   "say": "Not found yet",
