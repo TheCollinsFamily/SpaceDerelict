@@ -1,0 +1,66 @@
+{
+ "seas": [
+  {
+   "sea": 1,
+   "tick": 900,
+   "shot": "after-1280-sea1-t900.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 1800,
+   "shot": "after-1280-sea1-t1800.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 2700,
+   "shot": "after-1280-sea1-t2700.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 3450,
+   "shot": "after-1280-sea1-menu.jpg",
+   "menu": [
+    {
+     "title": "The Substrate War",
+     "ruled": "Ruled by Timorebestia, 30 cm long. 15 animals here are not in your book.",
+     "parts": [
+      "Blood nose (new in this age)",
+      "Ribbon fin (new in this age)",
+      "Soft legs (new in this age)",
+      "Proboscis (new in this age)",
+      "Quills (new in this age)",
+      "Pressure line (new in this age)",
+      "Sclerite plate",
+      "Bristle paddles"
+     ],
+     "named": 8,
+     "gapPx": 15,
+     "offPx": -73
+    },
+    {
+     "title": "The Phosphate Shallows",
+     "ruled": "Ruled by Capinatator, 10 cm long. 9 animals here are not in your book.",
+     "parts": [
+      "Blood nose (new in this age)",
+      "Hinged shell (new in this age)",
+      "Proboscis (new in this age)",
+      "Ribbon fin (new in this age)",
+      "Quills (new in this age)",
+      "Pressure line (new in this age)",
+      "Sclerite plate",
+      "Bristle paddles"
+     ],
+     "named": 8,
+     "gapPx": 15,
+     "offPx": -51
+    }
+   ]
+  }
+ ],
+ "menus": [],
+ "words": {
+  "frames": 570,
+  "framesWithWord": 0,
+  "wordFrames": 0
+ }
+}
