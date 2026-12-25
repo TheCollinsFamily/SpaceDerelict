@@ -229,6 +229,11 @@ const BENDY = new Set(['Arrow worm kin', 'Bristle worm', 'Mud worm', 'Our side o
 export const flex = (b: Beast) => b.hard ? 0.07 : BENDY.has(KIN[b.id]?.name) ? 0.26 : SOME.has(KIN[b.id]?.name) ? 0.17 : 0.11;
 
 export class Sim {
+  /** Round 84 (R82a: by the fourth sea the body is full and 1,630 DNA has nothing left to buy): a growth spurt turns DNA into this sea's growth,
+   *  30% of it, toward the next sea. It costs 300 + 150 a sea, half as much again for each one already bought in this sea, to the nearest 50. */
+  spurts = 0; spurtTier = -1;
+  spurtCost() { if (this.spurtTier !== this.tier) { this.spurtTier = this.tier; this.spurts = 0; } return Math.round((300 + 150 * this.tier) * 1.5 ** this.spurts / 50) * 50; }
+  spurt() { const c = this.spurtCost(); if (this.dna < c || this.fork || this.deadT > 0) return false; this.dna -= c; this.banked = Math.min(this.banked, this.dna); this.spurts++; this.growth = Math.min(this.need, this.growth + this.need * 0.3); this.evs.push({ k: 'note', x: this.me.x, y: this.me.y - 50, t: 'growth spurt' }); return true; }
   tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; noFoodAt = -9; crossT = 0; plant = 0; meat = 0; kills = 0; deaths = 0;
   /** Round 36: how this sea was lived (bites taken, seconds on the floor and in open water, food of each kind), and the mark it left. */
   lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; mark: { what: string; why: string; before: Genome; lines: string[]; changes: Change[]; sea: string; tier: number } | null = null; /** Round 38: what each sea selected, kept for the row of ancestors at the end of the Cambrian. */ marks: SeaMark[] = []; /** Round 38: the DNA the line had when it became sexual (back from the cell's first fusion); -1 if it never went. The mate question waits for 60 more. */ sexAt = -1; done = false; diff: Difficulty = 'normal';

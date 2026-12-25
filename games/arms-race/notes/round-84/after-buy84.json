@@ -1,0 +1,41 @@
+[
+ {
+  "crossing": 3,
+  "tag": "",
+  "mode": "play",
+  "card": false,
+  "dna": 808,
+  "grown": 484,
+  "need": 520,
+  "line": "best now: Mandibles, 30",
+  "sea": "Chengjiang",
+  "shot": "after-1280-crossing3.jpg",
+  "box": "after-1280-crossing3-box.jpg"
+ },
+ {
+  "crossing": 4,
+  "tag": "",
+  "mode": "play",
+  "card": false,
+  "dna": 1632,
+  "grown": 624,
+  "need": 740,
+  "line": "growth spurt, 750: click",
+  "sea": "The First Reefs",
+  "shot": "after-1280-crossing4.jpg",
+  "box": "after-1280-crossing4-box.jpg"
+ },
+ {
+  "crossing": 4,
+  "tag": "-bought",
+  "mode": "play",
+  "card": false,
+  "dna": 884,
+  "grown": 742,
+  "need": 740,
+  "line": "growth spurt: 884 / 1,150",
+  "sea": "The First Reefs",
+  "shot": "after-1280-crossing4-bought.jpg",
+  "box": "after-1280-crossing4-bought-box.jpg"
+ }
+]

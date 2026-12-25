@@ -1,0 +1,28 @@
+[
+ {
+  "crossing": 3,
+  "tag": "",
+  "mode": "play",
+  "card": false,
+  "dna": 808,
+  "grown": 484,
+  "need": 520,
+  "line": "best now: Mandibles, 30",
+  "sea": "Chengjiang",
+  "shot": "before-1280-crossing3.jpg",
+  "box": "before-1280-crossing3-box.jpg"
+ },
+ {
+  "crossing": 4,
+  "tag": "",
+  "mode": "play",
+  "card": false,
+  "dna": 1630,
+  "grown": 622,
+  "need": 740,
+  "line": "body full",
+  "sea": "The First Reefs",
+  "shot": "before-1280-crossing4.jpg",
+  "box": "before-1280-crossing4-box.jpg"
+ }
+]

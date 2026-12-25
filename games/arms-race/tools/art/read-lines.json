@@ -2114,11 +2114,6 @@
   "from": "src",
   "spoken": "Energy: you swim faster and dash sooner."
  },
- "enough for your biggest body (*": {
-  "say": "enough for your biggest body (*)",
-  "from": "pattern",
-  "spoken": "That's enough for your biggest body."
- },
  "escaped the hunters by a hair * times": {
   "say": "Escaped the hunters by a hair * times.",
   "from": "pattern",
@@ -2708,6 +2703,11 @@
   "say": "Grow your centrioles to level 2 first.",
   "from": "src",
   "spoken": "Grow your centrioles to level 2 first."
+ },
+ "growth spurt, *: click": {
+  "say": "growth spurt, *: click",
+  "from": "pattern",
+  "spoken": "Time for a growth spurt. Just click!"
  },
  "günter wächtershäuser, #": {
   "say": "Günter Wächtershäuser, 1988",
