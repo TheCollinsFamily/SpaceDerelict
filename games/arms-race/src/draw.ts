@@ -502,7 +502,7 @@ export class Scene {
     if (U < TOP + 130) this.ripple(L, R);
     if (T.water.lid || s.ice) this.cover(s, T.water.lid || 'ice', L, R, U);
     this.motes(dt, vw);
-    for (const f of s.food) if (f.x > L && f.x < R && f.y > U && f.y < D) this.food(f, s);
+    for (const f of s.food) if (!f.rich && f.x > L && f.x < R && f.y > U && f.y < D) this.food(f, s);
     for (const k of s.clouds) if (!k.ink) { this.cloud(k.x, k.y, k.r, '#8fb82e', 0.3 * min(1, k.t)); this.cloud(k.x + 9, k.y - 7, k.r * 0.6, '#d2ee7a', 0.22 * min(1, k.t)); }
     const vis = s.npcs.filter((n) => n.x > L - n.len && n.x < R + n.len && n.y > U - n.len && n.y < D + n.len).sort((a, b) => b.len - a.len);
     if (D > FLOOR - 40) { for (const n of vis) if (n.b.life !== 'fixed' && !n.frozen) this.shade(n.x, n.y, n.len); this.shade(me.spine[6].x, me.spine[6].y, me.len); }
@@ -522,6 +522,8 @@ export class Scene {
     for (const q of s.scents) if (q.big && q.t < 20) for (let i = 0; i < 5; i++) this.cloud(q.x + cos(i * 2.2) * (30 + q.t * 9), q.y + sin(i * 1.7) * (20 + q.t * 5), 60 + q.big * 16 + q.t * 8, this.gore ? '#8e1420' : '#9fc0c4', 0.3 * (1 - q.t / 20));
     this.trails(s, dt);
     for (const n of vis) this.npc(n);
+    // Round 126: meat torn off the spent first-sea giant (round 125) is drawn over the animals, on a warm glow, a third larger: under the giant's body it could not be seen
+    for (const f of s.food) if (f.rich && f.x > L && f.x < R && f.y > U && f.y < D) { const t = s.time * 5 + f.id; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.55 + 0.2 * sin(t); c.drawImage(puff('#ff8a4a'), f.x - 34, f.y - 34, 68, 68); c.restore(); c.save(); c.translate(f.x, f.y); c.scale(1.35, 1.35); c.translate(-f.x, -f.y); this.food(f, s); c.restore(); }
     const targets = [];
     const k = VIEW_H / H * z, width = vw * k;
     const screen = (p: V) => ({ x: (p.x - this.cam.x - sx) * k + width / 2, y: (p.y - this.cam.y - sy) * k + VIEW_H / 2 });
