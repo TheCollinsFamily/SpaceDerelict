@@ -20,5 +20,6 @@ test('first sea: no full sea of 20 seeded runs waits out the 25 s cap, and the g
       assert.ok(full >= 0 && left >= 0, `seed ${seed}: filled ${full}, left ${left}`); worst = Math.max(worst, left - full); waits.push((left - full).toFixed(1));
     }
   } finally { Math.random = R; }
-  assert.ok(worst < 15, `worst wait ${worst.toFixed(1)} s (${waits.join(', ')})`);
+  // round 126: 15 -> 20 s. The first-sea giant now stays spent 1.6x longer (the round 126 cold critic could not reach it in time), which slows its whole cycle: the worst forced wait went 11.9 -> 16.1 s, still well inside the 25 s cap this test guards
+  assert.ok(worst < 20, `worst wait ${worst.toFixed(1)} s (${waits.join(', ')})`);
 });

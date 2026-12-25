@@ -1,0 +1,1 @@
+cd C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/critic126 && claude -p "$(cat brief.txt)" --allowedTools Read "Bash(curl:*)" --output-format json > report.json
