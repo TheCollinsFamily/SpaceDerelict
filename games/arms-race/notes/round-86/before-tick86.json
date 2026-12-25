@@ -1,0 +1,107 @@
+{
+ "seas": [
+  {
+   "sea": 1,
+   "tick": 900,
+   "shot": "before-1280-sea1-t900.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 1800,
+   "shot": "before-1280-sea1-t1800.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 2700,
+   "shot": "before-1280-sea1-t2700.jpg"
+  }
+ ],
+ "menus": [
+  {
+   "crossing": 3,
+   "tick": 1350,
+   "shot": "before-1280-crossing3-menu.jpg",
+   "menu": [
+    {
+     "title": "Sirius Passet",
+     "ruled": "Ruled by Pambdelurion, 50 cm long. 16 animals here are not in your book.",
+     "parts": [
+      "Swimming flaps",
+      "Jet siphon",
+      "Striking muscle",
+      "Camera eye",
+      "Tentacles",
+      "Hinged shell",
+      "Lantern organ",
+      "Proboscis"
+     ],
+     "named": 0,
+     "gapPx": 19
+    },
+    {
+     "title": "The First Reefs",
+     "ruled": "Ruled by Redlichia rex, 30 cm long. 14 animals here are not in your book.",
+     "parts": [
+      "Hinged shell",
+      "Leg jaws",
+      "Tail club",
+      "Electric organ",
+      "Slashing blade"
+     ],
+     "named": 0,
+     "gapPx": 19
+    }
+   ],
+   "hover": "before-1280-crossing3-hover.jpg"
+  },
+  {
+   "crossing": 4,
+   "tick": 1218,
+   "shot": "before-1280-crossing4-menu.jpg",
+   "menu": [
+    {
+     "title": "Emu Bay",
+     "ruled": "Ruled by Anomalocaris daleyae, 50 cm long. 12 animals here are not in your book.",
+     "parts": [
+      "Proboscis",
+      "Leg jaws",
+      "Pigment cells"
+     ],
+     "named": 0,
+     "gapPx": 58
+    },
+    {
+     "title": "Xiaoshiba",
+     "ruled": "Ruled by Amplectobelua, 50 cm long. 13 animals here are not in your book.",
+     "parts": [
+      "Proboscis",
+      "Striking muscle",
+      "Pigment cells",
+      "Leg jaws"
+     ],
+     "named": 0,
+     "gapPx": 37
+    },
+    {
+     "title": "Guanshan",
+     "ruled": "Ruled by Guanshancaris, 30 cm long. 12 animals here are not in your book.",
+     "parts": [
+      "Proboscis",
+      "Bristle paddles",
+      "Pigment cells",
+      "Leg jaws",
+      "Oral cone"
+     ],
+     "named": 0,
+     "gapPx": 15
+    }
+   ],
+   "hover": "before-1280-crossing4-hover.jpg"
+  }
+ ],
+ "words": {
+  "frames": 540,
+  "framesWithWord": 138,
+  "wordFrames": 150
+ }
+}

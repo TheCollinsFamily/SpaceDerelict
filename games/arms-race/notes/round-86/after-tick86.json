@@ -1,0 +1,235 @@
+{
+ "seas": [
+  {
+   "sea": 1,
+   "tick": 900,
+   "shot": "after-1280-sea1-t900.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 1800,
+   "shot": "after-1280-sea1-t1800.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 2700,
+   "shot": "after-1280-sea1-t2700.jpg"
+  },
+  {
+   "sea": 1,
+   "tick": 3150,
+   "shot": "after-1280-sea1-menu.jpg",
+   "menu": [
+    {
+     "title": "The Substrate War",
+     "ruled": "Ruled by Capinatator, 10 cm long. 15 animals here are not in your book.",
+     "parts": [
+      "Ribbon fin (new in this age)",
+      "Blood nose (new in this age)",
+      "Soft legs (new in this age)",
+      "Proboscis (new in this age)",
+      "Quills (new in this age)",
+      "Pressure line (new in this age)",
+      "Touch bristles",
+      "Sclerite plate"
+     ],
+     "named": 8,
+     "gapPx": 19
+    },
+    {
+     "title": "The Phosphate Shallows",
+     "ruled": "Ruled by Timorebestia, 30 cm long. 10 animals here are not in your book.",
+     "parts": [
+      "Blood nose (new in this age)",
+      "Hinged shell (new in this age)",
+      "Proboscis (new in this age)",
+      "Ribbon fin (new in this age)",
+      "Quills (new in this age)",
+      "Pressure line (new in this age)",
+      "Touch bristles",
+      "Sclerite plate"
+     ],
+     "named": 8,
+     "gapPx": 19
+    }
+   ]
+  },
+  {
+   "sea": 2,
+   "tick": 3600,
+   "shot": "after-1280-sea2-t3600.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 4500,
+   "shot": "after-1280-sea2-t4500.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 5400,
+   "shot": "after-1280-sea2-t5400.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 6300,
+   "shot": "after-1280-sea2-t6300.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 7200,
+   "shot": "after-1280-sea2-t7200.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 8100,
+   "shot": "after-1280-sea2-t8100.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 9000,
+   "shot": "after-1280-sea2-t9000.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 9900,
+   "shot": "after-1280-sea2-t9900.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 10800,
+   "shot": "after-1280-sea2-t10800.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 11700,
+   "shot": "after-1280-sea2-t11700.jpg"
+  },
+  {
+   "sea": 2,
+   "tick": 12150,
+   "shot": "after-1280-sea2-menu.jpg",
+   "menu": [
+    {
+     "title": "Chengjiang",
+     "ruled": "Ruled by Houcaris, 60 cm long. 25 animals here are not in your book.",
+     "parts": [
+      "Feathered gills (new in this age)",
+      "Antenna (new in this age)",
+      "Compound eye (new in this age)",
+      "Grasping arms (new in this age)",
+      "Tail fin (new in this age)",
+      "Eye stalks (new in this age)",
+      "Smasher claw (new in this age)",
+      "Filter comb (new in this age)"
+     ],
+     "named": 8,
+     "gapPx": 19
+    },
+    {
+     "title": "Qingjiang",
+     "ruled": "Ruled by Amplectobelua, 50 cm long. 13 animals here are not in your book.",
+     "parts": [
+      "Feathered gills (new in this age)",
+      "Tail fin (new in this age)",
+      "Jet siphon (new in this age)",
+      "Snapping claw (new in this age)",
+      "Lantern organ (new in this age)",
+      "Stinging lash (new in this age)",
+      "Antenna (new in this age)",
+      "Grasping arms (new in this age)"
+     ],
+     "named": 8,
+     "gapPx": 19
+    }
+   ]
+  }
+ ],
+ "menus": [
+  {
+   "crossing": 3,
+   "tick": 1782,
+   "shot": "after-1280-crossing3-menu.jpg",
+   "menu": [
+    {
+     "title": "Sirius Passet",
+     "ruled": "Ruled by Pambdelurion, 50 cm long. 15 animals here are not in your book.",
+     "parts": [
+      "Swimming flaps",
+      "Jet siphon",
+      "Striking muscle",
+      "Camera eye",
+      "Tentacles",
+      "Lantern organ",
+      "Proboscis",
+      "Slashing blade"
+     ],
+     "named": 8,
+     "gapPx": 19
+    },
+    {
+     "title": "The First Reefs",
+     "ruled": "Ruled by Redlichia rex, 30 cm long. 15 animals here are not in your book.",
+     "parts": [
+      "Leg jaws",
+      "Tail club",
+      "Electric organ",
+      "Slashing blade"
+     ],
+     "named": 4,
+     "gapPx": 19
+    }
+   ],
+   "hover": "after-1280-crossing3-hover.jpg"
+  },
+  {
+   "crossing": 4,
+   "tick": 1884,
+   "shot": "after-1280-crossing4-menu.jpg",
+   "menu": [
+    {
+     "title": "Emu Bay",
+     "ruled": "Ruled by Redlichia rex, 30 cm long. 11 animals here are not in your book.",
+     "parts": [
+      "Proboscis",
+      "Leg jaws",
+      "Tail club",
+      "Pigment cells"
+     ],
+     "named": 4,
+     "gapPx": 15
+    },
+    {
+     "title": "Xiaoshiba",
+     "ruled": "Ruled by Houcaris, 60 cm long. 14 animals here are not in your book.",
+     "parts": [
+      "Striking muscle",
+      "Proboscis",
+      "Tail club",
+      "Pigment cells",
+      "Leg jaws"
+     ],
+     "named": 5,
+     "gapPx": 27
+    },
+    {
+     "title": "Guanshan",
+     "ruled": "Ruled by Anomalocaris daleyae, 50 cm long. 13 animals here are not in your book.",
+     "parts": [
+      "Proboscis",
+      "Tail club",
+      "Pigment cells",
+      "Leg jaws"
+     ],
+     "named": 4,
+     "gapPx": 15
+    }
+   ],
+   "hover": "after-1280-crossing4-hover.jpg"
+  }
+ ],
+ "words": {
+  "frames": 2005,
+  "framesWithWord": 0,
+  "wordFrames": 0
+ }
+}

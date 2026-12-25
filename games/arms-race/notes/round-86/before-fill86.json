@@ -1,0 +1,92 @@
+[
+ {
+  "crossing": 3,
+  "dna": 808,
+  "grown": 484,
+  "need": 520,
+  "ticks": 628,
+  "shot": "before-1280-crossing3-menu.jpg",
+  "hover": "before-1280-crossing3-hover.jpg",
+  "menu": [
+   {
+    "title": "Sirius Passet",
+    "ruled": "Ruled by Kerygmachela, 17 cm long. 14 animals here are not in your book.",
+    "parts": [
+     "Jet siphon",
+     "Striking muscle",
+     "Swimming flaps",
+     "Camera eye",
+     "Tentacles",
+     "Hinged shell",
+     "Lantern organ",
+     "Proboscis"
+    ],
+    "named": 0,
+    "gapPx": 19
+   },
+   {
+    "title": "The First Reefs",
+    "ruled": "Ruled by Pambdelurion, 50 cm long. 14 animals here are not in your book.",
+    "parts": [
+     "Hinged shell",
+     "Tail club",
+     "Electric organ",
+     "Slashing blade",
+     "Leg jaws",
+     "Oral cone",
+     "Swimming flaps"
+    ],
+    "named": 0,
+    "gapPx": 19
+   }
+  ]
+ },
+ {
+  "crossing": 4,
+  "dna": 1630,
+  "grown": 622,
+  "need": 740,
+  "ticks": 158,
+  "shot": "before-1280-crossing4-menu.jpg",
+  "hover": "before-1280-crossing4-hover.jpg",
+  "menu": [
+   {
+    "title": "Emu Bay",
+    "ruled": "Ruled by Redlichia rex, 30 cm long. 13 animals here are not in your book.",
+    "parts": [
+     "Proboscis",
+     "Leg jaws",
+     "Tail club",
+     "Pigment cells"
+    ],
+    "named": 0,
+    "gapPx": 58
+   },
+   {
+    "title": "Xiaoshiba",
+    "ruled": "Ruled by Houcaris, 60 cm long. 16 animals here are not in your book.",
+    "parts": [
+     "Striking muscle",
+     "Proboscis",
+     "Tail club",
+     "Pigment cells",
+     "Leg jaws"
+    ],
+    "named": 0,
+    "gapPx": 37
+   },
+   {
+    "title": "Guanshan",
+    "ruled": "Ruled by Anomalocaris daleyae, 50 cm long. 16 animals here are not in your book.",
+    "parts": [
+     "Proboscis",
+     "Tail club",
+     "Pigment cells",
+     "Leg jaws"
+    ],
+    "named": 0,
+    "gapPx": 15
+   }
+  ]
+ }
+]

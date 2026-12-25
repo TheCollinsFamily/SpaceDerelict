@@ -435,3 +435,13 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
 
 #h-next { display: block; font-size: 1em; font-weight: 600; color: #c9d8d2; margin: .2em 0 .1em; letter-spacing: .01em; line-height: 1.2; max-width: 15em; } #h-next.ok { color: #ffe08a; } #h-next.ask::before { content: "\25B8 "; color: #f0a060; } /* round 81: what the DNA buys next */
 #h-next.buy { cursor: pointer; color: #ffe08a; text-decoration: underline dotted; pointer-events: auto; } #h-next.buy:hover { color: #fff3c0; } /* round 84: the growth spurt, bought by a click */
+
+/* Round 86: a name under each part a sea offers; the row no longer holds a fixed empty height, and the card ends at its last line */
+.way .got { min-height: 0; align-items: start; gap: .35em .25em; }
+.way .got .pt { display: grid; justify-items: center; width: 3.85em; text-align: center; }
+.way .got .pt i { font-style: normal; font-size: .72em; line-height: 1.15; color: #cfe0dc; margin-top: .25em; }
+.way .got .pt.new i { color: #f0d48a; }
+#f-ways .way { align-self: start; }
+/* Round 86 (the round 86 critic: at the first sea choice "the row is cut off by the bottom of the screen"): the lesson, two wide
+   pictures and the named parts ran past 800 px. A card's picture is never taller than a fifth of the screen (cropped, not squashed). */
+#fork .way canvas.sea { height: min(20vh, 15em); object-fit: cover; }

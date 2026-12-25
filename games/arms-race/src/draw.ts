@@ -712,8 +712,13 @@ export class Scene {
    *  the words, before your animal, so rings, clouds and sparks sit under it; 'over' draws the words, after it. */
   static fxUnder = true;
   particles(dt: number, L: number, R: number, U: number, D: number, which: 'under' | 'over' | 'all' = 'all') {
+    /* Round 86 (R79a: round 79 set a new word above your animal, but you swim up into words already rising: 7 to 6 on it): each frame a word inside
+     * your animal's box is moved to just above it, so it rides over you and never sits on you. The box: the spine's ends, padded as tools/cover79.cjs measures. */
+    const me = this.sea && this.sea.deadT <= 0 ? this.sea.me : null, sp = me?.spine ?? [], pad = me ? me.len * 0.16 : 0;
+    const bx = me ? { l: Math.min(...sp.map((q) => q.x)) - pad - 30, r: Math.max(...sp.map((q) => q.x)) + pad + 30, t: Math.min(...sp.map((q) => q.y)) - pad, b: Math.max(...sp.map((q) => q.y)) + pad + 10 } : null;
     const c = this.c; for (const f of this.fx) {
       if (which !== 'all' && (f.kind === 'text') !== (which === 'over')) continue;
+      if (bx && f.kind === 'text' && f.x > bx.l && f.x < bx.r && f.y > bx.t - 12 && f.y < bx.b) f.y = bx.t - 12;
       f.t += dt; const k = f.t / f.max; if (k >= 1 || k < 0) continue;
       if (f.kind === 'wave') { const r = 46 + f.r * (1 - (1 - k) ** 1.6); c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = f.color; c.globalAlpha = 0.22 * (1 - k); c.lineWidth = 4; c.beginPath(); c.arc(f.x, f.y, r * 0.7, 0, 7); c.stroke(); for (const [w, a] of [[34, 0.22], [10, 1]] as const) { c.globalAlpha = a * (1 - k) * min(1, k * 6); c.lineWidth = w * (1 - k * 0.5); c.beginPath(); c.arc(f.x, f.y, r, f.a! - f.wide!, f.a! + f.wide!); c.stroke(); } c.restore(); continue; } f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.25, dt); if (f.kind !== 'bubble' && f.kind !== 'text') f.vy *= Math.pow(0.25, dt); if (f.x < L || f.x > R || f.y < U || f.y > D) continue;
       if (f.kind === 'blood') { c.globalAlpha = (f.color === '#cfd8c8' ? 0.26 : 0.42) * (1 - k) * min(1, 0.35 + k * 4); const r = f.r * (1 + k * 3.4) * 0.9; c.save(); c.translate(f.x, f.y); c.rotate(f.r * 5 + k); c.scale(1.35, 0.8); c.drawImage(puff(f.color), -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); c.restore(); }
