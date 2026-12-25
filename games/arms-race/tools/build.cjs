@@ -12,6 +12,7 @@ function build() {
   fs.mkdirSync(D, { recursive: true });
   esbuild.buildSync({ entryPoints: [path.join(G, 'src/main.ts')], bundle: true, format: 'iife', target: 'chrome110', outfile: path.join(D, 'game.js'), loader: { '.json': 'json' }, logLevel: 'error' });
   fs.cpSync(path.join(G, 'public'), D, { recursive: true });
+  /* Dec 25 2026: cpSync keeps public/index.html's own date, so dist/index.html looked hours old after a fresh build; it carries the build's time now */ const now = new Date(); fs.utimesSync(path.join(D, 'index.html'), now, now);
 }
 if (process.argv.includes('--test')) {
   const T = path.join(G, 'tests'), O = path.join(G, 'dist-test');
