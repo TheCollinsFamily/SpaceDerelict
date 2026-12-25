@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 92: the sea goes dark before the words come</title><style>
+body{background:#0c1a1e;color:#dfe9e6;font:16px/1.5 Georgia,serif;max-width:1240px;margin:28px auto;padding:0 20px}h1{font-weight:400;font-size:30px}h2{font-weight:400;border-bottom:1px solid #2c4a50;padding-bottom:4px;margin-top:40px}h3{color:#f0c060;font-weight:400;margin:22px 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}figure{margin:0}img{max-width:100%;border:1px solid #2c4a50}figcaption{font-size:14px;color:#a9bcb8}.note{background:#13282d;border-left:3px solid #f0c060;padding:10px 14px}blockquote{border-left:3px solid #6a8a90;margin:8px 0;padding:2px 12px;color:#cfe0dc}</style></head><body>
+<h1>Round 92 (R90b): when the sea choice opens, the sea goes dark first, then the words come</h1>
+<p class="note">Before is round 91 (commit d8671bbd); after is this round. 1280 × 800. Both builds start from <b>one save</b>, round 83's save before the third crossing (Chengjiang), and the game's bot plays it to the sea choice. <b>Forced:</b> the screen's animations are restarted and frozen 90 ms in, so both frames show the same moment of the fade. The bots took different numbers of ticks to get there (744 and 1,044, the old drift), so the sea behind differs. No AI reader or person has judged this. Sound not heard here.</p>
+
+<h2>What the critic saw</h2>
+<blockquote>Menus and unlock pop-ups ("Family matters", the sea choice) fade in over live play. During the fade, nothing on screen can be read.</blockquote>
+<p>Its frames were round 90's <code>critic2-1280-sea1-t3600.jpg</code> (the sea choice) and round 88's <code>after-1280-sea2-t3600.jpg</code> ("Family matters"). <b>The cause:</b> every screen faded in whole over 0.3 s, its dark backdrop included. For that moment the bright sea, still drawn behind, showed through at full strength, with the words faint on top of it. A deed's card ("Family matters") did the same over 0.18 s. The fade is short, but it lands at the moment the eye goes to the words.</p>
+<h2>The fix</h2>
+<p>A dimmed screen's backdrop (the sea choice, and the other screens with the same dark backdrop) and a deed card's backdrop now come in at once. Only the words fade, and they fade over the dark. Stylesheet only.</p>
+
+<h2>The sea choice, 90 ms in (forced)</h2><div class="two"><figure><img src="before-1280-fade90ms.jpg"><figcaption>Before: the bright sea and its animals show through the half-drawn menu; the trilobites swim over the cards.</figcaption></figure><figure><img src="after-1280-fade90ms.jpg"><figcaption>After: the sea is already dark; the words are coming up over it.</figcaption></figure></div>
+<h2>The sea choice, settled</h2><div class="two"><figure><img src="before-1280-settled.jpg"><figcaption>Before, once the fade is over.</figcaption></figure><figure><img src="after-1280-settled.jpg"><figcaption>After: the same, so nothing changes once it is open.</figcaption></figure></div>
+
+<h2>Not shown</h2><p>The deed card ("Family matters") got the same change, but I have no frame of it: no save here is one step from a deed. R90c (nothing pushes you to build) is not looked at this round. It stays open.</p>
+<h2>Still open</h2><p>R90c, R90d, R86b (half), the rest of R62b, R65a (parked), R66c, R70c, and R70d and the heartbeat question, which need his say.</p>
+<h2>Checks</h2><p><code>npm test</code>: 198 of 198. No new words, so no narrator lines needed. Shots: a one-off script in the scratchpad (not a repo tool). Not published to the tablets, and no desktop build.</p></body></html>
