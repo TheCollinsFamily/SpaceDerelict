@@ -417,6 +417,7 @@ const hash = (n: number) => { const s = sin(n * 127.1 + 311.7) * 43758.5453; ret
 /** A soft fan of light, pointing right: no edge anywhere. */
 const beam = (rgb: string) => make('beam' + rgb, 270, 432, (c) => { c.filter = 'blur(16px)'; const g = c.createRadialGradient(32, 216, 6, 32, 216, 205); g.addColorStop(0, `rgba(${rgb},.95)`); g.addColorStop(0.45, `rgba(${rgb},.5)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(32, 216); c.arc(32, 216, 205, -0.85, 0.85); c.closePath(); c.fill(); c.filter = 'none'; });
 export class Scene {
+  /** round 121: one 2D context to measure words with */ static ruler: CanvasRenderingContext2D | null = null;
   /** Round 85 (R82b, the round 82 critic: "you now: 40 cm" over the Baltic card, "Latouchella You bit it" beside the sea cards): false while a menu is over play; then no word of play is drawn on the sea behind it (floating words, the sizes at a crossing, the labels on animals). */
   words = true;
   cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; pull = 1; lift = 0; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; /** round 119: seconds the first-sea giant stays in full view after it bites you */ struck = 0; meX = 0; meY = 0; now = 0; shoals: { id: string; x: number; y: number; v: number; n: number; s: number }[] = []; sightNow = 300; mag = 1.3; shift = 0;
@@ -472,7 +473,11 @@ export class Scene {
     /* round 78a: a word never lands on your own animal: one that would is set just above it, and no more than two words stay near it */ const me = this.sea?.me; if (me && this.sea!.deadT <= 0) { const m = me.spine[5], r = me.len * 0.55 + 16; if (Math.hypot(x - m.x, y - m.y) < r) y = m.y - r - 6; const near = this.fx.filter((f) => f.kind === 'text' && f.t < f.max && Math.hypot(f.x - m.x, f.y - m.y) < r + 160); if (near.length >= 2) near.sort((a, b) => b.t - a.t)[0].t = near[0].max; }
     for (const f of this.fx) { if (f.kind !== 'text' || f.t > f.max * 0.7 || Math.hypot(f.x - x, f.y - y) > (n ? 90 : 220)) continue; const m = n && /^\+(\d+(?:\.\d+)?)( eaten)?$/.exec(f.text ?? '');
       if (m) { const v = +m[1] + +n![1]; f.text = '+' + (v >= 10 ? Math.round(v) : +v.toFixed(1)) + (n![2] ?? ''); /* round 105: '+4', never '+4.0' */ f.t = Math.min(f.t, 0.25); return; } if (!n && f.text === text) return; }
-    /* different words that would land on each other stack, one line above */ for (let i = 0; i < 2 /* round 71: two lines at most, so a word stays by the thing it is about */ && this.fx.some((f) => f.kind === 'text' && Math.abs(f.x - x) < 110 && Math.abs(f.y - y) < 20); i++) y -= 22;
+    /* different words that would land on each other stack, one line above. Round 121 (R118c, round 118's critic: "two pop-ups printed on top of each other: 'Algae: not +2 eaten you'"): words are
+       measured, not taken as 110 wide, so a long line and a short one beside it count as touching; a word in the way puts this one just above it, four times at most, and if it still has no room, the words in its way end now */
+    const wide = (s: string) => { const m = (Scene.ruler ??= document.createElement('canvas').getContext('2d')!); m.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; return m.measureText(s).width; }, w = wide(text);
+    const hits = () => this.fx.filter((f) => f.kind === 'text' && f.t < f.max && Math.abs(f.y - y) < 21 && Math.abs(f.x - x) < (wide(f.text ?? '') + w) / 2 + 10);
+    for (let i = 0, h = hits(); i < 4 && h.length; i++, h = hits()) y = Math.min(...h.map((f) => f.y)) - 22; const still = hits(); if (still.length) { for (const f of still) f.t = f.max; }
     this.fx.push({ x, y, vx: 0, vy: -34, r: 17, t: 0, max: 1.1, color, kind: 'text', text }); }
 
   draw(s: Sim, dt: number, o: { still?: boolean } = {}) {

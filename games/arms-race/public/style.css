@@ -475,4 +475,6 @@ body.looming #h-gene { opacity: .3; }
 body:has(#banner.go) #h-boss span { opacity: 0; }
 
 /* round 120 (R118c): a panel with your animal or your food under it goes see-through (main.ts seeThrough) */
-#h-life, #h-prog { transition: opacity .25s; } #h-life.under, #h-prog.under, #h-gene.under { opacity: .3; }
+#h-life, #h-prog, #h-life > * { transition: opacity .25s, background-color .25s; } #h-prog.under, #h-gene.under { opacity: .3; }
+/* round 121 (the stand-in on round 120: "Health is what a player checks in a fight"): the Health panel fades but its pips and its "Health 6 / 6" line stay whole */
+#h-life.under { background-color: rgba(3, 16, 21, .14); } #h-life.under > * { opacity: .3; } #h-life.under > #h-hp, #h-life.under > .lab:has(#h-hpn) { opacity: 1; }
