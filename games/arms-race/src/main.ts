@@ -594,6 +594,8 @@ function input() {
 }
 
 // ── What happened ────────────────────────────────────────────────────────────
+/** Round 117 (R62d and K2, round 62's critic: the deep-memory card "freezes giant fights"): a fight is on while the giant you have seen is within 1,000 units and not calm (500 if calm), or a hunter within 700 is hunting, coiling or lunging. No card, part moment or deep trip opens over it; they wait until it is over. */
+const fighting = () => mode === 'play' && !!sim && sim.deadT <= 0 && (!!sim.terror || sim.npcs.some((q) => q.hp > 0 && !q.frozen && ((q.apex && q.seen > 0 && Math.hypot(q.x - sim.me.x, q.y - sim.me.y) < (q.state === 'calm' ? 500 : 1000)) || (q.b.hunts && !q.apex && (q.state === 'hunt' || q.state === 'coil' || q.state === 'lunge') && Math.hypot(q.x - sim.me.x, q.y - sim.me.y) < 700))));
 let danger = 0, /** Mouthfuls in a row, for the rising note, and when the last one went down. */ run = 0, ateAt = 0, /** When a kill last slowed the water: a beat, not a habit. */ weighed = 0;
 function happen(e: Ev) {
   const sfx = au.sfx, loud = !bot; /* The sea behind the title and the start screen is a bot's: its words would float over the menus. */ /** Round 102: a world x moved left so words about n letters long, centred there, end left of any note on screen (#toasts) at that height */ const offNote = (x: number, y: number, n: number) => { const p = scene.toScreen(x, y), k = cv.getBoundingClientRect().width / cv.width, half = n * 4.6 / k; for (const el of $('toasts').children) { const r = (el as HTMLElement).getBoundingClientRect(), sx = p.x * k, sy = p.y * k; if (sy > r.top - 14 && sy < r.bottom + 14 && sx + half * k > r.left - 8) return x - ((sx + half * k) - (r.left - 8)) / k / scene.z; } return x; }; const say = (x: number, y: number, t: string, c: string) => { if (loud) scene.text(x, y, t, c); }; const S = <K extends keyof typeof sfx>(k: K) => { if (loud) (sfx[k] as () => void)(); };
@@ -1036,8 +1038,9 @@ function frame(now: number) {
 }
 function advance(dt: number) {
   if (mode === 'film') return; if (mode === 'deep') { deepFrame(dt); return; } if (KIDS_CELL && !(mode === 'pause' && over === 'deep')) return; if (mode === 'pause' && over === 'deep') { if (deep) dview!.draw(deep, 0); return; } /* round 38: the deep past stays behind its pause, still */
-  if (mode === 'play' && deepOwed && sim.deadT <= 0 && !moment && !sim.run?.draft && !sim.fork) { deepOwed = false; toDeep('first'); return; } if (mode === 'edit') { editor.draw(dt); return; }
-  if (mode === 'start') parade(dt); if (mode === 'card') drawCard(dt); if (moment) drawMoment(dt); else if (mode === 'play' && moments.length && !(moments[0].sea && $('era').classList.contains('go')) && !sim.terror && sim.deadT <= 0 && !sim.run?.draft && !sim.fork && cardT <= 0 && performance.now() >= momentHold) openMoment(moments.shift()!); if (mode === 'play' && !moment && !sim.terror && cardT > 0 && (cardT -= dt) <= 0 && queue.length && sim.deadT <= 0) openCard(queue.shift()!, 'play');
+  const fight = fighting();
+  if (mode === 'play' && deepOwed && sim.deadT <= 0 && !fight && !moment && !sim.run?.draft && !sim.fork) { deepOwed = false; toDeep('first'); return; } if (mode === 'edit') { editor.draw(dt); return; }
+  if (mode === 'start') parade(dt); if (mode === 'card') drawCard(dt); if (moment) drawMoment(dt); else if (mode === 'play' && moments.length && !(moments[0].sea && $('era').classList.contains('go')) && !sim.terror && sim.deadT <= 0 && !sim.run?.draft && !sim.fork && cardT <= 0 && performance.now() >= momentHold && !fight) openMoment(moments.shift()!); if (mode === 'play' && !moment && !sim.terror && cardT > 0 && !fight && (cardT -= dt) <= 0 && queue.length && sim.deadT <= 0) openCard(queue.shift()!, 'play');
   if (seaOwed && mode === 'play' && !bot) { au.say('sea_' + seaOwed); seaOwed = ''; }
   if (mode === 'play' && !bot && sim.run?.draft) drafting(); else if (mode === 'play' && !bot && sim.fork && sim.crossT <= 0 && !sim.evs.some((e) => e.k === 'fork')) choose(); /* the fork event plays the crossing first */
   const live = (mode === 'play' && !moment) || (!!bot && (mode === 'title' || mode === 'start'));

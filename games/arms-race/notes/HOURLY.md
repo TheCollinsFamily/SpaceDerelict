@@ -176,10 +176,11 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - [ ] **T106. "none in the garden, and at least one in every long stay after it" failed once and passed on a rerun** (round 106; like T104)
 - [ ] **R110a. The DNA box is "an economy lecture in my first second"** (round 110's critic, c01; the same as R106a, unbuilt)
 - [x] **R110b. Threats announced but not shown** (BUILT round 111: the edge the giant comes from glows red by nearness, its shadow in the glow) ("Out of sight, below you"), text piling up in the tense moment (round 110's critic, c06)
-- [ ] **R110c. The big white and yellow arcs are not explained** (round 110's critic, c07)
+- [ ] **R110c. The big white and yellow arcs are not explained** (round 117 traced them: the mate call, ping and pong, pale gold added onto the water, so white over bright water; not built) (round 110's critic, c07)
 - [x] **R110d. The first seconds are still** (BUILT round 112: once in the first sea a shoal arrives at 4 s, nearer than later ones; tests/firstshoal.test.ts) (round 110's critic, c01 to c03; partly how the frames were made: no input on purpose)
 - [x] **T110. The sim cannot be seeded** (FIXED round 111 in sim/march/war/terror; tests/seed.test.ts. In the browser runs still differ: T111)
 - [x] **R114a. After the first mate the sea reads thin and dim** (round 116: edible prey drawn over the murk in the first sea; edge stand-out 0.27 -> 1.09 at 6 s. BUILT round 115: the grey shapes were the backdrop's shoals, school() in draw.ts, drawn prey-sized; now 12-22 units at 30%; first-sea prey for a biter has a faint warm light, preyOf). **Round 114 critic's "the camera swings": server-made** (round 115 camera check: worm fixed on screen for 20 s with the mouse held on one point; the turn server held the mouse still up to 5 s). (round 114 critic, f26/f33/f38: "dim grey blobs I couldn't tell were food"; the shoal line at 46 s pointed at them).
+- [ ] **R116a. Round 116's edge prey may read as stickers** (the stand-in on round 116: flat and brighter than the worm, floating over the dark; for round 118's critic: food or glitch?)
 - [ ] **R113a. A tutorial line still arrives while the giant is biting** (round 113, giant-hint-1: "Touch small animals…" at 7.3 s, 0.5 / 6 health): hold lines while the giant is on the attack.
 - [ ] **T112 (round 113: 10/10 at 52396583 and 10/10 at 280b3a03; rare, kept). tests/opening.test.ts "first meal at 2.67 s" failed once (round 112), passed on the next run**: the cell stage, 40 seas; cause not looked into.
 - [ ] **T111. Browser runs are not repeatable even with the sim seeded**: two probes of round 94's save with the seed set before every step announced the giant at 237.9 s and 121.1 s. Likely the page's live frames or the camera on real time.
@@ -214,7 +215,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
   tool tools/deep.cjs still looks for the old fitting screen, .fit and .fit-parts: bring it up to the .dv- screen in passing.)
 - [ ] **R62c. The end screens count what happened** (round 67: see R67b; the game counts them, the walk does not play the run) (round 62's critic): 40-cambrian-end and 43-end show 0 killed, 0 deaths, 0 min beside
   "You got here by killing"; 65-won says "1 s swimming". "Check whether the walk's shortcuts or the game zero these; if the game, fix it."
-- [ ] **R62d. No pop-up over a giant fight** (round 62's critic): the "Deep memory" card appears three times and freezes giant fights
+- [x] **R62d. No pop-up over a giant fight** (BUILT round 117: fighting() in main.ts holds species cards, part moments and the deep trip while the seen giant is within 1,000 and not calm (500 if calm), or a hunter within 700 hunts, coils or lunges, or a terror is on) (round 62's critic): the "Deep memory" card appears three times and freezes giant fights
   (21, 24-giant-anomalocaris-rush, 24-giant-omnidens-burst). K2 above already names it; do it with R62a.
 
 - [ ] **F2. Trilobites roll into a ball** (Collins: "good ideas", Dec 21 2026; idea 4 in `notes/Evolution - surprises from the fossils.html`).
@@ -302,7 +303,7 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - [ ] **Z. Real animals as goals** (Sipho's praise). "The editor already names the nearest real animal to your body. When a body comes
   close enough to a real one (Anomalocaris, Hallucigenia, Opabinia, a trilobite), name it in the sea and reward it once, in the book."
 
-- [ ] **K2. Cards over fights** (round 26: `24-giant-*`, the "Deep memory" unlock card lands on a giant fight; the walk's health reads
+- [x] **K2. Cards over fights** (round 117, with R62d; the health over its maximum not checked) (round 26: `24-giant-*`, the "Deep memory" unlock card lands on a giant fight; the walk's health reads
   "20 / 10", check whether the tool forced it) "Unlock and species cards wait while a giant or a hunting hunter is near; check health never shows over its maximum."
 
 - [ ] **U. DNA that buys nothing.** (round 25: a run ends with a median 13,590 DNA unspent; a body costs about 1,000) "Give late DNA a use the
@@ -519,3 +520,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - Round 114 (Dec 25 2026, critic hour): one AI reader PLAYED ba4ec134 through a turn server (38 turns); built its item 1: in the first sea a kill of yours plays out 1.8 s before a card or a part's moment. Traced round 113's close-up: the part moment (#moment), shown because round 113's scripts had cards off. R114a recorded. npm test 204/204. Page notes/round-114/index.html.
 - Round 115 (Dec 25 2026, R114a): backdrop shoals smaller and fainter; first-sea prey glow (preyOf shared with meal); camera check settled the round 114 top problem as server-made. npm test 204/204. Page notes/round-115/index.html.
 - Round 116 (Dec 25 2026, R114a finished): first-sea edible prey drawn again over the murk at 82%; edge stand-out measured from the canvas, before 0.32/0.29/0.27, after 0.79/1.02/1.09. Round script ran twice (first design failed its own measure). npm test 204/204. Page notes/round-116/index.html.
+- Round 117 (Dec 25 2026, R62d/K2): no species card, part moment or deep trip over a fight (fighting()); R110c traced to the mate call; R116a recorded for the critic. npm test 204/204. Page notes/round-117/index.html.
