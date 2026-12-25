@@ -473,3 +473,6 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
 #h-gene { transition: opacity .4s; }
 body.looming #h-gene { opacity: .3; }
 body:has(#banner.go) #h-boss span { opacity: 0; }
+
+/* round 120 (R118c): a panel with your animal or your food under it goes see-through (main.ts seeThrough) */
+#h-life, #h-prog { transition: opacity .25s; } #h-life.under, #h-prog.under, #h-gene.under { opacity: .3; }

@@ -8,7 +8,7 @@ import { Batch, BATCHES, ICE_BOONS, inBatch, shutParts } from './run';
 import { armOf, BONDS, Slot } from './arms';
 import { binds, bondOf, ready } from './war';
 import { BEATEN, HOW, startTerror, TerrorKey } from './terror';
-import { FLOOR, meal } from './sim';
+import { FLOOR, meal, preyOf } from './sim';
 import { DREAD } from './dread';
 import { LORE } from './lore';
 import { COND, FEATS, KIN_NAMES, LADDER, ladderMeta, Meta, MUT, MutKey, MUTS, newMeta, newRun, opened, PAIRS, pairOf, Relict } from './run';
@@ -952,7 +952,15 @@ function looming(n: { x: number; y: number; a: number; len: number; state: strin
   c.translate(sx, sy); c.rotate(n.a); c.filter = `blur(${Math.round(10 * r)}px)`; c.fillStyle = `rgba(4,10,14,${0.35 + 0.45 * near})`; c.beginPath(); c.ellipse(0, 0, L / 2, L / 7, 0, 0, Math.PI * 2); c.fill(); c.restore(); return near > 0.25;
 }
 /** Arrows at the edge of the screen: your mate, a part, the shore, and what your antennae smell. */
-function marks() {
+/** Round 120 (R118c, round 118's critic: "prey drifts under the HUD panels: behind Health, behind DNA"): a panel with your animal, or something you can eat,
+ * under it goes see-through, so what is under it can be seen and chased. It stays so 0.6 s after, so it does not flicker. */
+const under: Record<string, number> = {};
+function seeThrough() { const now = performance.now(), dpr = devicePixelRatio, pts: { x: number; y: number }[] = [];
+  if (sim.deadT <= 0) for (const i of [0, 3, 6]) { const v = sim.me.spine[Math.min(i, sim.me.spine.length - 1)]; pts.push(scene.toScreen(v.x, v.y)); }
+  for (const n of sim.npcs) if (preyOf(sim, n)) pts.push(scene.toScreen(n.x, n.y));
+  for (const id of ['h-life', 'h-prog', 'h-gene']) { const el = document.getElementById(id); if (!el) continue; const r = el.getBoundingClientRect(); if (r.width < 4) continue;
+    if (pts.some((p) => p.x / dpr > r.left - 12 && p.x / dpr < r.right + 12 && p.y / dpr > r.top - 12 && p.y / dpr < r.bottom + 12)) under[id] = now + 600; el.classList.toggle('under', (under[id] ?? 0) > now); } }
+function marks() { seeThrough();
   const W = cv.width, H = cv.height, r = devicePixelRatio, me = sim.me; c.setTransform(1, 0, 0, 1, 0, 0);
   const arrow = (x: number, y: number, col: string, big: number, a = 1) => { const p = scene.toScreen(x, y), m = 46 * r; if (p.x > m && p.x < W - m && p.y > m && p.y < H - m) return; const an = Math.atan2(p.y - H / 2, p.x - W / 2), k = Math.min((W / 2 - m) / Math.abs(Math.cos(an) || 1e-6), (H / 2 - m) / Math.abs(Math.sin(an) || 1e-6)), z = big * r; c.save(); c.globalAlpha = a; c.translate(W / 2 + Math.cos(an) * k, H / 2 + Math.sin(an) * k); c.rotate(an); c.fillStyle = col; c.strokeStyle = 'rgba(2,12,16,.7)'; c.lineWidth = 2 * r; c.beginPath(); c.moveTo(z, 0); c.lineTo(-z * 0.7, -z * 0.7); c.lineTo(-z * 0.3, 0); c.lineTo(-z * 0.7, z * 0.7); c.closePath(); c.stroke(); c.fill(); c.restore(); };
   /* Round 109 (R102d): in the first sea, a player who has eaten nothing for 15 s is shown the nearest thing their mouth can eat: a green ring on it, or an arrow at the edge while it is out of view, until they eat */
