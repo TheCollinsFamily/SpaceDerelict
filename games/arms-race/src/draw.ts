@@ -400,10 +400,9 @@ export function drawBeast(c: C2, id: string, x: number, y: number, len: number, 
 /** Things with roots. y is the sea floor under them. */
 function standing(c: C2, id: string, x: number, y: number, len: number, t: number) {
   const an = ANIMS[id], w = an ? pic('w_' + id) : null, H = len * RATIO[id];
-  if (w && an) { const f = floor((t / an.secs * 12) % 12), fw = w.naturalWidth / 4, fh = w.naturalHeight / 3, up = abs(c.getTransform().a) * an.w * len / fw;
-    /* Round 97 (R94b, the round 94 critic: "the purple sea pen in the front ... is visibly pixelated, a blocky upscaled sprite ... next to painted backgrounds it looks broken"): a sheet's frame is small (Charnia's is 182 x 300) and was drawn at up to three times that, so its hard cut-out edge showed as steps. Drawn well past its size, it comes from a copy of the sheet made once at twice the size, smoothed, with the edge softened a little */
-    const src = up > 1.4 ? make('soft' + id, w.naturalWidth * 2, w.naturalHeight * 2, (g) => { g.imageSmoothingQuality = 'high'; g.filter = 'blur(1.4px)'; g.drawImage(w, 0, 0, w.naturalWidth * 2, w.naturalHeight * 2); g.filter = 'none'; }) : w, k = src === w ? 1 : 2;
-    c.drawImage(src, (f % 4) * fw * k, floor(f / 4) * fh * k, fw * k, fh * k, x - len / 2 + an.l * len, y - H + an.t * H, an.w * len, an.h * H); return; }
+  if (w && an) { const f = floor((t / an.secs * 12) % 12), fw = w.naturalWidth / 4, fh = w.naturalHeight / 3;
+    /* Round 100 (R99n): round 97 drew a sheet frame past 1.4x its size from a blurred copy, and round 98's critic called that "a worse trade than the steps it removed". Charnia's sheet is now twice the size (600 px frames) instead, and every sheet is drawn as it is */
+    c.drawImage(w, (f % 4) * fw, floor(f / 4) * fh, fw, fh, x - len / 2 + an.l * len, y - H + an.t * H, an.w * len, an.h * H); return; }
   const i = pic('a_' + id); if (!i) return; const n = 14, sh = i.naturalHeight / n, kx = len / i.naturalWidth, ky = H / i.naturalHeight, at = (k: number) => { const up = 1 - k / n; return sin(t * 1.3 + x * 0.01 - up * 1.4) * up * up * H * 0.07; };
   for (let k = 0; k < n; k++) { const a = at(k), b = at(k + 1), over = k < n - 1 ? 1 / ky : 0; c.save(); c.transform(kx, 0, (b - a) / sh, ky, x - len / 2 + a, y - H + k * H / n); c.drawImage(i, 0, k * sh, i.naturalWidth, min(sh + over, i.naturalHeight - k * sh), 0, 0, i.naturalWidth, min(sh + over, i.naturalHeight - k * sh)); c.restore(); }
 }
