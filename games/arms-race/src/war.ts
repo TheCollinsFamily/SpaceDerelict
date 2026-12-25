@@ -5,7 +5,7 @@
 import { BEAST, PartKey, POWER, SCALE, TIERS, LAST } from './data';
 import { Arm, armOf, ACTIVE, Bond, BondStat, BONDS, Slot, STRIKES } from './arms';
 import { MutKey } from './run';
-import { angDiff, Body, FLOOR, Genome, live, Npc, Placed, Sim, TOP } from './sim';
+import { angDiff, Body, faceOf, FLOOR, Genome, live, Npc, Placed, Sim, TOP } from './sim';
 
 const { cos, sin, hypot, abs, min, max, atan2, PI } = Math;
 /** T110 (round 111): read Math.random at each call, not a copy taken at load, so a seed set later (tests, tools/tick86.cjs) reaches the sim */
@@ -69,13 +69,13 @@ export function guards(s: Sim): { x: number; y: number; f: number; size: number;
 
 function fire(s: Sim, c: Body, p: Placed, i: number, a: Arm, hand: boolean, share: number, again = false) {
   const mine = c === s.me, st = c.st; if (!again && (c.cool[i] ?? 0) > 0) return; if (c.stun > 0) return;
-  const root = c.len / 110, R = a.reach * (0.65 + 0.35 * SCALE[p.size]) * Math.sqrt(root) * (st.kits.has('sniper') && (p.k === 'dart' || p.k === 'popper') ? 1.5 : 1);
-  let dmg = punch(p) * st.arms * share * (hand ? 1.35 : 1) * (s.run && mine ? s.heat : 1), done = false; const at = s.at(c, p.s, p.side);
+  const root = c.len / 110, R = a.reach * (0.65 + 0.35 * SCALE[p.size]) * Math.sqrt(root) * (st.kits.has('sniper') && (p.k === 'dart' || p.k === 'popper') ? 1.5 : 1) * (p.on ? 1.25 /* Dec 25 2026: held out on a limb, it reaches farther */ : 1);
+  let dmg = punch(p) * st.arms * share * (hand ? 1.35 : 1) * (s.run && mine ? s.heat : 1), done = false; /* Dec 25 2026: from where it is and the way it is turned (sim.ts face); held by a limb, from the limb's tip */ const F = s.face(c, p), at = { x: F.x, y: F.y, n: F.dir };
   const ev = (x: number, y: number, dir: number, r: number, to?: { x: number; y: number }[]) => { s.evs.push({ k: 'arm', part: p.k, x, y, a: dir, r, ...(to ? { to } : {}), f: p.f ?? 0, ...(mine ? {} : { npc: true }) }); };
   const hit = (n: Npc, k = 1, x = at.x, y = at.y) => strike(s, c, n, dmg * k, atan2(n.y - y, n.x - x), a, n.x, n.y);
   switch (a.way) {
     case 'front': {
-      const head = c.spine[0], aim = hand && s.aim !== null ? c.a + clamp(angDiff(s.aim, c.a), -0.9, 0.9) : c.a, wide = p.k === 'boom' ? 0.75 : p.k === 'smash' ? 0.9 : 0.3;
+      /* Dec 25 2026: a weapon that fires ahead fires from where it is and the way it points; on the nose and not turned, from the head, straight ahead, as before */ const own = !!(p.on || (p.side ? Math.abs(faceOf(p)) > 0.6 /* lying along the flank pointing ahead, it strikes past the snout, from the head; turned outward, from where it is */ : p.rot)), head = own ? { x: F.x, y: F.y } : c.spine[0], ahead = own ? F.dir : c.a, aim = hand && s.aim !== null ? ahead + clamp(angDiff(s.aim, ahead), -0.9, 0.9) : ahead, wide = p.k === 'boom' ? 0.75 : p.k === 'smash' ? 0.9 : 0.3;
       const seen = around(s, head.x, head.y, R, hand).filter((n) => { const q = angDiff(atan2(n.y - head.y, n.x - head.x), aim); return abs(q) < wide + (n.len * 0.25) / max(40, hypot(n.x - head.x, n.y - head.y)); });
       if (!seen.length && !hand) return; done = true;
       if (p.k === 'smash') { ev(head.x, head.y, aim, R); for (const n of seen.slice(0, 2)) { hit(n, n === seen[0] ? 1 : 0.5, head.x, head.y); if (st.kits.has('bully')) for (const o of s.npcs) if (o !== n && alive(o) && hypot(o.x - n.x, o.y - n.y) < 110) strike(s, c, o, dmg * 0.5, aim, {} as Arm, o.x, o.y); } if (mine) { c.vx += cos(aim) * 130; c.vy += sin(aim) * 130; } }

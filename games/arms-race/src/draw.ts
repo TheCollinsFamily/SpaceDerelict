@@ -9,7 +9,8 @@ import { ease, feel, lean, Life, wounds } from './life';
 import { close, far, near, seen } from './dread';
 import { bodyAt, bodyKind, drawnSegs, drawnSide, joinAt, shapeOf } from './shapes';
 import { buildOf, BUILDS } from './bodies';
-import { ARMS, began, Body, Scar, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, preyOf, RANGE, rigOf, SEGS, shellBox, Sim, skin, TOP, V, VIEW_H } from './sim';
+import { ARMS as GUNS } from './arms';
+import { ARMS, began, Body, LIMB_LEN, Scar, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, preyOf, RANGE, rigOf, SEGS, shellBox, Sim, skin, TOP, V, VIEW_H } from './sim';
 
 const { PI, sin, cos, hypot, atan2, min, max, abs, floor, random } = Math;
 type C2 = CanvasRenderingContext2D;
@@ -183,6 +184,9 @@ function shellOn(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: numbe
   c.restore();
 }
 
+/** Dec 25 2026 (turning now aims a part, sim.ts faceOf): on the body, a part's picture turns the way the sim turns it, toward the head on either side.
+ * On the belly some pictures are not mirrored, so their turn is. A weapon that fires ahead lies along the flank pointing ahead until it is turned. */
+const aimed = (q: Placed): Placed => { if (!q.side) return q; const fl = q.side > 0 && (NATIVE.has(q.k) || (PART[q.k].group === 'Mouths' && q.k !== 'gnath' && q.k !== 'rasp' && q.s <= 0.8)), r = (q.rot || 0) + (GUNS[q.k]?.way === 'front' ? PI / 2 : 0); return fl || r !== q.rot ? { ...q, rot: fl ? -r : r } : q; };
 /** Dec 25 2026: organs that lie inside the body, drawn as if seen through its wall. */
 const INSIDE = new Set<PartKey>(['gut', 'heart', 'muscle', 'adrenal']);
 const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink', 'valve', 'nose', 'muscle', 'adrenal', 'leech', 'quills', 'boom']);
@@ -206,7 +210,7 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
      * muscle and panic gland are seen through the body wall: their shape darkens the skin (multiply), with a faint wash of their own colour over it.
      * The gills and the brood pouch sit outside and stay as they were. In the editor, the one under the pointer shows whole, to see what it is. */
     if (INSIDE.has(q.k) && i !== hover) { const al = c.globalAlpha, rim = CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined; c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = al * 0.75; drawPart(c, q, W / g.len, dye, p, a.a, roll, rim); c.restore(); c.save(); c.globalAlpha = al * 0.3; drawPart(c, q, W / g.len, dye, p, a.a, roll, rim); c.restore(); c.restore(); return; }
-    drawPart(c, q, W / g.len, dye, p, a.a, roll, CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined); c.restore();
+    drawPart(c, aimed(q), W / g.len, dye, p, a.a, roll, CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined); c.restore();
   };
   const img = skinPic(g), HH = r.h / r.w * W / g.len; if (g.sides) along(c, g, L, W, wide, roll, p.phase, true, img, HH);
   g.parts.forEach((q, i) => { if (!FRONT.has(q.k)) put(q, i); });
@@ -367,6 +371,12 @@ export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: numb
     case 'muscle': case 'adrenal': { const w = u * (q.k === 'muscle' ? 0.2 : 0.1), k = 1 + (q.k === 'muscle' ? 0.05 : 0.08) * sin(ph * 1.2), R = PART_RATIO[q.k + '_0'] ?? 1; c.globalAlpha *= 0.85; c.rotate(q.rot); im('p_' + q.k + '_0', -w / 2, -w * R / 2 * k, w, w * R * k, 0.75, q.k === 'muscle' ? '#c8504a' : '#e0a848'); break; }
     case 'spine': { const h = u * 0.24 * (L ? 0.94 + 0.14 * fear : 1); c.rotate(q.rot - (q.side ? 0.5 * (1 - fear) : 0)); im('p_spine', -h * 0.18, -h * 0.94, h * 0.368, h); break; }
     case 'plate': { const w = u * 0.27; if (!rim) c.rotate(q.rot); im('p_plate', -w / 2, -w * 0.3, w, w * 0.415, 0.75); break; }
+    case 'limb': { /* Dec 25 2026 (Collins: appendages that point a part where you want it): two jointed segments out from the socket, the way it is turned; what it holds sits at the tip, pointing on */
+      const l = W * LIMB_LEN(q.size), th = l * 0.12, el = -l * 0.16 + sin(ph * 0.5) * l * 0.03, mid = -l * 0.52; c.rotate(q.rot + sin(ph * 0.45) * 0.05); c.lineCap = 'round'; c.lineJoin = 'round';
+      for (const [col, w] of [[dye.trim, th * 1.45], [dye.base, th]] as [string, number][]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0, th * 0.3); c.lineTo(el, mid); c.lineTo(0, -l); c.stroke(); }
+      c.fillStyle = dye.trim; for (const [x, y, r] of [[el, mid, 0.85], [el * 0.5, mid * 0.5, 0.55], [el * 0.5, (mid - l) / 2, 0.55]]) { c.beginPath(); c.arc(x, y, th * r, 0, 7); c.fill(); }
+      if (q.hold) { c.save(); c.translate(0, -l); if (PART[q.hold.k].group === 'Mouths') c.rotate(1.25 - PI / 2); drawPart(c, { k: q.hold.k, size: q.hold.size, f: q.hold.f, s: 0.5, side: -1, rot: 0, on: q }, W, dye, p, along, roll); c.restore(); }
+      break; }
     case 'feeler': { const w = u * 0.34; c.rotate(q.rot + sin(ph * 0.6) * 0.1); im('p_feeler', -w * 0.04, -w * 0.67, w, w * 0.718); break; }
     case 'gill': { const w = u * 0.2; c.rotate(q.rot + 0.55 + sin(ph * 0.8) * 0.12); im('p_gill', -w * 0.95, -w * 0.5, w, w * 1.01, 0.4); break; }
     case 'tail': { const h = u * 0.27, far = !q.side; c.rotate(q.rot + (far ? 0 : -q.side * 0.5) ); c.scale(0.78 + 0.22 * cos(ph), 1); im('p_tail', -h * 0.84, -h / 2, h * 0.88, h); break; }
@@ -744,6 +754,7 @@ export class Scene {
     // Mates that never left: each a small body grown into your flank.
     const own = this.sea?.me === b, mates = own ? this.sea!.run?.n.fused ?? 0 : 0; if (mates && !b.g.first) for (let i = 0; i < mates; i++) { const p = b.spine[5 + i], q = b.spine[6 + i], a = atan2(p.y - q.y, p.x - q.x), side = i % 2 ? -1 : 1, d = b.len * 0.1; this.c.save(); this.c.translate(p.x - sin(a) * d * side, p.y + cos(a) * d * side); this.c.rotate(a + side * 0.6 + 0.1 * sin(this.now * 1.4 + i)); drawBody(this.c, { ...straight({ ...b.g, parts: b.g.parts.filter((x) => PART[x.k].group === 'Mouths' || x.k === 'eye' || x.k === 'spot').slice(0, 2) }, 0, 0, b.len * 0.36, this.now * 4), roll: b.roll }, tier); this.c.restore(); }
     drawBody(this.c, { look, kick: own ? this.kick : undefined, life, scars: b.scars, time: this.sea?.time, hurts: wounds(b), gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier);
+    /* Dec 25 2026 (Collins: a grabbing claw that pulls you along): what a gripping limb holds is tied to its tip by a taut, bloodied strand */ const L = own ? b.latch : undefined; if (L && this.sea) { const F = this.sea.face(b, L.p), n = L.n, c = this.c, mx = (F.x + n.x) / 2, my = (F.y + n.y) / 2 + 6; c.save(); c.lineCap = 'round'; for (const [col, w] of [['rgba(20,6,6,.7)', 4.5], [n.b.blood, 2.2]] as [string, number][]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(F.x, F.y); c.quadraticCurveTo(mx, my, n.x, n.y); c.stroke(); } c.restore(); }
   }
   /** The one you steer: a soft gold halo round the body and a small gold marker over it that bobs, the same size on screen at any zoom. */
   you(b: Body) {

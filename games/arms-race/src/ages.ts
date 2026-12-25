@@ -36,6 +36,7 @@ export const PART_AGE: Record<PartKey, [Age, string]> = {
   spine: [1, 'The small shelly fauna: tiny spines and plates all through the rock from about 535 million years ago.'],
   quills: [1, 'Chancelloriids wore hollow star-shaped spines from early in the Cambrian.'],
   valve: [1, 'The first animals with two hinged valves, early lamp shells and their kin, by about 530 million years ago.'],
+  limb: [2, 'Jointed limbs that grab, feel and walk, on arthropods of the Chengjiang and Burgess seas, 518 to 508 million years ago.'],
   leg: [1, 'Worms on soft legs, the lobopodians, by about 525 million years ago.'],
   ribbon: [1, 'A fin fold along the body, like an arrow worm\'s. When it began is a guess.'],
   spot: [1, 'A spot that tells light from dark comes before eyes that see shapes. When is a guess.'],

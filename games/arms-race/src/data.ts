@@ -22,7 +22,7 @@ export type PartKey = 'pore' | 'hooks' | 'rasp' | 'gnath' | 'probo' | 'comb' | '
   | 'cilia' | 'flagellum' | 'bristle' | 'leg' | 'ribbon' | 'flaps' | 'tail' | 'siphon' | 'paddle' | 'chamber'
   | 'slime' | 'spine' | 'plate' | 'pigment' | 'venom' | 'shock' | 'enroll' | 'helmet' | 'ink'
   | 'gut' | 'gill' | 'heart' | 'pouch' | 'muscle' | 'adrenal' | 'valve' | 'nose' | 'maw' | 'greatarm' | 'lenses' | 'sieve' | 'fluke'
-  | 'ram' | 'club' | 'lash' | 'dart' | 'quills' | 'smash' | 'popper' | 'blade' | 'spray' | 'leech' | 'boom' | 'mine' | 'guard' | 'arc';
+  | 'ram' | 'club' | 'lash' | 'dart' | 'quills' | 'smash' | 'popper' | 'blade' | 'spray' | 'leech' | 'boom' | 'mine' | 'guard' | 'arc' | 'limb';
 export type Group = 'Mouths' | 'Weapons' | 'Senses' | 'Movement' | 'Defense' | 'Organs';
 export const GROUPS: Group[] = ['Mouths', 'Weapons', 'Senses', 'Movement', 'Defense', 'Organs'];
 /** bite: damage, seconds between bites and reach of a mouth that can bite. where: what the player is told about placing it. */
@@ -79,6 +79,7 @@ export const PARTS: Part[] = [
   p('cilia', 'Movement', 'Cilia', 10, 'Slow, smooth thrust and tight turns while you are tiny. Nearly useless once you are big.', 'Works anywhere.', 'Beating hairs. To something a millimetre long, water is as thick as syrup, and hairs can row in it.'),
   p('flagellum', 'Movement', 'Flagellum', 10, 'The first propeller. Strong while you are tiny, then it fades as you grow.', 'Full thrust only on the rear third.', 'A whip with motors along its length. Single cells swam with one for over a billion years before there were animals. Sperm still do.'),
   p('bristle', 'Movement', 'Bristle paddles', 15, 'Steady thrust at any size, and much more along the sea floor.', 'Belly only.', 'The chaetae of bristle worms: fleshy stubs with bundles of stiff hairs that grip mud and row through water.', { belly: true }),
+  p('limb', 'Movement', 'Jointed limb', 22, 'Holds one small or medium mouth, weapon or sense at its tip, and points it wherever you turn it. An eye on it sees farther, a weapon on it reaches farther, and a gripping mouth on it holds on: what it grabs drags you, or you drag it.', 'Anywhere. Drop a part on its tip.', 'Every claw, feeler and leg of an arthropod is one kind of jointed limb put to a different use. Leanchoilia\'s front pair ended in long whips; Yohoia folded an elbowed arm under its head, like a mantis shrimp.'),
   p('leg', 'Movement', 'Soft legs', 15, 'Fast along the sea floor. Little help in open water.', 'Belly only.', 'Lobopods: held stiff by water pressure, with claws at the tips. Every jointed leg on Earth comes from something like them.', { belly: true }),
   p('ribbon', 'Movement', 'Ribbon fin', 20, 'Tighter turns and some speed.', 'Back or belly, not the ends.', 'A fold of skin that ripples. Fins probably began like this, as a way not to roll over, long before they were engines.', { sides: true }),
   p('flaps', 'Movement', 'Swimming flaps', 30, 'Speed and the tightest turns. Needs some size to work.', 'Back or belly, not the ends.', 'Overlapping lobes that beat in a wave, front to back. Radiodonts flew rather than swam.', { sides: true }),
@@ -114,7 +115,8 @@ export const costOf = (k: PartKey, size: number) => Math.round(PART[k].cost * ST
 // ── Where you begin ──────────────────────────────────────────────────────────
 export type PlanKey = 'arrow' | 'radio' | 'priap' | 'moll' | 'chord' | 'lobo' | 'trilo' | 'bristle' | 'mandi';
 export type Diet = 'meat' | 'plant' | 'both';
-export interface Placed { k: PartKey; s: number; side: -1 | 0 | 1; size: number; rot: number; /** Which form of the part: 0 or nothing is the plain one (forms.ts). */ f?: number; /** Borrowed from something eaten: it takes no socket, costs nothing and does not last. */ loan?: boolean }
+/** rot: how far it is turned (radians; on a side, toward the head; Dec 25 2026: it now turns where a mouth bites and a weapon fires, sim.ts faceOf). hold: on a jointed limb, the part at its tip (small or medium). on: set only on the copy of a held part that live() makes, the limb that holds it. */
+export interface Placed { hold?: { k: PartKey; size: number; f?: number }; on?: Placed; k: PartKey; s: number; side: -1 | 0 | 1; size: number; rot: number; /** Which form of the part: 0 or nothing is the plain one (forms.ts). */ f?: number; /** Borrowed from something eaten: it takes no socket, costs nothing and does not last. */ loan?: boolean }
 /** beast: the painted animal you are until you first mate. born: what that animal can do, and the parts your new body starts with. */
 export interface Plan { key: PlanKey; beast: string; name: string; kin: string; diet: Diet; eats: string; line: string; perk: string; skin: string; blood: string; tint: string; fate: string; born: Placed[] }
 const born = (mouth: PartKey, mover: PartKey): Placed[] => [
@@ -193,7 +195,7 @@ export const BEASTS: Beast[] = [
   b('hallucigenia', 'Hallucigenia', 3, 508, BS, 'crawl', 'S', BLUE, ['spine', 'leg'], 'First published upside down and back to front. The blob at the end was not its head.'),
   b('wiwaxia', 'Wiwaxia', 4, 508, BS, 'crawl', 'AS', BLUE, ['rasp', 'spine', 'plate', 'pigment'], 'A scaled slug with two rows of blades. Many blades are broken, so something tried.'),
   b('pikaia', 'Pikaia', 5, 508, BS, 'swim', '', RED, ['tail', 'ribbon', 'shock'], 'The old poster child for our ancestry. It had the muscle blocks, and the electric organ only in this game.'),
-  b('marrella', 'Marrella', 2, 508, BS, 'swim', 'S', BLUE, ['feeler', 'spine', 'gill', 'pigment'], 'The most common arthropod in the Burgess Shale. Ridges on its horns split light: it shimmered.'),
+  b('marrella', 'Marrella', 2, 508, BS, 'swim', 'S', BLUE, ['feeler', 'spine', 'gill', 'pigment', 'limb'], 'The most common arthropod in the Burgess Shale. Ridges on its horns split light: it shimmered.'),
   b('ottoia', 'Ottoia', 9, 508, BS, 'crawl', 'H', VIOLET, ['hooks', 'probo'], 'A priapulid. Its gut holds its neighbours, and sometimes its own kind.'),
   b('sidneyia', 'Sidneyia', 13, 508, BS, 'crawl', 'HA', BLUE, ['gnath', 'plate', 'gill'], 'Crushed trilobites and shells between spiked legs. Named for the discoverer\'s teenage son, who found the first one.'),
   b('peytoia', 'Peytoia', 30, 508, BS, 'swim', 'H', BLUE, ['cone', 'flaps'], 'The "jellyfish" that turned out to be a predator\'s mouth.'),
@@ -202,7 +204,7 @@ export const BEASTS: Beast[] = [
   b('olenoides', 'Olenoides', 8, 508, BS, 'crawl', 'AS', BLUE, ['gnath', 'plate', 'spine', 'feeler'], 'Legs armed with spines to shred food on its way forward. Some carry half-healed, W-shaped wounds.'),
   b('canadaspis', 'Canadaspis', 5, 508, BS, 'crawl', 'A', BLUE, ['mandible', 'gill', 'plate'], 'Found in thousands, stirring the mud for scraps.'),
   b('waptia', 'Waptia', 7, 508, BS, 'swim', '', BLUE, ['mandible', 'pouch', 'paddle', 'feeler'], 'Carried its eggs under its shell: some of the oldest brood care on record.'),
-  b('leanchoilia', 'Leanchoilia', 6, 508, BS, 'swim', 'A', BLUE, ['feeler', 'grasp', 'gut'], 'Great arms ending in long whips. Predator, sensor or both.'),
+  b('leanchoilia', 'Leanchoilia', 6, 508, BS, 'swim', 'A', BLUE, ['feeler', 'grasp', 'gut', 'limb'], 'Great arms ending in long whips. Predator, sensor or both.'),
   b('nectocaris', 'Nectocaris', 4, 508, BS, 'swim', '', BLUE, ['siphon', 'lens', 'tentacle', 'ink'], 'Claimed as the first squid, then as an arrow-worm relative. The funnel under its head is what the fight is about.'),
   b('odontogriphus', 'Odontogriphus', 8, 508, BS, 'crawl', '', BLUE, ['rasp'], '"Toothed riddle." A flat grazer with a radula and no shell.'),
   b('dinomischus', 'Dinomischus', 8, 508, BS, 'fixed', '', PALE, ['cilia'], 'A goblet on a stalk. Likely an early relative of the comb jellies, from before they let go of the floor.'),
@@ -245,14 +247,14 @@ export const BEASTS: Beast[] = [
   b('collinsium', 'Collinsium', 8, 515, 'Xiaoshiba, China', 'crawl', 'S', BLUE, ['comb', 'spine', 'leg'], 'The Hairy Collins\' Monster, after Desmond Collins, who found something like it decades before. Up to 72 spikes, and it strained soup for a living.'),
   b('diania', 'Diania', 6, 518, CJ, 'crawl', 'S', BLUE, ['leg', 'spine'], 'The walking cactus. For a few months in 2011 its thick, thorny legs were the missing step between worms and crabs. Then they were looked at again.'),
   b('jianfengia', 'Jianfengia', 2, 518, CJ, 'swim', '', BLUE, ['feeler', 'eye', 'gill'], 'A thin swimmer with a great many pairs of legs and one pair of clawed arms held out in front.'),
-  b('haikoucaris', 'Haikoucaris', 4, 518, CJ, 'swim', 'HA', BLUE, ['pincer', 'gill'], 'A small hunter whose clawed front limbs look a good deal like the fangs of a spider, before there was anything to call a spider.'),
+  b('haikoucaris', 'Haikoucaris', 4, 518, CJ, 'swim', 'HA', BLUE, ['pincer', 'gill', 'limb'], 'A small hunter whose clawed front limbs look a good deal like the fangs of a spider, before there was anything to call a spider.'),
   b('amplectobelua', 'Amplectobelua', 50, 518, CJ, 'swim', 'H', BLUE, ['grasp', 'flaps', 'tail'], 'The name means "embracing beast". One spine near the base of each arm is so long that the arm shuts on it like pliers.'),
   b('lyrarapax', 'Lyrarapax', 8, 518, CJ, 'swim', 'H', BLUE, ['grasp', 'flaps', 'eye'], 'Its brain is preserved, and it is laid out much like that of a living velvet worm.'),
   b('retifacies', 'Retifacies', 12, 518, CJ, 'crawl', 'A', BLUE, ['plate', 'feeler', 'stalk'], 'Named for the net pattern stamped all over its shield. A flat, quiet thing the size of a hand.'),
   b('cindarella', 'Cindarella', 10, 518, CJ, 'crawl', '', BLUE, ['stalk', 'gut', 'gill'], 'A soft cousin of the trilobites with more than 2,000 lenses in each stalked eye. Enough to live by daylight in clear water.'),
   b('cricocosmia', 'Cricocosmia', 5, 518, CJ, 'crawl', '', VIOLET, ['probo', 'plate'], 'Two rows of studs down its sides and a burrow with neighbors on every side. It ate mud.'),
   b('kunmingella', 'Kunmingella', 0.5, 518, CJ, 'swim', '', BLUE, ['pouch', 'mandible'], 'A double shell the size of a lentil. Some specimens still carry their eggs on their back legs, 518 million years overdue.'),
-  b('yohoia', 'Yohoia', 2.3, 508, BS, 'swim', '', BLUE, ['grasp', 'eye', 'gill'], 'An elbowed arm ending in four spines, folded under its head like a mantis shrimp\'s. It may have struck the same way.'),
+  b('yohoia', 'Yohoia', 2.3, 508, BS, 'swim', '', BLUE, ['grasp', 'eye', 'gill', 'limb'], 'An elbowed arm ending in four spines, folded under its head like a mantis shrimp\'s. It may have struck the same way.'),
   b('buenellus', 'Buenellus', 5, 518, SP, 'crawl', 'A', BLUE, ['plate', 'eye'], 'The trilobite of Sirius Passet, in a place crowded with things that were not trilobites.'),
   b('sirilorica', 'Sirilorica', 8, 518, SP, 'crawl', 'A', VIOLET, ['plate', 'probo'], 'A worm in a case of long plates. Its living relatives, the loriciferans, are microscopic, and one kind may never need oxygen at all.'),
   b('arthroaspis', 'Arthroaspis', 21, 518, SP, 'crawl', '', BLUE, ['gill', 'feeler'], 'One of the big, common animals of its cold sea: a broad shield and fourteen smooth plates.'),

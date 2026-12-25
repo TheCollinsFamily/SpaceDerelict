@@ -5,6 +5,7 @@
  */
 import { readAloud } from './read';
 import { rivalsOf, ANSWER, AnswerKey, BEAST, costOf, GROUPS, KITS, kitsOf, MEMORY, PART, PARTS, PartKey, Placed, PLAN, POWER, SCALE, SIZES } from './data';
+import { faceOf, holds, LIMB_LEN, turnRange } from './sim';
 import { clearFor, rivalsOn, addPart, CROWD, live, roomFor, began, biteRate, clamp, cloneGenome, fits, Genome, genomeCost, oval, refuses, room, settle, Sim, skin, sockets, segCap, segCost, socketS, spotFor, stats, taken, works } from './sim';
 import { drawBeast, drawBody, drawPart, dyeOf, icon, pic, preload, SKIN_ART, straight } from './draw';
 import { SHAPES, shapeOf } from './shapes';
@@ -24,14 +25,16 @@ const OUT: Partial<Record<PartKey, number>> = { ram: 0.1, club: 0.12, lash: 0.13
 /** How each trophy is won, for whoever looks at it locked. */
 const TROPHY_HOW = { pass: 'Ride on the back of the passing giant until it lets you go.', maw: 'When the thing under the sand sinks back, bite its lip, three times.', arms: 'When the arms from above draw back, bite them, three times.', stare: 'When the face in the dark opens its eyes, blind it with a shock or a cloud of ink, twice.', chase: 'Turn on the thing that chases you, and meet its mouth at a dash with a weapon or spines in front, three times.' };
 export class Editor {
-  g!: Genome; from!: Genome; s!: Sim; open = false; drag: { p: Placed; isNew: boolean; x: number; y: number; moved: boolean } | null = null; grip: { i: number; y: number; was: number } | 'len' | null = null;
+  g!: Genome; from!: Genome; s!: Sim; open = false; drag: { p: Placed; isNew: boolean; x: number; y: number; moved: boolean; /** Dec 25 2026: taken off the tip of this limb */ from?: Placed } | null = null; grip: { i: number; y: number; was: number } | 'len' | null = null;
   mx = 0; my = 0; hover = -1; sel = -1; time = 0; seen = new Set<PartKey>(); done: (g: Genome) => void = () => {}; info: PartKey | null = null; flash = 0; morph = 0; lit = ''; news: { up?: AnswerKey; down?: AnswerKey } | null = null; /** The form last chosen of each part: the next one starts in it. */ last: Partial<Record<PartKey, number>> = {};
   /** Round 129: opens the Build tab (false), the Looks tab (true) or neither (null). */
   tab: (look: boolean | null) => void = () => {};
   constructor(readonly cv: HTMLCanvasElement) {
     cv.addEventListener('pointermove', (e) => this.at(e));
     cv.addEventListener('pointerdown', (e) => {
-      this.at(e); if (this.hover < 0) { this.pick(-1); const h = this.handle(); if (h !== null) { this.grip = h === 'len' ? 'len' : { i: h, y: this.my, was: this.g.girth[h] }; } return; }
+      this.at(e);
+      /* Dec 25 2026: the part at a limb's tip comes off it into the hand (right click: off altogether) */ const lb = this.limbAt(); if (lb?.hold) { const h = lb.hold; lb.hold = undefined; if (e.button === 2) { sfx.snap(); this.refresh(); return; } this.drag = { p: { k: h.k, size: h.size, f: h.f, s: 0.5, side: -1, rot: 0 }, isNew: false, x: this.mx, y: this.my, moved: false, from: lb }; this.show(h.k, h.size, h.f); this.pick(-1); sfx.ui(); this.refresh(); return; }
+      if (this.hover < 0) { this.pick(-1); const h = this.handle(); if (h !== null) { this.grip = h === 'len' ? 'len' : { i: h, y: this.my, was: this.g.girth[h] }; } return; }
       const p = this.g.parts[this.hover]; if (e.button === 2) { this.off(this.hover); return; }
       this.g.parts.splice(this.hover, 1); this.drag = { p, isNew: false, x: this.mx, y: this.my, moved: false }; this.show(p.k, p.size, p.f); this.pick(-1); sfx.ui(); this.refresh();
     });
@@ -48,7 +51,7 @@ export class Editor {
     const tab = this.tab = (look: boolean | null) => { $('ed-looks').hidden = look !== true; $('ed-build').hidden = look !== false; $('ed-t-look').classList.toggle('on', look === true); $('ed-t-build').classList.toggle('on', look === false); }; $('ed-t-build').onclick = () => { tab($('ed-t-build').classList.contains('on') ? null : false); sfx.ui(); }; $('ed-t-look').onclick = () => { tab($('ed-t-look').classList.contains('on') ? null : true); sfx.ui(); };
     $('ed-seg-more').onclick = () => this.segment(1); $('ed-seg-less').onclick = () => this.segment(-1);
     t('tb-use', (p) => { const k = p.k, now = binds(this.g)[k] ?? 'auto', at = SLOTS.indexOf(now), next = SLOTS[(at + 1) % SLOTS.length], was = (Object.entries(binds(this.g)) as [PartKey, Slot][]).find(([q, s]) => q !== k && s === next && next !== 'auto'); this.g.keys = { ...this.g.keys, [k]: next, ...(was ? { [was[0]]: 'auto' } : {}) }; sfx.ui(); this.tool(); this.refresh(); });
-    t('tb-less', (p, i) => this.resize(p, -1, i)); t('tb-more', (p, i) => this.resize(p, 1, i)); t('tb-left', (p) => { p.rot -= 0.2; sfx.ui(); }); t('tb-right', (p) => { p.rot += 0.2; sfx.ui(); }); t('tb-copy', (p) => this.copy(p)); t('tb-off', (_p, i) => this.off(i));
+    t('tb-less', (p, i) => this.resize(p, -1, i)); t('tb-more', (p, i) => this.resize(p, 1, i)); t('tb-left', (p) => this.turn(p, 1)); t('tb-right', (p) => this.turn(p, -1)); t('tb-copy', (p) => this.copy(p)); t('tb-off', (_p, i) => this.off(i));
   }
   begin(s: Sim, done: (g: Genome) => void) {
     this.s = s; this.from = oval(s.me.g, s.tier); this.g = cloneGenome(this.from); this.done = done; this.open = true; this.laid = ''; this.drag = this.grip = null; this.sel = this.hover = -1; this.info = null; this.flash = 0; this.morph = s.me.g.first ? 2.4 : 0; $('editor').hidden = false;
@@ -116,7 +119,7 @@ export class Editor {
   left() { return this.s.dna - genomeCost(this.g) + genomeCost(this.from); }
   /** Round 129: the body is not the one it came in with (a part on or off, a size, a form, a segment). */
   changed() { const k = (g: Genome) => g.parts.map((p) => p.k + p.size + (p.f ?? 0)).sort().join() + '|' + (g.segs ?? 0); return k(this.g) !== k(this.from); }
-  problem() { return this.g.parts.some((p) => PART[p.k].group === 'Mouths') ? '' : 'It has no mouth. It would starve.'; }
+  problem() { return live(this.g).some((p) => PART[p.k].group === 'Mouths') ? '' : 'It has no mouth. It would starve.'; }
 
   // ── Changing things ────────────────────────────────────────────────────────
   /** One size up or down. i is its place in the body, or -1 while it is in the hand. */
@@ -129,6 +132,14 @@ export class Editor {
     } else p.size = size;
     sfx.snap(); this.show(p.k, size, p.f); this.refresh();
   }
+  /** Dec 25 2026 (Collins: turning a part has to change where it bites and fires): one step around, the way the button's arrow goes on the screen, as far as it can turn. */
+  turn(p: Placed, d: number) { const k = p.side > 0 || (!p.side && p.s < 0.5) ? 1 : -1, [lo, hi] = turnRange(p), r = clamp((p.rot || 0) + d * k * 0.26, lo, hi); if (Math.abs(r - (p.rot || 0)) < 1e-6) { this.say('It turns no farther that way.'); return; } p.rot = r; sfx.ui(); }
+  /** Which way a part points on the screen (the body faces right). */
+  dirOf(p: Placed) { return !p.side ? (p.s > 0.5 ? p.rot || 0 : Math.PI - (p.rot || 0)) : p.side * faceOf(p); }
+  /** The tip of a jointed limb, where it holds a part. */
+  tip(p: Placed) { const o = this.pos(p), a = this.dirOf(p), l = this.geo().U * LIMB_LEN(p.size); return { x: o.x + Math.cos(a) * l, y: o.y + Math.sin(a) * l }; }
+  /** The limb whose tip is under the pointer. */
+  limbAt() { const R = this.geo().U * 0.075; let best: Placed | null = null, bd = R; for (const p of this.g.parts) if (p.k === 'limb') { const t = this.tip(p), d = Math.hypot(t.x - this.mx, t.y - this.my); if (d < bd) { bd = d; best = p; } } return best; }
   off(i: number) { this.g.parts.splice(i, 1); this.pick(-1); this.hover = -1; sfx.snap(); this.refresh(); }
   copy(p: Placed) {
     const c = costOf(p.k, p.size); if (c > this.left()) { this.say(`Another costs ${c} DNA. You have ${Math.floor(this.left())}.`); return; } const side = p.side || (PART[p.k].belly ? 1 : -1), T = this.s.tier;
@@ -208,6 +219,8 @@ export class Editor {
   drop() {
     const d = this.drag!; this.drag = null; const p = d.p, T = this.s.tier;
     if (d.isNew && costOf(p.k, p.size) > this.left()) { this.say(`That costs ${costOf(p.k, p.size)} DNA. You have ${Math.floor(this.left())}.`); this.refresh(); return; }
+    if (d.from && (!d.moved || !this.limbAt())) { if (!d.moved || !holds(p.k)) { d.from.hold = { k: p.k, size: p.size, f: p.f }; this.refresh(); return; } }
+    /* Dec 25 2026: dropped on the tip of a jointed limb, a mouth, weapon or sense small or medium is held there (and what it held before goes) */ const lb = d.moved && p.k !== 'limb' ? this.limbAt() : null; if (lb) { if (!holds(p.k)) this.say('A limb holds a mouth, a weapon or a sense.'); else if (p.size > 2) this.say('A limb holds only a small or medium part. Make it smaller first.'); else { lb.hold = { k: p.k, size: p.size, f: p.f }; sfx.snap(); this.refresh(); return; } if (d.from) { d.from.hold = { k: p.k, size: p.size, f: p.f }; this.refresh(); return; } }
     if (!d.moved) {
       // A click: on a part it selects it, on a card it puts the part where it usually goes.
       if (!d.isNew) { this.g.parts.push(p); this.pick(this.g.parts.length - 1); } else { const [s, side] = HOME[p.k] ?? (PART[p.k].group === 'Mouths' ? [1, 0] : [0.5, -1]) as [number, -1 | 0 | 1], alt = PART[p.k].belly ? 1 : -1; const was = this.g; this.rivalOff(p.k); if (addPart(this.g, T, p.k, p.size, s, side) || addPart(this.g, T, p.k, p.size, s, (side || alt) as -1 | 1) || addPart(this.g, T, p.k, p.size, s, (side ? -side : 1) as -1 | 1)) { const i = this.g.parts.length - 1; this.g.parts[i].f = p.f; sfx.snap(); this.pick(i); } else { this.g = was; this.say('No free socket for it.'); } } this.refresh(); return;
@@ -230,6 +243,8 @@ export class Editor {
     if (this.drag && q && typeof q === 'object') { view.parts.push({ ...this.drag.p, ...q }); lit = view.parts.length - 1; held = false; } else if (this.drag && !this.drag.moved && !this.drag.isNew) { view.parts.push(this.drag.p); lit = view.parts.length - 1; } else if (this.sel >= 0) lit = this.sel;
     const pose = straight(view, cx, cy, U, this.time * 2.2); pose.amp = 0.004; drawBody(c, pose, T, lit);
     c.globalAlpha = body; this.dots(c, view, q);
+    /* Dec 25 2026: the way a mouth, a weapon that fires ahead or a limb points, for the one picked or under the pointer; and the tip of every limb, where a part can be dropped */ if (!this.clean) { const sp = this.g.parts[this.sel >= 0 ? this.sel : this.hover]; if (sp && !this.drag && (PART[sp.k].group === 'Mouths' || armOf(sp)?.way === 'front' || sp.k === 'limb')) { const o = sp.k === 'limb' ? this.tip(sp) : this.pos(sp), a = this.dirOf(sp), l = U * 0.16, hx = o.x + Math.cos(a) * l, hy = o.y + Math.sin(a) * l; c.save(); c.strokeStyle = 'rgba(255,233,168,.85)'; c.fillStyle = 'rgba(255,233,168,.85)'; c.lineWidth = 2 * px; c.setLineDash([6 * px, 5 * px]); c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(hx, hy); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(hx + Math.cos(a) * 9 * px, hy + Math.sin(a) * 9 * px); c.lineTo(hx + Math.cos(a + 2.5) * 9 * px, hy + Math.sin(a + 2.5) * 9 * px); c.lineTo(hx + Math.cos(a - 2.5) * 9 * px, hy + Math.sin(a - 2.5) * 9 * px); c.fill(); c.restore(); }
+      if (this.drag?.moved && this.drag.p.k !== 'limb') for (const p of this.g.parts) if (p.k === 'limb') { const t = this.tip(p), on = this.limbAt() === p; c.save(); c.strokeStyle = on ? '#ffe9a8' : 'rgba(232,220,192,.7)'; c.lineWidth = (on ? 3 : 2) * px; c.setLineDash([4 * px, 4 * px]); c.beginPath(); c.arc(t.x, t.y, U * (on ? 0.06 : 0.045), 0, 7); c.stroke(); c.restore(); } }
     if (held) { c.save(); c.translate(this.mx, this.my); c.globalAlpha = 0.85; const p = this.drag!.p; drawPart(c, { ...p, side: PART[p.k].belly ? 1 : -1, s: 0.9 }, U, dyeOf(this.g), { phase: this.time * 2, bite: 0 }); c.restore(); if (typeof q === 'string') { c.fillStyle = '#ff9a7c'; c.textAlign = 'center'; c.font = `500 ${Math.round(H * 0.019)}px Bahnschrift, "Segoe UI", sans-serif`; c.fillText(q, this.mx, this.my - U * 0.16); } }
     // The ruler under it is its real size now, and its end is the length handle.
     const cm = this.s.cm(), r = this.ruler(), hot = !this.drag && (this.grip === 'len' || this.handle() === 'len'); c.strokeStyle = 'rgba(232,220,192,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(r.a, r.y - 7); c.lineTo(r.a, r.y + 7); c.moveTo(r.a, r.y); c.lineTo(r.b, r.y); c.stroke(); this.knob(c, r.b, r.y, hot, px, true); c.fillStyle = '#e8dcc0'; c.textAlign = 'center'; c.font = `500 ${Math.round(H * 0.018)}px Bahnschrift, "Segoe UI", sans-serif`; c.fillText(size(cm * this.g.len), cx, r.y + H * 0.033);

@@ -574,6 +574,16 @@
   "from": "src",
   "spoken": "A light sensor beside the spot"
  },
+ "a limb holds a mouth, a weapon or a sense": {
+  "say": "A limb holds a mouth, a weapon or a sense.",
+  "from": "src",
+  "spoken": "A limb holds a mouth, a weapon or a sense."
+ },
+ "a limb holds only a small or medium part": {
+  "say": "A limb holds only a small or medium part.",
+  "from": "src",
+  "spoken": "A limb holds only a small or medium part."
+ },
  "a line like yours gets through by being able to eat whatever is left": {
   "say": "A line like yours gets through by being able to eat whatever is left.",
   "from": "src",
@@ -3279,6 +3289,11 @@
   "from": "src",
   "spoken": "It tore away your other half, and the food you stored."
  },
+ "it turns no farther that way": {
+  "say": "It turns no farther that way.",
+  "from": "src",
+  "spoken": "It turns no farther that way."
+ },
  "it used to hunt you": {
   "say": "it used to hunt you",
   "from": "src",
@@ -3608,6 +3623,11 @@
   "say": "Make a swan cell miss 8 times",
   "from": "src",
   "spoken": "Make a swan cell miss 8 times"
+ },
+ "make it smaller first": {
+  "say": "Make it smaller first.",
+  "from": "src",
+  "spoken": "Make it smaller first."
  },
  "make something else smaller, or add a body segment": {
   "say": "Make something else smaller, or add a body segment.",

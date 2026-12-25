@@ -47,7 +47,21 @@ export const cloneGenome = (g: Genome): Genome => JSON.parse(JSON.stringify(g));
 /** The animal this line began as. */
 export const began = (g: Genome): Start => START[g.as ?? g.plan] ?? START[g.plan];
 /** What a body can do: its parts, or for the first animal the ones it was born with. */
-export const live = (g: Genome): Placed[] => g.first ? g.parts.length ? [...began(g).born, ...g.parts] : began(g).born : g.parts;
+export const live = (g: Genome): Placed[] => { const ps = g.first ? g.parts.length ? [...began(g).born, ...g.parts] : began(g).born : g.parts; /* Dec 25 2026: a part held by a jointed limb counts as a part of the body, at the limb's place, after all the others (so the others keep their numbers) */ return ps.some((p) => p.hold) ? [...ps, ...ps.filter((p) => p.hold).map((p): Placed => ({ ...p.hold!, s: p.s, side: p.side, rot: p.rot, on: p }))] : ps; };
+/** Dec 25 2026: how long a jointed limb is, as a share of the body. */
+export const LIMB_LEN = (size: number) => 0.12 + 0.05 * size;
+/** What a jointed limb can hold: a mouth, a weapon or a sense, small or medium. */
+export const holds = (k: PartKey) => k !== 'limb' && ['Mouths', 'Weapons', 'Senses'].includes(PART[k].group);
+/** Mouths that grip: on a limb, what they bite stays tied to you (Sim.tether). */
+const GRIP = new Set<PartKey>(['grasp', 'pincer', 'tentacle', 'hooks', 'shears', 'mandible']);
+/**
+ * Dec 25 2026 (Collins: "you can't reorient the directionality of an organ, which is very important for mouths and weapons"; the turn buttons only
+ * turned the picture). Which way a part on a side points: the angle from straight ahead toward its own side (0 ahead, PI/2 straight out, PI back),
+ * its turn (rot, toward the head) counted. A weapon that fires ahead lies along the flank pointing ahead until it is turned; a limb points out.
+ */
+export const faceOf = (p: Placed) => { const L = p.on ?? p, base = !L.side ? 0 : L.k === 'limb' ? PI / 2 : PART[L.k].group === 'Mouths' ? (L.s > 0.8 && L.k !== 'gnath' ? 0 : PI / 2) : GUNS[L.k]?.way === 'front' ? 0 : PI / 2; return base - (L.rot || 0); };
+/** How far a part can be turned: on a side, from a little across the front to straight back (a limb a little more); at an end, about 57 degrees either way. */
+export const turnRange = (p: Placed): [number, number] => { if (!p.side) return [-1, 1]; const b = faceOf({ ...p, rot: 0, on: undefined }), lo = p.k === 'limb' ? -0.6 : -0.3, hi = p.k === 'limb' ? PI + 0.3 : PI; return [b - hi, b - lo]; };
 /** Without the organs it has only borrowed. */
 /** The rivals of k that this body carries (not lent ones). */
 export const rivalsOn = (g: Genome, k: PartKey) => rivalsOf(k).filter((r) => g.parts.some((p) => p.k === r.k && !p.loan));
@@ -121,7 +135,7 @@ export function addPart(g: Genome, tier: number, k: PartKey, size: number, s: nu
 const SYRUP = [1, 0.92, 0.74, 0.56, 0.44, 0.36, 0.3, 0.26], THIN = [0.4, 0.5, 0.72, 0.86, 0.95, 1, 1, 1];
 export interface Stats { speed: number; floor: number; turn: number; sight: number; smell: number; hp: number; heal: number; breathBack: number; gills: number; dash: number; bite: number; reach: number; food: number; plant: boolean; meat: boolean; hunts: boolean; spines: number; plates: number; slip: number; flinch: number; hide: number; shock: number; venom: number; drag: number; girth: number; kits: Set<KitKey>; stalk: boolean; feel: number; glow: number; enroll: number; helmet: number; ink: number; pouch: boolean; /** Weapons: how hard, and how often, as shares of the usual. */ arms: number; rate: number; /** What each wound already in an animal adds to the next blow, and how far blood is smelled. */ trail: number; scent: number; panic: number; valve: number; /** Eats plants and nothing else. */ graze: boolean; /** How much the body itself hurts what bites it. */ prick: number; /** What a mouth for everything costs: the share lost of every mouthful. */ split: number; /** Seconds between bites, as a share of the usual. */ snap: number }
 export function stats(g: Genome, tier: number): Stats {
-  const parts = live(g), kits = kitsOf(parts), pw = (k: PartKey, f: (p: Placed) => number = () => 1) => parts.reduce((a, p) => p.k === k ? a + powerOf(p) * f(p) : a, 0);
+  const parts = live(g), kits = kitsOf(parts), pw = (k: PartKey, f: (p: Placed) => number = () => 1) => parts.reduce((a, p) => p.k === k ? a + powerOf(p) * f(p) * (p.on && PART[k].group === 'Senses' ? 1.35 /* Dec 25 2026: a sense held up on a limb, an eye on a stalk, reaches farther */ : 1) : a, 0);
   const syrup = SYRUP[tier] ?? 0.26, thin = THIN[tier] ?? 1, rear = (p: Placed) => p.s < 0.34 ? 1 : 0.35, front = (p: Placed) => p.s > 0.5 ? 1 : 0.5;
   const flag = (pw('flagellum', rear) * 44 + pw('fluke', rear) * 120) * syrup / (pw('fluke') ? syrup : 1), cil = pw('cilia') * 24 * syrup, tail = pw('tail', rear) * 60 * thin, flap = pw('flaps') * 30 * thin, rib = pw('ribbon') * 16 * max(0.7, thin), bri = pw('bristle') * 15, oar = pw('paddle') * 68 * thin * thin, float = pw('chamber');
   const girth = g.first ? 1 : g.girth.reduce((a, v) => a + v, 0) / 5 * (0.5 + 0.5 * g.len);
@@ -185,7 +199,7 @@ const line = (x: number, y: number, side: number, n: number) => { const w = rnd(
 export const GULP = 0.7, GROWN = 80, SMALL = 0.36, BIG = 0.72;
 /** How hard a mouth pulls food in, and how far past its bite it reaches for it. */
 export const DRAW = 190, GAPE = 52;
-export interface Body { attackers?: WeakMap<Npc, number>; scars?: Scar[]; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; g: Genome; st: Stats; hp: number; spine: V[]; phase: number; hurt: number; bite: number; cool: Record<number, number>; dashT: number; breath: number; charge: number; shockT: number; stun: number; poison: number; born: number; target?: V; alive: boolean;
+export interface Body { /** Dec 25 2026: what a gripping mouth on a limb holds, and for how long */ latch?: { n: Npc; p: Placed; t: number; drip: number }; attackers?: WeakMap<Npc, number>; scars?: Scar[]; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; g: Genome; st: Stats; hp: number; spine: V[]; phase: number; hurt: number; bite: number; cool: Record<number, number>; dashT: number; breath: number; charge: number; shockT: number; stun: number; poison: number; born: number; target?: V; alive: boolean;
   /** Mouthfuls on their way down: 0 at the mouth, 1 in the gut. big: how far each one swells the body. */
   gulps?: { k: number; big: number }[] }
 export interface Npc { /** round 125: when this spent window's first meat was torn off it, and how many times */ tornW?: number; torn?: number; tornAt?: number; scars?: Scar[]; id: number; b: Beast; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; hp: number; max: number; phase: number; state: 'calm' | 'flee' | 'hunt' | 'coil' | 'lunge' | 'tired'; t: number; hurt: number; stun: number; poison: number; bite: number; apex: boolean; tx: number; ty: number; peace: number; prey?: Npc; seen: number; frozen: boolean; slow: number;
@@ -207,7 +221,7 @@ export interface Npc { /** round 125: when this spent window's first meat was to
 export interface Food { id: number; kind: 'algae' | 'plankton' | 'mat' | 'meat' | 'part'; x: number; y: number; vx: number; vy: number; r: number; val: number; a: number; spin: number; life: number; beast?: string; slice?: number; part?: PartKey; left?: number; bad?: boolean; /** round 125: DNA it pays on top, when you eat it (the first-sea giant's torn meat) */ rich?: number }
 export interface Cloud { x: number; y: number; r: number; t: number; ink?: boolean }
 export type Ev =
-  | { k: 'runs'; b: Beast; was: boolean } | { k: 'firstcatch'; x: number; y: number; pieces: number } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number; row: number; /** round 71: what the bite added to "Eaten in this sea", the number the screen floats */ grew?: number; /** round 127: the animal the meat came from, and bad algae */ beast?: string; bad?: boolean } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other' | 'arm'; clink?: boolean; blood: string }
+  | { k: 'runs'; b: Beast; was: boolean } | { k: 'firstcatch'; x: number; y: number; pieces: number } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number; row: number; /** round 71: what the bite added to "Eaten in this sea", the number the screen floats */ grew?: number; /** round 127: the animal the meat came from, and bad algae */ beast?: string; bad?: boolean } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other' | 'arm' | 'hold'; clink?: boolean; blood: string }
   | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey; from?: string } | { k: 'log'; b: Beast; gift?: PartKey; /** round 127: where it was killed, and the DNA its first kill paid */ x?: number; y?: number; dna?: number }
   | { k: 'hurt'; x: number; y: number; n: number; by: string; /** round 127: the animal that did it */ b?: string } | { k: 'block'; x: number; y: number; why: string } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
   | { k: 'grow'; tier: number } | { k: 'crown'; left: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
@@ -388,6 +402,22 @@ export class Sim {
     return { x, y, a: 0, vx: 0, vy: 0, roll: 1, len: len * g.len, g, st, hp: st.hp, spine: Array.from({ length: NODES }, (_, i) => ({ x: x - i * len * g.len / (NODES - 1), y })), phase: rnd(0, 6), hurt: 0, bite: 0, cool: {}, dashT: 0, breath: 1, charge: 1, shockT: 0, stun: 0, poison: 0, born: this.time ?? 0, alive: true };
   }
   /** Where a point of a body is in the water, and which way its skin faces there. */
+  /** Dec 25 2026: where a part is and which way it points, its turn counted; a part held by a limb is at the limb's tip. */
+  face(c: Body, p: Placed, out = 1): V & { dir: number } {
+    const L = p.on ?? p, at = this.at(c, L.s, L.side, p.on ? 1 : out), sg = sign(c.roll || 1), r = L.rot || 0;
+    const dir = !L.side ? (L.s > 0.5 ? at.a + sg * r : at.a + PI - sg * r) : at.a + L.side * sg * faceOf(L);
+    if (!p.on) return { x: at.x, y: at.y, dir }; const l = c.len / (c.g.len || 1) * LIMB_LEN(L.size); return { x: at.x + cos(dir) * l, y: at.y + sin(dir) * l, dir };
+  }
+  /** Dec 25 2026 (Collins: "appendages could also allow for a grabbing claw to pull you along if something tries to move away"): what a gripping mouth on a
+   * limb has bitten stays tied to its tip for a while. If it pulls away, the lighter of the two is dragged toward the other, and it bleeds where it is held. */
+  tether(dt: number) {
+    const me = this.me, L = me.latch; if (!L) return; L.t -= dt; const n = L.n;
+    if (L.t <= 0 || n.hp <= 0 || this.deadT > 0 || me.stun > 0 || !live(me.g).some((q) => q.on && q.k === L.p.k)) { me.latch = undefined; return; }
+    const f = this.face(me, L.p), dx = n.x - f.x, dy = n.y - f.y, d = hypot(dx, dy) || 1, slack = n.len * 0.3 + 12; if (d > slack * 5 + 120) { me.latch = undefined; return; }
+    n.held = max(n.held, 0.25); n.bleed = max(n.bleed, 0.6);
+    if (d > slack) { const w = n.apex ? 0.92 : clamp(n.len / (n.len + me.len), 0.12, 0.88), k = (d - slack) * min(1, dt * 7) * 5; me.vx += dx / d * k * w; me.vy += dy / d * k * w; n.vx -= dx / d * k * (1 - w); n.vy -= dy / d * k * (1 - w); }
+    if ((L.drip -= dt) <= 0) { L.drip = 0.3; const g = min(d, n.len * 0.25); this.evs.push({ k: 'bite', x: f.x + dx / d * g, y: f.y + dy / d * g, n: 0, by: 'hold', blood: n.b.blood }); }
+  }
   at(c: Body, s: number, side: number, out = 1): V & { a: number; n: number } {
     const f = clamp(1 - s, 0, 1) * (NODES - 1), i = min(NODES - 2, floor(f)), k = f - i, p = c.spine[i], q = c.spine[i + 1];
     const a = atan2(p.y - q.y, p.x - q.x), off = skin(c.g, s, side) * c.len * out * side * c.roll;
@@ -493,7 +523,7 @@ export class Sim {
     if (this.zoomLeft < 1) this.rescale(dt);
     const me = this.me; this.use = new Set(inp.use ?? []); this.aim = hypot(inp.dx, inp.dy) > 0.1 ? atan2(inp.dy, inp.dx) : null;
     if (this.deadT > 0) { if (this.run?.over !== 'lost') this.deadT -= dt; if (this.deadT <= 0) this.rebirth(); }
-    else { this.swim(me, dt, inp.dx, inp.dy, inp.dash, true); if (inp.shock && !this.hands) this.discharge(); this.mouths(me, dt); this.stepHerd(dt); this.giantTick(); if (this.run) this.stepRun(dt); }
+    else { this.swim(me, dt, inp.dx, inp.dy, inp.dash, true); if (inp.shock && !this.hands) this.discharge(); this.mouths(me, dt); this.tether(dt); this.stepHerd(dt); this.giantTick(); if (this.run) this.stepRun(dt); }
     this.stepKin(dt);
     for (const n of this.npcs) this.stepNpc(n, dt);
     this.contacts(dt); stepArms(this, dt); stepScent(this, dt);
@@ -540,7 +570,7 @@ export class Sim {
     const st = c.st;
     live(c.g).forEach((p, i) => {
       const P = PART[p.k]; if (P.group !== 'Mouths') return;
-      const at = this.at(c, p.s, p.side, 0.6), dir = p.s > 0.8 && p.k !== 'gnath' ? at.a : at.n, size = c.len / 110, comb = p.k === 'comb' || p.k === 'sieve', far = p.k === 'sieve' ? 2.6 : 1;
+      const at = this.face(c, p, 0.6), dir = at.dir, size = c.len / 110, comb = p.k === 'comb' || p.k === 'sieve', far = p.k === 'sieve' ? 2.6 : 1;
       const B = biteOf(p), reach = (B?.[2] ?? { pore: 12, rasp: 18, comb: 22, sieve: 26 }[p.k as 'rasp']) * far * size * SCALE[p.size] * st.reach;
       const x = at.x + cos(dir) * reach * 0.7, y = at.y + sin(dir) * reach * 0.7, r = reach + 8;
       for (const f of this.food) {
@@ -561,7 +591,7 @@ export class Sim {
         const behind = cos(angDiff(atan2(y - n.y, x - n.x), n.a)) < -0.35, soft = !n.hard || behind || tag(p, 'pierce') || n.stun > 0 || this.m('stone') || this.cond === 'molting', cracks = tag(p, 'crack'), sneak = c === this.me && (this.unseen || this.hidden || this.unaware(n)), weak = n.stun > 0 || n.state === 'tired' || n.held > 0;
         let dmg = B[0] * POWER[p.size] / 1.8 * st.bite * (soft ? 1 : cracks ? 0.75 : 0.35) * (c.dashT > 0 ? 1.35 : 1) * (st.kits.has('mill') && c.y > FLOOR - 260 ? 1.5 : 1) * (sneak ? this.pair('nothing') || st.kits.has('ambush') ? 3 : 2 : 1) * (this.run ? this.fury(c, n) : 1) * (c === this.me ? this.blow() * (1 + 0.16 * st.panic * clamp(1 - c.hp / (st.hp * 0.5), 0, 1)) : 1) * (n.hp < n.max ? 1 + st.trail : 1) * (tag(p, 'weak') && weak ? 2 : 1) * (!tag(p, 'hold') && n.held > 0 && st.kits.has('grapple') ? 1.5 : 1); if (c === this.me) { if (this.unaware(n)) { n.clean = this.time + 1.5; this.evs.push({ k: 'note', x, y: y - 24, t: 'caught unawares' }); } this.unseen = false; }
         if (c === this.me && this.m('swallow') && !n.apex && !n.g && n.b.life !== 'fixed' && n.len < c.len * (this.pair('bottomless') ? 0.5 : 0.34)) { dmg = max(dmg, n.hp + 1); this.evs.push({ k: 'note', x, y: y - 26, t: 'whole' }); }
-        if (tag(p, 'hold') && n.b.life !== 'fixed') { n.held = (1.6 + 0.5 * p.size) * (tag(p, 'grip') ? 2 : 1); n.slow = max(n.slow, n.held); const pull = n.apex ? 0 : 130; n.vx = n.vx * 0.3 + cos(c.a + PI) * pull; n.vy = n.vy * 0.3 + sin(c.a + PI) * pull; } if (tag(p, 'bleed') && soft && n.b.life !== 'fixed') { n.bleed = max(n.bleed, (2 + p.size) * (tag(p, 'gash') ? 2 : 1)); if (st.kits.has('wound')) n.poison = max(n.poison, 3); } if (tag(p, 'poison') && soft) n.poison = max(n.poison, 2 + p.size * 0.7);
+        if (p.on && c === this.me && n.b.life !== 'fixed' && (tag(p, 'hold') || GRIP.has(p.k))) c.latch = { n, p, t: 1.6 + 0.5 * p.size, drip: 0 }; if (tag(p, 'hold') && n.b.life !== 'fixed') { n.held = (1.6 + 0.5 * p.size) * (tag(p, 'grip') ? 2 : 1); n.slow = max(n.slow, n.held); const pull = n.apex ? 0 : 130; n.vx = n.vx * 0.3 + cos(c.a + PI) * pull; n.vy = n.vy * 0.3 + sin(c.a + PI) * pull; } if (tag(p, 'bleed') && soft && n.b.life !== 'fixed') { n.bleed = max(n.bleed, (2 + p.size) * (tag(p, 'gash') ? 2 : 1)); if (st.kits.has('wound')) n.poison = max(n.poison, 3); } if (tag(p, 'poison') && soft) n.poison = max(n.poison, 2 + p.size * 0.7);
         c.cool[i] = B[1] * st.snap; c.bite = 0.22; if (c === this.me && this.run) { this.t.still = 0; if (n.b.life !== 'fixed') { if (this.m('glue')) { n.slow = max(n.slow, 3); if (this.pair('flytrap') && !n.apex) n.stun = max(n.stun, 0.7); } if (this.m('dirty')) n.bleed = max(n.bleed, 4); if (this.m('toxin') && (this.t.toxin > 0 || this.pair('plague'))) n.poison = max(n.poison, 3); } if (this.m('drink')) c.hp = min(max(c.hp, st.hp), c.hp + min(n.hp, dmg) * 0.25); }
         this.evs.push({ k: 'bite', x, y, n: dmg, by: c === this.me ? 'you' : 'other', clink: !soft && !cracks, blood: n.b.blood });
         if (sneak && n.clean !== this.time + 1.5) this.evs.push({ k: 'note', x, y: y - 26, t: 'unseen' });
