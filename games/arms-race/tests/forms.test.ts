@@ -18,7 +18,7 @@ const worth = (k: PartKey, f: number): Record<string, number> => {
 };
 
 test('every part past the basics has two more forms, drawn, described, and at the same price', () => {
-  const basic = ['pore', 'spot', 'cilia', 'flagellum']; for (const p of PARTS) { const F = FORMS[p.key]; if (p.trophy) continue; if (p.key === 'limb' /* Dec 25 2026: the jointed limb and its three kinds are drawn in code, not painted */) { assert.equal(F?.length, 3); for (const f of F!) assert.ok(f.name && f.does && f.science && f.limb); continue; } if (basic.includes(p.key)) { assert.ok(!F); continue; } assert.ok(F, p.key); F.forEach((f, i) => { art(`p_${p.key}_${i + 1}`); assert.ok(PART_RATIO[`${p.key}_${i + 1}`]); assert.ok(f.name && f.does && f.science, p.key); }); assert.notEqual(F[0].name, F[1].name); }
+  const basic = ['pore', 'spot', 'cilia', 'flagellum']; for (const p of PARTS) { const F = FORMS[p.key]; if (p.trophy) continue; if (p.key === 'limb' /* Dec 25 2026: the jointed limb and its three kinds are drawn in code, not painted */) { assert.equal(F?.length, 3); for (const f of F!) assert.ok(f.name && f.does && f.science && f.limb); continue; } if (basic.includes(p.key)) { assert.ok(!F); continue; } assert.ok(F, p.key); F.forEach((f, i) => { if (!f.mark /* drawn in code over the plain painting */) { art(`p_${p.key}_${i + 1}`); assert.ok(PART_RATIO[`${p.key}_${i + 1}`]); } assert.ok(f.name && f.does && f.science, p.key); }); assert.notEqual(F[0].name, F[1].name); }
   const names = PARTS.flatMap((p) => [p.name, ...(FORMS[p.key] ?? []).map((f) => f.name)]); assert.equal(new Set(names).size, names.length, 'two things with one name: ' + names.filter((n, i) => names.indexOf(n) !== i)); assert.ok(BASIC.length && costOf('eye', 1) > 0);
 });
 

@@ -2,7 +2,7 @@
 import { encounterCards, encounterLine, Sightings } from './encounters';
 import { guards } from './war';
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
-import { COAT, FORMS, formsOf, limbOf, SKIN, SKINS, TRIMS } from './forms';
+import { COAT, FORMS, formsOf, limbOf, Mark, SKIN, SKINS, TRIMS } from './forms';
 import TRUNKS from './trunks.json';
 import type { CondKey } from './run';
 import { ease, feel, lean, Life, wounds } from './life';
@@ -308,13 +308,22 @@ function rimOf(g: Genome, q: Placed, W: number, fat: number): Rim {
   const loc = (d: number): [number, number] => { const [x, y] = walk(t0 + d / W * dir), X = x - ox, Y = y - oy; return q.side > 0 ? NATIVE.has(q.k) ? [X, Y] : [X, -Y] : q.side < 0 ? [X, Y] : nose ? [Y, -X] : [-Y, X]; };
   return (d) => { const e = W * 0.012, [x, y] = loc(d), a = loc(d - e), b = loc(d + e); return { x, y, a: atan2(b[1] - a[1], b[0] - a[0]) }; };
 }
+/** Dec 25 2026: what sets a form drawn in code apart, over the plain painting's box: a row of teeth along it, dots over it, drops at its end, a halo round it. */
+function formMarks(c: C2, m: Mark, x: number, y: number, w: number, h: number, ph: number) {
+  c.save(); const long = w >= h, L = long ? w : h, S = long ? h : w, at = (u: number, v: number): [number, number] => long ? [x + u * w, y + v * h] : [x + v * w, y + u * h];
+  if (m.glow) { const [cx, cy] = at(0.5, 0.5), r = L * 0.75, g = c.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, m.glow + 'aa'); g.addColorStop(1, m.glow + '00'); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.65 + 0.2 * sin(ph * 1.3); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
+  if (m.teeth) { c.fillStyle = m.teeth; const n = 6, t = S * 0.14; for (let i = 0; i < n; i++) { const [px, py] = at(0.2 + 0.6 * i / (n - 1), 0.5); c.beginPath(); if (long) { c.moveTo(px - t * 0.5, py); c.lineTo(px + t * 0.5, py); c.lineTo(px + t * 0.6, py - t); } else { c.moveTo(px, py - t * 0.5); c.lineTo(px, py + t * 0.5); c.lineTo(px + t, py + t * 0.6); } c.fill(); } }
+  if (m.dots) { c.fillStyle = m.dots; for (let i = 0; i < 9; i++) { const [px, py] = at(0.2 + 0.6 * hash(i * 3.1), 0.3 + 0.4 * hash(i * 7.7)); c.beginPath(); c.arc(px, py, S * 0.045, 0, 7); c.fill(); } }
+  if (m.drops) { c.fillStyle = m.drops; for (let i = 0; i < 3; i++) { const k = (ph * 0.4 + i / 3) % 1, [px, py] = at(0.82 + 0.06 * i, 0.5 + 0.1 * (i - 1)); c.globalAlpha = 1 - k; c.beginPath(); c.arc(px, py + k * S * 0.5, S * (0.07 - 0.03 * k), 0, 7); c.fill(); } }
+  c.restore();
+}
 export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: number; bite: number; dash?: number; charge?: number; life?: Life; kick?: Partial<Record<PartKey, number>> }, along = 0, roll = 1, rim?: Rim) {
   const u = W * SCALE[q.size], ph = p.phase, mouth = PART[q.k].group === 'Mouths', L = p.life, snap = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, /** Before the bite it opens: jaws the other way, tubes outward. */ bite = snap > 0.05 || !L ? snap : L.gape * (['cone', 'probo', 'tentacle'].includes(q.k) ? 0.7 : -0.9), open = L && snap <= 0.05 ? L.gape : 0, fear = L?.fear ?? 1, eye = L ? lean(L.look, along, roll, q.side) : 0;
-  const tint = dye.base, F = q.f ?? 0, own = `p_${q.k}_${F}`, form = F > 0 && PART_RATIO[own.slice(2)] && pic(own) ? own : '';
+  const tint = dye.base, F = q.f ?? 0, own = `p_${q.k}_${F}`, form = F > 0 && PART_RATIO[own.slice(2)] && pic(own) ? own : '', /** Dec 25 2026: a form with no painting of its own: the plain one, tinted and marked (forms.ts Mark) */ mk = F > 0 && !form ? FORMS[q.k]?.[F - 1]?.mark : undefined;
   /** Draws a picture of the part; a form's own picture takes the place of the plain one, with the same area and the same root. */
   const im = (n: string, x: number, y: number, w: number, h: number, t = 0.55, col?: string) => {
     let rx = -x / w, ry = -y / h; if (form) { const R = PART_RATIO[form.slice(2)], k = clamp(Math.sqrt(h / w / R), 0.6, 1.75) * (GROW[form] ?? 1), nw = w * k, nh = nw * R; if (ROOT[form]) [rx, ry] = ROOT[form]; x = -rx * nw; y = -ry * nh; w = nw; h = nh; n = form; if (!t) t = 0.35; }
-    const i = t ? dyed(n, col ? { base: col, trim: col } : dye, t, rx, ry) : pic(n); if (i) bend(i, x, y, w, h);
+    const tc = col ?? mk?.tint, i = t || tc ? dyed(n, tc ? { base: tc, trim: tc } : dye, t || 0.55, rx, ry) : pic(n); if (i) bend(i, x, y, w, h); if (mk) formMarks(c, mk, x, y, w, h, ph);
   };
   /** A picture laid on the curve of the skin, strip by strip; a plain picture where there is no skin under it. */
   const bend = (i: HTMLCanvasElement | HTMLImageElement, x: number, y: number, w: number, h: number, wave?: (k: number) => number) => {
@@ -362,7 +371,7 @@ export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: numb
       const s = c.createLinearGradient(-r * 0.5, 0, r * 0.5, 0); s.addColorStop(0, '#3a1d16'); s.addColorStop(0.4, tint); s.addColorStop(1, '#2a1410'); c.fillStyle = s; c.beginPath(); c.moveTo(-r * 0.52, r * 0.5); c.quadraticCurveTo(-r * 0.3, -r * 0.5, -r * 0.42, -r * 1.2); c.lineTo(r * 0.42, -r * 1.2); c.quadraticCurveTo(r * 0.3, -r * 0.5, r * 0.52, r * 0.5); c.fill(); c.stroke();
       c.translate(r * 0.1, -r * 1.75); const g = c.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.05, 0, 0, r * 1.15); g.addColorStop(0, '#b7c9b2'); g.addColorStop(0.16, '#5a6f64'); g.addColorStop(0.5, '#1c2c30'); g.addColorStop(0.86, '#07090f'); g.addColorStop(1, '#4b2a1a'); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, r * 1.14, r, 0, 0, 2 * PI); c.fill(); c.stroke();
       if (r > 9) { c.save(); c.clip(); c.strokeStyle = 'rgba(160,200,190,.17)'; c.lineWidth = 1; const d = r * 0.2; for (let y = -6; y <= 6; y++) for (let x = -7; x <= 7; x++) { c.beginPath(); c.arc((x + (y & 1) * 0.5) * d, y * d * 0.87, d * 0.5, 0, 7); c.stroke(); } c.restore(); }
-      c.fillStyle = 'rgba(240,255,250,.75)'; c.beginPath(); c.ellipse(-r * 0.36, -r * 0.46, r * 0.2, r * 0.11, -0.6, 0, 2 * PI); c.fill(); break; }
+      c.fillStyle = 'rgba(240,255,250,.75)'; c.beginPath(); c.ellipse(-r * 0.36, -r * 0.46, r * 0.2, r * 0.11, -0.6, 0, 2 * PI); c.fill(); if (mk) formMarks(c, mk, -r * 1.3, -r * 1.3, r * 2.6, r * 2.6, ph); break; }
     // Weapons, organs and shells that stand on the skin by their lower edge. hit: the jerk when it goes off.
     case 'ram': case 'club': case 'lash': case 'dart': case 'quills': case 'smash': case 'popper': case 'blade': case 'spray': case 'leech': case 'boom': case 'mine': case 'guard': case 'arc': case 'valve': case 'nose': {
       const hit = p.kick?.[q.k] ?? 0, W = { ram: 0.13, club: 0.12, lash: 0.12, dart: 0.085, quills: 0.22, smash: 0.17, popper: 0.17, blade: 0.13, spray: 0.11, leech: 0.1, boom: 0.13, mine: 0.12, guard: 0.11, arc: 0.12, valve: 0.2, nose: 0.1 }[q.k], sway = { lash: 0.16, club: 0.07, arc: 0.08, nose: 0.05, guard: 0.05, mine: 0.06 }[q.k as 'lash'] ?? 0.015;
