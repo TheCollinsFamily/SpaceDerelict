@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 95: the DNA box says what to do</title><style>
+body{background:#0c1a1e;color:#dfe9e6;font:16px/1.5 Georgia,serif;max-width:1240px;margin:28px auto;padding:0 20px}h1{font-weight:400;font-size:30px}h2{font-weight:400;border-bottom:1px solid #2c4a50;padding-bottom:4px;margin-top:40px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}figure{margin:0}img{max-width:100%;border:1px solid #2c4a50}figcaption{font-size:14px;color:#a9bcb8}.note{background:#13282d;border-left:3px solid #f0c060;padding:10px 14px}blockquote{border-left:3px solid #6a8a90;margin:8px 0;padding:2px 12px;color:#cfe0dc}table{border-collapse:collapse}td,th{border:1px solid #2c4a50;padding:4px 10px;text-align:left}</style></head><body>
+<h1>Round 95 (R94a): the DNA box says what each number is for, and which way to spend comes first</h1>
+<p class="note">Before is round 94 (commit 89fe602b); after is this round. 1280 × 800. Two saves, each loaded in both builds and frozen at once, with no steps and <b>nothing forced</b>: round 94's first-sea save (58 DNA) and round 83's fourth-crossing save (1,630 DNA). The animal and the numbers are the same in each pair. Plankton and food come back at random on loading, so they differ behind. The words changed, and their narrator lines (7 from the voice tool) are <b>unheard</b>. No AI reader or person has judged this. Sound not heard here.</p>
+
+<h2>What the critic said</h2>
+<blockquote>The box says "38" and "next: Cilia, 10". If I have 38 and Cilia costs 10, why don't I have it?</blockquote>
+<blockquote>It offers two ways to spend with no costs or results shown, so I can't make an informed choice.</blockquote>
+<p><b>Why it read that way:</b> parts are bought when you hatch, in the body editor that opens after a mate. "next: Cilia, 10" with 58 DNA looked like a price already paid. "At risk until you hatch" said what could happen, not what to do. With the body full, the box offered the growth spurt and the mate call side by side.</p>
+<h2>The fix, in the box only (no new line anywhere else)</h2>
+<table><tr><th>When</th><th>Before</th><th>After</th></tr>
+<tr><td>A part is in reach</td><td>next: Cilia, 10</td><td><b>ready to build: Cilia, 10</b>, right above "Call a mate to build"</td></tr>
+<tr><td>A part is not in reach yet</td><td>next: Cilia, 4 to go</td><td>the same</td></tr>
+<tr><td>DNA not yet safe</td><td>29 at risk until you hatch</td><td><b>hatch to keep 29 safe</b></td></tr>
+<tr><td>Body full, a spurt affordable</td><td>growth spurt, 750: G or click · Call a mate to build</td><td><b>first: growth spurt (G), 750</b> · <b>Then call a mate</b></td></tr></table>
+<p>The spurt line is still the clickable one. My first wording ("first: growth spurt, 750 (G or click)") wrapped onto two lines. It was cut to fit and reshot before this page.</p>
+
+<h2>58 DNA, first sea: the box</h2><div class="two"><figure><img src="before-1280-dna58-box.jpg"><figcaption>Before: "next: Cilia, 10", "29 at risk until you hatch".</figcaption></figure><figure><img src="after-1280-dna58-box.jpg"><figcaption>After: "ready to build: Cilia, 10", "hatch to keep 29 safe", above "Call a mate to build".</figcaption></figure></div>
+<h2>58 DNA, first sea: the whole screen</h2><div class="two"><figure><img src="before-1280-dna58.jpg"><figcaption>Before.</figcaption></figure><figure><img src="after-1280-dna58.jpg"><figcaption>After. Only the box is this round; what floats behind comes back at random.</figcaption></figure></div>
+<h2>1,630 DNA, a later sea: the box</h2><div class="two"><figure><img src="before-1280-dna1630-box.jpg"><figcaption>Before: "growth spurt, 750: G or click", "375 at risk until you hatch", "Call a mate to build".</figcaption></figure><figure><img src="after-1280-dna1630-box.jpg"><figcaption>After: "first: growth spurt (G), 750", "hatch to keep 375 safe", "Then call a mate".</figcaption></figure></div>
+<h2>1,630 DNA, a later sea: the whole screen</h2><div class="two"><figure><img src="before-1280-dna1630.jpg"><figcaption>Before. The hint "You can barely see…" is up here only by timing (it comes on a timer).</figcaption></figure><figure><img src="after-1280-dna1630.jpg"><figcaption>After. Only the box is this round; what floats behind comes back at random, and the timed hint had not come up yet.</figcaption></figure></div>
+
+<h2>Not done</h2><p>The "biggest body: 111 / 264" line the critic also met is unchanged. R94d (big moments drawn too faintly) was not looked at.</p>
+<h2>Still open</h2><p>R94b, R94c, R94d, R86b (half), the rest of R62b, R65a (parked), R66c, R70c, and R70d and the heartbeat question, which need his say.</p>
+<h2>Checks</h2><p>Typecheck passed. <code>npm test</code>: 198 of 198. Shots: a one-off scratchpad script built from round 90's (not a repo tool). Not published to the tablets, and no desktop build.</p></body></html>

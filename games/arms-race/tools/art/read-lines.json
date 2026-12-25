@@ -24,6 +24,11 @@
   "from": "walk#",
   "spoken": "1,800 million years ago: a true cell, a nucleus and a mitochondrion inside."
  },
+ "# to go": {
+  "say": "2 to go.",
+  "from": "walk#",
+  "spoken": "Still some to go."
+ },
  "* * * pick any first animal": {
   "say": "* * * Pick any first animal.",
   "from": "pattern",
@@ -53,11 +58,6 @@
   "say": "* animals here are not in your book.",
   "from": "pattern",
   "spoken": "There are animals here that are not in your book."
- },
- "* at risk until you hatch": {
-  "say": "* at risk until you hatch",
-  "from": "pattern",
-  "spoken": "It's all at risk until you hatch."
  },
  "* ate the last of them at *": {
   "say": "* ate the last of them at *.",
@@ -199,11 +199,6 @@
   "from": "pattern",
   "spoken": "Rivals hatch with you."
  },
- "* to go": {
-  "say": "* to go",
-  "from": "pattern",
-  "spoken": "Still some to go."
- },
  "* unspent dna lost": {
   "say": "* unspent DNA lost.",
   "from": "pattern",
@@ -238,6 +233,11 @@
   "say": "*, one idea of how it began",
   "from": "pattern",
   "spoken": "One idea of how it began."
+ },
+ "*: *, * to go": {
+  "say": "*: *, * to go",
+  "from": "pattern",
+  "spoken": ""
  },
  "*: *, so * dna back": {
   "say": "*: *, so * DNA back",
@@ -1379,6 +1379,11 @@
   "from": "pattern",
   "spoken": "The best one now is still waiting to be found."
  },
+ "best to build": {
+  "say": "best to build",
+  "from": "src",
+  "spoken": "best to build"
+ },
  "bite it from behind": {
   "say": "Bite it from behind!",
   "from": "src",
@@ -2424,6 +2429,11 @@
   "from": "src",
   "spoken": "First life: done"
  },
+ "first: growth spurt (*), *": {
+  "say": "first: growth spurt (*), *",
+  "from": "pattern",
+  "spoken": "First, a growth spurt."
+ },
  "fit it on your cell when you next divide": {
   "say": "Fit it on your cell when you next divide.",
   "from": "src",
@@ -2719,11 +2729,6 @@
   "from": "src",
   "spoken": "Grow your centrioles to level 2 first."
  },
- "growth spurt, *: * or click": {
-  "say": "growth spurt, *: * or click",
-  "from": "pattern",
-  "spoken": ""
- },
  "günter wächtershäuser, #": {
   "say": "Günter Wächtershäuser, 1988",
   "from": "src",
@@ -2763,6 +2768,11 @@
   "say": "Harder than the last.",
   "from": "src",
   "spoken": "Harder than the last."
+ },
+ "hatch to keep * safe": {
+  "say": "hatch to keep * safe",
+  "from": "pattern",
+  "spoken": "Hatch, to keep them safe."
  },
  "heal by yourself": {
   "say": "Heal by yourself",
@@ -4494,6 +4504,11 @@
   "from": "src",
   "spoken": "Reach out and wrap around the food"
  },
+ "ready to build": {
+  "say": "ready to build",
+  "from": "src",
+  "spoken": "ready to build"
+ },
  "ready: find a cell of your own kind": {
   "say": "Ready: find a cell of your own kind",
   "from": "src",
@@ -5818,6 +5833,11 @@
   "say": "Their armour is too hard to bite, and they nibble at you.",
   "from": "src",
   "spoken": "Their armour is too hard to bite, and they nibble at you."
+ },
+ "then call a mate": {
+  "say": "Then call a mate",
+  "from": "src",
+  "spoken": "Then call a mate"
  },
  "then the sea cooled, and cleared, and filled with plankton as it had never been filled before": {
   "say": "Then the sea cooled, and cleared, and filled with plankton as it had never been filled before.",
