@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 131: first-sea hunters, narration, grip, limb kinds</title>
 <style>body{font:15px/1.45 system-ui,sans-serif;background:#10161c;color:#e8e2d4;max-width:1300px;margin:0 auto;padding:18px}h1{font-size:22px}h2{font-size:18px;border-top:1px solid #334;padding-top:12px;margin-top:26px}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #445;padding:4px 10px;text-align:right}th{background:#1c2630}td:first-child,th:first-child{text-align:left}img{max-width:100%;border:1px solid #334;display:block;margin:6px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{color:#b8b0a0;font-size:13px}</style></head><body>
-<h1>Rounds 131–132 (Dec 25 2026): first-sea hunters, narration timing, the grip, four kinds of limb, six new forms</h1>
+<h1>Rounds 131–133 (Dec 25 2026): first-sea hunters, narration timing, the grip, four kinds of limb, six new forms</h1>
 <p class="note">Measured by scripts and bots, then looked at by AI readers; no person has judged these yet.</p>
 
 <h2>First-sea hunters (Fair and up)</h2>
@@ -41,7 +41,27 @@
 <h3>Long arm, holding a dart (on the belly side, turned forward, so the toolbar does not cover it)</h3><img src="limbs/limb-2.jpg">
 <h3>Clasping arm, holding pincers</h3><img src="limbs/limb-3.jpg">
 
-<h2>Six new forms of mouths, weapons and senses (round 132)</h2>
+<h2>Played run (round 133)</h2>
+<p>A fresh Fair run, Protohertzina, from the first sea into the fourth. The game's own bot swims and eats; in seas 2 and 3 a script steers by the mouse, with clicks to dash, at the nearest animal that teaches a part the line lacks, as a player hunting for a part would. Every screen between seas (draft, the way on, film, age) is the real one, clicked. At each mate the build is mine: the new forms on whatever the line knows, and the limb with a weapon on its tip once learned.</p>
+<table><tr><th>Sea</th><th>What the line learned that matters here</th><th>Built at the mate</th></tr>
+<tr><td>1 The Quiet Garden</td><td>(starts with grasping hooks)</td><td>Serrated hooks ×2</td></tr>
+<tr><td>2 The Substrate War</td><td>ribbon, leg, bristle, valve; no limb this run</td><td>no mate in this sea</td></tr>
+<tr><td>3 Chengjiang</td><td>dart, nose, eye, mandible, limb (Haikoucaris), smash</td><td>Serrated hooks, Venom jaws, a jointed limb holding a smash claw</td></tr>
+<tr><td>4 Sirius Passet</td><td>siphon, venom</td><td>Venom jaws, Glowing eye, Serrated hooks, the limb with its smash claw</td></tr></table>
+<p>In fights over the whole run: 319 bites, 123 wounds dealt, 280 poisonings, 9 slowed, 44 smashes from the claw on the limb's tip. Deaths: 2 in Chengjiang (Haikoucaris), and at least one in Sirius Passet (Kerygmachela). In two earlier runs of the same script the limb came from Bredocaris in sea 2; in this one the hunt chased the nearest teacher (Protohertzina, for its nose) and Bredocaris never came near. Barbed dart was built in an earlier run (28 darts fired); Grabbing lash and Tasting pits never came up, because no lash or nose was on the body at a mate.</p>
+<div class="row"><img src="run133/02-sea1-play.jpg"><img src="run133/05-sea2-start.jpg"><img src="run133/09-sea3-hunt.jpg"><img src="run133/10-sea3-hunt.jpg"></div>
+<img src="run133/13-sea4-play.jpg">
+<p class="note">Sea 4: the glowing eye (a small gold star on the back), the venom jaws (green, at the front) and the smash claw out on the limb.</p>
+<h3>What was fixed this round</h3>
+<ul><li><b>The hold could not be seen.</b> The claw sits on the wound, so there was no strand, and pale blood vanished into the water. Now a clamp is drawn on the held spot: a dark ring, a ring of the held one's blood, two jaws closing from the claw's side, and a flash as it bites in. Pale blood (arrow worms, jellies) gets a dark puff under it.</li>
+<li><b>The six new forms read as recolours.</b> They now change outline: saw teeth along both edges, backward barbs, sucker rings, fangs with venom drops at the front, a rayed halo.</li>
+<li><b>dist/index.html looked hours old</b> after a build (the copy kept the source file's date). It now carries the build's time; game.js was always fresh.</li>
+<li><b>A test that failed 3 times in 12</b> (serrated hooks bite softer, judged on a real bite that can land double on an unaware animal) now checks the bite numbers.</li></ul>
+<h3>The hold, before and after (zoomed, twice the pixels)</h3>
+<div class="row"><img src="grip133/before-1.jpg"><img src="grip133/before-2.jpg"><img src="grip133/after-1.jpg"><img src="grip133/after-2.jpg"></div>
+<p class="note">Top: before. Bottom: after, with the clamp and the dark-rimmed blood.</p>
+
+<h2>Six new forms of mouths, weapons and senses (round 132; shapes redrawn in 133)</h2>
 <p>Each is a third form beside the two painted ones, at the same price. It has no painting of its own yet (every copy of the RFab key answers 401), so the game draws the plain part's painting in a tint, with marks in code: teeth, dots, drops of venom, a glow. tests/versions.test.ts checks that the sim reads each number. The comparison lines below are copied from the editor.</p>
 <table><tr><th>Form</th><th>Against the plain part (editor's line)</th></tr>
 <tr><td>Serrated hooks</td><td>bites 15% softer, wounds bleed for 4 s</td></tr>

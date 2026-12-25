@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PART, PartKey, Placed } from '../src/data';
-import { FORMS } from '../src/forms';
+import { biteOf, FORMS } from '../src/forms';
 import { armOf } from '../src/arms';
 import { strike } from '../src/war';
 import { Genome, newGenome, Npc, oval, Sim, stats } from '../src/sim';
@@ -26,7 +26,7 @@ test('serrated hooks leave a bleeding wound and venom jaws leave poison; the pla
   const plain = bite('hooks', 0), serr = bite('hooks', at('hooks', 'Serrated hooks'));
   assert.ok(plain.hp < 999 && serr.hp < 999, 'both bit'); assert.equal(plain.bleed, 0); assert.ok(serr.bleed >= 4, `bleed ${serr.bleed}`);
   const jaws = bite('mandible', 0), venom = bite('mandible', at('mandible', 'Venom jaws')); assert.equal(jaws.poison, 0); assert.ok(venom.poison >= 3.4, `poison ${venom.poison}`);
-  assert.ok(999 - serr.hp < 999 - plain.hp, 'serrated bites softer');
+  /* how hard a real bite lands varies (prey caught unaware bites double), so softer is checked on the bite itself */ assert.ok(biteOf({ k: 'hooks', f: at('hooks', 'Serrated hooks') })![0] < biteOf({ k: 'hooks' })![0], 'serrated bites softer');
 });
 
 test('a barbed dart leaves a wound and a grabbing lash slows instead of poisoning', () => {
