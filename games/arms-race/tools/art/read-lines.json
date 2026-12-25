@@ -609,6 +609,11 @@
   "from": "walk",
   "spoken": "A long worm ringed with tiny plates, common enough to carpet a sea floor."
  },
+ "a longer body": {
+  "say": "a longer body",
+  "from": "src",
+  "spoken": "a longer body"
+ },
  "a loop of reactions that makes more of its own parts is already a kind of life, before any gene": {
   "say": "A loop of reactions that makes more of its own parts is already a kind of life, before any gene.",
   "from": "src",
@@ -1403,6 +1408,11 @@
   "say": "blue-green bacteria",
   "from": "src",
   "spoken": "blue-green bacteria"
+ },
+ "body full": {
+  "say": "body full",
+  "from": "src",
+  "spoken": "body full"
  },
  "body plan: *, as * had it": {
   "say": "Body plan: *, as * had it.",
@@ -3793,6 +3803,11 @@
   "say": "Next to open: *.",
   "from": "pattern",
   "spoken": ""
+ },
+ "next: *, * to go": {
+  "say": "next: *, * to go",
+  "from": "pattern",
+  "spoken": "The next one is still a little way off."
  },
  "next: the cell, # million years ago": {
   "say": "Next: the cell, 1,800 million years ago.",

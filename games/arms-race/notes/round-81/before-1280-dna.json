@@ -1,0 +1,57 @@
+{
+ "shots": [
+  {
+   "n": 1,
+   "tier": 0,
+   "sea": "The Quiet Garden",
+   "secs": 31,
+   "dna": 43,
+   "banked": 5,
+   "next": null,
+   "shot": "before-1280-dna-sea1.jpg",
+   "box": "before-1280-dna-sea1-box.jpg"
+  },
+  {
+   "n": 2,
+   "tier": 1,
+   "sea": "The Phosphate Shallows",
+   "secs": 30,
+   "dna": 72,
+   "banked": 52,
+   "next": null,
+   "shot": "before-1280-dna-sea2.jpg",
+   "box": "before-1280-dna-sea2-box.jpg"
+  },
+  {
+   "n": 3,
+   "tier": 2,
+   "sea": "Qingjiang",
+   "secs": 30,
+   "dna": 145,
+   "banked": 96,
+   "next": null,
+   "shot": "before-1280-dna-sea3.jpg",
+   "box": "before-1280-dna-sea3-box.jpg"
+  }
+ ],
+ "flow": {
+  "0": {
+   "sea": "The Quiet Garden",
+   "earned": 118,
+   "spent": 29,
+   "hatches": 4
+  },
+  "1": {
+   "sea": "The Phosphate Shallows",
+   "earned": 203,
+   "spent": 103,
+   "hatches": 6
+  },
+  "2": {
+   "sea": "Qingjiang",
+   "earned": 87,
+   "spent": 131,
+   "hatches": 3
+  }
+ }
+}

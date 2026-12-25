@@ -1,0 +1,57 @@
+{
+ "shots": [
+  {
+   "n": 1,
+   "tier": 0,
+   "sea": "The Quiet Garden",
+   "secs": 31,
+   "dna": 51,
+   "banked": 14,
+   "next": "next: Cilia, 10",
+   "shot": "after-1600-dna-sea1.jpg",
+   "box": "after-1600-dna-sea1-box.jpg"
+  },
+  {
+   "n": 2,
+   "tier": 1,
+   "sea": "The Substrate War",
+   "secs": 30,
+   "dna": 58,
+   "banked": 31,
+   "next": "next: Cilia, 10",
+   "shot": "after-1600-dna-sea2.jpg",
+   "box": "after-1600-dna-sea2-box.jpg"
+  },
+  {
+   "n": 3,
+   "tier": 2,
+   "sea": "Qingjiang",
+   "secs": 30,
+   "dna": 186,
+   "banked": 4,
+   "next": "next: Cilia, 10",
+   "shot": "after-1600-dna-sea3.jpg",
+   "box": "after-1600-dna-sea3-box.jpg"
+  }
+ ],
+ "flow": {
+  "0": {
+   "sea": "The Quiet Garden",
+   "earned": 91,
+   "spent": 8,
+   "hatches": 4
+  },
+  "1": {
+   "sea": "The Substrate War",
+   "earned": 297,
+   "spent": 193,
+   "hatches": 5
+  },
+  "2": {
+   "sea": "Qingjiang",
+   "earned": 68,
+   "spent": 69,
+   "hatches": 1
+  }
+ }
+}

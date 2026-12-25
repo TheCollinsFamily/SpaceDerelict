@@ -432,3 +432,5 @@ body.roadpick #s-back, body.roadpick #s-lines, body.roadpick #start .seg, body.r
    re-centred and every cell shrank (77 px at 1600x900, 20 px at 1007x602). While a cell is hovered the card keeps the picked animal's
    height (main.ts holdCard), and scrolls inside if the hovered one is longer. */
 .pickup aside.held { overflow-y: auto; }
+
+#h-next { display: block; font-size: .78em; color: #b8c8c2; margin-top: .15em; letter-spacing: .02em; } #h-next.ok { color: #ffe08a; } /* round 81: what the DNA buys next */

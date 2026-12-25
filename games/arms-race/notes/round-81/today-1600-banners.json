@@ -1,0 +1,194 @@
+[
+ {
+  "shot": "today-1600-s0-01-purple-bacteria-eaten-1-of-3.jpg",
+  "stage": 0,
+  "banner": "Purple bacteria eaten: 1 of 3.",
+  "say": "Purple bacteria eaten: 1 of 3.",
+  "sayT": 2.7911923076923078,
+  "beat": "",
+  "purples": 1,
+  "div": 0,
+  "divs": 0,
+  "got": 2,
+  "need": 40,
+  "has": [],
+  "guests": [],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 3.5
+ },
+ {
+  "shot": "today-organelles-1-fresh-cell.jpg",
+  "what": "a fresh cell, first second",
+  "say": "",
+  "sayT": 0,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 0,
+  "need": 55,
+  "has": [],
+  "guests": [],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 1.2
+ },
+ {
+  "shot": "today-1600-s1-01-swallowed-whole-in-a-bag-of.jpg",
+  "stage": 1,
+  "banner": "Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.",
+  "say": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+  "sayT": 11.58593076923077,
+  "beat": "sym",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 0,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 1.7
+ },
+ {
+  "shot": "today-organelles-2-first-earned.jpg",
+  "what": "the first organelle earned (the sym moment)",
+  "say": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+  "sayT": 9.58643076923077,
+  "beat": "sym",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 1,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 1.9
+ },
+ {
+  "shot": "today-1600-s1-02-a-purple-bacterium-swallowed-but-never.jpg",
+  "stage": 1,
+  "banner": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+  "say": "A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.",
+  "sayT": 6.353730769230762,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 3,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 2.8
+ },
+ {
+  "shot": "today-1600-s1-03-digested-only-now-does-it-feed.jpg",
+  "stage": 1,
+  "banner": "Digested. Only now does it feed you: watch the bar.",
+  "say": "Digested. Only now does it feed you: watch the bar.",
+  "sayT": 4.362753846153841,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 15,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 9.7
+ },
+ {
+  "shot": "today-1600-s1-04-something-big-is-coming-up-from.jpg",
+  "stage": 1,
+  "banner": "Something big is coming up from below you: a Didinium!",
+  "say": "Something big is coming up from below you: a Didinium!",
+  "sayT": 4.263153846153843,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 20,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 14.6
+ },
+ {
+  "shot": "today-1600-s1-05-a-sun-cell-its-sticky-rays.jpg",
+  "stage": 1,
+  "banner": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays.",
+  "say": "A sun cell! Its sticky rays hold you and sting. Keep away from the rays.",
+  "sayT": 6.169330769230762,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 20,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 20.4
+ },
+ {
+  "shot": "today-1600-s1-06-a-dead-animal-from-the-world.jpg",
+  "stage": 1,
+  "banner": "A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.",
+  "say": "A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.",
+  "sayT": 9.246453846153855,
+  "beat": "",
+  "purples": 0,
+  "div": 0,
+  "divs": 4,
+  "got": 24,
+  "need": 55,
+  "has": [],
+  "guests": [
+   "mito"
+  ],
+  "org": {
+   "nucleus": 1,
+   "ribo": 1
+  },
+  "t": 27.4
+ }
+]

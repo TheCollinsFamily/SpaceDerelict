@@ -3,7 +3,7 @@ import { KIDS, CELL as KIDS_CELL, SEA as KIDS_SEA } from './kids';
 import { readAloud, cardWords, readLog } from './read'; /* the cell stage on the children's tablets (?kids): first, so it runs before the start-up below (src/kids.ts) */
 import { startLine } from './march';
 import { ANSWER, AnswerKey, BEAST, BEASTS, Beast, BEST, Deed, DeedKey, DEEDS, costOf, Diet, DIETS, FIGHTS, KIN, LAST, NEED, PART, PARTS, PartKey, PLAN, RATIO, SHORE, SITES, START, STARTS, STYLE, Tier, TIERS, UNLOCK } from './data';
-import { addPart, began, Bot, clamp, cloneGenome, Difficulty, Ev, Genome, live, newGenome, oval, Save, shellBox, Sim } from './sim';
+import { addPart, began, Bot, clamp, cloneGenome, Difficulty, Ev, Genome, live, newGenome, oval, rivalsOn, room, Save, segCap, segCost, shellBox, Sim } from './sim';
 import { Batch, BATCHES, ICE_BOONS, inBatch, shutParts } from './run';
 import { armOf, BONDS, Slot } from './arms';
 import { binds, bondOf, ready } from './war';
@@ -691,16 +691,27 @@ let barTier = -1, barW = 0, hudKey = '', armKey = '', lastDna = 0, eggKey = '', 
 /** Round 71 (R66c, the critics: "all three cards are blank teal boxes"): the pictures on the cards of the seas you may go to next are
  *  fetched once you are halfway through this sea, so they are there the moment the choice opens, even on a slow machine. */
 let warmed = -1; const warm = () => { if (warmed === sim.tier || sim.growth < sim.need * 0.5 || !SITES[sim.tier + 1]) return; warmed = sim.tier; preload(SITES[sim.tier + 1].flatMap((T) => ['bg_' + T.bg, ...T.giants.map((i) => 'a_' + i), ...T.peers.slice(0, 2).map((i) => 'a_' + i)])); };
+/** Round 81 (R78c, the round 78 critic: "DNA to spend climbs to 8135 ... while parts cost 15 to 35, so spending is no choice at all"): the cheapest
+ *  next thing your DNA buys, as the editor prices it: a part you have found and do not wear, one size more of a part you wear, or, when the body
+ *  is full, one more segment. The HUD says it under the count, with what is still to go, so the number always says what it is for. */
+function nextBuy(s: Sim): { what: string; cost: number } | null {
+  const g = s.me.g, on = live(g), r = room(g, s.tier), free = r.all - r.used; let best: { what: string; cost: number } | null = null; const take = (what: string, cost: number) => { if (cost > 0 && (!best || cost < best.cost)) best = { what, cost }; };
+  /* a new part first (it changes what you can do), then room for one, then a bigger part (a size step is cheap, so it is said last), else full */
+  if (free >= 1) for (const k of s.parts) if (PART[k] && !on.some((q) => q.k === k) && !rivalsOn(g, k).length && !(PART[k].group === 'Mouths' && on.some((q) => PART[q.k]?.group === 'Mouths'))) take(PART[k].name, costOf(k, 1)); /* a rival, or a second mouth, is a swap, not more */
+  if (!best && (g.segs ?? 0) < segCap(s.tier)) { const n = g.segs ?? 0; take('a longer body', segCost(n + 1) - segCost(n)); }
+  if (!best && free >= 1) for (const p of on) if (!p.loan && p.size < 4 && PART[p.k]) take(`bigger ${PART[p.k].name.toLowerCase()}`, costOf(p.k, p.size + 1) - costOf(p.k, p.size));
+  return best;
+}
 function hud() {
   eggs(); belt(); warm();
   const s = sim, me = s.me, T = s.T, loose = Math.floor(s.dna - s.banked), hp = Math.max(0, me.hp), can = [...s.parts].some((p) => costOf(p, 1) <= s.dna) && s.dna - s.banked >= 15 || [...s.parts].some((p) => !editor.seen.has(p) && s.gen > 0 && !live(me.g).some((q) => q.k === p));
-  const k = [hp.toFixed(1), me.st.hp, Math.floor(s.dna), loose, s.tier, s.growth.toFixed(0), me.breath.toFixed(2), me.charge.toFixed(2), !!s.mate, can, s.shore, JSON.stringify(s.answers), pad.on].join(); boss(); if (k === hudKey) return; hudKey = k;
+  const k = [hp.toFixed(1), me.st.hp, Math.floor(s.dna), loose, s.tier, s.growth.toFixed(0), me.breath.toFixed(2), me.charge.toFixed(2), !!s.mate, can, s.shore, s.gen, s.parts.size, JSON.stringify(s.answers), pad.on].join(); boss(); if (k === hudKey) return; hudKey = k;
   { /* Round 37: health over the most (fat) reads as the most plus a bonus, never "20 / 12". */ const top = Math.round(me.st.hp), on = Math.min(hp, top), more = hp - top, f = (v: number) => Math.ceil(v * 10) / 10 % 1 ? v.toFixed(1) : String(Math.ceil(v)); $('h-hpn').textContent = `${f(on)} / ${top}${more >= 0.5 ? ` +${Math.round(more)} fat` : ''}`; } $('h-grown').textContent = `${Math.floor(s.growth)} / ${Math.round(s.need)}`; { const n = Math.floor(s.dna), g = $('h-gene'); if (n > lastDna + 3) { g.classList.remove('up'); void g.offsetWidth; g.classList.add('up'); } lastDna = n; }
   $('h-when').textContent = `${T.ma} Ma`; $('h-where').textContent = T.title; $('h-size').textContent = size(s.cm() * me.g.len);
   $('h-hp').innerHTML = Array.from({ length: Math.max(Math.ceil(me.st.hp), Math.ceil(hp)) }, (_, i) => `<i${i >= me.st.hp ? ' class="fat"' : ''} style="--f:${clamp(hp - i, 0, 1)}"></i>`).join(''); $('h-hp').classList.toggle('low', hp <= me.st.hp * 0.34);
   $('h-breath').style.width = me.breath * 100 + '%'; $('h-charge').parentElement!.hidden = true; $('h-charge').style.width = me.charge * 100 + '%';
   { /* round 67 (round 66's critic: the bar full while the count said 0 / 1170): in a new sea, or after a jump, the bar is set at once, not slid over 0.3 s from where the last sea left it */ const bar = $('h-grow'), w = clamp(s.growth / s.need, 0, 1); if (s.tier !== barTier || Math.abs(w - barW) > 0.25) { bar.style.transition = 'none'; bar.style.width = w * 100 + '%'; void bar.offsetWidth; bar.style.transition = ''; } else bar.style.width = w * 100 + '%'; barTier = s.tier; barW = w; } $('h-tiers').innerHTML = TIERS.map((_, i) => `<i class="${i < s.tier ? 'was' : i === s.tier ? 'now' : ''}"></i>`).join('');
-  $('h-dna').textContent = String(Math.floor(s.dna)); $('h-loose').textContent = loose > 0 && s.D.lose ? `${loose} not yet passed on` : ''; const m = $('h-mate'); m.innerHTML = s.shore ? 'Swim up to the light' : s.mate ? 'Find your mate' : `<kbd>${pad.on ? 'Y' : label(keys.mate)}</kbd> Call a mate`; m.classList.toggle('glow', can && !s.mate && !s.shore);
+  $('h-dna').textContent = String(Math.floor(s.dna)); { const b = nextBuy(s), e = $('h-next'), n = Math.floor(s.dna); e.textContent = !b ? 'body full' : n >= b.cost ? `next: ${b.what}, ${b.cost}` : `next: ${b.what}, ${b.cost - n} to go`; e.classList.toggle('ok', !!b && n >= b.cost); } $('h-loose').textContent = loose > 0 && s.D.lose ? `${loose} not yet passed on` : ''; const m = $('h-mate'); m.innerHTML = s.shore ? 'Swim up to the light' : s.mate ? 'Find your mate' : `<kbd>${pad.on ? 'Y' : label(keys.mate)}</kbd> Call a mate`; m.classList.toggle('glow', can && !s.mate && !s.shore);
 }
 const KEYS: Record<Slot, () => string> = { l: () => pad.on ? 'A' : 'Left click', r: () => pad.on ? 'X' : 'Right click', q: () => pad.on ? 'LB' : label(keys.use1), x: () => pad.on ? 'RB' : label(keys.use2), auto: () => 'Automatic' };
 /** The weapons on buttons, with their button, darkened until they are ready again; and the stampede of a grazer. */
