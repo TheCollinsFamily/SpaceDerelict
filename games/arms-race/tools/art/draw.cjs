@@ -3,13 +3,19 @@
  *   node tools/art/draw.cjs              draw what is missing (all at once), then cut out
  *   node tools/art/draw.cjs --only a_mosura,b_radio --force
  *   node tools/art/draw.cjs --key        only cut out what is drawn
+ *   --via codex (the default) | rfab   a plain picture is drawn FREE on Collins's ChatGPT plan (chatgpt.cjs -> the Station's draw-cli.js),
+ *        falling back to rfab.ai by itself when the plan is out or Codex is not signed in. A picture drawn FROM another (the attacking e_
+ *        pose, which must be the exact same creature) stays on rfab.ai's img2img. --via rfab draws everything on rfab.ai as before.
+ *   --raw <folder> --nocut   draw into another folder and leave public/art alone (a comparison)
  * The key is read from RFAB_API_KEY, never written here. Uncut pictures stay in tools/art/raw (webp).
  */
 const fs = require('fs'), path = require('path');
 const sharp = require('C:/Users/Merry/dev/reality-fabricator/reality-fabricator-backend/node_modules/sharp');
 const { ANIMALS, PARTS } = require('./looks.cjs'), SIX = require('./round6.cjs'), NEW = require('./round14.cjs');
 const API = 'https://api.rfab.ai', MODEL = 'seegen:gpt-image-2.5-sunburst', key = (process.env.RFAB_API_KEY || '').trim();
-const RAW = path.join(__dirname, 'raw'), OUT = path.join(__dirname, '..', '..', 'public', 'art'), MEAS = path.join(__dirname, '..', '..', 'src', 'more.json');
+const opt = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] || '' : ''; };
+const VIA = opt('via') === 'rfab' ? 'rfab' : 'codex', CHATGPT = require('./chatgpt.cjs'), ways = { codex: 0, rfab: 0 };
+const RAW = opt('raw') ? path.resolve(opt('raw')) : path.join(__dirname, 'raw'), OUT = path.join(__dirname, '..', '..', 'public', 'art'), MEAS = path.join(__dirname, '..', '..', 'src', 'more.json');
 const arg = (n) => process.argv.includes('--' + n), only = (process.argv[process.argv.indexOf('--only') + 1] || '').split(',');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const GREEN = 'Plain flat pure bright green (#00FF00) background filling the whole picture behind it, nothing else in the picture, no shadow, no ground, no water, no bubbles, no plants, no text. Nothing on the subject is green.';
@@ -30,6 +36,12 @@ async function api(p, body) {
   if (!r.ok) throw new Error(`${p} HTTP ${r.status} ${t.slice(0, 200)}`); return JSON.parse(t);
 }
 async function once(j) {
+  if (VIA === 'codex' && !j.ref && CHATGPT.ready()) { // free on the ChatGPT plan (draw-cli falls back to rfab.ai itself when the plan is out)
+    const r = await CHATGPT.draw(j.prompt, j.ar); ways[r.via] = (ways[r.via] || 0) + 1;
+    fs.mkdirSync(RAW, { recursive: true }); fs.writeFileSync(raw(j.slug), await sharp(r.buf).resize({ width: 1280, withoutEnlargement: true }).webp({ quality: 92 }).toBuffer());
+    return;
+  }
+  ways.rfab++;
   const body = { prompt: j.prompt, modelId: MODEL, aspectRatio: j.ar, resolution: '1k', imageCount: 1, saveToGallery: false, nsfw: false, async: true };
   let r = j.ref ? await api('/api/image-generation/img2img', { ...body, imageBase64: 'data:image/png;base64,' + (await sharp(raw(j.ref)).png().toBuffer()).toString('base64') }) : await api('/api/image-generation/generate', body);
   if (r.jobId) { const id = r.jobId; for (let i = 0; ; i++) { if (i > 160) throw new Error('timed out'); await sleep(5000); let q; try { q = await api('/api/image-generation/job/' + id); } catch (e) { if (/HTTP (50[234]|429)|fetch failed/.test(e.message)) continue; throw e; } const s = q.job || q; if (s.status === 'completed') { r = s.result || s.responseData || {}; break; } if (s.status === 'failed') throw new Error('failed: ' + JSON.stringify(s.error).slice(0, 200)); } }
@@ -59,7 +71,8 @@ async function key1(j, meas) {
     if (!key) throw new Error('RFAB_API_KEY is not set'); const before = (await api('/api/tokens/balance')).tokenBalance, done = {};
     const go = async (j) => { if (j.ref && done[j.ref]) await done[j.ref]; if (fs.existsSync(raw(j.slug)) && !(arg('force') && arg('only'))) return; for (let k = 1; ; k++) try { await once(j); console.log('drew ' + j.slug); return; } catch (e) { if (k >= 4) { console.log('FAILED ' + j.slug + ' ' + e.message); return; } await sleep(6000 * k + Math.random() * 6000); } };
     for (const j of sel) done[j.slug] = go(j); await Promise.all(Object.values(done));
-    const after = (await api('/api/tokens/balance')).tokenBalance; console.log(`spent ${before - after} tokens ($${((before - after) / 50000).toFixed(2)}), balance ${after}`);
+    const after = (await api('/api/tokens/balance')).tokenBalance; console.log(`drawn: ${ways.codex} free on the ChatGPT plan, ${ways.rfab} on rfab.ai; spent ${before - after} tokens ($${((before - after) / 50000).toFixed(2)}) (the whole account's change: other work counts too), balance ${after}`);
   }
+  if (arg('nocut')) return;
   const meas = { ratios: {}, bodies: {}, parts: {} }; await Promise.all(jobs.map((j) => key1(j, meas))); fs.writeFileSync(MEAS, JSON.stringify(meas)); console.log(Object.keys(meas.ratios).length + ' animals, ' + Object.keys(meas.bodies).length + ' bodies, ' + Object.keys(meas.parts).length + ' parts');
 })().catch((e) => { console.error(e); process.exit(1); });
