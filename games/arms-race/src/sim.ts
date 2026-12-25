@@ -187,7 +187,7 @@ export interface Body { attackers?: WeakMap<Npc, number>; scars?: Scar[]; x: num
 export interface Npc { scars?: Scar[]; id: number; b: Beast; x: number; y: number; a: number; vx: number; vy: number; roll: number; len: number; hp: number; max: number; phase: number; state: 'calm' | 'flee' | 'hunt' | 'coil' | 'lunge' | 'tired'; t: number; hurt: number; stun: number; poison: number; bite: number; apex: boolean; tx: number; ty: number; peace: number; prey?: Npc; seen: number; frozen: boolean; slow: number;
   /** A shoal: the one it follows and its place beside that one. The one in front has none. kin: it belongs to a shoal. alarm: until when the whole shoal is in fright, and of what (nothing: of you). */
   /** The blind march (march.ts): its line, and the one whose tail it follows. */ line?: Line; chain?: Npc;
-  lead?: Npc; ox?: number; oy?: number; kin?: boolean; feedingAt?: number; /** Surprised: until when it has not understood yet. */ late?: number; /** First bitten when it had not seen you: until when its death is a clean kill. */ clean?: number; brisk?: number; /** A hunter that has once run from you, and one that hunted you a sea ago. */ cowed?: boolean; was?: boolean; /** It came for blood: whose, and that it did. It swims with you. Seconds it fights for you. What it came to eat, and seconds it takes to leave. A brother. Blows in a row, and until when the next one counts. Last run over. */ nose?: Scent; came?: boolean; herd?: boolean; puppet?: number; after?: Npc; leave?: number; sib?: boolean; ramp?: number; rampT?: number; ranAt?: number; alarm?: number; from?: V;
+  lead?: Npc; ox?: number; oy?: number; kin?: boolean; /** Round 113: one of the first sea's first shoal (Sim.firstShoal) */ first?: boolean; feedingAt?: number; /** Surprised: until when it has not understood yet. */ late?: number; /** First bitten when it had not seen you: until when its death is a clean kill. */ clean?: number; brisk?: number; /** A hunter that has once run from you, and one that hunted you a sea ago. */ cowed?: boolean; was?: boolean; /** It came for blood: whose, and that it did. It swims with you. Seconds it fights for you. What it came to eat, and seconds it takes to leave. A brother. Blows in a row, and until when the next one counts. Last run over. */ nose?: Scent; came?: boolean; herd?: boolean; puppet?: number; after?: Npc; leave?: number; sib?: boolean; ramp?: number; rampT?: number; ranAt?: number; alarm?: number; from?: V;
   /** Seconds it is still gripped by your tentacles, and seconds a wound goes on bleeding. */
   held: number; bleed: number;
   /** Its own armor: what its kind has, or what its line has grown in answer to the player (wears). */
@@ -203,7 +203,7 @@ export interface Npc { scars?: Scar[]; id: number; b: Beast; x: number; y: numbe
 export interface Food { id: number; kind: 'algae' | 'plankton' | 'mat' | 'meat' | 'part'; x: number; y: number; vx: number; vy: number; r: number; val: number; a: number; spin: number; life: number; beast?: string; slice?: number; part?: PartKey; left?: number; bad?: boolean }
 export interface Cloud { x: number; y: number; r: number; t: number; ink?: boolean }
 export type Ev =
-  | { k: 'runs'; b: Beast; was: boolean } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number; row: number; /** round 71: what the bite added to "Eaten in this sea", the number the screen floats */ grew?: number } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other' | 'arm'; clink?: boolean; blood: string }
+  | { k: 'runs'; b: Beast; was: boolean } | { k: 'firstcatch'; x: number; y: number; pieces: number } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number; row: number; /** round 71: what the bite added to "Eaten in this sea", the number the screen floats */ grew?: number } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other' | 'arm'; clink?: boolean; blood: string }
   | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey; from?: string } | { k: 'log'; b: Beast; gift?: PartKey }
   | { k: 'hurt'; x: number; y: number; n: number; by: string } | { k: 'block'; x: number; y: number; why: string } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
   | { k: 'grow'; tier: number } | { k: 'crown'; left: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
@@ -607,6 +607,7 @@ export class Sim {
     const c = clamp(Math.round(n.len / 30), 1, n.apex ? 16 : 8) + (mine && (n.clean ?? 0) > this.time ? 2 + Math.round(n.len / 60) : 0);
     for (let i = 0; i < c; i++) { const o = (i + 0.5) / c - 0.5; this.addFood('meat', n.x + cos(n.a) * o * n.len * 0.8, n.y + sin(n.a) * o * n.len * 0.8, { vx: n.vx * 0.3 + rnd(-30, 30), vy: n.vy * 0.3 + rnd(-30, 30), r: clamp(n.len * 0.1, 9, 34), beast: n.b.id, slice: i / c, a: n.a, life: 40, val: n.b.life === 'fixed' ? 1 : n.apex ? 5 : n.len < 60 ? 2 : 3 }); }
     if (!n.came && this.time > this.lastScent + 24 && n.b.life !== 'fixed' && (n.apex || n.len > this.me.len * 0.95) && hypot(n.x - this.me.x, n.y - this.me.y) < 900) { this.lastScent = this.time; this.scents.push({ x: n.x, y: n.y, t: 0, big: n.apex ? 3 : n.len > this.me.len * 1.35 ? 2 : 1, sent: 0 }); } else this.scents.push({ x: n.x, y: n.y, t: 0, big: 0, sent: 3 });
+    if (mine && n.first && !this.firstCatch) { this.firstCatch = true; const k = 7; for (let i = 0; i < k; i++) { const a = i / k * PI * 2; this.addFood('meat', n.x + cos(a) * 34, n.y + sin(a) * 34, { vx: cos(a) * 70, vy: sin(a) * 70, r: 13, beast: n.b.id, slice: i / k, life: 45, val: 3 }); } this.evs.push({ k: 'firstcatch', x: n.x, y: n.y, pieces: c + k }); }
     if (!mine) return; this.tell('kill'); if (n.b.hunts) this.tell('hunter'); if (n.apex) { this.tell('giant'); this.dread = 20; } if (n.came) this.tell('scent');
     // What a grazer kills it cannot eat. What grows on it, it can.
     if (this.me.st.graze && n.b.life !== 'fixed') for (let i = 0; i < min(7, c + 1); i++) this.addFood('plankton', n.x + rnd(-50, 50), n.y + rnd(-40, 40), { r: 11, val: n.apex ? 6 : 2.4, life: 40 });
@@ -755,12 +756,12 @@ export class Sim {
     if (b.life === 'drift') { sp *= 0.5; turn = 1; }
     if (b.life === 'crawl') { const g = FLOOR - n.len * RATIO[b.id] * 0.42; if (!b.hunts || n.state === 'calm' || n.state === 'tired') ty = g + (n.state === 'flee' ? -120 : 0); else sp *= 0.95; if (!b.hunts) sp *= 0.6; if (n.y > g) { n.y = g; n.vy = min(0, n.vy); } }
     if (n.slow > 0) sp *= 0.5;
-    if (n === this.lure) sp *= 0.3;
+    if (n === this.lure || n === this.bait) sp *= 0.3;
     const k = min(1, dt * 3.2), walks = b.life === 'crawl' && !(b.hunts && n.state !== 'calm' && n.state !== 'tired');
     if (b.life === 'drift') {
       // Drifters have no front to speak of: the water takes them either way, and they never turn round.
       const go = tx - n.x, lean = clamp(n.vx / 260, -0.16, 0.16), flat = n.d > 0 ? 0 : PI; n.a += angDiff(flat + lean, n.a) * min(1, dt * 2); n.roll = n.d;
-      n.vx += (sign(go) * min(sp, abs(go)) - n.vx) * k; n.vy += (clamp((ty - n.y) * 0.6, -30, 30) * (n === this.lure ? 0.3 : 1) /* round 110: a held drifter bobs slowly too */ - n.vy) * k; n.x += n.vx * dt; n.y = clamp(n.y + n.vy * dt, TOP + 40, FLOOR - n.len * RATIO[b.id] * 0.3); this.lay(n);
+      n.vx += (sign(go) * min(sp, abs(go)) - n.vx) * k; n.vy += (clamp((ty - n.y) * 0.6, -30, 30) * (n === this.lure || n === this.bait ? 0.3 : 1) /* round 110: a held drifter bobs slowly too */ - n.vy) * k; n.x += n.vx * dt; n.y = clamp(n.y + n.vy * dt, TOP + 40, FLOOR - n.len * RATIO[b.id] * 0.3); this.lay(n);
     } else {
       // Everything else leads with the head, and the rest of the body follows it, joint by joint. A walker keeps level with the floor, and turns by pushing off it and going up and over.
       let round = 0; if (walks) { if (n.d > 0 ? tx < n.x - 24 : tx > n.x + 24) n.d = -n.d as 1 | -1; const h = n.spine[0]; if (cos(n.a) * n.d < 0.35) { round = n.d; turn = 3.4; sp *= 1.5; } tx = h.x + n.d * 150; ty = h.y + clamp(ty - h.y, -90, 90); }
@@ -842,6 +843,7 @@ export class Sim {
       if (this.deadT <= 0 && !ice.calm && (me.y < this.lid || me.y > this.anoxia)) { me.breath = max(0, me.breath - dt * (0.55 / (1 + me.st.gills * 0.35))); if (me.breath <= 0) this.hurt(me, 1, me.y < this.lid ? 'the ice' : 'the dead water', me.x, me.y, false); }
     }
     if (this.slide) { this.slide.t += dt; const s = this.slide; s.top = s.t < 3 ? FLOOR : s.t < 8 ? FLOOR - 720 * clamp((s.t - 3) / 1.6, 0, 1) : FLOOR - 720 * clamp(1 - (s.t - 8) / 3, 0, 1); if (s.t > 3 && this.deadT <= 0 && me.y > s.top + 60) this.hurt(me, 2, 'the mudslide', me.x, me.y + 60, false); if (s.t > 3 && s.t < 8) for (const n of this.npcs) if (n.b.life !== 'fixed' && n.y > s.top + 80 && random() < dt) this.harm(n, 4, false, -1.5); if (s.t > 11) this.slide = null; }
+    this.bait = null; if (this.firstShoal && !this.firstCatch && this.me.st.hunts) { let d = 380; for (const o of this.npcs) if (o.first && o.hp > 0) { const e = hypot(o.x - this.me.x, o.y - this.me.y); if (e < d) { d = e; this.bait = o; } } }
     if (!this.firstShoal && this.tier === 0 && this.time >= 4 && this.time < 30 && !this.terror && this.zoomLeft >= 1 && this.deadT <= 0) { this.firstShoal = true; this.event('school', true); }
     if ((this.nextEvent -= dt) <= 0 && !this.terror && this.zoomLeft >= 1 && this.deadT <= 0) { this.nextEvent = rnd(55, 85) * (this.run ? 0.75 : 1); if ((this.m('carrion') || this.cond === 'storm') && random() < 0.55) { this.event('carcass'); this.nextEvent *= 0.7; } else this.event(); }
     if ((this.moultT -= dt) <= 0 && this.zoomLeft >= 1) { this.moultT = this.me.st.hunts ? rnd(80, 120) : rnd(42, 66); this.moult(); }
@@ -860,6 +862,8 @@ export class Sim {
   }
   /** Round 112 (R110d, the round 110 critic: "16 s of an animal hanging in mid-water with no threat and no movement"): once, early in the first sea, a shoal crosses close by; the first happening used to wait 45 s */
   firstShoal = false;
+  /** Round 113: the first of the first shoal a biter catches is a feast (a ring of extra meat), once; until then the one nearest a biter's mouth is held like the hungry marker's (bait) */
+  firstCatch = false; bait: Npc | null = null;
   event(kind?: Happening, near = false) {
     const t = this.T, me = this.me, k = kind ?? pick(t.water.slides ? ['carcass', 'slide', 'bloom', 'school'] as const : ['carcass', 'carcass', 'bloom', 'school'] as const);
     const x = me.x + (random() < 0.5 ? -1 : 1) * rnd(420, 640);
@@ -869,7 +873,7 @@ export class Sim {
       const all = [...new Set([...ids, ...t.peers, ...t.hunters, ...t.small].flatMap((i) => BEAST[i].parts))].filter((p) => !this.parts.has(p) && !this.closed(p)); if (all.length) this.addFood('part', x, y, { part: pick(all), vy: 20, life: 70 });
       if (t.hunters.length) this.spawn(pick(t.hunters), x + 700, y);
     } else if (k === 'slide') this.slide = { t: 0, top: FLOOR };
-    else if (k === 'school') { const open = [...t.small, ...t.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); const id = pick(open.length ? open : t.small), side = x > me.x ? 1 : -1, y = clamp(me.y, TOP + 300, FLOOR - 400); for (let i = 0; i < 3; i++) { const n = this.spawn(id, me.x + side * (near ? rnd(560, 720) : rnd(760, 1100)), y + (i - 1) * 150 + rnd(-40, 40)); n.a = side > 0 ? PI : 0; n.roll = n.d = -side as 1 | -1; n.len *= 0.85; this.lay(n); n.mx = n.x; n.my = n.y; n.tx = me.x - side * 900; n.ty = n.y; n.t = 9; this.shoal(n, i === 1 ? 8 : 6); } }
+    else if (k === 'school') { const open = [...t.small, ...t.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); const id = pick(open.length ? open : t.small), side = x > me.x ? 1 : -1, y = clamp(me.y, TOP + 300, FLOOR - 400); for (let i = 0; i < 3; i++) { const n = this.spawn(id, me.x + side * (near ? rnd(560, 720) : rnd(760, 1100)), y + (i - 1) * 150 + rnd(-40, 40)); n.a = side > 0 ? PI : 0; n.roll = n.d = -side as 1 | -1; n.len *= 0.85; this.lay(n); n.mx = n.x; n.my = n.y; n.tx = me.x - side * 900; n.ty = n.y; n.t = 9; this.shoal(n, i === 1 ? 8 : 6); if (near) for (const o of this.npcs) if (o === n || o.lead === n) o.first = true; } }
     else for (let i = 0; i < 40; i++) this.addFood(i % 3 ? 'plankton' : 'algae', x + rnd(-280, 280), me.y + rnd(-230, 230), { life: 50 });
     this.evs.push({ k: 'event', what: k });
   }
