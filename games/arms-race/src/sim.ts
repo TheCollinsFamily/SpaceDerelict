@@ -1156,6 +1156,15 @@ export class Sim {
 }
 
 // ── A player made of rules, for the tests, the title screen and tuning ───────
+/** Round 109 (R102d, the round 102 critic: "small animals never pointed out"): the nearest thing this mouth can eat, by the bot's own rules for food,
+ *  for the first sea's pointer when a player has gone a while without eating. */
+export function meal(s: Sim): { x: number; y: number } | undefined {
+  const me = s.me, scrapes = live(me.g).some((p) => PART[p.k].plant && p.k !== 'comb'); let best = 2400, out: { x: number; y: number } | undefined;
+  const at = (x: number, y: number) => { const d = hypot(x - me.x, y - me.y); if (d < best) { best = d; out = { x, y }; } };
+  for (const f of s.food) { if ((f.bad && me.st.food < 1.1) || f.kind === 'part' || f.y > s.anoxia - 60 || f.y < s.lid + 90 || (f.kind === 'mat' && !scrapes)) continue; if (f.kind === 'meat' ? me.st.meat : me.st.plant) at(f.x, f.y); }
+  if (me.st.hunts) for (const n of s.npcs) { if (n.apex || n.frozen || n.b.hunts || n.b.life === 'fixed' || n.hp <= 0 || n.hp >= 9 || n.y > s.anoxia - 60 || n.y < s.lid + 90) continue; at(n.x, n.y); }
+  return out;
+}
 export class Bot {
   t = 0; tx = 0; ty = 0;
   /** A shopper with its own taste: buys in a shuffled order (tests/builds.ts), to tell the game's favourites from the bot's habits. */

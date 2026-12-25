@@ -5479,6 +5479,11 @@
   "from": "src",
   "spoken": "The grains of sand at the very bottom"
  },
+ "the green ring is food": {
+  "say": "The green ring is food.",
+  "from": "src",
+  "spoken": "The green ring is food."
+ },
  "the hairy collins' monster": {
   "say": "The Hairy Collins' Monster.",
   "from": "walk",
@@ -6098,6 +6103,11 @@
   "say": "Tokummia.",
   "from": "walk",
   "spoken": "Tokummia."
+ },
+ "touch it with your mouth": {
+  "say": "Touch it with your mouth.",
+  "from": "src",
+  "spoken": "Touch it with your mouth."
  },
  "touch small animals with your mouth to bite them, then swim through the pieces": {
   "say": "Touch small animals with your mouth to bite them, then swim through the pieces.",
