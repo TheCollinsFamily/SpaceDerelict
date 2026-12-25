@@ -236,7 +236,7 @@ export class Sim {
   spurts = 0; spurtTier = -1;
   spurtCost() { if (this.spurtTier !== this.tier) { this.spurtTier = this.tier; this.spurts = 0; } return Math.round((300 + 150 * this.tier) * 1.5 ** this.spurts / 50) * 50; }
   spurt() { const c = this.spurtCost(); if (this.dna < c || this.fork || this.deadT > 0) return false; this.dna -= c; this.banked = Math.min(this.banked, this.dna); this.spurts++; this.growth = Math.min(this.need, this.growth + this.need * 0.3); this.evs.push({ k: 'note', x: this.me.x, y: this.me.y - 50, t: 'growth spurt' }); return true; }
-  tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; noFoodAt = -9; crossT = 0; plant = 0; meat = 0; kills = 0; deaths = 0;
+  tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; noFoodAt = -9; crossT = 0; /** round 122: the first sea's giant has wound up or struck at you; and when the full sea began waiting for that */ giantMet = false; giantWait = -1; plant = 0; meat = 0; kills = 0; deaths = 0;
   /** Round 36: how this sea was lived (bites taken, seconds on the floor and in open water, food of each kind), and the mark it left. */
   lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; mark: { what: string; /** round 85: the sea changed nothing */ same?: boolean; why: string; before: Genome; lines: string[]; changes: Change[]; sea: string; tier: number } | null = null; /** Round 38: what each sea selected, kept for the row of ancestors at the end of the Cambrian. */ marks: SeaMark[] = []; /** Round 38: the DNA the line had when it became sexual (back from the cell's first fusion); -1 if it never went. The mate question waits for 60 more. */ sexAt = -1; done = false; diff: Difficulty = 'normal';
   parts = new Set<PartKey>(); log: Record<string, number> = {}; hist: Snap[] = [];
@@ -489,7 +489,7 @@ export class Sim {
     if (this.zoomLeft < 1) this.rescale(dt);
     const me = this.me; this.use = new Set(inp.use ?? []); this.aim = hypot(inp.dx, inp.dy) > 0.1 ? atan2(inp.dy, inp.dx) : null;
     if (this.deadT > 0) { if (this.run?.over !== 'lost') this.deadT -= dt; if (this.deadT <= 0) this.rebirth(); }
-    else { this.swim(me, dt, inp.dx, inp.dy, inp.dash, true); if (inp.shock && !this.hands) this.discharge(); this.mouths(me, dt); this.stepHerd(dt); if (this.run) this.stepRun(dt); }
+    else { this.swim(me, dt, inp.dx, inp.dy, inp.dash, true); if (inp.shock && !this.hands) this.discharge(); this.mouths(me, dt); this.stepHerd(dt); this.giantTick(); if (this.run) this.stepRun(dt); }
     this.stepKin(dt);
     for (const n of this.npcs) this.stepNpc(n, dt);
     this.contacts(dt); stepArms(this, dt); stepScent(this, dt);
@@ -728,7 +728,8 @@ export class Sim {
         n.state = 'calm'; const to = follow(this, n); if (to) { tx = to.x; ty = to.y; sp = base; }
         // Round 118 (round 118's critic: "for 50 s the first sea has no threat at all"; the bot found the giant never within 600 of it in half its runs):
         // in the first sea a giant that cannot see you leaves small prey and drifts your way, slowly, until it can.
-        else if (n.apex && this.tier === 0 && alive && n.peace <= 0 && d > sight * 0.9) { n.prey = undefined; tx = me.x - dx / d * 300; ty = me.y - dy / d * 300; sp = base * 0.7; }
+        // Round 122 (round 122's cold critic: "the giant can be skipped by accident ... either bring it to me or make leaving depend on it"): from 70% eaten, until it has gone for you once, it comes at full speed.
+        else if (n.apex && this.tier === 0 && alive && n.peace <= 0 && d > sight * 0.9) { n.prey = undefined; tx = me.x - dx / d * 300; ty = me.y - dy / d * 300; sp = base * (!this.giantMet && this.growth >= this.need * 0.7 ? 1.15 : 0.7); }
         else if (!n.prey || n.prey.hp <= 0 || hypot(n.prey.x - n.x, n.prey.y - n.y) > 700) n.prey = random() < dt * 0.35 ? this.npcs.find((o) => o !== n && !o.b.hunts && o.b.life !== 'fixed' && !o.hard && o.len < n.len * 0.8 && hypot(o.x - n.x, o.y - n.y) < 520) : undefined;
         if (to) { /* at the carcass */ } else if (n.prey) { tx = n.prey.x; ty = n.prey.y; sp = base * 1.05; n.prey.state = 'flee'; n.prey.t = 1; n.prey.from = { x: n.x, y: n.y }; n.prey.tx = n.prey.x * 2 - n.x; n.prey.ty = n.prey.y * 2 - n.y; if (this.touch(n.prey, n.x + cos(n.a) * n.len * 0.45, n.y + sin(n.a) * n.len * 0.45, n.len * 0.13) && n.bite <= 0) { n.bite = 0.8; this.evs.push({ k: 'bite', x: n.prey.x, y: n.prey.y, n: 1, by: 'other', blood: n.prey.b.blood }); this.harm(n.prey, 2.5, false, n.a); n.peace = 3; } }
         else if (n.t <= 0) this.wander(n);
@@ -885,6 +886,8 @@ export class Sim {
   checkGrow() { if (this.terror) return;
     if (this.zoomLeft < 1) return; this.me.len = this.size() * this.me.g.len;
     if (this.growth < this.need) return;
+    /* round 122: the first sea is not left before its giant has gone for you once; it waits up to 25 s for that (the giant comes at full speed by then) */
+    if (this.tier === 0 && !this.giantMet && this.deadT <= 0 && this.npcs.some((n) => n.apex && n.hp > 0)) { if (this.giantWait < 0) this.giantWait = this.time; if (this.time - this.giantWait < 25) return; }
     if (this.tier === LAST && this.run && !this.done) { if (!this.ice) this.freeze(); return; }
     if (this.tier === SHORE || this.tier === LAST) { if (!this.done && !this.shore && !this.ashore) { this.shore = true; this.evs.push({ k: 'shore' }); } }
     else if (!this.fork) { if (this.run) this.left(); this.offer(); }
@@ -1051,6 +1054,10 @@ export class Sim {
     let k = 1; if (f.kind === 'meat') { if (this.m('carrion')) k *= 1.4; if (this.m('larvae')) k *= 0.85; } if (f.kind === 'algae' && !f.bad && this.m('toxin')) k *= 0.75; if (this.m('baleen')) k *= f.kind === 'plankton' ? 2.5 : 0.67;
     if (this.m('frenzy')) { const t = this.t; t.chain = t.meal > 0 ? min(this.pair('net') ? 28 : 16, t.chain + 1) : 0; t.meal = 1.5; k *= 0.67 + t.chain / 12; } return k;
   }
+  /** Round 122: the first sea notes when its giant has gone for you, and a full sea that waits on that is looked at again every step. */
+  giantTick() { if (this.tier !== 0) return; const me = this.me;
+    if (!this.giantMet && this.npcs.some((n) => n.apex && n.hp > 0 && (n.move === 'wind' || n.move === 'rush' || n.state === 'lunge') && hypot(n.x - me.x, n.y - me.y) < 700)) this.giantMet = true;
+    if (this.giantWait >= 0 && !this.fork && this.growth >= this.need) this.checkGrow(); }
   /** What goes on by itself from moment to moment. */
   stepRun(dt: number) {
     const t = this.t, me = this.me, slow = hypot(me.vx, me.vy) < (this.pair('nothing') ? 75 : 28); t.sea += dt; t.toxin = max(0, t.toxin - dt); t.meal = max(0, t.meal - dt); t.calm += dt; t.spark = max(0, t.spark - dt); t.rage = max(0, t.rage - dt); if (t.stack && (t.lust -= dt) <= 0) t.stack = 0;
