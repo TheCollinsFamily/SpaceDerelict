@@ -620,7 +620,7 @@ function happen(e: Ev) {
     case 'again': S('grow'); scene.ring(sim.me.x, sim.me.y, 420, '#f4d8ff'); if (loud) banner('You start over', 'Small again, and alive. That works once in every sea.', 'duo'); break;
     case 'sib': if (loud) { if (e.left) hint('sib', 'Your own brothers and sisters. They want the same thing you do.'); else banner('The last of the clutch', 'There is nobody left in it but you.', 'duo'); } break;
     case 'log': if (!loud || book[e.b.id] > 1) break; S('log'); if (set.cards) { queue.push(e.b); if (cardT <= 0) cardT = 0.5; } else { if (!stepBot) au.say('beast_' + e.b.id); } if (!set.cards) toast(`<canvas width="200" height="120"></canvas><div><small>New in your species book</small><b><i>${e.b.name}</i></b><p>${e.b.note}</p></div>`, '', (el) => { const x = el.querySelector('canvas')!.getContext('2d')!; preload(['a_' + e.b.id]).then(() => portrait(x, e.b, 200, 120)); }); break;
-    case 'hurt': S('hurt'); scene.blood(e.x, e.y, PLAN[sim.me.g.plan].blood, 10, 110); scene.flash = 1; if (set.shake) scene.cam.shake = 12; break;
+    case 'hurt': S('hurt'); scene.blood(e.x, e.y, PLAN[sim.me.g.plan].blood, 10, 110); scene.flash = 1; if (sim.tier === 0 && sim.npcs.some((q) => q.apex && q.b.name === e.by)) scene.struck = 1.3; if (set.shake) scene.cam.shake = 12; break;
     case 'block': S('block'); if (e.why === 'blocked') scene.bits(e.x, e.y, '#fff2c8', 12); say(e.x, e.y - 30, e.why, '#fff2c8'); break;
     case 'coil': hint('coil', 'It glows and draws back before it strikes. Get out of its line, then bite it while it is spent.'); break;
     case 'dodge': S('dodge'); slowT = 0.22; say(e.x, e.y - 44, 'missed you', '#ffe08a'); scene.bubbles(e.x, e.y, 14); break;
