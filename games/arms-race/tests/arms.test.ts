@@ -70,7 +70,7 @@ test('the strange ones: rivals, last supper, fused mates, stolen organs, startin
   s = sea([['hooks', 2, 1, 0]], 3, ['widow', 'fused']); const d1 = s.dna, h1 = s.me.st.hp; s.wed(s.young(0)); assert.ok(s.dna > d1 + 20 && s.me.st.hp === h1 + 2);
   s = sea([['hooks', 2, 1, 0]], 3, ['klepto']); const n = put(s, 90, 0, 3), cost = genomeCost(s.me.g); s.harm(n, 99, true, 0); assert.ok(s.me.g.parts.some((p) => p.loan), 'nothing stolen'); assert.equal(genomeCost(s.me.g), cost); assert.ok(!s.save().g.parts.some((p) => p.loan)); s.unloan(); assert.ok(!s.me.g.parts.some((p) => p.loan));
   s = sea([['hooks', 2, 1, 0]], 3, ['undying']); const eggs = s.run!.eggs; s.growth = 100; s.me.hurt = 0; s.hurt(s.me, 999, 'test', 0, 0); assert.ok(s.me.alive && s.me.hp > 0 && s.growth < 80); s.me.hurt = 0; s.hurt(s.me, 999, 'test', 0, 0); assert.ok(s.deadT > 0 && s.run!.eggs === eggs - 1, 'twice in one sea');
-  s = sea([['hooks', 2, 1, 0]], 3, ['alarm']); const b = put(s, 80, 0, 50); s.me.hurt = 0; s.hurt(s.me, 1, 'test', b.x, b.y, true, b); assert.ok(s.npcs.some((q) => q.after === b), 'nobody came'); go(s, 8); assert.ok(b.hp < 10, 'it never got there');
+  s = sea([['hooks', 2, 1, 0]], 3, ['alarm']); const b = put(s, 80, 0, 50); s.me.hurt = 0; s.hurt(s.me, 1.75 * (0.95 + 1.4 * s.tier) / s.D.hurt /* Dec 25 2026: at the damage it was written for, before the harder sea */, 'test', b.x, b.y, true, b); assert.ok(s.npcs.some((q) => q.after === b), 'nobody came'); go(s, 8); assert.ok(b.hp < 10, 'it never got there');
   s = sea([['hooks', 2, 1, 0]], 3, ['puppet']); const p = put(s, 80, 0, 80), o = put(s, 260, 0, 80); s.npcs = [p, o]; p.puppet = 12; p.stun = 0; o.stun = 99; go(s, 6); assert.ok(o.hp < 78, 'the puppet did nothing');
 });
 

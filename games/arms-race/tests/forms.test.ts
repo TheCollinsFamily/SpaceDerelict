@@ -34,7 +34,7 @@ test('skins and second colors are free, drawn, and survive being saved', () => {
 // ── The newer mutations and years ────────────────────────────────────────────
 const run = (muts: MutKey[] = [], cond = 'calm') => { const r = newRun(1, MUTS.map((m) => m.key), null); r.owed = []; r.muts = [...muts]; const s = new Sim(newGenome('radio'), 'normal', 0, r); r.draft = null; r.owed = []; r.muts = [...muts]; r.conds[0] = cond as never; s.tally(); s.me.st = s.stat(s.me.g); s.me.hp = s.me.st.hp; s.npcs = []; s.food = []; return s; };
 const still = { dx: 0, dy: 0, dash: false, shock: false };
-const cut = (s: Sim, n: number, by = false) => { s.me.hurt = 0; s.me.st = { ...s.me.st, plates: 0, slip: 0, flinch: 0 }; const h = s.me.hp, foe = by ? s.spawn(s.T.small[0], s.me.x + 60, s.me.y) : null; s.hurt(s.me, n, 'test', s.me.x + 50, s.me.y, !!by, foe ?? undefined); return h - s.me.hp; };
+const cut = (s: Sim, n: number, by = false) => { s.me.hurt = 0; s.me.st = { ...s.me.st, plates: 0, slip: 0, flinch: 0 }; const h = s.me.hp, foe = by ? s.spawn(s.T.small[0], s.me.x + 60, s.me.y) : null; s.hurt(s.me, n * 1.75 * (0.95 + 1.4 * s.tier) / s.D.hurt /* Dec 25 2026: the sea was made harder (D.hurt); these tests check what a mutation does, at the damage they were written for */, 'test', s.me.x + 50, s.me.y, !!by, foe ?? undefined); return h - s.me.hp; };
 
 test('every kind of year does something in the rules, and shows in the water or the sea itself', () => { const src = fs.readFileSync('src/sim.ts', 'utf8'); for (const c of CONDS) if (c.key !== 'calm') { assert.ok(src.includes(`'${c.key}'`), c.key); assert.ok(c.risk && c.prize, c.key); } assert.equal(CONDS.length, 18); });
 
