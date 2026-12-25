@@ -976,6 +976,7 @@ function dawnOf(a: Age, withFilm: boolean) {
   for (const p of parts) { const who = here.filter((i) => BEAST[i]?.parts.includes(p)).map((i) => BEAST[i].name), d = document.createElement('div'); d.className = 'part'; d.title = PART_AGE[p][1]; const k = document.createElement('canvas'); k.width = k.height = 96; const x = k.getContext('2d')!; x.translate(48, 48); icon(x, p, 76); d.append(k); d.insertAdjacentHTML('beforeend', `<div><b>${partName(p)}</b><span>${PART[p].does}</span><small>${PART_AGE[p][1]} Here: ${who.slice(0, 3).join(', ')}.</small></div>`); box.append(d); }
   $('ag-film').hidden = !seen(A.film); $('ag-film').onclick = () => { au.sfx.ui(); film(A.film, () => dawnOf(a, false)); };
   $('ag-go').onclick = () => { au.sfx.ui(); dashQ = shockQ = false; last = performance.now(); show('play'); scene.snap(sim); };
+  /* Dec 25 2026: the line itself, in the sea it is going into, wearing its look (every other screen between seas shows it) */ { const k = $<HTMLCanvasElement>('ag-me'), g = sim.me.g, tier = sim.tier, draw = () => { const x = k.getContext('2d')!; sea(x, k, T.bg); drawBody(x, { ...straight(g, k.width / 2, k.height * 0.55, Math.min(300 / Math.max(1, g.len), 140), 1), amp: 0.04 }, tier); }; draw(); preload(['bg_' + T.bg]).then(draw); }
   show('age'); point($('ag-go'));
 }
 /** Round 109 (R102d): when the line last ate (sim time), and in which sim, for the first sea's food pointer */

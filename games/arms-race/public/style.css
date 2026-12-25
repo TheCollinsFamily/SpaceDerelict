@@ -511,3 +511,7 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #ed-pats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .2em; } #ed-pats button { padding: .15em 0; min-width: 0; font-size: .85em; } #ed-pats .on, #ed-segtints .on { border-color: var(--amber); }
 #ed-looks .dots { display: grid; grid-template-columns: repeat(11, 1fr); gap: .25em; } #ed-looks .dots button { padding: 0; aspect-ratio: 1; border-radius: 50%; min-width: 0; } #ed-looks .dots .on { outline: 2px solid var(--amber); outline-offset: 1px; }
 #ed-segtints { display: flex; gap: .25em; } #ed-segtints button { flex: 1; min-width: 0; height: 1.6em; padding: 0; border-radius: 3px; }
+
+/* Dec 25 2026: your animal on the age screen, in the new sea */
+#age .wide { position: relative; } #ag-me { position: absolute; top: 1em; right: 1.2em; width: 340px; height: 146px; border-radius: 10px; border: 1px solid rgba(240, 212, 138, .35); }
+#age #ag-line, #age h2, #age #ag-have { margin-right: 360px; }

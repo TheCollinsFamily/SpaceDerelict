@@ -234,8 +234,10 @@ function paintOn(c: C2, g: Genome, L: Pt[], W: number, roll: number) {
   const P = g.paint!, n = 26, area = (s0: number, s1: number, v0: number, v1: number) => { c.beginPath(); for (let i = 0; i <= n; i++) { const q = flank(g, L, W, roll, s0 + (s1 - s0) * i / n, v0); i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); } for (let i = n; i >= 0; i--) { const q = flank(g, L, W, roll, s0 + (s1 - s0) * i / n, v1); c.lineTo(q.x, q.y); } c.closePath(); };
   c.save(); area(0.02, 0.98, -0.98, 0.98); c.clip();
   const soft = 'blur(' + max(1, W * 0.012).toFixed(1) + 'px)', tint = (col: string, a: number) => { c.globalCompositeOperation = 'color'; c.globalAlpha = a; c.fillStyle = col; c.filter = soft; c.fill(); c.filter = 'none'; };
-  if (P.back) { area(0, 1, -1.1, -0.02); tint(paintCol(g, P.back), 0.55); } if (P.belly) { area(0, 1, 0.02, 1.1); tint(paintCol(g, P.belly), 0.55); }
-  const k = segTints(g); (P.seg ?? []).forEach((t, i) => { if (t && i < k) { area(0.02 + 0.96 * i / k, 0.02 + 0.96 * (i + 1) / k, -1.05, 1.05); tint(paintCol(g, t), 0.45); } });
+  /* a segment's own tint wins on that segment (round 135: a pink first segment read purple under a blue back): back and belly are laid only on the segments without one */
+  const k = segTints(g), cut = (i: number) => 0.02 + 0.96 * i / k, own = (i: number) => !!P.seg?.[i] && i < k;
+  for (let i = 0; i < k; i++) { if (own(i)) continue; const s0 = i ? cut(i) : 0, s1 = i < k - 1 ? cut(i + 1) : 1; if (P.back) { area(s0, s1, -1.1, -0.02); tint(paintCol(g, P.back), 0.55); } if (P.belly) { area(s0, s1, 0.02, 1.1); tint(paintCol(g, P.belly), 0.55); } }
+  for (let i = 0; i < k; i++) if (own(i)) { area(i ? cut(i) : 0, i < k - 1 ? cut(i + 1) : 1, -1.1, 1.1); tint(paintCol(g, P.seg![i]), 0.7); }
   c.globalCompositeOperation = 'multiply'; c.fillStyle = '#2a1c14';
   if (P.pat === 'stripes') for (let i = 0; i < 13; i++) { const s = 0.1 + i * 0.065; c.globalAlpha = 0.6; c.beginPath(); for (let j = 0; j <= 8; j++) { const q = flank(g, L, W, roll, s + 0.012 * Math.sin(j), -1.05 + j * 0.24); j ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); } for (let j = 8; j >= 0; j--) { const q = flank(g, L, W, roll, s + 0.02 - 0.014 * (abs(j - 4) / 4) + 0.012 * Math.sin(j), -1.05 + j * 0.24); c.lineTo(q.x, q.y); } c.fill(); }
   else if (P.pat === 'bands') for (let i = 0; i < 4; i++) { area(0.16 + i * 0.2, 0.25 + i * 0.2, -1.1, 1.1); c.globalAlpha = 0.72; c.filter = soft; c.fill(); c.filter = 'none'; }
