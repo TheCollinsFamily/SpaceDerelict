@@ -1170,11 +1170,13 @@ export class Sim {
 // ── A player made of rules, for the tests, the title screen and tuning ───────
 /** Round 109 (R102d, the round 102 critic: "small animals never pointed out"): the nearest thing this mouth can eat, by the bot's own rules for food,
  *  for the first sea's pointer when a player has gone a while without eating. */
+/** Round 115: what a biter can catch and eat now (the rule meal() has used since round 109): small, not a hunter, not the giant, alive, in the open water. */
+export const preyOf = (s: Sim, n: Npc) => !!s.me.st.hunts && !(n.apex || n.frozen || n.b.hunts || n.b.life === 'fixed' || n.hp <= 0 || n.hp >= 9 || n.y > s.anoxia - 60 || n.y < s.lid + 90);
 export function meal(s: Sim): { x: number; y: number; n?: Npc } | undefined {
   const me = s.me, scrapes = live(me.g).some((p) => PART[p.k].plant && p.k !== 'comb'); let best = 2400, out: { x: number; y: number; n?: Npc } | undefined;
   const at = (x: number, y: number, n?: Npc) => { const d = hypot(x - me.x, y - me.y); if (d < best) { best = d; out = { x, y, n }; } };
   for (const f of s.food) { if ((f.bad && me.st.food < 1.1) || f.kind === 'part' || f.y > s.anoxia - 60 || f.y < s.lid + 90 || (f.kind === 'mat' && !scrapes)) continue; if (f.kind === 'meat' ? me.st.meat : me.st.plant) at(f.x, f.y); }
-  if (me.st.hunts) for (const n of s.npcs) { if (n.apex || n.frozen || n.b.hunts || n.b.life === 'fixed' || n.hp <= 0 || n.hp >= 9 || n.y > s.anoxia - 60 || n.y < s.lid + 90) continue; at(n.x, n.y, n); }
+  for (const n of s.npcs) if (preyOf(s, n)) at(n.x, n.y, n);
   return out;
 }
 export class Bot {
