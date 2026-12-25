@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 128: pictured gains that read (R127a)</title><style>
+body{background:#0c1a1e;color:#dfe9e6;font:16px/1.5 Georgia,serif;max-width:1240px;margin:28px auto;padding:0 20px}h1{font-weight:400;font-size:30px}h2{font-weight:400;border-bottom:1px solid #2c4a50;padding-bottom:4px;margin-top:40px}h3{color:#f0c060;font-weight:400;margin:22px 0 6px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}figure{margin:0}img{max-width:100%;border:1px solid #2c4a50}figcaption{font-size:14px;color:#a9bcb8}.note{background:#13282d;border-left:3px solid #f0c060;padding:10px 14px}.warn{background:#2d1c13;border-left:3px solid #ff9a7c;padding:10px 14px}pre{white-space:pre-wrap;background:#10211f;padding:14px;font:13px/1.5 Consolas,monospace;border:1px solid #2c4a50}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.grid figcaption{font-size:12px}</style></head><body>
+<h1>Round 128: pictured gains that read (R127a)</h1>
+<p class="note">This round finishes R127a, because round 127's own shots showed its pictured gains didn't read. Nothing here has been judged by a person; I, an AI reader, am the only one who has looked. Sound not heard here.</p>
+<h2>What was wrong, and what changed</h2>
+<ul>
+<li><b>The picture was drawn under its own pill.</b> In round 127 the dark pill was drawn after the picture, so every picture was a dark smudge and glassy ones vanished. Now the pill goes first, and the picture sits on a pale disc with a dark outline round its shape, drawn twice so a see-through animal isn't faint. The pill is darker too (72%).</li>
+<li><b>Long animals:</b> a picture more than 3 times as wide as it is tall (Protohertzina, 560 by 158) shows its head end. Pictures are sized by their area, not their longest side, so a thin animal stays big enough to see.</li>
+<li><b>Words that come together sit apart.</b> Every frame, any two floating words whose boxes touch are pushed apart, the higher one up. A pill counts as 50 px tall and a plain word as 21 px. Before this, the stacking assumed every word was 21 px tall, and the rule that keeps words off your animal put two pills on one line.</li>
+<li><b>The same picture adds up from further:</b> bites of the same thing now merge into one word within 220 units, not 90, because the separation may have pushed the word up.</li>
+<li><b>Over the giant's close-up:</b> the pictured words are now drawn after the giant's strike close-up as well. In round 127 the giant's body crossed the "−1.6" pill.</li>
+</ul>
+<p>Only draw.ts changed. The sim and play are unchanged. npm test: 208 of 208, in one run at the end.</p>
+<h2>How the shots were made (set by hand)</h2>
+<p class="note">Same as round 127, from round 94's save, with three changes. <b>1:</b> <code>Math.random</code> in the page is seeded (seed 2, picked because its sea holds a Charnia; seeds 1 and 3 had none). Before and after start from the same sea, but frame timing still differs, so the eaten animal differs between them. <b>2:</b> the kill aims only at the nearest Charnia, which is set to 0.5 health. Every other kind in that sea is put in the species book first, so no other first kill can come before it. The moment fires on that Charnia's death. <b>3:</b> two picture sheets: every animal of the first sea as a word with its picture, laid out by hand over a busy reef and over open water. Each word has a different number, because the same word close by merges. Two words are fired at the same spot ("+5 DNA" and "+1 eaten"), and "thrown off" is fired onto a "−1.6" pill. "Before" is a3dab58a (round 127), built in a partial worktree; "after" is this round. The scripts are one-offs in the scratchpad, not repo tools.</p>
+<h2>1. The kill you set up: the Charnia</h2>
+<h3>0.35 s after the Charnia dies</h3>
+<div class="two"><figure><img src="before-1280-kill.jpg"><figcaption>Before (round 127): "+15 DNA" with the Charnia's picture as a dark smudge under the pill.</figcaption></figure><figure><img src="after-1280-kill.jpg"><figcaption>After: "+15 DNA" with the Charnia's frond plain on its disc, where it died.</figcaption></figure></div>
+<h3>1.2 s later, the mouse on the nearest meat</h3>
+<div class="two"><figure><img src="before-1280-kill+1.2.jpg"><figcaption>Before: "+6 eaten", its Charnia picture again a smudge.</figcaption></figure><figure><img src="after-1280-kill+1.2.jpg"><figcaption>After: "+4 eaten" with an Eoandromeda: the nearest meat in this run was an Eoandromeda's (killed in passing, not a first kill), not the Charnia's. The picture names what was eaten.</figcaption></figure></div>
+<h2>2. Hurt by the glass giant</h2>
+<h3>0.35 s after the hit</h3>
+<div class="two"><figure><img src="before-1280-hurt.jpg"><figcaption>Before: the "−1.6" pill under the giant's body, its picture not visible, and "Algae: not food for you" on top of it.</figcaption></figure><figure><img src="after-1280-hurt.jpg"><figcaption>After: the pill on top, with Protohertzina's head and spines on the disc. "thrown off" sits clear above the pill. It is a plain word, drawn before the giant, and the giant's head still crosses it.</figcaption></figure></div>
+<h2>3. Eating</h2>
+<h3>0.35 s after the bite</h3>
+<div class="two"><figure><img src="before-1280-eat.jpg"><figcaption>Before: "+4 eaten", the Attenborites a dim shape under the pill.</figcaption></figure><figure><img src="after-1280-eat.jpg"><figcaption>After: "+2 eaten" with a Saccorhytus plain on its disc (a different animal: see above).</figcaption></figure></div>
+<h2>4. Every picture at its real size, over a busy reef and over open water</h2>
+<h3>Over the reef</h3>
+<div class="two"><figure><img src="before-sheet-reef.jpg"><figcaption>Before: dim pictures under their pills; words that land together overlap ("+19 DNA" on "+9 DNA", "+1 eaten" on "+5 DNA"); "thrown off" across the "−1.6" pill.</figcaption></figure><figure><img src="after-sheet-reef.jpg"><figcaption>After: each animal on its disc; "+1 eaten" above "+5 DNA"; "thrown off" above the "−1.6" pill.</figcaption></figure></div>
+<h3>Over open water</h3>
+<div class="two"><figure><img src="before-sheet-open.jpg"><figcaption>Before.</figcaption></figure><figure><img src="after-sheet-open.jpg"><figcaption>After.</figcaption></figure></div>
+<h2>Left open</h2>
+<p>Plain words (like "thrown off") are still drawn under the giant's body when it is right on you. That was true before round 127 and is noted, not built. R126b (editor overload and cut-off text) is next in line. The giant, the halo wall and every other open item are where they were.</p>
+<p>No tablet publish, no desktop build, Sound not heard here.</p>
+</body></html>
