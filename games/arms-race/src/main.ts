@@ -714,7 +714,7 @@ function belt() {
 // ── The moment of something new ──────────────────────────────────────────────
 interface Moment { /** Round 38: what was set in the moment text, so the scene's two halves swap it once. */ said?: number; part?: PartKey; lost?: PartKey; from?: string; batch?: Batch; plan?: BodyPlan; /** Round 38: what a sea chose, shown on the animal after the crossing. */ sea?: { sea: string; before: Genome; changes: Change[] } }
 /** The last sea whose choice the fork screen already showed: its colour-only change is not shown twice. */
-let choseShown = -1;
+let choseShown = -1; let choseTold: unknown = null; /* round 80: the crossing whose lesson was counted */
 let moments: Moment[] = [], moment: Moment | null = null, momentT = 0, momentAt = 0, asked = false;
 const pics = (n: number, part: PartKey, dark = false) => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d')!; x.translate(n / 2, n / 2); if (dark) x.filter = 'brightness(0) invert(.75) opacity(.34)'; icon(x, part, n * 0.8); return c; };
 /** A new part, or a whole batch of new things: the sea stops for it. */
@@ -856,7 +856,11 @@ $('n-back').onclick = () => show(before);
  *  over the ways on, the animal as it came into this sea and as it leaves, both on this sea's own water, and who lived and why. */
 function chose() {
   const m = sim.mark, el = $('f-chose'); el.hidden = !m; if (!m) return; choseShown = m.tier; const k = (g: Genome, id: string) => { const c = $<HTMLCanvasElement>(id), x = c.getContext('2d')!; sea(x, c, sim.T.bg); const L = Math.min(250 / Math.max(1, g.len), 150 / 0.6); drawBody(x, { ...straight(g, c.width / 2 - L * g.len / 2, c.height * 0.52, L, 1), amp: 0.04 }, sim.tier); };
-  el.innerHTML = `<div class="pair"><figure><canvas id="f-was" width="320" height="150"></canvas><figcaption>Came into ${m.sea}</figcaption></figure><b class="to">→</b><figure class="now"><canvas id="f-now" width="320" height="150"></canvas><figcaption>Leaves it</figcaption></figure></div><div class="why"><small>What happened in ${m.sea}</small>${m.changes.map((c) => `<b class="chg">${c.short}</b>`).join(' ')}${m.changes.map((c) => c.kid ? `<p class="kid">${c.kid}</p>` : '').join('')}${m.lines.map((l) => `<p class="long">${l}</p>`).join('')}<p class="rule">${RULE}</p></div>`;
+  el.innerHTML = `<div class="pair"><figure><canvas id="f-was" width="320" height="150"></canvas><figcaption>Came into ${m.sea}</figcaption></figure><b class="to">→</b><figure class="now"><canvas id="f-now" width="320" height="150"></canvas><figcaption>Leaves it</figcaption></figure></div>${(() => { /* Round 80 (R78b, the round 78 critic: the same "now blue ... that is natural selection" panel opens almost every sea choice, word for word): the whole lesson the first 3 times (RULE stays the same words, so the pattern is learnt), then one line: what changed and why, the rest on hover. */
+    const full = `${m.changes.map((c) => c.kid ? `<p class="kid">${c.kid}</p>` : '').join('')}${m.lines.map((l) => `<p class="long">${l}</p>`).join('')}<p class="rule">${RULE}</p>`, told = meta.toldSel ?? 0, short = told >= 3;
+    if (choseTold !== m) { choseTold = m; meta.toldSel = told + 1; keepMeta(); }
+    const tip = [...m.changes.map((c) => c.kid ?? ''), ...m.lines, RULE].filter(Boolean).join(' ').replace(/<[^>]+>/g, '').replace(/"/g, '&quot;');
+    return `<div class="why${short ? ' brief' : ''}"${short ? ` title="${tip}"` : ''}><small>What happened in ${m.sea}</small>${m.changes.map((c) => `<b class="chg">${c.short}</b>${short && c.why ? `<span class="chw">${c.why}</span>` : ''}`).join(' ')}${short ? `<p class="rule">Natural selection again: the young that fit this sea lived.</p>` : full}</div>`; })()}`;
   preload(['bg_' + sim.T.bg, ...BODY_ART, ...SKIN_ART]).then(() => { k(m.before.first && !sim.me.g.first ? oval(m.before, sim.tier) : m.before, 'f-was'); k(sim.me.g, 'f-now'); });
 }
 function choose() {

@@ -3714,6 +3714,11 @@
   "from": "walk",
   "spoken": "Naraoia."
  },
+ "natural selection again: the young that fit this sea lived": {
+  "say": "Natural selection again: the young that fit this sea lived.",
+  "from": "src",
+  "spoken": "Natural selection again: the young that fit this sea lived."
+ },
  "nearest: *, with *": {
   "say": "Nearest: *, with *.",
   "from": "pattern",
