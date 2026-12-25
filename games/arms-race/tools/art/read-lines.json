@@ -5479,11 +5479,6 @@
   "from": "src",
   "spoken": "The grains of sand at the very bottom"
  },
- "the green ring is food": {
-  "say": "The green ring is food.",
-  "from": "src",
-  "spoken": "The green ring is food."
- },
  "the hairy collins' monster": {
   "say": "The Hairy Collins' Monster.",
   "from": "walk",
@@ -5828,6 +5823,11 @@
   "say": "The way up is open.",
   "from": "src",
   "spoken": "The way up is open."
+ },
+ "the white ring is food": {
+  "say": "The white ring is food.",
+  "from": "src",
+  "spoken": "The white ring is food."
  },
  "the young moon was far closer": {
   "say": "The young Moon was far closer.",

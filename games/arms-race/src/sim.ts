@@ -753,11 +753,12 @@ export class Sim {
     if (b.life === 'drift') { sp *= 0.5; turn = 1; }
     if (b.life === 'crawl') { const g = FLOOR - n.len * RATIO[b.id] * 0.42; if (!b.hunts || n.state === 'calm' || n.state === 'tired') ty = g + (n.state === 'flee' ? -120 : 0); else sp *= 0.95; if (!b.hunts) sp *= 0.6; if (n.y > g) { n.y = g; n.vy = min(0, n.vy); } }
     if (n.slow > 0) sp *= 0.5;
+    if (n === this.lure) sp *= 0.3;
     const k = min(1, dt * 3.2), walks = b.life === 'crawl' && !(b.hunts && n.state !== 'calm' && n.state !== 'tired');
     if (b.life === 'drift') {
       // Drifters have no front to speak of: the water takes them either way, and they never turn round.
       const go = tx - n.x, lean = clamp(n.vx / 260, -0.16, 0.16), flat = n.d > 0 ? 0 : PI; n.a += angDiff(flat + lean, n.a) * min(1, dt * 2); n.roll = n.d;
-      n.vx += (sign(go) * min(sp, abs(go)) - n.vx) * k; n.vy += (clamp((ty - n.y) * 0.6, -30, 30) - n.vy) * k; n.x += n.vx * dt; n.y = clamp(n.y + n.vy * dt, TOP + 40, FLOOR - n.len * RATIO[b.id] * 0.3); this.lay(n);
+      n.vx += (sign(go) * min(sp, abs(go)) - n.vx) * k; n.vy += (clamp((ty - n.y) * 0.6, -30, 30) * (n === this.lure ? 0.3 : 1) /* round 110: a held drifter bobs slowly too */ - n.vy) * k; n.x += n.vx * dt; n.y = clamp(n.y + n.vy * dt, TOP + 40, FLOOR - n.len * RATIO[b.id] * 0.3); this.lay(n);
     } else {
       // Everything else leads with the head, and the rest of the body follows it, joint by joint. A walker keeps level with the floor, and turns by pushing off it and going up and over.
       let round = 0; if (walks) { if (n.d > 0 ? tx < n.x - 24 : tx > n.x + 24) n.d = -n.d as 1 | -1; const h = n.spine[0]; if (cos(n.a) * n.d < 0.35) { round = n.d; turn = 3.4; sp *= 1.5; } tx = h.x + n.d * 150; ty = h.y + clamp(ty - h.y, -90, 90); }
@@ -1090,6 +1091,8 @@ export class Sim {
   bleeds = false;
   /** Has this line ever called a mate? */
   called = false;
+  /** Round 110 (the round 110 critic: the marker sat on one tube in a heap of them, which slipped off while a new player learned to bite): the animal the hungry pointer marks swims at a third of its speed until it is eaten or the pointer goes. Set by the player's screen, never by the bot. */
+  lure: Npc | null = null;
   private herdT = 0;
   /** How many swim with you. */
   crowd = 0;
@@ -1158,11 +1161,11 @@ export class Sim {
 // ── A player made of rules, for the tests, the title screen and tuning ───────
 /** Round 109 (R102d, the round 102 critic: "small animals never pointed out"): the nearest thing this mouth can eat, by the bot's own rules for food,
  *  for the first sea's pointer when a player has gone a while without eating. */
-export function meal(s: Sim): { x: number; y: number } | undefined {
-  const me = s.me, scrapes = live(me.g).some((p) => PART[p.k].plant && p.k !== 'comb'); let best = 2400, out: { x: number; y: number } | undefined;
-  const at = (x: number, y: number) => { const d = hypot(x - me.x, y - me.y); if (d < best) { best = d; out = { x, y }; } };
+export function meal(s: Sim): { x: number; y: number; n?: Npc } | undefined {
+  const me = s.me, scrapes = live(me.g).some((p) => PART[p.k].plant && p.k !== 'comb'); let best = 2400, out: { x: number; y: number; n?: Npc } | undefined;
+  const at = (x: number, y: number, n?: Npc) => { const d = hypot(x - me.x, y - me.y); if (d < best) { best = d; out = { x, y, n }; } };
   for (const f of s.food) { if ((f.bad && me.st.food < 1.1) || f.kind === 'part' || f.y > s.anoxia - 60 || f.y < s.lid + 90 || (f.kind === 'mat' && !scrapes)) continue; if (f.kind === 'meat' ? me.st.meat : me.st.plant) at(f.x, f.y); }
-  if (me.st.hunts) for (const n of s.npcs) { if (n.apex || n.frozen || n.b.hunts || n.b.life === 'fixed' || n.hp <= 0 || n.hp >= 9 || n.y > s.anoxia - 60 || n.y < s.lid + 90) continue; at(n.x, n.y); }
+  if (me.st.hunts) for (const n of s.npcs) { if (n.apex || n.frozen || n.b.hunts || n.b.life === 'fixed' || n.hp <= 0 || n.hp >= 9 || n.y > s.anoxia - 60 || n.y < s.lid + 90) continue; at(n.x, n.y, n); }
   return out;
 }
 export class Bot {
