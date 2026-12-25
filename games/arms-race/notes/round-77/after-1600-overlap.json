@@ -1,0 +1,26 @@
+{
+ "count": {
+  "cut": 0,
+  "voice": 0,
+  "tip": 0,
+  "held": 0,
+  "stale": 1,
+  "captions": 3
+ },
+ "log": [
+  {
+   "shot": "after-1600-stale-1.jpg",
+   "kind": "stale",
+   "stage": 0,
+   "purples": 2,
+   "say": "",
+   "sayT": -0.02,
+   "tipA": 0.29,
+   "beat": "",
+   "voice": "",
+   "waited": 0,
+   "fit": "",
+   "note": "bacterium 2 was eaten while \"Purple bacteria eaten: 1 of 3.\" was up; 0.35 s later the line has gone"
+  }
+ ]
+}

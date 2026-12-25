@@ -674,3 +674,7 @@ In the cell stage a line that speaks of a counter is told with lit: 'count' | 'b
 ## Round 76: one line at the bottom at a time (2026-12-24)
 
 A line in the cell stage never starts over another: DeepView.tell queues it while the caption is up (sayT > 0) or the narrator is talking (audio.ts talking()), and sayOn says it once both have ended and the gap has passed (urgent lines wait up to 16 s, others 8 s). The only exception is a moment's own line (o.now). The stage tip hides at once under a caption. Prompts say Click on a computer and Tap on a touch screen (pad.ts touchFirst(), kept out of the files the narrator's sentence collector reads). tools/overlap76.cjs measures it in real play with the voice running in a muted browser.
+
+## Round 77: a line that counts is never out of date (2026-12-24)
+
+DeepView.tell takes stale: () => boolean. A line out of date when it is asked, when its wait ends, or after a split holds it, is never shown. One that goes out of date while up leaves in 0.3 s. The purple line uses it (deep.purples !== e.n). Any new line in the cell stage that names a count should pass one.

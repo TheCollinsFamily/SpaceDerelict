@@ -1,0 +1,40 @@
+{
+ "count": {
+  "cut": 0,
+  "voice": 0,
+  "tip": 0,
+  "held": 1,
+  "stale": 1,
+  "captions": 6
+ },
+ "log": [
+  {
+   "shot": "before-1600-held-1.jpg",
+   "kind": "held",
+   "stage": 0,
+   "purples": 1,
+   "say": "Purple bacteria eaten: 1 of 3.",
+   "sayT": 0.74,
+   "tipA": 0,
+   "beat": "",
+   "voice": "",
+   "waited": 1,
+   "fit": "",
+   "note": "a second line was asked for while \"Purple bacteria eaten: 1 of 3.\" had 0.74 s left; it waits"
+  },
+  {
+   "shot": "before-1600-stale-1.jpg",
+   "kind": "stale",
+   "stage": 0,
+   "purples": 2,
+   "say": "Purple bacteria eaten: 1 of 3.",
+   "sayT": 1.52,
+   "tipA": 0,
+   "beat": "",
+   "voice": "",
+   "waited": 0,
+   "fit": "",
+   "note": "bacterium 2 was eaten while \"Purple bacteria eaten: 1 of 3.\" was up; 0.35 s later the line still says 1 of 3 (1.52 s left)"
+  }
+ ]
+}

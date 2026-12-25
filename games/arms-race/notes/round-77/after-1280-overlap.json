@@ -1,0 +1,40 @@
+{
+ "count": {
+  "cut": 0,
+  "voice": 0,
+  "tip": 0,
+  "held": 1,
+  "stale": 1,
+  "captions": 3
+ },
+ "log": [
+  {
+   "shot": "after-1280-held-1.jpg",
+   "kind": "held",
+   "stage": 0,
+   "purples": 1,
+   "say": "Shook off a parasite: a dash does it.",
+   "sayT": 2.56,
+   "tipA": 0,
+   "beat": "",
+   "voice": "read_0644da0d5ebbf5",
+   "waited": 1,
+   "fit": "",
+   "note": "a second line was asked for while \"Shook off a parasite: a dash does it.\" had 2.56 s left; it waits"
+  },
+  {
+   "shot": "after-1280-stale-1.jpg",
+   "kind": "stale",
+   "stage": 0,
+   "purples": 2,
+   "say": "",
+   "sayT": 0,
+   "tipA": 0.29,
+   "beat": "",
+   "voice": "",
+   "waited": 0,
+   "fit": "",
+   "note": "bacterium 2 was eaten while \"Purple bacteria eaten: 1 of 3.\" was up; 0.35 s later the line has gone"
+  }
+ ]
+}
