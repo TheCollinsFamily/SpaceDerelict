@@ -1504,11 +1504,6 @@
   "from": "src",
   "spoken": "Call a mate to build"
  },
- "call a mate to keep * safe": {
-  "say": "call a mate to keep * safe",
-  "from": "pattern",
-  "spoken": "Call a mate to keep this safe."
- },
  "call a mate with *, and your children get a body you design": {
   "say": "Call a mate with *, and your children get a body you design.",
   "from": "pattern",
@@ -1853,6 +1848,11 @@
   "say": "Didinium",
   "from": "src",
   "spoken": "Didinium"
+ },
+ "die before a mate: lose *": {
+  "say": "die before a mate: lose *",
+  "from": "pattern",
+  "spoken": "If you die before you find a mate, you'll lose something."
  },
  "digested": {
   "say": "Digested.",
@@ -3083,6 +3083,11 @@
   "say": "It got your tail",
   "from": "src",
   "spoken": "It got your tail"
+ },
+ "it grows on your next child": {
+  "say": "it grows on your next child",
+  "from": "src",
+  "spoken": "it grows on your next child"
  },
  "it has copied its nucleus, so each new cell gets one": {
   "say": "It has copied its nucleus, so each new cell gets one.",
