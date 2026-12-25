@@ -458,6 +458,7 @@ export class Sim {
     const f: Food = { id: ids++, kind, x, y, vx: 0, vy: 0, ...(kind === 'algae' && random() < SPREAD[this.has('toxin')] * 0.6 ? { bad: true } : {}), r: { algae: 13, plankton: 7, mat: 34, meat: 14, part: 22 }[kind], val, a: rnd(0, 6), spin: rnd(-0.6, 0.6), life: 1e9, ...o };
     this.food.push(f); return f;
   }
+  /** The sea whose limb teachers were put near you (populate). */ limbNear = -1;
   populate(all = false) {
     const t = this.T, w = t.water, me = this.me, count = (f: (n: Npc) => boolean) => this.npcs.filter(f).length;
     const want = (n: number, have: number, go: () => void) => { for (let i = have; i < n; i++) { go(); if (!all) break; } };
@@ -465,6 +466,7 @@ export class Sim {
     const put = (id: string) => { const p = spot(), b = BEAST[id]; if (p.length && (b.life === 'crawl' || b.life === 'fixed')) { const n = this.spawn(id, p[0]); return n; } return this.spawn(id, p[0], p[1]); };
     want(Math.round(26 * min(1.15, w.small ?? 1)), count((n) => t.small.includes(n.b.id)), () => { const id = pick(t.small), n = put(id), c = floor(rnd(1, 4)); for (let i = 0; i < c; i++) this.spawn(id, n.x + rnd(-110, 110), n.b.life === 'crawl' ? undefined : n.y + rnd(-80, 80)); });
     want(14, count((n) => t.peers.includes(n.b.id)), () => put(pick(t.peers)));
+    /* Dec 25 2026 (a played run met no Bredocaris in the whole second sea): once in each sea (a new sea fills step by step, not all at once), a school of the small animal that teaches the jointed limb, while the line lacks it, swims near you, ahead and to one side */ if (this.run && this.limbNear !== this.tier && !this.parts.has('limb') && !this.closed('limb')) { this.limbNear = this.tier; const id = t.small.find((i) => BEAST[i].parts.includes('limb')); if (id) { const a = me.a + (random() < 0.5 ? 0.6 : -0.6), d = rnd(260, 380), x = me.x + cos(a) * d, y = clamp(me.y + sin(a) * d, TOP + 120, FLOOR - 140); for (let i = 0; i < 4; i++) this.spawn(id, x + rnd(-60, 60), y + rnd(-40, 40)); } }
     // Open water gets its own count, in schools, or everything ends up on the floor.
     if (all) this.lonely = 0; const swims = (b: Beast) => b.life !== 'crawl' && b.life !== 'fixed' && !b.hunts, open = [...t.small, ...t.peers].filter((i) => swims(BEAST[i]));
     if (open.length) for (let i = 0, have = count((n) => swims(n.b)); have < 42 && i < (all ? 30 : 2); i++) { const id = pick(open), n = put(id); have += this.shoal(n, t.small.includes(id) ? floor(rnd(5, 10)) : floor(rnd(0, 2))); }

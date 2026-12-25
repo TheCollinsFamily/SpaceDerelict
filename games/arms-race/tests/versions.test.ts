@@ -40,3 +40,11 @@ test('a glowing eye sees farther and gives you away; tasting pits make food wort
   const eye = st('eye', 0), glow = st('eye', at('eye', 'Glowing eye')); assert.ok(glow.sight > eye.sight); assert.ok(glow.hide > eye.hide, 'seen from farther');
   const nose = st('nose', 0), pits = st('nose', at('nose', 'Tasting pits')); assert.ok(pits.food > nose.food); assert.ok(pits.scent < nose.scent, 'smells less far');
 });
+
+test('movement and defense: a fringed tail dashes harder, spined flaps stab, a heavy plate covers more and slows you, light armor is quicker', () => {
+  const st = (k: PartKey, f: number, side: -1 | 1 = -1, s = 0.5) => stats(body({ k, s, side, rot: 0, size: 2, f }), 6);
+  const tail = st('tail', 0, -1, 0.05), fringe = st('tail', at('tail', 'Fringed tail'), -1, 0.05); assert.ok(fringe.dash > tail.dash, 'dash'); assert.ok(fringe.speed < tail.speed, 'less thrust');
+  const flaps = st('flaps', 0), spined = st('flaps', at('flaps', 'Spined flaps')); assert.equal(flaps.spines, 0); assert.ok(spined.spines > 0.7, `spines ${spined.spines}`);
+  const plate = st('plate', 0), heavy = st('plate', at('plate', 'Heavy plate')); assert.ok(heavy.plates > plate.plates * 1.3, 'covers more'); assert.ok(heavy.speed < plate.speed, 'slower');
+  const armor = st('enroll', 0, 1), light = st('enroll', at('enroll', 'Light armor'), 1); assert.ok(light.speed > armor.speed, 'faster'); assert.ok(light.enroll < armor.enroll, 'closed less long');
+});
