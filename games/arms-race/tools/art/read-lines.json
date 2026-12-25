@@ -994,6 +994,11 @@
   "from": "src",
   "spoken": "Above it there is only air, and you cannot breathe that."
  },
+ "above you": {
+  "say": "above you",
+  "from": "src",
+  "spoken": "above you"
+ },
  "aegirocassis strained the water like a whale, and was two meters long": {
   "say": "Aegirocassis strained the water like a whale, and was two meters long.",
   "from": "src",
@@ -1343,6 +1348,11 @@
   "say": "Begin on a grain of clay.",
   "from": "src",
   "spoken": "Begin on a grain of clay."
+ },
+ "below you": {
+  "say": "below you",
+  "from": "src",
+  "spoken": "below you"
  },
  "beside it, a stack of flattened sacs appears: the golgi body": {
   "say": "Beside it, a stack of flattened sacs appears: the Golgi body.",
@@ -4264,6 +4274,11 @@
   "from": "src",
   "spoken": "Our ancestors lost it, or never had it: a soft cell can crawl, swallow other cells whole and change its shape, and an animal is built of cells like that."
  },
+ "out of sight, *": {
+  "say": "Out of sight, *.",
+  "from": "pattern",
+  "spoken": "Out of sight."
+ },
  "outgrow a pack of coleps # times": {
   "say": "Outgrow a pack of Coleps 4 times",
   "from": "src",
@@ -6048,6 +6063,16 @@
   "say": "To make room, your line has lost: *.",
   "from": "pattern",
   "spoken": "To make room, your line has lost something."
+ },
+ "to your left": {
+  "say": "to your left",
+  "from": "src",
+  "spoken": "to your left"
+ },
+ "to your right": {
+  "say": "to your right",
+  "from": "src",
+  "spoken": "to your right"
  },
  "tokummia": {
   "say": "Tokummia.",
