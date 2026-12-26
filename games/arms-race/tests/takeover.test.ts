@@ -11,5 +11,5 @@ test('taking over a young: the hunter that killed you, and those near, leave it 
   for (const n of [killer, near, away]) { n.peace = 0; n.state = 'hunt' as any; }
   s.die(BEAST[id].name); s.rebirth(); assert.equal(s.me, k, 'the young took over');
   assert.ok(killer.peace >= 5, `killer peace ${killer.peace}`); assert.ok(near.peace >= 3.5, `near ${near.peace}`); assert.equal(away.peace, 0, 'far away, nothing changes');
-  assert.ok(k.hp < k.st.hp || !s.run, 'still punished: no fresh health on a run');
+  assert.ok(k.hurt >= 3, 'and nothing can hurt it for 3 s, stings included');
 });

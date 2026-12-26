@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 135: a played run and its three roughest moments</title>
+<style>body{font:15px/1.45 system-ui,sans-serif;background:#10161c;color:#e8e2d4;max-width:1300px;margin:0 auto;padding:18px}h1{font-size:22px}h2{font-size:18px;border-top:1px solid #334;padding-top:12px;margin-top:26px}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #445;padding:4px 10px;text-align:right}th{background:#1c2630}td:first-child,th:first-child{text-align:left}img{max-width:100%;border:1px solid #334;display:block;margin:6px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{color:#b8b0a0;font-size:13px}</style></head><body>
+<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two img,.three img{width:100%}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}</style>
+<h1>Round 135 (Dec 25 2026): a played run, and its three roughest moments</h1>
+<p class="note">Measured by scripts and bots, then looked at by AI readers; no person has judged these yet.</p>
+
+<h2>The run</h2>
+<p>A fresh Fair game. At each mate my script put same-price new versions on what the line wore (serrated hooks, venom jaws, glowing eye, grabbing lash), a jointed limb holding a spine from sea 2, and a painted look (spots, blue back, yellow belly, pink first segment).</p>
+<p><b>Fast, seas 1 to 7.</b> The game's bot swims and eats about 4 s of the sea per frame, which skips the game's own cards and screens. The line reached Marble Canyon, sea 7: 13 generations and 9 deaths, the last two in sea 7, and the line was over. Every part fired: 862 bites, 196 wounds, 1,192 poisonings, 186 slowed, 167 lash strikes, 47 rams, 136 quill rings, 64 poppers. The longest stretch with nothing eaten or bitten was 7.2 s, in sea 6: no dead stretch.</p>
+<p><b>Real time, sea 4 on, twice.</b> The game runs at its own speed. The bot's pilot only says which way to swim. The script moves the real mouse there, clicks to dash and presses E for a mate, and every build goes through the real editor. Both runs ended in Sirius Passet. The first lost three lives in ten seconds (Timorebestia twice, then Kerygmachela). The second lived 19 generations there and then lost three lives in 11 seconds, before the second fix had its 3 s.</p>
+<div class="two"><img src="run/1-sea2.jpg"><img src="run/2-sea4.jpg"><img src="run/3-sea5.jpg"><img src="run/4-sea7.jpg"><img src="run/5-rt-sea4-arrive.jpg"><img src="run/6-rt-sea4.jpg"></div>
+<img src="run/7-rt-edit.jpg" style="width:50%">
+<p class="note">Sea 2, the arrival in Sirius Passet, Emu Bay, Marble Canyon; then real time: arriving in Sirius Passet, a fight there, and a mate's editor.</p>
+<p>Two harness slips came up and were checked before anything was fixed. The draft screen seemed to stall 6.7 s, but in a real page its pass button is clickable after 0.2 s on all five drafts tried. And the log seemed to show the line relearning the same parts, but that was the game re-sorting its known parts at each mate.</p>
+
+<h2>1. A wall of cards on arrival</h2>
+<p>Entering Sirius Passet in real time, seven new-part cards came one after another, 3.4 s each: Hinged shell, Eye stalks, Filter comb, Soft legs, Quills, Bristle paddles, Proboscis. For about half a minute the new sea, its hunters among them, sat dimmed under cards, and each card clears the dash. Now new parts that are waiting together share one card: the first is large, the others are listed under it with their pictures and who gave them. The card stays 0.9 s longer for each extra part, so three parts are one card of 5.2 s instead of three of 3.4 s.</p>
+<div class="three"><img src="fix/cards-before-1.jpg"><img src="fix/cards-before-2.jpg"><img src="fix/cards-after.jpg"></div>
+<p class="note">Before: two of the seven cards in a row, frames 6 s apart. After: three parts learned at once, on one card.</p>
+
+<h2>2. A young taking over in the jaws that killed you</h2>
+<p>"One of your young takes over, right here." That young had 1.6 s untouchable at 60% health, beside the hunter that had just killed its parent. The same Timorebestia killed it 5 s later, and Kerygmachela the next 5 s later. Now the hunter that killed you, and every hunter within 700 px, leaves the young alone for 5 s (the killer) or 3.5 s (the rest): it is eating. And nothing, stings included, hurts the young for 3 s. It still starts at 60% health, and the life is still lost. tests/takeover.test.ts checks all three.</p>
+<div class="three"><img src="fix/death-before-1.jpg"><img src="fix/death-before-2.jpg"><img src="fix/death-before-3.jpg"></div>
+<div class="two"><img src="fix/takeover-after.jpg"></div>
+<p class="note">Before: three deaths in ten seconds, and the line was over. After: 1.8 s into a take-over, the young at 3.6 of 6 health, the Protohertzina that killed its parent calm at peace 4 s.</p>
+
+<h2>3. Pills over the death's line</h2>
+<p>"+29 eaten" and "+5 DNA" floated over "Timorebestia killed you". Now a death clears the floating words and pills, and none come for 2.6 s, so the line about who killed you, and what happens next, reads alone.</p>
+<div class="two"><img src="fix/death-before-1.jpg"><img src="fix/death-after.jpg"></div>
+
+<h2>Asked for: segment tint, and the age screen</h2>
+<p><b>Segment tint.</b> A segment's own tint now wins on that segment: back and belly colour are laid only on segments without one, and the tint is drawn stronger. The buttons run left to right like the body, tail first, so segment 1 is the tail third; it is pink now.</p>
+<div class="two"><img src="fix/editor-spots-before.jpg"><img src="fix/editor-spots.jpg"></div>
+<p><b>The age screen</b> now shows your animal in the sea it is going into, wearing its look. Here the striped line has just been made blue by the sea's selection.</p>
+<img src="fix/age-after.jpg">
+
+<h2>Owed</h2><p>Real time, both runs ended in Sirius Passet on Fair; the bot's pilot is not a player, and how hard sea 4 should be is left as it is. The paintings for the six code-drawn forms and 49 narrator sentences still wait on the RFab key, which answers 401.</p>
+</body></html>
