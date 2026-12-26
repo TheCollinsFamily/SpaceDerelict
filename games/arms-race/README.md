@@ -75,7 +75,7 @@ It grew out of the kids' tablet game *Ten Million Babies*; art and animal list c
 | Eating, biting, dashing, spines, armor, venom, shock | BUILT |
 | Parts from kills, carcasses and moults | BUILT |
 | First generation is the real animal, with no parts on it; the first mating turns it into an oval in its own pattern | BUILT |
-| Calling a mate, the body editor: 43 parts in 4 sizes on sockets, girth and length handles, copy, full refund | BUILT |
+| Calling a mate, the body editor: 43 parts in 4 sizes on sockets, girth and length handles, copy, full refund | BUILT. On short landscape screens page through parts and change forms under the animal. Check with `node tools/nest.cjs` after building. |
 | Forms: 39 of the parts come in three forms at one price, chosen as pictures in the bar over a part; each gains and loses something | BUILT |
 | Skins (24) and second colors (12), free; parts take the skin's color at the root and turn into the second color at the tip | BUILT |
 | A body that reacts: eyes lean toward danger or food, mouths open for a bite, spines rise when hunted, wounds show on the skin, the young watch you | BUILT |

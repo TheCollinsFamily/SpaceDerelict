@@ -702,3 +702,20 @@ The round 122 player saw two nearly identical animals and a target of
 
 Guardrails in tools/walk.cjs check the 206 DNA case, a half sweep, pointer
 exit, pause and selecting the second sea. No changes to survival or prices.
+
+## Crew round F8. Room to fit a spine (2026-12-26)
+
+After round 144 the editor at 844 by 390 had room for two rows of parts.
+The instructions covered the memory count and the two panels hid the ends
+of the animal. See [before](notes/f8/before.jpg).
+
+- On short landscape screens each side takes at most 26% of the width.
+  The parts have page arrows because dragging a card picks it up. A page
+  leaves a card height in common so a half-seen choice comes fully into view.
+- Compare [three spines](notes/f8/spine.jpg) below the living animal.
+  The choices cover the combination hints until the player lets go of the
+  selection. The title has its own space between the sides.
+- DNA and the price of more sockets stay above the scrolling stats and
+  appearance controls. The brood, Hatch and Undo stay below them.
+- Rejected shrinking the whole editor. The sockets and the painted parts
+  need to stay big enough to hit. Prices, simulation and saves are unchanged.

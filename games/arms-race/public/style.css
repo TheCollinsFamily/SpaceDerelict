@@ -663,3 +663,37 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 .shpic canvas { height: 100% !important; width: auto !important; } .shpic img { height: 100%; width: auto; }
 .shpic canvas { height: 6.5em !important; } @media (max-width: 700px) { .shpic canvas { height: 4.5em !important; } }
 #grave .mline.fos { display: block; } #grave .mline.fos b { font-size: 1.5em; font-family: var(--old); }
+
+/* F8. Keep the DNA and hatch controls in view while browsing a short workbench. */
+#ed-page { display: none; }
+#ed-adjust { display: contents; }
+@media (orientation: landscape) and (max-height: 600px), (orientation: landscape) and (max-width: 960px) {
+  #editor { --rail: min(26vw, 24em); font-size: clamp(11px, 1.5vw, 14px); }
+  #ed-left, #ed-right { top: 1.5vh; bottom: 1.5vh; width: var(--rail); background: var(--ink); padding: .5em; }
+  #ed-left { left: .6vw; }
+  #ed-page { display: flex; align-items: center; gap: .4em; }
+  #ed-page b { margin-right: auto; color: var(--amber); }
+  #ed-page button { padding: .35em 1em; min-height: 30px; }
+  #ed-parts { min-height: 0; }
+  #ed-parts .row { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  #ed-mem { flex: none; font-size: .9em; line-height: 1.2; margin: .3em 0; }
+  #ed-info { min-height: 0 !important; height: 25vh !important; padding: .4em; border-top: 1px solid var(--line); }
+  #ed-right { right: .6vw; display: flex; flex-direction: column; overflow: visible; }
+  #ed-purse b { font-size: 1.8em; }
+  #ed-purse small { display: inline; margin-left: .6em; }
+  #ed-adjust { display: block; overflow-y: auto; scrollbar-width: thin; flex: 1; }
+  #ed-foot { position: static; margin: 0; padding: .2em 0 0; box-shadow: none; }
+  #ed-foot button { padding: .45em; margin: 0; }
+  #ed-head, #ed-sea, #ed-kits { left: calc(var(--rail) + 2vw) !important; right: calc(var(--rail) + 2vw) !important; }
+  #ed-head { top: 1vh; text-shadow: 0 1px 4px #000; }
+  #ed-title { font-size: 1.65em; }
+  #ed-sub { color: var(--bone); }
+  #ed-sea { top: 4.6em; max-height: 20vh; overflow: auto; pointer-events: auto; }
+  #ed-kits { bottom: 1vh; }
+  #editor:has(#ed-tool:not([hidden])) #ed-kits { visibility: hidden; }
+  #ed-tool { background: #061921; top: auto !important; bottom: 1vh; transform: translateX(-50%); max-height: 39vh; overflow-y: auto; z-index: 4; }
+  #ed-tool button { padding: .35em .5em; min-height: 28px; }
+  #tb-forms button { min-width: 0; }
+  #tb-forms canvas { width: 3em; }
+  #ed-right > #ed-warn { top: 15vh; max-width: 43vw; }
+}
