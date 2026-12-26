@@ -999,6 +999,11 @@
   "from": "walk",
   "spoken": "A small radiodont with a tail fin and a brain like a velvet worm's."
  },
+ "a snapstalk rears back": {
+  "say": "A snapstalk rears back.",
+  "from": "src",
+  "spoken": "A snapstalk rears back."
+ },
  "a soft body: you flow round cells bigger than you and swallow them": {
   "say": "A soft body: you flow round cells bigger than you and swallow them.",
   "from": "src",
@@ -1388,6 +1393,11 @@
   "say": "An eyespot",
   "from": "src",
   "spoken": "An eyespot"
+ },
+ "an ottoia has tunnelled under the animal, and its spiny throat is coming up": {
+  "say": "An Ottoia has tunnelled under the animal, and its spiny throat is coming up.",
+  "from": "src",
+  "spoken": "An Ottoia has tunnelled under the animal, and its spiny throat is coming up."
  },
  "and * more": {
   "say": "and * more",
@@ -1893,6 +1903,11 @@
   "say": "Caught from behind, the hunter is eaten.",
   "from": "src",
   "spoken": "Caught from behind, the hunter is eaten."
+ },
+ "caught from below": {
+  "say": "caught from below",
+  "from": "src",
+  "spoken": "caught from below"
  },
  "caught inside it, you cannot breathe": {
   "say": "Caught inside it, you cannot breathe.",
@@ -2948,6 +2963,11 @@
   "say": "For a few seconds it hunts nothing at all.",
   "from": "src",
   "spoken": "For a few seconds it hunts nothing at all."
+ },
+ "for a moment its soft throat can be bitten": {
+  "say": "For a moment its soft throat can be bitten.",
+  "from": "src",
+  "spoken": "For a moment its soft throat can be bitten."
  },
  "for every run": {
   "say": "for every run",
@@ -4589,6 +4609,11 @@
   "from": "src",
   "spoken": "No eggs left."
  },
+ "no fossil like it is known: an imagined hunter, built the way sea anemones hunt today": {
+  "say": "No fossil like it is known: an imagined hunter, built the way sea anemones hunt today.",
+  "from": "src",
+  "spoken": "No fossil like it is known: an imagined hunter, built the way sea anemones hunt today."
+ },
  "no fossil this big has been found": {
   "say": "No fossil this big has been found.",
   "from": "src",
@@ -5239,6 +5264,11 @@
   "from": "src",
   "spoken": "Prey that touches one sticks, and the cell flows along the ray to fetch it."
  },
+ "priapulid worms still hunt this way": {
+  "say": "Priapulid worms still hunt this way.",
+  "from": "src",
+  "spoken": "Priapulid worms still hunt this way."
+ },
  "proteins from the er go in at one face, are finished and sorted, and leave at the other face in bubbles called vesicles": {
   "say": "Proteins from the ER go in at one face, are finished and sorted, and leave at the other face in bubbles called vesicles.",
   "from": "src",
@@ -5428,6 +5458,11 @@
   "say": "Room for two parts in each cell.",
   "from": "src",
   "spoken": "Room for two parts in each cell."
+ },
+ "rooted to the floor, it strikes at anything that swims into its reach": {
+  "say": "Rooted to the floor, it strikes at anything that swims into its reach.",
+  "from": "src",
+  "spoken": "Rooted to the floor, it strikes at anything that swims into its reach."
  },
  "rooted to the sea floor": {
   "say": "Rooted to the sea floor",
@@ -6674,6 +6709,11 @@
   "from": "src",
   "spoken": "The membrane bursts."
  },
+ "the mud heaves": {
+  "say": "The mud heaves.",
+  "from": "src",
+  "spoken": "The mud heaves."
+ },
  "the murchison meteorite fell in australia in #": {
   "say": "The Murchison meteorite fell in Australia in 1969.",
   "from": "src",
@@ -6953,6 +6993,11 @@
   "say": "The white ring is food.",
   "from": "src",
   "spoken": "The white ring is food."
+ },
+ "the worm has missed, and hangs out of its hole, spent": {
+  "say": "The worm has missed, and hangs out of its hole, spent.",
+  "from": "src",
+  "spoken": "The worm has missed, and hangs out of its hole, spent."
  },
  "the young moon was far closer": {
   "say": "The young Moon was far closer.",

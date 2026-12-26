@@ -11,6 +11,7 @@ import { bondFx, bondOf, bondStats, driven, follow, help, Mine, Scent, Shot, ste
 import { sense, startTerror, stepTerror, Terror, TerrorEv, TerrorKey } from './terror';
 import { shapeOf, SHAPES } from './shapes';
 import { newOrgans, organBite, organBitten, organTick, type Organs } from './organs';
+import { lurkTick, type Lurker, type LurkK } from './lurk';
 import { BODY_PLANS, BUILD, buildCost, buildOf, buildStats, guardAt, Layer } from './bodies';
 import type { Guest } from './deep';
 import { builtLine, camouflage, type Lived } from './select';
@@ -228,7 +229,7 @@ export type Ev =
   | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey; from?: string } | { k: 'log'; b: Beast; gift?: PartKey; /** round 127: where it was killed, and the DNA its first kill paid */ x?: number; y?: number; dna?: number }
   | { k: 'hurt'; x: number; y: number; n: number; by: string; /** round 127: the animal that did it */ b?: string } | { k: 'block'; x: number; y: number; why: string } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
   | { k: 'grow'; tier: number } | { k: 'crown'; left: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening; x?: number; y?: number; name?: string } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
-  | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'answered'; key: AnswerKey; at: { x: number; y: number }[] } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'burst'; x: number; y: number }
+  | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'answered'; key: AnswerKey; at: { x: number; y: number }[] } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'lurk'; what: LurkK; on: 'warn' | 'hit' | 'miss' | 'free' | 'bitten'; x: number; y: number } | { k: 'burst'; x: number; y: number }
   | { k: 'arm'; part: PartKey; x: number; y: number; a: number; r: number; to?: V[]; f?: number; end?: boolean; /** round 87: fired by another animal, not you */ npc?: boolean } | { k: 'bond'; m: MutKey; x: number; y: number; r: number; color: string } | { k: 'scent'; x: number; y: number; big: number } | { k: 'rush' } | { k: 'trample'; x: number; y: number } | { k: 'herd'; n: number } | { k: 'ping'; x: number; y: number; a: number; near: number } | { k: 'pong'; x: number; y: number } | { k: 'feast'; x: number; y: number; dna: number } | { k: 'loan'; part: PartKey } | { k: 'help'; x: number; y: number } | { k: 'again' } | { k: 'sib'; left: number }
   | { k: 'draft' } | { k: 'mut'; m: MutKey; pair?: PairKey } | { k: 'feat'; f: FeatKey } | { k: 'egg'; n: number } | { k: 'extinct'; by: string } | { k: 'relict'; name: string; dead?: boolean } | { k: 'tail' } | { k: 'nofood'; x: number; y: number; plant: boolean; what?: string };
 export type Happening = 'carcass' | 'slide' | 'bloom' | 'school' /* Dec 26 2026 */ | 'moult';
@@ -254,6 +255,7 @@ export const flex = (b: Beast) => b.hard ? 0.07 : BENDY.has(KIN[b.id]?.name) ? 0
 export class Sim {
   /** Round 141: the moves of the organs a cell run carries in (lantern, slime glands, tentacles, sclerite plate, striking muscle): organs.ts */
   organs: Organs = newOrgans();
+  /** Round 142: the floor's hunters near you (lurk.ts): a snapstalk and an Ottoia worm */ lurkers: Lurker[] = [];
   /** Round 84 (R82a: by the fourth sea the body is full and 1,630 DNA has nothing left to buy): a growth spurt turns DNA into this sea's growth,
    *  30% of it, toward the next sea. It costs 300 + 150 a sea, half as much again for each one already bought in this sea, to the nearest 50. */
   spurts = 0; spurtTier = -1; /** round 137: until when the sea keeps its hunters off a young that took over */ clearTo = -1; /** round 137: when spines last said where they cut */ prickAt?: number;
@@ -536,6 +538,7 @@ export class Sim {
     if (this.zoomLeft < 1) this.rescale(dt);
     const me = this.me; this.use = new Set(inp.use ?? []); this.aim = hypot(inp.dx, inp.dy) > 0.1 ? atan2(inp.dy, inp.dx) : null;
     if (!this.fork) organTick(this, this.organs, dt, new Set(live(me.g).map((p) => p.k)));
+    /* round 142: the floor's hunters, from the second sea on (the first is the garden nothing has hunted), not in the Ice, and only where the floor is living water */ if (!this.fork && this.tier >= 1 && !this.ice && this.anoxia >= FLOOR - 40) lurkTick(this, this.lurkers, dt, FLOOR); else this.lurkers.length = 0;
     if (this.deadT > 0) { if (this.run?.over !== 'lost') this.deadT -= dt; if (this.deadT <= 0) this.rebirth(); }
     else { this.swim(me, dt, inp.dx, inp.dy, inp.dash, true); if (inp.shock && !this.hands) this.discharge(); this.mouths(me, dt); this.tether(dt); this.stepHerd(dt); this.giantTick(); if (this.run) this.stepRun(dt); }
     this.stepKin(dt);
