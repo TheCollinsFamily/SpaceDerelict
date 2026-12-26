@@ -22,9 +22,9 @@ export const STRAIN = Object.fromEntries(STRAINS.map((s) => [s.key, s])) as Reco
 /** How deep the water is: each one has its own rule and everything above it. Finish a run on the deepest open water to open the next. */
 export const WATERS = [
   { name: 'Shallow water', rule: 'As it always was.' },
-  { name: 'Busy water', rule: 'Bites on you hurt half again as much.' },
-  { name: 'The angry giant', rule: 'The Stentor is angry from the first time it rises.' },
-  { name: 'Thin water', rule: 'Every division needs a quarter more food.' },
+  { name: 'Busy water', rule: 'More hunters about, and their bites hurt half again as much.' },
+  { name: 'The angry giant', rule: 'The Stentor is angry from the first time it rises, and every hunter swims faster here and deeper.' },
+  { name: 'Thin water', rule: 'Every division needs a quarter more food, and one more hunter comes for it.' },
   { name: 'Three lives', rule: 'You have three lives at most.' },
   { name: 'One copy', rule: 'Burst once and the run is over.' },
 ] as const;
