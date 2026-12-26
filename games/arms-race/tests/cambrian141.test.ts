@@ -18,3 +18,10 @@ test('a floating new part drifts beside the big animal in reach, most of the tim
 test('the eyespot, the cheapest sense, says it finds floating parts', () => {
   assert.ok(PART.spot.cost <= 5); assert.match(PART.spot.does, /glint of a floating new part/);
 });
+
+test('a big animal near you moults: soft and slow for a while (a giant can be bitten), and its old skin carries a part', () => {
+  const s = new Sim(oval(newGenome('arrow'), 0), 'normal'); s.npcs = []; const big = s.spawn('anomalocaris', s.me.x + 500, s.me.y); big.len = 220; big.apex = true; s.food = s.food.filter((f) => f.kind !== 'part');
+  s.event('moult'); assert.ok((big.soft ?? 0) > s.time + 15, 'soft for about 18 s'); assert.ok(s.food.some((f) => f.kind === 'part'), 'the old skin carries a part'); assert.ok(s.evs.some((e) => e.k === 'event' && e.what === 'moult'));
+  const hp = big.hp; s.harm(big, 1, true, 0); const softHit = hp - big.hp; big.soft = 0; const hp2 = big.hp; s.harm(big, 1, true, 0); assert.ok(softHit > (hp2 - big.hp) * 5, `a bite goes in while soft (${softHit.toFixed(2)} against ${(hp2 - big.hp).toFixed(2)})`);
+  const t = new Sim(oval(newGenome('arrow'), 0), 'normal'); t.npcs = []; t.food = t.food.filter((f) => f.kind !== 'part'); t.event('moult'); assert.ok(t.evs.some((e) => e.k === 'event' && e.what === 'carcass'), 'nothing big near: a carcass instead');
+});
