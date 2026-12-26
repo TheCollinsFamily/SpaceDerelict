@@ -10,7 +10,7 @@
  * Rules in lurkTick (Sim calls it each step, outside forks); pictures in drawLurk (world space, beside the organs).
  */
 import type { Sim } from './sim';
-import { drawBeast } from './draw';
+import { drawBeast, pic } from './draw';
 
 export const SNAP = { reach: 2.4, rear: 0.75, strike: 0.22, hold: 1.4, cool: 2.6, dmg: 1.0, pull: 260, hit: 0.55 };
 export const WORM = { near: 520, depth: 380, speed: 150, rise: 1.2, up: 0.55, hang: 1.6, cool: 6, dmg: 1.2, reach: 1.25, w: 0.3 };
@@ -58,7 +58,42 @@ export function lurkTick(s: Sim, L: Lurker[], dt: number, floor: number) {
 }
 
 type C2 = CanvasRenderingContext2D;
+/** Round 143: the floor hunters painted (tools/art/round143.cjs: x_snapstalk, x_snapcrown, x_heave), after the stand-in called round 142's
+ *  vector drawing "a flat salmon stick with red line-hooks" and "a plain brown dome". The stalk picture is bent along the stalk's curve slice by
+ *  slice; the crown is turned to where it aims, squeezed shut as it rears and fanned open on the strike, burning red while it warns; the mound
+ *  grows and shakes as the worm comes up, and stays broken round the hole while it is out. Until the pictures are in, the old drawing stands in. */
 export function drawLurk(c: C2, s: Sim, L: Lurker[], now: number) {
+  const stalk = pic('x_snapstalk'), crown = pic('x_snapcrown'), heave = pic('x_heave'); if (!stalk || !crown || !heave) { drawFlat(c, s, L, now); return; }
+  const me = s.me, h = me.spine[0];
+  for (const o of L) { c.save();
+    if (o.k === 'snap') { const R = o.len * SNAP.reach, rear = o.st === 'rear' ? min(1, o.t / SNAP.rear) : 0, strike = o.st === 'strike' ? min(1, o.t / SNAP.strike) : 0, holding = o.st === 'hold', glow = max(rear, strike, holding ? 1 : 0);
+      const near = hypot(h.x - o.x, h.y - (o.y - o.len)) < R * 1.6;
+      if (near && o.st !== 'cool') { c.strokeStyle = rear > 0 ? `rgba(255,90,70,${0.35 + 0.4 * rear})` : 'rgba(255,220,180,.18)'; c.lineWidth = 3; c.setLineDash([16, 12]); c.beginPath(); c.arc(o.x, o.y - o.len, R, PI, 2 * PI); c.stroke(); c.setLineDash([]); }
+      const sway = sin(now * 0.9 + o.id) * 0.06; let cx = o.x + sin(sway) * o.len, cy = o.y - o.len * cos(sway);
+      if (rear > 0) { const back = atan2(h.y - (o.y - o.len), h.x - o.x) + PI; cx = o.x + cos(back) * o.len * 0.25 * rear + sin(sway) * o.len * (1 - 0.3 * rear); cy = o.y - o.len * (1 - 0.2 * rear); }
+      if (strike > 0 || holding) { const k = holding ? 1 : strike; cx = o.x + (o.ax - o.x) * k + sin(sway) * o.len * (1 - k); cy = (o.y - o.len) + (o.ay - (o.y - o.len)) * k; }
+      /* the stalk: a quadratic from the holdfast to the crown, the picture laid along it in slices */
+      const mx = o.x + (cx - o.x) * 0.2 + sway * 40, my = o.y - o.len * 0.45, at = (t: number) => ({ x: (1 - t) * (1 - t) * o.x + 2 * (1 - t) * t * mx + t * t * cx, y: (1 - t) * (1 - t) * (o.y + 8) + 2 * (1 - t) * t * my + t * t * cy });
+      const n = 18, Wd = o.len * 0.42, sh = stalk.naturalHeight / n; let len = 0; for (let i = 0; i < n; i++) { const a = at(i / n), b = at((i + 1) / n); len += hypot(b.x - a.x, b.y - a.y); }
+      for (let i = 0; i < n; i++) { const a = at(1 - i / n), b = at(1 - (i + 1) / n), ang = atan2(b.y - a.y, b.x - a.x) - PI / 2; c.save(); c.translate(a.x, a.y); c.rotate(ang); c.drawImage(stalk, 0, i * sh, stalk.naturalWidth, sh + 1, -Wd / 2, 0, Wd, len / n + 1.5); c.restore(); }
+      /* the crown */ const aim = atan2(o.ay - (o.y - o.len), o.ax - o.x), facing = strike > 0 || holding ? aim + PI / 2 : sway * 1.5, open = 0.35 + 0.65 * max(strike, holding ? 1 : 0) - 0.25 * rear, S = o.len * 0.78;
+      c.translate(cx, cy); c.rotate(facing); if (glow > 0.15) c.filter = `saturate(${1 + glow}) brightness(${1 + 0.3 * glow}) drop-shadow(0 0 ${10 + 14 * glow}px rgba(255,50,30,${0.9 * glow}))`;
+      c.scale(0.7 + 0.5 * open + 0.03 * sin(now * 2 + o.id), 1 - 0.12 * rear); c.drawImage(crown, -S / 2, -S * 0.86, S, S); c.filter = 'none';
+      c.restore(); continue; }
+    const gy = o.y - 24;
+    for (const p of o.trail) { const k = 1 - p.t / 1.6; c.fillStyle = `rgba(150,120,80,${0.5 * k})`; c.beginPath(); c.ellipse(p.x, gy - 4 - p.t * 14, 14 + p.t * 16, 7 + p.t * 6, 0, 0, 2 * PI); c.fill(); }
+    const mound = (k: number, shake: number) => { const w = o.len * (1.1 + 0.9 * k), hh = w * heave.naturalHeight / heave.naturalWidth * (0.45 + 0.75 * k); c.drawImage(heave, o.x - w / 2 + shake, gy + 10 - hh, w, hh); };
+    if (o.st === 'hidden') { c.restore(); continue; }
+    if (o.st === 'rise') { const k = min(1, o.t / WORM.rise); mound(k, sin(now * 40) * 4 * k); for (let i = 0; i < 6; i++) { const a = (i / 6) * PI + PI, r = (o.len * 0.3 + 40 * k) * (0.6 + 0.4 * sin(now * 7 + i)); c.fillStyle = 'rgba(170,140,95,.55)'; c.beginPath(); c.arc(o.x + cos(a) * r, gy - 16 * k + sin(a) * r * 0.7 * k, 4 + 4 * k, 0, 2 * PI); c.fill(); } c.restore(); continue; }
+    const out = o.st === 'up' ? min(1, o.t / 0.12) : o.st === 'hang' ? 0.72 : o.st === 'sink' ? max(0, 0.72 * (1 - o.t / 0.5)) : 0; if (out <= 0 && o.st !== 'sink') { c.restore(); continue; }
+    const H = o.len * WORM.reach * out; c.save(); c.beginPath(); c.rect(o.x - o.len, gy - H - o.len, o.len * 2, H + o.len); c.clip(); c.translate(o.x, gy - H + o.len * 0.5); c.rotate(-PI / 2); drawBeast(c, 'ottoia', 0, 0, o.len, now, o.st === 'up'); c.restore();
+    mound(0.35, 0); /* the broken mound round its hole, in front of the worm's root */
+    if (o.st === 'up') { c.strokeStyle = 'rgba(255,230,200,.7)'; c.lineWidth = 4; for (let i = 0; i < 6; i++) { const a = -PI / 2 + (i - 2.5) * 0.35; c.beginPath(); c.moveTo(o.x + cos(a) * 20, gy - H + sin(a) * 20); c.lineTo(o.x + cos(a) * 60, gy - H + sin(a) * 60); c.stroke(); } }
+    if (o.st === 'hang') { const p = 0.6 + 0.4 * sin(now * 9); c.strokeStyle = `rgba(255,220,110,${0.8 * p})`; c.lineWidth = 4; c.beginPath(); c.arc(o.x, o.y - o.len * 0.7, o.len * 0.3, 0, 2 * PI); c.stroke(); }
+    c.restore(); }
+}
+
+function drawFlat(c: C2, s: Sim, L: Lurker[], now: number) {
   const me = s.me, h = me.spine[0];
   for (const o of L) { c.save();
     if (o.k === 'snap') { const R = o.len * SNAP.reach, rear = o.st === 'rear' ? min(1, o.t / SNAP.rear) : 0, strike = o.st === 'strike' ? min(1, o.t / SNAP.strike) : 0, holding = o.st === 'hold';
