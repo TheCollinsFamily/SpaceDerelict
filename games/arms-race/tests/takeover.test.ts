@@ -20,3 +20,9 @@ test('the later the sea, the longer the clearing at a take-over', () => {
     const id = Object.keys(BEAST).find((i) => BEAST[i].hunts && !BEAST[i].apex && BEAST[i].life !== 'fixed')!, n = s.spawn(id, s.brood[0].x + 500, s.brood[0].y); n.peace = 0; s.die('the ice'); s.rebirth(); return n.peace; };
   assert.ok(at(10) >= 10 && at(10) > at(3), `last sea ${at(10)} s, fourth ${at(3)} s`);
 });
+
+test('a hunter that comes into the sea during the clearing keeps out of it too', () => {
+  const s = new Sim(newGenome('arrow'), 'normal'); s.tier = 10; s.brood = [s.young(0)]; s.brood[0].alive = true; s.die('the ice'); s.rebirth();
+  const id = Object.keys(BEAST).find((i) => BEAST[i].hunts && !BEAST[i].apex && BEAST[i].life !== 'fixed')!, n = s.spawn(id, s.me.x + 400, s.me.y);
+  assert.ok(n.peace >= 9, `a newcomer leaves the young ${n.peace} s`);
+});
