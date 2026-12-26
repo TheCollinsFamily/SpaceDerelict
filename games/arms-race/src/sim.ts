@@ -253,7 +253,7 @@ export const flex = (b: Beast) => b.hard ? 0.07 : BENDY.has(KIN[b.id]?.name) ? 0
 export class Sim {
   /** Round 84 (R82a: by the fourth sea the body is full and 1,630 DNA has nothing left to buy): a growth spurt turns DNA into this sea's growth,
    *  30% of it, toward the next sea. It costs 300 + 150 a sea, half as much again for each one already bought in this sea, to the nearest 50. */
-  spurts = 0; spurtTier = -1;
+  spurts = 0; spurtTier = -1; /** round 137: when spines last said where they cut */ prickAt?: number;
   spurtCost() { if (this.spurtTier !== this.tier) { this.spurtTier = this.tier; this.spurts = 0; } return Math.round((300 + 150 * this.tier) * 1.5 ** this.spurts / 50) * 50; }
   spurt() { const c = this.spurtCost(); if (this.dna < c || this.fork || this.deadT > 0) return false; this.dna -= c; this.banked = Math.min(this.banked, this.dna); this.spurts++; this.growth = Math.min(this.need, this.growth + this.need * 0.3); this.evs.push({ k: 'note', x: this.me.x, y: this.me.y - 50, t: 'growth spurt' }); return true; }
   tier = 0; growth = 0; dna = 0; banked = 0; gen = 1; time = 0; noFoodAt = -9; crossT = 0; /** round 122: the first sea's giant has wound up or struck at you; and when the full sea began waiting for that */ giantMet = false; giantWait = -1; /** round 124: the first sea's giant has lunged at you, within 700 */ giantStruck = false; /** round 125: it has been spent after striking at you (its bite window open) */ giantSpent = false; /** round 126: since when the first-sea giant has been spent, this time (-1: it is not) */ giantTiredT = -1; /** round 124: your health at the last step, to see the giant's bite */ giantHp = -1; /** round 124: when the waiting giant last came round in the dark */ giantRound = -9; plant = 0; meat = 0; kills = 0; deaths = 0;
@@ -608,7 +608,8 @@ export class Sim {
         this.harm(n, dmg, c === this.me || this.m('pack'), atan2(n.y - y, n.x - x), c.dashT > 0 ? 'swift' : cracks || tag(p, 'pierce') ? 'thorn' : 'shell'); if (c === this.me && n.hp > 0 && !n.g && n.b.life !== 'fixed') scar(n, x, y, this.time);
         if (c === this.me) { this.tell('bite'); if (sneak) this.tell('unseen'); bondFx(this, 'bite', { n, x: n.x, y: n.y, sneak }); if (this.m('puppet') && n.hp > 0 && !n.apex && !n.g && n.b.life === 'swim' && ++this.t.bites % 4 === 0) { n.puppet = 12 + 2.5 * this.bond('puppet'); n.stun = n.poison = n.bleed = 0; this.evs.push({ k: 'note', x, y: y - 34, t: 'yours now' }); } }
         // Biting a spiny animal anywhere but the rear costs something, unless you do it from a distance.
-        if (n.spiny && !behind && n.hp > 0 && (n.len > 90 || n.wears.thorn) && p.k !== 'probo' && random() < 0.4) this.hurt(c, 1, n.b.name, n.x, n.y, false);
+        /* Round 137 (real time, Marble Canyon: "Helmetia killed you" twice, a grazer broad as a dinner plate; the line had chewed on its front until the spines took the last of it): spines cost, and say so where they cut, but a meal never takes the last of you */
+        if (n.spiny && !behind && n.hp > 0 && (n.len > 90 || n.wears.thorn) && p.k !== 'probo' && random() < 0.4) { this.hurt(c, 1, n.b.name, n.x, n.y, false, undefined, true); if (c === this.me && this.time - (this.prickAt ?? -99) > 12) { this.prickAt = this.time; this.evs.push({ k: 'note', x: n.x, y: n.y - 40, t: 'spines: bite from behind' }); } }
         break;
       }
     });
@@ -670,7 +671,7 @@ export class Sim {
     if (n.apex) { this.dna += 30; this.quiet = 60; this.me.hp = this.me.st.hp; this.gain(this.need * 0.2, true); }
   }
 
-  hurt(c: Body, n: number, by: string, x: number, y: number, blockable = true, biter?: Npc) {
+  hurt(c: Body, n: number, by: string, x: number, y: number, blockable = true, biter?: Npc, /** round 137: never the last of you (spines you bit into) */ spare = false) {
     if (c.hurt > 0 || !c.alive || (c === this.me && (this.deadT > 0 || this.zoomLeft < 1 || this.fork))) return;
     // Hard 2 and Hard 3 (round 43): what is not a bite (stings, spines, toxic algae, bad water, the mudslide) hurts a fifth, then nearly half, more. These kill the careful bot most.
     const mine = c === this.me; if (mine && !biter) n *= (this.run?.level ?? 0) >= 4 ? 1.45 : (this.run?.level ?? 0) >= 3 ? 1.2 : 1;
@@ -685,7 +686,7 @@ export class Sim {
       if (why) { c.hurt = 0.45; if (mine) { this.count('blocks', 1, 20); this.tell('block'); this.riot(); } if (c.st.kits.has('bell')) c.breath = min(1, c.breath + 0.34); if (mine && why !== 'flinched') this.push('crack', 1.3); if (mine) this.evs.push({ k: 'block', x: c.x, y: c.y, why }); return; }
     }
     // A line that eats only plants is not smelled from as far, and is built to be bitten.
-    const d = n * (biter?.sib ? 0.45 : 1) * (mine ? (biter?.apex ? this.weight : this.D.hurt) * (c.st.hunts ? 1 : 0.75) * (this.m('thick') ? 0.75 : 1) * (biter && this.cond === 'molting' ? 1.2 : 1) * (this.m('school') ? this.brood.filter((b) => b.alive).length >= 2 ? this.pair('shoal') ? 0.5 : 0.7 : 1.12 : 1) * (this.pair('leviathan') && biter && !biter.apex && biter.state !== 'lunge' ? 0.5 : 1) : 1); c.hp -= d; if (c === this.me) this.lifeIn.bit++; c.hurt = 0.75 + (c.st.enroll ? min(1.6, 0.6 + 0.2 * c.st.enroll) : 0);
+    let d = n * (biter?.sib ? 0.45 : 1) * (mine ? (biter?.apex ? this.weight : this.D.hurt) * (c.st.hunts ? 1 : 0.75) * (this.m('thick') ? 0.75 : 1) * (biter && this.cond === 'molting' ? 1.2 : 1) * (this.m('school') ? this.brood.filter((b) => b.alive).length >= 2 ? this.pair('shoal') ? 0.5 : 0.7 : 1.12 : 1) * (this.pair('leviathan') && biter && !biter.apex && biter.state !== 'lunge' ? 0.5 : 1) : 1); if (spare && d >= c.hp - 0.5) return; c.hp -= d; if (c === this.me) this.lifeIn.bit++; c.hurt = 0.75 + (c.st.enroll ? min(1.6, 0.6 + 0.2 * c.st.enroll) : 0);
     if (c.st.kits.has('fortress') && c.hp > 0) { c.hp = min(c.st.hp, c.hp + d * 0.3); if (biter && !biter.apex) biter.stun = max(biter.stun, 1.2); } if (mine && c.st.enroll && c.hp > 0) this.evs.push({ k: 'note', x: c.x, y: c.y - 44, t: 'curled up' });
     const a = atan2(c.y - y, c.x - x); c.vx += cos(a) * 190; c.vy += sin(a) * 190;
     if (mine && biter && d > 0 && c.hp > 0) {
