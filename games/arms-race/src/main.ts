@@ -23,7 +23,7 @@ import { ACTIONS, Action, bind, keys, label, reset } from './keys';
 import { CELL_TO, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, ROAD_GIFT, onRoad, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE, whyShort } from './deep';
 import { CELL_ART, DeepView, rewind, SPLIT, orgIcon, popFx } from './deepdraw';
 import { STRAINS, STRAIN, WATERS, newCellMeta, isOpen, progress, countDeed, nextStrain, startRun, endRun, mmss, AIMS, wildOpen, wildProgress, openWilds, type CellDeedKey, type StrainKey } from './cellrun';
-import { WILDS, WILD, choose as wildChoose, type WildKey } from './wild';
+import { WILDS, WILD, choose as wildChoose, draft as wildDraft, type WildKey } from './wild';
 import { RULE, hueName, seenHue } from './select';
 import type { Change } from './sim';
 import { Origin, OriginKey, ORIGINS } from './origins';
@@ -483,7 +483,7 @@ function deepInput() {
 function deepFrame(dt: number) {
   const x = scene.cv.getContext('2d')!; if (rewT >= 0) { rewT += dt; rewind(x, scene.cv.width, scene.cv.height, rewT); if (rewT > 7.4) pickOrigin(); return; }
   if (!deep) { x.fillStyle = '#020608'; x.fillRect(0, 0, scene.cv.width, scene.cv.height); return; }
-  const d = deep; /* round 138: the wild organelles this player has open, once per run (none on the children's page) */ if (!wildSet.has(d)) { wildSet.add(d); d.wild.open = wildForce ? [...wildForce] : KIDS || KIDS_CELL ? [] /* round 138: none on any children's page: no new card for small children, so the children's Divide (kidsFit, autoFit) is never offered one to keep unasked */ : wildOpen(cm()); }
+  const d = deep; /* round 138: the wild organelles this player has open, once per run (none on the children's page) */ if (!wildSet.has(d)) { wildSet.add(d); d.wild.open = wildForce ? [...wildForce] : KIDS || KIDS_CELL ? [] /* round 138: none on any children's page: no new card for small children, so the children's Divide (kidsFit, autoFit) is never offered one to keep unasked */ : wildOpen(cm()); /* round 139: an offer made as the run started (the two deepest waters) was drawn before this list was known: draw it again from the player's own */ if (d.wild.offer && !d.wild.key) d.wild.offer = d.wild.open.length ? wildDraft(d.wild.open) : null; }
   if (!deepCard) {
     for (const e of d.evs) deepHappen(e); d.evs = [];
     /* round 59: a big moment (DeepView.beat): the world runs at a tenth of its speed, nothing steers, and no card opens under it */ if (dview!.beat) { d.step(Math.min(dt, 0.05) * 0.1, { dx: 0, dy: 0, dash: false }); for (const e of d.evs) deepHappen(e); d.evs = []; }

@@ -72,3 +72,8 @@ test('round 139: in the two deepest waters the wild organelle is offered as the 
   const shallow = new Deep(1); startRun(shallow, 'plain', 3); assert.equal(shallow.wild.offer, null, 'shallower: at the first division');
   const d = cell(); const t = hunterAt(d, 30); d.me.hp = 1; d.harm(1, t.x, t.y, true); assert.deepEqual(d.bursts.map((b) => b.by), ['didi']);
 });
+
+test('round 139: the thread lashes every hunter in its reach on its own clock', () => {
+  const d = cell(); choose(d, 'hapto'); const t = hunterAt(d, 60); tick(d, 0.01); assert.ok((t.stun ?? 0) > 1, 'lashed'); assert.equal(d.wild.used, 1);
+  t.stun = 0; tick(d, 0.01); assert.equal(t.stun, 0, 'not again before its clock runs down');
+});
