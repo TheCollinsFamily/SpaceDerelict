@@ -416,15 +416,15 @@ export class DeepView {
       case 'gene': /* round 46 (Collins: "a part is earned ... a clear visual hit"): the body pops, swells and wobbles, and gold rays burst out of it */ if (this.me) { this.payoff(this.me); this.swv += 1.4; this.stop = max(this.stop, 0.07); for (let i = 0; i < 16; i++) this.fx.push({ x: this.me.x, y: this.me.y, t: 0, k: 'gold', c: '', r: i / 16 * TAU }); } /* round 58: a card only for a new part; a better level waits quietly for the division */ if (e.lv === 1) this.pops.push({ part: e.part, lv: e.lv, from: e.from, n: e.n, t: 0 }); for (let i = 0; i < 3; i++) this.fx.push({ x: this.cam.x, y: this.cam.y, t: i * 0.12, k: 'ring', c: '#ffe680', r: 0 }); break;
       case 'purple': for (let i = 0; i < 8; i++) this.fx.push({ x: this.cam.x, y: this.cam.y, t: 0, k: 'spark', c: '#d9a8ff', r: random() * TAU }); break;
       case 'merge': for (let i = 0; i < 4; i++) this.fx.push({ x: 0, y: 0, t: i * 0.15, k: 'ring', c: '#e6c8ff', r: 0 }); break;
-      case 'clamp': this.cue('veil', 'Your veil is on it! Hold on while it melts. Swim away to let go.', 4); break;
-      case 'melt': for (let i = 0; i < 16; i++) this.fx.push({ x: e.x + (random() - 0.5) * e.r, y: e.y + (random() - 0.5) * e.r, t: 0, k: 'spark', c: '#ffd0ee', r: random() * TAU }); this.cue('melt', 'It broke down: a huge meal!', 3); break;
-      case 'tricho': this.trs.push({ x: e.x, y: e.y, a: e.a, t: 0 }); this.cue('tricho', 'Your spring threads fired! The hunter is shoved off.', 4); break;
+      case 'clamp': this.cue('veil', 'The veil closes over it, and it begins to melt.', 4); break;
+      case 'melt': for (let i = 0; i < 16; i++) this.fx.push({ x: e.x + (random() - 0.5) * e.r, y: e.y + (random() - 0.5) * e.r, t: 0, k: 'spark', c: '#ffd0ee', r: random() * TAU }); this.cue('melt', 'It breaks down: a huge meal.', 3); break;
+      case 'tricho': this.trs.push({ x: e.x, y: e.y, a: e.a, t: 0 }); this.cue('tricho', 'Spring threads fire, and the hunter is shoved away.', 4); break;
       case 'divide': break; /* round 42: no ring; the division itself is the event */
       /* Round 42: digestion, from deep.ts's meals. A new bag (its place is set by the swallow, in 'eat'); one digested pops shut and lights the nucleus. */
       case 'vacuole': { if (!this.mv.has(e.id)) { const q = random() * TAU; this.mv.set(e.id, { x: cos(q) * 0.42, y: sin(q) * 0.42, vis: 0, sq: 0, sqv: 0, q: null, k: e.kind, R: 0.2, gone: -1, m: null }); } break; }
       case 'digested': { const v = this.mv.get(e.id); if (v && v.gone < 0) v.gone = 0; this.nucG = 1; this.swv += 0.25; break; }
       /* Full: the food presses a dent into you and is pushed back out, and the bags inside squeeze. */
-      case 'full': { const me = this.me; if (me) { const la = adiff(Math.atan2(e.y - me.y, e.x - me.x), me.a); for (let i = 0; i < NS; i++) this.sb.vel[i] -= me.r * 8 * gs(adiff(i / NS * TAU, la), 0.3); } for (const v of this.mv.values()) v.sqv += 10; this.fullF = 1; this.cue('full', 'Full: wait for your food vacuoles to digest before you swallow more.', 7); break; }
+      case 'full': { const me = this.me; if (me) { const la = adiff(Math.atan2(e.y - me.y, e.x - me.x), me.a); for (let i = 0; i < NS; i++) this.sb.vel[i] -= me.r * 8 * gs(adiff(i / NS * TAU, la), 0.3); } for (const v of this.mv.values()) v.sqv += 10; this.fullF = 1; this.cue('full', 'Full. Nothing more fits until the food vacuoles are digested.', 7); break; }
       case 'close': this.flashT = 0.12; this.shake = max(this.shake, 6); break;
       case 'giant': this.shake = max(this.shake, 4); break;
       case 'gulped': this.shake = max(this.shake, 16); break;
@@ -454,7 +454,7 @@ export class DeepView {
       case 'torn': this.tornT = 0.9; this.tornAt = { x: e.x, y: e.y, a: e.a, r: e.r }; this.flashT = 0.18; this.shake = max(this.shake, 16); this.punch = 1; break;
       case 'shadow': if (e.boss) this.shake = max(this.shake, 6); break;
       case 'latch': this.stop = max(this.stop, 0.06); break;
-      case 'loom': { const me = this.me; if (this.dref && (this.dref.splitT > 0 || this.dref.risers.length || this.dref.lapT > 0)) break; /* round 51: while a hunter from below is on you, the only red is round you and its mouth */ if (me) { /* round 46 (Collins: "a hunter shows up"): red waves roll in from the side it comes from, and you flinch away from it */ const a = Math.atan2(e.y - me.y, e.x - me.x), la = adiff(a, me.a); for (let i = 0; i < NS; i++) { const dd = adiff(i / NS * TAU, la); this.sb.vel[i] += me.r * (-9 * gs(dd, 0.5) + 3.5 * gs(abs(dd) - PI, 0.8)); } this.sb.svx -= cos(la) * me.r * 2.2; this.sb.svy -= sin(la) * me.r * 2.2; this.sb.pvx -= cos(la) * me.r * 3; this.sb.pvy -= sin(la) * me.r * 3; this.jv += (la > 0 ? -1 : 1) * 5; this.shake = max(this.shake, 6); this.loomT = 1.8; this.loomA = a; } } this.cue('loom', 'A big hunter bites with its glowing front. Swim round behind it and eat it from the back.', 9); break;
+      case 'loom': { const me = this.me; if (this.dref && (this.dref.splitT > 0 || this.dref.risers.length || this.dref.lapT > 0)) break; /* round 51: while a hunter from below is on you, the only red is round you and its mouth */ if (me) { /* round 46 (Collins: "a hunter shows up"): red waves roll in from the side it comes from, and you flinch away from it */ const a = Math.atan2(e.y - me.y, e.x - me.x), la = adiff(a, me.a); for (let i = 0; i < NS; i++) { const dd = adiff(i / NS * TAU, la); this.sb.vel[i] += me.r * (-9 * gs(dd, 0.5) + 3.5 * gs(abs(dd) - PI, 0.8)); } this.sb.svx -= cos(la) * me.r * 2.2; this.sb.svy -= sin(la) * me.r * 2.2; this.sb.pvx -= cos(la) * me.r * 3; this.sb.pvy -= sin(la) * me.r * 3; this.jv += (la > 0 ? -1 : 1) * 5; this.shake = max(this.shake, 6); this.loomT = 1.8; this.loomA = a; } } this.cue('loom', 'A big hunter. It bites with its glowing front, and from behind it is soft.', 9); break;
       case 'grown': this.grew = { was: e.was, r: e.r, fits: new Set(e.fits), at: -1 }; break;
     }
   }
@@ -511,8 +511,11 @@ export class DeepView {
     const c = this.c, me = d.me, I = d.inside;
     if (I) { c.save(); c.translate(me.x, me.y); if (I.k === 'wound') { c.fillStyle = 'rgba(80,20,12,.42)'; c.beginPath(); c.arc(0, 0, me.r * 1.02, 0, TAU); c.fill(); c.strokeStyle = 'rgba(150,50,35,.9)'; c.lineWidth = me.r * 0.35; c.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * TAU, rr = me.r * (1.05 + 0.12 * sin(i * 2.3 + t * 2)); c.lineTo(cos(a) * rr, sin(a) * rr); } c.stroke(); }
       c.restore(); if (I.k === 'prey') { const q = d.things.find((x) => x.id === I.id); if (q) { c.save(); c.globalAlpha = 0.62 - 0.3 * (q.dig ?? 0); this.thing(q, d); c.restore(); } } return; }
-    for (const q of d.things) { if (q.k !== 'prey' || q.hp <= 0 || q.r <= me.r * d.gulp || q.r >= me.r * 3.6 || hypot(q.x - me.x, q.y - me.y) > 520) continue; const p = d.mouthOf(q), pu = 0.6 + 0.4 * sin(t * 4 + q.id); c.strokeStyle = `rgba(255,228,150,${0.55 * pu})`; c.lineWidth = this.lk * 2; c.beginPath(); c.arc(p.x, p.y, me.r * 0.55, 0, TAU); c.stroke(); }
-    if (d.latchT > 0) { c.strokeStyle = 'rgba(255,236,170,.95)'; c.lineWidth = this.lk * 3; c.beginPath(); c.arc(me.x, me.y, me.r * 1.3, -PI / 2, -PI / 2 + TAU * min(1, d.latchT / 0.4)); c.stroke(); }
+    /* Dec 26 2026: every way in (a Paramecium's mouth gold; a hunter's soft rear red: the risky one) is ringed, bigger and brighter as you come near */
+    for (const q of d.things) { if (!d.canEnter(q) || hypot(q.x - me.x, q.y - me.y) > 620) continue; const p = d.wayIn(q), pu = 0.6 + 0.4 * sin(t * 4 + q.id), hot = q.k !== 'prey', nr = min(1, max(0, 1 - (hypot(p.x - me.x, p.y - me.y) - me.r) / 300));
+      c.strokeStyle = hot ? `rgba(255,120,90,${(0.5 + 0.4 * nr) * pu})` : `rgba(255,228,150,${(0.55 + 0.35 * nr) * pu})`; c.lineWidth = this.lk * (2 + 2 * nr); c.beginPath(); c.arc(p.x, p.y, me.r * (0.55 + 0.25 * nr), 0, TAU); c.stroke();
+      if (nr > 0.2) { c.setLineDash([this.lk * 5, this.lk * 6]); c.lineDashOffset = -t * 30; c.beginPath(); c.arc(p.x, p.y, me.r * (0.95 + 0.15 * pu), 0, TAU); c.stroke(); c.setLineDash([]); } }
+    if (d.latchT > 0) { c.strokeStyle = 'rgba(255,236,170,.95)'; c.lineWidth = this.lk * 3; c.beginPath(); c.arc(me.x, me.y, me.r * 1.3, -PI / 2, -PI / 2 + TAU * min(1, d.latchT / 0.08)); c.stroke(); }
   }
   /** Round 48: the giant, over everything (screen space): huge, dark, a little out of focus above the focal plane; the water rushing into its mouth;
    *  the dark it brings. And slow motion: the colour drains and the edges close in. */
@@ -1473,14 +1476,21 @@ export class DeepView {
   sayStale: (() => boolean) | null = null;
   tell(s: string, t = 4, o: { k?: string; news?: boolean; must?: boolean; now?: boolean; lit?: 'count' | 'bar' | 'colony'; stale?: () => boolean } = {}) { if (o.lit) this.litBy.set(s, o.lit); if (o.stale?.()) return; /* round 77: out of date before it is said */ const k = o.k ?? s, now = this.clock; if (!o.news && this.said.has(k)) return; const gap = now - this.lastSay;
     /* round 59: a big moment's one line (o.now) is said at once, over whatever was being said: the stage's clock nearly stops under a moment */
-    /* round 76 ("once a line starts, a new one must not fire over it"): it waits while the caption on screen is still up or the narrator is still talking, as well as for the gap */ if (!o.now && (gap < (o.must ? DeepView.MUST_GAP : DeepView.GAP) || this.sayT > 0 || this.busy())) { this.waited++; if (!this.wait || o.must) this.wait = { s, t, k, at: now, must: o.must, stale: o.stale }; return; } this.said.add(k); this.wait = null; this.lastSay = now; this.told++;
+    /* round 76 ("once a line starts, a new one must not fire over it"): it waits while the caption on screen is still up or the narrator is still talking, as well as for the gap */ if (!o.now && (gap < (o.must ? DeepView.MUST_GAP : DeepView.GAP) || this.sayT > 0 || this.busy())) { this.waited++; if (DeepView.aside(o.k)) { if (!this.asideW) this.asideW = { s, t, k, at: now }; return; } if (!this.wait || (o.must && !this.wait.must)) this.wait ={ s, t, k, at: now, must: o.must, stale: o.stale }; return; } this.said.add(k); this.wait = null; this.lastSay = now; this.told++;
     if (!o.now && (this.split > 0 || (this.grew && this.grew.at < 0))) { this.held = [s, t, o.stale]; return; } /* Dec 23 2026: a moment's own line (o.now) is never held back */ this.say = s; this.sayStale = o.stale ?? null; this.sayT = max(t, 1 + s.split(' ').length / 2.6) /* round 70: a subtitle stays up as long as the narrator takes to say it (about 2.6 words a second); a 29-word line had 4 s */; /* round 47: read aloud, for everyone (not by the hidden warm-up copy) */ if (!this.quiet) readAloud(s); }
   /** Round 58: the line that waited for the gap, said once the gap is past (within 8 s), and the run's memory cleared for a new cell. */
   /** Round 76: the narrator is still saying something (never for the hidden warm-up copy, which says nothing). */
   private busy() { return !this.quiet && talking(); }
   /** Round 76: how many lines have waited for another to end (the test hook reads it). */
   waited = 0;
-  private sayOn(d: Deep) { if (d !== this.sayD) { this.sayD = d; this.said.clear(); this.wait = null; this.lastSay = -99; } const w = this.wait; if (!w) return; if (this.clock - w.at > (w.must ? 16 : 8)) { this.wait = null; return; } if (this.sayT <= 0 && !this.busy() && this.clock - this.lastSay >= (w.must ? DeepView.MUST_GAP : DeepView.GAP)) { this.wait = null; this.tell(w.s, w.t, { k: w.k, news: true, must: w.must, stale: w.stale }); } }
+  /** Dec 26 2026 (Collins: "lines for the things around you overriding core narrative" at the start): a line about what swims near (meet-, shadow-) is an aside.
+   *  Asked while the narrator talks, it never takes the waiting slot from the story's own line (it was 'must', and a must took the slot): it waits apart, is said
+   *  only once the narrator is free and nothing else waits, and is dropped after 20 s. */
+  static aside = (k?: string) => !!k && /^(meet-|shadow-)/.test(k);
+  private asideW: { s: string; t: number; k: string; at: number } | null = null;
+  private sayOn(d: Deep) { if (d !== this.sayD) { this.sayD = d; this.said.clear(); this.wait = null; this.asideW = null; this.lastSay = -99; }
+    { const a = this.asideW; if (a && this.clock - a.at > 20) this.asideW = null; else if (a && !this.wait && this.sayT <= 0 && !this.busy() && this.clock - this.lastSay >= DeepView.GAP) { this.asideW = null; this.tell(a.s, a.t, { k: a.k, news: true }); return; } }
+    const w = this.wait; if (!w) return; if (this.clock - w.at > (w.must ? 16 : 8)) { this.wait = null; return; } if (this.sayT <= 0 && !this.busy() && this.clock - this.lastSay >= (w.must ? DeepView.MUST_GAP : DeepView.GAP)) { this.wait = null; this.tell(w.s, w.t, { k: w.k, news: true, must: w.must, stale: w.stale }); } }
   /** Round 47: a hidden copy drawn only to warm the graphics card (main.ts) reads nothing aloud. */
   quiet = false;
   tip(d: Deep) {

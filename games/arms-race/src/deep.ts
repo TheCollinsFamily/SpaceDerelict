@@ -102,6 +102,21 @@ export const ORGS: OrgDef[] = [
   { key: 'mito', short: 'Swim and dash faster', name: 'Mitochondria', one: 'mitochondria', color: '#d9a8ff', how: 'eaten', job: 'Mitochondria burn food with oxygen to make the cell\'s energy.', does: ['Energy: you swim and dash.', 'Two of them: faster, and your breath comes back sooner.', 'Three: faster still.'], science: 'They were purple bacteria once, swallowed and not digested. They still have their own ring of DNA and still divide on their own, like the bacteria they were: a cell does not build a new one, it lets one split.' },
   { key: 'chloro', short: 'Food from sunlight', name: 'Chloroplasts', one: 'chloroplasts', color: '#5be08a', how: 'eaten', need: 'wall', job: 'Chloroplasts catch sunlight and turn it into food.', does: ['You feed on light.', 'More of them: more food from light.', 'A cell full of them: even more.'], science: 'A cell swallowed a blue-green bacterium and did not digest it: every plant and seaweed comes from that meal. Plants keep theirs in walled cells; in this game the wall is the way in, though a few soft cells (Euglena) and even animals (corals, the worm Convoluta) keep chloroplasts or algae too.' },
 ];
+/** Dec 26 2026: how each built organelle is found (shown where it cannot be grown yet), and what the narrator says when it is: what it is, told as it happens. */
+export const FIND = {
+  er: 'the cell finds it the first time it is hurt or stung',
+  perox: 'the cell finds them after it eats three fat droplets',
+  centri: 'the cell finds them in the first Paramecium it eats',
+  golgi: 'the cell finds it the first time it is too full to eat',
+  lyso: 'the cell finds them the first time it dissolves a meal from inside',
+} as const;
+export const FOUND_LINE: Record<keyof typeof FIND, string> = {
+  er: 'Hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum. It mends, and it breaks down poisons. At the next division, it can grow.',
+  perox: 'All that fat. Small bags appear to burn it, and to break down the poison burning makes: peroxisomes. At the next division, they can grow.',
+  centri: 'Inside the Paramecium were thousands of tiny bundles of tubes, the roots of its cilia: centrioles. The cell has the plan for them now, and cilia grow from them.',
+  golgi: 'Too full to eat. The cell begins to stack flat sacs of membrane to pack and ship what it makes: a Golgi body. At the next division, it can grow.',
+  lyso: 'Dissolved from inside. Bags of digesting juice bud off: lysosomes. With them, every meal breaks down faster.',
+};
 export const ORG = Object.fromEntries(ORGS.map((o) => [o.key, o])) as Record<Org, OrgDef>;
 /** Building stuff to reach each level (level 1 of a built one is building it). */
 export const ORG_COST = [0, 2, 3, 4];
@@ -188,7 +203,7 @@ export interface Cell { x: number; y: number; vx: number; vy: number; a: number;
 export type DeepEv = { k: 'eat'; x: number; y: number; kind: Kind; r: number; c: number } | { k: 'hurt'; x: number; y: number } | { k: 'divide'; stage: Stage; n: number } | { k: 'guest'; g: Guest } | { k: 'merge' } | { k: 'colony' } | { k: 'fuse' } | { k: 'burst' } | { k: 'dying'; x: number; y: number; r: number; a: number } | { k: 'tricho'; x: number; y: number; a: number } | { k: 'clamp'; x: number; y: number } | { k: 'melt'; x: number; y: number; r: number; kind: Kind } | { k: 'kill'; x: number; y: number; r: number; a?: number } | { k: 'shake'; n: number } | { k: 'steal'; x: number; y: number; mine: boolean } | { k: 'dart'; x: number; y: number; to: { x: number; y: number } } | { k: 'purple'; n: number } | { k: 'gene'; part: DeepPart; lv: number; from: Kind; n: number }
   /* round 58 */ | { k: 'nochloro'; x: number; y: number } | { k: 'chlorolost' } | { k: 'opened'; colony: boolean; cells: number } | { k: 'built'; o: Org; lv: number } | { k: 'ciliagenes' }
   /* round 59 */ | { k: 'nearmiss' } | { k: 'loose'; x: number; y: number } | { k: 'rejoin'; x: number; y: number } | { k: 'lostcell'; x: number; y: number; a: number } | { k: 'ciliagot'; whip: boolean }
-  /* round 42 */ | { k: 'full'; x: number; y: number } | { k: 'digested'; id: number; kind: Kind; first: boolean } | { k: 'vacuole'; id: number; kind: Kind; first: boolean } | { k: 'loom'; x: number; y: number; r: number } | { k: 'grown'; r: number; was: number; fits: Kind[] } /* round 47 */ | { k: 'copy'; x: number; y: number } /* round 48 */ | { k: 'latch'; x: number; y: number; on: 'wound' | 'prey' } | { k: 'unlatch'; full: boolean } | { k: 'close'; x: number; y: number } | { k: 'giant'; x: number; y: number } | { k: 'gulped'; x: number; y: number } | { k: 'carcass'; x: number; y: number } | { k: 'shadow'; x: number; y: number; r: number; n: number; boss: boolean; behind: boolean; name?: string } | { k: 'surface'; x: number; y: number; r: number } | { k: 'pinch'; boss: boolean } | { k: 'made'; boss: boolean } | { k: 'revenge'; x: number; y: number; r: number; boss: boolean } | { k: 'torn'; x: number; y: number; a: number; r: number } | { k: 'escaped' } /* round 54 */ | { k: 'outgrow'; x: number; y: number } | { k: 'nibbled' } | { k: 'feast' } | { k: 'colshake'; n: number; first: boolean } | { k: 'scatgulp'; x: number; y: number; n: number } | { k: 'neckstuck'; x: number; y: number } | { k: 'neckbite'; x: number; y: number } | { k: 'thrash'; x: number; y: number; n: number } | { k: 'torefree'; x: number; y: number } | { k: 'vortex'; x: number; y: number; first: boolean } | { k: 'closecall'; x: number; y: number } | { k: 'dizzy'; x: number; y: number } | { k: 'bossgone'; cost: number; back: boolean } | { k: 'rematch'; x: number; y: number } | { k: 'weak'; x: number; y: number } | { k: 'trophy'; dna: number } | { k: 'lastpip'; x: number; y: number } | { k: 'pipsafe' } /* round 53 */ | { k: 'meet'; kind: Kind } | { k: 'neckwind'; x: number; y: number } | { k: 'neck'; x: number; y: number } | { k: 'sting'; x: number; y: number } /* round 52 */ | { k: 'lap' } | { k: 'lapEnd'; n: number } | { k: 'scar' };
+  /* round 42 */ | { k: 'full'; x: number; y: number } | { k: 'found'; o: Org } | { k: 'digested'; id: number; kind: Kind; first: boolean } | { k: 'vacuole'; id: number; kind: Kind; first: boolean } | { k: 'loom'; x: number; y: number; r: number } | { k: 'grown'; r: number; was: number; fits: Kind[] } /* round 47 */ | { k: 'copy'; x: number; y: number } /* round 48 */ | { k: 'latch'; x: number; y: number; on: 'wound' | 'prey' | 'hunter' } | { k: 'thrown'; x: number; y: number } | { k: 'unlatch'; full: boolean } | { k: 'close'; x: number; y: number } | { k: 'giant'; x: number; y: number } | { k: 'gulped'; x: number; y: number } | { k: 'carcass'; x: number; y: number } | { k: 'shadow'; x: number; y: number; r: number; n: number; boss: boolean; behind: boolean; name?: string } | { k: 'surface'; x: number; y: number; r: number } | { k: 'pinch'; boss: boolean } | { k: 'made'; boss: boolean } | { k: 'revenge'; x: number; y: number; r: number; boss: boolean } | { k: 'torn'; x: number; y: number; a: number; r: number } | { k: 'escaped' } /* round 54 */ | { k: 'outgrow'; x: number; y: number } | { k: 'nibbled' } | { k: 'feast' } | { k: 'colshake'; n: number; first: boolean } | { k: 'scatgulp'; x: number; y: number; n: number } | { k: 'neckstuck'; x: number; y: number } | { k: 'neckbite'; x: number; y: number } | { k: 'thrash'; x: number; y: number; n: number } | { k: 'torefree'; x: number; y: number } | { k: 'vortex'; x: number; y: number; first: boolean } | { k: 'closecall'; x: number; y: number } | { k: 'dizzy'; x: number; y: number } | { k: 'bossgone'; cost: number; back: boolean } | { k: 'rematch'; x: number; y: number } | { k: 'weak'; x: number; y: number } | { k: 'trophy'; dna: number } | { k: 'lastpip'; x: number; y: number } | { k: 'pipsafe' } /* round 53 */ | { k: 'meet'; kind: Kind } | { k: 'neckwind'; x: number; y: number } | { k: 'neck'; x: number; y: number } | { k: 'sting'; x: number; y: number } /* round 52 */ | { k: 'lap' } | { k: 'lapEnd'; n: number } | { k: 'scar' };
 /** Round 42 (Collins: "the biology should be something you feel while playing: the swallow, the meal bags breaking down"). In the cell a
  *  swallowed meal is not food yet: it sits in a food vacuole (a bag of your membrane) and only what has been digested feeds you and grows you.
  *  v: its food; left: food not yet digested; T: seconds to digest all of it; age: seconds since anything joined it; n: how many bits it holds. */
@@ -297,6 +312,7 @@ export class Deep {
   cost(o: Org) { const l = this.olv(o); return l >= 3 ? 0 : ORG_COST[l + 1]; }
   /** Can its next level be had now, and if not, why (in a few words). */
   can(o: Org): { ok: boolean; why: string } { const D = ORG[o], l = this.olv(o); if (l >= 3) return { ok: false, why: 'As far as it goes' };
+    if (D.how === 'built' && l === 0 && !this.found.has(o)) return { ok: false, why: 'Not found yet: ' + FIND[o as keyof typeof FIND] };
     if (D.need === 'wall' && !this.has.has('shell')) return { ok: false, why: 'Needs a cell wall' };
     if (D.need && D.need !== 'wall' && this.olv(D.need) < 1) return { ok: false, why: `Needs ${ORG[D.need].one} first` };
     if (l === 0 && D.how === 'eaten') return { ok: false, why: o === 'chloro' ? 'Swallow a blue-green bacterium' : 'Swallow a purple bacterium' };
@@ -398,6 +414,12 @@ export class Deep {
   get zoom() { /* round 52: pulled out over the victory lap */ if (this.lapT > 0) return this.slowT > 0 ? 1 : 0.85 /* the camera already backs off as you grow; a little more, so you still see yourself swell */; if (this.bigT > 0) return 0.7 /* round 55: you outgrew a pack: the camera pulls back so you see how big you are now */; const g = this.giant; if (g && hypot(g.x - this.me.x, g.y - this.me.y) < g.L * 0.5 + 2300) return 0.42; return this.slowT > 0 ? 1.2 : 1; }
   woundAt(c: Carcass, w: Wound) { const ca = cos(c.a), sa = sin(c.a), lx = w.u * c.L, ly = w.v * c.L; return { x: c.x + lx * ca - ly * sa, y: c.y + lx * sa + ly * ca }; }
   /** A Paramecium's mouth, in the water; depth: how far in from its edge (0 at the edge, 1 at its middle). */
+  /** Dec 26 2026 (Collins: "the thing you can try to get inside and eat never works, it needs to essentially latch when you hit the right location, and there
+   *  should be more things like this ... especially on predator species where you get that high risk high reward"): what can be got inside. A Paramecium by
+   *  its mouth (its oral groove); a big hunter (a Didinium or its kin, an amoeba) from behind, at the soft end away from its mouth, and it fights to throw you out. */
+  canEnter(t: Thing) { const me = this.me; if (t.hp <= 0 || t.boss || t.ally || t.r <= me.r * this.gulp) return false; return t.k === 'prey' ? t.r < me.r * 3.6 : (t.k === 'didi' || t.k === 'amoeba') && t.r < me.r * 4.2; }
+  /** The way in: the mouth of a Paramecium, the rear of a hunter (depth: how far in, 0 at the skin). */
+  wayIn(t: Thing, depth = 0) { if (t.k === 'prey') return this.mouthOf(t, depth); const d = t.r * (0.95 - 0.5 * depth); return { x: t.x - cos(t.a) * d, y: t.y - sin(t.a) * d }; }
   mouthOf(t: Thing, depth = 0) { const lx = MOUTH.u * t.r, ly = MOUTH.v * t.r * (1 - depth), ca = cos(t.a), sa = sin(t.a); return { x: t.x + lx * ca - ly * sa, y: t.y + lx * sa + ly * ca }; }
   /** A near miss: the world slows for a moment (no more often than every 5 s). */
   /** Round 50 (the Spore payoff: the thing that scared you becomes your food), rebuilt in round 51. Partway into each of the four divisions
@@ -471,7 +493,7 @@ export class Deep {
   torn(t: Thing) { const me = this.me; this.splitT = 0; this.scar = true; me.got = min(me.got, this.need * 0.4); this.copy = false; t.sated = 0; t.stun = 0.35;
     this.evs.push({ k: 'torn', x: me.x, y: me.y, a: atan2(t.y - me.y, t.x - me.x), r: me.r }); this.slowCool = 0; this.close(1.2); }
   /** A bite on a big hunter's back: yours, or your daughter's. */
-  bite(t: Thing, ally: boolean) { const h = this.has, me = this.me; t.bit = (t.bit ?? 0) + DIDI.chomp * (ally ? 0.8 : (1 + (h.has('pseudo') ? 0.35 : 0) + (h.has('mouth') ? 0.25 : 0)) * (me.r >= t.r ? 1.4 : 1)) * (t.boss ? 0.07 : 1) /* round 54: the boss takes a real fight, about two of its vortex rounds (0.45 when it ran from you) */; t.ow = 0; t.stun = 0.28;
+  bite(t: Thing, ally: boolean) { const h = this.has, me = this.me; if (!ally && this.inside?.k === 'prey' && this.inside.id === t.id) return; /* Dec 26 2026: inside it, the cell dissolves it (deep.ts within), it does not also bite its back */ t.bit = (t.bit ?? 0) + DIDI.chomp * (ally ? 0.8 : (1 + (h.has('pseudo') ? 0.35 : 0) + (h.has('mouth') ? 0.25 : 0)) * (me.r >= t.r ? 1.4 : 1)) * (t.boss ? 0.07 : 1) /* round 54: the boss takes a real fight, about two of its vortex rounds (0.45 when it ran from you) */; t.ow = 0; t.stun = 0.28;
     this.evs.push({ k: 'steal', x: t.x, y: t.y, mine: !ally }); if (t.bit >= 1) this.kill(t); }
   close(len = 0.9) { if (this.time < this.slowCool || this.dying > 0 || this.ending) return; this.slowT = len; this.slowCool = this.time + 5; this.evs.push({ k: 'close', x: this.me.x, y: this.me.y }); }
   /** The carcass: one comes into reach some way off, its scavengers kept on it, two big hunters on patrol round it; gone once far behind you or eaten out. */
@@ -494,10 +516,12 @@ export class Deep {
     const me = this.me, c = this.carcass; if (this.inside) { this.within(dt, inp, want); return; } if (this.stage !== 1 || me.clamp || this.dying > 0) return;
     let hx = 0, hy = 0, wi = -1, prey: Thing | null = null;
     if (c) for (let i = 0; i < c.wounds.length; i++) { const w = c.wounds[i]; if (w.food <= 0) continue; const p = this.woundAt(c, w); if (hypot(p.x - me.x, p.y - me.y) < me.r * 0.8 + 18) { hx = p.x; hy = p.y; wi = i; break; } }
-    if (wi < 0) for (const t of this.things) if (t.k === 'prey' && t.hp > 0 && t.r > me.r * this.gulp && t.r < me.r * 3.6) { const p = this.mouthOf(t); if (hypot(p.x - me.x, p.y - me.y) < me.r * 1.05 + 10) { hx = p.x; hy = p.y; prey = t; break; } }
-    if ((wi < 0 && !prey) || hypot(me.vx, me.vy) > 120) { this.latchT = max(0, this.latchT - dt * 2); return; }
-    this.latchT += dt; if (this.latchT < 0.4) return; this.latchT = 0; this.outT = 0;
-    this.inside = prey ? { k: 'prey', id: prey.id, t: 0, T: 2.6 + 1.3 * prey.r / me.r, r0: prey.r } : { k: 'wound', i: wi }; this.evs.push({ k: 'latch', x: hx, y: hy, on: prey ? 'prey' : 'wound' });
+    if (wi < 0) for (const t of this.things) if (this.canEnter(t)) { const p = this.wayIn(t); if (hypot(p.x - me.x, p.y - me.y) < me.r * 1.15 + 16) { hx = p.x; hy = p.y; prey = t; break; } }
+    /* Dec 26 2026: touching the way in is enough (it was: nearly still for 0.4 s at a mouth that swims away, and it never caught) */
+    if (wi < 0 && !prey) { this.latchT = 0; return; }
+    this.latchT += dt; if (this.latchT < 0.08) return; this.latchT = 0; this.outT = 0;
+    const hunter = !!prey && prey.k !== 'prey'; if (hunter) { prey!.stun = max(prey!.stun ?? 0, 0.4); }
+    this.inside = prey ? { k: 'prey', id: prey.id, t: 0, T: (hunter ? 3 : 2.6) + (hunter ? 1.2 : 1.3) * prey.r / me.r, r0: prey.r } : { k: 'wound', i: wi }; this.evs.push({ k: 'latch', x: hx, y: hy, on: hunter ? 'hunter' : prey ? 'prey' : 'wound' });
   }
   /** Inside: you feed straight from what you are in (no food vacuole: you are inside the food). A wound feeds you fast until it is empty;
    *  a Paramecium thrashes, carrying you, while you dissolve it from within, then it is yours whole, and its genes. You leave by swimming
@@ -505,7 +529,10 @@ export class Deep {
   within(dt: number, inp: DeepInput, want: number) {
     const me = this.me, I = this.inside!; let x = me.x, y = me.y, gone = false, full = false;
     if (I.k === 'wound') { const c = this.carcass, w = c?.wounds[I.i]; if (!c || !w || w.food <= 0) { gone = true; full = true; } else { const p = this.woundAt(c, w); x = p.x; y = p.y; const q = min(w.food, this.need * 0.16 * dt); w.food -= q; this.feed(q * 1.2, true); this.dna += q * 0.25; } }
-    else { const t = this.things.find((q) => q.id === I.id && q.hp > 0); if (!t) gone = true; else { I.t += dt; t.dig = I.t / I.T; t.r = I.r0 * (1 - 0.35 * t.dig); /* it thrashes, carrying you */ t.a += sin(this.time * 6.3 + t.id) * dt * 3.2; t.vx += cos(t.a) * 420 * dt; t.vy += sin(t.a) * 420 * dt; const p = this.mouthOf(t, 0.9); x = p.x; y = p.y; if (I.t >= I.T) { this.inside = null; me.x = t.x; me.y = t.y; this.melt(t); this.evs.push({ k: 'unlatch', full: true }); return; } } }
+    else { const t = this.things.find((q) => q.id === I.id && q.hp > 0); if (!t) gone = true; else { I.t += dt; t.dig = I.t / I.T; t.r = I.r0 * (1 - 0.35 * t.dig); /* it thrashes, carrying you */ t.a += sin(this.time * 6.3 + t.id) * dt * 3.2; t.vx += cos(t.a) * 420 * dt; t.vy += sin(t.a) * 420 * dt; const p = this.wayIn(t, 0.9); x = p.x; y = p.y;
+        /* a hunter fights it: it whips round and, about once in five seconds, throws you out beside its mouth (the risk; the reward is a whole hunter, and its genes) */
+        if (t.k !== 'prey') { t.a += sin(this.time * 9 + t.id) * dt * 4; if (I.t > 0.6 && random() < dt * 0.2) { this.inside = null; const a = t.a + (random() < 0.5 ? 1 : -1) * 1.2; me.x = t.x + cos(a) * (t.r + me.r); me.y = t.y + sin(a) * (t.r + me.r); me.vx = cos(a) * 260; me.vy = sin(a) * 260; t.stun = 0; this.evs.push({ k: 'thrown', x: me.x, y: me.y }); this.evs.push({ k: 'unlatch', full: false }); return; } }
+        if (I.t >= I.T) { this.inside = null; me.x = t.x; me.y = t.y; this.melt(t); this.evs.push({ k: 'unlatch', full: true }); return; } } }
     if (gone) { this.inside = null; this.evs.push({ k: 'unlatch', full }); return; }
     me.x += (x - me.x) * min(1, dt * 8); me.y += (y - me.y) * min(1, dt * 8); me.vx = me.vy = 0;
     this.outT = want > 0.6 ? this.outT + dt : 0; if (this.outT > 0.3 || inp.dash || me.hurt > 0.5) { const t = I.k === 'prey' ? this.things.find((q) => q.id === I.id) : undefined; this.inside = null; let a = want > 0.05 ? atan2(inp.dy, inp.dx) : me.a;
@@ -527,7 +554,20 @@ export class Deep {
   }
   /** Round 45: seconds left of your burst, the world holding still; 0 while you live. */
   dying = 0;
-  step(dt: number, inp: DeepInput) {
+  /** Dec 26 2026 (Collins: "once you reach the cell stage you start with some in a lot of your organelles ... you need to unlock any that are not just innate to any
+   *  cell at that stage, and finding them, unlocking them would do a lot to help learn about them"): the nucleus and ribosomes are innate; every organelle the cell
+   *  builds is FOUND first, in the water, the first time the cell lives through what it is for (FIND), and only then can it be grown at a division. */
+  found = new Set<Org>(['nucleus', 'ribo']); private fatN = 0;
+  step(dt: number, inp: DeepInput) { const n0 = this.evs.length; this.step0(dt, inp); if (this.stage === 1) for (let i = n0; i < this.evs.length; i++) this.discover(this.evs[i]); }
+  private discover(e: DeepEv) {
+    const got = (o: Org) => { if (this.found.has(o)) return; this.found.add(o); this.evs.push({ k: 'found', o }); };
+    if (e.k === 'hurt' || e.k === 'sting') got('er');
+    else if (e.k === 'eat' && e.kind === 'fat' && ++this.fatN >= 3) got('perox');
+    if ((e.k === 'eat' || e.k === 'melt') && e.kind === 'prey') got('centri');
+    if (e.k === 'full') got('golgi');
+    if (e.k === 'melt') got('lyso');
+  }
+  private step0(dt: number, inp: DeepInput) {
     if (this.dying > 0) { this.dying -= dt; if (this.dying <= 0) { this.dying = 0; this.respawn(); } return; }
     if (this.fit || this.done) return; /* round 48: slow motion: a quarter speed, easing back over its last quarter second */ if (this.slowT > 0) { this.slowT = max(0, this.slowT - dt); dt *= this.slowT > 0.25 ? 0.25 : 0.25 + 3 * (0.25 - this.slowT); } this.time += dt; const me = this.me, h = this.has;
     if (this.ending > 0) { this.ending += dt; me.vx *= 0.95; me.vy *= 0.95; if (this.ending > 5.5) { if (this.stage === 0 && this.only !== 0) { this.enter(1); this.evs.push({ k: 'divide', stage: 1, n: 0 }); } else this.done = true; } return; }

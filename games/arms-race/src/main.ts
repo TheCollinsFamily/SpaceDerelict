@@ -20,7 +20,7 @@ import { Editor, size } from './editor';
 import * as au from './audio';
 import { pad, point, poll, touchFirst } from './pad';
 import { ACTIONS, Action, bind, keys, label, reset } from './keys';
-import { CELL_TO, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, ROAD_GIFT, onRoad, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE, whyShort } from './deep';
+import { CELL_TO, FOUND_LINE, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, ROAD_GIFT, onRoad, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE, whyShort } from './deep';
 import { CELL_ART, DeepView, rewind, SPLIT, orgIcon, popFx } from './deepdraw';
 import { STRAINS, STRAIN, WATERS, newCellMeta, isOpen, progress, countDeed, nextStrain, startRun, endRun, mmss, AIMS, wildOpen, wildProgress, openWilds, type CellDeedKey, type StrainKey } from './cellrun';
 import { WILDS, WILD, WILD_TO, choose as wildChoose, draft as wildDraft, type WildKey } from './wild';
@@ -522,75 +522,78 @@ function deepHappen(e: DeepEv) {
   switch (e.k) {
     /* round 138: the wild organelles act (src/wild.ts), each once told what it did, the first time */
     case 'wild' as any: break;
-    case 'lash' as any: sfx.ping(1); if (!d1('lash')) say('Your thread has tied it! It cannot reach you while it is held.', 3, { k: 'lash' }); break;
-    case 'flash' as any: sfx.ping(0); if ((e as any).n && !d1('flash')) say('Blinded! Get round behind it while it cannot see.', 3, { k: 'flash' }); break;
-    case 'slime' as any: sfx.dodge(); if (!d1('slime')) say('Slime all round you: whatever is caught in it slows to a crawl and cannot bite.', 3, { k: 'slime' }); break;
-    case 'plate' as any: sfx.snap(); if (!d1('plate')) say(`A chalk plate took the bite and broke off. ${(e as any).n} left; they grow back.`, 3, { k: 'plate' }); break;
+    /* Dec 26 2026: an organelle found in the water (deep.ts FIND): what it is, told as it happens; it can be grown from the next division */
+    case 'thrown': sfx.dodge(); say('Thrown out, right beside its mouth.', 2.5, { k: 'thrown' }); break;
+    case 'found': sfx.find(); say(FOUND_LINE[e.o as keyof typeof FOUND_LINE], 5, { k: 'found-' + e.o, must: true }); break;
+    case 'lash' as any: sfx.ping(1); if (!d1('lash')) say('The thread has caught it. Held off at the thread\'s length, the hunter cannot reach the cell.', 3, { k: 'lash' }); break;
+    case 'flash' as any: sfx.ping(0); if ((e as any).n && !d1('flash')) say('A flash of light, and the hunter is blinded. For a few seconds it hunts nothing at all.', 3, { k: 'flash' }); break;
+    case 'slime' as any: sfx.dodge(); if (!d1('slime')) say('Slime spreads round the cell. Whatever swims into it slows to a crawl, its mouth gummed shut.', 3, { k: 'slime' }); break;
+    case 'plate' as any: sfx.snap(); if (!d1('plate')) say(`A chalk plate takes the bite and breaks away. ${(e as any).n} left; they grow back.`, 3, { k: 'plate' }); break;
     case 'plateback' as any: sfx.find(); break;
-    case 'snap' as any: sfx.dash(); if (!d1('snap')) say('Your spring band snapped you clear. It needs a few seconds to stretch again.', 3, { k: 'snap' }); break;
-    case 'kill': sfx.eat(5); if (trophyNow) { trophyNow = false; break; } say('You got behind a hunter and ate it. Its insides spill out: eat them.', 3, { k: 'kill' }); break;
+    case 'snap' as any: sfx.dash(); if (!d1('snap')) say('The spring band snaps, and the cell is flung clear. It takes a few seconds to stretch again.', 3, { k: 'snap' }); break;
+    case 'kill': sfx.eat(5); if (trophyNow) { trophyNow = false; break; } say('Caught from behind, the hunter is eaten. Its insides spill into the water, a feast for whatever gets there first.', 3, { k: 'kill' }); break;
     case 'eat': if (Math.random() < 0.35) sfx.eat(Math.floor(Math.random() * 6)); break;
-    case 'hurt': sfx.hurt(); break; case 'shake': sfx.dash(); say('Shook off a parasite: a dash does it.', 2, { k: 'shake' }); break;
-    case 'dying': sfx.die(); say('Your skin burst! A copy of you drifts on, far from here, with half of what it had.', 5, { k: 'dying', news: true, must: true }); break;
+    case 'hurt': sfx.hurt(); break; case 'shake': sfx.dash(); say('A sudden dash, and the parasite is shaken loose.', 2, { k: 'shake' }); break;
+    case 'dying': sfx.die(); say('The membrane bursts. Far from here, a copy of this cell drifts on, with half of what it had.', 5, { k: 'dying', news: true, must: true }); break;
     case 'divide': sfx.grow(); if (e.n > 0 && !deepAuto) dview!.split = SPLIT; if (e.stage === 1 && e.n === 0) { deepShow(`<h2>The first mitochondrion</h2><p class="lead">Every complex cell since, yours included, carries its children. Lynn Margulis argued for it for years against nearly everyone, and was right.</p><p class="lead">Next: the cell, 1,800 million years ago.</p><nav><button id="dg-on" class="main">Go on</button></nav>`, (el) => { (el.querySelector('#dg-on') as HTMLButtonElement).onclick = () => { au.sfx.ui(); deepHide(); }; }); } break;
     /* round 58: the way out opens when the colony is big enough (or, alone, at the last division) */
-    case 'opened': if (e.colony && !deepAuto) { v.beatGo('colony', { go: () => { sfx.colony(); say(`A colony of ${e.cells}! A cell of your own kind is coming. Find it and join it: the first sex.`, 5, { k: 'opened', must: true, now: true, lit: 'colony' }); } }); break; } sfx.open(); say(e.colony ? `A colony of ${e.cells}! A cell of your own kind is coming. Find it and join it: the first sex.` : 'Even alone, your line is ready. A cell of your own kind is coming: find it and join it.', 5, { k: 'opened', must: true }); break;
+    case 'opened': if (e.colony && !deepAuto) { v.beatGo('colony', { go: () => { sfx.colony(); say(`A colony of ${e.cells}! A cell of your own kind is coming. Find it and join it: the first sex.`, 5, { k: 'opened', must: true, now: true, lit: 'colony' }); } }); break; } sfx.open(); say(e.colony ? `A colony of ${e.cells}. And somewhere near, a cell of the same kind is drifting closer. If the two meet and join, it will be the first sex.` : 'Even alone, the line is ready. Somewhere near, a cell of the same kind is drifting closer. If the two meet and join, it will be the first sex.', 5, { k: 'opened', must: true }); break;
     case 'purple': if (e.n === 1) /* round 75 (R62b, the critic: the counter's "1 of 3" against the banner's "2 to go"): the counter's own words, and the counter lit */ say(`Purple bacteria eaten: ${e.n} of ${PURPLES}.`, 3, { k: 'purple', lit: 'count', stale: () => !deep || deep.purples !== e.n /* round 77 */ }); break;
     case 'gene': sfx.part(); break;
     case 'built': break;
     /* round 59: endosymbiosis is a moment, not a card (DeepView.beat 'sym') */ case 'guest': { const g = e.g, line = { mito: deep && deep.olv('mito') === 1 ? ORG_FILM.mito : 'Another bacterium survives inside: one more mitochondrion.', chloro: 'Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.', spiro: 'A spiral bacterium clings on, wriggling at the cell\'s edge.' }[g]; if (deepAuto) { sfx.part(); say(line, 4, { k: 'guest' + g }); break; } v.beatGo('sym', { g, go: () => { sfx.sym(); say(line, 4.5, { k: 'guest' + g, must: true, now: true }); } }); } break;
     /* round 59, the stakes: a colony cell knocked loose, taken back, or lost */
-    case 'loose': sfx.loose(); v.shake = Math.max(v.shake, 10); say('A bite tears one cell from the colony. Swim into her before she drifts away.', 4, { k: 'loose', must: true }); break;
+    case 'loose': sfx.loose(); v.shake = Math.max(v.shake, 10); say('A bite tears one cell from the colony. She drifts loose, and there is only a moment to take her back.', 4, { k: 'loose', must: true }); break;
     case 'rejoin': sfx.rejoin(); if (deep) v.payoff(deep.me); break;
     case 'lostcell': sfx.lost(); say('She drifts off into the dark. The colony is one cell smaller.', 4, { k: 'lostcell', must: true }); break;
     /* round 59: cilia, after the whip: a moment */ case 'ciliagot': if (deepAuto) break; v.beatGo('cilia', { whip: e.whip, go: () => { sfx.cilia(); say('Cilia: thousands of tiny oars. Now the cell can turn on the spot.', 4, { k: 'ciliagot', must: true, now: true }); } }); break;
     /* round 58 (Collins: "chloroplast upgrade should only happen when you have cell walls") */
-    case 'nochloro': say('That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, you digest it.', 4.5, { k: 'nochloro', must: true }); break;
-    case 'chlorolost': say('Without your wall, your chloroplasts could not stay.', 3.5, { k: 'chlorolost' }); break;
+    case 'nochloro': say('That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, the cell digests it.', 4.5, { k: 'nochloro', must: true }); break;
+    case 'chlorolost': say('Without a wall, the chloroplasts could not stay.', 3.5, { k: 'chlorolost' }); break;
     /* round 58 (Collins: "it made me want cilia ... but no idea how to get them") */
-    case 'ciliagenes': sfx.find(); say('You have the genes for cilia! At your next division you can trade your whip for them.', 4.5, { k: 'ciliagenes', must: true }); break;
+    case 'ciliagenes': sfx.find(); say('The genes for cilia are in the cell now. At the next division, the whip could give way to them.', 4.5, { k: 'ciliagenes', must: true }); break;
     case 'merge': if (deepAuto) { sfx.open(); say('The third one did not die. It lives inside you.', 5); break; } /* round 59: the first mitochondrion is a moment; first life's fade to the cell starts as it ends */ v.beatGo('sym', { g: 'mito', go: () => { sfx.sym(); say('The third one did not die. It lives inside you.', 5, { now: true }); }, end: () => { if (deep && deep.stage === 0) deep.ending = Math.max(deep.ending, 3.2); } }); break;
     case 'colony': sfx.open(); break; /* round 58: the colony grows on screen and on the division card; no line */
     /* Round 42: the science said at the moment you do it, once each, in a kid's words */
-    case 'vacuole': if (e.first && !dview?.beat) say('Swallowed whole, in a bag of your own membrane: a food vacuole. It is not food yet.', 4.5, { k: 'vacuole' }); break;
-    case 'digested': if (e.first) say('Digested. Only now does it feed you: watch the bar.', 4, { k: 'digested', lit: 'bar' }); break;
+    case 'vacuole': if (e.first && !dview?.beat) say('Swallowed whole, in a bag of the cell\'s own membrane: a food vacuole. It is not food yet.', 4.5, { k: 'vacuole' }); break;
+    case 'digested': if (e.first) say('Digested. Only now does it feed the cell.', 4, { k: 'digested', lit: 'bar' }); break;
     case 'full': break; /* round 58: the help line says it, once (deepdraw cue) */
-    case 'loom': say('Something big has noticed you.', 3, { k: 'loom' }); break;
+    case 'loom': say('Something big has noticed the cell.', 3, { k: 'loom' }); break;
     /* round 48 */ case 'carcass': say('A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.', 5, { k: 'carcass' }); break;
-    case 'latch': say(e.on === 'wound' ? 'Inside the wound. You feed from within, and nothing far off can see you. Swim out when something comes.' : 'In through its mouth. Now you digest it from the inside.', 5, { k: 'latch-' + e.on }); sfx.eat(3); break;
+    case 'latch': say(e.on === 'wound' ? 'Inside the wound, the cell feeds from within, hidden from anything far off.' : e.on === 'hunter' ? 'In through its soft back end. The hunter thrashes to throw the cell out, and if it does, its mouth is right there.' : 'In through its mouth. Now it is digested from the inside.', 5, { k: 'latch-' + e.on }); sfx.eat(3); break;
     case 'giant': say('Something enormous is coming.', 3, { k: 'giant', must: true }); break;
-    case 'gulped': say('Its mouth nearly had you.', 2.5, { k: 'gulped' }); break;
+    case 'gulped': say('Its mouth very nearly had the cell.', 2.5, { k: 'gulped' }); break;
     /* round 50: the hunter from below, the split under threat, and the payoff. Each division's riser is a different one: its name is news. */
-    case 'shadow': say(e.boss ? 'The biggest hunter in this water is rising, right under you: a Stentor!' : e.n > 1 ? `Two ${e.name ?? 'hunters'} are coming up, one on each side of you!` : e.behind ? `Something big is rising behind you: a ${e.name ?? 'hunter'}!` : `Something big is coming up from below you: a ${e.name ?? 'hunter'}!`, 3, { k: 'shadow-' + (e.name ?? '') + e.n, must: true }); break;
-    case 'pinch': say(e.boss ? 'Splitting, with the giant on you. Keep away from its mouth!' : 'You are splitting in two, and it is on you. Keep away from its mouth!', 2.5, { k: 'pinch' + e.boss, must: true }); break;
-    case 'made': say(e.boss ? 'Two of you against the giant. Bite it from behind!' : 'Now there are two of you, and it runs. Bite it from behind!', 3, { k: 'made' + e.boss, must: true }); break;
-    case 'torn': sfx.eat(3); say('It tore away your other half, and the food you stored. Eat, and split again.', 4, { k: 'torn', news: true, must: true }); break;
+    case 'shadow': say(e.boss ? 'The biggest hunter in this water is rising, right under the cell: a Stentor.' : e.n > 1 ? `Two ${e.name ?? 'hunters'} are coming up, one on each side.` : e.behind ? `Something big is rising behind the cell: a ${e.name ?? 'hunter'}.` : `Something big is coming up from below: a ${e.name ?? 'hunter'}.`, 3, { k: 'shadow-' + (e.name ?? '') + e.n, must: true }); break;
+    case 'pinch': say(e.boss ? 'The cell is splitting, with the giant right on it. Its mouth is very close.' : 'The cell is splitting in two, and the hunter is right on it. Its mouth is very close.', 2.5, { k: 'pinch' + e.boss, must: true }); break;
+    case 'made': say(e.boss ? 'Two cells now, against the giant, and from behind it is soft.' : 'Two cells now, and the hunter turns to run. From behind, it is soft.', 3, { k: 'made' + e.boss, must: true }); break;
+    case 'torn': sfx.eat(3); say('It tore away the other half, and all the food stored in it. Before the cell can split again, it has to eat.', 4, { k: 'torn', news: true, must: true }); break;
     case 'escaped': say('It got away this time.', 2.5, { k: 'escaped' }); break;
-    /* round 52 */ case 'lapEnd': say(e.n > 0 ? `You ate ${e.n} of them!` : 'They are gone.', 3, { k: 'lapEnd' }); break;
+    /* round 52 */ case 'lapEnd': say(e.n > 0 ? `${e.n} of them eaten.` : 'They are gone.', 3, { k: 'lapEnd' }); break;
     /* round 54: the turn-arounds, said once a run each */
-    case 'feast': setTimeout(() => dview?.tell('Lots of small food here! Eat it all to grow back fast.', 3.5, { k: 'feast' }), 2600); break;
-    case 'nibbled': sfx.alarm(); say(touchFirst() ? 'The Coleps are nibbling you! Tap to dash. It shakes them off.' : 'The Coleps are nibbling you! Click to dash. It shakes them off.', 4, { k: 'nibbled', must: true }); /* round 76: Click on a computer */ break;
-    case 'colshake': if (e.first) say('Shaken off! They need a moment to come back.', 2.5, { k: 'colshake' }); break;
+    case 'feast': setTimeout(() => dview?.tell('Small food everywhere here: a chance to grow back fast.', 3.5, { k: 'feast' }), 2600); break;
+    case 'nibbled': sfx.alarm(); say(touchFirst() ? 'The Coleps are nibbling at the cell. A sudden dash shakes them off.' : 'The Coleps are nibbling at the cell. A sudden dash shakes them off.', 4, { k: 'nibbled', must: true }); /* round 76: Click on a computer */ break;
+    case 'colshake': if (e.first) say('Shaken off. They need a moment to come back.', 2.5, { k: 'colshake' }); break;
     case 'outgrow': sfx.big(); say('Now the Coleps are the smaller ones, and they scatter.', 3.5, { k: 'outgrow' }); break;
-    case 'bossgone': if (e.back) say(`The Stentor got away and tore off ${e.cost} DNA! It will be back, angrier.`, 4, { k: 'bossgone', must: true }); else say('The Stentor is gone for good. No crown this time.', 3.5, { k: 'bossgone2' }); break;
-    case 'rematch': sfx.alarm(); say('The Stentor is back, and angrier! Watch its crown, then go for its foot.', 4, { k: 'rematch', must: true }); break;
+    case 'bossgone': if (e.back) say(`The Stentor gets away, and tears off ${e.cost} DNA. It will be back, and angrier.`, 4, { k: 'bossgone', must: true }); else say('The Stentor is gone for good. No crown this time.', 3.5, { k: 'bossgone2' }); break;
+    case 'rematch': sfx.alarm(); say('The Stentor is back, and angrier. Its crown spins up before it feeds, and its foot is where it is weakest.', 4, { k: 'rematch', must: true }); break;
     case 'scatgulp': sfx.eat(Math.min(9, 2 + e.n)); break;
-    case 'neckstuck': say('It missed, and its neck is stuck out! Bite its head!', 2.2, { k: 'neckstuck', must: true }); break;
-    case 'neckbite': sfx.kill(); say('You bit its head! A big mouthful.', 2.5, { k: 'neckbite' }); break;
+    case 'neckstuck': say('It missed, and now its neck is stretched out, its head unguarded.', 2.2, { k: 'neckstuck', must: true }); break;
+    case 'neckbite': sfx.kill(); say('A bite to the head: a big mouthful.', 2.5, { k: 'neckbite' }); break;
     case 'thrash': break;
-    case 'torefree': sfx.dash(); say('You tore free! It pulled its rays in. Bite it now, while it is soft!', 3, { k: 'torefree', must: true }); break;
-    case 'vortex': if (e.first) say('The giant Stentor! It sucks the water into its mouth. Its glowing foot is its weak spot: bite it there.', 4.5, { k: 'vortex', must: true }); else say('Its crown is spinning! Swim away from its mouth!', 2.2, { k: 'vortexspin', must: true }); break;
-    case 'dizzy': say('It is dizzy! Get to its glowing foot and bite!', 2.2, { k: 'dizzy', must: true }); break;
-    case 'closecall': sfx.dodge(); say('Close! You slipped out of its mouth.', 2.5, { k: 'closecall' }); break;
-    case 'trophy': sfx.grow(); trophyNow = true; /* the kill line that follows it in the same step stays quiet */ say(`You brought down the Stentor! Its crown is yours, and ${e.dna} DNA.`, 4, { k: 'trophy', must: true }); break;
-    case 'lastpip': sfx.alarm(); say('One life left! Get away!', 2.5, { k: 'lastpip', must: true }); break;
+    case 'torefree': sfx.dash(); say('Torn free. The sun cell pulls its rays in, and for a moment it is soft.', 3, { k: 'torefree', must: true }); break;
+    case 'vortex': if (e.first) say('The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down.', 4.5, { k: 'vortex', must: true }); else say('Its crown is spinning, and the water is pulling toward its mouth.', 2.2, { k: 'vortexspin', must: true }); break;
+    case 'dizzy': say('It is dizzy, and its glowing foot lies open.', 2.2, { k: 'dizzy', must: true }); break;
+    case 'closecall': sfx.dodge(); say('Close. The cell slips out of its mouth.', 2.5, { k: 'closecall' }); break;
+    case 'trophy': sfx.grow(); trophyNow = true; /* the kill line that follows it in the same step stays quiet */ say(`The Stentor is brought down. Its crown goes to the cell, and ${e.dna} DNA.`, 4, { k: 'trophy', must: true }); break;
+    case 'lastpip': sfx.alarm(); say('One life left. One more bite would end the line.', 2.5, { k: 'lastpip', must: true }); break;
     /* round 59: a near miss: two heartbeats as the music drops out for a second, no words (the tablet gets the edge pulse only) */ case 'nearmiss': if (!deepAuto && !deep?.gentle) sfx.near(); break;
-    case 'pipsafe': sfx.find(); say('That was close! You got away with your last life.', 3, { k: 'pipsafe' }); break;
+    case 'pipsafe': sfx.find(); say('That was close. The line goes on, on its last life.', 3, { k: 'pipsafe' }); break;
     /* round 53: the first of each new hunter you meet is named, with how to beat it */
-    case 'meet': { const L: Partial<Record<string, string>> = { lacry: 'A swan cell! It shoots its long neck out at you. When its head glows red, swim to the side.', helio: 'A sun cell! Its sticky rays hold you and sting. Keep away from the rays.', coleps: 'A pack of Coleps! Their armour is too hard to bite, and they nibble at you. Outswim them.', didi: 'A Didinium! It swallows cells whole. Get behind it and bite its back.' }; const s = L[e.kind]; if (s) say(s, 4, { k: 'meet-' + e.kind, must: true }); break; }
-    case 'scar': say('Your new daughter has a scar, from the one that was taken.', 3.5, { k: 'scar' }); break;
-    case 'revenge': sfx.eat(3); say(e.boss ? 'You brought down the giant! Now you are the biggest thing here, and they all run from you. Catch them!' : 'The thing that hunted you is your food now.', 4, { k: 'revenge' + e.boss }); break;
-    case 'grown': { if (grewD !== deep) { grewD = deep; grewFits = new Set(); grewSaid = false; } const names = e.fits.map((k) => SOURCE[k]?.many).filter(Boolean) as string[]; /* the first time; after that only when something new now fits in you */ const fresh = names.filter((n) => !grewFits.has(n)); names.forEach((n) => grewFits.add(n)); if (!grewSaid) { grewSaid = true; say((names.length ? `You came out of it bigger. ${names.join(' and ')} fit in you now.` : 'You came out of it bigger.') + ' What swam below you is your size now.', 5, { k: 'grown' }); } else if (fresh.length) say(`${fresh.join(' and ')} fit in you now.`, 3.5, { k: 'grown-' + fresh.join() }); break; }
+    case 'meet': { const L: Partial<Record<string, string>> = { lacry: 'A swan cell, Lacrymaria. Its neck stretches out to many times its body\'s length, and the head at the end of it grabs whatever it touches. Its head glows red before it strikes, and it strikes in a straight line.', helio: 'A sun cell. Its stiff rays are sticky, and they hold whatever touches them while the poison works.', coleps: 'A pack of Coleps, each in a barrel of hard plates. Too hard to bite, they nibble at the cell together, like a pack.', didi: 'A Didinium. It is a barrel ringed by two belts of cilia, with a snout at the front that fires poison darts. It hunts the Paramecium above all, and swallows it whole, though its prey can be bigger than itself. Its back end is soft.' }; const s = L[e.kind]; if (s) say(s, 4, { k: 'meet-' + e.kind, must: true }); break; }
+    case 'scar': say('The new daughter carries a scar, from the one that was taken.', 3.5, { k: 'scar' }); break;
+    case 'revenge': sfx.eat(3); say(e.boss ? 'The giant is brought down. Now the cell is the biggest thing here, and everything runs from it.' : 'The thing that hunted the cell is food now.', 4, { k: 'revenge' + e.boss }); break;
+    case 'grown': { if (grewD !== deep) { grewD = deep; grewFits = new Set(); grewSaid = false; } const names = e.fits.map((k) => SOURCE[k]?.many).filter(Boolean) as string[]; /* the first time; after that only when something new now fits in you */ const fresh = names.filter((n) => !grewFits.has(n)); names.forEach((n) => grewFits.add(n)); if (!grewSaid) { grewSaid = true; say((names.length ? `The cell came out of it bigger. ${names.join(' and ')} fit inside it now.` : 'The cell came out of it bigger.') + ' What swam below it is its size now.', 5, { k: 'grown' }); } else if (fresh.length) say(`${fresh.join(' and ')} fit inside the cell now.`, 3.5, { k: 'grown-' + fresh.join() }); break; }
     case 'fuse': if (deepAuto) { sfx.open(); say('Two cells, one: half of you, half of it.', 4, { k: 'fuse', must: true }); break; } /* round 59: the first sex is the stage's last and biggest moment; the stage's white fade picks up where it ends */ v.beatGo('sex', { go: () => { sfx.sex(); say('Two cells, one: half of you, half of it.', 4, { k: 'fuse', must: true, now: true }); }, end: () => { if (deep) deep.ending = Math.max(deep.ending, 4.6); } }); break;
   }
 }
@@ -1092,7 +1095,10 @@ function openCard(b: Beast, from: Mode) {
 function closeCard() { if (performance.now() - openAt < 350) return; shown = null; au.sfx.ui(); if (back === 'log') au.hushVoice(); dashQ = shockQ = false; down.clear(); if (back === 'log') { show('log'); return; } show('play'); if (queue.length) cardT = 0.25; }
 $('c-go').onclick = closeCard; $('card').onclick = (e) => { if (e.target === $('card')) closeCard(); };
 $<HTMLInputElement>('c-stop').onchange = (e) => { set.cards = !(e.target as HTMLInputElement).checked; if (!set.cards) { queue = []; for (const [from, g] of gifts) moments.push({ ...g, from }); gifts.clear(); } keep(); };
-function drawCard(dt: number) { still += dt; const b = shown!, k = $<HTMLCanvasElement>('c-pic'), x = k.getContext('2d')!; sea(x, k, (lives(sim.T, b.id) && back === 'play' ? sim.T : place(b)).bg); const len = Math.min(k.width * 0.74, k.height * 0.72 / RATIO[b.id]), open = !!b.hunts && still % 5 > 4.1; drawBeast(x, b.id, k.width / 2, b.life === 'fixed' ? k.height * 0.95 - len * RATIO[b.id] / 2 : k.height / 2, len, still, open); }
+function drawCard(dt: number) { still += dt; const b = shown!, k = $<HTMLCanvasElement>('c-pic'), x = k.getContext('2d')!;
+  /* Dec 26 2026 (Collins: "when it gives you the animal descriptions the videos are ... not shown that way so they are always cut off"): the canvas was drawn
+   * 900 by 560 and the page stretched it over a box of another shape (tall on a tablet), cropping the animal's ends; it is now drawn at its box's own shape */
+  { const r = Math.min(2, devicePixelRatio || 1), cw = Math.min(1800, Math.round(k.clientWidth * r)), ch = Math.min(1800, Math.round(k.clientHeight * r)); if (cw > 40 && ch > 40 && (k.width !== cw || k.height !== ch)) { k.width = cw; k.height = ch; } } sea(x, k, (lives(sim.T, b.id) && back === 'play' ? sim.T : place(b)).bg); const len = Math.min(k.width * 0.74, k.height * 0.72 / RATIO[b.id]), open = !!b.hunts && still % 5 > 4.1; drawBeast(x, b.id, k.width / 2, b.life === 'fixed' ? k.height * 0.95 - len * RATIO[b.id] / 2 : k.height / 2, len, still, open); }
 
 // ── The species book, settings, pause ────────────────────────────────────────
 function openLog(from: Mode) {
