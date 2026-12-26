@@ -4,7 +4,7 @@
  * rescaled round it (grow()), and what hunted it becomes food.
  */
 import { keepLine, marchStep, struck, type Line } from './march';
-import { RIVALS, rivalsOf, ANSWERS, AnswerKey, BASIC, BEAST, Beast, BODIES, BEST, costOf, DeedKey, KIN, KitKey, kitsOf, LAST, MEMORY, NEED, PART, PartKey, Placed, PlanKey, POWER, PART_RATIO, RATIO, SCALE, SHORE, SITES, SPREAD, Start, START, STYLE, Tier, TIERS } from './data';
+import { PARTS, RIVALS, rivalsOf, ANSWERS, AnswerKey, BASIC, BEAST, Beast, BODIES, BEST, costOf, DeedKey, KIN, KitKey, kitsOf, LAST, MEMORY, NEED, PART, PartKey, Placed, PlanKey, POWER, PART_RATIO, RATIO, SCALE, SHORE, SITES, SPREAD, Start, START, STYLE, Tier, TIERS } from './data';
 import { biteOf, COAT, eats, formOf, FORMS, limbOf, powerOf, StatKey, tag } from './forms';
 import { ARMS as GUNS, Slot } from './arms';
 import { bondFx, bondOf, bondStats, driven, follow, help, Mine, Scent, Shot, stepArms, stepScent } from './war';
@@ -231,7 +231,7 @@ export type Ev =
   | { k: 'grow'; tier: number } | { k: 'crown'; left: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening; x?: number; y?: number; name?: string } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
   | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'answered'; key: AnswerKey; at: { x: number; y: number }[] } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'lurk'; what: LurkK; on: 'warn' | 'hit' | 'miss' | 'free' | 'bitten'; x: number; y: number } | { k: 'burst'; x: number; y: number }
   | { k: 'arm'; part: PartKey; x: number; y: number; a: number; r: number; to?: V[]; f?: number; end?: boolean; /** round 87: fired by another animal, not you */ npc?: boolean } | { k: 'bond'; m: MutKey; x: number; y: number; r: number; color: string } | { k: 'scent'; x: number; y: number; big: number } | { k: 'rush' } | { k: 'trample'; x: number; y: number } | { k: 'herd'; n: number } | { k: 'ping'; x: number; y: number; a: number; near: number } | { k: 'pong'; x: number; y: number } | { k: 'feast'; x: number; y: number; dna: number } | { k: 'loan'; part: PartKey } | { k: 'help'; x: number; y: number } | { k: 'again' } | { k: 'sib'; left: number }
-  | { k: 'draft' } | { k: 'mut'; m: MutKey; pair?: PairKey } | { k: 'feat'; f: FeatKey } | { k: 'egg'; n: number } | { k: 'extinct'; by: string } | { k: 'relict'; name: string; dead?: boolean } | { k: 'tail' } | { k: 'nofood'; x: number; y: number; plant: boolean; what?: string };
+  | { k: 'draft' } | { k: 'shed' } | { k: 'dusk'; on: 'come' | 'giant' | 'open' } /* round 149 */ | { k: 'mut'; m: MutKey; pair?: PairKey } | { k: 'feat'; f: FeatKey } | { k: 'egg'; n: number } | { k: 'extinct'; by: string } | { k: 'relict'; name: string; dead?: boolean } | { k: 'tail' } | { k: 'nofood'; x: number; y: number; plant: boolean; what?: string };
 export type Happening = 'carcass' | 'slide' | 'bloom' | 'school' /* Dec 26 2026 */ | 'moult';
 export interface Snap { tier: number; gen: number; g: Genome }
 export type Difficulty = 'easy' | 'normal' | 'hard';
@@ -891,7 +891,8 @@ export class Sim {
   }
   stepWorld(dt: number) {
     const me = this.me;
-    if (this.tier === SHORE) { const y = FLOOR - 250 - 480 * (0.5 - 0.5 * cos(this.time * 0.06)) ; this.anoxia += (y - this.anoxia) * min(1, dt * 0.3); if (this.deadT <= 0 && me.y > this.anoxia) { me.breath = max(0, me.breath - dt * (0.55 / (1 + me.st.gills * 0.35))); if (me.breath <= 0) this.hurt(me, 1, 'the dead water', me.x, me.y + 40, false); } }
+    /* round 149: the last Cambrian sea dying (Sim.dusk) */ if (this.dusk && !this.done) this.duskStep(dt);
+    if (this.tier === SHORE) { const y = this.dusk ? this.dusk.floor : FLOOR - 250 - 480 * (0.5 - 0.5 * cos(this.time * 0.06)) ; this.anoxia += (y - this.anoxia) * min(1, dt * (this.dusk ? 2 : 0.3)); if (this.deadT <= 0 && me.y > this.anoxia) { me.breath = max(0, me.breath - dt * (0.55 / (1 + me.st.gills * 0.35))); if (me.breath <= 0) this.hurt(me, 1, 'the dead water', me.x, me.y + 40, false); } }
     else this.anoxia = FLOOR + 400;
     if (this.T.water.lid) {
       // It comes down slowly and goes back, and opens for good once the line has grown enough to leave.
@@ -954,12 +955,37 @@ export class Sim {
   // ── Growing, mating, the next generation ──────────────────────────────────
   checkGrow() { if (this.terror) return;
     if (this.zoomLeft < 1) return; this.me.len = this.size() * this.me.g.len;
+    /* round 149: halfway through a sea, the moult and its choice of a part (Sim.shed) */ if (this.run && this.shedAt !== this.tier && !this.shed && !this.fork && !this.ice && !this.mate && this.deadT <= 0 && this.growth >= this.need * SHED_AT) { this.shedAt = this.tier; const o = shedFor(this, random); if (o.length) { this.shed = o; this.evs.push({ k: 'shed' }); } }
     if (this.growth < this.need) return;
     /* round 122: the first sea is not left before its giant has gone for you once; it waits up to 25 s for that (the giant comes at full speed by then) */
     if (this.tier === 0 && !this.giantMet && this.deadT <= 0 && this.npcs.some((n) => n.apex && n.hp > 0)) { if (this.giantWait < 0) this.giantWait = this.time; if (this.time - this.giantWait < 25) return; }
     if (this.tier === LAST && this.run && !this.done) { if (!this.ice) this.freeze(); return; }
+    /* round 149: a run's last Cambrian sea, grown, does not just let you go: it dies round you first (Sim.dusk) */ if (this.tier === SHORE && this.run && !this.done && !this.ashore) { if (!this.dusk) { this.dusk = { t: 0, spawn: 4, floor: this.anoxia, giant: false, open: false }; this.evs.push({ k: 'dusk', on: 'come' }); } return; }
     if (this.tier === SHORE || this.tier === LAST) { if (!this.done && !this.shore && !this.ashore) { this.shore = true; this.evs.push({ k: 'shore' }); } }
     else if (!this.fork) { if (this.run) this.left(); this.offer(); }
+  }
+  /** Round 149 (the stand-in: "a draft of body parts at each moult or growth step with art cards like the cell's ... limbs, eyes, armour and
+   *  mouths that change both the look and the play"): halfway through each sea of a run the animal moults, and the new skin grows one of two or
+   *  three parts (shedFor), chosen by the player: it is found for good, and grows on the body now, free (its DNA is not asked at the next mating,
+   *  since the body already wears it). */
+  shed: PartKey[] | null = null; shedAt = -1; sheds: PartKey[] = [];
+  takeShed(k: PartKey | null): boolean {
+    const o = this.shed; this.shed = null; if (!k || !o?.includes(k)) return false; this.parts.add(k); this.sheds.push(k); const g = shedFit(this.me.g, this.tier, k); if (!g) return false;
+    this.me.g = g; this.refresh(); this.me.hp = min(this.me.st.hp, this.me.hp + 1); return true;
+  }
+  /** Round 149 (the stand-in: the Cambrian needs "a finale that is a real climax"): the end of the Cambrian, as it was (the SPICE event: the deep
+   *  water lost its oxygen and the trilobites died back), in three parts. The dead water rises from below and the starving hunters come; then
+   *  the last giant (a terror, with its own way to beat it); only when it has gone does the way up to the light open, and the dead water keeps
+   *  rising under you while you swim for it. Reaching the light is the end of the Cambrian (the shore screen). */
+  dusk: { t: number; spawn: number; floor: number; giant: boolean; open: boolean } | null = null;
+  duskStep(dt: number) {
+    const D = this.dusk!; D.t += dt;
+    const me = this.me; /* the dead water closes in under you (from 1,400 below to DUSK.below over half a minute), so it is always in sight */ const near = clamp(this.half * 0.75, 440, DUSK.below) /* within the screen's lower half */, under = me.y + max(near, 1400 - 34 * D.t);
+    if (!D.open) { const hi = max(TOP + 700, min(FLOOR - min(DUSK.rise, 250 + 22 * D.t), under)); D.floor += (hi - D.floor) * min(1, dt * (hi < D.floor ? 0.7 : 0.25));
+      if ((D.spawn -= dt) <= 0) { D.spawn = max(DUSK.most, DUSK.every - D.t * 0.05); this.starving(); }
+      if (!D.giant && D.t > DUSK.giant) { D.giant = true; if (!this.terror) startTerror(this, 'chase') /* the enormous hunter: it comes for you across the screen */; this.evs.push({ k: 'dusk', on: 'giant' }); }
+      if (D.giant && !this.terror && D.t > DUSK.open) { D.open = true; this.shore = true; this.evs.push({ k: 'dusk', on: 'open' }); } }
+    else D.floor = max(TOP + 700, min(D.floor - dt * DUSK.chase, me.y + near));
   }
   /** The ways on. Not the giant just left behind, and not the same one twice, or the choice is not a choice. */
   offer() {
@@ -992,7 +1018,7 @@ export class Sim {
   onward() { if (!this.ashore) return; this.ashore = false; this.offer(); }
   /** On into the next sea. What answered the player mostly stays behind with the animals that grew it. */
   go(w: Way) {
-    this.me.scars = undefined; this.fork = null; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
+    this.me.scars = undefined; this.fork = null; this.dusk = null /* round 149 */; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
     this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier }); this.wearCrown(); 
   }
   /** A generation has passed for the sea as well: the strongest habit since the last one is answered, and an answer nobody needs any more fades. */
@@ -1339,3 +1365,41 @@ export function upgrade(s: Save): Save {
 }
 /** How well a part works at a size, 1 being fully. Only ways of swimming change with size. */
 export const works = (k: PartKey, tier: number) => k === 'cilia' || k === 'flagellum' ? SYRUP[tier] ?? 0.26 : k === 'tail' || k === 'flaps' ? THIN[tier] ?? 1 : k === 'paddle' ? (THIN[tier] ?? 1) ** 2 : k === 'ribbon' ? Math.max(0.7, THIN[tier] ?? 1) : 1;
+
+/** Round 149: the moult's choice comes halfway through a sea. */
+export const SHED_AT = 0.5;
+const SHED_GROUPS = ['Mouths', 'Weapons', 'Senses', 'Movement', 'Defense'];
+/** The body with part k grown on it (a first-generation painting becomes its built body first), or null when there is no room. */
+export function shedFit(g0: Genome, tier: number, k: PartKey): Genome | null {
+  const g = g0.first ? oval(g0, tier) : cloneGenome(g0);
+  for (const side of [1, -1, 0] as const) for (const s of [0.5, 0.3, 0.7, 0.15, 0.85]) { const t = cloneGenome(g); if (addPart(t, tier, k, 1, s, side)) return t; }
+  return null;
+}
+/** Two or three parts the moult can grow: open in this age, not worn, not a terror's trophy, no rival of what is worn, room for it on the body;
+ *  each from a different group (a mouth, a weapon, an eye, a limb, armour), the ones not yet found first; sometimes two rivals side by side, so
+ *  taking one shuts the other. */
+export function shedFor(s: Sim, r: () => number): PartKey[] {
+  const g = s.me.g, worn = new Set(live(g).map((p) => p.k));
+  const ok = PARTS.filter((p) => SHED_GROUPS.includes(p.group) && !p.trophy && !s.closed(p.key) && !worn.has(p.key) && !rivalsOn(g, p.key).length && shedFit(g, s.tier, p.key)).map((p) => p.key);
+  const score = (k: PartKey) => r() + (s.parts.has(k) ? 0 : 0.6);
+  const groups = SHED_GROUPS.slice().sort(() => r() - 0.5), out: PartKey[] = [];
+  for (const gr of groups) { if (out.length >= 3) break; const c = ok.filter((k) => PART[k].group === gr && !out.includes(k)).sort((a, b) => score(b) - score(a))[0]; if (c) out.push(c); }
+  if (out.length >= 2 && r() < 0.4) { const pair = RIVALS.find(([a, b]) => ok.includes(a) && ok.includes(b) && !out.includes(a) && !out.includes(b)); if (pair) out.splice(0, 2, pair[0], pair[1]); }
+  return out;
+}
+/** A card's two lines: what the part gives (the first sentence of its own words) and what it costs this animal, measured: its speed, its turn,
+ *  its health, how far it sees, against the same body without it; and the rival it shuts out. */
+export function shedCard(s: Sim, k: PartKey): { gain: string; cost: string } {
+  const P = PART[k], gain = (P.does.match(/^[^.]*\./)?.[0] ?? P.does).trim(), g1 = shedFit(s.me.g, s.tier, k), a = s.stat(s.me.g.first ? oval(s.me.g, s.tier) : s.me.g), b = g1 ? s.stat(g1) : a, out: string[] = [];
+  const pct = (x: number, y: number) => Math.round((1 - y / x) * 100);
+  if (pct(a.speed, b.speed) >= 3) out.push(`You swim ${pct(a.speed, b.speed)}% slower.`); if (pct(a.turn, b.turn) >= 3) out.push(`You turn ${pct(a.turn, b.turn)}% slower.`);
+  if (b.hp < a.hp - 0.4) out.push(`${Math.round(a.hp - b.hp)} less health.`); if (pct(a.sight, b.sight) >= 5) out.push(`You see ${pct(a.sight, b.sight)}% less far.`);
+  const rv = rivalsOf(k); if (rv.length) out.push(`Never with ${rv.map((q) => PART[q.k].name.toLowerCase()).join(' or ')}.`);
+  if (!out.length) { /* nothing measured: the part's own words for its catch, where they give one */ const own = (P.does.match(/[^.]+\./g) ?? []).slice(1).find((x) => /\b(weak|cannot|useless|never|costs?|heavy|heavier|turns? it)\b/i.test(x)); if (own) out.push(own.trim()); }
+  /* and where it names none: the room it takes, counted (a body has so many places for parts, and the moult fills one) */
+  if (!out.length) { const g = s.me.g.first ? oval(s.me.g, s.tier) : s.me.g, r = room(g, s.tier), left = max(0, r.all - r.used - 1); out.push(left ? `Fills a place on your body: ${left} left after it.` : 'It fills the last place on your body.'); }
+  return { gain, cost: out.slice(0, 2).join(' ') };
+}
+/** Round 149: the dying sea (Sim.dusk): how high the dead water rises before the way opens, a starving hunter every few seconds (at most this
+ *  often), when the last giant comes, the earliest the way up opens, and how fast the dead water follows you up after. */
+export const DUSK = { rise: 1500, every: 6, most: 2.4, giant: 20, open: 60, chase: 45, below: 500 };

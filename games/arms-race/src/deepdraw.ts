@@ -1161,6 +1161,7 @@ export class DeepView {
       if (L.fx === 'glitter') { const a = Math.pow(max(0, sin(t * 2.2 + i * 1.7)), 6); if (a < 0.02) continue; c.fillStyle = `rgba(${L.fxCol},${a * 0.9})`; c.beginPath(); c.arc(x, y, r * 1.4, 0, TAU); c.fill(); c.fillRect(x - r * 4, y - 0.5 * u, r * 8, 1 * u); c.fillRect(x - 0.5 * u, y - r * 4, 1 * u, r * 8); }
       else if (L.fx === 'streaks') { c.strokeStyle = `rgba(${L.fxCol},${0.16 + 0.14 * h(i, 6)})`; c.lineWidth = 1.2 * u; c.beginPath(); c.moveTo(x, y); c.lineTo(x - cos(fa) * 40 * u * p, y - sin(fa) * 40 * u * p); c.stroke(); }
       else if (L.fx === 'rise') { const a = 0.25 + 0.3 * h(i, 6); c.fillStyle = `rgba(${L.fxCol},${a})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+      else if (L.fx === 'pulses' && d.fin && d.fin.stage >= 1) continue; /* round 149: once the stranger is found, the calls in the water stop: one stranger, one ring */
       else if (L.fx === 'pulses') { /* round 147: your kind calling: slow rings swelling out from points in the water */ const f = (t * 0.25 + h(i, 7)) % 1, R = (20 + 150 * f) * u; c.strokeStyle = `rgba(${L.fxCol},${0.5 * (1 - f)})`; c.lineWidth = 2.5 * u; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke(); c.beginPath(); c.arc(x, y, R * 0.6, 0, TAU); c.stroke(); }
       else if (L.fx === 'glints') { const a = 0.35 + 0.65 * Math.pow(max(0, sin(t * 0.9 + i * 2.3)), 3), g = c.createRadialGradient(x, y, 0, x, y, r * 5); g.addColorStop(0, `rgba(${L.fxCol},${0.9 * a})`); g.addColorStop(1, `rgba(${L.fxCol},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 5, 0, TAU); c.fill(); }
       else { c.fillStyle = `rgba(${L.fxCol},${0.22 + 0.25 * h(i, 6)})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } }
@@ -1171,14 +1172,20 @@ export class DeepView {
    *  filled as the courting goes, and gold once it has chosen you. In the world's frame. */
   finDraw(d: Deep, t: number) {
     const f = d.fin!, m = d.things.find((q) => q.id === f.mate && q.hp > 0); if (!m) return; const c = this.c; c.save();
-    c.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++) { const p = (t * 0.35 + k / 3) % 1, R = m.r + 40 + 520 * p; c.strokeStyle = `rgba(240,170,255,${0.55 * (1 - p)})`; c.lineWidth = 5 * (1 - p) + 1.5; c.beginPath(); c.arc(m.x, m.y, R, 0, TAU); c.stroke(); }
+    c.globalCompositeOperation = 'lighter'; for (let k = 0; k < (f.stage === 0 ? 3 : 1); k++) { const p = (t * 0.35 + k / 3) % 1, R = m.r + 40 + (f.stage === 0 ? 520 : 160) * p; c.strokeStyle = `rgba(240,170,255,${0.55 * (1 - p)})`; c.lineWidth = 5 * (1 - p) + 1.5; c.beginPath(); c.arc(m.x, m.y, R, 0, TAU); c.stroke(); }
     const g = c.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 3); g.addColorStop(0, f.stage === 3 ? 'rgba(255,220,120,.55)' : 'rgba(240,170,255,.45)'); g.addColorStop(1, 'rgba(240,170,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(m.x, m.y, m.r * 3, 0, TAU); c.fill(); c.globalCompositeOperation = 'source-over';
-    if (f.stage >= 1) { const R = m.r + d.me.r + COURT.range, k = min(1, f.court / COURT.need); c.setLineDash([14, 12]); c.strokeStyle = 'rgba(240,200,255,.45)'; c.lineWidth = 3; c.beginPath(); c.arc(m.x, m.y, R, 0, TAU); c.stroke(); c.setLineDash([]);
+    if (f.stage >= 1) { const R = m.r + d.me.r + COURT.range, k = min(1, f.court / COURT.need); c.strokeStyle = 'rgba(240,200,255,.28)'; c.lineWidth = 2; c.beginPath(); c.arc(m.x, m.y, R, 0, TAU); c.stroke(); c.setLineDash([]);
       if (k > 0) { c.strokeStyle = f.stage === 3 ? '#ffd27a' : '#f0a8ff'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.arc(m.x, m.y, R, -PI / 2, -PI / 2 + TAU * k); c.stroke(); } }
     c.restore();
   }
   finArrow(d: Deep, W: number, H: number) {
-    const m = d.things.find((q) => q.id === d.fin!.mate && q.hp > 0); if (!m) return; const sx = W / 2 + (m.x - this.cam.x) * this.z, sy = H / 2 + (m.y - this.cam.y) * this.z, pad = 60 * (H / 900); if (sx > pad && sx < W - pad && sy > pad && sy < H - pad) return;
+    const m = d.things.find((q) => q.id === d.fin!.mate && q.hp > 0); if (!m) return; const f = d.fin!, sx = W / 2 + (m.x - this.cam.x) * this.z, sy = H / 2 + (m.y - this.cam.y) * this.z, pad = 60 * (H / 900), U = H / 900, cx = this.c;
+    /* round 149 (the stand-in: "you can't tell which cell is the stranger", "the courting line is small text at the top"): a big meter under the
+       HUD while you court, and a gold marker over the stranger with its name, bobbing */ if (f.stage >= 2) { const k = min(1, f.court / COURT.need), bw = 460 * U, bh = 26 * U, bx = W / 2 - bw / 2, by = 158 * U; cx.save(); cx.fillStyle = 'rgba(8,4,20,.78)'; cx.beginPath(); cx.roundRect(bx - 12 * U, by - 34 * U, bw + 24 * U, bh + 48 * U, 14 * U); cx.fill();
+      cx.font = `bold ${19 * U}px Georgia, serif`; cx.textAlign = 'center'; cx.fillStyle = f.stage === 3 ? '#ffd27a' : '#f4d8ff'; cx.fillText(f.stage === 3 ? 'It has chosen you: touch it!' : `Courting: ${Math.floor(k * 100)}%${d.time - d.harmT < 1.2 ? '  (bitten: it startles)' : ''}`, W / 2, by - 10 * U);
+      cx.fillStyle = 'rgba(255,255,255,.12)'; cx.beginPath(); cx.roundRect(bx, by, bw, bh, bh / 2); cx.fill(); const gr = cx.createLinearGradient(bx, 0, bx + bw, 0); gr.addColorStop(0, '#b060ff'); gr.addColorStop(1, f.stage === 3 ? '#ffd27a' : '#ff9ee8'); cx.fillStyle = gr; cx.beginPath(); cx.roundRect(bx, by, max(bh, bw * k), bh, bh / 2); cx.fill(); cx.restore(); }
+    if (sx > pad && sx < W - pad && sy > pad && sy < H - pad) { const R = (m.r * this.z) + 26 * U, y = sy - R - 10 * U + Math.sin(performance.now() / 260) * 5 * U; cx.save(); cx.fillStyle = '#ffd27a'; cx.shadowColor = '#000'; cx.shadowBlur = 8; cx.beginPath(); cx.moveTo(sx, y + 14 * U); cx.lineTo(sx - 15 * U, y - 6 * U); cx.lineTo(sx + 15 * U, y - 6 * U); cx.closePath(); cx.fill();
+      cx.font = `bold ${16 * U}px Georgia, serif`; cx.textAlign = 'center'; cx.fillText('Your kind', sx, y - 14 * U); cx.restore(); return; }
     const a = Math.atan2(sy - H / 2, sx - W / 2), ex = W / 2 + cos(a) * (W / 2 - pad), ey = H / 2 + sin(a) * (H / 2 - pad), u = H / 900, c = this.c; c.save(); c.translate(ex, ey); c.rotate(a); c.fillStyle = 'rgba(240,170,255,.9)'; c.shadowColor = '#f0a8ff'; c.shadowBlur = 14; c.beginPath(); c.moveTo(22 * u, 0); c.lineTo(-12 * u, -14 * u); c.lineTo(-4 * u, 0); c.lineTo(-12 * u, 14 * u); c.closePath(); c.fill(); c.restore();
   }
   /** Round 146: gas vesicles (a honeycomb of glinting pale-blue spindles at your back), green lodgers (round green cells drifting just inside
@@ -1382,6 +1389,7 @@ export class DeepView {
   halfBg() { if (this.hb === null) this.hb = typeof document !== 'undefined' && document.documentElement.classList.contains('kids'); return this.hb; }
   /** Round 45: the panel is drawn into its own canvas and only redrawn when what it says changes (it cost a ninth of the tablet's frame). */
   genes(d: Deep, u: number) {
+    /* round 149 (the stand-in: in the finale "the gene panel covers the left third of the screen"): no genes to gather there; the panel goes */ if (d.fin) return;
     const ks = Object.keys(SOURCE) as Kind[], H = this.cv.height, x0 = 30 * u, row = 44 * u, y0 = H - 110 * u - ks.length * row, ox = x0 - 14 * u, oy = y0 - 36 * u, w = 334 * u, h = ks.length * row + 48 * u;
     const key = [u, H, ...ks.map((k) => { const n = d.next(k); return n ? `${n.left}.${n.k}.${n.lv}.${n.got}.${n.of}` : '-'; }), d.swim].join('|');
     if (key !== this.gKey || !this.gCv) { const v = this.gCv ?? document.createElement('canvas'); v.width = Math.ceil(w); v.height = Math.ceil(h); const x = v.getContext('2d')!, keep = this.c; (this as unknown as { c: C2 }).c = x; x.translate(-ox, -oy); try { this.genesDraw(d, u); } finally { (this as unknown as { c: C2 }).c = keep; } this.gCv = v; this.gKey = key; }

@@ -1,0 +1,405 @@
+{
+ "tag": "B",
+ "seed": "TIDE49",
+ "shots": [
+  {
+   "k": "title",
+   "f": "B-01-title.jpg"
+  },
+  {
+   "k": "start",
+   "f": "B-02-start.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "B-03-mutation.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "B-04-sea-0.jpg",
+   "title": "The Quiet Garden",
+   "tier": 0
+  },
+  {
+   "k": "moult",
+   "f": "B-05-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "B-06-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "B-07-fork.jpg"
+  },
+  {
+   "k": "age",
+   "f": "B-08-age.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "B-09-sea-1.jpg",
+   "title": "The Substrate War",
+   "tier": 1
+  },
+  {
+   "k": "moult",
+   "f": "B-10-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "B-11-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "B-12-fork.jpg"
+  },
+  {
+   "k": "age",
+   "f": "B-13-age.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "B-14-sea-2.jpg",
+   "title": "Qingjiang",
+   "tier": 2
+  },
+  {
+   "k": "moult",
+   "f": "B-15-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "B-16-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "B-17-fork.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "B-18-sea-3.jpg",
+   "title": "Sirius Passet",
+   "tier": 3
+  },
+  {
+   "k": "moult",
+   "f": "B-19-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "B-20-mutation.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "B-21-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "B-22-fork.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "B-23-sea-4.jpg",
+   "title": "Emu Bay",
+   "tier": 4
+  },
+  {
+   "k": "moult",
+   "f": "B-24-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "B-25-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "B-26-fork.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "B-27-sea-5.jpg",
+   "title": "Kaili",
+   "tier": 5
+  }
+ ],
+ "sheds": [
+  {
+   "f": "B-05-moult.jpg",
+   "offered": [
+    {
+     "k": "rasp",
+     "name": "Radula",
+     "gain": "+ Grazes algae, and strips microbial mat twice as fast as any other mouth.",
+     "cost": "− Fills a place on your body: 3 left after it."
+    },
+    {
+     "k": "hairs",
+     "name": "Touch bristles",
+     "gain": "+ You feel the water move and flinch: some bites miss.",
+     "cost": "− Never with pressure line."
+    },
+    {
+     "k": "shovel",
+     "name": "Digging scoop",
+     "gain": "+ By the sea floor, slow to a stop and you dig in: half buried, hunters lose you and you slowly mend.",
+     "cost": "− Fills a place on your body: 3 left after it."
+    }
+   ],
+   "took": "rasp",
+   "tier": 0
+  },
+  {
+   "f": "B-10-moult.jpg",
+   "offered": [
+    {
+     "k": "plate",
+     "name": "Sclerite plate",
+     "gain": "+ Often stops a bite landing near it.",
+     "cost": "− You swim 3% slower. Never with hinged shell."
+    },
+    {
+     "k": "valve",
+     "name": "Hinged shell",
+     "gain": "+ Snaps shut on the first bite and takes it whole.",
+     "cost": "− Never with sclerite plate."
+    },
+    {
+     "k": "mine",
+     "name": "Spore mines",
+     "gain": "+ Drops a bud behind you as you swim.",
+     "cost": "− It fills the last place on your body."
+    }
+   ],
+   "took": "valve",
+   "tier": 1
+  },
+  {
+   "f": "B-15-moult.jpg",
+   "offered": [
+    {
+     "k": "shovel",
+     "name": "Digging scoop",
+     "gain": "+ By the sea floor, slow to a stop and you dig in: half buried, hunters lose you and you slowly mend.",
+     "cost": "− You swim 4% slower."
+    },
+    {
+     "k": "quills",
+     "name": "Quills",
+     "gain": "+ Every dash throws a ring of quills that hurts everything close to you.",
+     "cost": "− You swim 4% slower."
+    },
+    {
+     "k": "comb",
+     "name": "Filter comb",
+     "gain": "+ Eats algae and sweeps in plankton from a wide area as you swim.",
+     "cost": "− You swim 4% slower."
+    }
+   ],
+   "took": "comb",
+   "tier": 2
+  },
+  {
+   "f": "B-19-moult.jpg",
+   "offered": [
+    {
+     "k": "glow",
+     "name": "Lantern organ",
+     "gain": "+ Your own light.",
+     "cost": "− You swim 4% slower. Never with pigment cells."
+    },
+    {
+     "k": "pigment",
+     "name": "Pigment cells",
+     "gain": "+ Hunters have to come closer before they notice you.",
+     "cost": "− You swim 4% slower. Never with lantern organ."
+    },
+    {
+     "k": "shovel",
+     "name": "Digging scoop",
+     "gain": "+ By the sea floor, slow to a stop and you dig in: half buried, hunters lose you and you slowly mend.",
+     "cost": "− You swim 4% slower."
+    }
+   ],
+   "took": "glow",
+   "tier": 3
+  },
+  {
+   "f": "B-24-moult.jpg",
+   "offered": [
+    {
+     "k": "leg",
+     "name": "Soft legs",
+     "gain": "+ Fast along the sea floor.",
+     "cost": "− You swim 3% slower. Never with swimming flaps."
+    },
+    {
+     "k": "flaps",
+     "name": "Swimming flaps",
+     "gain": "+ Speed and the tightest turns.",
+     "cost": "− Never with soft legs."
+    },
+    {
+     "k": "helmet",
+     "name": "Head shield",
+     "gain": "+ Stops most bites from the front.",
+     "cost": "− You swim 6% slower."
+    }
+   ],
+   "took": "flaps",
+   "tier": 4
+  }
+ ],
+ "drafts": [
+  {
+   "f": "B-03-mutation.jpg",
+   "offered": [
+    "Bubble net",
+    "Ramming speed",
+    "Safety in numbers",
+    "Gigantism"
+   ],
+   "took": "Bubble net"
+  },
+  {
+   "f": "B-06-mutation.jpg",
+   "offered": [
+    "Echolocation",
+    "Pack hunters",
+    "All mouth",
+    "Weightless"
+   ],
+   "took": "Pack hunters"
+  },
+  {
+   "f": "B-11-mutation.jpg",
+   "offered": [
+    "Dirty bite",
+    "Sieve",
+    "Junk DNA",
+    "Stone swallower"
+   ],
+   "took": "Junk DNA"
+  },
+  {
+   "f": "B-16-mutation.jpg",
+   "offered": [
+    "Big yolk",
+    "Bloodlust",
+    "Safety in numbers",
+    "Swallowed whole"
+   ],
+   "took": "Swallowed whole"
+  },
+  {
+   "f": "B-20-mutation.jpg",
+   "offered": [
+    "Gigantism",
+    "Hoarder",
+    "Eye for the weak",
+    "Decorator"
+   ],
+   "took": "Gigantism"
+  },
+  {
+   "f": "B-21-mutation.jpg",
+   "offered": [
+    "Stolen organs",
+    "Double tap",
+    "Second wind",
+    "Fused mates"
+   ],
+   "took": "Double tap"
+  },
+  {
+   "f": "B-25-mutation.jpg",
+   "offered": [
+    "Big yolk",
+    "Blood drinker",
+    "Long strike",
+    "Echolocation"
+   ],
+   "took": "Long strike"
+  }
+ ],
+ "forks": [
+  {
+   "f": "B-07-fork.jpg",
+   "offered": [
+    "The Substrate War",
+    "The Phosphate Shallows"
+   ],
+   "took": "The Substrate War"
+  },
+  {
+   "f": "B-12-fork.jpg",
+   "offered": [
+    "Chengjiang",
+    "Qingjiang"
+   ],
+   "took": "Qingjiang"
+  },
+  {
+   "f": "B-17-fork.jpg",
+   "offered": [
+    "Sirius Passet",
+    "The First Reefs",
+    "Sirius Passet"
+   ],
+   "took": "Sirius Passet"
+  },
+  {
+   "f": "B-22-fork.jpg",
+   "offered": [
+    "Emu Bay",
+    "Xiaoshiba",
+    "Guanshan"
+   ],
+   "took": "Emu Bay"
+  },
+  {
+   "f": "B-26-fork.jpg",
+   "offered": [
+    "The Burgess Shale",
+    "Kaili",
+    "The Spence Shale"
+   ],
+   "took": "Kaili"
+  }
+ ],
+ "seas": [
+  {
+   "tier": 0,
+   "title": "The Quiet Garden",
+   "at": 2
+  },
+  {
+   "tier": 1,
+   "title": "The Substrate War",
+   "at": 50
+  },
+  {
+   "tier": 2,
+   "title": "Qingjiang",
+   "at": 184
+  },
+  {
+   "tier": 3,
+   "title": "Sirius Passet",
+   "at": 287
+  },
+  {
+   "tier": 4,
+   "title": "Emu Bay",
+   "at": 369
+  },
+  {
+   "tier": 5,
+   "title": "Kaili",
+   "at": 502
+  }
+ ],
+ "level": "Gentle",
+ "realSeconds": 540,
+ "errors": []
+}

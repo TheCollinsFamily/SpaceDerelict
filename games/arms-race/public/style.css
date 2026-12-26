@@ -708,3 +708,10 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #deep-ui .draftc .gain { display: block; color: #a8f0c0; margin-top: 6px; text-align: left; }
 #deep-ui .draftc .cost { display: block; color: #f0a8a0; margin-top: 4px; text-align: left; }
 @media (max-height: 640px) { #deep-ui .draftc .pcart { max-width: 160px; } }
+
+/* round 149: the moult's choice of a part: the mutation cards' look, three across, the part's painting big */
+#shed { background: rgba(2, 9, 12, .62) url(art/bg_egg.webp) center / cover; align-items: center; justify-content: center; } #shed h2 { text-align: center; font-size: 2.5em; } #sh-sub { text-align: center; opacity: .85; margin: 0 0 1em; }
+#sh-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2em; } #shed .pick .art { aspect-ratio: 1; background-size: cover; background-position: center; display: grid; place-items: center; }
+#shed .pick small { text-transform: uppercase; letter-spacing: .12em; font-size: .75em; opacity: .7; } #shed .pick .gift { color: #a8f0c0; } #shed .pick .price { color: #f0a8a0; }
+#shed .pick.on { outline: 3px solid #ffd27a; } #shed .foot { display: flex; justify-content: center; gap: 1em; margin-top: 1em; }
+@media (max-height: 800px) { #shed .pick .art { aspect-ratio: 4 / 3; } #shed h2 { font-size: 2em; } }

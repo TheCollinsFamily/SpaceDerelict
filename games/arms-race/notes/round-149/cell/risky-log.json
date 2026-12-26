@@ -1,0 +1,345 @@
+{
+ "how": "risky",
+ "seed": "REEF47",
+ "places": [
+  {
+   "at": "start",
+   "place": "mat",
+   "t": 0,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "bact": 17,
+    "alga": 6,
+    "blue": 1,
+    "purple": 2,
+    "spiro": 1,
+    "foram": 1,
+    "prey": 2,
+    "didi": 1,
+    "lacry": 1,
+    "helio": 1,
+    "coleps": 4,
+    "suct": 1,
+    "amoeba": 1
+   }
+  },
+  {
+   "at": "after",
+   "place": "crowd",
+   "t": 79,
+   "hp": 8,
+   "max": 8,
+   "n": {
+    "prey": 12,
+    "bact": 116,
+    "alga": 12,
+    "blue": 4,
+    "purple": 4,
+    "foram": 5,
+    "didi": 2,
+    "coleps": 12,
+    "suct": 16,
+    "vamp": 1,
+    "spiro": 4,
+    "helio": 2,
+    "amoeba": 3,
+    "lacry": 1
+   }
+  },
+  {
+   "at": "after",
+   "place": "dark",
+   "t": 103,
+   "hp": 8,
+   "max": 8,
+   "n": {
+    "alga": 3,
+    "didi": 2,
+    "foram": 12,
+    "bact": 51,
+    "blue": 1,
+    "spiro": 4,
+    "prey": 6,
+    "purple": 4,
+    "helio": 2,
+    "coleps": 8,
+    "suct": 2,
+    "vamp": 2,
+    "amoeba": 8,
+    "base": 6,
+    "fat": 10,
+    "lacry": 2
+   }
+  },
+  {
+   "at": "after",
+   "place": "vent",
+   "t": 131,
+   "hp": 12,
+   "max": 12,
+   "n": {
+    "lacry": 4,
+    "coleps": 8,
+    "bact": 115,
+    "alga": 12,
+    "purple": 10,
+    "spiro": 8,
+    "foram": 5,
+    "didi": 7,
+    "suct": 5,
+    "vamp": 2,
+    "fat": 12,
+    "amoeba": 4,
+    "prey": 9,
+    "helio": 3,
+    "blue": 4
+   }
+  }
+ ],
+ "cards": [
+  {
+   "wild": true
+  },
+  {
+   "draft": true,
+   "shot": "risky-02-choice.jpg",
+   "offered": [
+    {
+     "k": "whip",
+     "name": "A whip"
+    },
+    {
+     "k": "cilia",
+     "name": "Cilia"
+    },
+    {
+     "k": "pseudo",
+     "name": "A skeleton that builds itself"
+    }
+   ],
+   "took": "whip"
+  },
+  {
+   "shot": "risky-04-where-now.jpg",
+   "offered": [
+    {
+     "k": "sun",
+     "danger": 2
+    },
+    {
+     "k": "crowd",
+     "danger": 3
+    }
+   ],
+   "took": "crowd"
+  },
+  {
+   "draft": true,
+   "shot": "risky-06-choice.jpg",
+   "offered": [
+    {
+     "k": "veil",
+     "name": "A feeding veil"
+    },
+    {
+     "k": "mouth",
+     "name": "A mouth"
+    },
+    {
+     "k": "whip",
+     "name": "Inside the whip: nine pairs and two"
+    }
+   ],
+   "took": "mouth"
+  },
+  {
+   "shot": "risky-07-where-now.jpg",
+   "offered": [
+    {
+     "k": "mat",
+     "danger": 2
+    },
+    {
+     "k": "dark",
+     "danger": 3
+    }
+   ],
+   "took": "dark"
+  },
+  {
+   "draft": true,
+   "shot": "risky-09-choice.jpg",
+   "offered": [
+    {
+     "k": "pseudo",
+     "name": "A skeleton that builds itself"
+    },
+    {
+     "k": "taste",
+     "name": "A sense of taste"
+    },
+    {
+     "k": "gas",
+     "name": "Gas vesicles"
+    }
+   ],
+   "took": "gas"
+  },
+  {
+   "shot": "risky-10-where-now.jpg",
+   "offered": [
+    {
+     "k": "vent",
+     "danger": 2
+    },
+    {
+     "k": "mat",
+     "danger": 2
+    }
+   ],
+   "took": "vent"
+  },
+  {
+   "draft": true,
+   "shot": "risky-12-choice.jpg",
+   "offered": [
+    {
+     "k": "heat",
+     "name": "More chaperones"
+    },
+    {
+     "k": "veil",
+     "name": "A feeding veil"
+    },
+    {
+     "k": "tricho",
+     "name": "Spring threads"
+    }
+   ],
+   "took": "heat"
+  }
+ ],
+ "fitShot": "risky-03-fit.jpg",
+ "finale": {
+  "at": 163,
+  "t0": 162.6226000000259,
+  "shot": "risky-13-finale-0s.jpg",
+  "census": {
+   "place": "gather",
+   "t": 163,
+   "hp": 14,
+   "max": 14,
+   "n": {
+    "coleps": 5,
+    "bact": 50,
+    "alga": 12,
+    "suct": 1,
+    "purple": 4,
+    "blue": 4,
+    "spiro": 4,
+    "foram": 5,
+    "prey": 9,
+    "didi": 4,
+    "lacry": 3,
+    "helio": 3,
+    "vamp": 2,
+    "amoeba": 5
+   }
+  },
+  "st": 2,
+  "stages": [
+   {
+    "stage": 1,
+    "at": 12.3
+   },
+   {
+    "stage": 2,
+    "at": 28.6
+   }
+  ],
+  "s15": {
+   "shot": "risky-14-finale-15s.jpg",
+   "t": 15.076083333343199,
+   "gt": 176.50593333337028,
+   "st": 1,
+   "court": 0,
+   "end": false,
+   "touch": false,
+   "hp": 13.124000000000075,
+   "hunters": 7
+  },
+  "s30": {
+   "shot": "risky-15-finale-30s.jpg",
+   "t": 30.101083333342466,
+   "gt": 191.53093333338128,
+   "st": 2,
+   "court": 2.3749999999999956,
+   "end": false,
+   "touch": false,
+   "hp": 12.70316666666736,
+   "hunters": 6
+  },
+  "s45": {
+   "shot": "risky-16-finale-45s.jpg",
+   "t": 45.04275000000844,
+   "gt": 206.47260000005934,
+   "st": 2,
+   "court": 12.787500000000172,
+   "end": false,
+   "touch": false,
+   "hp": 12.006166666667971,
+   "hunters": 2
+  },
+  "joined": {
+   "at": 56.6,
+   "shot": "risky-17-finale-join.jpg"
+  },
+  "length": 56.6
+ },
+ "end": {
+  "shot": "risky-18-end.jpg",
+  "record": "Cell run 3: done in 3:42\n\nPlain cell, in Shallow water. Not one burst. Best in this water: 3:42 (a new best!).\n\nThe way it went: Over the mat → A crowded bloom → Under the mat’s edge → A warm seep → Where your kind gather.\n\n43 microfossils left in the rock: 57 to spend in the Fossil record.\n\nDeeper water is open: Busy water. More hunters about, and their bites hurt half again as much. Three copies of your cell.\n\nNext to open: Swift cell. Make a swan cell miss 8 times: 4 of 8.\n\nNext wild organelle: Chalk plates. Finish a cell run in Busy water or deeper: 0 of 1.",
+  "place": "gather",
+  "t": 222,
+  "hp": 13.64816666666852,
+  "max": 14,
+  "n": {
+   "bact": 50,
+   "alga": 12,
+   "vamp": 2,
+   "coleps": 8,
+   "didi": 4,
+   "amoeba": 5,
+   "foram": 5,
+   "prey": 9,
+   "helio": 3,
+   "lacry": 3,
+   "blue": 4,
+   "spiro": 4,
+   "suct": 1,
+   "purple": 4
+  },
+  "route": [
+   "mat",
+   "crowd",
+   "dark",
+   "vent",
+   "gather"
+  ],
+  "lost": false
+ },
+ "endBottom": "risky-19-end-bottom.jpg",
+ "fossil": "risky-20-fossil-from-end.jpg",
+ "shop": "risky-21-record.jpg",
+ "purse": {
+  "have": 57,
+  "all": 102,
+  "got": [
+   "place:vent",
+   "place:dark"
+  ]
+ },
+ "realSeconds": 285,
+ "errors": []
+}

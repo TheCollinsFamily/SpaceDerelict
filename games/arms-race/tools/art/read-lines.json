@@ -1829,6 +1829,11 @@
   "from": "src",
   "spoken": "Bites, stings and drills do 40% more."
  },
+ "bitten: it startles": {
+  "say": "(bitten: it startles)",
+  "from": "src",
+  "spoken": "bitten: it startles"
+ },
  "blue-green bacteria": {
   "say": "blue-green bacteria",
   "from": "src",
@@ -1858,6 +1863,11 @@
   "say": "Body segments cost DNA and add a socket above and below.",
   "from": "src",
   "spoken": "Body segments cost DNA and add a socket above and below."
+ },
+ "bold *px georgia, serif": {
+  "say": "bold *px Georgia, serif",
+  "from": "pattern",
+  "spoken": ""
  },
  "breath comes back % faster": {
   "say": "breath comes back % faster",
@@ -3184,6 +3194,11 @@
   "from": "src",
   "spoken": "Fossil record"
  },
+ "fossils earned": {
+  "say": "fossils earned",
+  "from": "src",
+  "spoken": "fossils earned"
+ },
  "found by this line": {
   "say": "Found by this line",
   "from": "src",
@@ -3334,6 +3349,11 @@
   "from": "src",
   "spoken": "Get out of its line, then bite it while it is spent."
  },
+ "get past it": {
+  "say": "Get past it.",
+  "from": "src",
+  "spoken": "Get past it."
+ },
  "get round behind it": {
   "say": "Get round behind it!",
   "from": "src",
@@ -3434,6 +3454,11 @@
   "from": "src",
   "spoken": "Grow a wall."
  },
+ "grow it": {
+  "say": "Grow it",
+  "from": "src",
+  "spoken": "Grow it"
+ },
  "grow to divide: * of ***": {
   "say": "Grow to divide: * of ***",
   "from": "pattern",
@@ -3443,6 +3468,11 @@
   "say": "Grow your centrioles to level 2 first.",
   "from": "src",
   "spoken": "Grow your centrioles to level 2 first."
+ },
+ "grown at the moults: *": {
+  "say": "Grown at the moults: *.",
+  "from": "pattern",
+  "spoken": "These parts grew in as you shed your old shell."
  },
  "growth spurt, * dna": {
   "say": "Growth spurt, * DNA",
@@ -3543,6 +3573,11 @@
   "say": "Hold on while it breaks down: a huge meal.",
   "from": "src",
   "spoken": "Hold on while it breaks down: a huge meal."
+ },
+ "hold on": {
+  "say": "Hold on.",
+  "from": "src",
+  "spoken": "Hold on."
  },
  "holed, the cell is flooding with water": {
   "say": "Holed, the cell is flooding with water.",
@@ -3903,6 +3938,11 @@
   "say": "It has chosen you: join it!",
   "from": "src",
   "spoken": "It has chosen you: join it!"
+ },
+ "it has chosen you: touch it": {
+  "say": "It has chosen you: touch it!",
+  "from": "src",
+  "spoken": "It has chosen you: touch it!"
  },
  "it has copied its nucleus, so each new cell gets one": {
   "say": "It has copied its nucleus, so each new cell gets one.",
@@ -5143,6 +5183,16 @@
   "say": "Nothing: it just tears in half",
   "from": "src",
   "spoken": "Nothing: it just tears in half"
+ },
+ "now go where your kind gather: one of them will call, and if the two join, it will be the first sex": {
+  "say": "Now go where your kind gather: one of them will call, and if the two join, it will be the first sex.",
+  "from": "src",
+  "spoken": "Now go where your kind gather: one of them will call, and if the two join, it will be the first sex."
+ },
+ "now go where your kind gather: one of them will call": {
+  "say": "Now go where your kind gather: one of them will call.",
+  "from": "src",
+  "spoken": "Now go where your kind gather: one of them will call."
  },
  "now it is digested from the inside": {
   "say": "Now it is digested from the inside.",
@@ -6499,6 +6549,11 @@
   "from": "src",
   "spoken": "Swim up through it and your line lives on."
  },
+ "swim up to the light, before the dead water reaches you": {
+  "say": "Swim up to the light, before the dead water reaches you.",
+  "from": "src",
+  "spoken": "Swim up to the light, before the dead water reaches you."
+ },
  "swim up to the light": {
   "say": "Swim up to the light.",
   "from": "src",
@@ -6693,6 +6748,11 @@
   "say": "The biggest hunter in this water is rising, right under the cell: a Stentor.",
   "from": "src",
   "spoken": "The biggest hunter in this water is rising, right under the cell: a Stentor."
+ },
+ "the biggest thing left in the dying sea has found you": {
+  "say": "The biggest thing left in the dying sea has found you.",
+  "from": "src",
+  "spoken": "The biggest thing left in the dying sea has found you."
  },
  "the biter is startled longer still": {
   "say": "The biter is startled longer still.",
@@ -6894,6 +6954,11 @@
   "from": "src",
   "spoken": "The current takes you less: you can hold your place in it."
  },
+ "the deep water has lost its oxygen and it is rising, and everything starving is coming for you": {
+  "say": "The deep water has lost its oxygen and it is rising, and everything starving is coming for you.",
+  "from": "src",
+  "spoken": "The deep water has lost its oxygen and it is rising, and everything starving is coming for you."
+ },
  "the dots in the body still fatten or thin it": {
   "say": "The dots in the body still fatten or thin it.",
   "from": "src",
@@ -6903,6 +6968,11 @@
   "say": "The eggs come out strange this time.",
   "from": "src",
   "spoken": "The eggs come out strange this time."
+ },
+ "the end of the cambrian": {
+  "say": "The end of the Cambrian.",
+  "from": "src",
+  "spoken": "The end of the Cambrian."
  },
  "the er is a maze of folded membrane round the nucleus: the rough part makes proteins and new membrane, the smooth part breaks down poisons": {
   "say": "The ER is a maze of folded membrane round the nucleus: the rough part makes proteins and new membrane, the smooth part breaks down poisons.",
@@ -7104,6 +7174,11 @@
   "from": "src",
   "spoken": "The largest hunters went first."
  },
+ "the last giant": {
+  "say": "The last giant",
+  "from": "src",
+  "spoken": "The last giant"
+ },
  "the last of the clutch": {
   "say": "The last of the clutch",
   "from": "src",
@@ -7273,6 +7348,11 @@
   "say": "The sea grew * on your line.",
   "from": "pattern",
   "spoken": "The sea grew something new on your line."
+ },
+ "the sea is dying": {
+  "say": "The sea is dying",
+  "from": "src",
+  "spoken": "The sea is dying"
  },
  "the sea is freezing from above and dying from below, and everything in it is starving": {
   "say": "The sea is freezing from above and dying from below, and everything in it is starving.",
@@ -9654,6 +9734,11 @@
   "from": "walk",
   "spoken": "Your food vacuoles are still digesting."
  },
+ "your kind": {
+  "say": "Your kind",
+  "from": "src",
+  "spoken": "Your kind"
+ },
  "your line *, so this sea left it as it was": {
   "say": "Your line *, so this sea left it as it was.",
   "from": "pattern",
@@ -9678,6 +9763,11 @@
   "say": "Your line is full.",
   "from": "src",
   "spoken": "Your line is full."
+ },
+ "your line is ready": {
+  "say": "Your line is ready.",
+  "from": "src",
+  "spoken": "Your line is ready."
  },
  "your line keeps a hard outside: shells, plates and folded armour": {
   "say": "Your line keeps a hard outside: shells, plates and folded armour.",

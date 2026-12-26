@@ -1,0 +1,615 @@
+{
+ "tag": "A",
+ "seed": "REEF49",
+ "shots": [
+  {
+   "k": "title",
+   "f": "A-01-title.jpg"
+  },
+  {
+   "k": "start",
+   "f": "A-02-start.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "A-03-mutation.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "A-04-sea-0.jpg",
+   "title": "The Quiet Garden",
+   "tier": 0
+  },
+  {
+   "k": "moult",
+   "f": "A-05-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "A-06-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "A-07-fork.jpg"
+  },
+  {
+   "k": "age",
+   "f": "A-08-age.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "A-09-sea-1.jpg",
+   "title": "The Substrate War",
+   "tier": 1
+  },
+  {
+   "k": "mutation",
+   "f": "A-10-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "A-11-fork.jpg"
+  },
+  {
+   "k": "age",
+   "f": "A-12-age.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "A-13-sea-2.jpg",
+   "title": "Qingjiang",
+   "tier": 2
+  },
+  {
+   "k": "moult",
+   "f": "A-14-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "A-15-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "A-16-fork.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "A-17-sea-3.jpg",
+   "title": "Sirius Passet",
+   "tier": 3
+  },
+  {
+   "k": "moult",
+   "f": "A-18-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "A-19-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "A-20-fork.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "A-21-sea-4.jpg",
+   "title": "Emu Bay",
+   "tier": 4
+  },
+  {
+   "k": "moult",
+   "f": "A-22-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "A-23-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "A-24-fork.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "A-25-sea-5.jpg",
+   "title": "Kaili",
+   "tier": 5
+  },
+  {
+   "k": "moult",
+   "f": "A-26-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "A-27-mutation.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "A-28-mutation.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "A-29-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "A-30-fork.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "A-31-sea-6.jpg",
+   "title": "Linyi",
+   "tier": 6
+  },
+  {
+   "k": "moult",
+   "f": "A-32-moult.jpg"
+  },
+  {
+   "k": "mutation",
+   "f": "A-33-mutation.jpg"
+  },
+  {
+   "k": "fork",
+   "f": "A-34-fork.jpg"
+  },
+  {
+   "k": "sea",
+   "f": "A-35-sea-7.jpg",
+   "title": "The Last Cambrian Sea",
+   "tier": 7
+  },
+  {
+   "k": "moult",
+   "f": "A-36-moult.jpg"
+  },
+  {
+   "k": "begins",
+   "f": "A-37-dusk-begins.jpg",
+   "at": 4
+  },
+  {
+   "k": "20s",
+   "f": "A-38-dusk-20s.jpg",
+   "at": 20
+  },
+  {
+   "k": "45s",
+   "f": "A-39-dusk-45s.jpg",
+   "at": 45
+  },
+  {
+   "k": "open",
+   "f": "A-40-dusk-open.jpg",
+   "at": 60
+  },
+  {
+   "k": "end",
+   "f": "A-41-end.jpg"
+  },
+  {
+   "k": "end-bottom",
+   "f": "A-42-end-bottom.jpg"
+  },
+  {
+   "k": "fossil",
+   "f": "A-43-fossil.jpg"
+  }
+ ],
+ "sheds": [
+  {
+   "f": "A-05-moult.jpg",
+   "offered": [
+    {
+     "k": "bristle",
+     "name": "Bristle paddles",
+     "gain": "+ Steady thrust at any size, and much more along the sea floor.",
+     "cost": "− Fills a place on your body: 5 left after it."
+    },
+    {
+     "k": "rasp",
+     "name": "Radula",
+     "gain": "+ Grazes algae, and strips microbial mat twice as fast as any other mouth.",
+     "cost": "− Fills a place on your body: 5 left after it."
+    },
+    {
+     "k": "hairs",
+     "name": "Touch bristles",
+     "gain": "+ You feel the water move and flinch: some bites miss.",
+     "cost": "− Never with pressure line."
+    }
+   ],
+   "took": "bristle",
+   "tier": 0
+  },
+  {
+   "f": "A-14-moult.jpg",
+   "offered": [
+    {
+     "k": "blade",
+     "name": "Slashing blade",
+     "gain": "+ Cuts whatever you swim past at speed, and the cut goes on bleeding.",
+     "cost": "− Useless if you dawdle."
+    },
+    {
+     "k": "cone",
+     "name": "Oral cone",
+     "gain": "+ A slow, heavy bite that ignores shells.",
+     "cost": "− Fills a place on your body: 1 left after it."
+    },
+    {
+     "k": "leg",
+     "name": "Soft legs",
+     "gain": "+ Fast along the sea floor.",
+     "cost": "− Never with swimming flaps."
+    }
+   ],
+   "took": "cone",
+   "tier": 2
+  },
+  {
+   "f": "A-18-moult.jpg",
+   "offered": [
+    {
+     "k": "stalk",
+     "name": "Eye stalks",
+     "gain": "+ You see farther.",
+     "cost": "− You swim 4% slower."
+    },
+    {
+     "k": "lure",
+     "name": "Decoy lure",
+     "gain": "+ A glowing bulb with false eyes on a stalk.",
+     "cost": "− You swim 4% slower."
+    },
+    {
+     "k": "shovel",
+     "name": "Digging scoop",
+     "gain": "+ By the sea floor, slow to a stop and you dig in: half buried, hunters lose you and you slowly mend.",
+     "cost": "− You swim 4% slower."
+    }
+   ],
+   "took": "shovel",
+   "tier": 3
+  },
+  {
+   "f": "A-22-moult.jpg",
+   "offered": [
+    {
+     "k": "leg",
+     "name": "Soft legs",
+     "gain": "+ Fast along the sea floor.",
+     "cost": "− You swim 3% slower. Never with swimming flaps."
+    },
+    {
+     "k": "flaps",
+     "name": "Swimming flaps",
+     "gain": "+ Speed and the tightest turns.",
+     "cost": "− Never with soft legs."
+    },
+    {
+     "k": "pigment",
+     "name": "Pigment cells",
+     "gain": "+ Hunters have to come closer before they notice you.",
+     "cost": "− You swim 4% slower. Never with lantern organ."
+    }
+   ],
+   "took": "leg",
+   "tier": 4
+  },
+  {
+   "f": "A-26-moult.jpg",
+   "offered": [
+    {
+     "k": "club",
+     "name": "Tail club",
+     "gain": "+ Swings by itself at whatever comes up behind you, hits everything there at once and knocks it away.",
+     "cost": "− You swim 4% slower."
+    },
+    {
+     "k": "lure",
+     "name": "Decoy lure",
+     "gain": "+ A glowing bulb with false eyes on a stalk.",
+     "cost": "− You swim 4% slower."
+    },
+    {
+     "k": "gnath",
+     "name": "Leg jaws",
+     "gain": "+ Grind up plants and meat, shell and all, but only what is under you.",
+     "cost": "− You swim 4% slower."
+    }
+   ],
+   "took": "lure",
+   "tier": 5
+  },
+  {
+   "f": "A-32-moult.jpg",
+   "offered": [
+    {
+     "k": "mine",
+     "name": "Spore mines",
+     "gain": "+ Drops a bud behind you as you swim.",
+     "cost": "− You swim 4% slower."
+    },
+    {
+     "k": "tentacle",
+     "name": "Tentacles",
+     "gain": "+ A long, soft grip.",
+     "cost": "− You swim 4% slower."
+    },
+    {
+     "k": "limb",
+     "name": "Jointed limb",
+     "gain": "+ Holds one small or medium mouth, weapon or sense at its tip, and points it wherever you turn it.",
+     "cost": "− You swim 4% slower."
+    }
+   ],
+   "took": "limb",
+   "tier": 6
+  },
+  {
+   "f": "A-36-moult.jpg",
+   "offered": [
+    {
+     "k": "web",
+     "name": "Net gland",
+     "gain": "+ Every six seconds it throws a sticky net at the nearest animal ahead: caught, it crawls for three seconds.",
+     "cost": "− You swim 4% slower."
+    },
+    {
+     "k": "stalk",
+     "name": "Eye stalks",
+     "gain": "+ You see farther.",
+     "cost": "− You swim 4% slower."
+    },
+    {
+     "k": "enroll",
+     "name": "Hinged armor",
+     "gain": "+ Bitten once, you curl up: nothing can bite you again for more than twice as long.",
+     "cost": "− You swim 4% slower."
+    }
+   ],
+   "took": "web",
+   "tier": 7
+  }
+ ],
+ "drafts": [
+  {
+   "f": "A-03-mutation.jpg",
+   "offered": [
+    "Dirty bite",
+    "Warning colors",
+    "Corpse finder",
+    "Pack hunters"
+   ],
+   "took": "Dirty bite"
+  },
+  {
+   "f": "A-06-mutation.jpg",
+   "offered": [
+    "Resting eggs",
+    "Blood drinker",
+    "Big clutch",
+    "Decorator"
+   ],
+   "took": "Blood drinker"
+  },
+  {
+   "f": "A-10-mutation.jpg",
+   "offered": [
+    "Feeding current",
+    "Broken spines",
+    "Second wind",
+    "All mouth"
+   ],
+   "took": "Second wind"
+  },
+  {
+   "f": "A-15-mutation.jpg",
+   "offered": [
+    "Pack hunters",
+    "Weightless",
+    "Ramming speed",
+    "Stone swallower"
+   ],
+   "took": "Stone swallower"
+  },
+  {
+   "f": "A-19-mutation.jpg",
+   "offered": [
+    "Feeding current",
+    "Last supper",
+    "Double tap",
+    "Sieve"
+   ],
+   "took": "Feeding current"
+  },
+  {
+   "f": "A-23-mutation.jpg",
+   "offered": [
+    "Ramming speed",
+    "Burglar alarm",
+    "Dwarfism",
+    "Junk DNA"
+   ],
+   "took": "Burglar alarm"
+  },
+  {
+   "f": "A-27-mutation.jpg",
+   "offered": [
+    "Bloodlust",
+    "Safety in numbers",
+    "All mouth",
+    "Family arms"
+   ],
+   "took": "All mouth"
+  },
+  {
+   "f": "A-28-mutation.jpg",
+   "offered": [
+    "Cannibal clutch",
+    "Blubber",
+    "Trap jaw",
+    "Eye for the weak"
+   ],
+   "took": "Eye for the weak"
+  },
+  {
+   "f": "A-29-mutation.jpg",
+   "offered": [
+    "Corpse finder",
+    "Bloodlust",
+    "Weightless",
+    "Dwarfism"
+   ],
+   "took": "Corpse finder"
+  },
+  {
+   "f": "A-33-mutation.jpg",
+   "offered": [
+    "Glue",
+    "Decorator",
+    "Fused mates",
+    "Safety in numbers"
+   ],
+   "took": "Decorator"
+  }
+ ],
+ "forks": [
+  {
+   "f": "A-07-fork.jpg",
+   "offered": [
+    "The Substrate War",
+    "The Phosphate Shallows"
+   ],
+   "took": "The Substrate War"
+  },
+  {
+   "f": "A-11-fork.jpg",
+   "offered": [
+    "Chengjiang",
+    "Qingjiang"
+   ],
+   "took": "Qingjiang"
+  },
+  {
+   "f": "A-16-fork.jpg",
+   "offered": [
+    "Sirius Passet",
+    "The First Reefs",
+    "Sirius Passet"
+   ],
+   "took": "Sirius Passet"
+  },
+  {
+   "f": "A-20-fork.jpg",
+   "offered": [
+    "Emu Bay",
+    "Xiaoshiba",
+    "Guanshan"
+   ],
+   "took": "Emu Bay"
+  },
+  {
+   "f": "A-24-fork.jpg",
+   "offered": [
+    "The Burgess Shale",
+    "Kaili",
+    "The Spence Shale"
+   ],
+   "took": "Kaili"
+  },
+  {
+   "f": "A-30-fork.jpg",
+   "offered": [
+    "Marble Canyon",
+    "The House Range",
+    "Linyi"
+   ],
+   "took": "Linyi"
+  },
+  {
+   "f": "A-34-fork.jpg",
+   "offered": [
+    "The Last Cambrian Sea",
+    "The Black Sea of Sweden",
+    "The Black Sea of Sweden"
+   ],
+   "took": "The Last Cambrian Sea"
+  }
+ ],
+ "seas": [
+  {
+   "tier": 0,
+   "title": "The Quiet Garden",
+   "at": 2
+  },
+  {
+   "tier": 1,
+   "title": "The Substrate War",
+   "at": 36
+  },
+  {
+   "tier": 2,
+   "title": "Qingjiang",
+   "at": 126
+  },
+  {
+   "tier": 3,
+   "title": "Sirius Passet",
+   "at": 210
+  },
+  {
+   "tier": 4,
+   "title": "Emu Bay",
+   "at": 280
+  },
+  {
+   "tier": 5,
+   "title": "Kaili",
+   "at": 328
+  },
+  {
+   "tier": 6,
+   "title": "Linyi",
+   "at": 521
+  },
+  {
+   "tier": 7,
+   "title": "The Last Cambrian Sea",
+   "at": 691
+  }
+ ],
+ "level": "Gentle",
+ "dusk": {
+  "shots": {
+   "begins": "A-37-dusk-begins.jpg",
+   "20s": "A-38-dusk-20s.jpg",
+   "45s": "A-39-dusk-45s.jpg",
+   "open": "A-40-dusk-open.jpg"
+  },
+  "last": {
+   "t": 62.299999999997745,
+   "giant": true,
+   "open": true,
+   "terror": false,
+   "tdist": 1000000000,
+   "anoxiaBelow": 570,
+   "floor": -800
+  },
+  "deaths0": 0,
+  "deaths": 0,
+  "length": 62
+ },
+ "end": {
+  "mode": "end",
+  "over": "",
+  "tier": 7,
+  "title": "The Last Cambrian Sea",
+  "eggs": 5,
+  "duskT": 62,
+  "deaths": 0
+ },
+ "endText": "The shore\n\nYour family, sea by sea. Gold is what helped your babies live in each sea. Nobody picked it, not even you: babies are born different, and the ones that suited each sea lived and had babies, 6 times over.\n\n55\nfossils earned\n16\ngenerations\n55 million\nyears\n1094\nanimals killed\n76\nspecies taken\n0\ndeaths\n10 min\nswimming\n\nGrown at the moults: Bristle paddles, Oral cone, Digging scoop, Soft legs, Decoy lure, Jointed limb, Net gland. Mutations: Dirty bite, Blood drinker, Second wind, Stone swallower, Feeding current, Burglar alarm, All mouth, Eye for the weak, Corpse finder, Decorator.\n\nSome time near the end of the Cambrian, an animal hauled itself out on a tidal flat and walked across the wet sand. The footprints are still there, in Wisconsin and Quebec. They are the oldest we have. The animal turned round and went back.\n\nYou got here by killing. Everything your size that had shells, spines or speed lived, because of things like you. Eyes got better on both sides.\n\nAgain and again in these years the deep water went bad and the trilobites died back. Then the sea cooled, and cleared, and filled with plankton as it had never been filled before. What comes next has longer arms.\n\nNew lineage\nFossil record\nOn into the Ordovician",
+ "realSeconds": 881,
+ "errors": []
+}
