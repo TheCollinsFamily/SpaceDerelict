@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Deep, type Thing } from '../src/deep';
-import { WILDS, WILD_START, draft, choose, onDash, onBite, tick, PLATES, PLATE_GROW, SNAP, FLASH } from '../src/wild';
+import { WILDS, WILD_START, draft, choose, onDash, onBite, tick, PLATES, PLATE_GROW, SNAP, FLASH, HAPTO } from '../src/wild';
 import { newCellMeta, wildOpen, countDeed, openWilds, endRun } from '../src/cellrun';
 
 const hunterAt = (d: Deep, dx: number, r = 40): Thing => { const t = { id: 9000 + Math.round(dx), k: 'didi', x: d.me.x + dx, y: d.me.y, vx: 0, vy: 0, a: Math.PI, r, hp: 3, t: 0, got: 0, stuck: false, c: 0 } as Thing; d.things.push(t); return t; };
@@ -73,7 +73,23 @@ test('round 139: in the two deepest waters the wild organelle is offered as the 
   const d = cell(); const t = hunterAt(d, 30); d.me.hp = 1; d.harm(1, t.x, t.y, true); assert.deepEqual(d.bursts.map((b) => b.by), ['didi']);
 });
 
-test('round 139: the thread lashes every hunter in its reach on its own clock', () => {
-  const d = cell(); choose(d, 'hapto'); const t = hunterAt(d, 60); tick(d, 0.01); assert.ok((t.stun ?? 0) > 1, 'lashed'); assert.equal(d.wild.used, 1);
-  t.stun = 0; tick(d, 0.01); assert.equal(t.stun, 0, 'not again before its clock runs down');
+test('round 140: the thread ties every hunter in its reach: held off at its length and dragged after you, then let go', () => {
+  const d = cell(); choose(d, 'hapto'); const t = hunterAt(d, 60), u = hunterAt(d, -70); tick(d, 0.01);
+  const far = (q: Thing) => Math.hypot(q.x - d.me.x, q.y - d.me.y) - d.me.r - q.r;
+  assert.equal(d.wild.ties.length, 2, 'both tied'); assert.ok(far(t) >= HAPTO.gap - 0.01 && far(u) >= HAPTO.gap - 0.01, 'pushed out to the thread\u2019s length'); assert.equal(d.wild.marks.filter((m) => m.k === 'tie').length, 2, 'each marked'); assert.equal(d.wild.saves, 1);
+  for (let i = 0; i < 60; i++) { t.x -= 5; d.me.x += 3; tick(d, 1 / 60); } assert.ok(far(t) >= HAPTO.gap - 0.01, 'it swims at you and cannot close');
+  for (let i = 0; i < 60 * (HAPTO.hold - 0.9); i++) tick(d, 1 / 60); assert.equal(d.wild.ties.length, 0, 'let go after the hold, before its next lash');
+});
+
+test('round 140: each save leaves something to see: a blinded mark, a gripping blob, chalk flying, a trail', () => {
+  const a = cell(); choose(a, 'scint'); const h = hunterAt(a, 70); onDash(a); assert.equal(a.wild.marks[0]?.k, 'blind'); assert.equal(a.wild.marks[0]?.id, h.id); assert.equal(a.wild.saves, 1);
+  const b = cell(); choose(b, 'cocco'); onBite(b, b.me.x + 20, b.me.y); assert.ok(b.wild.shards.length >= 5); tick(b, 2); assert.equal(b.wild.shards.length, 0, 'gone in a moment');
+  const s = cell(); choose(s, 'myo'); const x0 = s.me.x; onBite(s, s.me.x + 20, s.me.y); assert.equal(s.wild.snapX, x0); assert.ok(s.wild.snapT > 0.5);
+});
+
+test('round 140: each wild organelle becomes a real organ on the first animal when the cell goes on into the Cambrian', async () => {
+  const { WILD_TO } = await import('../src/wild'); const { PART } = await import('../src/data'); const { CELL_TO } = await import('../src/deep'); const { Sim, newGenome } = await import('../src/sim');
+  for (const w of WILDS) { const p = WILD_TO[w.key] as keyof typeof PART; assert.ok(PART[p], `${w.key} names a real part`);
+    const s = new Sim(newGenome('arrow'), 'normal', 0, null), h = s.fromCell([w.key], 1, { ...CELL_TO, ...WILD_TO }); assert.equal(h.placed.length + h.refund.length, 1);
+    if (h.placed.length) { s.takeCell(h); assert.ok(s.me.g.parts.some((q) => q.k === p), `${w.name} became ${PART[p].name}`); } }
 });

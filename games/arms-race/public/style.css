@@ -538,6 +538,9 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #deep-ui .wild b { font-family: var(--old); font-size: 1.35rem; color: var(--wc); font-weight: 600; }
 #deep-ui .wild span { font-size: .95rem; line-height: 1.35; }
 #deep-ui .wild small { font-size: .78rem; line-height: 1.35; color: #9fb4b0; font-style: italic; }
+/* round 140: what it becomes on the campaign road, set apart from what it does in the cell */
+#deep-ui .wild em.carry { font-style: normal; font-size: .82rem; line-height: 1.35; color: #e9d9b0; border-top: 1px solid rgba(233,217,176,.25); padding-top: .35em; }
+#deep-ui .wild em.carry b { color: #ffe3a0; font-family: inherit; font-size: inherit; }
 @media (max-height: 800px) { #deep-ui .wild img { max-width: 150px; } #deep-ui .wild small { display: none; } }
 /* Round 138 (the stand-in's nit: on a tablet "What your line learned" sat under the button bar): the bar fades in from above, so a row that runs
    under it reads as going on below, and the row keeps clear of the bar at the end of the scroll. */
