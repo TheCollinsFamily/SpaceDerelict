@@ -149,6 +149,7 @@ const into = async (only: 0 | 1 | null) => { au.start(); au.sfx.ui(); deepOnly =
  *  does for you. (The first mitochondrion and chloroplast are swallowed, and have their own moment, 'sym'.) */
 const ORG_FILM: Record<Org, string> = {
   nucleus: 'At the heart of the cell lies the nucleus: a store of genes, the plans for everything the cell will ever make. More genes kept ready means room for more parts.',
+  cv: 'A contractile vacuole: a star of fine canals that gathers the water seeping into the cell and squirts it out, again and again. A cell holed by a sucker or a drill now floods more slowly, and loses less.',
   ribo: 'Ribosomes: tens of thousands of tiny machines, reading the genes and building proteins. With more of them, the cell slowly mends its own wounds.',
   er: 'Around the nucleus, folds of membrane spread out: the endoplasmic reticulum. It makes new membrane, and breaks down poisons. From now on, stings and venom hurt this cell less.',
   golgi: 'Beside it, a stack of flattened sacs appears: the Golgi body. It packs what the cell makes and ships it where it is needed. New membrane reaches the skin, and the cell can take one more blow.',
@@ -405,7 +406,7 @@ function kidsFit(d: Deep) {
     @media (prefers-reduced-motion: reduce) { .kfit-o, .kfit-rays { animation: none; } }`);
   const k0 = d.fresh.find((k) => d.ulv[k] && (k !== 'cilia' || d.olv('centri') >= 2)) ?? null;
   const before = new Set<DeepPart>(INVENT[1].map((i) => i.key).filter((k) => d.has.has(k))), after = new Set<DeepPart>([...before, ...(k0 ? [k0] : [])]), lvs = { ...d.ulv } as Partial<Record<DeepPart, number>>;
-  const order: Org[] = ['er', 'golgi', 'centri', 'lyso', 'mito', 'nucleus', 'ribo', 'perox', 'chloro'], grow = order.filter((o) => d.can(o).ok).slice(0, 6);
+  const order: Org[] = ['er', 'golgi', 'centri', 'lyso', 'cv', 'mito', 'nucleus', 'ribo', 'perox', 'chloro'], grow = order.filter((o) => d.can(o).ok).slice(0, 6);
   deepShow(`<div class="kfit"><h2 class="kfit-h">The cell divides: ${d.div} of ${d.divs}</h2><div class="kfit-row">${grow.length ? `<div class="kfit-orgs">${grow.map((o) => `<button class="kfit-o" data-b="${o}" aria-label="${ORG[o].name}"><canvas data-oi="${o}" width="160" height="160"></canvas><i class="plus">+</i></button>`).join('')}</div>` : ''}<div class="kfit-stage"><div class="kfit-rays"></div><canvas id="kfit-cv" width="560" height="560"></canvas></div>${k0 ? '<div class="kfit-badge"><canvas id="kfit-part" width="300" height="300"></canvas></div>' : ''}</div><nav><button id="dg-on" class="main kfit-go" aria-label="Go">▶</button></nav></div>`, (el) => {
     el.classList.add('kfit-on'); const ui = dui(); ui.classList.add('kfit-on'); drawIcons(el); const had = orgsHad(d);
     const cv = el.querySelector('#kfit-cv') as HTMLCanvasElement, x = cv.getContext('2d')!, v = new DeepView(cv, x), t0 = performance.now(), C = 280;

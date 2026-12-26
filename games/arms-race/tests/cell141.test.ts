@@ -51,3 +51,8 @@ test('the vampire amoeba lies hidden under the mat, rises under a passing cell a
   const hp0 = d.me.hp; go(90); assert.ok(d.me.hp < hp0, 'drilled'); for (let n = 0; n < 2; n++) { d.me.dashT = 0.2; d.step(1 / 60, still); d.me.dashT = 0; d.step(1 / 60, still); }
   assert.ok(ev.concat(d.evs.map((e) => e.k)).length && (t.hold ?? 0) <= 0, 'grip broken'); d.me.x = t.r * 3; d.me.y = t.r * 3; go(60 * 8); assert.equal(t.up, -1, 'sunk back under the mat');
 });
+
+test('the contractile vacuole is found the first time something sucks on the cell, and once grown, a sucker drains it less', () => {
+  const d = new Deep(1); assert.match(d.can('cv').why, /Not found yet/); (d as any).discover({ k: 'suckheld', x: 0, y: 0 }); assert.ok(d.found.has('cv')); assert.ok(d.evs.some((e) => e.k === 'found' && e.o === 'cv'));
+  assert.equal(d.leak(), 1); d.org.cv = 3; assert.equal(d.leak(), 0.5);
+});

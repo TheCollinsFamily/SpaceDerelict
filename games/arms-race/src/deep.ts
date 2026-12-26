@@ -89,7 +89,7 @@ export const GUEST: Record<Guest, { name: string; from: string; does: string; sc
  *  never built, and more of them come by their own dividing inside you; the rest are built out of what you take in (proteins and fats, the
  *  "building stuff"), at a division. Real cells of 1,800 million years ago already had all of them: the game has you grow each one, to learn
  *  what it does. how: 'start' (every true cell has it), 'built', 'eaten'. need: an organelle (or the wall) it is built from or needs. */
-export type Org = 'nucleus' | 'ribo' | 'er' | 'golgi' | 'lyso' | 'perox' | 'centri' | 'mito' | 'chloro';
+export type Org = 'nucleus' | 'ribo' | 'er' | 'golgi' | 'lyso' | 'perox' | 'centri' | 'mito' | 'chloro' /* Dec 26 2026 */ | 'cv';
 export interface OrgDef { key: Org; name: string; one: string; /** round 59: its button's words on the division screen. Dec 23 2026 (Collins: "what does the nucleus do in terms of gameplay"): what it does for you in the game, never its biology (that is `job`, under the cell) */ short: string; job: string; does: [string, string, string]; science: string; how: 'start' | 'built' | 'eaten'; need?: Org | 'wall'; color: string }
 export const ORGS: OrgDef[] = [
   { key: 'nucleus', short: 'Room for more parts', name: 'Nucleus', one: 'nucleus', color: '#a99cf0', how: 'start', job: 'The nucleus holds your genes: the plans for everything the cell makes.', does: ['Room for two parts in each cell.', 'Room for one more part: more genes kept ready.', 'Room for two more parts.'], science: 'Your DNA is wrapped in a double membrane with pores in it, through which messages go out to the rest of the cell. Most biologists think it grew from folds of the cell\'s own outer membrane.' },
@@ -99,6 +99,7 @@ export const ORGS: OrgDef[] = [
   { key: 'lyso', short: 'Meals digest faster', name: 'Lysosomes', one: 'lysosomes', color: '#c77cff', how: 'built', need: 'golgi', job: 'Lysosomes are bags of digesting juice: they join your food vacuoles and break the meal down.', does: ['Meals digest 40% faster.', 'Meals digest 80% faster.', 'Meals digest more than twice as fast.'], science: 'The Golgi buds them off, filled with enzymes that work only in acid: the inside of a lysosome is kept sour, so a leak does the rest of the cell little harm.' },
   { key: 'perox', short: 'More food from fat', name: 'Peroxisomes', one: 'peroxisomes', color: '#d8f07a', how: 'built', need: 'er', job: 'Peroxisomes burn fats, and break down hydrogen peroxide, a poison the cell makes itself.', does: ['Fat feeds you a quarter more, and heals you more.', 'Fat feeds you half again as much.', 'Fat feeds you three quarters more.'], science: 'They are named after the hydrogen peroxide they make and destroy. Inside many of them sits a crystal of the enzyme catalase, which turns it back into water and oxygen.' },
   { key: 'centri', short: 'Turn faster; cilia grow from it', name: 'Centrioles', one: 'centrioles', color: '#8fe3ff', how: 'built', job: 'Centrioles are little bundles of tubes: they pull the copied genes apart when you divide, and every whip and cilium grows from one.', does: ['A pair of them: one whip can grow from a basal body, and you turn a little faster.', 'Hundreds of basal bodies under your skin: room for cilia. You turn faster.', 'A star of tubes through the cell: you turn faster still, and split sooner under a hunter.'], science: 'Each centriole is nine triplets of microtubules in a ring. Moved to the skin it is called a basal body, and a cilium or a whip is built up out of it, with the same nine-fold pattern inside.' },
+  { key: 'cv', short: 'Drained less by suckers and drills', name: 'Contractile vacuole', one: 'contractile vacuole', color: '#7fd6ff', how: 'built', job: 'A star of little canals that fills with the water leaking into the cell and squirts it out through the skin, every few seconds, so the cell does not swell and burst.', does: ['A suctorian or a vampire amoeba drains you a fifth less.', 'They drain you a third less.', 'They drain you half as much.'], science: 'Pond water is less salty than the inside of a cell, so water seeps in all the time. A Paramecium has two of these pumps, one at each end; in fresh water each empties about every ten seconds. Stop them and the cell swells up and bursts.' },
   { key: 'mito', short: 'Swim and dash faster', name: 'Mitochondria', one: 'mitochondria', color: '#d9a8ff', how: 'eaten', job: 'Mitochondria burn food with oxygen to make the cell\'s energy.', does: ['Energy: you swim and dash.', 'Two of them: faster, and your breath comes back sooner.', 'Three: faster still.'], science: 'They were purple bacteria once, swallowed and not digested. They still have their own ring of DNA and still divide on their own, like the bacteria they were: a cell does not build a new one, it lets one split.' },
   { key: 'chloro', short: 'Food from sunlight', name: 'Chloroplasts', one: 'chloroplasts', color: '#5be08a', how: 'eaten', need: 'wall', job: 'Chloroplasts catch sunlight and turn it into food.', does: ['You feed on light.', 'More of them: more food from light.', 'A cell full of them: even more.'], science: 'A cell swallowed a blue-green bacterium and did not digest it: every plant and seaweed comes from that meal. Plants keep theirs in walled cells; in this game the wall is the way in, though a few soft cells (Euglena) and even animals (corals, the worm Convoluta) keep chloroplasts or algae too.' },
 ];
@@ -109,6 +110,7 @@ export const FIND = {
   centri: 'the cell finds them in the first Paramecium it eats',
   golgi: 'the cell finds it the first time it is too full to eat',
   lyso: 'the cell finds them the first time it dissolves a meal from inside',
+  cv: 'the cell finds it the first time something sucks on it or drills into it',
 } as const;
 export const FOUND_LINE: Record<keyof typeof FIND, string> = {
   er: 'Hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum. It mends, and it breaks down poisons. At the next division, it can grow.',
@@ -116,6 +118,7 @@ export const FOUND_LINE: Record<keyof typeof FIND, string> = {
   centri: 'Inside the Paramecium were thousands of tiny bundles of tubes, the roots of its cilia: centrioles. The cell has the plan for them now, and cilia grow from them.',
   golgi: 'Too full to eat. The cell begins to stack flat sacs of membrane to pack and ship what it makes: a Golgi body. At the next division, it can grow.',
   lyso: 'Dissolved from inside. Bags of digesting juice bud off: lysosomes. With them, every meal breaks down faster.',
+  cv: 'Holed, the cell is flooding with water. A star of little canals gathers it and squirts it out again: a contractile vacuole. At the next division, it can grow.',
 };
 export const ORG = Object.fromEntries(ORGS.map((o) => [o.key, o])) as Record<Org, OrgDef>;
 /** Building stuff to reach each level (level 1 of a built one is building it). */
@@ -569,7 +572,10 @@ export class Deep {
     if ((e.k === 'eat' || e.k === 'melt') && e.kind === 'prey') got('centri');
     if (e.k === 'full') got('golgi');
     if (e.k === 'melt') got('lyso');
+    if (e.k === 'suckheld' || e.k === 'vampgrab') got('cv');
   }
+  /** Dec 26 2026: what a sucker or a drill takes, after the contractile vacuole pumps the leak out. */
+  leak() { return 1 - [0, 0.2, 0.33, 0.5][this.olv('cv')]; }
   private step0(dt: number, inp: DeepInput) {
     if (this.dying > 0) { this.dying -= dt; if (this.dying <= 0) { this.dying = 0; this.respawn(); } return; }
     if (this.fit || this.done) return; /* round 48: slow motion: a quarter speed, easing back over its last quarter second */ if (this.slowT > 0) { this.slowT = max(0, this.slowT - dt); dt *= this.slowT > 0.25 ? 0.25 : 0.25 + 3 * (0.25 - this.slowT); } this.time += dt; const me = this.me, h = this.has;
@@ -655,7 +661,7 @@ export class Deep {
         if (d < reach + me.r && this.time >= this.calm && this.dying <= 0) { t.grab = min(1, (t.grab ?? 0) + dt * 2.4); const g = t.grab, k = min(1, dt * 6 * g);
           const hp = d > t.r + me.r + 4 ? 1 : 0; /* hauled to its body, not into it */ me.vx -= me.vx * k * 0.8 + dx / d * SUCT.pull * g * dt * hp; me.vy -= me.vy * k * 0.8 + dy / d * SUCT.pull * g * dt * hp; if (d < t.r + me.r) { me.x = t.x - dx / d * (t.r + me.r); me.y = t.y - dy / d * (t.r + me.r); } if (g > 0.5 && !t.told) { t.told = true; this.evs.push({ k: 'suckheld', x: me.x, y: me.y }); }
           if (me.dashT > 0 && !t.dsh) { t.dsh = true; t.thr = (t.thr ?? 0) + 1; if (t.thr >= 2) { t.thr = 0; t.shy = SUCT.shy; t.grab = 0; t.told = false; me.vx += dx / d * 420; me.vy += dy / d * 420; this.evs.push({ k: 'torefree', x: t.x, y: t.y }); } else this.evs.push({ k: 'thrash', x: me.x, y: me.y, n: t.thr }); } if (me.dashT <= 0) t.dsh = false;
-          if (d < t.r + me.r + 6) { t.chew = (t.chew ?? 0) + dt; if (t.chew > SUCT.every) { t.chew = 0; this.harm(0.5, t.x, t.y, false); me.got = max(0, me.got - 0.6); this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine: false }); } } }
+          if (d < t.r + me.r + 6) { t.chew = (t.chew ?? 0) + dt; if (t.chew > SUCT.every) { t.chew = 0; this.harm(0.5 * this.leak(), t.x, t.y, false); me.got = max(0, me.got - 0.6 * this.leak()); this.evs.push({ k: 'steal', x: (t.x + me.x) / 2, y: (t.y + me.y) / 2, mine: false }); } } }
         else { t.thr = 0; t.told = false; } this.meet(t, d); break; }
       /* Dec 26 2026: the vampire amoeba (Vampyrella): it lies under the mat, a faint pink ripple the only sign. A cell passing over it: it bulges up (the warning),
        * then clamps on and drills, draining it, until two dashes break its grip; then it lies on the mat, soft and slow, and can be eaten, until it sinks again. */
@@ -664,7 +670,7 @@ export class Deep {
         t.up += dt; if (t.up < V.rise) break;
         if (t.hold === undefined && t.shy === undefined) { if (d < t.r + me.r + 40) { t.hold = V.hold; this.evs.push({ k: 'vampgrab', x: me.x, y: me.y }); this.meet(t, 0); } else t.shy = V.open; }
         if ((t.hold ?? 0) > 0 && this.dying <= 0) { t.hold = (t.hold ?? 0) - dt; const k = min(1, dt * 10); me.x += (t.x + dx / d * (t.r * 0.7) - me.x) * k; me.y += (t.y + dy / d * (t.r * 0.7) - me.y) * k; me.vx *= 0.5; me.vy *= 0.5;
-          t.chew = (t.chew ?? 0) + dt; if (t.chew > V.every) { t.chew = 0; this.harm(0.5, t.x, t.y, false); this.evs.push({ k: 'steal', x: me.x, y: me.y, mine: false }); }
+          t.chew = (t.chew ?? 0) + dt; if (t.chew > V.every) { t.chew = 0; this.harm(0.5 * this.leak(), t.x, t.y, false); this.evs.push({ k: 'steal', x: me.x, y: me.y, mine: false }); }
           if (me.dashT > 0 && !t.dsh) { t.dsh = true; t.thr = (t.thr ?? 0) + 1; if (t.thr >= 2) { t.thr = 0; t.hold = 0; t.shy = V.open; me.vx += dx / d * 420; me.vy += dy / d * 420; this.evs.push({ k: 'torefree', x: t.x, y: t.y }); } else this.evs.push({ k: 'thrash', x: me.x, y: me.y, n: t.thr }); } if (me.dashT <= 0) t.dsh = false;
           if ((t.hold ?? 0) <= 0 && t.shy === undefined) t.shy = V.open; break; }
         t.shy = max(0, (t.shy ?? V.open) - dt); if (touch) { t.chew = (t.chew ?? 0) + dt; if (t.chew > 0.3) { t.chew = 0; this.bite(t, false); } } chase(300, 26); sp = 0.3;
