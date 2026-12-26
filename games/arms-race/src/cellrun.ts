@@ -3,9 +3,10 @@
  *  mudpuppy os"). The cell stage played on its own is a run: you pick a cell to start as (each one opened by a deed in the cell stage),
  *  and how deep the water is (finish on a water to open the next one down). The record of it is kept in the game's meta, for good. */
 import type { Deep } from './deep';
+import { WILDS, WILD_START, type Wild, type WildKey } from './wild';
 
 export type StrainKey = 'plain' | 'crowned' | 'armoured' | 'swift' | 'sunproof' | 'hunter' | 'quick';
-export type CellDeedKey = 'stentor' | 'coleps' | 'neck' | 'torefree' | 'kills' | 'runs';
+export type CellDeedKey = 'stentor' | 'coleps' | 'neck' | 'torefree' | 'kills' | 'runs' | /* round 138: wild organelles */ 'near' | 'busy';
 export interface Strain { key: StrainKey; name: string; gift: string; cost: string; color: string; deed?: { k: CellDeedKey; n: number; text: string } }
 export const STRAINS: Strain[] = [
   { key: 'plain', name: 'Plain cell', gift: 'Nothing to start with: everything is still to win.', cost: '', color: '#7fd8d0' },
@@ -28,7 +29,7 @@ export const WATERS = [
   { name: 'One copy', rule: 'Burst once and the run is over.' },
 ] as const;
 
-export interface CellMeta { runs: number; wins: number; deeds: Partial<Record<CellDeedKey, number>>; open: StrainKey[]; top: number; best: Record<number, number>; last?: StrainKey; level?: number }
+export interface CellMeta { runs: number; wins: number; deeds: Partial<Record<CellDeedKey, number>>; open: StrainKey[]; top: number; best: Record<number, number>; last?: StrainKey; level?: number; /** round 138: the wild organelles open (WILD_START until one is earned) */ wild?: WildKey[] }
 export const newCellMeta = (): CellMeta => ({ runs: 0, wins: 0, deeds: {}, open: ['plain'], top: 0, best: {} });
 export const isOpen = (m: CellMeta, k: StrainKey) => k === 'plain' || m.open.includes(k);
 export const progress = (m: CellMeta, s: Strain) => (s.deed ? Math.min(s.deed.n, Math.floor(m.deeds[s.deed.k] ?? 0)) : 0);
@@ -55,7 +56,13 @@ export function startRun(d: Deep, strain: StrainKey, water: number) {
 /** A finished run (or a lost one, in the deepest water): counted into the record. What it opened comes back. */
 export function endRun(m: CellMeta, won: boolean, secs: number, water: number) {
   m.runs++; let deeper = false, best = false; const opened: Strain[] = [];
-  if (won) { m.wins++; if (!(m.best[water] <= secs)) { m.best[water] = Math.round(secs); best = true; } if (water >= m.top && m.top < WATERS.length - 1) { m.top = water + 1; deeper = true; } opened.push(...countDeed(m, 'runs')); }
-  return { deeper, best, opened };
+  if (won) { m.wins++; if (!(m.best[water] <= secs)) { m.best[water] = Math.round(secs); best = true; } if (water >= m.top && m.top < WATERS.length - 1) { m.top = water + 1; deeper = true; } opened.push(...countDeed(m, 'runs')); if (water >= 1) countDeed(m, 'busy'); }
+  return { deeper, best, opened, wilds: openWilds(m) };
 }
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
+/** Round 138: the wild organelles open now. */
+export const wildOpen = (m: CellMeta): WildKey[] => [...new Set([...WILD_START, ...(m.wild ?? [])])];
+export const wildProgress = (m: CellMeta, w: Wild) => (w.deed ? Math.min(w.deed.n, Math.floor(m.deeds[w.deed.k] ?? 0)) : 0);
+/** Opens every wild organelle whose deed is done; returns the ones opened now. */
+export function openWilds(m: CellMeta): Wild[] { const got: Wild[] = []; for (const w of WILDS) if (w.deed && !wildOpen(m).includes(w.key) && (m.deeds[w.deed.k] ?? 0) >= w.deed.n) { (m.wild ??= []).push(w.key); got.push(w); } return got; }

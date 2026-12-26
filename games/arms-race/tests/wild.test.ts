@@ -1,0 +1,58 @@
+/** Round 138: the wild organelles of the cell stage (src/wild.ts): one per run, offered at the first division, each changing what you do. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Deep, type Thing } from '../src/deep';
+import { WILDS, WILD_START, draft, choose, onDash, onBite, tick, PLATES, PLATE_GROW, SNAP, FLASH } from '../src/wild';
+import { newCellMeta, wildOpen, countDeed, openWilds, endRun } from '../src/cellrun';
+
+const hunterAt = (d: Deep, dx: number, r = 40): Thing => { const t = { id: 9000 + Math.round(dx), k: 'didi', x: d.me.x + dx, y: d.me.y, vx: 0, vy: 0, a: Math.PI, r, hp: 3, t: 0, got: 0, stuck: false, c: 0 } as Thing; d.things.push(t); return t; };
+const cell = () => { const d = new Deep(1); d.things = []; d.calm = 0; return d; };
+
+test('wild organelles: five, each with a painting name, what it does and its science; three open from the start, two by a deed', () => {
+  assert.equal(WILDS.length, 5); for (const w of WILDS) assert.ok(w.name && w.does && w.science && /^#/.test(w.color), w.key);
+  assert.deepEqual(WILDS.filter((w) => !w.deed).map((w) => w.key).sort(), [...WILD_START].sort());
+  const o = draft(['scint', 'muco', 'hapto', 'cocco', 'myo']); assert.equal(o.length, 3); assert.equal(new Set(o).size, 3, 'three different');
+});
+
+test('wild organelles: the first division offers three, and the pick stays for the run', () => {
+  const d = cell(); d.me.got = d.need; d.divide(); assert.equal(d.div, 1); assert.equal(d.wild.offer?.length, 3);
+  choose(d, d.wild.offer![0]); assert.ok(d.wild.key && !d.wild.offer); const k = d.wild.key;
+  d.fit = false; d.divide(); assert.equal(d.wild.offer, null, 'only at the first'); assert.equal(d.wild.key, k);
+  const kids = cell(); kids.wild.open = []; kids.divide(); assert.equal(kids.wild.offer, null, 'none open (the children\'s page): no offer');
+});
+
+test('light bags: a dash blinds every hunter near you, then they need time to fill', () => {
+  const d = cell(); choose(d, 'scint'); const near = hunterAt(d, 150), far = hunterAt(d, FLASH.r + 400);
+  onDash(d); assert.ok((near.stun ?? 0) >= 2, 'blinded'); assert.ok(!(far.stun ?? 0), 'too far');
+  near.stun = 0; onDash(d); assert.ok(!(near.stun ?? 0), 'not again at once'); tick(d, FLASH.cool + 0.1); onDash(d); assert.ok((near.stun ?? 0) >= 2, 'again once filled');
+});
+
+test('slime sacs: a dash leaves a cloud, and a hunter in it slows to a crawl', () => {
+  const d = cell(); choose(d, 'muco'); onDash(d); assert.equal(d.wild.slime.length, 1); const s = d.wild.slime[0];
+  const t = hunterAt(d, 0); t.x = s.x; t.y = s.y; t.vx = 200; tick(d, 0.25); assert.ok(t.vx < 50, `slowed (${t.vx.toFixed(0)})`);
+});
+
+test('a coiling thread: it reaches out for the nearest small food and reels it in', () => {
+  const d = cell(); choose(d, 'hapto'); const f = { id: 77, k: 'bact', x: d.me.x + 150, y: d.me.y, vx: 0, vy: 0, a: 0, r: 4, hp: 1, t: 0, got: 0, stuck: false, c: 0 } as Thing; d.things.push(f);
+  tick(d, 0.05); assert.equal(d.wild.reel?.id, 77); const was = f.x - d.me.x; for (let i = 0; i < 10; i++) tick(d, 0.05); assert.ok(f.x - d.me.x < was - 60, 'pulled in');
+});
+
+test('chalk plates: each takes a whole bite and breaks off; one grows back every 12 s', () => {
+  const d = cell(); choose(d, 'cocco'); assert.equal(d.wild.plates, PLATES); const hp = d.me.hp;
+  d.harm(1, d.me.x + 30, d.me.y, true); assert.equal(d.me.hp, hp, 'the plate took it'); assert.equal(d.wild.plates, PLATES - 1);
+  tick(d, PLATE_GROW + 0.01); assert.equal(d.wild.plates, PLATES, 'grew back');
+  d.wild.plates = 0; d.me.hurt = 0; d.harm(1, d.me.x + 30, d.me.y, true); assert.ok(d.me.hp < hp, 'no plate: it bites');
+});
+
+test('a spring band: a bite flings you clear unhurt, then it needs 8 s', () => {
+  const d = cell(); choose(d, 'myo'); const hp = d.me.hp, x0 = d.me.x;
+  assert.ok(onBite(d, d.me.x + 30, d.me.y)); assert.equal(d.me.hp, hp); assert.ok(x0 - d.me.x >= SNAP.far - 1, 'flung away from the biter');
+  d.me.hurt = 0; d.harm(1, d.me.x + 30, d.me.y, true); assert.ok(d.me.hp < hp, 'stretched: the next bite lands'); tick(d, SNAP.cool); assert.ok(onBite(d, d.me.x + 30, d.me.y), 'ready again');
+});
+
+test('wild organelles: the two shut ones open by their deeds and stay open', () => {
+  const m = newCellMeta(); assert.deepEqual(wildOpen(m).sort(), [...WILD_START].sort());
+  countDeed(m, 'near', 24); assert.equal(openWilds(m).length, 0); countDeed(m, 'near'); assert.deepEqual(openWilds(m).map((w) => w.key), ['myo']); assert.equal(openWilds(m).length, 0, 'once');
+  assert.ok(!wildOpen(m).includes('cocco')); const r = endRun(m, true, 300, 1); assert.deepEqual(r.wilds.map((w) => w.key), ['cocco']); assert.equal(wildOpen(m).length, 5);
+  const m2 = newCellMeta(); endRun(m2, true, 300, 0); assert.ok(!wildOpen(m2).includes('cocco'), 'shallow water does not count');
+});

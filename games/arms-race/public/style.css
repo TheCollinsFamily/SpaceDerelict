@@ -526,3 +526,35 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #g-learned figure { margin: 0; width: 5.2em; text-align: center; } #g-learned canvas { width: 3.6em; height: 3.6em; } #g-learned figcaption { font-size: .78em; color: var(--dim); line-height: 1.2; }
 /* Round 137: DNA the body cannot use is spent here too, on the mate screen, not only by a key in play */
 #ed-spurt { display: block; width: 100%; margin-top: .7em; text-align: left; border-color: rgba(240, 180, 92, .7); background: rgba(240, 180, 92, .14); } #ed-purse #ed-spurt b { display: block; color: var(--amber); font: 600 1.05em/1.25 var(--ui); } #ed-spurt small { display: block; color: var(--dim); font-size: .82em; margin-top: .15em; } #ed-spurt[hidden] { display: none; }
+/* Round 138: a card taller than the screen (the cell run's end card on a tablet: 970 px in 768) lost its top: centred in a box that scrolls,
+   the overflow went up, where no scroll reaches. Auto margins centre it when it fits and start it at the top when it does not. */
+#deep-ui { justify-content: flex-start; } #deep-ui > :first-child { margin-top: auto; } #deep-ui > :last-child { margin-bottom: auto; }
+/* Round 138: the wild organelle, three to choose from at the first division */
+#deep-ui.wildpick .wilds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 1080px; width: 100%; }
+#deep-ui .wild { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 10px 12px 14px; border-radius: 14px; border: 1px solid rgba(232,220,192,.18); background: linear-gradient(180deg, rgba(20,40,46,.85), rgba(8,18,22,.92)); color: #e8dcc0; font: inherit; cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s; }
+#deep-ui .wild:hover { transform: translateY(-3px); border-color: var(--wc); }
+#deep-ui .wild.on { border-color: var(--wc); box-shadow: 0 0 0 2px var(--wc), 0 0 28px color-mix(in srgb, var(--wc) 45%, transparent); }
+#deep-ui .wild img { width: 100%; max-width: 230px; aspect-ratio: 1; object-fit: cover; border-radius: 50%; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+#deep-ui .wild b { font-family: var(--old); font-size: 1.35rem; color: var(--wc); font-weight: 600; }
+#deep-ui .wild span { font-size: .95rem; line-height: 1.35; }
+#deep-ui .wild small { font-size: .78rem; line-height: 1.35; color: #9fb4b0; font-style: italic; }
+@media (max-height: 800px) { #deep-ui .wild img { max-width: 150px; } #deep-ui .wild small { display: none; } }
+/* Round 138 (the stand-in's nit: on a tablet "What your line learned" sat under the button bar): the bar fades in from above, so a row that runs
+   under it reads as going on below, and the row keeps clear of the bar at the end of the scroll. */
+#grave .foot::before { content: ''; position: absolute; left: 0; right: 0; top: -3.2em; height: 3.2em; background: linear-gradient(rgba(14, 10, 8, 0), rgba(14, 10, 8, .94)); pointer-events: none; }
+#g-learned { margin-bottom: 2.2em; scroll-margin-bottom: 6em; }
+/* Round 138: the cell run's end card: your cell, what it became, then what it opened; the buttons stay in view */
+#deep-ui .yourcell { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 1.4em; align-items: center; max-width: 960px; width: 100%; text-align: left; }
+#deep-ui .yourcell canvas { width: 300px; height: 300px; }
+#deep-ui .yourcell h2 { margin: 0 0 .2em; text-align: left; } #deep-ui .yourcell .lead { text-align: left; margin: 0 0 .6em; }
+#deep-ui .yourcell h3 { margin: .7em 0 .3em; font: 600 1.05rem var(--old); color: #f3e6c8; }
+#deep-ui .ycwild { display: flex; gap: .8em; align-items: center; border: 1px solid var(--wc); border-radius: 12px; padding: 6px 12px 6px 6px; background: rgba(8, 18, 22, .7); }
+#deep-ui .ycwild img { width: 76px; height: 76px; border-radius: 50%; flex: none; } #deep-ui .ycwild p { margin: 0; font-size: .9rem; line-height: 1.35; } #deep-ui .ycwild b { color: var(--wc); font-family: var(--old); font-size: 1.1rem; } #deep-ui .ycwild small { color: #9fb4b0; }
+#deep-ui .ycparts, #deep-ui .ycorgs { list-style: none; padding: 0; margin: 0 0 .3em; display: flex; flex-wrap: wrap; gap: 5px; }
+#deep-ui .ycparts li { padding: 2px 10px; border-radius: 999px; background: rgba(127, 216, 208, .14); border: 1px solid rgba(127, 216, 208, .35); font-size: .85rem; }
+#deep-ui .ycorgs li { padding: 2px 10px; border-radius: 999px; font-size: .8rem; border: 1px solid var(--oc); color: var(--oc); background: rgba(0, 0, 0, .25); }
+#deep-ui .yourcell.lost h2 { color: #d9c9b0; }
+#deep-ui h3.ycopen { width: 100%; max-width: 960px; margin: .6em 0 0; font: 600 1.25rem var(--old); color: #f3e6c8; text-align: left; border-top: 1px solid rgba(232, 220, 192, .15); padding-top: .6em; }
+#deep-ui nav.stick { position: sticky; bottom: -3vh; padding: .8em 1em 1.1em; background: linear-gradient(rgba(2, 8, 10, 0), rgba(2, 8, 10, .95) 35%); width: 100%; display: flex; justify-content: center; gap: .6em; z-index: 2; }
+@media (max-width: 1100px) { #deep-ui .yourcell { grid-template-columns: 220px minmax(0, 1fr); } #deep-ui .yourcell canvas { width: 220px; height: 220px; } }
+.wildb .batch img { float: left; width: 58px; height: 58px; border-radius: 50%; margin: 0 .7em .3em 0; } .wildb .batch:not(.got) img { filter: grayscale(.9) brightness(.55); } .wildb .batch.got h4 { color: var(--wc); }
