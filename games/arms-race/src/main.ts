@@ -65,6 +65,17 @@ function reckon() {
   keepMeta();
 }
 let freshB: Batch[] = [];
+/** Round 141: every unlock count, and the animals open, as this line began: the end card says how far this one line moved each (a new player's first death is mostly progress). */
+let deedsAt: Partial<Record<DeedKey, number>> = {}, startsAt: string[] = [];
+/** Round 141: the end card's "Opened by this line" animals and "Closest to opening" (the three shut animals nearest done, each with what this line added). */
+function nearlyOpen() {
+  const anim = (s: (typeof STARTS)[number], h: string) => `<div class="mline near"><canvas class="nearpic" width="150" height="72" data-beast="${s.beast}"></canvas><div><small>${h}</small><br><b><i>${s.name}</i></b>`;
+  const opened = STARTS.filter((s) => s.locked && meta.starts!.includes(s.id) && !startsAt.includes(s.id)).map((s) => `${anim(s, 'Opened by this line: a new animal to begin as')}<p>${DEEDS[s.id].text}: done.</p></div></div>`);
+  const near = STARTS.filter((s) => shut(s.id)).map((s) => { const d = DEEDS[s.id], now = done(d), was = Math.min(d.n, Math.floor(deedsAt[d.k as DeedKey] ?? 0)); return { s, d, now, add: Math.max(0, now - was), f: now / d.n }; })
+    .sort((a, b) => b.f - a.f || b.add - a.add).slice(0, 3).filter((x) => x.now > 0);
+  const rows = near.map(({ s, d, now, add }) => `${anim(s, 'Closest to opening')}<p>${d.text}: <b class="cnt">${now} of ${d.n}</b>${add ? `<em class="add"> +${add} from this line</em>` : ''}</p>${meter(d)}</div></div>`);
+  return opened.join('') + (rows.length ? `<h3 class="nearh">Closest to opening<span>${STARTS.filter((s) => shut(s.id)).length} animals still shut</span></h3>` + rows.join('') : '');
+}
 /** A game played by a person: their hands on the weapons, and only what they have opened in the water. */
 const mine = () => { sim.hands = true; sim.shut = new Set(shutParts(meta.batches!)); moments = []; moment = null; $('moment').hidden = true; asked = false; };
 
@@ -590,7 +601,7 @@ function frost() { const n = meta.ice ?? 0, r = sim.run; if (!r) return; if (n >
 function begin() {
   deepOwed = false;
   const wild = meta.lines.filter((l) => !l.won && l.tier > 0).slice(0, 6); meta.level = step; keepMeta();
-  sim = new Sim(newGenome(plan), diff, Object.keys(book).length > 8 ? Math.floor(Math.random() * SITES[0].length) : 0, counted ? newRun(step, opened(meta.feats, meta.batches), wild.length ? wild[Math.floor(Math.random() * wild.length)] : null) : null); frost(); if (KIDS_SEA) try { if (localStorage.getItem('armsrace-crown')) { localStorage.removeItem('armsrace-crown'); sim.stentor(); sim.wearCrown(); } } catch {} /* round 55: a crown won on The Cell tile */ sim.populateFood(true); bot = null; queue = []; mine(); fresh = []; freshB = []; hinted.clear(); learned.clear(); editor.seen.clear(); scene.tier = -1; scene.sightNow = 300; scene.snap(sim); show('play'); era(0); write(); preload(tierArt(1));
+  sim = new Sim(newGenome(plan), diff, Object.keys(book).length > 8 ? Math.floor(Math.random() * SITES[0].length) : 0, counted ? newRun(step, opened(meta.feats, meta.batches), wild.length ? wild[Math.floor(Math.random() * wild.length)] : null) : null); frost(); if (KIDS_SEA) try { if (localStorage.getItem('armsrace-crown')) { localStorage.removeItem('armsrace-crown'); sim.stentor(); sim.wearCrown(); } } catch {} /* round 55: a crown won on The Cell tile */ sim.populateFood(true); bot = null; queue = []; mine(); fresh = []; freshB = []; deedsAt = { ...meta.deeds }; startsAt = [...meta.starts!]; hinted.clear(); learned.clear(); editor.seen.clear(); scene.tier = -1; scene.sightNow = 300; scene.snap(sim); show('play'); era(0); write(); preload(tierArt(1));
   setTimeout(() => hint('move', 'Your body follows the mouse. Click to dash.'), 3500); setTimeout(() => hint('eat', { meat: 'Touch small animals with your mouth to bite them, then swim through the pieces.', plant: 'Swim through green algae and pale plankton to graze. Mats grow on the sea floor.', both: 'Graze on algae and plankton, or bite small animals and eat the pieces.' }[START[plan].diet]), 11000);
 }
 
@@ -932,7 +943,8 @@ function grave(l: Relict) {
   $('g-how').textContent = l.won ? 'The ice drank the sea, some 85 of every hundred kinds of sea animal died out, and this one did not.' : `${/^(the|toxic)/.test(l.by) ? l.by[0].toUpperCase() + l.by.slice(1) : l.by} ate the last of them at ${T.title}. ${l.tier >= 7 ? 'They had outlived the whole Cambrian.' : l.tier >= 4 ? 'They had come a long way from the garden.' : 'Most lines end like this, and early.'}`.replace(/^(The (?:dead water|ice|mudslide|open air)|Toxic algae) ate/, '$1 killed');
   $('g-nums').innerHTML = [[`${l.tier + 1} of 11`, 'seas'], [l.min < 1 ? Math.max(1, Math.round(l.min * 60)) + ' s' : Math.round(l.min) + ' min', 'swimming'], [String(l.gens), 'generations'], [String(sim.kills), 'animals killed'], [LADDER[l.level].name, 'ladder']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
   $('g-muts').innerHTML = sim.pairs.map((p) => `<div class="mtag duo"><b>${p.name}</b></div>`).join('') + l.muts.map((m) => `<div class="mtag">${mu(m)}<b>${MUT[m].name}</b></div>`).join('');
-  $('g-new').innerHTML = (rung ? `<div class="mline duo"><small>The ladder goes on</small><br><b>${LADDER[l.level + 1].name}</b><p>${LADDER[l.level + 1].rule}</p></div>` : '') + freshB.map((b) => `<div class="mline duo"><small>Opened by this line</small><br><b>${b.name}</b><p>${[...b.parts.map(partName), ...inBatch(b.key).map((k) => MUT[k].name)].join(', ')}</p></div>`).join('') + fresh.map((k) => `<div class="mline">${mu(k)}<div><small>Found by this line</small><br><b>${MUT[k].name}</b><p>${MUT[k].gift}</p></div></div>`).join('');
+  $('g-new').innerHTML = (rung ? `<div class="mline duo"><small>The ladder goes on</small><br><b>${LADDER[l.level + 1].name}</b><p>${LADDER[l.level + 1].rule}</p></div>` : '') + freshB.map((b) => `<div class="mline duo"><small>Opened by this line</small><br><b>${b.name}</b><p>${[...b.parts.map(partName), ...inBatch(b.key).map((k) => MUT[k].name)].join(', ')}</p></div>`).join('') + fresh.map((k) => `<div class="mline">${mu(k)}<div><small>Found by this line</small><br><b>${MUT[k].name}</b><p>${MUT[k].gift}</p></div></div>`).join('') + nearlyOpen();
+  $('g-new').querySelectorAll<HTMLCanvasElement>('canvas.nearpic').forEach((k) => { const b = BEAST[k.dataset.beast!]; if (b) preload(['a_' + b.id]).then(() => portrait(k.getContext('2d')!, b, k.width, k.height)); });
   if (rung) step = l.level + 1; $('g-again').textContent = `Lay another ${START[plan]?.name ?? 'egg'}`; $('g-again').onclick = () => { au.sfx.ui(); counted = true; $('s-go').click(); }; $('g-other').onclick = () => { counted = true; cards(); show('start'); }; $('g-title').onclick = () => $('p-quit').click(); $('g-lines').onclick = () => openLines('grave'); au.sfx.grow(); show('grave'); point($('g-again'));
 }
 /** Every mutation there is, how to find the rest, what they make together, and the lines that are gone. */

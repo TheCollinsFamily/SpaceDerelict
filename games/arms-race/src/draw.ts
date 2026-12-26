@@ -1,6 +1,7 @@
 /** Evolution: Cambrian Explosion: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
 import { encounterCards, encounterLine, Sightings } from './encounters';
 import { guards } from './war';
+import { drawOrgans } from './organs';
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
 import { COAT, FORMS, formsOf, limbOf, Mark, PAINTS, SKIN, SKINS, TRIMS } from './forms';
 import TRUNKS from './trunks.json';
@@ -638,7 +639,7 @@ export class Scene {
     if (s.terror) near({ c, z, now: this.now, L, R, U, D, tier: s.tier }, s.terror);
     for (const b of s.brood) this.kin(b, s.tier, s.look);
     /* Round 37 (the critic: several copies of you and no way to tell which one you steer): a gold halo and a marker over the one you steer, whenever a mate or a brood is near. */ if (s.deadT <= 0 && (s.mate || s.brood.some((b) => b.alive))) this.you(me);
-    /* round 78a: weapons, rings, clouds and sparks first, then your animal on top of them, then the words */ this.war(s, dt); this.particles(dt, L, R, U, D, 'under');
+    /* round 78a: weapons, rings, clouds and sparks first, then your animal on top of them, then the words */ this.war(s, dt); this.particles(dt, L, R, U, D, 'under'); drawOrgans(c, s, this.now) /* round 141: the carried-in organs' moves */;
     if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork && this.words) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; if (me.shockT > 0) this.arcs(me); }
     if (this.words) this.particles(dt, L, R, U, D, 'over');
     this.front(T.props, L, R, D, s);

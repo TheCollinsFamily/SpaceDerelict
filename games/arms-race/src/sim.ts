@@ -10,6 +10,7 @@ import { ARMS as GUNS, Slot } from './arms';
 import { bondFx, bondOf, bondStats, driven, follow, help, Mine, Scent, Shot, stepArms, stepScent } from './war';
 import { sense, startTerror, stepTerror, Terror, TerrorEv, TerrorKey } from './terror';
 import { shapeOf, SHAPES } from './shapes';
+import { newOrgans, organBite, organBitten, organTick, type Organs } from './organs';
 import { BODY_PLANS, BUILD, buildCost, buildOf, buildStats, guardAt, Layer } from './bodies';
 import type { Guest } from './deep';
 import { builtLine, camouflage, type Lived } from './select';
@@ -251,6 +252,8 @@ const BENDY = new Set(['Arrow worm kin', 'Bristle worm', 'Mud worm', 'Our side o
 export const flex = (b: Beast) => b.hard ? 0.07 : BENDY.has(KIN[b.id]?.name) ? 0.26 : SOME.has(KIN[b.id]?.name) ? 0.17 : 0.11;
 
 export class Sim {
+  /** Round 141: the moves of the organs a cell run carries in (lantern, slime glands, tentacles, sclerite plate, striking muscle): organs.ts */
+  organs: Organs = newOrgans();
   /** Round 84 (R82a: by the fourth sea the body is full and 1,630 DNA has nothing left to buy): a growth spurt turns DNA into this sea's growth,
    *  30% of it, toward the next sea. It costs 300 + 150 a sea, half as much again for each one already bought in this sea, to the nearest 50. */
   spurts = 0; spurtTier = -1; /** round 137: until when the sea keeps its hunters off a young that took over */ clearTo = -1; /** round 137: when spines last said where they cut */ prickAt?: number;
@@ -532,6 +535,7 @@ export class Sim {
     if (this.run?.owed.length && !this.terror && this.deadT <= 0 && this.zoomLeft >= 1 && (this.dealT -= dt) <= 0) this.deal();
     if (this.zoomLeft < 1) this.rescale(dt);
     const me = this.me; this.use = new Set(inp.use ?? []); this.aim = hypot(inp.dx, inp.dy) > 0.1 ? atan2(inp.dy, inp.dx) : null;
+    if (!this.fork) organTick(this, this.organs, dt, new Set(live(me.g).map((p) => p.k)));
     if (this.deadT > 0) { if (this.run?.over !== 'lost') this.deadT -= dt; if (this.deadT <= 0) this.rebirth(); }
     else { this.swim(me, dt, inp.dx, inp.dy, inp.dash, true); if (inp.shock && !this.hands) this.discharge(); this.mouths(me, dt); this.tether(dt); this.stepHerd(dt); this.giantTick(); if (this.run) this.stepRun(dt); }
     this.stepKin(dt);
@@ -603,7 +607,7 @@ export class Sim {
         if (c === this.me && this.m('swallow') && !n.apex && !n.g && n.b.life !== 'fixed' && n.len < c.len * (this.pair('bottomless') ? 0.5 : 0.34)) { dmg = max(dmg, n.hp + 1); this.evs.push({ k: 'note', x, y: y - 26, t: 'whole' }); }
         if (p.on && c === this.me && n.b.life !== 'fixed' && (tag(p, 'hold') || GRIP.has(p.k))) { let j = 0, bd = 1e9; n.spine.forEach((q, i) => { const e = hypot(q.x - x, q.y - y); if (e < bd) { bd = e; j = i; } }); const hold = limbOf(p.on).hold; c.latch = { n, p, j, t: (1.6 + 0.5 * p.size) * hold, drip: 0, age: 0, hold }; } if (tag(p, 'hold') && n.b.life !== 'fixed') { n.held = (1.6 + 0.5 * p.size) * (tag(p, 'grip') ? 2 : 1); n.slow = max(n.slow, n.held); const pull = n.apex ? 0 : 130; n.vx = n.vx * 0.3 + cos(c.a + PI) * pull; n.vy = n.vy * 0.3 + sin(c.a + PI) * pull; } if (tag(p, 'bleed') && soft && n.b.life !== 'fixed') { n.bleed = max(n.bleed, (2 + p.size) * (tag(p, 'gash') ? 2 : 1)); if (st.kits.has('wound')) n.poison = max(n.poison, 3); } if (tag(p, 'poison') && soft) n.poison = max(n.poison, 2 + p.size * 0.7);
         c.cool[i] = B[1] * st.snap; c.bite = 0.22; if (c === this.me && this.run) { this.t.still = 0; if (n.b.life !== 'fixed') { if (this.m('glue')) { n.slow = max(n.slow, 3); if (this.pair('flytrap') && !n.apex) n.stun = max(n.stun, 0.7); } if (this.m('dirty')) n.bleed = max(n.bleed, 4); if (this.m('toxin') && (this.t.toxin > 0 || this.pair('plague'))) n.poison = max(n.poison, 3); } if (this.m('drink')) c.hp = min(max(c.hp, st.hp), c.hp + min(n.hp, dmg) * 0.25); }
-        this.evs.push({ k: 'bite', x, y, n: dmg, by: c === this.me ? 'you' : 'other', clink: !soft && !cracks, blood: n.b.blood });
+        this.evs.push({ k: 'bite', x, y, n: dmg, by: c === this.me ? 'you' : 'other', clink: !soft && !cracks, blood: n.b.blood }); if (c === this.me) organBite(this, this.organs, n, x, y);
         if (sneak && n.clean !== this.time + 1.5) this.evs.push({ k: 'note', x, y: y - 26, t: 'unseen' });
         this.harm(n, dmg, c === this.me || this.m('pack'), atan2(n.y - y, n.x - x), c.dashT > 0 ? 'swift' : cracks || tag(p, 'pierce') ? 'thorn' : 'shell'); if (c === this.me && n.hp > 0 && !n.g && n.b.life !== 'fixed') scar(n, x, y, this.time);
         if (c === this.me) { this.tell('bite'); if (sneak) this.tell('unseen'); bondFx(this, 'bite', { n, x: n.x, y: n.y, sneak }); if (this.m('puppet') && n.hp > 0 && !n.apex && !n.g && n.b.life === 'swim' && ++this.t.bites % 4 === 0) { n.puppet = 12 + 2.5 * this.bond('puppet'); n.stun = n.poison = n.bleed = 0; this.evs.push({ k: 'note', x, y: y - 34, t: 'yours now' }); } }
@@ -682,7 +686,7 @@ export class Sim {
       const near = live(c.g).some((p) => { if (p.k !== 'plate') return false; const a = this.at(c, p.s, p.side); return hypot(a.x - x, a.y - y) < c.len * (0.14 + 0.1 * p.size); });
       let spot = 0, sd = 1e9; c.spine.forEach((p, i) => { const d = hypot(p.x - x, p.y - y); if (d < sd) { sd = d; spot = i; } });
       const soft = 1 - 0.2 * this.has('crack'), why = mine && biter && this.m('mimic') && random() < 0.25 ? 'wrong end' : random() < c.st.flinch || (biter?.state === 'lunge' && c.st.kits.has('nerve') && random() < 0.33) ? 'flinched' : (near && random() < 0.55 * soft) || random() < (c.g.first ? 0 : guardAt(c.g, 1 - spot / (c.spine.length - 1))) * soft || (c.st.helmet && hypot(c.spine[2].x - x, c.spine[2].y - y) < c.len * 0.34 && random() < min(0.85, 0.6 + 0.07 * c.st.helmet) * soft) || (c.g.plan === 'trilo' && random() < 0.2) ? 'blocked' : random() < c.st.slip * soft ? 'slipped off' : '';
-      if (biter && c.st.slip) biter.slow = 2.5; if (biter && c.st.kits.has('coat')) biter.poison = max(biter.poison, 4.4 * c.st.venom); if (biter && c.st.prick && c.hurt <= 0) { this.evs.push({ k: 'bite', x: biter.spine[0].x, y: biter.spine[0].y, n: 1, by: 'arm', blood: biter.b.blood }); this.harm(biter, c.st.prick * (0.5 + 0.22 * this.tier), mine, atan2(biter.y - c.y, biter.x - c.x), 'shell'); }
+      if (biter && c.st.slip) biter.slow = 2.5; if (mine && biter) organBitten(this, this.organs, biter, x, y, why || '', near);if (biter && c.st.kits.has('coat')) biter.poison = max(biter.poison, 4.4 * c.st.venom); if (biter && c.st.prick && c.hurt <= 0) { this.evs.push({ k: 'bite', x: biter.spine[0].x, y: biter.spine[0].y, n: 1, by: 'arm', blood: biter.b.blood }); this.harm(biter, c.st.prick * (0.5 + 0.22 * this.tier), mine, atan2(biter.y - c.y, biter.x - c.x), 'shell'); }
       if (why) { c.hurt = 0.45; if (mine) { this.count('blocks', 1, 20); this.tell('block'); this.riot(); } if (c.st.kits.has('bell')) c.breath = min(1, c.breath + 0.34); if (mine && why !== 'flinched') this.push('crack', 1.3); if (mine) this.evs.push({ k: 'block', x: c.x, y: c.y, why }); return; }
     }
     // A line that eats only plants is not smelled from as far, and is built to be bitten.

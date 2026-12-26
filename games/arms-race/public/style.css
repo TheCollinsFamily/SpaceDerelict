@@ -569,3 +569,7 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #deep-ui .aim b { font: 600 .98rem var(--old); color: #f3e6c8; } #deep-ui .aim span { font-size: .76rem; line-height: 1.3; color: #b9cfcb; } #deep-ui .aim small { font-size: .7rem; color: var(--amber, #f0b45c); }
 #deep-ui .aim.on { border-color: #f0c36a; box-shadow: 0 0 0 2px #f0c36a55, 0 0 18px #f0c36a33; background: rgba(48,40,20,.85); }
 @media (max-height: 800px) { #deep-ui.cellpick .docopen .when { font-size: 2rem; } #deep-ui.cellpick .strain .cpic { max-width: 96px; } }
+/* round 141: the Cambrian end card says how close the line came to opening the animals still shut */
+#g-new .nearh { grid-column: 1 / -1; margin: .5em 0 0; font: 400 1.35em var(--old); } #g-new .nearh span { color: var(--dim); font: 400 .62em var(--ui); margin-left: .6em; }
+#g-new .mline.near { grid-template-columns: 150px 1fr; background: rgba(120, 170, 190, .1); border-color: rgba(150, 200, 215, .4); } #g-new .mline.near small { color: #9fd3e0; }
+#g-new .mline.near canvas { width: 150px; height: 72px; } #g-new .mline.near .cnt { font: inherit; font-weight: 700; color: #f3e6c4; } #g-new .mline.near .add { font-style: normal; color: #cfe89a; font-weight: 600; }
