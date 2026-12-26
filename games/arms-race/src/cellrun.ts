@@ -4,8 +4,9 @@
  *  and how deep the water is (finish on a water to open the next one down). The record of it is kept in the game's meta, for good. */
 import type { Deep, Kind, RoadKey } from './deep';
 import { WILDS, WILD_START, draft, type Wild, type WildKey } from './wild';
+import { newPurse, type Purse } from './fossils';
 
-export type StrainKey = 'plain' | 'crowned' | 'armoured' | 'swift' | 'sunproof' | 'hunter' | 'quick';
+export type StrainKey = 'plain' | 'crowned' | 'armoured' | 'swift' | 'sunproof' | 'hunter' | 'quick' | /* round 144 */ 'whip' | 'amoeboid';
 export type CellDeedKey = 'stentor' | 'coleps' | 'neck' | 'torefree' | 'kills' | 'runs' | /* round 138: wild organelles */ 'near' | 'busy';
 export interface Strain { key: StrainKey; name: string; gift: string; cost: string; color: string; deed?: { k: CellDeedKey; n: number; text: string } }
 export const STRAINS: Strain[] = [
@@ -15,6 +16,9 @@ export const STRAINS: Strain[] = [
   { key: 'swift', name: 'Swift cell', gift: 'You start with cilia.', cost: 'One less life.', color: '#9fe39a', deed: { k: 'neck', n: 8, text: 'Make a swan cell miss 8 times' } },
   { key: 'sunproof', name: 'Sun-proof cell', gift: 'A sun cell\u2019s rays cannot hold you.', cost: 'One less life.', color: '#ffb86b', deed: { k: 'torefree', n: 5, text: 'Tear free of a sun cell 5 times' } },
   { key: 'hunter', name: 'Hunter cell', gift: 'You start with darts.', cost: 'Your first division needs a fifth more food.', color: '#ff9a8a', deed: { k: 'kills', n: 12, text: 'Eat 12 hunters from behind' } },
+  /* round 144: the flagellate and the amoeba of round 143's start screen, now earned like every other cell (round 143 gave their parts free) */
+  { key: 'whip', name: 'Flagellate', gift: 'You start with a whip.', cost: 'One less life.', color: '#8fe08a', deed: { k: 'runs', n: 5, text: 'Finish 5 cell runs' } },
+  { key: 'amoeboid', name: 'Amoeba', gift: 'You start with false feet.', cost: 'One less life.', color: '#d6b2e8', deed: { k: 'kills', n: 25, text: 'Eat 25 hunters from behind' } },
   { key: 'quick', name: 'Quick cell', gift: 'Every division needs a fifth less food.', cost: 'One less life.', color: '#b9a6ff', deed: { k: 'runs', n: 3, text: 'Finish 3 cell runs' } },
 ];
 export const STRAIN = Object.fromEntries(STRAINS.map((s) => [s.key, s])) as Record<StrainKey, Strain>;
@@ -29,7 +33,9 @@ export const WATERS = [
   { name: 'One copy', rule: 'Burst once and the run is over.' },
 ] as const;
 
-export interface CellMeta { runs: number; wins: number; deeds: Partial<Record<CellDeedKey, number>>; open: StrainKey[]; top: number; best: Record<number, number>; last?: StrainKey; level?: number; /** round 138: the wild organelles open (WILD_START until one is earned) */ wild?: WildKey[]; /** round 138: the road aimed for last, and how often each was aimed for and reached */ aim?: RoadKey | null; roads?: Partial<Record<RoadKey, number>> }
+export interface CellMeta { /** round 144: microfossils, and what they bought */ purse?: Purse; runs: number; wins: number; deeds: Partial<Record<CellDeedKey, number>>; open: StrainKey[]; top: number; best: Record<number, number>; last?: StrainKey; level?: number; /** round 138: the wild organelles open (WILD_START until one is earned) */ wild?: WildKey[]; /** round 138: the road aimed for last, and how often each was aimed for and reached */ aim?: RoadKey | null; roads?: Partial<Record<RoadKey, number>> }
+/** Round 144: the cell stage's purse (src/fossils.ts). */
+export const cellPurse = (m: CellMeta) => (m.purse ??= newPurse());
 export const newCellMeta = (): CellMeta => ({ runs: 0, wins: 0, deeds: {}, open: ['plain'], top: 0, best: {} });
 export const isOpen = (m: CellMeta, k: StrainKey) => k === 'plain' || m.open.includes(k);
 export const progress = (m: CellMeta, s: Strain) => (s.deed ? Math.min(s.deed.n, Math.floor(m.deeds[s.deed.k] ?? 0)) : 0);
@@ -55,11 +61,12 @@ export function startRun(d: Deep, strain: StrainKey, water: number, aim: RoadKey
   d.strain = strain; d.water = water; d.aim = aim; const me = d.me; if (aim) { const k = AIMS[aim].kind; d.ate[k] = Math.max(d.ate[k] ?? 0, 1); }
   if (strain === 'crowned') { me.max += 1; me.got = d.need * 0.5; }
   if (strain === 'swift') { d.ulv.cilia = Math.max(d.ulv.cilia ?? 0, 1); d.has.add('cilia'); d.lvs.cilia = d.ulv.cilia; d.org.centri = Math.max(d.org.centri ?? 1, 2) /* round 58: cilia stand on basal bodies */; me.max -= 1; }
+  /* round 144 */ for (const [k, p] of [['whip', 'whip'], ['amoeboid', 'pseudo']] as const) if (strain === k) { d.ulv[p] = Math.max(d.ulv[p] ?? 0, 1); d.has.add(p); d.lvs[p] = d.ulv[p]; me.max -= 1; }
   if (strain === 'hunter') { d.ulv.darts = Math.max(d.ulv.darts ?? 0, 1); d.has.add('darts'); d.lvs.darts = d.ulv.darts; }
   if (strain === 'sunproof' || strain === 'quick') me.max -= 1;
   if (water >= 4) me.max = Math.min(me.max, 3);
   /* round 139: in the two deepest waters the wild organelle is offered as the run starts (careless runs there burst before the first division, so no pick could save one) */ if (water >= 4 && !d.wild.key && d.wild.open.length) d.wild.offer = draft(d.wild.open);
-  me.hp = me.max;
+  me.max += d.lifeK; me.hp = me.max;
 }
 /** A finished run (or a lost one, in the deepest water): counted into the record. What it opened comes back. */
 export function endRun(m: CellMeta, won: boolean, secs: number, water: number, aim: RoadKey | null = null, road: RoadKey | null = null) {
