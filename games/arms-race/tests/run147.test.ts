@@ -1,0 +1,36 @@
+/** Round 147 (the stand-in: "make the cell stage a complete game you can finish on its own ... a final place with a finale ... a choice at
+ *  every division"): a cell run from its start screen offers a choice of parts at every division, ends in the finale place where your kind
+ *  gather, and is won by joining a stranger of your kind there; a seep draws you in. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Deep, EITHER, pilot, draftFor } from '../src/deep';
+import { PLACES, PLACE_START, placeDraw } from '../src/places';
+
+const run = () => { const d = new Deep(1); d.branches = true; return d; };
+
+test('every division offers two or three parts, often two rivals so the choice costs something, and the one taken is yours to fit', () => {
+  let rivalsSeen = 0; for (let i = 0; i < 40; i++) { const d = run(), o = draftFor(d, Math.random)!; assert.ok(o.length >= 2 && o.length <= 3); assert.equal(new Set(o).size, o.length); if (EITHER.some((g) => o.filter((k) => g.includes(k)).length >= 2)) rivalsSeen++; }
+  assert.ok(rivalsSeen >= 30, `a rival pair in ${rivalsSeen} of 40 offers`);
+  const d = run(); d.divide(); assert.ok(d.draft, 'offered at the division'); const k = d.draft![1]; d.draftPick(k); assert.equal(d.draft, null); assert.ok(d.unlocked.includes(k), 'taken'); assert.ok(d.fresh.includes(k));
+  const kid = new Deep(1); kid.divide(); assert.equal(kid.draft, null, 'the children\u2019s page is never offered one');
+  const many = new Set<string>(); for (let i = 0; i < 12; i++) { const e = run(); e.divide(); many.add(e.draft!.join()); } assert.ok(many.size >= 6, 'builds differ from run to run');
+});
+
+test('the finale is never offered at a fork; the run drifts there after its last division and is won by joining a stranger of your kind', () => {
+  for (let i = 0; i < 30; i++) assert.ok(!placeDraw([...PLACE_START, 'vent', 'dark'], 'mat', 3, Math.random).includes('gather'));
+  assert.ok(PLACES.gather.prize.includes('won'));
+  let won = 0; for (let r = 0; r < 3; r++) { const d = run(); d.autoPlace = r; let t = 0, ally = 0;
+    while (!d.done && t < 900) { if (d.fit || d.draft || d.placeOffer || d.wild.offer) d.autoFit(); d.step(1 / 30, pilot(d, 1)); t += 1 / 30; d.evs = []; if (d.place === 'gather' && d.ending > 0 && !ally) ally = 1; }
+    assert.ok(d.done, `run ${r} finished (${Math.round(t)} s, ${d.route.join(' > ')})`); assert.equal(d.route[d.route.length - 1], 'gather'); assert.ok(d.route.length >= 4, 'three forks on the way'); won++; }
+  assert.equal(won, 3);
+});
+
+test('a warm seep draws you in', () => {
+  const d = run(); d.goPlace('vent'); const v = d.vents[0], x = v.x + v.r * 1.2, y = v.y, [fx] = d.flow(x, y), m = run(); m.goPlace('mat'); const [mx] = m.flow(x, y);
+  assert.ok(fx < mx - 15, `pulled toward the vent: ${fx.toFixed(0)} against ${mx.toFixed(0)}`);
+});
+
+test('a run from the start screen can be lost: its last copy bursts and the run is over; the children\u2019s page never runs out', () => {
+  const d = run(); assert.equal(d.copies, 3); d.deaths = 2; d.respawn(); assert.ok(!d.lost, 'two bursts: a copy left'); d.deaths = 3; d.respawn(); assert.ok(d.lost, 'the third ends it');
+  const deep = run(); deep.water = 3; assert.equal(deep.copies, 2); const kid = new Deep(1); kid.deaths = 9; kid.respawn(); assert.ok(!kid.lost);
+});

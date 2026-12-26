@@ -697,3 +697,6 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
   #tb-forms canvas { width: 3em; }
   #ed-right > #ed-warn { top: 15vh; max-width: 43vw; }
 }
+/* Round 147: the choice of parts at a division (draftScreen in main.ts), in the wild organelle's cards, each part drawn on a cell */
+#deep-ui .draftc canvas { width: 100%; max-width: 190px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(40,110,120,.75), rgba(4,24,30,.95)); box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+@media (max-height: 800px) { #deep-ui .draftc canvas { max-width: 130px; } }

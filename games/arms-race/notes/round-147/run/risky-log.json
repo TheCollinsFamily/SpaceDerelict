@@ -1,0 +1,320 @@
+{
+ "how": "risky",
+ "seed": "REEF47",
+ "places": [
+  {
+   "at": "start",
+   "place": "mat",
+   "t": 0,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "bact": 15,
+    "alga": 6,
+    "blue": 1,
+    "purple": 2,
+    "spiro": 1,
+    "foram": 1,
+    "prey": 2,
+    "didi": 1,
+    "lacry": 1,
+    "helio": 1,
+    "coleps": 4,
+    "suct": 1,
+    "amoeba": 1
+   }
+  },
+  {
+   "at": "after",
+   "place": "vent",
+   "t": 82,
+   "hp": 7.290000000000015,
+   "max": 8,
+   "n": {
+    "lacry": 2,
+    "bact": 113,
+    "foram": 5,
+    "alga": 12,
+    "blue": 4,
+    "purple": 10,
+    "spiro": 8,
+    "prey": 6,
+    "helio": 2,
+    "coleps": 8,
+    "suct": 3,
+    "vamp": 1,
+    "amoeba": 3,
+    "didi": 1,
+    "base": 4,
+    "fat": 8
+   }
+  },
+  {
+   "at": "after",
+   "place": "dark",
+   "t": 144,
+   "hp": 10,
+   "max": 10,
+   "n": {
+    "purple": 4,
+    "prey": 6,
+    "bact": 51,
+    "alga": 3,
+    "blue": 1,
+    "spiro": 4,
+    "foram": 12,
+    "didi": 2,
+    "lacry": 2,
+    "helio": 2,
+    "coleps": 10,
+    "suct": 2,
+    "amoeba": 9,
+    "vamp": 2
+   }
+  },
+  {
+   "at": "after",
+   "place": "crowd",
+   "t": 182,
+   "hp": 12,
+   "max": 12,
+   "n": {
+    "amoeba": 4,
+    "coleps": 17,
+    "bact": 194,
+    "prey": 16,
+    "lacry": 2,
+    "foram": 5,
+    "suct": 23,
+    "alga": 12,
+    "blue": 4,
+    "purple": 4,
+    "spiro": 4,
+    "didi": 4,
+    "helio": 3,
+    "vamp": 2
+   }
+  },
+  {
+   "at": "after",
+   "place": "gather",
+   "t": 232,
+   "hp": 15,
+   "max": 15,
+   "n": {
+    "alga": 12,
+    "bact": 49,
+    "blue": 4,
+    "purple": 4,
+    "spiro": 4,
+    "foram": 5,
+    "prey": 8,
+    "didi": 5,
+    "lacry": 3,
+    "vamp": 2,
+    "amoeba": 5,
+    "kin": 5,
+    "helio": 3,
+    "coleps": 8,
+    "suct": 1
+   }
+  }
+ ],
+ "cards": [
+  {
+   "wild": true
+  },
+  {
+   "draft": true,
+   "shot": "risky-02-choice.jpg",
+   "offered": [
+    {
+     "k": "pseudo",
+     "name": "False feet"
+    },
+    {
+     "k": "shell",
+     "name": "A cell wall"
+    },
+    {
+     "k": "eyespot",
+     "name": "A light sensor beside the spot"
+    }
+   ],
+   "took": "pseudo"
+  },
+  {
+   "shot": "risky-04-where-now.jpg",
+   "offered": [
+    {
+     "k": "clear",
+     "danger": 1
+    },
+    {
+     "k": "vent",
+     "danger": 2
+    }
+   ],
+   "took": "vent"
+  },
+  {
+   "draft": true,
+   "shot": "risky-06-choice.jpg",
+   "offered": [
+    {
+     "k": "veil",
+     "name": "A feeding veil"
+    },
+    {
+     "k": "rays",
+     "name": "Sticky rays"
+    },
+    {
+     "k": "pseudo",
+     "name": "A skeleton that builds itself"
+    }
+   ],
+   "took": "rays"
+  },
+  {
+   "shot": "risky-07-where-now.jpg",
+   "offered": [
+    {
+     "k": "dark",
+     "danger": 3
+    },
+    {
+     "k": "crowd",
+     "danger": 3
+    }
+   ],
+   "took": "dark"
+  },
+  {
+   "draft": true,
+   "shot": "risky-09-choice.jpg",
+   "offered": [
+    {
+     "k": "mouth",
+     "name": "A mouth"
+    },
+    {
+     "k": "veil",
+     "name": "A feeding veil"
+    },
+    {
+     "k": "whip",
+     "name": "Inside the whip: nine pairs and two"
+    }
+   ],
+   "took": "whip"
+  },
+  {
+   "shot": "risky-10-where-now.jpg",
+   "offered": [
+    {
+     "k": "clear",
+     "danger": 1
+    },
+    {
+     "k": "crowd",
+     "danger": 3
+    }
+   ],
+   "took": "crowd"
+  },
+  {
+   "draft": true,
+   "shot": "risky-12-choice.jpg",
+   "offered": [
+    {
+     "k": "veil",
+     "name": "A feeding veil"
+    },
+    {
+     "k": "mouth",
+     "name": "A mouth"
+    },
+    {
+     "k": "heat",
+     "name": "More chaperones"
+    }
+   ],
+   "took": "veil"
+  }
+ ],
+ "fitShot": "risky-03-fit.jpg",
+ "finale": {
+  "at": 228,
+  "shot": "risky-13-finale-arrive.jpg",
+  "census": {
+   "place": "gather",
+   "t": 230,
+   "hp": 15,
+   "max": 15,
+   "n": {
+    "alga": 12,
+    "bact": 49,
+    "blue": 4,
+    "purple": 4,
+    "spiro": 4,
+    "foram": 5,
+    "kin": 6,
+    "prey": 8,
+    "didi": 5,
+    "lacry": 3,
+    "suct": 1,
+    "vamp": 2,
+    "amoeba": 5,
+    "helio": 3,
+    "coleps": 8
+   }
+  }
+ },
+ "end": {
+  "shot": "risky-15-end.jpg",
+  "record": "Cell run 3: done in 3:55\n\nPlain cell, in Shallow water. Not one burst. Best in this water: 3:55 (a new best!).\n\nThe way it went: Over the mat → A warm seep → Under the mat’s edge → A crowded bloom → Where your kind gather.\n\n43 microfossils left in the rock: 57 to spend in the Fossil record.\n\nDeeper water is open: Busy water. More hunters about, and their bites hurt half again as much. Three copies of your cell.\n\nNext to open: Swift cell. Make a swan cell miss 8 times: 3 of 8.\n\nNext wild organelle: Chalk plates. Finish a cell run in Busy water or deeper: 0 of 1.",
+  "place": "gather",
+  "t": 235,
+  "hp": 15,
+  "max": 15,
+  "n": {
+   "alga": 12,
+   "bact": 50,
+   "blue": 4,
+   "spiro": 4,
+   "didi": 5,
+   "vamp": 2,
+   "amoeba": 5,
+   "foram": 5,
+   "helio": 3,
+   "lacry": 3,
+   "purple": 4,
+   "kin": 5,
+   "coleps": 8,
+   "suct": 1,
+   "prey": 8
+  },
+  "route": [
+   "mat",
+   "vent",
+   "dark",
+   "crowd",
+   "gather"
+  ],
+  "lost": false
+ },
+ "endBottom": "risky-16-end-bottom.jpg",
+ "fossil": "risky-17-fossil-from-end.jpg",
+ "shop": "risky-18-record.jpg",
+ "purse": {
+  "have": 57,
+  "all": 102,
+  "got": [
+   "place:vent",
+   "place:dark"
+  ]
+ },
+ "realSeconds": 309,
+ "errors": []
+}

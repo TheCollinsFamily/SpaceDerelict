@@ -170,8 +170,10 @@ export const STAGES = [
 
 /** First life ends on the third purple bacterium eaten: it stays. Collins (Dec 21 2026): "make it shorter, only 3 of the bacteria eaten; it's basically just supposed to be a load-in explaining a concept" (it was ten). */
 export const PURPLES = 3;
+/** Round 147: how many bursts a cell run from its start screen survives, by its water (src/cellrun.ts WATERS): the last one ends it. */
+export const COPIES = [3, 3, 3, 2, 2, 1];
 /** Round 146: how much light each place has, for green lodgers (a sun pool triples it). */
-export const LIGHT: Record<PlaceKey, number> = { mat: 0.2, sun: 0.35, crowd: 0.08, clear: 0.28, vent: 0.05, dark: 0 };
+export const LIGHT: Record<PlaceKey, number> = { mat: 0.2, sun: 0.35, crowd: 0.08, clear: 0.28, vent: 0.05, dark: 0, gather: 0.15 };
 /** Round 39: the cells of stage 1 whose genes you can take by eating them, what each gives in order, and how many to eat for each. */
 export interface Source { name: string; many: string; gives: DeepPart[]; n: number; what: Partial<Record<DeepPart, string>> }
 export const SOURCE: Partial<Record<Kind, Source>> = {
@@ -248,6 +250,14 @@ const TAU = Math.PI * 2;
  *  (that is why plants and fungi absorb their food); a naked soft body flows round cells as big as itself. */
 export const EITHER: DeepPart[][] = [['whip', 'cilia'], ['shell', 'pseudo'], ['darts', 'tricho'], ['mouth', 'rays', 'veil'], ['eyespot', 'taste']];
 /** The parts that cannot go with k (the rest of its group), if any. */
+/** Round 147: three parts to choose from at a division: when it can, two rivals of one either/or group (so the choice costs something), and
+ *  one more; at most one of them a better level of a part already taken. */
+export function draftFor(d: Deep, r: () => number): DeepPart[] | null {
+  const keys = INVENT[1].map((i) => i.key).filter((k) => (d.ulv[k] ?? 0) < 3), fresh = keys.filter((k) => !d.ulv[k]), up = keys.filter((k) => d.ulv[k]), take = <T,>(l: T[]) => l.splice(floor(r() * l.length), 1)[0], out: DeepPart[] = [];
+  const groups = EITHER.map((g) => g.filter((k) => fresh.includes(k))).filter((g) => g.length >= 2); if (groups.length) { const g = [...groups[floor(r() * groups.length)]]; out.push(take(g), take(g)); }
+  const rest = [...fresh.filter((k) => !out.includes(k))]; if (up.length && out.length < 3) out.push(take([...up])); while (out.length < 3 && rest.length) out.push(take(rest));
+  return out.length >= 2 ? out : null;
+}
 export const rivals = (k: DeepPart): DeepPart[] => EITHER.find((g) => g.includes(k))?.filter((x) => x !== k) ?? [];
 /** Round 45: seconds a big hunter or amoeba must have been on your screen, without a break, before it can wind up, bite or swallow. */
 export const SEEN = 1;
@@ -368,7 +378,8 @@ export class Deep {
   flow(x: number, y: number): [number, number] {
     if (this.stage !== 1) return [0, 0]; const t = this.time, A = t * 0.0117 + 0.8, k1 = 560, k2 = 470, E = 20, sx = sin(x / k1 + t * 0.045), cx = cos(x / k1 + t * 0.045), sy = sin(y / k2 - t * 0.038), cy = cos(y / k2 - t * 0.038);
     /* round 145: open water's own current, strong and steady, turning slowly */ const cur = this.place === 'clear' ? 72 : 0, A2 = t * 0.02 + this.curA;
-    return [cos(A) * 14 + E * sx * cy + cos(A2) * cur, sin(A) * 14 - E * (k2 / k1) * cx * sy + sin(A2) * cur];
+    /* round 147: at a warm seep the rising water draws in the water at its foot: near a vent the current pulls toward it */ let px = 0, py = 0; if (this.place === 'vent') for (const v of this.vents) { const dx = v.x - x, dy = v.y - y, q = hypot(dx, dy), R = v.r * 2.2; if (q < R && q > 12) { const f = 55 * (1 - q / R); px += dx / q * f; py += dy / q * f; } }
+    return [cos(A) * 14 + E * sx * cy + cos(A2) * cur + px, sin(A) * 14 - E * (k2 / k1) * cx * sy + sin(A2) * cur + py];
   }
   /** Round 44: a whip or cilia, never both, and each swims its own way (see swim). With a whip you turn slowly (wide arcs, about 1.7 rad/s,
    *  a little tighter at each whip level); with cilia you face anywhere at once and swim any way without turning first. */
@@ -414,7 +425,7 @@ export class Deep {
       for (let i = 0; i < 3; i++) if (near(q('bact', 48), (t) => t.k === 'bact')) this.clump('bact', 6, 3 + floor(random() * 4), put); for (let i = 0; i < 4; i++) if (near(q('alga', 12), (t) => t.k === 'alga')) put('alga', 9);
       for (const k of ['blue', 'purple', 'spiro'] as const) if (near(q(k, 4), (t) => t.k === k)) put(k, 7);
       if (near(q('foram', 5), (t) => t.k === 'foram')) put('foram', rnd(8, 12), 1);
-      if (this.open && near(q('kin', 3), (t) => t.k === 'kin')) { put('kin', me.r * 0.95, 1); const p = this.things[this.things.length - 1], a = random() * 7, q = rnd(260, 620); p.x = me.x + cos(a) * q; p.y = me.y + sin(a) * q; }
+      if (this.open && near(q('kin', 3), (t) => t.k === 'kin')) { put('kin', me.r * 0.95, 1); const p = this.things[this.things.length - 1], a = random() * 7, q = this.place === 'gather' ? rnd(650, 1000) /* round 147: the finale: your kind are across the hunters' water */ : rnd(260, 620); p.x = me.x + cos(a) * q; p.y = me.y + sin(a) * q; }
       if (near(q('prey', 5 + this.div), (t) => t.k === 'prey')) put('prey', rnd(11, 16 + 3 * this.div), 2);
       /* round 45: a few big Paramecia, far too big to swallow: harmless, they swim away; a feeding veil can cling to one */ if (this.things.filter((t) => t.k === 'prey' && t.r > this.base * 1.4).length < q('prey', 3)) put('prey', this.base * rnd(1.6, 2.3), 4);
       // Hunters, and small ones you can eat: a young Didinium or a small amoeba is food, and carries the same genes.
@@ -439,7 +450,7 @@ export class Deep {
      *  for the whole visit; the rest, out of sight, swim off */ if (this.place === 'clear') { const HUNT = new Set<Kind>(['didi', 'amoeba', 'lacry', 'helio', 'coleps', 'suct', 'vamp']), hs = this.things.filter((t) => HUNT.has(t.k) && !t.ally && t.r > this.base * 0.8).map((t) => ({ t, d: hypot(t.x - me.x, t.y - me.y) })).filter((o) => o.d < 1100).sort((a, b) => a.d - b.d); const cut = new Set(hs.slice(2).filter((o) => o.d > 480 || all).map((o) => o.t)); if (cut.size) this.things = this.things.filter((t) => !cut.has(t)); }
     if (this.place === 'crowd') while (this.rafts.length < 8) { const [x, y] = at(this.rafts.length === 0 && all ? rnd(190, 230) : all ? far() : rnd(450, 800)) /* the first in sight as you arrive; round 146: a thick bloom, never far to the next one */, r = rnd(150, 200); this.rafts.push({ x, y, r }); for (let i = 0; i < 24; i++) { const b = random() * TAU, q = Math.sqrt(random()) * r * 0.85; add('bact', x + cos(b) * q, y + sin(b) * q, 6); } for (let i = 0; i < 3; i++) { const b = i / 3 * TAU + random(); add('suct', x + cos(b) * r * 1.08, y + sin(b) * r * 1.08, this.base * rnd(1.0, 1.25), 5); } }
     if (this.place === 'sun') while (this.pools.length < 5) { const [x, y] = at(this.pools.length === 0 && all ? rnd(40, 140) : all ? far() : rnd(500, 850)) /* you arrive in the light */, r = rnd(170, 240), a = random() * TAU; this.pools.push({ x, y, r, vx: cos(a) * 9, vy: sin(a) * 9 }); for (let i = 0; i < 6; i++) { const b = random() * TAU, q = Math.sqrt(random()) * r * 0.8; add('alga', x + cos(b) * q, y + sin(b) * q, 9); } for (let i = 0; i < 2; i++) { const b = random() * TAU; add('helio', x + cos(b) * r * 1.1, y + sin(b) * r * 1.1, this.base * rnd(0.85, 1.2), 6); } }
-    if (this.place === 'vent') while (this.vents.length < 5) { const [x, y] = at(this.vents.length === 0 && all ? rnd(150, 200) : all ? far() : rnd(600, 900)) /* the first in sight as you arrive */; this.vents.push({ x, y, r: rnd(140, 210) }); }
+    if (this.place === 'vent') while (this.vents.length < 5) { const [x, y] = at(this.vents.length === 0 && all ? rnd(60, 110) /* round 147: right beside you as you arrive, whole in the frame */ : all ? far() : rnd(600, 900)) /* the first in sight as you arrive */; this.vents.push({ x, y, r: rnd(140, 210) }); }
   }
 
   /** Round 48: the carcass now in reach (one at a time), when the next comes, the giant passing, when the next comes. */
@@ -648,7 +659,7 @@ export class Deep {
     if (h.has('darts') && me.cool <= 0) { const q = this.things.filter((t) => t.hp > 0 && (['didi', 'amoeba', 'rival', 'cheat'].includes(t.k) || (t.k === 'prey' && t.r > me.r * this.gulp)) /* round 45: a weapon, not a harvester: no darts at prey you could swallow */ && hypot(t.x - me.x, t.y - me.y) < 210 + 40 * (this.lv('darts') - 1) + t.r && cos(atan2(t.y - me.y, t.x - me.x) - me.a) > 0.5).sort((a, b) => hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0]; if (q) { me.cool = this.reload; /* round 45 balance (darts vs spring threads): a dart held a big hunter's attack back for good (a darts kid died 0.07 a go, the others 0.25 to 0.41); the slower reload leaves a big one a moment to strike between darts, and it takes 0.6 */ const big = q.r > me.r * 1.2; q.hp -= (this.lv('darts') >= 3 ? 2.4 : 1.4) * (big ? 0.6 : 1); q.t = -1.2; this.evs.push({ k: 'dart', x: me.x, y: me.y, to: { x: q.x, y: q.y } }); if (q.hp <= 0) { this.drop(q); this.gene(q.k); } } }
     this.things = this.things.filter((t) => t.hp > 0); if (floor(this.time * 2) !== floor((this.time - dt) * 2)) this.fill();
     // The way out of the cell: a cell of your own kind.
-    if (this.open && !this.ending && this.stage === 1 && this.lapT <= 0) { const p = this.things.find((t) => t.k === 'kin' && t.loose === undefined && !(t.ally && this.risers.length) && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + (me.wrap > 0 ? 60 : 24)); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * min(1, dt * 4); p.y += (me.y - p.y) * min(1, dt * 4); if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; me.wrap = 0; this.evs.push({ k: 'fuse' }); } } else me.wrap = max(0, me.wrap - dt * 0.5); }
+    if (this.open && !this.ending && this.stage === 1 && this.lapT <= 0) { const p = this.things.find((t) => t.k === 'kin' && t.loose === undefined && !(t.ally && this.risers.length) && !(t.ally && this.place === 'gather') /* round 147: the finale's join is with a stranger of your kind, not your own daughter */ && hypot(t.x - me.x, t.y - me.y) < me.r + t.r + (me.wrap > 0 ? 60 : 24)); if (p) { me.wrap += dt; p.vx = me.vx; p.vy = me.vy; p.x += (me.x - p.x) * min(1, dt * 4); p.y += (me.y - p.y) * min(1, dt * 4); if (me.wrap > 2.2) { p.hp = 0; this.ending = 0.01; me.wrap = 0; this.evs.push({ k: 'fuse' }); } } else me.wrap = max(0, me.wrap - dt * 0.5); }
     const grow = this.stage ? 0.6 * me.got / this.need : 0.5 * this.purples / PURPLES + 0.15 * min(1, me.got / this.need); me.r += ((this.lapped ? this.base * 2.6 : this.base * (1 + grow)) - me.r) * min(1, dt * (this.lapped ? 1.2 : 2));
     if (this.stage === 1) this.digest(dt);
     /* round 45: clinging with the feeding veil: you ride the big cell as it struggles (slower as it breaks down); a tap (a dash) or a bite lets go; broken down, it is a huge meal */ if (me.clamp) { const t = this.things.find((q) => q.id === me.clamp && q.hp > 0); const away = t ? ((me.x - t.x) * inp.dx + (me.y - t.y) * inp.dy) / (hypot(me.x - t.x, me.y - t.y) || 1) : 0; /* swimming hard away lets go (a kid fleeing a hunter just swims) */ if (!t || inp.dash || me.hurt > 0.5 || away > 0.6) { me.clamp = 0; this.veilOff = this.time + 1.2; } else { const L = this.lv('veil'), dur = (2.2 + 1.6 * t.r / me.r) / (L > 1 ? 1.4 : 1); t.dig = (t.dig ?? 0) + dt / dur; const k = 1 - min(1, dt * (1 + 4 * t.dig * (L > 2 ? 1.6 : 1))); t.vx *= k; t.vy *= k; const a = t.a + (me.clampA ?? 0), q = t.r + me.r * 0.75; me.x = t.x + cos(a) * q; me.y = t.y + sin(a) * q; me.vx = t.vx; me.vy = t.vy; me.a = a + PI; if (t.dig >= 1) { me.clamp = 0; this.melt(t); } } }
@@ -819,7 +830,7 @@ export class Deep {
   /** Round 51: a split made under a hunter waits to fit the daughter (and her question) until the hunt is over. */
   fitLater = false; fitAt = -1; fitSince = 0;
   divide(later = false) {
-    const me = this.me, was = this.base; this.div++; /* round 138: the first division offers a wild organelle */ if (this.stage === 1 && this.div === 1 && !this.wild.key && this.wild.open.length) this.wild.offer = wildDraft(this.wild.open); this.copy = false; me.got = 0; me.hp = me.max; this.dna += 10; this.evs.push({ k: 'divide', stage: this.stage, n: this.div }); /* round 144: where next */ if (this.branches && this.stage === 1 && this.div < 4) this.placeOffer = placeDraw(this.placesOpen, this.place, this.ways, random); if (this.stage === 1 && this.base > was) { const fits = [...new Set(this.things.filter((t) => t.hp > 0 && t.k !== 'kin' && t.k !== 'rival' && t.k !== 'cheat' && t.r <= this.base * this.gulp && t.r > was * this.gulp && hypot(t.x - me.x, t.y - me.y) < 900).map((t) => t.k))]; this.evs.push({ k: 'grown', r: this.base, was, fits }); }
+    const me = this.me, was = this.base; this.div++; /* round 138: the first division offers a wild organelle */ if (this.stage === 1 && this.div === 1 && !this.wild.key && this.wild.open.length) this.wild.offer = wildDraft(this.wild.open); this.copy = false; me.got = 0; me.hp = me.max; this.dna += 10; this.evs.push({ k: 'divide', stage: this.stage, n: this.div }); /* round 144: where next */ if (this.branches && this.stage === 1 && this.div < 4) this.placeOffer = placeDraw(this.placesOpen, this.place, this.ways, random); /* round 147: and at every division, a choice of parts */ if (this.branches && this.stage === 1) this.draft = draftFor(this, random); if (this.stage === 1 && this.base > was) { const fits = [...new Set(this.things.filter((t) => t.hp > 0 && t.k !== 'kin' && t.k !== 'rival' && t.k !== 'cheat' && t.r <= this.base * this.gulp && t.r > was * this.gulp && hypot(t.x - me.x, t.y - me.y) < 900).map((t) => t.k))]; this.evs.push({ k: 'grown', r: this.base, was, fits }); }
     if (later) { this.fitLater = true; this.fitSince = this.time; } else this.fit = true;
     if (this.scar && this.stage === 1) { this.scar = false; this.scarNext = true; if (!this.risers.some((R) => R.phase !== 'below')) { this.scarNext = false; const a = me.a + PI / 2, q = me.r * 2.1; this.things.push({ id: ids++, k: 'kin', x: me.x + cos(a) * q, y: me.y + sin(a) * q, vx: 0, vy: 0, a: me.a, r: me.r * 0.95, hp: 1, t: 0, got: 0, stuck: false, c: 0, ally: true, scar: true } as Thing); this.evs.push({ k: 'scar' }); } }
   }
@@ -834,10 +845,14 @@ export class Deep {
     /* round 58: chloroplasts live only in a walled cell */ if (!this.has.has('shell') && this.olv('chloro')) { this.guests = this.guests.filter((g) => g !== 'chloro'); this.evs.push({ k: 'chlorolost' }); }
     const me = this.me; me.max = 6 + 2 * (this.cells - 1) + (this.has.has('shell') ? 2 + (this.lv('shell') >= 2 ? 2 : 0) : 0) + this.olv('golgi') + (this.strain === 'swift' || this.strain === 'sunproof' || this.strain === 'quick' || this.strain === 'whip' || this.strain === 'amoeboid' ? -1 : 0) + this.lifeK + (this.strain === 'crowned' ? 1 : 0); if (this.water >= 4 && this.stage === 1) me.max = min(me.max, 3); me.hp = me.max; this.fresh = []; this.fit = false;
     if (colony) this.evs.push({ k: 'colony' });
-    /* round 58: the way out: four divisions made and a colony of COLONY_GOAL; alone, LONE divisions */ if (this.stage === 1 && !this.open && this.div >= 4 && (this.cells >= COLONY_GOAL || this.div >= LONE)) { this.open = true; this.evs.push({ k: 'opened', colony: this.cells >= COLONY_GOAL, cells: this.cells }); }
+    /* round 58: the way out: four divisions made and a colony of COLONY_GOAL; alone, LONE divisions */ if (this.stage === 1 && !this.open && this.div >= 4 && (this.cells >= COLONY_GOAL || this.div >= LONE)) { this.open = true; this.evs.push({ k: 'opened', colony: this.cells >= COLONY_GOAL, cells: this.cells }); /* round 147: the finale: the run drifts to where its kind gather */ if (this.branches && this.place !== 'gather') this.goPlace('gather'); }
   }
   /** What a player who does not think about it would fit: what is on, then what is new, and staying together when there is more than room. */
-  autoFit() { /* round 138: the pilot and the tests keep the first wild organelle offered; players choose on wildScreen, and the children's pages are never offered one */ if (this.wild.offer) wildChoose(this, this.wild.offer[0]); if (this.placeOffer) this.goPlace(this.placeOffer[this.autoPlace % this.placeOffer.length]); this.autoBuild(); const want = [...INVENT[1].map((i) => i.key).filter((k) => this.has.has(k)), ...this.unlocked.filter((k) => !this.has.has(k))], colony = this.cells < 5 /* round 58: a colony is the way to the first sex: always stay together */; this.apply(want, colony); }
+  /** Round 147 (the stand-in: "a choice at every division ... two or three parts with real trade-offs ... so builds differ from run to run"):
+   *  the parts offered at this division (a new part or a better one); one is taken. */
+  draft: DeepPart[] | null = null;
+  draftPick(k: DeepPart) { if (!this.draft?.includes(k)) return; this.unlock(k, (this.ulv[k] ?? 0) + 1); this.draft = null; }
+  autoFit() { /* round 138: the pilot and the tests keep the first wild organelle offered; players choose on wildScreen, and the children's pages are never offered one */ if (this.wild.offer) wildChoose(this, this.wild.offer[0]); if (this.draft) this.draftPick(this.draft[this.autoPlace % this.draft.length]); if (this.placeOffer) this.goPlace(this.placeOffer[this.autoPlace % this.placeOffer.length]); this.autoBuild(); const want = [...INVENT[1].map((i) => i.key).filter((k) => this.has.has(k)), ...this.unlocked.filter((k) => !this.has.has(k))], colony = this.cells < 5 /* round 58: a colony is the way to the first sex: always stay together */; this.apply(want, colony); }
   /** Round 143: the cell stage's difficulty, from its start screen: what every harm is multiplied by (Easy 0.6, Normal 1, Hard 1.4). */
   hurtK = 1;
   /** Round 144: lives the microfossils bought (src/fossils.ts "life"). */ lifeK = 0;
@@ -872,7 +887,11 @@ export class Deep {
       if (t.loose! <= 0 || d > SPAN) { /* out of time, or out of reach */ t.loose = -1; t.t = 0; this.lostCells++; this.evs.push({ k: 'lostcell', x: t.x, y: t.y, a: atan2(-dy, -dx) }); } return; }
     /* gone: she swims away and is not seen again */ t.vx -= dx / d * 120 * dt; t.vy -= dy / d * 120 * dt; t.x += t.vx * dt; t.y += t.vy * dt; if (t.t > 12 || d > 1400) t.hp = 0; }
   /** Round 45: after the burst: a copy of you, far off, with half of what you had. */
-  respawn() { const me = this.me; if (this.water >= 5 && this.stage === 1) { /* round 56: one copy: the run is over */ this.lost = true; return; } { this.riser = null; this.splitT = 0; this.inside = null; this.giant = null; this.nextGiant = this.time + 60; me.got *= 0.5; this.meals = []; me.hp = me.max; for (const t of this.things) t.stuck = false; me.x += rnd(-1, 1) * 1200; me.y += rnd(-1, 1) * 1200; this.things = []; this.vents = []; this.fill(true); this.evs.push({ k: 'burst' });
+  /** Round 147 (the stand-in: "a run should end in a win" or a death, the cell stage a game of its own): a run from the start screen carries a
+   *  few copies of the cell, fewer in deeper water; the last burst ends it. The children's page and a plain Deep never run out. */
+  get copies() { return this.branches && this.stage === 1 ? COPIES[min(COPIES.length - 1, this.water)] : Infinity; }
+  get copiesLeft() { return max(0, this.copies - this.deaths); }
+  respawn() { const me = this.me; if ((this.water >= 5 && this.stage === 1) || this.deaths >= this.copies) { /* round 56: one copy: the run is over; round 147: or the last of a run's copies */ this.lost = true; return; } { this.riser = null; this.splitT = 0; this.inside = null; this.giant = null; this.nextGiant = this.time + 60; me.got *= 0.5; this.meals = []; me.hp = me.max; for (const t of this.things) t.stuck = false; me.x += rnd(-1, 1) * 1200; me.y += rnd(-1, 1) * 1200; this.things = []; this.vents = []; this.fill(true); this.evs.push({ k: 'burst' });
       /* round 55 (the 10-minute tablet walk: after a burst it took a child 88 s of plain eating to divide again): the copy lands in a cloud of small food, a comeback */ this.feast(); }
   }
   /** Round 55: a cloud of small cells and bacteria round you, all small enough to swallow. */

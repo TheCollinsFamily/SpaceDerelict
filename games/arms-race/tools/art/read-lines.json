@@ -309,11 +309,6 @@
   "from": "pattern",
   "spoken": "Call a mate to put it on."
  },
- "*in *, one burst ends the run": {
-  "say": "*In *, one burst ends the run.",
-  "from": "pattern",
-  "spoken": "Here, one burst ends the run."
- },
  "*px georgia, serif": {
   "say": "*px Georgia, serif",
   "from": "pattern",
@@ -344,6 +339,11 @@
   "from": "src",
   "spoken": ", about your size"
  },
+ ", and no farther": {
+  "say": ", and no farther",
+  "from": "src",
+  "spoken": ", and no farther"
+ },
  ", and you can buy it now": {
   "say": ", and you can buy it now",
   "from": "src",
@@ -368,6 +368,11 @@
   "say": ": * waves opens * for every run",
   "from": "pattern",
   "spoken": "Live through enough waves, and something opens for every run."
+ },
+ "a better level of a part you have": {
+  "say": "A better level of a part you have",
+  "from": "src",
+  "spoken": "A better level of a part you have"
  },
  "a better part": {
   "say": "A BETTER PART",
@@ -2489,6 +2494,11 @@
   "from": "src",
   "spoken": "Each cilium stands on a basal body, and each beats a moment after its neighbour, so waves run over the cell like wind over grass: metachronal waves."
  },
+ "each division copies your genes, and the copy is never quite the same": {
+  "say": "Each division copies your genes, and the copy is never quite the same.",
+  "from": "src",
+  "spoken": "Each division copies your genes, and the copy is never quite the same."
+ },
  "each flash lasts a tenth of a second and comes from scintillons, tiny sacs at the edge of the cell that light when acid floods them": {
   "say": "Each flash lasts a tenth of a second and comes from scintillons, tiny sacs at the edge of the cell that light when acid floods them.",
   "from": "src",
@@ -3154,6 +3164,11 @@
   "from": "src",
   "spoken": "Fossil cells this old show little more than outlines."
  },
+ "fossil record": {
+  "say": "Fossil record",
+  "from": "src",
+  "spoken": "Fossil record"
+ },
  "found by this line": {
   "say": "Found by this line",
   "from": "src",
@@ -3404,10 +3419,10 @@
   "from": "src",
   "spoken": "Grow a wall."
  },
- "grow to divide: * of **": {
-  "say": "Grow to divide: * of **",
+ "grow to divide: * of ***": {
+  "say": "Grow to divide: * of ***",
   "from": "pattern",
-  "spoken": "Grow to divide."
+  "spoken": "Keep growing, so you can divide."
  },
  "grow your centrioles to level # first": {
   "say": "Grow your centrioles to level 2 first.",
@@ -3618,6 +3633,11 @@
   "say": "In 2017 to 2019, labs ran large parts of it with nothing but metals and minerals, no enzymes at all.",
   "from": "src",
   "spoken": "In 2017 to 2019, labs ran large parts of it with nothing but metals and minerals, no enzymes at all."
+ },
+ "in *, one burst ends the run": {
+  "say": "In *, one burst ends the run.",
+  "from": "pattern",
+  "spoken": "Here, one burst ends the run."
  },
  "in about # million years something with a backbone will follow them up and look around": {
   "say": "In about 70 million years something with a backbone will follow them up and look around.",
@@ -5044,6 +5064,11 @@
   "from": "pattern",
   "spoken": "Not this time."
  },
+ "not with *": {
+  "say": "Not with *.",
+  "from": "pattern",
+  "spoken": "Not with that one."
+ },
  "nothing at all, ever": {
   "say": "Nothing at all, ever",
   "from": "src",
@@ -6459,6 +6484,16 @@
   "from": "src",
   "spoken": "Take it on into the Cambrian, and this is what it becomes:"
  },
+ "take it": {
+  "say": "Take it",
+  "from": "src",
+  "spoken": "Take it"
+ },
+ "take one of these into this line: you fit it on the next screen": {
+  "say": "Take one of these into this line: you fit it on the next screen.",
+  "from": "src",
+  "spoken": "Take one of these into this line: you fit it on the next screen."
+ },
  "take something off first": {
   "say": "Take something off first.",
   "from": "src",
@@ -6468,6 +6503,11 @@
   "say": "Takes off your *",
   "from": "pattern",
   "spoken": "This takes off a part you already have."
+ },
+ "takes the place of *": {
+  "say": "Takes the place of *.",
+  "from": "pattern",
+  "spoken": "It takes the place of another."
  },
  "tap a part to put it on or take it off": {
   "say": "Tap a part to put it on or take it off.",
@@ -6543,6 +6583,11 @@
   "say": "That was close.",
   "from": "src",
   "spoken": "That was close."
+ },
+ "that was the last copy of your line: * bursts, in *": {
+  "say": "That was the last copy of your line: * bursts, in *.",
+  "from": "pattern",
+  "spoken": "That was the last copy of your line."
  },
  "that works once in every sea": {
   "say": "That works once in every sea.",
@@ -6788,6 +6833,11 @@
   "say": "The colony is one cell smaller.",
   "from": "src",
   "spoken": "The colony is one cell smaller."
+ },
+ "the copy changed": {
+  "say": "The copy changed",
+  "from": "src",
+  "spoken": "The copy changed"
  },
  "the copy of your genes carries a change": {
   "say": "The copy of your genes carries a change.",
@@ -7344,10 +7394,10 @@
   "from": "src",
   "spoken": "The water went brown, and in it were amino acids."
  },
- "the way it went: *": {
-  "say": "The way it went: *.",
+ "the way it went: **": {
+  "say": "The way it went: **.",
   "from": "pattern",
-  "spoken": "This is the way it went."
+  "spoken": "And that's the way it went."
  },
  "the way up is open": {
   "say": "The way up is open.",
@@ -7619,6 +7669,16 @@
   "from": "src",
   "spoken": "Threads of actin grow at the front edge and push it out, and myosin squeezes the back forward."
  },
+ "three copies of your cell": {
+  "say": "Three copies of your cell.",
+  "from": "src",
+  "spoken": "Three copies of your cell."
+ },
+ "three copies of your cell: the third burst ends the run": {
+  "say": "Three copies of your cell: the third burst ends the run.",
+  "from": "src",
+  "spoken": "Three copies of your cell: the third burst ends the run."
+ },
  "three eyes, two clawed arms and a ring of teeth": {
   "say": "Three eyes, two clawed arms and a ring of teeth.",
   "from": "walk",
@@ -7768,6 +7828,11 @@
   "say": "Two cells, one: half of you, half of it.",
   "from": "src",
   "spoken": "Two cells, one: half of you, half of it."
+ },
+ "two copies of your cell": {
+  "say": "Two copies of your cell.",
+  "from": "src",
+  "spoken": "Two copies of your cell."
  },
  "two feelers taste the water: arrows at the edge point to the cells whose genes you still need": {
   "say": "Two feelers taste the water: arrows at the edge point to the cells whose genes you still need.",
@@ -9294,9 +9359,14 @@
   "from": "src",
   "spoken": "You have outgrown"
  },
+ "you have three lives at most, and two copies of your cell": {
+  "say": "You have three lives at most, and two copies of your cell.",
+  "from": "src",
+  "spoken": "You have three lives at most, and two copies of your cell."
+ },
  "you have three lives at most": {
   "say": "You have three lives at most.",
-  "from": "src",
+  "from": "walk",
   "spoken": "You have three lives at most."
  },
  "you heal by yourself": {
