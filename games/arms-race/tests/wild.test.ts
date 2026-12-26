@@ -90,6 +90,7 @@ test('round 140: each save leaves something to see: a blinded mark, a gripping b
 test('round 140: each wild organelle becomes a real organ on the first animal when the cell goes on into the Cambrian', async () => {
   const { WILD_TO } = await import('../src/wild'); const { PART } = await import('../src/data'); const { CELL_TO } = await import('../src/deep'); const { Sim, newGenome } = await import('../src/sim');
   for (const w of WILDS) { const p = WILD_TO[w.key] as keyof typeof PART; assert.ok(PART[p], `${w.key} names a real part`);
-    const s = new Sim(newGenome('arrow'), 'normal', 0, null), h = s.fromCell([w.key], 1, { ...CELL_TO, ...WILD_TO }); assert.equal(h.placed.length + h.refund.length, 1);
-    if (h.placed.length) { s.takeCell(h); assert.ok(s.me.g.parts.some((q) => q.k === p), `${w.name} became ${PART[p].name}`); } }
+    /* first in the list, as the card puts it, ahead of a full cell's parts: it must land (round 140: with no spot on the body all but the plate came back as DNA) */
+    const s = new Sim(newGenome('arrow'), 'normal', 0, null), h = s.fromCell([w.key, 'eyespot', 'shell', 'whip', 'darts', 'mouth', 'cilia'], 5, { ...CELL_TO, ...WILD_TO });
+    assert.deepEqual(h.placed[0], [w.key, p], `${w.name} becomes ${PART[p].name}: ${JSON.stringify(h.refund)}`); s.takeCell(h); assert.ok(s.me.g.parts.some((q) => q.k === p)); }
 });

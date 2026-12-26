@@ -127,7 +127,7 @@ export function spotFor(g: Genome, tier: number, k: PartKey, size: number, s: nu
   return best < 0 ? null : { s: centre(n, best, size), side };
 }
 /** Where a part from the cell goes on the first animal: along the body (0 tail, 1 head), and which side (round 33). */
-const CELL_SPOT: Record<string, [number, -1 | 0 | 1]> = { venom: [0.5, -1], eye: [0.86, -1], cilia: [0.3, 1], flagellum: [0.1, -1], grasp: [1, 0], gut: [0.6, 1], gill: [0.55, 1], plate: [0.45, -1], feeler: [0.9, -1], spray: [0.1, 1], hairs: [0.7, -1] };
+const CELL_SPOT: Record<string, [number, -1 | 0 | 1]> = { venom: [0.5, -1], eye: [0.86, -1], cilia: [0.3, 1], flagellum: [0.1, -1], grasp: [1, 0], gut: [0.6, 1], gill: [0.55, 1], plate: [0.45, -1], feeler: [0.9, -1], spray: [0.1, 1], hairs: [0.7, -1], /* round 140: the wild organelles' organs (WILD_TO in wild.ts): with no spot here they all came back as DNA */ glow: [0.75, -1], slime: [0.35, 1], tentacle: [0.95, 1], muscle: [0.5, 0] };
 export function addPart(g: Genome, tier: number, k: PartKey, size: number, s: number, side: -1 | 0 | 1) { const q = spotFor(g, tier, k, size, s, side); if (!q) return false; g.parts.push({ k, size, rot: 0, ...q }); if (!q.side && size > 1) settle(g, tier); return true; }
 
 /**

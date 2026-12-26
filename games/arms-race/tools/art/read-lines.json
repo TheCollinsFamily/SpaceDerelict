@@ -39,6 +39,11 @@
   "from": "pattern",
   "spoken": "Call a mate to put it on."
  },
+ "* * into the cambrian it becomes * on your first animal: *": {
+  "say": "* * Into the Cambrian it becomes * on your first animal: *",
+  "from": "pattern",
+  "spoken": "As you enter the Cambrian, it becomes something new on your first animal."
+ },
  "* * million years ago * of *": {
   "say": "* * million years ago * of *",
   "from": "pattern",
@@ -409,6 +414,11 @@
   "from": "walk",
   "spoken": "A cell wall II."
  },
+ "a cell wall iii": {
+  "say": "A cell wall III.",
+  "from": "walk",
+  "spoken": "A cell wall III."
+ },
  "a cell wall is a hard coat a cell builds outside its skin, so bites hurt it less": {
   "say": "A cell wall is a hard coat a cell builds outside its skin, so bites hurt it less.",
   "from": "src",
@@ -449,8 +459,13 @@
   "from": "src",
   "spoken": "A coiled harpoon"
  },
+ "a coiling thread becomes tentacles, on your first animal": {
+  "say": "A coiling thread becomes tentacles, on your first animal.",
+  "from": "walk",
+  "spoken": "A coiling thread becomes tentacles, on your first animal."
+ },
  "a coiling thread used # times a long thread uncoils from your front, catches the nearest small food and reels it in to you; every bit it lands mends you a little": {
-  "say": "A coiling thread used 36 times A long thread uncoils from your front, catches the nearest small food and reels it in to you; every bit it lands mends you a little.",
+  "say": "A coiling thread used 34 times A long thread uncoils from your front, catches the nearest small food and reels it in to you; every bit it lands mends you a little.",
   "from": "walk#",
   "spoken": "A coiling thread. A long thread uncoils from your front, catches the nearest small food and reels it in to you. Every bit it lands mends you a little."
  },
@@ -603,6 +618,11 @@
   "say": "A hunter looks for them.",
   "from": "src",
   "spoken": "A hunter looks for them."
+ },
+ "a hunter that comes close is lashed and tied: held off at the thread's length and dragged after you, it cannot reach you for three seconds, and then it is flung away": {
+  "say": "A hunter that comes close is lashed and tied: held off at the thread’s length and dragged after you, it cannot reach you for three seconds, and then it is flung away.",
+  "from": "walk",
+  "spoken": "A hunter that comes close is lashed and tied: held off at the thread’s length and dragged after you, it cannot reach you for three seconds, and then it is flung away."
  },
  "a hunter that comes too close is lashed instead: the thread whips round and stuns every hunter in its reach": {
   "say": "A hunter that comes too close is lashed instead: the thread whips round and stuns every hunter in its reach.",
@@ -3130,7 +3150,7 @@
   "spoken": "Hundreds of basal bodies under your skin: room for cilia."
  },
  "hunter cell, in shallow water, #:#": {
-  "say": "Hunter cell, in Shallow water, 3:21.",
+  "say": "Hunter cell, in Shallow water, 3:08.",
   "from": "walk#",
   "spoken": "A hunter cell, in shallow water."
  },
@@ -3324,6 +3344,11 @@
   "from": "src",
   "spoken": "It can turn up from your next line on."
  },
+ "it cannot reach you while it is held": {
+  "say": "It cannot reach you while it is held.",
+  "from": "src",
+  "spoken": "It cannot reach you while it is held."
+ },
  "it cannot stretch, so walled cells cannot swallow: they soak food in, and stay boxy, packed side by side": {
   "say": "It cannot stretch, so walled cells cannot swallow: they soak food in, and stay boxy, packed side by side.",
   "from": "src",
@@ -3404,6 +3429,11 @@
   "from": "src",
   "spoken": "It has no mouth."
  },
+ "it holds two at once": {
+  "say": "It holds two at once.",
+  "from": "walk",
+  "spoken": "It holds two at once."
+ },
  "it is % longer": {
   "say": "it is % longer",
   "from": "src",
@@ -3458,11 +3488,6 @@
   "say": "It is one Foram away.",
   "from": "src",
   "spoken": "It is one Foram away."
- },
- "it is stunned for a moment": {
-  "say": "It is stunned for a moment.",
-  "from": "src",
-  "spoken": "It is stunned for a moment."
  },
  "it is the one that runs": {
   "say": "It is the one that runs.",
@@ -3859,6 +3884,11 @@
   "from": "src",
   "spoken": "Life seems to have started with RNA and moved its genes over."
  },
+ "light bags becomes lantern organ, on your first animal": {
+  "say": "Light bags becomes lantern organ, on your first animal.",
+  "from": "walk",
+  "spoken": "Light bags becomes lantern organ, on your first animal."
+ },
  "light bags dash and you flash blue: every hunter near you is blinded for three seconds": {
   "say": "Light bags Dash and you flash blue: every hunter near you is blinded for three seconds.",
   "from": "walk",
@@ -3948,6 +3978,11 @@
   "say": "Lysosomes are bags of digesting juice: they join your food vacuoles and break the meal down.",
   "from": "src",
   "spoken": "Lysosomes are bags of digesting juice: they join your food vacuoles and break the meal down."
+ },
+ "lysosomes ii": {
+  "say": "Lysosomes II.",
+  "from": "walk",
+  "spoken": "Lysosomes II."
  },
  "lysosomes": {
   "say": "Lysosomes",
@@ -4905,7 +4940,7 @@
   "spoken": "Push the cell along, like a tail does"
  },
  "quick cell, in shallow water, #:#": {
-  "say": "Quick cell, in Shallow water, 2:09.",
+  "say": "Quick cell, in Shallow water, 2:01.",
   "from": "walk#",
   "spoken": "A quick cell, in shallow water."
  },
@@ -5154,10 +5189,15 @@
   "from": "walk",
   "spoken": "Shrimp-shaped, quick, and one of the first mothers on record to carry her eggs."
  },
- "slime behind you: whatever follows you through it slows to a crawl": {
-  "say": "Slime behind you: whatever follows you through it slows to a crawl.",
+ "slime all round you: whatever is caught in it slows to a crawl and cannot bite": {
+  "say": "Slime all round you: whatever is caught in it slows to a crawl and cannot bite.",
   "from": "src",
-  "spoken": "Slime behind you: whatever follows you through it slows to a crawl."
+  "spoken": "Slime all round you: whatever is caught in it slows to a crawl and cannot bite."
+ },
+ "slime sacs becomes slime glands, on your first animal": {
+  "say": "Slime sacs becomes slime glands, on your first animal.",
+  "from": "walk",
+  "spoken": "Slime sacs becomes slime glands, on your first animal."
  },
  "slime sacs dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite": {
   "say": "Slime sacs Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite.",
@@ -5170,7 +5210,7 @@
   "spoken": "Slime sacs. Dash and a cloud of slime bursts out round you. Anything caught in it is slowed to a crawl and cannot bite."
  },
  "slime sacs used # times dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite": {
-  "say": "Slime sacs used 3 times Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite.",
+  "say": "Slime sacs used 2 times Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite.",
   "from": "walk#",
   "spoken": "Slime sacs. Dash and a cloud of slime bursts out round you. Anything caught in it is slowed to a crawl and cannot bite."
  },
@@ -5454,6 +5494,11 @@
   "from": "walk",
   "spoken": "Sticky rays II."
  },
+ "sticky rays iii": {
+  "say": "Sticky rays III.",
+  "from": "walk",
+  "spoken": "Sticky rays III."
+ },
  "sticky rays": {
   "say": "Sticky rays",
   "from": "src",
@@ -5560,7 +5605,7 @@
   "spoken": "swan cells"
  },
  "swift cell, in shallow water, #:#": {
-  "say": "Swift cell, in Shallow water, 4:33.",
+  "say": "Swift cell, in Shallow water, 3:51.",
   "from": "walk#",
   "spoken": "A swift cell, in shallow water."
  },
@@ -8564,10 +8609,10 @@
   "from": "src",
   "spoken": "Your spring threads fired!"
  },
- "your thread lashed it": {
-  "say": "Your thread lashed it!",
+ "your thread has tied it": {
+  "say": "Your thread has tied it!",
   "from": "src",
-  "spoken": "Your thread lashed it!"
+  "spoken": "Your thread has tied it!"
  },
  "your veil is on it": {
   "say": "Your veil is on it!",
