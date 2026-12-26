@@ -12,6 +12,7 @@ test('every run pays, a lost one too, more the farther it got; a boon is bought 
   assert.ok(fossilsFor({ tier: 0, won: false, fresh: 0 }) > 0, 'a line that dies in the first sea still leaves fossils');
   assert.ok(fossilsFor({ tier: 4, won: false, fresh: 3 }) > fossilsFor({ tier: 1, won: false, fresh: 3 }));
   assert.ok(microFor({ div: 0, won: false, water: 0 }) > 0); assert.ok(microFor({ div: 3, won: false, water: 0 }) > microFor({ div: 1, won: false, water: 0 }));
+  assert.ok(microFor({ div: 4, won: true, water: 0, risk: 5 }) > microFor({ div: 4, won: true, water: 0, risk: 1 }), 'the dangerous way pays more');
   const p = newPurse(); earn(p, 30); assert.equal(spend(p, 'egg', 40), false, 'short: nothing bought'); assert.equal(p.have, 30);
   assert.equal(spend(p, 'dna', 25), true); assert.equal(p.have, 5); assert.ok(owns(p, 'dna')); earn(p, 50); assert.equal(spend(p, 'dna', 25), false, 'owned: not bought twice'); assert.equal(p.have, 55); assert.equal(p.all, 80);
 });

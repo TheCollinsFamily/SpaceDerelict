@@ -662,3 +662,4 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 @media (max-width: 700px) { #f-route li span { display: none; } #f-route li { padding: 0 .3em; } }
 .shpic canvas { height: 100% !important; width: auto !important; } .shpic img { height: 100%; width: auto; }
 .shpic canvas { height: 6.5em !important; } @media (max-width: 700px) { .shpic canvas { height: 4.5em !important; } }
+#grave .mline.fos { display: block; } #grave .mline.fos b { font-size: 1.5em; font-family: var(--old); }

@@ -21,8 +21,9 @@ export interface Boon { key: string; name: string; does: string; cost: number; k
  *  book this run (at most ten), and a share for outliving the ice. A first run that dies in the second sea leaves about ten. */
 export const fossilsFor = (o: { tier: number; won: boolean; fresh: number }) => 4 + 3 * o.tier + Math.min(10, o.fresh) + (o.won ? 20 : 0);
 /** A cell run's microfossils: something for bursting at once, four for every division, two for every step down the waters, ten for coming
- *  out the other side. A first run that bursts after one division leaves seven. */
-export const microFor = (o: { div: number; won: boolean; water: number }) => 3 + 4 * o.div + 2 * o.water + (o.won ? 10 : 0);
+ *  out the other side, and two for every danger dot above one of the places it went on to (risk: their sum; round 144's two real runs on one
+ *  seed, one safe and one risky, left the same 29, and the risky way paid nothing). A first run that bursts after one division leaves seven. */
+export const microFor = (o: { div: number; won: boolean; water: number; risk?: number }) => 3 + 4 * o.div + 2 * o.water + (o.won ? 10 : 0) + 2 * (o.risk ?? 0);
 
 /** The Cambrian's boons that are not animals (each locked animal is a boon of its own, ANIMAL_COST, built from STARTS in main.ts). */
 export const FOSSIL_BOONS: Boon[] = [

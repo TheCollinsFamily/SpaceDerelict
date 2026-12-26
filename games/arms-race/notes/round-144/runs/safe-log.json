@@ -1,0 +1,189 @@
+{
+ "how": "safe",
+ "seed": "REEF44",
+ "places": [
+  {
+   "at": "start",
+   "place": "mat",
+   "t": 0,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "bact": 17,
+    "alga": 6,
+    "blue": 1,
+    "purple": 2,
+    "spiro": 1,
+    "foram": 1,
+    "prey": 2,
+    "didi": 1,
+    "lacry": 1,
+    "helio": 1,
+    "coleps": 4,
+    "suct": 1,
+    "amoeba": 1
+   }
+  },
+  {
+   "at": "after",
+   "place": "clear",
+   "t": 84,
+   "hp": 3.45,
+   "max": 6,
+   "n": {
+    "didi": 1,
+    "spiro": 4,
+    "bact": 26,
+    "foram": 3,
+    "kin": 1,
+    "alga": 8,
+    "purple": 4,
+    "prey": 5,
+    "helio": 1,
+    "coleps": 4,
+    "vamp": 1,
+    "amoeba": 2,
+    "blue": 4,
+    "lacry": 1,
+    "suct": 1,
+    "base": 7,
+    "fat": 14
+   }
+  },
+  {
+   "at": "after",
+   "place": "sun",
+   "t": 160,
+   "hp": 12,
+   "max": 12,
+   "n": {
+    "fat": 12,
+    "bact": 50,
+    "didi": 5,
+    "amoeba": 4,
+    "prey": 10,
+    "suct": 2,
+    "helio": 6,
+    "alga": 29,
+    "blue": 8,
+    "purple": 4,
+    "spiro": 4,
+    "foram": 5,
+    "vamp": 1,
+    "lacry": 2,
+    "coleps": 8
+   }
+  },
+  {
+   "at": "after",
+   "place": "clear",
+   "t": 222,
+   "hp": 14,
+   "max": 14,
+   "n": {
+    "foram": 3,
+    "spiro": 4,
+    "alga": 8,
+    "bact": 27,
+    "helio": 2,
+    "kin": 1,
+    "blue": 4,
+    "purple": 4,
+    "prey": 6,
+    "didi": 1,
+    "vamp": 1,
+    "amoeba": 2,
+    "lacry": 1,
+    "coleps": 6,
+    "suct": 1
+   }
+  }
+ ],
+ "cards": [
+  {
+   "wild": true
+  },
+  {
+   "shot": "safe-02-where-now.jpg",
+   "offered": [
+    {
+     "k": "clear",
+     "danger": 1
+    },
+    {
+     "k": "crowd",
+     "danger": 3
+    }
+   ],
+   "took": "clear"
+  },
+  {
+   "shot": "safe-04-where-now.jpg",
+   "offered": [
+    {
+     "k": "sun",
+     "danger": 2
+    },
+    {
+     "k": "crowd",
+     "danger": 3
+    }
+   ],
+   "took": "sun"
+  },
+  {
+   "shot": "safe-06-where-now.jpg",
+   "offered": [
+    {
+     "k": "clear",
+     "danger": 1
+    },
+    {
+     "k": "crowd",
+     "danger": 3
+    }
+   ],
+   "took": "clear"
+  }
+ ],
+ "end": {
+  "shot": "safe-08-end.jpg",
+  "record": "Cell run 3: done in 6:43\n\nPlain cell, in Shallow water. 2 bursts. Best in this water: 6:43 (a new best!).\n\nThe way it went: Over the mat → Open water → Sunlit shallows → Open water.\n\n29 microfossils left in the rock: 43 to spend in the Fossil record.\n\nDeeper water is open: Busy water. More hunters about, and their bites hurt half again as much.\n\nNext to open: Swift cell. Make a swan cell miss 8 times: 6 of 8.\n\nNext wild organelle: Chalk plates. Finish a cell run in Busy water or deeper: 0 of 1.",
+  "place": "clear",
+  "t": 403,
+  "hp": 18,
+  "max": 18,
+  "n": {
+   "prey": 6,
+   "suct": 1,
+   "coleps": 5,
+   "spiro": 4,
+   "blue": 4,
+   "alga": 8,
+   "purple": 4,
+   "bact": 29,
+   "foram": 3,
+   "lacry": 2,
+   "helio": 2,
+   "didi": 2,
+   "kin": 2,
+   "amoeba": 3,
+   "vamp": 1
+  },
+  "route": [
+   "mat",
+   "clear",
+   "sun",
+   "clear"
+  ],
+  "lost": false
+ },
+ "shop": "safe-09-record.jpg",
+ "purse": {
+  "have": 43,
+  "all": 43,
+  "got": []
+ },
+ "realSeconds": 487,
+ "errors": []
+}
