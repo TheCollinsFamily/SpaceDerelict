@@ -16,7 +16,7 @@ export const SNAP = { reach: 2.4, rear: 0.75, strike: 0.22, hold: 1.4, cool: 2.6
 export const WORM = { near: 520, depth: 380, speed: 150, rise: 1.2, up: 0.55, hang: 1.6, cool: 6, dmg: 1.2, reach: 1.25, w: 0.3 };
 export type LurkK = 'snap' | 'worm';
 export interface Lurker { k: LurkK; id: number; x: number; y: number; len: number; st: 'idle' | 'rear' | 'strike' | 'hold' | 'cool' | 'hidden' | 'rise' | 'up' | 'hang' | 'sink'; t: number; ax: number; ay: number; told: boolean; hp: number; trail: { x: number; t: number }[] }
-const { hypot, atan2, cos, sin, max, min, PI, random, abs } = Math;
+const { hypot, atan2, cos, sin, max, min, PI, abs } = Math, /* round 143: read live, for a run's seed (seed.ts) */ random = () => Math.random();
 let ids = 1;
 
 /** One of each near you on the floor, put out of sight ahead or behind (a sea with no floor to stand on keeps none). */

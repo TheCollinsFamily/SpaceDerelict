@@ -20,6 +20,7 @@ import { Editor, size } from './editor';
 import * as au from './audio';
 import { pad, point, poll, touchFirst } from './pad';
 import { ACTIONS, Action, bind, keys, label, reset } from './keys';
+import { seedRun, unseed, runSeed, clean as cleanSeed } from './seed';
 import { CELL_TO, FOUND_LINE, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, ROAD_GIFT, onRoad, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE, whyShort } from './deep';
 import { CELL_ART, DeepView, rewind, SPLIT, orgIcon, popFx } from './deepdraw';
 import { STRAINS, STRAIN, WATERS, newCellMeta, isOpen, progress, countDeed, nextStrain, startRun, endRun, mmss, AIMS, wildOpen, wildProgress, openWilds, type CellDeedKey, type StrainKey } from './cellrun';
@@ -32,7 +33,7 @@ import { Age, ageOf, AGES, newIn, PART_AGE } from './ages';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const SAVE = 'arms-race.save', RUN = 'arms-race.run', META = 'arms-race.meta', BOOK = 'arms-race.book', SET = 'arms-race.set';
 const cv = $<HTMLCanvasElement>('sea'), c = cv.getContext('2d', { alpha: false })!, scene = new Scene(cv, c), editor = new Editor($<HTMLCanvasElement>('ed-cv'));
-const set = { gore: true, shake: true, cards: true, ...JSON.parse(localStorage.getItem(SET) ?? '{}') } as { gore: boolean; shake: boolean; cards: boolean; fx?: number; music?: number; voice?: number };
+const set = { gore: true, shake: true, cards: true, ...JSON.parse(localStorage.getItem(SET) ?? '{}') } as { gore: boolean; shake: boolean; cards: boolean; fx?: number; music?: number; voice?: number; /** round 143: text size (0.9 to 1.3) */ ts?: number; /** the narrator level to come back to when it is switched on again */ narr?: number };
 if (set.fx !== undefined) au.vol.fx = set.fx; if (set.music !== undefined) au.vol.music = set.music; if (set.voice !== undefined) au.vol.voice = set.voice; scene.gore = set.gore;
 const keep = () => localStorage.setItem(SET, JSON.stringify({ ...set, fx: au.vol.fx, music: au.vol.music, voice: au.vol.voice }));
 
@@ -79,7 +80,7 @@ function nearlyOpen() {
 /** A game played by a person: their hands on the weapons, and only what they have opened in the water. */
 const mine = () => { sim.hands = true; sim.shut = new Set(shutParts(meta.batches!)); moments = []; moment = null; $('moment').hidden = true; asked = false; };
 
-type Mode = 'age' | 'deep' | 'ask' | 'draft' | 'grave' | 'lines' | 'film' | 'fork' | 'title' | 'start' | 'play' | 'edit' | 'pause' | 'log' | 'set' | 'end' | 'card';
+type Mode = 'cellstart' | 'age' | 'deep' | 'ask' | 'draft' | 'grave' | 'lines' | 'film' | 'fork' | 'title' | 'start' | 'play' | 'edit' | 'pause' | 'log' | 'set' | 'end' | 'card';
 /** The bot that plays inside armsrace.step(n, true), for the walk's played lineage (round 37). */
 let stepBot: Bot | null = null;
 let trophyNow = false; /* round 54 */
@@ -110,9 +111,10 @@ function show(m: Mode) {
   /* Round 70 ("not food for you", "riding it 3 of 5" showed through the shore's end screen): the sea stops behind a screen, so its floating words froze there; they go when an end screen comes up */ if (m !== 'play') scene.fx = scene.fx.filter((f) => f.kind !== 'text') /* round 70, the critic: any screen or card over the sea (the sea choice, a card, an end): "old text from the sea shows through every overlay" */; /* Round 38: the end of a life closes the body editor; it stayed open under the end screen (seen in a played life). */ if ((m === 'end' || m === 'grave' || m === 'title' || m === 'start') && editor.open) editor.close();
   /* Round 66: a banner ends when you leave the sea: hidden under a film its animation started again when the sea came back, so "You have
      outgrown The Quiet Garden" was shown a second time in the next sea (the critic, crossing frame 048) */ if (m !== 'play') $('banner').classList.remove('go');
-  mode = m; if (m !== 'deep') $('deep-ui').hidden = true; /* A trip to the deep past owed by a death never carries into another game: it is owed again at the next death. */ if (m === 'grave' || m === 'title' || m === 'start') { deepOwed = false; if (m !== 'grave') campTrip = false; } if (m === 'start') $('s-deep').hidden = !meta.deep; const demoing = m === 'title' || m === 'start'; scene.mag = demoing ? 1.9 : 1.3; scene.shift = demoing ? 150 : 0; for (const [id, on] of [['film', m === 'film'], ['title', m === 'title'], ['start', m === 'start'], ['hud', m === 'play' || m === 'pause' || m === 'card'], ['card', m === 'card'], ['pause', m === 'pause'], ['log', m === 'log'], ['set', m === 'set'], ['fork', m === 'fork'], ['end', m === 'end'], ['draft', m === 'draft'], ['grave', m === 'grave'], ['lines', m === 'lines'], ['ask', m === 'ask'], ['age', m === 'age']] as const) $(id).hidden = !on; $('hud').style.visibility = m === 'pause' || m === 'card' ? 'hidden' : '';
+  mode = m; if (m !== 'deep') $('deep-ui').hidden = true; /* A trip to the deep past owed by a death never carries into another game: it is owed again at the next death. */ if (m === 'grave' || m === 'title' || m === 'start') { deepOwed = false; if (m !== 'grave') campTrip = false; } if (m === 'start') $('s-deep').hidden = !meta.deep; const demoing = m === 'title' || m === 'start'; scene.mag = demoing ? 1.9 : 1.3; scene.shift = demoing ? 150 : 0; for (const [id, on] of [['film', m === 'film'], ['title', m === 'title'], ['start', m === 'start'], ['cellstart', m === 'cellstart'], ['hud', m === 'play' || m === 'pause' || m === 'card'], ['card', m === 'card'], ['pause', m === 'pause'], ['log', m === 'log'], ['set', m === 'set'], ['fork', m === 'fork'], ['end', m === 'end'], ['draft', m === 'draft'], ['grave', m === 'grave'], ['lines', m === 'lines'], ['ask', m === 'ask'], ['age', m === 'age']] as const) $(id).hidden = !on; $('hud').style.visibility = m === 'pause' || m === 'card' ? 'hidden' : '';
   document.body.classList.toggle('playing', m === 'play'); if (m === 'title') { const r = read(RUN), s = read(SAVE), at = (s: Save) => (SITES[s.tier][s.sites?.[s.tier] ?? 0] ?? TIERS[s.tier]).title; $('t-go').hidden = !r; $('t-go2').hidden = !s; if (r) $('t-go').textContent = `Continue: ${at(r)}, ${r.run!.eggs} ${r.run!.eggs === 1 ? 'egg' : 'eggs'} left`; if (s) $('t-go2').textContent = `Continue endless: ${at(s)}, generation ${s.gen}`; /* polish r56p: one primary button on the title: Continue when there is a run to go on with, else Campaign */ $('t-camp').classList.toggle('main', !r && !s); $('t-go').classList.toggle('main', !!r); $('t-go2').classList.toggle('main', !r && !!s); }
-  if (m === 'pause') have($('p-muts'), true);
+  if (m === 'pause') { have($('p-muts'), true); runLine(); }
+  /* round 143: the title's demo sea is never seeded */ if (m === 'title') unseed();
   /* round 58: a road picked up from a cell stage never carries into a game begun from the title */ if (m === 'title') { cellRoad = null; cellFinish = null; document.body.classList.remove('roadpick'); }
 }
 const read = (slot: string): Save | null => { try { const s = JSON.parse(localStorage.getItem(slot) ?? 'null'); return s?.v === 1 || s?.v === 2 ? s : null; } catch { return null; } };
@@ -143,7 +145,7 @@ const into = async (only: 0 | 1 | null) => { au.start(); au.sfx.ui(); deepOnly =
      zaps you to the past"): the campaign opens in the Cambrian and goes to the past at 50 DNA; "First life" still goes straight there. */
   /* Collins: "not replay that part of future campaigns, its more for first time players to be like mores coming". */
   if (only === null && !meta.tasted) { begin(); campTrip = true; return; } begin(); if (only !== 1) { toDeep('start'); return; }
-  deep = null; deepCard = false; dview ??= new DeepView(scene.cv, scene.cv.getContext('2d')!); au.setDanger(0); deep = new Deep(1); deep.only = 1; show('deep'); last = performance.now(); cellOpen(deep, 4, 'A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.'); };
+  deep = null; deepCard = false; dview ??= new DeepView(scene.cv, scene.cv.getContext('2d')!); au.setDanger(0); deep = new Deep(1); deep.only = 1; cellSetup(deep); show('deep'); last = performance.now(); cellOpen(deep, 4, 'A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.'); };
 /** Dec 23 2026 (Collins: "each time they get one, the game teaches what it is and does in a nature-documentary style"): the narrator's
  *  line for each organelle the cell gets for the first time, said over its wildlife-film moment (DeepView 'org'): what it is, then what it
  *  does for you. (The first mitochondrion and chloroplast are swallowed, and have their own moment, 'sym'.) */
@@ -257,7 +259,7 @@ function yourCellPic(el: HTMLElement, d: Deep, won: boolean) { const k = el.quer
   const frame = () => { if (!el.isConnected || el.hidden || !k.isConnected) return; const t = (performance.now() - t0) / 1000; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, k.width, k.height); const g = x.createRadialGradient(C, C, 10, C, C, C); g.addColorStop(0, won ? 'rgba(127,216,208,.32)' : 'rgba(150,140,130,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, k.width, k.height);
     x.save(); if (!won) x.filter = 'grayscale(.85) brightness(.7)'; x.translate(C, C + Math.sin(t * 1.2) * 4); x.rotate(Math.sin(t * 0.4) * 0.2 - 0.3); x.translate(-C, -C); try { v.spots = []; v.mini(d, d.has, d.lvs, C, C, d.cells > 1 ? 70 : 104, d.cells, { org: d.org, guests: d.guests }); } catch { x.fillStyle = '#7fd8d0'; x.beginPath(); x.arc(C, C, 90, 0, 7); x.fill(); } x.restore(); requestAnimationFrame(frame); };
   frame(); }
-$('t-camp').onclick = () => into(null); $('t-life').onclick = () => into(0); $('t-cell').onclick = () => into(1);
+$('t-camp').onclick = () => into(null); $('t-life').onclick = () => into(0); $('t-cell').onclick = () => { if (KIDS_CELL) { into(1); return; } au.start(); au.sfx.ui(); cellStart(); };
 $('t-new').onclick = () => { au.start(); au.sfx.ui(); if (KIDS_SEA) { counted = false; diff = 'easy'; } readPlan = ''; cards(); show('start'); };
 $('t-log').onclick = () => openLog('title'); $('t-film').onclick = () => film('intro', () => show('title')); $('t-set').onclick = () => openSet('title'); $('t-quit').onclick = () => (window as any).desktop?.quit(); $('t-quit').hidden = !(window as any).desktop;
 const DOT: Record<Diet, string> = { meat: 'Eats meat', plant: 'Eats plants', both: 'Eats both' };
@@ -291,7 +293,7 @@ function parade(dt: number) {
 function sea(x: CanvasRenderingContext2D, k: HTMLCanvasElement, bg: string) { const i = pic('bg_' + bg); x.clearRect(0, 0, k.width, k.height); if (!i) return; const z = Math.max(k.width / i.naturalWidth, k.height / i.naturalHeight); x.drawImage(i, (k.width - i.naturalWidth * z) / 2, (k.height - i.naturalHeight * z) / 2, i.naturalWidth * z, i.naturalHeight * z); }
 $('s-back').onclick = () => show('title');
 $('s-deep').onclick = async () => { deepOnly = null; await preload([...tierArt(0), 'bg_nest', ...beastArt(START[plan].beast)]); begin(); toDeep('start'); };
-$('s-go').onclick = async () => { /* round 58: the first animal of a line that came up from the cell */ if (cellFinish) { await preload(beastArt(START[plan].beast)); const f = cellFinish; cellFinish = null; document.body.classList.remove('roadpick'); f(); return; } $('s-go').textContent = 'Hatching…'; await preload([...tierArt(0), 'bg_nest', ...beastArt(START[plan].beast)]); $('s-go').textContent = 'Hatch'; begin(); };
+$('s-go').onclick = async () => { /* round 58: the first animal of a line that came up from the cell */ if (cellFinish) { await preload(beastArt(START[plan].beast)); const f = cellFinish; cellFinish = null; document.body.classList.remove('roadpick'); f(); return; } $('s-go').textContent = 'Hatching…'; seedRun(cleanSeed($<HTMLInputElement>('s-code').value)); await preload([...tierArt(0), 'bg_nest', ...beastArt(START[plan].beast)]); $('s-go').textContent = 'Hatch'; begin(); };
 /* The deep past: first life and the cell (deep.ts), before the Cambrian. Your first death sends you back; after that a lineage may start there. */
 /** Round 33: the stage jumped into from the title (null: the campaign, or a trip owed by a death). */
 let deepOnly: 0 | 1 | null = null;
@@ -1130,6 +1132,9 @@ function openSet(from: Mode) { before = from; settings(); show('set'); }
 $('set-back').onclick = () => show(before);
 function settings() {
   const sl = (id: string, v: number, go: (n: number) => void) => { const e = $<HTMLInputElement>(id); e.value = String(v * 100); e.oninput = () => { go(+e.value / 100); au.level(); keep(); }; }; sl('v-fx', au.vol.fx, (n) => (au.vol.fx = n)); sl('v-music', au.vol.music, (n) => (au.vol.music = n)); sl('v-voice', au.vol.voice, (n) => { au.vol.voice = n; au.voiceLevel(); });
+  /* round 143: the narrator as a switch beside its slider (off is the slider at 0; on brings back the last level), and the text size */
+  { const n = $<HTMLInputElement>('v-narr'); n.checked = au.vol.voice > 0; n.onchange = () => { if (n.checked) au.vol.voice = set.narr || 0.8; else { set.narr = au.vol.voice || set.narr; au.vol.voice = 0; } au.voiceLevel(); au.level(); keep(); settings(); }; }
+  document.querySelectorAll<HTMLButtonElement>('#v-ts button').forEach((b) => { b.classList.toggle('on', +b.dataset.t! === (set.ts ?? 1)); b.onclick = () => { set.ts = +b.dataset.t!; textSize(); keep(); au.sfx.ui(); settings(); }; });
   for (const [id, k] of [['v-gore', 'gore'], ['v-shake', 'shake'], ['v-cards', 'cards']] as const) { const e = $<HTMLInputElement>(id); e.checked = set[k]; e.onchange = () => { set[k] = e.checked; scene.gore = set.gore; keep(); }; }
   $('v-keys').innerHTML = ''; for (const a of ACTIONS) { const d = document.createElement('div'); d.innerHTML = `<span>${a.name}</span>`; const b = document.createElement('button'); b.textContent = binding === a.id ? 'Press a key' : label(keys[a.id]); b.onclick = () => { binding = a.id; settings(); }; d.append(b); $('v-keys').append(d); } $('v-reset').onclick = () => { reset(); settings(); };
 }
@@ -1180,7 +1185,7 @@ function advance(dt: number) {
   if (mode === 'film') return; if (mode === 'deep') { deepFrame(dt); return; } if (KIDS_CELL && !(mode === 'pause' && over === 'deep')) return; if (mode === 'pause' && over === 'deep') { if (deep) dview!.draw(deep, 0); return; } /* round 38: the deep past stays behind its pause, still */
   const fight = fighting();
   if (mode === 'play' && deepOwed && sim.deadT <= 0 && !fight && !moment && !sim.run?.draft && !sim.fork) { deepOwed = false; toDeep('first'); return; } if (mode === 'edit') { editor.draw(dt); return; }
-  if (mode === 'start') parade(dt); if (mode === 'card') drawCard(dt); if (moment) drawMoment(dt); else if (mode === 'play' && moments.length && !$('era').classList.contains('go') /* round 136 (arriving in the Burgess Shale, its title and line faded under two trophy cards): no card while a sea introduces itself; was only the sea's own card */ && !sim.terror && sim.deadT <= 0 && !sim.run?.draft && !sim.fork && cardT <= 0 && performance.now() >= momentHold && !fight) openMoment(moments.shift()!); if (mode === 'play' && !moment && !sim.terror && cardT > 0 && !fight && (cardT -= dt) <= 0 && queue.length && sim.deadT <= 0) openCard(queue.shift()!, 'play');
+  if (mode === 'start') parade(dt); if (mode === 'cellstart') cellParade(dt); if (mode === 'card') drawCard(dt); if (moment) drawMoment(dt); else if (mode === 'play' && moments.length && !$('era').classList.contains('go') /* round 136 (arriving in the Burgess Shale, its title and line faded under two trophy cards): no card while a sea introduces itself; was only the sea's own card */ && !sim.terror && sim.deadT <= 0 && !sim.run?.draft && !sim.fork && cardT <= 0 && performance.now() >= momentHold && !fight) openMoment(moments.shift()!); if (mode === 'play' && !moment && !sim.terror && cardT > 0 && !fight && (cardT -= dt) <= 0 && queue.length && sim.deadT <= 0) openCard(queue.shift()!, 'play');
   if (seaOwed && mode === 'play' && !bot) { au.say('sea_' + seaOwed); seaOwed = ''; }
   if (mode === 'play' && !bot && sim.run?.draft) drafting(); else if (mode === 'play' && !bot && sim.fork && sim.crossT <= 0 && !sim.evs.some((e) => e.k === 'fork')) choose(); /* the fork event plays the crossing first */
   const live = (mode === 'play' && !moment) || (!!bot && (mode === 'title' || mode === 'start'));
@@ -1221,3 +1226,59 @@ const begun = () => {
 if (KIDS_CELL) preload([...CELL_ART, 'bg_deep1']).then(() => { document.body.classList.add('ready'); requestAnimationFrame(frame); });
 else preload([...PARTS_ART, ...BODY_ART, ...tierArt(KIDS_SEA ? 0 : 5) /* round 47: the children's Cambrian loads the first sea only; the next loads as you grow toward it */, 'bg_nest', 'bg_garden'], (n, all) => boot?.p(n / all)).then(begun);
 export type { Genome };
+
+// ── Round 143: the cell stage's own start screen, seeds, text size ────────────────────────────────
+/* The 17:31 directions: "making sure both cell and cambrian can work as their own games, flesh out things like the menus and choices people
+   expect in a game". The cell had no start screen: its button dropped you straight into the water. Now: a choice of first cell (each a real
+   part of the cell stage, its play text read from that part, so the screen never promises what the game does not do), a difficulty, a seed
+   or a random run, the cell book and the settings, then Begin. */
+const CELL_STARTS: { id: string; name: string; art: string; part: DeepPart | null; kin: string; line: string }[] = [
+  { id: 'bare', name: 'A bare cell', art: 'cl_me', part: null, kin: 'The classic start', line: 'A nucleus, its ribosomes, and little else. Every part it will ever have, it must swallow or build.' },
+  { id: 'cilia', name: 'A ciliate', art: 'cl_prey', part: 'cilia', kin: 'Like Paramecium', line: 'Covered in beating hairs that row it along and turn it on the spot.' },
+  { id: 'whip', name: 'A flagellate', art: 'cl_alga', part: 'whip', kin: 'Like Euglena', line: 'One long whip, beating like a propeller.' },
+  { id: 'pseudo', name: 'An amoeba', art: 'cl_amoeba', part: 'pseudo', kin: 'Like Amoeba', line: 'No fixed shape: it flows, and wraps arms of itself round what it eats.' },
+  { id: 'shell', name: 'A walled cell', art: 'cl_foram', part: 'shell', kin: 'Like a foram', line: 'A hard wall outside its skin, grown grain by grain.' },
+];
+const CELL_DIFF = { easy: { k: 0.6, line: 'Bites, stings and drills do 40% less.' }, normal: { k: 1, line: 'The water as it is.' }, hard: { k: 1.4, line: 'Bites, stings and drills do 40% more.' } } as const;
+type CellDiff = keyof typeof CELL_DIFF;
+const CS = 'arms-race.cellstart'; const cs: { plan: string; diff: CellDiff } = { plan: 'bare', diff: 'normal', ...JSON.parse(localStorage.getItem(CS) ?? '{}') };
+let csPeek: string | null = null, csT = 0, cellSeed = '';
+const csKeep = () => localStorage.setItem(CS, JSON.stringify(cs));
+function cellStart() {
+  preload(CELL_STARTS.map((c) => c.art)); const box = $('cs-plans'); box.innerHTML = '';
+  for (const c of CELL_STARTS) { const b = document.createElement('button'); b.classList.add('plan', 'cplan'); b.dataset.p = c.id; b.innerHTML = `<img src="art/${c.art}.webp" alt=""><b>${c.name}</b><small>${c.kin}</small>`; b.onclick = () => { cs.plan = c.id; csKeep(); au.sfx.ui(); cellChosen(); }; b.onpointerenter = b.onfocus = () => { csPeek = c.id; cellChosen(); }; b.onpointerleave = b.onblur = () => { csPeek = null; cellChosen(); }; box.append(b); }
+  document.querySelectorAll<HTMLButtonElement>('#cs-diff button').forEach((b) => (b.onclick = () => { cs.diff = b.dataset.d as CellDiff; csKeep(); au.sfx.ui(); cellChosen(); }));
+  seedChip('cs'); $('cs-bookbox').hidden = true; cellChosen(); show('cellstart');
+}
+function cellChosen() {
+  const c = CELL_STARTS.find((x) => x.id === (csPeek ?? cs.plan)) ?? CELL_STARTS[0], inv = c.part ? INVENT[1].find((i) => i.key === c.part) : null;
+  document.querySelectorAll<HTMLElement>('#cs-plans .plan').forEach((b) => b.classList.toggle('on', b.dataset.p === cs.plan));
+  document.querySelectorAll<HTMLElement>('#cs-diff button').forEach((b) => b.classList.toggle('on', b.dataset.d === cs.diff));
+  $('cs-line').textContent = CELL_DIFF[cs.diff].line;
+  $('cs-who').innerHTML = `<h2><i>${c.name}</i></h2><p class="tag">${c.kin}</p><p>${c.line}</p><dl><dt>Starts with</dt><dd class="gift">${inv ? `<b>${inv.name}.</b> ${inv.does}` : 'Nothing but the nucleus. Every part is yours to find.'}</dd>${inv ? `<dt>The science</dt><dd>${inv.science}</dd>` : ''}</dl>`;
+}
+function cellParade(dt: number) {
+  csT += dt; const k = $<HTMLCanvasElement>('cs-big'), x = k.getContext('2d')!, c = CELL_STARTS.find((q) => q.id === (csPeek ?? cs.plan)) ?? CELL_STARTS[0], W = k.width, H = k.height;
+  const g = x.createRadialGradient(W * 0.5, H * 0.35, 20, W * 0.5, H * 0.5, W * 0.7); g.addColorStop(0, '#2f6f6a'); g.addColorStop(1, '#06222a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(200,240,230,.18)'; for (let i = 0; i < 40; i++) { const px = (i * 97.3 + csT * (6 + (i % 5) * 3)) % W, py = (i * 53.1 + Math.sin(csT * 0.5 + i) * 12 + H) % H; x.beginPath(); x.arc(px, py, 1 + (i % 3), 0, 6.3); x.fill(); }
+  const i = pic(c.art); if (i) { const s = Math.min(W * 0.62 / i.naturalWidth, H * 0.78 / i.naturalHeight); x.save(); x.translate(W / 2, H / 2 + Math.sin(csT * 1.1) * 8); x.rotate(Math.sin(csT * 0.45) * 0.12); x.drawImage(i, -i.naturalWidth * s / 2, -i.naturalHeight * s / 2, i.naturalWidth * s, i.naturalHeight * s); x.restore(); }
+}
+/** The cell book: the cells of the shallow water whose genes you take by eating them, with what each gives. */
+function cellBook() {
+  const list = $('cs-booklist'); list.innerHTML = ''; const art: Record<string, string> = { prey: 'cl_prey', alga: 'cl_alga', foram: 'cl_foram', amoeba: 'cl_amoeba', didi: 'cl_didi' };
+  for (const [kind, src] of Object.entries(SOURCE)) { if (!src) continue; const first = INVENT[1].find((i) => i.key === src.gives[0]); const d = document.createElement('div'); d.className = 'cbook';
+    d.innerHTML = `<img src="art/${art[kind] ?? 'cl_prey'}.webp" alt=""><div><h3><i>${src.name}</i></h3><p>Eat ${src.n} for each gene: ${src.gives.map((p) => src.what[p]).join(', then ')}.</p>${first ? `<p class="dimmer">${first.science}</p>` : ''}</div>`; list.append(d); }
+  $('cs-bookbox').hidden = false; document.querySelector<HTMLElement>('#cellstart .cellpick')!.hidden = true;
+}
+$('cs-book').onclick = () => { au.sfx.ui(); cellBook(); }; $('cs-bookback').onclick = () => { $('cs-bookbox').hidden = true; document.querySelector<HTMLElement>('#cellstart .cellpick')!.hidden = false; };
+$('cs-back').onclick = () => show('title'); $('cs-set').onclick = () => openSet('cellstart');
+$('cs-go').onclick = () => { cellSeed = cleanSeed($<HTMLInputElement>('cs-code').value); into(1); };
+/** What the start screen chose, put on the new cell: the seed first (the cell's water is laid out as it is made), then the first part and the difficulty. */
+function cellSetup(d: Deep) { seedRun(cellSeed); const c = CELL_STARTS.find((x) => x.id === cs.plan); if (c?.part) d.has.add(c.part); d.hurtK = CELL_DIFF[cs.diff].k; d.diffName = cs.diff; }
+/** A start screen's seed: "Random run" lit while the box is empty; typing a seed unlights it; pressing it clears the box. */
+function seedChip(p: 's' | 'cs') { const r = $(p + '-rand'), i = $<HTMLInputElement>(p + '-code'); const lit = () => r.classList.toggle('on', !cleanSeed(i.value)); i.oninput = () => { i.value = cleanSeed(i.value); lit(); }; r.onclick = () => { i.value = ''; lit(); au.sfx.ui(); }; lit(); }
+seedChip('s');
+/** The pause menu's line: which game, how hard, and the seed to share. */
+function runLine() { const cell = over === 'deep' && deep; const how = cell ? (deep!.diffName ?? 'normal') : counted ? LADDER[step].name : diff; $('p-run').innerHTML = `${cell ? 'The cell' : 'The Cambrian'} · ${how[0].toUpperCase() + how.slice(1)}${runSeed() ? ` · Seed <b>${runSeed()}</b>` : ''}`; }
+function textSize() { document.body.style.fontSize = set.ts && set.ts !== 1 ? `calc(clamp(14px, 1.65vh, 22px) * ${set.ts})` : ''; }
+textSize();

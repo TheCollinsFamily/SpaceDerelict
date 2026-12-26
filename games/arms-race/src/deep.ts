@@ -216,7 +216,7 @@ export interface Meal { id: number; k: Kind; v: number; left: number; T: number;
 export const DIGEST = { cap: 4, join: 1, base: 1.4, per: 0.55 };
 export interface DeepInput { dx: number; dy: number; dash: boolean }
 
-const { abs, atan2, cos, floor, hypot, max, min, random, sin, PI } = Math, rnd = (a: number, b: number) => a + random() * (b - a), clamp = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v;
+const { abs, atan2, cos, floor, hypot, max, min, sin, PI } = Math, /* round 143: read live, so a run's seed (seed.ts) reaches the cell stage */ random = () => Math.random(), rnd = (a: number, b: number) => a + random() * (b - a), clamp = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v;
 /** How far around you the world is kept: a little more than the screen, so that it is full. */
 /** The big hunter (Didinium): how fast it turns to face you (radians a second), and its chase speed. Tuned with a kid-like bot (round 39): see tools/didi.cjs. */
 const TAU = Math.PI * 2;
@@ -800,7 +800,10 @@ export class Deep {
   }
   /** What a player who does not think about it would fit: what is on, then what is new, and staying together when there is more than room. */
   autoFit() { /* round 138: the pilot and the tests keep the first wild organelle offered; players choose on wildScreen, and the children's pages are never offered one */ if (this.wild.offer) wildChoose(this, this.wild.offer[0]); this.autoBuild(); const want = [...INVENT[1].map((i) => i.key).filter((k) => this.has.has(k)), ...this.unlocked.filter((k) => !this.has.has(k))], colony = this.cells < 5 /* round 58: a colony is the way to the first sex: always stay together */; this.apply(want, colony); }
+  /** Round 143: the cell stage's difficulty, from its start screen: what every harm is multiplied by (Easy 0.6, Normal 1, Hard 1.4). */
+  hurtK = 1; /** its name, for the pause menu */ diffName?: string;
   harm(n: number, x: number, y: number, blow: boolean) {
+    n *= this.hurtK;
     if (this.water >= 1 && this.stage === 1) n *= 1.5; /* round 56: busy water */ const me = this.me; if (this.dying > 0) return; if (blow && me.hurt > 0) return; /* round 138: chalk plates and the spring band stop a bite whole */ if (blow && this.stage === 1 && n > 0 && wildBite(this, x, y)) return;
     /* round 45: spring threads fire at a bite: the biter is shoved off and stunned, the bite does half, then they reload */ if (blow && this.stage === 1 && this.has.has('tricho') && !(me.trc && me.trc > 0)) { const L = this.lv('tricho'), a = atan2(y - me.y, x - me.x); me.trc = [6, 4.5, 3.5][L - 1] * (1 - 0.12 * this.olv('golgi')); n = 0; /* round 45 balance: halving the bite and flinging the hunter far only restarted its attack (bots took twice the bites); now the bite is stopped and the hunter is left stunned near you: the moment to get behind it */ for (const q of this.things) if (q.x === x && q.y === y) { q.stun = 2 + 0.5 * (L - 1); q.t = -2; q.vx += cos(a) * (L > 2 ? 380 : 260); q.vy += sin(a) * (L > 2 ? 380 : 260); } this.evs.push({ k: 'tricho', x: me.x, y: me.y, a }); } /* round 44: a slow eating shows (it used to take life with no sign) */ if (!blow && n > 0 && (x !== me.x || y !== me.y) && this.things.some((q) => q.x === x && q.y === y)) { me.drain = 0.4; me.drainA = atan2(y - me.y, x - me.x); } n *= this.has.has('shell') && blow ? this.lv('shell') >= 3 ? 0.38 : 0.5 : 1; /* round 58: the smooth ER breaks poisons down: a slow harm (a sting, a nibble, being eaten slowly) does less */ if (!blow && this.stage === 1) n *= [1, 0.8, 0.67, 0.5][this.olv('er')]; me.hp -= n; /* round 59 */ if (blow && n >= 0.9 && me.hp > 0) this.knock(x, y); if (blow) { me.hurt = 0.8; const a = atan2(me.y - y, me.x - x); me.vx += cos(a) * 260; me.vy += sin(a) * 260; this.evs.push({ k: 'hurt', x: me.x, y: me.y }); }
     /* round 48 */ if (blow && me.hp > 0 && me.hp <= 1) this.close();

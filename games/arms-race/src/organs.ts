@@ -20,7 +20,7 @@ type MarkK = 'dazzle' | 'slime' | 'snare' | 'blow';
 export interface OrganFx { k: 'flare' | 'plate' | 'blow' | 'slime'; x: number; y: number; t: number; max: number; a: number; r: number }
 export interface Organs { has: Set<PartKey>; fx: OrganFx[]; marks: { n: Npc; k: MarkK; t: number; m: number }[]; snare: { n: Npc; t: number; pull: boolean } | null; flareCool: number; snareCool: number; blowCool: number; used: Partial<Record<PartKey, number>> }
 export const newOrgans = (): Organs => ({ has: new Set(), fx: [], marks: [], snare: null, flareCool: 0, snareCool: 0, blowCool: 0, used: {} });
-const { hypot, atan2, cos, sin, max, min, PI, random } = Math;
+const { hypot, atan2, cos, sin, max, min, PI } = Math, /* round 143: read live, for a run's seed (seed.ts) */ random = () => Math.random();
 const free = (n: Npc) => n.hp > 0 && !n.frozen && !n.puppet && n.b.life !== 'fixed';
 const threat = (n: Npc) => !!n.b.hunts || n.state === 'hunt' || n.state === 'coil' || n.state === 'lunge';
 function mark(o: Organs, n: Npc, k: MarkK, t: number) { const m = o.marks.find((q) => q.n === n && q.k === k); if (m) { m.t = max(m.t, t); m.m = max(m.m, t); } else o.marks.push({ n, k, t, m: t }); }

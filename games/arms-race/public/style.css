@@ -579,3 +579,31 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #ed-gift .row { display: flex; gap: 8px; }
 #ed-gift button { padding: 5px 14px; border-radius: 8px; border: 1px solid rgba(255, 230, 170, .6); background: rgba(255, 255, 255, .06); color: inherit; font: inherit; cursor: pointer; }
 #ed-gift button.go { background: rgba(255, 214, 120, .25); }
+
+/* ── Round 143: the cell's start screen, the seed, text size, the pause line, and the start screens on a phone ── */
+.seedchip { display: flex; flex: none; } .seedchip button { border-radius: var(--r) 0 0 var(--r); white-space: nowrap; } .seedchip button.on { background: rgba(240, 180, 92, .22); border-color: var(--amber); color: #ffe3a0; }
+.seedchip input { width: 7.5em; margin-left: -1px; padding: .55em .7em; border: 1px solid var(--line); border-radius: 0 var(--r) var(--r) 0; background: rgba(6, 28, 35, .72); color: var(--bone); font: 600 1em/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; user-select: text; }
+.seedchip input::placeholder { letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--dim); } .seedchip input:focus { outline: none; border-color: var(--amber); }
+.cellpick { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important; } .cellpick > h2 small { display: block; font: 400 .42em/1.4 var(--ui); color: var(--dim); margin-top: .3em; letter-spacing: .02em; }
+#cs-plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr)); gap: .8em; align-content: start; }
+.cplan { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: .25em; padding: .8em .6em .7em; min-height: 11.5em; text-align: center; }
+.cplan img { width: 100%; height: 7em; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); transition: transform .25s var(--ease); } .cplan:hover img, .cplan.on img { transform: scale(1.08) rotate(-3deg); }
+.cplan b { font-size: 1.05em; } .cplan small { color: var(--dim); font-size: .85em; } .cplan.on { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 10px 30px rgba(240, 180, 92, .18); }
+#cs-big { width: 100%; display: block; } #cs-who { padding: 1.1em 1.3em 1.2em; display: grid; gap: .55em; } #cs-who h2 { font-size: 2em; } #cs-who dl { display: grid; grid-template-columns: auto 1fr; gap: .4em 1em; } #cs-who dt { color: var(--dim); } #cs-who dd { margin: 0; }
+#cs-line { color: var(--dim); margin-right: auto; }
+#cs-bookbox { background: rgba(4, 18, 24, .94); border: 1px solid var(--panel-line); border-radius: var(--r); padding: 1em 1.3em; } #cs-bookbox .foot span { color: var(--dim); margin-right: auto; }
+#cs-booklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(22em, 1fr)); gap: 1em; margin-top: 1em; }
+.cbook { display: grid; grid-template-columns: 7em 1fr; gap: 1em; align-items: center; padding: .8em; border: 1px solid var(--line); border-radius: var(--r); background: rgba(6, 28, 35, .6); } .cbook img { width: 100%; height: 6.5em; object-fit: contain; } .cbook h3 { margin: 0 0 .3em; } .cbook p { margin: .2em 0; } .cbook .dimmer { color: var(--dim); font-size: .9em; }
+#set .row { display: flex; align-items: center; justify-content: space-between; gap: 1em; margin-top: .9em; } #v-ts button { padding: .4em .7em; }
+#p-run { color: var(--dim); margin: -.3em 0 1em; font-size: .95em; } #p-run b { color: #ffe3a0; letter-spacing: .12em; }
+@media (max-width: 1200px) { .bottom { flex-wrap: wrap; row-gap: .6em; } .bottom span, #cs-line { flex-basis: 100%; order: 5; } }
+@media (max-width: 1000px) { .pickup, .cellpick { grid-template-columns: 1fr !important; } }
+#pause { backdrop-filter: blur(7px); }
+@media (max-width: 700px) {
+  #s-plans { grid-template-columns: 1fr; } .pickup > aside { order: -1; grid-row: 2; } .pickup > h2 { font-size: 1.6em; }
+  #s-big, #cs-big { max-height: 30vh; object-fit: cover; } #s-who, #cs-who { padding: .8em 1em; } #s-who h2, #cs-who h2 { font-size: 1.5em; }
+  #cs-plans { grid-template-columns: repeat(2, 1fr); } .cplan { min-height: 9em; } .cplan img { height: 5em; }
+  .bottom > * { flex: 1 1 auto; } .bottom .main { flex-basis: 100%; order: 6; } .seedchip input { width: 100%; } .seedchip { flex: 1 1 100%; }
+  #pause:not([hidden]) { flex-direction: column; overflow: auto; justify-content: flex-start; padding-top: 4vh; } #p-muts { position: static; width: 90vw; max-width: none; margin: 1em 0 0; }
+  #cs-booklist { grid-template-columns: 1fr; } .cbook { grid-template-columns: 5em 1fr; }
+}

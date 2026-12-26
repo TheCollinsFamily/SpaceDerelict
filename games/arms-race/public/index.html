@@ -92,10 +92,15 @@
     <h2>Choose your first animal</h2>
     <div id="s-plans"></div>
     <aside><canvas id="s-big" width="760" height="380"></canvas><div id="s-who"></div></aside>
-    <div class="bottom"><button id="s-back">Back</button><button id="s-lines">Unlocks</button><div class="seg" role="group" aria-label="Kind of game"><button id="s-run">Extinction</button><button id="s-free">Endless</button></div><div id="s-step" class="seg"><button id="s-less" aria-label="Easier">−</button><b id="s-level"></b><button id="s-more" aria-label="Harder">+</button></div><div id="s-diff" class="seg" role="group" aria-label="Difficulty"><button id="s-easy">Easy</button><button id="s-normal">Normal</button><button id="s-hard">Hard</button></div><span id="s-hard-line"></span><button id="s-deep" hidden title="Begin four billion years ago, as the first life, and come forward to the Cambrian">From the first life</button><button id="s-go" class="main">Hatch</button></div>
+    <div class="bottom"><button id="s-back">Back</button><button id="s-lines">Unlocks</button><div class="seg" role="group" aria-label="Kind of game"><button id="s-run">Extinction</button><button id="s-free">Endless</button></div><div id="s-step" class="seg"><button id="s-less" aria-label="Easier">−</button><b id="s-level"></b><button id="s-more" aria-label="Harder">+</button></div><div id="s-diff" class="seg" role="group" aria-label="Difficulty"><button id="s-easy">Easy</button><button id="s-normal">Normal</button><button id="s-hard">Hard</button></div><div class="seedchip" title="A seed sets the run's chance: the same seed starts the same way. Leave it empty for a random run."><button id="s-rand" class="on">Random run</button><input id="s-code" placeholder="or a seed" maxlength="8" spellcheck="false" autocomplete="off" aria-label="Seed"></div><span id="s-hard-line"></span><button id="s-deep" hidden title="Begin four billion years ago, as the first life, and come forward to the Cambrian">From the first life</button><button id="s-go" class="main">Hatch</button></div>
   </div>
 </section>
 
+<section id="cellstart" class="screen dim" hidden><div class="pickup cellpick"><h2>The cell <small>1,800 million years ago. Choose the cell your line begins as.</small></h2>
+<div id="cs-plans"></div>
+<aside><canvas id="cs-big" width="760" height="420"></canvas><div id="cs-who"></div></aside>
+<div class="bottom"><button id="cs-back">Back</button><button id="cs-book">Cell book</button><button id="cs-set">Settings</button><div id="cs-diff" class="seg" role="group" aria-label="Difficulty"><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div><div class="seedchip" title="A seed sets the run's chance: the same seed starts the same way. Leave it empty for a random run."><button id="cs-rand" class="on">Random run</button><input id="cs-code" placeholder="or a seed" maxlength="8" spellcheck="false" autocomplete="off" aria-label="Seed"></div><span id="cs-line"></span><button id="cs-go" class="main">Begin</button></div></div>
+<div id="cs-bookbox" class="wide" hidden><div class="foot top"><h2>Cell book</h2><span>The cells of the shallow water, and the genes each one gives when eaten</span><button id="cs-bookback">Back</button></div><div id="cs-booklist"></div></div></section>
 <section id="hud" hidden>
   <div id="h-top"><b id="h-when"></b><span id="h-where"></span><em id="h-size"></em></div>
   <div id="h-sea"></div><div id="h-boss" hidden><b></b><div class="bar"><i></i></div><span></span></div>
@@ -122,7 +127,7 @@
 
 <section id="lines" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>Unlocks and lost lines</h2><span id="n-count"></span><button id="n-back">Back</button></div><div id="n-list"></div></div></section>
 
-<section id="pause" class="screen dim" hidden><div class="box"><h2>Paused</h2><nav><button id="p-go" class="main">Keep swimming</button><button id="p-log">Species book</button><button id="p-set">Settings</button><button id="p-quit">Save and leave</button></nav></div><div id="p-muts"></div></section>
+<section id="pause" class="screen dim" hidden><div class="box"><h2>Paused</h2><p id="p-run"></p><nav><button id="p-go" class="main">Keep swimming</button><button id="p-log">Species book</button><button id="p-set">Settings</button><button id="p-quit">Save and quit to menu</button></nav></div><div id="p-muts"></div></section>
 
 <section id="editor" hidden>
   <canvas id="ed-cv"></canvas>
@@ -141,8 +146,8 @@
 <section id="card" class="screen dim" hidden><div class="sheet"><canvas id="c-pic" width="900" height="560"></canvas><div class="side"><div id="c-text"></div><div class="foot"><span id="c-count"></span><button id="c-go" class="main"></button></div><label class="chk"><input id="c-stop" type="checkbox">Stop pausing for new species</label></div></div></section>
 
 <section id="set" class="screen dim" hidden><div class="box"><h2>Settings</h2>
-  <label>Effects<input id="v-fx" type="range" min="0" max="100"></label><label>Music and sea<input id="v-music" type="range" min="0" max="100"></label><label>Narrator (all the way left is off)<input id="v-voice" type="range" min="0" max="100"></label>
-  <div class="chks"><label class="chk"><input id="v-gore" type="checkbox">Blood</label><label class="chk"><input id="v-shake" type="checkbox">Screen shake</label><label class="chk"><input id="v-cards" type="checkbox">Pause to show each new species</label></div>
+  <label>Effects<input id="v-fx" type="range" min="0" max="100"></label><label>Music and sea<input id="v-music" type="range" min="0" max="100"></label><label>Narrator (all the way left is off)<input id="v-voice" type="range" min="0" max="100"></label><div class="row"><span>Text size</span><div id="v-ts" class="seg" role="group" aria-label="Text size"><button data-t="0.9">Small</button><button data-t="1">Normal</button><button data-t="1.15">Large</button><button data-t="1.3">Largest</button></div></div>
+  <div class="chks"><label class="chk"><input id="v-narr" type="checkbox">Narrator</label><label class="chk"><input id="v-gore" type="checkbox">Blood</label><label class="chk"><input id="v-shake" type="checkbox">Screen shake</label><label class="chk"><input id="v-cards" type="checkbox">Pause to show each new species</label></div>
   <h3>Keys</h3><div id="v-keys"></div><div class="foot"><button id="v-reset">Default keys</button><button id="set-back" class="main">Done</button></div></div></section>
 
 <section id="end" class="screen dim" hidden><div class="wide"><h2 id="e-head"></h2><p id="e-chose"></p><canvas id="e-line"></canvas><div id="e-nums"></div><div id="e-text"></div><div class="foot"><button id="e-new">New lineage</button><button id="e-on" class="main"></button></div></div></section>

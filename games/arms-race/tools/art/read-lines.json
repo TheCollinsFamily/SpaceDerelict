@@ -344,6 +344,11 @@
   "from": "pattern",
   "spoken": "Live through enough waves, and something opens for every run."
  },
+ "a bare cell": {
+  "say": "A bare cell",
+  "from": "src",
+  "spoken": "A bare cell"
+ },
  "a better part": {
   "say": "A BETTER PART",
   "from": "src",
@@ -499,6 +504,11 @@
   "from": "src",
   "spoken": "A chloroplast"
  },
+ "a ciliate": {
+  "say": "A ciliate",
+  "from": "src",
+  "spoken": "A ciliate"
+ },
  "a coiled harpoon": {
   "say": "A coiled harpoon",
   "from": "src",
@@ -599,6 +609,11 @@
   "from": "walk",
   "spoken": "A fish the length of a paperclip: no jaws, no bones, a stiff rod down its back."
  },
+ "a flagellate": {
+  "say": "A flagellate",
+  "from": "src",
+  "spoken": "A flagellate"
+ },
  "a flash of light, and the hunter is blinded": {
   "say": "A flash of light, and the hunter is blinded.",
   "from": "src",
@@ -648,6 +663,11 @@
   "say": "A hard bite can knock one loose.",
   "from": "src",
   "spoken": "A hard bite can knock one loose."
+ },
+ "a hard wall outside its skin, grown grain by grain": {
+  "say": "A hard wall outside its skin, grown grain by grain.",
+  "from": "src",
+  "spoken": "A hard wall outside its skin, grown grain by grain."
  },
  "a hard wall outside your skin: bites on you do half, but it is heavy and you cannot stretch round big prey": {
   "say": "A hard wall outside your skin: bites on you do half, but it is heavy and you cannot stretch round big prey.",
@@ -808,6 +828,11 @@
   "say": "A NEW PART",
   "from": "src",
   "spoken": "A NEW PART"
+ },
+ "a nucleus, its ribosomes, and little else": {
+  "say": "A nucleus, its ribosomes, and little else.",
+  "from": "src",
+  "spoken": "A nucleus, its ribosomes, and little else."
  },
  "a pack of coleps, each in a barrel of hard plates": {
   "say": "A pack of Coleps, each in a barrel of hard plates.",
@@ -1153,6 +1178,11 @@
   "say": "A wall: the armoured road.",
   "from": "src",
   "spoken": "A wall: the armoured road."
+ },
+ "a walled cell": {
+  "say": "A walled cell",
+  "from": "src",
+  "spoken": "A walled cell"
  },
  "a warm little pond": {
   "say": "A warm little pond",
@@ -1739,6 +1769,16 @@
   "from": "pattern",
   "spoken": "Bites tore cells from the colony, and every one was brought back."
  },
+ "bites, stings and drills do #% less": {
+  "say": "Bites, stings and drills do 40% less.",
+  "from": "src",
+  "spoken": "Bites, stings and drills do 40% less."
+ },
+ "bites, stings and drills do #% more": {
+  "say": "Bites, stings and drills do 40% more.",
+  "from": "src",
+  "spoken": "Bites, stings and drills do 40% more."
+ },
  "blue-green bacteria": {
   "say": "blue-green bacteria",
   "from": "src",
@@ -2144,6 +2184,11 @@
   "from": "src",
   "spoken": "Costs nothing."
  },
+ "covered in beating hairs that row it along and turn it on the spot": {
+  "say": "Covered in beating hairs that row it along and turn it on the spot.",
+  "from": "src",
+  "spoken": "Covered in beating hairs that row it along and turn it on the spot."
+ },
  "crowned cell, in shallow water, #:#": {
   "say": "Crowned cell, in Shallow water, 2:25.",
   "from": "walk#",
@@ -2419,6 +2464,11 @@
   "from": "src",
   "spoken": "Eat 12 hunters from behind"
  },
+ "eat * for each gene: *": {
+  "say": "Eat * for each gene: *.",
+  "from": "pattern",
+  "spoken": "Eat to earn each new gene."
+ },
  "eat * more *": {
   "say": "Eat * more *",
   "from": "pattern",
@@ -2663,6 +2713,16 @@
   "say": "Every one of them is open.",
   "from": "src",
   "spoken": "Every one of them is open."
+ },
+ "every part is yours to find": {
+  "say": "Every part is yours to find.",
+  "from": "src",
+  "spoken": "Every part is yours to find."
+ },
+ "every part it will ever have, it must swallow or build": {
+  "say": "Every part it will ever have, it must swallow or build.",
+  "from": "src",
+  "spoken": "Every part it will ever have, it must swallow or build."
  },
  "every plant and seaweed descends from that meal": {
   "say": "Every plant and seaweed descends from that meal.",
@@ -4199,6 +4259,26 @@
   "from": "walk#",
   "spoken": "Light bags. Dash and you flash blue, and every hunter near you is blinded for three seconds."
  },
+ "like a foram": {
+  "say": "Like a foram",
+  "from": "src",
+  "spoken": "Like a foram"
+ },
+ "like amoeba": {
+  "say": "Like Amoeba",
+  "from": "src",
+  "spoken": "Like Amoeba"
+ },
+ "like euglena": {
+  "say": "Like Euglena",
+  "from": "src",
+  "spoken": "Like Euglena"
+ },
+ "like paramecium": {
+  "say": "Like Paramecium",
+  "from": "src",
+  "spoken": "Like Paramecium"
+ },
  "like you, some trilobites survived attacks": {
   "say": "Like you, some trilobites survived attacks.",
   "from": "src",
@@ -4609,6 +4689,11 @@
   "from": "src",
   "spoken": "No eggs left."
  },
+ "no fixed shape: it flows, and wraps arms of itself round what it eats": {
+  "say": "No fixed shape: it flows, and wraps arms of itself round what it eats.",
+  "from": "src",
+  "spoken": "No fixed shape: it flows, and wraps arms of itself round what it eats."
+ },
  "no fossil like it is known: an imagined hunter, built the way sea anemones hunt today": {
   "say": "No fossil like it is known: an imagined hunter, built the way sea anemones hunt today.",
   "from": "src",
@@ -4794,6 +4879,11 @@
   "from": "src",
   "spoken": "Nothing at all, ever"
  },
+ "nothing but the nucleus": {
+  "say": "Nothing but the nucleus.",
+  "from": "src",
+  "spoken": "Nothing but the nucleus."
+ },
  "nothing can bite you": {
   "say": "Nothing can bite you.",
   "from": "src",
@@ -4953,6 +5043,11 @@
   "say": "One long beating flagellum: the fastest a cell can go, but it turns in wide arcs.",
   "from": "src",
   "spoken": "One long beating flagellum: the fastest a cell can go, but it turns in wide arcs."
+ },
+ "one long whip, beating like a propeller": {
+  "say": "One long whip, beating like a propeller.",
+  "from": "src",
+  "spoken": "One long whip, beating like a propeller."
  },
  "one more bite would end the line": {
   "say": "One more bite would end the line.",
@@ -6315,9 +6410,9 @@
   "spoken": "The Cambrian is nearly over."
  },
  "the cambrian": {
-  "say": "the Cambrian",
+  "say": "The Cambrian",
   "from": "src",
-  "spoken": "the Cambrian"
+  "spoken": "The Cambrian"
  },
  "the capsules are made in the golgi and carried out to wait at the skin, each in its own socket, ready to fire": {
   "say": "The capsules are made in the Golgi and carried out to wait at the skin, each in its own socket, ready to fire.",
@@ -6433,6 +6528,11 @@
   "say": "The chimneys are riddled with tiny pores, each with a thin mineral wall between alkaline vent water and the acid sea.",
   "from": "src",
   "spoken": "The chimneys are riddled with tiny pores, each with a thin mineral wall between alkaline vent water and the acid sea."
+ },
+ "the classic start": {
+  "say": "The classic start",
+  "from": "src",
+  "spoken": "The classic start"
  },
  "the coleps are nibbling at the cell": {
   "say": "The Coleps are nibbling at the cell.",
@@ -6819,6 +6919,11 @@
   "from": "src",
   "spoken": "The RNA world"
  },
+ "the science": {
+  "say": "The science",
+  "from": "src",
+  "spoken": "The science"
+ },
  "the sea answers you": {
   "say": "The sea answers you:",
   "from": "src",
@@ -6968,6 +7073,11 @@
   "say": "The wall is one Foram away.",
   "from": "src",
   "spoken": "The wall is one Foram away."
+ },
+ "the water as it is": {
+  "say": "The water as it is.",
+  "from": "src",
+  "spoken": "The water as it is."
  },
  "the water fell by something like # to # meters, the warm shelves dried out, and in about a million years some # of every hundred species of sea animal were gone": {
   "say": "The water fell by something like 50 to 100 meters, the warm shelves dried out, and in about a million years some 85 of every hundred species of sea animal were gone.",
