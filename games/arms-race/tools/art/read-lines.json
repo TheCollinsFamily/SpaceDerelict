@@ -14,6 +14,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "# *px system-ui, sans-serif": {
+  "say": "600 *px system-ui, sans-serif",
+  "from": "pattern",
+  "spoken": ""
+ },
  "# burst": {
   "say": "1 burst.",
   "from": "walk#",

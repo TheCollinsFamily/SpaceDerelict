@@ -1,0 +1,171 @@
+{
+ "log": [
+  {
+   "place": "mat",
+   "t": 14,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "alga": 3,
+    "prey": 3,
+    "bact": 20,
+    "blue": 1,
+    "purple": 1,
+    "lacry": 1,
+    "foram": 3
+   },
+   "rafts": 0,
+   "pools": 0,
+   "vents": 0,
+   "z": 1.69,
+   "nearest": 9999,
+   "flow": [
+    7,
+    -4
+   ],
+   "sub": "card gone"
+  },
+  {
+   "place": "clear",
+   "t": 24,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "alga": 3,
+    "blue": 3,
+    "prey": 4,
+    "bact": 17,
+    "spiro": 2,
+    "purple": 2,
+    "didi": 6,
+    "fat": 9,
+    "amoeba": 1,
+    "coleps": 1
+   },
+   "rafts": 0,
+   "pools": 0,
+   "vents": 0,
+   "z": 1.28,
+   "nearest": 9999,
+   "flow": [
+    -60,
+    51
+   ],
+   "sub": "card gone"
+  },
+  {
+   "place": "crowd",
+   "t": 43,
+   "hp": 4.8,
+   "max": 6,
+   "n": {
+    "didi": 1,
+    "coleps": 2,
+    "bact": 35,
+    "suct": 3,
+    "prey": 6,
+    "alga": 5,
+    "spiro": 2,
+    "foram": 2,
+    "lacry": 1,
+    "blue": 1
+   },
+   "rafts": 4,
+   "pools": 0,
+   "vents": 0,
+   "z": 1.23,
+   "nearest": 513,
+   "flow": [
+    24,
+    14
+   ],
+   "sub": "card gone"
+  },
+  {
+   "place": "sun",
+   "t": 51,
+   "hp": 10,
+   "max": 10,
+   "n": {
+    "prey": 2,
+    "lacry": 1,
+    "bact": 20,
+    "alga": 15,
+    "blue": 5,
+    "spiro": 4,
+    "coleps": 5,
+    "helio": 1,
+    "purple": 1,
+    "foram": 2,
+    "vamp": 1,
+    "amoeba": 2
+   },
+   "rafts": 0,
+   "pools": 4,
+   "vents": 0,
+   "z": 1.68,
+   "nearest": 177,
+   "flow": [
+    16,
+    18
+   ],
+   "sub": "card gone"
+  },
+  {
+   "place": "vent",
+   "t": 68,
+   "hp": 10,
+   "max": 10,
+   "n": {
+    "lacry": 2,
+    "coleps": 1,
+    "bact": 57,
+    "blue": 2,
+    "purple": 4,
+    "spiro": 5,
+    "alga": 5,
+    "prey": 1,
+    "foram": 1
+   },
+   "rafts": 0,
+   "pools": 0,
+   "vents": 4,
+   "z": 1.51,
+   "nearest": 410,
+   "flow": [
+    13,
+    19
+   ],
+   "sub": "card gone"
+  },
+  {
+   "place": "dark",
+   "t": 78,
+   "hp": 10,
+   "max": 10,
+   "n": {
+    "prey": 3,
+    "spiro": 4,
+    "bact": 19,
+    "purple": 3,
+    "coleps": 2,
+    "foram": 6,
+    "amoeba": 2,
+    "helio": 1,
+    "didi": 2,
+    "alga": 1
+   },
+   "rafts": 0,
+   "pools": 0,
+   "vents": 0,
+   "z": 0.56,
+   "nearest": 9999,
+   "flow": [
+    15,
+    12
+   ],
+   "sub": "card gone"
+  }
+ ],
+ "errors": []
+}

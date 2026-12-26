@@ -524,7 +524,7 @@ function deepFrame(dt: number) {
  *  only MUST_GAP), and routine events (a meal, a full stomach, a colony cell staying, a better level of a part) say nothing: the screen
  *  shows them. */
 function deepHappen(e: DeepEv) {
-  if (e.k === 'place') { const P = PLACES[e.place]; dview?.tell(`${P.name}. ${P.line}`, 5); return; }
+  if (e.k === 'place') { /* round 145: an arrival card (DeepView.arriveDraw) names the place, what you play with there, its risk and its prize */ if (dview) dview.arrive = { k: e.place, t: 0 }; const P = PLACES[e.place]; readAloud(`${P.name}. ${P.feature}`); return; }
   const sfx = au.sfx, v = dview!, say = (s: string, t: number, o: { k?: string; news?: boolean; must?: boolean; now?: boolean; lit?: 'count' | 'bar' | 'colony'; stale?: () => boolean } = {}) => v.tell(s, t, o); v.hear(e); const dk = ({ outgrow: 'coleps', neckstuck: 'neck', torefree: 'torefree', kill: 'kills', trophy: 'stentor', /* round 138 */ nearmiss: 'near' } as Partial<Record<string, CellDeedKey>>)[e.k]; if (dk && deep && deep.stage === 1) cellDeed(dk);
   switch (e.k) {
     /* round 138: the wild organelles act (src/wild.ts), each once told what it did, the first time */
