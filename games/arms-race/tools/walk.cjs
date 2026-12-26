@@ -41,6 +41,41 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
     }
     const fin = await st(); console.log(counted ? 'counted line ended' : 'line ended', JSON.stringify(await ev(() => { const s = armsrace.sim; return { tier: s.tier, kills: s.kills, deaths: s.deaths, min: Math.round(s.time / 60), gen: s.gen }; }))); if (counted) return; lineage.end = fin; fs.writeFileSync(LINE, JSON.stringify(lineage, null, 1)); console.log('line ended', JSON.stringify(lineage.end), 'marks', JSON.stringify(lineage.marks));
   };
+  // Both attackers share a synthetic species ID. Force their bites even on a fresh save.
+  await part('relict', async (p, shot) => {
+    await p.evaluate(() => { armsrace.begin('arrow', 'normal', 0); armsrace.set.cards = false; });
+    await p.waitForFunction(() => {
+      if (armsrace.mode === 'draft') document.querySelector('.pick')?.click();
+      if (armsrace.mode === 'film') document.getElementById('film').dispatchEvent(new PointerEvent('pointerdown'));
+      if (armsrace.mode === 'age') document.getElementById('ag-go').click();
+      return armsrace.mode === 'play';
+    });
+    await p.waitForTimeout(800);
+    await p.evaluate(() => {
+      const a = armsrace, s = a.sim, me = s.me;
+      s.npcs = []; s.run.muts = []; s.tally(); s.run.owed = [];
+      s.run.relict = { g: a.clone(me.g), tier: s.tier, muts: ['warn'], name: 'The lost line', by: 'Hurdia', gens: 5, level: 1, min: 9 };
+      s.run.relict.g.hue = 150;
+      a.scene.snap(s); s.haunt(s.run.relict); s.rivals(1);
+      a.quiet(); s.zoomLeft = 1;
+      const render = a.scene.attacker, portraits = new Map();
+      a.scene.attacker = function(g, sib) {
+        const portrait = render.call(this, g, sib);
+        portraits.set(portrait, g);
+        return portrait;
+      };
+      for (const n of [s.npcs.find(o => o.sib), s.npcs.find(o => o.g && !o.sib)]) {
+        n.x = me.x + (n.sib ? -220 : 220); n.y = me.y; n.a = n.sib ? 0 : Math.PI; s.lay(n);
+        me.hurt = 0; s.hurt(me, 2, n.b.name, me.x, me.y, false, n); a.step(1);
+        const f = a.scene.fx.filter(f => f.kind === 'text' && f.text.startsWith('\u2212')).pop();
+        if (!f) throw Error('No damage indicator for ' + n.b.name);
+        if (!(f.pic instanceof HTMLCanvasElement) || portraits.get(f.pic) !== n.g)
+          throw Error('Wrong damage portrait for ' + n.b.name);
+      }
+      a.scene.attacker = render;
+    });
+    await p.waitForTimeout(180); await shot('relict-bites');
+  });
   if (!only.length || only.includes('line') || only.includes('linerun')) { await part('line', line(false)); await part('linerun', line(true)); } /* one after the other: a page behind another does not animate, and a crossing waits on its animation */ else if (fs.existsSync(LINE)) Object.assign(lineage, JSON.parse(fs.readFileSync(LINE, 'utf8')));
   /** The body the played line had in sea t (or the nearest one before it); null if no line was played. */
   const played = (t) => { const ks = Object.keys(lineage.bodies).map(Number).filter((k) => k <= t).sort((a, b) => b - a); return ks.length ? lineage.bodies[ks[0]] : null; };
