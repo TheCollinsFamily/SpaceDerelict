@@ -65,3 +65,10 @@ test('cell runs: a road to aim for starts one meal ahead on its gene, and the re
   const m = newCellMeta(); assert.equal(endRun(m, true, 200, 0, 'garden', 'garden').reached, true); assert.equal(m.roads!.garden, 1);
   assert.equal(endRun(m, true, 200, 0, 'garden', 'hunt').reached, false); assert.equal(endRun(m, false, 200, 0, 'hunt', null).reached, false); assert.equal(m.roads!.garden, 1);
 });
+
+test('round 139: in the two deepest waters the wild organelle is offered as the run starts; a burst keeps its time and its cause', async () => {
+  const { startRun } = await import('../src/cellrun');
+  const deep = new Deep(1); deep.wild.open = ['cocco']; startRun(deep, 'plain', 4); assert.deepEqual(deep.wild.offer, ['cocco']);
+  const shallow = new Deep(1); startRun(shallow, 'plain', 3); assert.equal(shallow.wild.offer, null, 'shallower: at the first division');
+  const d = cell(); const t = hunterAt(d, 30); d.me.hp = 1; d.harm(1, t.x, t.y, true); assert.deepEqual(d.bursts.map((b) => b.by), ['didi']);
+});

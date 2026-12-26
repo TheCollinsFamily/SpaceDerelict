@@ -3,7 +3,7 @@
  *  mudpuppy os"). The cell stage played on its own is a run: you pick a cell to start as (each one opened by a deed in the cell stage),
  *  and how deep the water is (finish on a water to open the next one down). The record of it is kept in the game's meta, for good. */
 import type { Deep, Kind, RoadKey } from './deep';
-import { WILDS, WILD_START, type Wild, type WildKey } from './wild';
+import { WILDS, WILD_START, draft, type Wild, type WildKey } from './wild';
 
 export type StrainKey = 'plain' | 'crowned' | 'armoured' | 'swift' | 'sunproof' | 'hunter' | 'quick';
 export type CellDeedKey = 'stentor' | 'coleps' | 'neck' | 'torefree' | 'kills' | 'runs' | /* round 138: wild organelles */ 'near' | 'busy';
@@ -58,6 +58,7 @@ export function startRun(d: Deep, strain: StrainKey, water: number, aim: RoadKey
   if (strain === 'hunter') { d.ulv.darts = Math.max(d.ulv.darts ?? 0, 1); d.has.add('darts'); d.lvs.darts = d.ulv.darts; }
   if (strain === 'sunproof' || strain === 'quick') me.max -= 1;
   if (water >= 4) me.max = Math.min(me.max, 3);
+  /* round 139: in the two deepest waters the wild organelle is offered as the run starts (careless runs there burst before the first division, so no pick could save one) */ if (water >= 4 && !d.wild.key && d.wild.open.length) d.wild.offer = draft(d.wild.open);
   me.hp = me.max;
 }
 /** A finished run (or a lost one, in the deepest water): counted into the record. What it opened comes back. */
