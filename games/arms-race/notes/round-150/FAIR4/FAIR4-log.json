@@ -1,0 +1,120 @@
+{
+ "tag": "FAIR4",
+ "code": "FAIR4",
+ "level": 1,
+ "mode": "pilot",
+ "shots": [
+  {
+   "k": "0s",
+   "f": "FAIR4-01-0s.jpg",
+   "at": 0.6,
+   "below": 981,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "20s",
+   "f": "FAIR4-02-20s.jpg",
+   "at": 20,
+   "below": 224,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "first-death",
+   "f": "FAIR4-03-first-death.jpg",
+   "at": 22.4,
+   "below": 109,
+   "halfV": 346,
+   "eggs": 2
+  },
+  {
+   "k": "giant-in-view",
+   "f": "FAIR4-04-giant-in-view.jpg",
+   "at": 39.7,
+   "below": 206,
+   "halfV": 346,
+   "eggs": 2
+  },
+  {
+   "k": "45s",
+   "f": "FAIR4-05-45s.jpg",
+   "at": 45.1,
+   "below": 212,
+   "halfV": 346,
+   "eggs": 2
+  },
+  {
+   "k": "60s",
+   "f": "FAIR4-06-60s.jpg",
+   "at": 59.5,
+   "below": 261,
+   "halfV": 346,
+   "eggs": 2
+  },
+  {
+   "k": "open",
+   "f": "FAIR4-07-open.jpg",
+   "at": 60,
+   "below": 232,
+   "halfV": 346,
+   "eggs": 1
+  },
+  {
+   "k": "end",
+   "f": "FAIR4-08-end.jpg"
+  },
+  {
+   "k": "end-bottom",
+   "f": "FAIR4-09-end-bottom.jpg"
+  },
+  {
+   "k": "fossil",
+   "f": "FAIR4-10-fossil.jpg"
+  }
+ ],
+ "start": {
+  "tier": 7,
+  "level": 1,
+  "eggs": null,
+  "parts": [
+   "hairs",
+   "rasp",
+   "enroll",
+   "club",
+   "dart",
+   "limb",
+   "plate"
+  ],
+  "muts": [
+   "junk",
+   "dwarf",
+   "snap",
+   "current",
+   "cannibal",
+   "wind",
+   "warn"
+  ]
+ },
+ "last": {
+  "t": 68.06666666666409,
+  "giant": true,
+  "open": true,
+  "terror": false,
+  "tdist": 1000000000,
+  "below": 576,
+  "halfV": 346,
+  "deaths": 2,
+  "eggs": 1
+ },
+ "end": {
+  "mode": "end",
+  "over": "",
+  "eggs": 1,
+  "duskT": 68,
+  "deaths": 2
+ },
+ "endText": "The shore\n\nYour family, sea by sea. Gold is what helped your babies live in each sea. Nobody picked it, not even you: babies are born different, and the ones that suited each sea lived and had babies, 4 times over.\n\n47\nfossils earned\n1\ngenerations\n55 million\nyears\n6\nanimals killed\n2\nspecies taken\n2\ndeaths\n1 min\nswimming\n\nGrown at the moults: Touch bristles, Radula, Hinged armor, Tail club, Harpoon, Jointed limb, Sclerite plate. Mutations: Junk DNA, Dwarfism, Trap jaw, Feeding current, Cannibal clutch, Second wind, Warning colors.\n\nSome time near the end of the Cambrian, an animal hauled itself out on a tidal flat and walked across the wet sand. The footprints are still there, in Wisconsin and Quebec. They are the oldest we have. The animal turned round and went back.\n\nYou got here by eating whatever was there. That is not elegant, and it is how most lines survive a mass dying.\n\nAgain and again in these years the deep water went bad and the trilobites died back. Then the sea cooled, and cleared, and filled with plankton as it had never been filled before. What comes next has longer arms.\n\nNew lineage\nFossil record\nOn into the Ordovician",
+ "realSeconds": 75,
+ "errors": []
+}

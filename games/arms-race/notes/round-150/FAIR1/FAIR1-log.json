@@ -1,0 +1,112 @@
+{
+ "tag": "FAIR1",
+ "code": "FAIR1",
+ "level": 1,
+ "mode": "pilot",
+ "shots": [
+  {
+   "k": "0s",
+   "f": "FAIR1-01-0s.jpg",
+   "at": 0.6,
+   "below": 1354,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "20s",
+   "f": "FAIR1-02-20s.jpg",
+   "at": 20.2,
+   "below": 221,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "giant-in-view",
+   "f": "FAIR1-03-giant-in-view.jpg",
+   "at": 31.4,
+   "below": 212,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "45s",
+   "f": "FAIR1-04-45s.jpg",
+   "at": 45.1,
+   "below": 157,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "60s",
+   "f": "FAIR1-05-60s.jpg",
+   "at": 59.6,
+   "below": 134,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "open",
+   "f": "FAIR1-06-open.jpg",
+   "at": 60.1,
+   "below": 118,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "end",
+   "f": "FAIR1-07-end.jpg"
+  },
+  {
+   "k": "end-bottom",
+   "f": "FAIR1-08-end-bottom.jpg"
+  },
+  {
+   "k": "fossil",
+   "f": "FAIR1-09-fossil.jpg"
+  }
+ ],
+ "start": {
+  "tier": 7,
+  "level": 1,
+  "eggs": null,
+  "parts": [
+   "rasp",
+   "plate",
+   "slime",
+   "glow",
+   "blade",
+   "bristle",
+   "eye"
+  ],
+  "muts": [
+   "reach",
+   "thick",
+   "cannibal",
+   "float",
+   "fat",
+   "swallow",
+   "dirty"
+  ]
+ },
+ "last": {
+  "t": 70.1499999999973,
+  "giant": true,
+  "open": true,
+  "terror": false,
+  "tdist": 1000000000,
+  "below": 572,
+  "halfV": 346,
+  "deaths": 0,
+  "eggs": 3
+ },
+ "end": {
+  "mode": "end",
+  "over": "",
+  "eggs": 3,
+  "duskT": 70,
+  "deaths": 0
+ },
+ "endText": "The shore\n\nYour family, sea by sea. Gold is what helped your babies live in each sea. Nobody picked it, not even you: babies are born different, and the ones that suited each sea lived and had babies, 4 times over.\n\n48\nfossils earned\n1\ngenerations\n55 million\nyears\n19\nanimals killed\n3\nspecies taken\n0\ndeaths\n1 min\nswimming\n\nGrown at the moults: Radula, Sclerite plate, Slime glands, Lantern organ, Slashing blade, Bristle paddles, Compound eye. Mutations: Long strike, Thick hide, Cannibal clutch, Weightless, Blubber, Swallowed whole, Dirty bite.\n\nSome time near the end of the Cambrian, an animal hauled itself out on a tidal flat and walked across the wet sand. The footprints are still there, in Wisconsin and Quebec. They are the oldest we have. The animal turned round and went back.\n\nYou got here by killing. Everything your size that had shells, spines or speed lived, because of things like you. Eyes got better on both sides.\n\nAgain and again in these years the deep water went bad and the trilobites died back. Then the sea cooled, and cleared, and filled with plankton as it had never been filled before. What comes next has longer arms.\n\nNew lineage\nFossil record\nOn into the Ordovician",
+ "realSeconds": 89,
+ "errors": []
+}

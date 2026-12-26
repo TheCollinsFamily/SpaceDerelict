@@ -12,7 +12,7 @@ import { close, far, near, seen } from './dread';
 import { bodyAt, bodyKind, drawnSegs, drawnSide, joinAt, shapeOf } from './shapes';
 import { buildOf, BUILDS } from './bodies';
 import { ARMS as GUNS } from './arms';
-import { ARMS, began, Body, LIMB_LEN, Scar, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, preyOf, RANGE, rigOf, SEGS, shellBox, Sim, skin, TOP, V, VIEW_H } from './sim';
+import { ARMS, began, Body, DUSK, LIMB_LEN, Scar, clamp, FLOOR, Food, Genome, girthAt, NODES, Npc, preyOf, RANGE, rigOf, SEGS, shellBox, Sim, skin, TOP, V, VIEW_H } from './sim';
 
 const { PI, sin, cos, hypot, atan2, min, max, abs, floor, random } = Math;
 type C2 = CanvasRenderingContext2D;
@@ -483,7 +483,7 @@ const hash = (n: number) => { const s = sin(n * 127.1 + 311.7) * 43758.5453; ret
 
 /** A soft fan of light, pointing right: no edge anywhere. */
 const beam = (rgb: string) => make('beam' + rgb, 270, 432, (c) => { c.filter = 'blur(16px)'; const g = c.createRadialGradient(32, 216, 6, 32, 216, 205); g.addColorStop(0, `rgba(${rgb},.95)`); g.addColorStop(0.45, `rgba(${rgb},.5)`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(32, 216); c.arc(32, 216, 205, -0.85, 0.85); c.closePath(); c.fill(); c.filter = 'none'; });
-export class Scene {
+export class Scene { /** round 150: when the dying sea's bloom began to part */ parted?: number;
   /** round 121: one 2D context to measure words with */ static ruler: CanvasRenderingContext2D | null = null;
   /** Round 85 (R82b, the round 82 critic: "you now: 40 cm" over the Baltic card, "Latouchella You bit it" beside the sea cards): false while a menu is over play; then no word of play is drawn on the sea behind it (floating words, the sizes at a crossing, the labels on animals). */
   words = true;
@@ -658,7 +658,11 @@ export class Scene {
     this.front(T.props, L, R, D, s);
     if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }
     if (s.anoxia < D) { const g = c.createLinearGradient(0, s.anoxia - 70, 0, s.anoxia + 330); g.addColorStop(0, 'rgba(70,20,60,0)'); g.addColorStop(0.3, 'rgba(66,16,52,.55)'); g.addColorStop(1, 'rgba(18,4,18,.94)'); c.fillStyle = g; c.fillRect(L, s.anoxia - 70, R - L, FLOOR + 400 - s.anoxia); for (let k = floor(L / 170) - 1; k < R / 170 + 1; k++) this.cloud(k * 170 + sin(this.now * 0.3 + k) * 40, s.anoxia + 34 + sin(this.now * 0.5 + k * 2.1) * 22, 150, '#4a123c', 0.5); }
+    /* round 150 (the stand-in on round 149: "at 45 seconds ... no dead water and no giant in view"): the dying sea's edge, a bright violet line with a haze above it, in the world */ if (s.dusk && s.anoxia < D + 200) { const y = s.anoxia, g = c.createLinearGradient(0, y - 320, 0, y); g.addColorStop(0, 'rgba(120,30,120,0)'); g.addColorStop(1, 'rgba(150,40,150,.42)'); c.fillStyle = g; c.fillRect(L, y - 320, R - L, 320); c.save(); c.shadowColor = 'rgba(230,90,255,.9)'; c.shadowBlur = 24 / z; c.strokeStyle = 'rgba(235,130,255,.85)'; c.lineWidth = 5 / z; c.beginPath(); for (let x = L; x <= R + 40; x += 40) { const yy = y + 9 * sin(x * 0.012 + this.now * 1.7) + 5 * sin(x * 0.031 - this.now * 2.3); if (x === L) c.moveTo(x, yy); else c.lineTo(x, yy); } c.stroke(); c.restore(); }
+    /* round 150: the bloom choking the shallows until the way opens, then parting (it thins over 2 s) */ if (s.dusk && (!s.dusk.open || this.now - (this.parted ??= this.now) < 2) && U < TOP + DUSK.cap + 60) { const a = s.dusk.open ? max(0, 1 - (this.now - this.parted!) / 2) : 1, y = TOP + DUSK.cap, g = c.createLinearGradient(0, y - 360, 0, y + 30); g.addColorStop(0, `rgba(70,80,30,${0.9 * a})`); g.addColorStop(0.8, `rgba(110,120,40,${0.7 * a})`); g.addColorStop(1, 'rgba(110,120,40,0)'); c.fillStyle = g; c.fillRect(L, min(U, y - 360), R - L, y + 30 - min(U, y - 360)); c.fillStyle = `rgba(150,170,60,${0.55 * a})`; for (let x = floor(L / 70) * 70; x < R; x += 70) for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x + 30 * sin(x * 0.7 + k * 2.1), y - 20 - k * 60 + 8 * sin(this.now * 1.3 + x * 0.05 + k), 9 + 5 * k, 0, 7); c.fill(); } }
+    if (!s.dusk || !s.dusk.open) this.parted = undefined;
     this.mood(s, W, H);
+    if (s.dusk) this.dying(s, W, H);
     this.murk(s, T, W, H, dt);
     /* round 116 (R114a, the stand-in on round 115: "the real prey there is still dark brown on dark"): in the first sea, what a biter can eat is drawn again over the dark beyond its sight, so food reads at the edges of the screen while the water round it stays dark */
     if (s.tier === 0 && s.me.st.hunts && s.deadT <= 0) { c.save(); c.setTransform(z, 0, 0, z, W / 2 - (this.cam.x + sx) * z, H / 2 - (this.cam.y + sy) * z); c.globalAlpha = 0.82; for (const n of s.npcs) if (preyOf(s, n) && n.x > L - 100 && n.x < R + 100 && n.y > U - 100 && n.y < D + 100) this.animal(n, n.b.id, n.phase); c.restore(); }
@@ -672,6 +676,22 @@ export class Scene {
     if (this.held.length) this.heldWords(); /* round 128: after the terror close-up as well (round 127's hurt shot: the giant's body crossed the "−1.6" pill) */
     if (s.me.st.glow && s.deadT <= 0) { const p = this.toScreen(me.spine[4].x, me.spine[4].y), r = 300 * z, g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, r); g.addColorStop(0, 'rgba(80,220,200,.2)'); g.addColorStop(1, 'rgba(40,150,170,0)'); c.setTransform(1, 0, 0, 1, 0, 0); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(p.x - r, p.y - r, r * 2, r * 2); c.restore(); }
     if (this.flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(150,10,16,${this.flash * 0.34})`; c.fillRect(0, 0, W, H); }
+  }
+  /** Round 150: the dying sea in the light and on the glass. The light darkens and reddens as the sea dies; the last giant, off screen, has an arrow at the edge; a meter says how long until the way up opens, then how far up the light is. */
+  dying(s: Sim, W: number, H: number) {
+    const c = this.c, D = s.dusk!, u = min(W / 1024, H / 768), p = D.open ? 1 : min(1, D.t / DUSK.open); c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgb(255,${Math.round(235 - 95 * p)},${Math.round(225 - 105 * p)})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
+    const v = c.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85); v.addColorStop(0, 'rgba(60,0,20,0)'); v.addColorStop(1, `rgba(60,0,20,${0.25 + 0.3 * p})`); c.fillStyle = v; c.fillRect(0, 0, W, H);
+    const q = s.terror; if (q && s.deadT <= 0) { const t = this.toScreen(q.x, q.y), m = 46 * u; if (t.x < 0 || t.x > W || t.y < 0 || t.y > H) { const cx = W / 2, cy = H / 2, dx = t.x - cx, dy = t.y - cy, k = min((W / 2 - m) / max(1, abs(dx)), (H / 2 - m) / max(1, abs(dy))), x = cx + dx * k, y = cy + dy * k, a = atan2(dy, dx), pulse = 1 + 0.15 * sin(this.now * 8);
+        c.save(); c.translate(x, y); c.rotate(a); c.scale(pulse, pulse); c.fillStyle = 'rgba(255,60,50,.95)'; c.shadowColor = 'rgba(255,0,0,.8)'; c.shadowBlur = 18 * u; c.beginPath(); c.moveTo(26 * u, 0); c.lineTo(-16 * u, -20 * u); c.lineTo(-8 * u, 0); c.lineTo(-16 * u, 20 * u); c.closePath(); c.fill(); c.restore();
+        c.font = `700 ${Math.round(17 * u)}px "Segoe UI", sans-serif`; c.textAlign = 'center'; c.fillStyle = '#ffd0c8'; c.shadowColor = '#000'; c.shadowBlur = 6; c.fillText('The last giant', clamp(x - cos(a) * 70 * u, 80 * u, W - 80 * u), clamp(y - sin(a) * 50 * u, 30 * u, H - 20 * u)); c.shadowBlur = 0; } }
+    const bw = 460 * u, bh = 26 * u, bx = W / 2 - bw / 2, by = 214 * u /* under the banner's two lines */; let f: number, label: string, col: string;
+    if (D.open) { const from = D.from ?? s.me.y, top = TOP + 130; f = clamp((from - s.me.y) / max(1, from - top), 0, 1); label = `Swim up to the light: ${Math.max(0, Math.round((s.me.y - top) / 10))} m to go`; col = '#ffe7a0'; }
+    else if (q) { f = p; label = 'The last giant hunts you: lose it or beat it, and the way up opens'; col = '#ff8a7a'; }
+    else { f = p; label = D.giant ? `The way up opens in ${Math.ceil(DUSK.open - D.t)} s` : `The way up opens in ${Math.ceil(DUSK.open - D.t)} s, after the last giant`; col = '#d9b0ff'; }
+    c.fillStyle = 'rgba(10,4,14,.72)'; c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.beginPath(); c.roundRect(bx, by, bw, bh, bh / 2); c.fill(); c.stroke();
+    c.fillStyle = col; c.beginPath(); c.roundRect(bx + 3, by + 3, max(0, (bw - 6) * f), bh - 6, (bh - 6) / 2); c.fill();
+    c.font = `700 ${Math.round(15 * u)}px "Segoe UI", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.shadowColor = '#000'; c.shadowBlur = 5; c.fillText(label, W / 2, by + bh / 2 + 1); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; c.restore();
   }
   /** Where the nearest animal that has not seen you is looking: pale for prey, red for one that would hunt you. It fades in as you come near. */
   gaze(s: Sim, vis: Npc[]) {

@@ -1,0 +1,120 @@
+{
+ "tag": "IDLE",
+ "code": "IDLE1",
+ "level": 1,
+ "mode": "idle",
+ "shots": [
+  {
+   "k": "0s",
+   "f": "IDLE-01-0s.jpg",
+   "at": 0.6,
+   "below": 995,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "20s",
+   "f": "IDLE-02-20s.jpg",
+   "at": 20.1,
+   "below": 215,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "giant-in-view",
+   "f": "IDLE-03-giant-in-view.jpg",
+   "at": 23.4,
+   "below": 215,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "45s",
+   "f": "IDLE-04-45s.jpg",
+   "at": 45.1,
+   "below": -25,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "first-death",
+   "f": "IDLE-05-first-death.jpg",
+   "at": 47,
+   "below": -66,
+   "halfV": 346,
+   "eggs": 2
+  },
+  {
+   "k": "60s",
+   "f": "IDLE-06-60s.jpg",
+   "at": 59.5,
+   "below": 159,
+   "halfV": 346,
+   "eggs": 2
+  },
+  {
+   "k": "open",
+   "f": "IDLE-07-open.jpg",
+   "at": 60.1,
+   "below": 158,
+   "halfV": 346,
+   "eggs": 2
+  },
+  {
+   "k": "end",
+   "f": "IDLE-08-end.jpg"
+  },
+  {
+   "k": "end-bottom",
+   "f": "IDLE-09-end-bottom.jpg"
+  },
+  {
+   "k": "fossil",
+   "f": "IDLE-10-fossil.jpg"
+  }
+ ],
+ "start": {
+  "tier": 7,
+  "level": 1,
+  "eggs": null,
+  "parts": [
+   "venom",
+   "plate",
+   "enroll",
+   "gnath",
+   "glow",
+   "eye",
+   "slime"
+  ],
+  "muts": [
+   "widow",
+   "stone",
+   "giant",
+   "regrow",
+   "scar",
+   "thick",
+   "hot"
+  ]
+ },
+ "last": {
+  "t": 81.94999999999663,
+  "giant": true,
+  "open": true,
+  "terror": false,
+  "tdist": 1000000000,
+  "below": -1246,
+  "halfV": 346,
+  "deaths": 4,
+  "eggs": 0
+ },
+ "end": {
+  "mode": "grave",
+  "over": "lost",
+  "eggs": 0,
+  "duskT": 82,
+  "deaths": 4
+ },
+ "endText": "Extinct, 490 million years ago\nProtohertzina of the black water\n\nThe dead water killed the last of them at The Last Cambrian Sea. They had outlived the whole Cambrian.\n\n8 of 11\nseas\n1 min\nswimming\n1\ngenerations\n8\nanimals killed\nFair\nladder\nLeft in the rock\n27 fossils\n\n27 to spend in the Fossil record. Known from birth: sclerite plates: 20, and you can buy it now.\n\nOpened by this line\nDeep memory\n\nPanic gland, Long body plan, Counterstroke\n\nFound by this line\nDeath throes\n\nWhen one of your young dies, it bursts into a cloud of poison.\n\nOpened by this line: a new animal to begin as\nMetaspriggina\n\nReach the third sea: done.\n\nOpened by this line: a new animal to begin as\nOlenoides\n\nReach the fifth sea: done.\n\nClosest to opening16 animals still shut\nAmiskwia\n\nBite 15 animals that never noticed you: 11 of 15 +11 from this line\n\nCapinatator\n\nLand 150 bites: 62 of 150 +62 from this line\n\nOpabinia\n\nFind 20 new parts: 3 of 20 +3 from this line\n\nYour family, sea by sea. Gold is what helped your babies live in each sea. Nobody picked it, not even you: babies are born different, and the ones that suited each sea lived and had babies, 4 times over.\n\nWhat your line learned17 parts\nMouth pore\nEyespot\nBeating hairs\nWhip tail\nSpine\nRamming horn\nGrasping hooks\nStinging cells\nSclerite plate\nHinged armor\nLeg jaws\nLantern organ\nCompound eye\nSlime glands\nSwimming flaps\nFeathered gills\nFilter comb\nLeviathan\nLast supper\nStone swallower\nGigantism\nRegrowth\nScar tissue\nThick hide\nHot blood\nTitle\nUnlocks and lost lines\nFossil record\nChoose another animal\nLay another Protohertzina",
+ "realSeconds": 95,
+ "errors": []
+}

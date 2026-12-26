@@ -492,7 +492,7 @@ export class Sim {
   /** Looks (0.7 s apart) at which next to nothing moved around you. */
   lonely = 0;
   /** Half the width of the water on the screen. The page says how wide the window is. */
-  half = 615;
+  half = 615; /** Round 150: half the screen's height in the world (the dying sea keeps its edge in the bottom third of it). */ halfV = 461;
   /** When the water around you has run empty, a shoal from far off, out of sight, comes by instead: the sea holds no more animals than before, but they are where you are. */
   company(open: string[]) {
     const me = this.me, near = this.npcs.filter((n) => n.b.life !== 'fixed' && !n.frozen && abs(n.x - me.x) < this.half && abs(n.y - me.y) < 360).length;
@@ -977,14 +977,25 @@ export class Sim {
    *  water lost its oxygen and the trilobites died back), in three parts. The dead water rises from below and the starving hunters come; then
    *  the last giant (a terror, with its own way to beat it); only when it has gone does the way up to the light open, and the dead water keeps
    *  rising under you while you swim for it. Reaching the light is the end of the Cambrian (the shore screen). */
-  dusk: { t: number; spawn: number; floor: number; giant: boolean; open: boolean } | null = null;
+  dusk: { t: number; spawn: number; floor: number; giant: boolean; open: boolean; from?: number; /** round 150: seconds until the last giant comes back after it killed you */ back?: number; /** round 150: the last giant escaped or beaten */ past?: boolean } | null = null;
+  /** Round 150, FOR TESTING ONLY (armsrace.finale, tests): walk a run's line to the last Cambrian sea as a player would at each sea (a moult part, a drafted mutation, the first way on), then stand grown there, so the dying sea begins at once. */
+  toLastSea() {
+    while (this.tier < SHORE) {
+      if (this.run) { this.shed = shedFor(this, random); this.takeShed(this.shed[0] ?? null); }
+      if (this.run) { this.run.draft = null; this.run.owed = ['sea']; this.deal(); if (this.run.draft) this.take((this.run.draft as { picks: MutKey[] }).picks[0]); }
+      this.evolve(); const t = SITES[this.tier + 1][0]; this.go({ site: 0, giant: t.giants[0] });
+    }
+    this.fork = null; this.shed = null; this.mate = null; this.npcs = []; this.food = []; this.populate(true); this.populateFood(true); this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; this.shedAt = SHORE; this.zoomLeft = 1; this.quiet = 999; this.nextEvent = 999; this.terrorIn = 999; this.growth = this.need; this.evs = [];
+  }
   duskStep(dt: number) {
     const D = this.dusk!; D.t += dt;
-    const me = this.me; /* the dead water closes in under you (from 1,400 below to DUSK.below over half a minute), so it is always in sight */ const near = clamp(this.half * 0.75, 440, DUSK.below) /* within the screen's lower half */, under = me.y + max(near, 1400 - 34 * D.t);
-    if (!D.open) { const hi = max(TOP + 700, min(FLOOR - min(DUSK.rise, 250 + 22 * D.t), under)); D.floor += (hi - D.floor) * min(1, dt * (hi < D.floor ? 0.7 : 0.25));
+    const me = this.me; /* the dead water closes in under you (from 1,400 below to DUSK.below over half a minute), so it is always in sight */ const near = clamp(this.halfV * DUSK.edge, 180, DUSK.below) /* round 150: its edge in the bottom third of the screen (two thirds of the way from the middle to the bottom), so the danger is in frame */, under = me.y + max(near, 1100 - 60 * D.t) /* in frame by about 13 s */;
+    /* round 150: before the way opens the shallows are choked (an algal bloom, DUSK.cap under the surface): it pushes you back down, so the way up is a real climb with the dead water under you */ if (!D.open && me.y < TOP + DUSK.cap) { me.vy += (TOP + DUSK.cap - me.y) * 9 * dt; if (me.vy < 0) me.vy *= 1 - min(1, 6 * dt); if (me.y < TOP + DUSK.cap - 140) me.y = TOP + DUSK.cap - 140; }
+    if (!D.open) { const hi = max(TOP + 700, min(FLOOR - min(DUSK.rise, 250 + 22 * D.t), under)); D.floor += (hi - D.floor) * min(1, dt * (hi < D.floor ? 3 : 0.25));
       if ((D.spawn -= dt) <= 0) { D.spawn = max(DUSK.most, DUSK.every - D.t * 0.05); this.starving(); }
       if (!D.giant && D.t > DUSK.giant) { D.giant = true; if (!this.terror) startTerror(this, 'chase') /* the enormous hunter: it comes for you across the screen */; this.evs.push({ k: 'dusk', on: 'giant' }); }
-      if (D.giant && !this.terror && D.t > DUSK.open) { D.open = true; this.shore = true; this.evs.push({ k: 'dusk', on: 'open' }); } }
+      /* round 150: a death sends a giant away; the last one comes back 6 s after you hatch again, and only escaping or beating it counts */ if (D.giant && !D.past && !this.terror) { if (this.deadT > 0) D.back = 6; else if (D.back !== undefined) { if ((D.back -= dt) <= 0) { D.back = undefined; startTerror(this, 'chase'); this.evs.push({ k: 'dusk', on: 'giant' }); } } else D.past = true; }
+      if (D.past && !this.terror && D.t > DUSK.open) { D.open = true; D.from = me.y; this.shore = true; this.evs.push({ k: 'dusk', on: 'open' }); } }
     else D.floor = max(TOP + 700, min(D.floor - dt * DUSK.chase, me.y + near));
   }
   /** The ways on. Not the giant just left behind, and not the same one twice, or the choice is not a choice. */
@@ -1102,7 +1113,7 @@ export class Sim {
   /** Round 104 (R103a): what a death now would take, one rule for the death and the DNA box: the DNA not yet passed on, times the difficulty's share (Normal half, Hard all, Easy none), halved by a pouch; none with the hoard boon or a living brood. A mate's hatch passes it all on (banked). */
   atRisk() { const loose = this.m('hoard') || this.brood.some((k) => k.alive) ? 0 : max(0, this.dna - this.banked); return min(loose, Math.round(loose * this.D.lose * (this.me.st.pouch ? 0.5 : 1))); }
   call() {
-    if (this.mate || this.deadT > 0 || this.zoomLeft < 1) return; if (this.m('virgin')) { this.called = true; this.respond(); this.evs.push({ k: 'mate' }); return; } const me = this.me, a = rnd(-0.5, 0.5) + (random() < 0.5 ? 0 : PI), d = 1100;
+    if (this.mate || this.deadT > 0 || this.zoomLeft < 1 || this.dusk /* round 150: no time to breed in a dying sea (a mate's coming also sent the last giant away) */) return; if (this.m('virgin')) { this.called = true; this.respond(); this.evs.push({ k: 'mate' }); return; } const me = this.me, a = rnd(-0.5, 0.5) + (random() < 0.5 ? 0 : PI), d = 1100;
     this.called = true; this.t.ping = 0; this.mate = this.body(bare(me.g), me.x + cos(a) * d, clamp(me.y + sin(a) * d, TOP + 200, min(FLOOR, this.anoxia) - 250), this.size()); this.evs.push({ k: 'call' });
   }
   /** Leave the editor: the new body hatches with its brood, and the DNA eaten so far is safe. */
@@ -1402,4 +1413,4 @@ export function shedCard(s: Sim, k: PartKey): { gain: string; cost: string } {
 }
 /** Round 149: the dying sea (Sim.dusk): how high the dead water rises before the way opens, a starving hunter every few seconds (at most this
  *  often), when the last giant comes, the earliest the way up opens, and how fast the dead water follows you up after. */
-export const DUSK = { rise: 1500, every: 7, most: 3, giant: 20, open: 60, chase: 45, below: 500 };
+export const DUSK = { rise: 1500, every: 7, most: 3, giant: 20, open: 60, chase: 45, below: 600, edge: 0.62, cap: 1050 };

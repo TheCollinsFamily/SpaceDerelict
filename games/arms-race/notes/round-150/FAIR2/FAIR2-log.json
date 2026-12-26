@@ -1,0 +1,112 @@
+{
+ "tag": "FAIR2",
+ "code": "FAIR2",
+ "level": 1,
+ "mode": "pilot",
+ "shots": [
+  {
+   "k": "0s",
+   "f": "FAIR2-01-0s.jpg",
+   "at": 0.7,
+   "below": 1070,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "20s",
+   "f": "FAIR2-02-20s.jpg",
+   "at": 20.1,
+   "below": 310,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "giant-in-view",
+   "f": "FAIR2-03-giant-in-view.jpg",
+   "at": 29.5,
+   "below": 215,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "45s",
+   "f": "FAIR2-04-45s.jpg",
+   "at": 45.1,
+   "below": 201,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "60s",
+   "f": "FAIR2-05-60s.jpg",
+   "at": 59.5,
+   "below": 135,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "open",
+   "f": "FAIR2-06-open.jpg",
+   "at": 60.1,
+   "below": 123,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "end",
+   "f": "FAIR2-07-end.jpg"
+  },
+  {
+   "k": "end-bottom",
+   "f": "FAIR2-08-end-bottom.jpg"
+  },
+  {
+   "k": "fossil",
+   "f": "FAIR2-09-fossil.jpg"
+  }
+ ],
+ "start": {
+  "tier": 7,
+  "level": 1,
+  "eggs": null,
+  "parts": [
+   "slime",
+   "limb",
+   "blade",
+   "plate",
+   "grasp",
+   "glow",
+   "feeler"
+  ],
+  "muts": [
+   "mimic",
+   "jaw",
+   "finish",
+   "bubble",
+   "adren",
+   "hot",
+   "glue"
+  ]
+ },
+ "last": {
+  "t": 75.18333333333035,
+  "giant": true,
+  "open": true,
+  "terror": false,
+  "tdist": 1000000000,
+  "below": 574,
+  "halfV": 346,
+  "deaths": 0,
+  "eggs": 3
+ },
+ "end": {
+  "mode": "end",
+  "over": "",
+  "eggs": 3,
+  "duskT": 75,
+  "deaths": 0
+ },
+ "endText": "The shore\n\nYour family, sea by sea. Gold is what helped your babies live in each sea. Nobody picked it, not even you: babies are born different, and the ones that suited each sea lived and had babies, 4 times over.\n\n48\nfossils earned\n1\ngenerations\n55 million\nyears\n17\nanimals killed\n3\nspecies taken\n0\ndeaths\n1 min\nswimming\n\nGrown at the moults: Slime glands, Jointed limb, Slashing blade, Sclerite plate, Grasping arms, Lantern organ, Antenna. Mutations: False face, All mouth, Eye for the weak, Bubble net, Adrenaline, Hot blood, Glue.\n\nSome time near the end of the Cambrian, an animal hauled itself out on a tidal flat and walked across the wet sand. The footprints are still there, in Wisconsin and Quebec. They are the oldest we have. The animal turned round and went back.\n\nYou got here by killing. Everything your size that had shells, spines or speed lived, because of things like you. Eyes got better on both sides.\n\nAgain and again in these years the deep water went bad and the trilobites died back. Then the sea cooled, and cleared, and filled with plankton as it had never been filled before. What comes next has longer arms.\n\nNew lineage\nFossil record\nOn into the Ordovician",
+ "realSeconds": 96,
+ "errors": []
+}

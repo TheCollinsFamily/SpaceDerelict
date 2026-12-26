@@ -5024,6 +5024,11 @@
   "from": "src",
   "spoken": "No room."
  },
+ "no time to mate: the sea is dying": {
+  "say": "No time to mate: the sea is dying",
+  "from": "src",
+  "spoken": "No time to mate: the sea is dying"
+ },
  "no wall: a soft cell that can stretch, swallow and change its shape": {
   "say": "No wall: a soft cell that can stretch, swallow and change its shape.",
   "from": "src",
