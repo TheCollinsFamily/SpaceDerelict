@@ -1,0 +1,343 @@
+{
+ "how": "safe",
+ "seed": "TIDE48",
+ "places": [
+  {
+   "at": "start",
+   "place": "mat",
+   "t": 1,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "bact": 34,
+    "alga": 10,
+    "blue": 2,
+    "purple": 3,
+    "spiro": 2,
+    "foram": 2,
+    "prey": 4,
+    "didi": 1,
+    "lacry": 1,
+    "helio": 2,
+    "coleps": 4,
+    "suct": 1,
+    "amoeba": 2
+   }
+  },
+  {
+   "at": "after",
+   "place": "clear",
+   "t": 54,
+   "hp": 8,
+   "max": 8,
+   "n": {
+    "kin": 1,
+    "bact": 38,
+    "alga": 6,
+    "blue": 7,
+    "purple": 4,
+    "spiro": 4,
+    "foram": 3,
+    "prey": 6,
+    "lacry": 1,
+    "helio": 1,
+    "fat": 12,
+    "didi": 5,
+    "amoeba": 3,
+    "coleps": 3
+   }
+  },
+  {
+   "at": "after",
+   "place": "sun",
+   "t": 84,
+   "hp": 10,
+   "max": 10,
+   "n": {
+    "foram": 5,
+    "coleps": 9,
+    "bact": 50,
+    "alga": 29,
+    "blue": 8,
+    "purple": 4,
+    "spiro": 4,
+    "prey": 7,
+    "didi": 3,
+    "lacry": 2,
+    "helio": 10,
+    "suct": 2,
+    "amoeba": 3,
+    "vamp": 1,
+    "base": 3,
+    "fat": 7
+   }
+  },
+  {
+   "at": "after",
+   "place": "clear",
+   "t": 113,
+   "hp": 10,
+   "max": 10,
+   "n": {
+    "kin": 1,
+    "bact": 22,
+    "alga": 6,
+    "blue": 7,
+    "purple": 4,
+    "spiro": 4,
+    "foram": 3,
+    "prey": 4,
+    "amoeba": 2,
+    "lacry": 1,
+    "helio": 1,
+    "coleps": 4,
+    "didi": 1
+   }
+  }
+ ],
+ "cards": [
+  {
+   "wild": true
+  },
+  {
+   "draft": true,
+   "shot": "safe-02-choice.jpg",
+   "offered": [
+    {
+     "k": "tricho",
+     "name": "Spring threads"
+    },
+    {
+     "k": "darts",
+     "name": "Darts"
+    },
+    {
+     "k": "shell",
+     "name": "A thicker wall"
+    }
+   ],
+   "took": "tricho"
+  },
+  {
+   "shot": "safe-03-where-now.jpg",
+   "offered": [
+    {
+     "k": "clear",
+     "danger": 1
+    },
+    {
+     "k": "dark",
+     "danger": 3
+    }
+   ],
+   "took": "clear"
+  },
+  {
+   "draft": true,
+   "shot": "safe-06-choice.jpg",
+   "offered": [
+    {
+     "k": "veil",
+     "name": "A feeding veil"
+    },
+    {
+     "k": "mouth",
+     "name": "A mouth"
+    },
+    {
+     "k": "eyespot",
+     "name": "A light sensor beside the spot"
+    }
+   ],
+   "took": "mouth"
+  },
+  {
+   "shot": "safe-07-where-now.jpg",
+   "offered": [
+    {
+     "k": "sun",
+     "danger": 2
+    },
+    {
+     "k": "dark",
+     "danger": 3
+    }
+   ],
+   "took": "sun"
+  },
+  {
+   "draft": true,
+   "shot": "safe-09-choice.jpg",
+   "offered": [
+    {
+     "k": "shell",
+     "name": "A thicker wall"
+    },
+    {
+     "k": "darts",
+     "name": "Darts"
+    },
+    {
+     "k": "heat",
+     "name": "Heat-shock proteins"
+    }
+   ],
+   "took": "heat"
+  },
+  {
+   "shot": "safe-10-where-now.jpg",
+   "offered": [
+    {
+     "k": "clear",
+     "danger": 1
+    },
+    {
+     "k": "dark",
+     "danger": 3
+    }
+   ],
+   "took": "clear"
+  },
+  {
+   "draft": true,
+   "shot": "safe-12-choice.jpg",
+   "offered": [
+    {
+     "k": "mouth",
+     "name": "A funnel of beating plates"
+    },
+    {
+     "k": "veil",
+     "name": "A feeding veil"
+    },
+    {
+     "k": "vacuole",
+     "name": "A water pump"
+    }
+   ],
+   "took": "mouth"
+  }
+ ],
+ "fitShot": "safe-04-fit.jpg",
+ "finale": {
+  "at": 151,
+  "t0": 150.97991333334434,
+  "shot": "safe-13-finale-0s.jpg",
+  "census": {
+   "place": "gather",
+   "t": 151,
+   "hp": 14,
+   "max": 14,
+   "n": {
+    "bact": 52,
+    "alga": 11,
+    "blue": 4,
+    "purple": 4,
+    "spiro": 4,
+    "foram": 5,
+    "prey": 9,
+    "didi": 4,
+    "lacry": 3,
+    "helio": 3,
+    "coleps": 8,
+    "vamp": 2,
+    "amoeba": 5,
+    "suct": 1
+   }
+  },
+  "st": 2,
+  "stages": [
+   {
+    "stage": 1,
+    "at": 6.4
+   },
+   {
+    "stage": 2,
+    "at": 35.5
+   }
+  ],
+  "s15": {
+   "shot": "safe-14-finale-15s.jpg",
+   "t": 15.024583333333661,
+   "gt": 165.26324666668904,
+   "st": 1,
+   "court": 0,
+   "end": false,
+   "touch": false,
+   "hp": 14,
+   "hunters": 6
+  },
+  "s30": {
+   "shot": "safe-15-finale-30s.jpg",
+   "t": 30.04124999999959,
+   "gt": 180.2799133333672,
+   "st": 1,
+   "court": 0,
+   "end": false,
+   "touch": false,
+   "hp": 14,
+   "hunters": 5
+  },
+  "s45": {
+   "shot": "safe-16-finale-45s.jpg",
+   "t": 45.04282666666559,
+   "gt": 195.281490000044,
+   "st": 2,
+   "court": 14.352365000000134,
+   "end": false,
+   "touch": false,
+   "hp": 14,
+   "hunters": 4
+  },
+  "joined": {
+   "at": 56.2,
+   "shot": "safe-17-finale-join.jpg"
+  },
+  "length": 56.2
+ },
+ "end": {
+  "shot": "safe-18-end.jpg",
+  "record": "Cell run 3: done in 3:30\n\nPlain cell, in Shallow water. Not one burst. Best in this water: 3:30 (a new best!).\n\nThe way it went: Over the mat → Open water → Sunlit shallows → Open water → Where your kind gather.\n\n35 microfossils left in the rock: 49 to spend in the Fossil record.\n\nDeeper water is open: Busy water. More hunters about, and their bites hurt half again as much. Three copies of your cell.\n\nNext to open: Swift cell. Make a swan cell miss 8 times: 4 of 8.\n\nNext wild organelle: Chalk plates. Finish a cell run in Busy water or deeper: 0 of 1.",
+  "place": "gather",
+  "t": 210,
+  "hp": 14,
+  "max": 14,
+  "n": {
+   "helio": 3,
+   "blue": 4,
+   "coleps": 5,
+   "didi": 4,
+   "lacry": 3,
+   "prey": 9,
+   "purple": 4,
+   "foram": 5,
+   "bact": 48,
+   "amoeba": 5,
+   "alga": 12,
+   "spiro": 4,
+   "vamp": 2,
+   "suct": 1
+  },
+  "route": [
+   "mat",
+   "clear",
+   "sun",
+   "clear",
+   "gather"
+  ],
+  "lost": false
+ },
+ "endBottom": "safe-19-end-bottom.jpg",
+ "fossil": "safe-20-fossil-from-end.jpg",
+ "shop": "safe-21-record.jpg",
+ "purse": {
+  "have": 49,
+  "all": 94,
+  "got": [
+   "place:vent",
+   "place:dark"
+  ]
+ },
+ "realSeconds": 273,
+ "errors": []
+}

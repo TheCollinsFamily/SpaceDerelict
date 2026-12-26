@@ -1,0 +1,347 @@
+{
+ "how": "risky",
+ "seed": "REEF47",
+ "places": [
+  {
+   "at": "start",
+   "place": "mat",
+   "t": 0,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "bact": 21,
+    "alga": 6,
+    "blue": 1,
+    "purple": 2,
+    "spiro": 1,
+    "foram": 1,
+    "prey": 2,
+    "didi": 1,
+    "lacry": 1,
+    "helio": 1,
+    "coleps": 4,
+    "suct": 1,
+    "amoeba": 1
+   }
+  },
+  {
+   "at": "after",
+   "place": "crowd",
+   "t": 66,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "bact": 197,
+    "prey": 13,
+    "kin": 1,
+    "alga": 12,
+    "blue": 4,
+    "purple": 4,
+    "spiro": 4,
+    "foram": 5,
+    "didi": 2,
+    "lacry": 1,
+    "helio": 2,
+    "coleps": 14,
+    "amoeba": 3,
+    "suct": 22,
+    "vamp": 1,
+    "base": 7,
+    "fat": 14
+   }
+  },
+  {
+   "at": "after",
+   "place": "mat",
+   "t": 91,
+   "hp": 10,
+   "max": 10,
+   "n": {
+    "suct": 2,
+    "alga": 12,
+    "bact": 49,
+    "kin": 1,
+    "blue": 4,
+    "purple": 4,
+    "spiro": 4,
+    "foram": 5,
+    "prey": 7,
+    "didi": 2,
+    "lacry": 2,
+    "helio": 3,
+    "coleps": 8,
+    "vamp": 1,
+    "amoeba": 4
+   }
+  },
+  {
+   "at": "after",
+   "place": "crowd",
+   "t": 130,
+   "hp": 12,
+   "max": 12,
+   "n": {
+    "coleps": 17,
+    "blue": 4,
+    "purple": 4,
+    "didi": 4,
+    "prey": 16,
+    "alga": 12,
+    "bact": 162,
+    "spiro": 4,
+    "foram": 5,
+    "lacry": 2,
+    "helio": 3,
+    "suct": 18,
+    "amoeba": 4,
+    "vamp": 2
+   }
+  }
+ ],
+ "cards": [
+  {
+   "wild": true
+  },
+  {
+   "draft": true,
+   "shot": "risky-02-choice.jpg",
+   "offered": [
+    {
+     "k": "whip",
+     "name": "A whip"
+    },
+    {
+     "k": "cilia",
+     "name": "Cilia"
+    },
+    {
+     "k": "symb",
+     "name": "More lodgers"
+    }
+   ],
+   "took": "whip"
+  },
+  {
+   "shot": "risky-03-where-now.jpg",
+   "offered": [
+    {
+     "k": "crowd",
+     "danger": 3
+    },
+    {
+     "k": "sun",
+     "danger": 2
+    }
+   ],
+   "took": "crowd"
+  },
+  {
+   "draft": true,
+   "shot": "risky-06-choice.jpg",
+   "offered": [
+    {
+     "k": "mouth",
+     "name": "A mouth"
+    },
+    {
+     "k": "veil",
+     "name": "A feeding veil"
+    },
+    {
+     "k": "whip",
+     "name": "Inside the whip: nine pairs and two"
+    }
+   ],
+   "took": "veil"
+  },
+  {
+   "shot": "risky-07-where-now.jpg",
+   "offered": [
+    {
+     "k": "mat",
+     "danger": 2
+    },
+    {
+     "k": "sun",
+     "danger": 2
+    }
+   ],
+   "took": "mat"
+  },
+  {
+   "draft": true,
+   "shot": "risky-09-choice.jpg",
+   "offered": [
+    {
+     "k": "darts",
+     "name": "Darts"
+    },
+    {
+     "k": "tricho",
+     "name": "Spring threads"
+    },
+    {
+     "k": "veil",
+     "name": "A wider veil"
+    }
+   ],
+   "took": "veil"
+  },
+  {
+   "shot": "risky-10-where-now.jpg",
+   "offered": [
+    {
+     "k": "vent",
+     "danger": 2
+    },
+    {
+     "k": "crowd",
+     "danger": 3
+    }
+   ],
+   "took": "crowd"
+  },
+  {
+   "draft": true,
+   "shot": "risky-12-choice.jpg",
+   "offered": [
+    {
+     "k": "mouth",
+     "name": "A mouth"
+    },
+    {
+     "k": "rays",
+     "name": "Sticky rays"
+    },
+    {
+     "k": "symb",
+     "name": "More lodgers"
+    }
+   ],
+   "took": "mouth"
+  }
+ ],
+ "fitShot": "risky-05-fit.jpg",
+ "finale": {
+  "at": 155,
+  "t0": 154.51107333335156,
+  "shot": "risky-13-finale-0s.jpg",
+  "census": {
+   "place": "gather",
+   "t": 155,
+   "hp": 15,
+   "max": 15,
+   "n": {
+    "bact": 78,
+    "prey": 12,
+    "suct": 2,
+    "alga": 12,
+    "blue": 4,
+    "purple": 4,
+    "spiro": 4,
+    "foram": 5,
+    "didi": 8,
+    "lacry": 3,
+    "helio": 3,
+    "coleps": 8,
+    "vamp": 2,
+    "amoeba": 6,
+    "fat": 12
+   }
+  },
+  "st": 2,
+  "stages": [
+   {
+    "stage": 1,
+    "at": 8
+   },
+   {
+    "stage": 2,
+    "at": 18
+   }
+  ],
+  "s15": {
+   "shot": "risky-14-finale-15s.jpg",
+   "t": 15.077753333343201,
+   "gt": 168.59591666669317,
+   "st": 1,
+   "court": 0,
+   "end": false,
+   "touch": false,
+   "hp": 14.610000000000237,
+   "hunters": 4
+  },
+  "s30": {
+   "shot": "risky-15-finale-30s.jpg",
+   "t": 30.044420000009126,
+   "gt": 183.5625833333713,
+   "st": 2,
+   "court": 4.166666666666637,
+   "end": false,
+   "touch": false,
+   "hp": 13.106000000000845,
+   "hunters": 4
+  },
+  "s45": {
+   "shot": "risky-16-finale-45s.jpg",
+   "t": 45.077753333341605,
+   "gt": 198.5959166667166,
+   "st": 2,
+   "court": 15.200000000000497,
+   "end": false,
+   "touch": false,
+   "hp": 13.810000000001448,
+   "hunters": 3
+  },
+  "joined": {
+   "at": 63.9,
+   "shot": "risky-17-finale-join.jpg"
+  },
+  "length": 63.9
+ },
+ "end": {
+  "shot": "risky-18-end.jpg",
+  "record": "Cell run 3: done in 3:41\n\nPlain cell, in Shallow water. Not one burst. Best in this water: 3:41 (a new best!).\n\nThe way it went: Over the mat → A crowded bloom → Over the mat → A crowded bloom → Where your kind gather.\n\n43 microfossils left in the rock: 57 to spend in the Fossil record.\n\nDeeper water is open: Busy water. More hunters about, and their bites hurt half again as much. Three copies of your cell.\n\nNext to open: Swift cell. Make a swan cell miss 8 times: 3 of 8.\n\nNext wild organelle: Chalk plates. Finish a cell run in Busy water or deeper: 0 of 1.",
+  "place": "gather",
+  "t": 221,
+  "hp": 15,
+  "max": 15,
+  "n": {
+   "coleps": 5,
+   "blue": 4,
+   "amoeba": 5,
+   "bact": 50,
+   "purple": 4,
+   "didi": 4,
+   "alga": 12,
+   "spiro": 4,
+   "prey": 9,
+   "suct": 1,
+   "lacry": 3,
+   "helio": 3,
+   "foram": 5,
+   "vamp": 2
+  },
+  "route": [
+   "mat",
+   "crowd",
+   "mat",
+   "crowd",
+   "gather"
+  ],
+  "lost": false
+ },
+ "endBottom": "risky-19-end-bottom.jpg",
+ "fossil": "risky-20-fossil-from-end.jpg",
+ "shop": "risky-21-record.jpg",
+ "purse": {
+  "have": 57,
+  "all": 102,
+  "got": [
+   "place:vent",
+   "place:dark"
+  ]
+ },
+ "realSeconds": 285,
+ "errors": []
+}

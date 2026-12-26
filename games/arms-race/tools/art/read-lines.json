@@ -369,11 +369,6 @@
   "from": "pattern",
   "spoken": "Live through enough waves, and something opens for every run."
  },
- "a better level of a part you have": {
-  "say": "A better level of a part you have",
-  "from": "src",
-  "spoken": "A better level of a part you have"
- },
  "a better part": {
   "say": "A BETTER PART",
   "from": "src",
@@ -863,6 +858,11 @@
   "say": "a pack of Coleps",
   "from": "src",
   "spoken": "a pack of Coleps"
+ },
+ "a pack of didinia cuts you off, and a giant circles the stranger": {
+  "say": "A pack of Didinia cuts you off, and a giant circles the stranger.",
+  "from": "src",
+  "spoken": "A pack of Didinia cuts you off, and a giant circles the stranger."
  },
  "a pair of them: one whip can grow from a basal body, and you turn a little faster": {
   "say": "A pair of them: one whip can grow from a basal body, and you turn a little faster.",
@@ -2199,6 +2199,11 @@
   "from": "src",
   "spoken": "Cling to giants and digest them"
  },
+ "close enough": {
+  "say": "Close enough.",
+  "from": "src",
+  "spoken": "Close enough."
+ },
  "closest to opening * animals still shut": {
   "say": "Closest to opening * animals still shut",
   "from": "pattern",
@@ -2278,6 +2283,11 @@
   "say": "Cut a whip across and there are nine pairs of tubes round two in the middle.",
   "from": "src",
   "spoken": "Cut a whip across and there are nine pairs of tubes round two in the middle."
+ },
+ "cut off: get past the hunters to it": {
+  "say": "Cut off: get past the hunters to it",
+  "from": "src",
+  "spoken": "Cut off: get past the hunters to it"
  },
  "dangerous water leaves more microfossils": {
   "say": "Dangerous water leaves more microfossils.",
@@ -3084,6 +3094,11 @@
   "from": "src",
   "spoken": "Floor speed"
  },
+ "follow the call: a stranger of your kind": {
+  "say": "Follow the call: a stranger of your kind",
+  "from": "src",
+  "spoken": "Follow the call: a stranger of your kind"
+ },
  "follow the warm light": {
   "say": "Follow the warm light.",
   "from": "src",
@@ -3879,6 +3894,16 @@
   "from": "src",
   "spoken": "it grows on your next child"
  },
+ "it has chosen you": {
+  "say": "It has chosen you.",
+  "from": "src",
+  "spoken": "It has chosen you."
+ },
+ "it has chosen you: join it": {
+  "say": "It has chosen you: join it!",
+  "from": "src",
+  "spoken": "It has chosen you: join it!"
+ },
  "it has copied its nucleus, so each new cell gets one": {
   "say": "It has copied its nucleus, so each new cell gets one.",
   "from": "src",
@@ -4283,6 +4308,11 @@
   "say": "Its tentacles are hollow, tipped with knobs that stick, and through them it sucks its prey dry.",
   "from": "src",
   "spoken": "Its tentacles are hollow, tipped with knobs that stick, and through them it sucks its prey dry."
+ },
+ "join it": {
+  "say": "Join it!",
+  "from": "src",
+  "spoken": "Join it!"
  },
  "juice that numbs": {
   "say": "Juice that numbs",
@@ -6208,6 +6238,16 @@
   "say": "Stay between the ice and the dead water.",
   "from": "src",
   "spoken": "Stay between the ice and the dead water."
+ },
+ "stay by it while it decides, and keep the hunters off": {
+  "say": "Stay by it while it decides, and keep the hunters off.",
+  "from": "src",
+  "spoken": "Stay by it while it decides, and keep the hunters off."
+ },
+ "stay close to it": {
+  "say": "Stay close to it",
+  "from": "src",
+  "spoken": "Stay close to it"
  },
  "stay out from under the shadow": {
   "say": "Stay out from under the shadow.",

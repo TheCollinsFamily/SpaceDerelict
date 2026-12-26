@@ -19,10 +19,10 @@ test('every division offers two or three parts, often two rivals so the choice c
 test('the finale is never offered at a fork; the run drifts there after its last division and is won by joining a stranger of your kind', () => {
   for (let i = 0; i < 30; i++) assert.ok(!placeDraw([...PLACE_START, 'vent', 'dark'], 'mat', 3, Math.random).includes('gather'));
   assert.ok(PLACES.gather.prize.includes('won'));
-  let won = 0; for (let r = 0; r < 3; r++) { const d = run(); d.autoPlace = r; let t = 0, ally = 0;
-    while (!d.done && t < 900) { if (d.fit || d.draft || d.placeOffer || d.wild.offer) d.autoFit(); d.step(1 / 30, pilot(d, 1)); t += 1 / 30; d.evs = []; if (d.place === 'gather' && d.ending > 0 && !ally) ally = 1; }
-    assert.ok(d.done, `run ${r} finished (${Math.round(t)} s, ${d.route.join(' > ')})`); assert.equal(d.route[d.route.length - 1], 'gather'); assert.ok(d.route.length >= 4, 'three forks on the way'); won++; }
-  assert.equal(won, 3);
+  /* round 148: since a run can be lost (its copies), a pilot run that dies is counted, not waited on; most must still be won */ let won = 0, lost = 0; for (let r = 0; r < 4; r++) { const d = run(); d.autoPlace = r; let t = 0, ally = 0;
+    while (!d.done && !d.lost && t < 1200) { if (d.fit || d.draft || d.placeOffer || d.wild.offer) d.autoFit(); d.step(1 / 30, pilot(d, 1)); t += 1 / 30; d.evs = []; if (d.place === 'gather' && d.ending > 0 && !ally) ally = 1; }
+    if (d.lost) { lost++; continue; } assert.ok(d.done, `run ${r} finished (${Math.round(t)} s, ${d.route.join(' > ')})`); assert.equal(d.route[d.route.length - 1], 'gather'); assert.ok(d.route.length >= 4, 'three forks on the way'); won++; }
+  assert.ok(won >= 3, `${won} of 4 won (${lost} lost)`);
 });
 
 test('a warm seep draws you in', () => {

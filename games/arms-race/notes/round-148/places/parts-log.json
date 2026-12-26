@@ -1,0 +1,48 @@
+[
+ {
+  "time": 9,
+  "flashes": 0,
+  "speed": 182,
+  "hp": 6,
+  "max": 6,
+  "part": "gas",
+  "place": "clear"
+ },
+ {
+  "time": 7,
+  "flashes": 0,
+  "speed": 261,
+  "hp": 10,
+  "max": 10,
+  "on": {
+   "secs": 3.1,
+   "fed": 6.94,
+   "hpChange": 0
+  },
+  "part": "symb",
+  "place": "sun"
+ },
+ {
+  "time": 8,
+  "flashes": 0,
+  "speed": 261,
+  "hp": 10,
+  "max": 10,
+  "part": "glow",
+  "place": "dark"
+ },
+ {
+  "time": 7,
+  "flashes": 0,
+  "speed": 206,
+  "hp": 12,
+  "max": 12,
+  "on": {
+   "secs": 3.1,
+   "fed": 7.41,
+   "hpChange": 0
+  },
+  "part": "heat",
+  "place": "vent"
+ }
+]

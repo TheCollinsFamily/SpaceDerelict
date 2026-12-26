@@ -700,3 +700,11 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 /* Round 147: the choice of parts at a division (draftScreen in main.ts), in the wild organelle's cards, each part drawn on a cell */
 #deep-ui .draftc canvas { width: 100%; max-width: 190px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(40,110,120,.75), rgba(4,24,30,.95)); box-shadow: 0 6px 24px rgba(0,0,0,.5); }
 @media (max-height: 800px) { #deep-ui .draftc canvas { max-width: 130px; } }
+
+/* round 148: the division choice's cards: the part's painting big, then the gain and the price */
+#deep-ui .draftc .pcart { position: relative; width: 100%; max-width: 230px; aspect-ratio: 1; margin: 0 auto 8px; }
+#deep-ui .draftc .pcart img, #deep-ui .draftc .pcart canvas { width: 100%; height: 100%; max-width: none; display: block; border-radius: 14px; object-fit: cover; box-shadow: 0 6px 24px rgba(0,0,0,.55), 0 0 0 2px var(--wc) inset; }
+#deep-ui .draftc .pcart .lvl { position: absolute; top: 8px; right: 8px; background: #ffd27a; color: #2a1d05; font: 700 13px/1 system-ui, sans-serif; padding: 5px 8px; border-radius: 10px; font-style: normal; }
+#deep-ui .draftc .gain { display: block; color: #a8f0c0; margin-top: 6px; text-align: left; }
+#deep-ui .draftc .cost { display: block; color: #f0a8a0; margin-top: 4px; text-align: left; }
+@media (max-height: 640px) { #deep-ui .draftc .pcart { max-width: 160px; } }
