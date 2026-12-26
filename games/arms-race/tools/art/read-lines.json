@@ -409,6 +409,11 @@
   "from": "src",
   "spoken": "A cell wall"
  },
+ "a chalk plate took the bite and broke off": {
+  "say": "A chalk plate took the bite and broke off.",
+  "from": "src",
+  "spoken": "A chalk plate took the bite and broke off."
+ },
  "a chemical sense becomes antenna, on your first animal": {
   "say": "A chemical sense becomes antenna, on your first animal.",
   "from": "walk",
@@ -428,6 +433,11 @@
   "say": "A coiled harpoon",
   "from": "src",
   "spoken": "A coiled harpoon"
+ },
+ "a colony of * cells": {
+  "say": "A colony of * cells.",
+  "from": "pattern",
+  "spoken": "A colony of cells."
  },
  "a colony of *": {
   "say": "A colony of *!",
@@ -974,6 +984,11 @@
   "from": "src",
   "spoken": "A wall, and no chloroplasts: a cell that guards itself."
  },
+ "a wall, then swallow blue-green bacteria": {
+  "say": "A wall, then swallow blue-green bacteria.",
+  "from": "src",
+  "spoken": "A wall, then swallow blue-green bacteria."
+ },
  "a wall: the armoured road": {
   "say": "A wall: the armoured road.",
   "from": "src",
@@ -1034,6 +1049,11 @@
   "from": "src",
   "spoken": "A wider veil"
  },
+ "a wild organelle is open for your next runs: *": {
+  "say": "A wild organelle is open for your next runs: *.",
+  "from": "pattern",
+  "spoken": "A wild organelle is open for your next runs."
+ },
  "above it there is only air, and you cannot breathe that": {
   "say": "Above it there is only air, and you cannot breathe that.",
   "from": "src",
@@ -1073,6 +1093,11 @@
   "say": "Against the plain *: *.",
   "from": "pattern",
   "spoken": "Here is how it compares with the plain one."
+ },
+ "aim for": {
+  "say": "Aim for",
+  "from": "src",
+  "spoken": "Aim for"
  },
  "alkaline vents": {
   "say": "Alkaline vents",
@@ -1649,6 +1674,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "cell run *: done in *": {
+  "say": "Cell run *: done in *",
+  "from": "pattern",
+  "spoken": "This cell run is done."
+ },
  "cell runs: *, finished *": {
   "say": "Cell runs: *, finished *.",
   "from": "pattern",
@@ -2064,6 +2094,11 @@
   "from": "src",
   "spoken": "Each one empties into a meal, and food now breaks down far faster."
  },
+ "each one opens for good by a deed": {
+  "say": "Each one opens for good by a deed.",
+  "from": "src",
+  "spoken": "Each one opens for good by a deed."
+ },
  "easy hunting, or good cover": {
   "say": "Easy hunting, or good cover.",
   "from": "src",
@@ -2358,6 +2393,11 @@
   "say": "Fallotaspis.",
   "from": "walk",
   "spoken": "Fallotaspis."
+ },
+ "false feet are one amoeba away": {
+  "say": "False feet are one Amoeba away.",
+  "from": "src",
+  "spoken": "False feet are one Amoeba away."
  },
  "false feet becomes grasping arms, on your first animal": {
   "say": "False feet becomes grasping arms, on your first animal.",
@@ -2749,6 +2789,11 @@
   "from": "src",
   "spoken": "Get out of its line, then bite it while it is spent."
  },
+ "get round behind it while it cannot see": {
+  "say": "Get round behind it while it cannot see.",
+  "from": "src",
+  "spoken": "Get round behind it while it cannot see."
+ },
  "get round behind it": {
   "say": "Get round behind it!",
   "from": "src",
@@ -2808,6 +2853,11 @@
   "say": "Graze on algae and plankton, or bite small animals and eat the pieces.",
   "from": "src",
   "spoken": "Graze on algae and plankton, or bite small animals and eat the pieces."
+ },
+ "grow a wall": {
+  "say": "Grow a wall.",
+  "from": "src",
+  "spoken": "Grow a wall."
  },
  "grow to divide: * of **": {
   "say": "Grow to divide: * of **",
@@ -3264,6 +3314,11 @@
   "from": "src",
   "spoken": "It is not food yet."
  },
+ "it is one foram away": {
+  "say": "It is one Foram away.",
+  "from": "src",
+  "spoken": "It is one Foram away."
+ },
  "it is the one that runs": {
   "say": "It is the one that runs.",
   "from": "src",
@@ -3313,6 +3368,11 @@
   "say": "It missed, and its neck is stuck out!",
   "from": "src",
   "spoken": "It missed, and its neck is stuck out!"
+ },
+ "it needs a few seconds to stretch again": {
+  "say": "It needs a few seconds to stretch again.",
+  "from": "src",
+  "spoken": "It needs a few seconds to stretch again."
  },
  "it never saw you": {
   "say": "It never saw you.",
@@ -3553,6 +3613,16 @@
   "say": "Keep her",
   "from": "src",
   "spoken": "Keep her"
+ },
+ "keep it": {
+  "say": "Keep it",
+  "from": "src",
+  "spoken": "Keep it"
+ },
+ "keep one: it stays for this whole run": {
+  "say": "Keep one: it stays for this whole run.",
+  "from": "src",
+  "spoken": "Keep one: it stays for this whole run."
  },
  "keep swimming": {
   "say": "Keep swimming",
@@ -3989,6 +4059,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "next wild organelle: *": {
+  "say": "Next wild organelle: *.",
+  "from": "pattern",
+  "spoken": "There's another wild organelle to come."
+ },
  "next: the cell, # million years ago": {
   "say": "Next: the cell, 1,800 million years ago.",
   "from": "src",
@@ -4058,6 +4133,11 @@
   "say": "No parts yet: eat other cells for their genes.",
   "from": "src",
   "spoken": "No parts yet: eat other cells for their genes."
+ },
+ "no parts": {
+  "say": "No parts",
+  "from": "src",
+  "spoken": "No parts"
  },
  "no plan an animal ever had, yet": {
   "say": "No plan an animal ever had, yet.",
@@ -4294,6 +4374,11 @@
   "from": "src",
   "spoken": "On the sea floor, water seeps through hot rock and comes back up full of hydrogen, building white chimneys of stone."
  },
+ "one cell": {
+  "say": "One cell.",
+  "from": "src",
+  "spoken": "One cell."
+ },
  "one copy": {
   "say": "One copy",
   "from": "src",
@@ -4388,6 +4473,11 @@
   "say": "Oparin and Haldane imagined a young sea that slowly filled with the molecules of life: a hot dilute soup.",
   "from": "src",
   "spoken": "Oparin and Haldane imagined a young sea that slowly filled with the molecules of life: a hot dilute soup."
+ },
+ "open for your next runs: *": {
+  "say": "Open for your next runs: *!",
+  "from": "pattern",
+  "spoken": "Something new is open for your next runs!"
  },
  "opened by this line": {
   "say": "Opened by this line",
@@ -4674,6 +4764,11 @@
   "from": "src",
   "spoken": "Reach out and wrap around the food"
  },
+ "reached * time*": {
+  "say": "Reached * time*",
+  "from": "pattern",
+  "spoken": ""
+ },
  "reaches % farther": {
   "say": "reaches % farther",
   "from": "src",
@@ -4884,6 +4979,11 @@
   "from": "walk",
   "spoken": "Shrimp-shaped, quick, and one of the first mothers on record to carry her eggs."
  },
+ "slime behind you: whatever follows you through it slows to a crawl": {
+  "say": "Slime behind you: whatever follows you through it slows to a crawl.",
+  "from": "src",
+  "spoken": "Slime behind you: whatever follows you through it slows to a crawl."
+ },
  "slows for n s": {
   "say": "slows for N s",
   "from": "src",
@@ -5039,6 +5139,11 @@
   "from": "src",
   "spoken": "Something it shook loose is drifting nearby."
  },
+ "something new inside you": {
+  "say": "Something new inside you",
+  "from": "src",
+  "spoken": "Something new inside you"
+ },
  "something of it stays with you": {
   "say": "Something of it stays with you.",
   "from": "src",
@@ -5128,6 +5233,11 @@
   "say": "Stay out from under the shadow.",
   "from": "src",
   "spoken": "Stay out from under the shadow."
+ },
+ "stay soft: grow no cell wall": {
+  "say": "Stay soft: grow no cell wall.",
+  "from": "src",
+  "spoken": "Stay soft: grow no cell wall."
  },
  "stay together": {
   "say": "Stay together",
@@ -5333,6 +5443,11 @@
   "say": "Take a part off, or keep your daughter for two more.",
   "from": "src",
   "spoken": "Take a part off, or keep your daughter for two more."
+ },
+ "take it on into the cambrian, and this is what it becomes": {
+  "say": "Take it on into the Cambrian, and this is what it becomes:",
+  "from": "src",
+  "spoken": "Take it on into the Cambrian, and this is what it becomes:"
  },
  "take something off first": {
   "say": "Take something off first.",
@@ -5554,6 +5669,11 @@
   "from": "src",
   "spoken": "The cell: how deep the water is Finish a cell run in the deepest water open to open the next."
  },
+ "the cell: wild organelles one of three is offered at a run's first division, to keep for the run": {
+  "say": "The cell: wild organelles One of three is offered at a run's first division, to keep for the run.",
+  "from": "src",
+  "spoken": "The cell: wild organelles One of three is offered at a run's first division, to keep for the run."
+ },
  "the cells here are modern stand-ins": {
   "say": "The cells here are modern stand-ins.",
   "from": "src",
@@ -5578,6 +5698,11 @@
   "say": "The colony is one cell smaller.",
   "from": "src",
   "spoken": "The colony is one cell smaller."
+ },
+ "the copy of your genes carries a change": {
+  "say": "The copy of your genes carries a change.",
+  "from": "src",
+  "spoken": "The copy of your genes carries a change."
  },
  "the crack closes in # seconds": {
   "say": "The crack closes in 30 seconds.",
@@ -6004,6 +6129,11 @@
   "from": "src",
   "spoken": "The violet water has no oxygen."
  },
+ "the wall is one foram away": {
+  "say": "The wall is one Foram away.",
+  "from": "src",
+  "spoken": "The wall is one Foram away."
+ },
  "the water fell by something like # to # meters, the warm shelves dried out, and in about a million years some # of every hundred species of sea animal were gone": {
   "say": "The water fell by something like 50 to 100 meters, the warm shelves dried out, and in about a million years some 85 of every hundred species of sea animal were gone.",
   "from": "src",
@@ -6414,6 +6544,11 @@
   "from": "src",
   "spoken": "Up into the sky above"
  },
+ "used * time*": {
+  "say": "used * time*",
+  "from": "pattern",
+  "spoken": ""
+ },
  "walks or crawls": {
   "say": "Walks or crawls",
   "from": "src",
@@ -6563,6 +6698,16 @@
   "say": "What happened in *",
   "from": "pattern",
   "spoken": "What happened back then."
+ },
+ "what it became": {
+  "say": "What it became",
+  "from": "src",
+  "spoken": "What it became"
+ },
+ "what it opened": {
+  "say": "What it opened",
+  "from": "src",
+  "spoken": "What it opened"
  },
  "what it watches is not known": {
   "say": "What it watches is not known.",
@@ -6878,6 +7023,16 @@
   "say": "Wächtershäuser, a patent lawyer and chemist, proposed that life began as a film of chemistry on its surface, fed by that energy.",
   "from": "src",
   "spoken": "Wächtershäuser, a patent lawyer and chemist, proposed that life began as a film of chemistry on its surface, fed by that energy."
+ },
+ "you aimed for **": {
+  "say": "You aimed for **.",
+  "from": "pattern",
+  "spoken": "You set yourself a goal."
+ },
+ "you aimed for *, and got there": {
+  "say": "You aimed for *, and got there.",
+  "from": "pattern",
+  "spoken": "You reached what you aimed for."
  },
  "you are bigger than it now": {
   "say": "You are bigger than it now.",
@@ -8178,6 +8333,11 @@
   "say": "Your sperm and the cilia in your windpipe are built the same way.",
   "from": "src",
   "spoken": "Your sperm and the cilia in your windpipe are built the same way."
+ },
+ "your spring band snapped you clear": {
+  "say": "Your spring band snapped you clear.",
+  "from": "src",
+  "spoken": "Your spring band snapped you clear."
  },
  "your spring threads fired": {
   "say": "Your spring threads fired!",

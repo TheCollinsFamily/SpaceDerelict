@@ -1,55 +1,44 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 138: the cell stage as its own game</title>
 <style>body{font:15px/1.45 system-ui,sans-serif;background:#10161c;color:#e8e2d4;max-width:1300px;margin:0 auto;padding:18px}h1{font-size:22px}h2{font-size:18px;border-top:1px solid #334;padding-top:12px;margin-top:26px}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #445;padding:4px 10px;text-align:right}th{background:#1c2630}td:first-child,th:first-child{text-align:left}img{max-width:100%;border:1px solid #334;display:block;margin:6px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{color:#b8b0a0;font-size:13px}</style></head><body>
-<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.two img,.three img,.one img{width:100%}.cap{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.85em;opacity:.75}</style>
+<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.4em 0 1em}.two figure,.one figure{margin:0}.two img,.one img{width:100%;display:block}.two figcaption,.one figcaption{font-size:.85em;opacity:.8;margin-bottom:3px}</style>
 <h1>Round 138 (Dec 26 2026): the cell stage as its own game</h1>
 <p class="note">Measured by scripts and the game's own cell pilot, then looked at by AI readers; no person has judged these yet.</p>
 <h2>How it was played</h2>
-<p>From the title, "The cell", at tablet size (1024 by 768), as a new player meets it: the first run starts straight away, later runs open on the run picker. Each run is in real time: the game's own cell pilot steers (the stage's test hook, round 59), and everything else is clicked as a player would: Start, the new card's tile and its Keep button, each division's Divide, the end card's buttons. Ten real-time runs on this round's builds, every one finished (5 cells, the first sex); none burst. The baseline (a5b04305, the build from before rounds 56 to 137 had changed the cell stage much) was played from the same title with the same clicks, fast, for its screens.</p>
-<p><b>What the pilot does not show:</b> it almost never dies, so what the two shields are worth (light bags and slime sacs) does not show in its times; real players were not measured.</p>
+<p>From the title, "The cell", at tablet size (1024 by 768), as a new player meets it. Each job starts a fresh browser, so its first run is a new player's first: it goes straight in (the stage opens like a film), and later runs open on the run picker. Every run is in real time: the game's own cell pilot steers and everything else is clicked as a player would (Start, an aim, the new card's tile and Keep, each Divide, the end card's buttons). Fifteen real-time runs over this round's builds; all fifteen finished (a colony of 5, the first sex), none burst. The baseline was played from the same title with the same clicks, fast, for its screens.</p>
 
-<h2>The run picker</h2>
-<div class="cap"><span>Baseline a5b04305</span><span>Now</span></div>
-<div class="two"><img src="base/menu.jpg"><img src="now/menu.jpg"></div>
-<p>Already changed before this round (rounds 56 to 137): each cell is its own living picture with its deed and how far along it is, and the water is a ladder of six. Unchanged this round.</p>
+<h2>1. The run picker: a road to aim for</h2>
+<div class="two"><figure><figcaption>Baseline a5b04305</figcaption><img src="base/menu.jpg"></figure><figure><figcaption>Now (the armoured road chosen)</figcaption><img src="now/menu-aim.jpg"></figure></div>
+<p>The cells and the six waters were already there. New: <b>Aim for</b> one of the three roads the cell can take into the Cambrian, each shown by its own animal and one line of what it asks. The aimed road starts one meal ahead on the gene that opens it, the narrator says the aim as the run starts, and the end card says whether the cell got there; the record counts each road reached. Tap the chosen road again to aim for none. A new player's first run still goes straight in without the picker, so the aim appears from the second run, after the first end card has named the road the cell took.</p>
 
-<h2>New: a wild organelle, one of three, at the first division</h2>
-<p>Every organelle the cell stage had was a quiet number (heals a little, a life more, a turn a little faster) drawn as a dot inside you. These five change what you do and are seen on you; one is kept for the run, chosen from three, as a roguelite run's draft does. Three are open from the start; the other two open by a deed and stay open between runs.</p>
-<div class="two"><img src="now/wild-offer.jpg"><img src="now/wild-picked.jpg"></div>
+<h2>2. The first division: the wild organelle pick</h2>
+<div class="two"><figure><figcaption>Baseline a5b04305, first division</figcaption><img src="base/divide.jpg"></figure><figure><figcaption>Now, a new player’s first run, first division (37 s in)</figcaption><img src="now/first-divide.jpg"></figure></div>
+<p>Every cell-stage organelle was a quiet number drawn as a dot inside you. Now the first division offers three of five <b>wild organelles</b>, to keep one for the run; each changes what you do and is seen on you. The division screen follows ("The cell divides: 1 of 4"). Three are open from the start; two open by a deed and stay open between runs. The five paintings were drawn free on the ChatGPT plan, all five sent at once (tools/art/wild.cjs).</p>
 <table><tr><th>Wild organelle</th><th>What it does</th><th>Real?</th><th>Opens</th></tr>
-<tr><td>Light bags</td><td>Dash: every hunter near you is blinded for 2.2 s; 6 s to fill again</td><td>Yes: dinoflagellate scintillons</td><td>Open</td></tr>
-<tr><td>Slime sacs</td><td>Dash: a cloud of slime behind you that slows anything in it to a crawl, 6 s</td><td>The sacs are real (mucocysts); the use is the game’s stretch</td><td>Open</td></tr>
-<tr><td>A coiling thread</td><td>Every 4 s it catches the nearest small loose bit within 170 px and reels it in</td><td>Yes: the haptonema of haptophytes</td><td>Open</td></tr>
-<tr><td>Chalk plates</td><td>Three plates; each takes a whole bite and breaks off; one grows back every 12 s</td><td>Coccoliths are real; breaking off to save you is the stretch</td><td>Finish a run in Busy water or deeper</td></tr>
-<tr><td>A spring band</td><td>A bite flings you 150 px clear, unhurt; then 8 s to stretch again</td><td>Yes: Vorticella’s spasmoneme</td><td>Escape by a hair 25 times</td></tr></table>
-<p>The five paintings were drawn free on the ChatGPT plan (tools/art/wild.cjs, all five sent at once; every one came back "via codex"). Each one tells its first use once ("Blinded! Get round behind it while it cannot see.").</p>
-<h3>Tuned in real time</h3>
-<table><tr><th>Build</th><th>Light bags</th><th>Slime sacs</th><th>Coiling thread</th></tr>
-<tr><td>First: the thread fetched any food it could swallow, every 1.3 s from 210 px</td><td>4:59</td><td>4:36</td><td>2:22, 2:53, 2:55</td></tr>
-<tr><td>Every 3.2 s from 170 px</td><td></td><td></td><td>2:39, 3:09</td></tr>
-<tr><td>Small loose bits only, every 4 s</td><td>4:16</td><td>4:08</td><td>3:11</td></tr></table>
-<p>The thread still makes the quickest run, by about a quarter where it was nearly half; the other two buy lives, which this pilot does not lose.</p>
-<h3>Seen on the cell</h3>
-<div class="one"><img src="run/looks-before.jpg"><img src="run/looks-after.jpg"></div>
-<p class="note">Above, the first build: light bags were small pale dots, read as any organelle, and slime sacs showed nothing until a dash. Below, now: the light bags glow round the rim with a halo when charged; the sacs bulge green at the back; the thread lies coiled at the front.</p>
+<tr><td>Light bags</td><td>Dash: hunters near you blinded 2.2 s; 6 s to fill again</td><td>Yes: dinoflagellate scintillons</td><td>Open</td></tr>
+<tr><td>Slime sacs</td><td>Dash: a cloud behind you slows anything in it, 6 s</td><td>Mucocysts are real; the use is a stretch</td><td>Open</td></tr>
+<tr><td>A coiling thread</td><td>Every 5 s it reels in the nearest small loose bit within 150 px</td><td>Yes: the haptonema</td><td>Open</td></tr>
+<tr><td>Chalk plates</td><td>Three plates, each takes a whole bite; one regrows every 12 s</td><td>Coccoliths are real; breaking off is a stretch</td><td>Finish a run in Busy water or deeper</td></tr>
+<tr><td>A spring band</td><td>A bite flings you 150 px clear, unhurt; 8 s to stretch again</td><td>Yes: Vorticella's spasmoneme</td><td>Escape by a hair 25 times</td></tr></table>
+<p><b>Why a new player's first division once had no screen, and the fix:</b> it was the test hook, not the game. Steering by the game's pilot (the stage's round 59 test hook), the pilot fitted a waiting division itself, so a run could pass its first division before the screen opened (the first real-time job's run 1 first saw "2 of 4"). A player's own controls never do that. Driven, the pilot now leaves a waiting division to its screen, and every first run since hit the pick card. <b>Children's pages:</b> no wild organelle is offered there, so the children's Divide (which fits for the child) never keeps one unasked; only the pilot and the tests keep the first offered.</p>
 
-<h2>Mid-run</h2>
-<div class="cap"><span>Baseline</span><span>Now (light bags)</span></div>
-<div class="two"><img src="base/mid.jpg"><img src="now/mid.jpg"></div>
+<h2>3. Mid-run</h2>
+<div class="two"><figure><figcaption>Baseline a5b04305</figcaption><img src="base/mid.jpg"></figure><figure><figcaption>Now (light bags, charged: the blue glow at the rim)</figcaption><img src="now/mid.jpg"></figure></div>
+<div class="one"><figure><figcaption>Seen on the cell, zoomed: the first build (above) and now (below). The light bags were faint dots and the slime sacs showed nothing until a dash; now the bags glow, the sacs bulge green at the back, the thread lies coiled at the front.</figcaption><img src="run/looks-before.jpg"><img src="run/looks-after.jpg"></figure></div>
 
-<h2>The end of a cell run: its own screen</h2>
-<div class="cap"><span>Baseline, as the card opens on a tablet</span><span>Now</span></div>
-<div class="two"><img src="base/end.jpg"><img src="now/end.jpg"></div>
-<p>The baseline's end was the Cambrian hand-off card, taller than a tablet screen (970 to 1,740 px in 768) and centred in a box that scrolls, so its top was cut off where no scroll reaches: the card opened mid-way, with no heading, no picture of your cell and its buttons below the screen. Now a cell run ends on your cell: its portrait, drawn by the stage's own cell drawing; the run, the water and the time; its wild organelle with its painting and how often it was used; what it became (its parts and organelles, with their levels); then what it opened (deeper water, the next cell and the next wild organelle, how far along each is); then, below, what it would become in the Cambrian. "Another cell run" leads, with Into the Cambrian and Back to the title, and the buttons stay in view. The cut-off top is fixed for every cell-stage card.</p>
-<div class="two"><img src="now/end-bottom.jpg"><img src="run/end-thread.jpg"></div>
-<p class="note">The bottom of the same card, and another run's (the coiling thread, used 68 times on the first build).</p>
+<h2>4. The end of a cell run: its own screen</h2>
+<div class="two"><figure><figcaption>Baseline a5b04305, as the card opens on a tablet</figcaption><img src="base/end.jpg"></figure><figure><figcaption>Now</figcaption><img src="now/end.jpg"></figure></div>
+<p>The baseline's end was the Cambrian hand-off card, 970 to 1,740 px tall on a 768 px screen and centred in a box that scrolls, so its top was cut off where no scroll reaches: it opened mid-way, with no heading, no picture of the cell and no buttons in view (fixed for every cell-stage card). Now a cell run ends on <b>your cell</b>: its portrait, the run, its wild organelle and how often it worked, what it became; then <b>what it opened</b>, with the aim's outcome ("You aimed for the garden road, and got there"), the next cell and the next wild organelle; then what it would become in the Cambrian. "Another cell run" leads; the buttons stay in view.</p>
 
-<h2>Unlocks between runs</h2>
-<div class="cap"><span>Baseline</span><span>Now</span></div>
-<div class="two"><img src="base/unlocks.jpg"><img src="now/unlocks.jpg"></div>
-<p>Cells to start as and the waters were already there; the wild organelles are added, each with its painting, greyed until its deed is done and showing how far along it is ("Escape a hunter by a hair 25 times: 6 of 25").</p>
+<h2>5. Unlocks between runs</h2>
+<div class="two"><figure><figcaption>Baseline a5b04305</figcaption><img src="base/unlocks.jpg"></figure><figure><figcaption>Now</figcaption><img src="now/unlocks.jpg"></figure></div>
+<p>The wild organelles join the cells and the waters, each with its painting, greyed until its deed is done, with how far along it is.</p>
 
-GRAVE_HERE
+<h2>Balance, every real-time run</h2>
+<table><tr><th>Build</th><th>Wild organelle</th><th>Run times (game time)</th><th>Bursts, and what burst it</th></tr><tr><td>First build: the thread fetched any food it could swallow, every 1.3 s from 210 px</td><td>Coiling thread</td><td>2:22, 2:53, 2:55</td><td>none</td></tr><tr><td>First build</td><td>Light bags</td><td>4:59</td><td>none</td></tr><tr><td>First build</td><td>Slime sacs</td><td>4:36</td><td>none</td></tr><tr><td>Every 3.2 s from 170 px</td><td>Coiling thread</td><td>2:39, 3:09</td><td>none</td></tr><tr><td>Small loose bits only, every 4 s</td><td>Coiling thread</td><td>3:11</td><td>none</td></tr><tr><td>Small loose bits only, every 4 s</td><td>Light bags</td><td>4:16</td><td>none</td></tr><tr><td>Small loose bits only, every 4 s</td><td>Slime sacs</td><td>4:08</td><td>none</td></tr><tr><td>Now: small loose bits, every 5 s from 150 px</td><td>Coiling thread</td><td>3:43, 4:53</td><td>none</td></tr><tr><td>Now</td><td>Light bags</td><td>3:35</td><td>none</td></tr><tr><td>Now</td><td>Slime sacs</td><td>2:59, 2:45</td><td>none</td></tr></table>
+<p>The first coiling thread fetched whole prey and fat and nearly halved a run; trimmed three times, its runs (3:43, 4:53) now sit among the others' (2:45 to 3:35). Times vary by a minute run to run, more than between organelles now. No run burst, so nothing burst it: the pilot keeps away from danger, and what the two shields are worth does not show here. Aims, last job: garden reached, hunter reached, armoured missed twice (the cell took the garden and the hunter roads; the pilot does not know the aim).</p>
 
-<h2>Left as it is</h2>
-<p>The Ice: no real-time line has finished it yet (round 137); not touched this round. The coiling thread is still the quickest pick. The baseline's mid-run and end frames come from a fast run, the round's own from real time.</p>
+<h2>Also: the Cambrian's final screen on a tablet</h2>
+<div class="two"><figure><figcaption>Round 137</figcaption><img src="grave/before.jpg"></figure><figure><figcaption>Now</figcaption><img src="grave/after.jpg"></figure></div>
+<p>"What your line learned" sat under the button bar. The bar now fades in from above, so the row reads as going on below, and the row keeps clear of the bar at the end of the scroll.</p>
+<h2>Left as it is</h2><p>The Ice: no real-time line has finished it yet (round 137); not touched. Real players were not measured.</p>
 </body></html>

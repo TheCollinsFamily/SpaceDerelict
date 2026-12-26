@@ -47,7 +47,7 @@ export const nextStrain = (m: CellMeta) => STRAINS.filter((s) => s.deed && !isOp
 /** Round 138: a road to aim for at the start of a cell run. Each is one meal ahead on the gene that opens it (both sources give theirs at the
  *  second meal), and the end card says whether the cell got there. need: what the road asks, in the picker's words. */
 export const AIMS: Record<RoadKey, { kind: Kind; need: string }> = {
-  hunt: { kind: 'amoeba', need: 'Stay soft: no wall. False feet are one Amoeba away.' },
+  hunt: { kind: 'amoeba', need: 'Stay soft: grow no cell wall. False feet are one Amoeba away.' },
   armour: { kind: 'foram', need: 'Grow a wall. It is one Foram away.' },
   garden: { kind: 'foram', need: 'A wall, then swallow blue-green bacteria. The wall is one Foram away.' },
 };

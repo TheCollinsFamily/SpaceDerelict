@@ -29,7 +29,7 @@ test('light bags: a dash blinds every hunter near you, then they need time to fi
 
 test('slime sacs: a dash leaves a cloud, and a hunter in it slows to a crawl', () => {
   const d = cell(); choose(d, 'muco'); onDash(d); assert.equal(d.wild.slime.length, 1); const s = d.wild.slime[0];
-  const t = hunterAt(d, 0); t.x = s.x; t.y = s.y; t.vx = 200; tick(d, 0.25); assert.ok(t.vx < 50, `slowed (${t.vx.toFixed(0)})`);
+  const t = hunterAt(d, 0); t.x = s.x; t.y = s.y; t.vx = 200; tick(d, 0.25); assert.ok(t.vx < 50, `slowed (${t.vx.toFixed(0)})`); assert.equal(d.wild.used, 1, 'a cloud that caught a hunter counts once'); tick(d, 0.25); assert.equal(d.wild.used, 1);
 });
 
 test('a coiling thread: it reaches out for the nearest small food and reels it in', () => {

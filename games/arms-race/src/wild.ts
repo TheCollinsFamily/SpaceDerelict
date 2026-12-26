@@ -25,7 +25,7 @@ const SMALL = ['base', 'bact', 'blue', 'purple', 'spiro'];
 export function draft(open: WildKey[], rnd = Math.random): WildKey[] { const a = [...new Set(open)]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, 3); }
 
 /** What a wild organelle needs kept on the cell this run. */
-export interface WildState { key: WildKey | null; offer: WildKey[] | null; open: WildKey[]; cool: number; plates: number; plateT: number; slime: { x: number; y: number; t: number }[]; reel: { id: number; t: number } | null; flashT: number; snapT: number; snapA: number; used: number }
+export interface WildState { key: WildKey | null; offer: WildKey[] | null; open: WildKey[]; cool: number; plates: number; plateT: number; slime: { x: number; y: number; t: number; hit?: boolean }[]; reel: { id: number; t: number } | null; flashT: number; snapT: number; snapA: number; used: number }
 export const newWild = (open: WildKey[] = WILD_START): WildState => ({ key: null, offer: null, open, cool: 0, plates: 0, plateT: 0, slime: [], reel: null, flashT: 0, snapT: 0, snapA: 0, used: 0 });
 
 export function choose(d: Deep, k: WildKey) { const w = d.wild; w.key = k; w.offer = null; w.cool = 0; if (k === 'cocco') { w.plates = PLATES; w.plateT = 0; } d.evs.push({ k: 'wild', w: k } as any); }
@@ -46,7 +46,7 @@ export function onBite(d: Deep, x: number, y: number): boolean { const w = d.wil
 /** Every step: cool-downs, plates growing back, the thread reeling, hunters wading through slime. */
 export function tick(d: Deep, dt: number) { const w = d.wild, me = d.me; if (!w.key) return; w.cool = Math.max(0, w.cool - dt); w.flashT = Math.max(0, w.flashT - dt); w.snapT = Math.max(0, w.snapT - dt);
   if (w.key === 'cocco' && w.plates < PLATES) { w.plateT += dt; if (w.plateT >= PLATE_GROW) { w.plateT = 0; w.plates++; d.evs.push({ k: 'plateback', n: w.plates } as any); } }
-  if (w.key === 'muco') { for (const s of w.slime) { s.t -= dt; for (const t of d.things) if (t.hp > 0 && !t.ally && t.k !== 'kin' && Math.hypot(t.x - s.x, t.y - s.y) < SLIME.r + t.r * 0.5) { const k = Math.exp(-dt * 7); t.vx *= k; t.vy *= k; if (hunter(d, t)) { t.stun = Math.max(t.stun ?? 0, 0.15); t.lg = undefined; } } } w.slime = w.slime.filter((s) => s.t > 0); }
+  if (w.key === 'muco') { for (const s of w.slime) { s.t -= dt; for (const t of d.things) if (t.hp > 0 && !t.ally && t.k !== 'kin' && Math.hypot(t.x - s.x, t.y - s.y) < SLIME.r + t.r * 0.5) { const k = Math.exp(-dt * 7); t.vx *= k; t.vy *= k; if (hunter(d, t)) { t.stun = Math.max(t.stun ?? 0, 0.15); t.lg = undefined; if (!s.hit) { s.hit = true; w.used++; } } } } w.slime = w.slime.filter((s) => s.t > 0); }
   if (w.key === 'hapto') { const r = w.reel, t = r && d.things.find((q) => q.id === r.id && q.hp > 0);
     if (r && t) { r.t += dt; const dx = me.x - t.x, dy = me.y - t.y, q = Math.hypot(dx, dy) || 1; t.vx = dx / q * HAPTO.pull; t.vy = dy / q * HAPTO.pull; t.x += t.vx * dt * 0.5; t.y += t.vy * dt * 0.5; if (q > HAPTO.reach * 1.4 || r.t > 2.5) { w.reel = null; w.cool = HAPTO.every; } }
     else { if (r) { w.reel = null; w.cool = HAPTO.every; w.used++; } if (w.cool <= 0) { let best: Thing | undefined, bd = HAPTO.reach; for (const q of d.things) { if (q.hp <= 0 || q.stuck || q.ally || !SMALL.includes(q.k) || q.r > me.r * d.gulp || !d.canSwallow(q.k)) continue; const n = Math.hypot(q.x - me.x, q.y - me.y) - me.r; if (n < bd) { bd = n; best = q; } } if (best) w.reel = { id: best.id, t: 0 }; } } }
