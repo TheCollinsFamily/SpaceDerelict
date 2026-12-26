@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * Graphics probe (notes/GRAPHICS-PLAN.md): still -> video -> key -> loop, through the
  * RFab API. PAID: about $0.35-0.50 per job (one still, one 4 s clip at 480p).

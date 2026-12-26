@@ -1,3 +1,4 @@
+require('../../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * R63a (round 64): a skin painted for the first body. Each starting animal's own painting (public/art/a_<beast>.webp) is redrawn by
  * RFab image-to-image as ONLY its trunk, one long body in the proportions of its plan's outline (public/art/b_<plan>.webp), in the same

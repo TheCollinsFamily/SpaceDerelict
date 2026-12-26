@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * The RFab calls of the sound pipeline (tools/audio/make.mjs). Every call SPENDS tokens on the
  * account whose key is RFAB_API_KEY; every step skips work whose raw file already exists, so a

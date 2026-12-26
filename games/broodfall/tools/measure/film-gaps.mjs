@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * The gaps between spoken words in a baked film (Oct 5 2026; Collins: "there is a lot of audio dead space in the
  * Institute and Faithful videos"). A silence detector misses dead air that has room tone in it; this hears the film

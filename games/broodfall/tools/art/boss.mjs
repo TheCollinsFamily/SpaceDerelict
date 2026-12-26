@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * THE BOSS'S MESSAGE (Collins, Sep 30 2026): on the first landing on the ship, a transmission from
  * his superior, an uplifted DOG in the Technopuritan bureaucracy (dogs rise high in it: they like

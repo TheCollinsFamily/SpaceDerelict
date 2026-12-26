@@ -1,3 +1,4 @@
+require('../../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /** Round 39 (Collins: "graphics at that stage need to be way better"): the painted backdrops of the deep past, through the RFab API, all at
  *  once, into public/art. Seen straight down, so deepdraw.ts can lay them behind the play with mirrored tiles. Key from RFAB_API_KEY.
  *  node tools/art/deepbg.cjs [names] */

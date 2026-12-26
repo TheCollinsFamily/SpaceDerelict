@@ -1,3 +1,4 @@
+require('../../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /** Round 41 (Collins, on the cell stage: "come on man this doesnt look nice ... we can do way better"): the painted cells of the deep past.
  *  Each is drawn as if through a dark-field microscope, on pure black, so the black can be turned into see-through (the brighter a pixel,
  *  the more solid): the cells come out glassy and lit at the rim, and the painted mat shows through them.

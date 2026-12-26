@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * THE CUT SCENES, MADE AND BAKED AS FILMS (Oct 3 2026; content/cutscenes.ts has the shot lists, content/campaign.ts the words).
  *

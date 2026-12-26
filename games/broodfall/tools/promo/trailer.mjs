@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * THE TRAILER (Oct 1 2026). Everything that makes promo/trailer/: the store trailer (about 85 s,
  * 1920x1080, H.264 + AAC), a 30 s cut and a vertical 1080x1920 cut for social, the shot list and a

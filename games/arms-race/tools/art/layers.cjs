@@ -1,3 +1,4 @@
+require('../../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * Draws what stands between the backdrop and the player, through the RFab API, all at once, and cuts it out into public/art:
  *   mi_<sea>  the middle distance, a strip of terrain      fl_<sea>  the painted sea floor

@@ -1,3 +1,4 @@
+import '../../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * THE YOKE TEMPLATE: the ship AI's body, for RFab's Living Avatars and for the game.
  *

@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * Every film not yet baked, made by the film system one after another (`cutscenes.ts make <film>`), at 480p. Before
  * each film the RFab balance is checked, and when it would not cover the film with a fifth to spare, Collins's own

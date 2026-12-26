@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * THE DEMO INTRO (Oct 30 2026). Collins: "the game trailer for broodfall needs a thing in front of it before I submit it
  * to Y Combinator as our demo ... a short thing at the beginning with animation saying Claude Code + The RFab API built

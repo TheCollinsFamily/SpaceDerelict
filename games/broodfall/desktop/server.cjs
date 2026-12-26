@@ -1,3 +1,4 @@
+try { require('../../../tools/rfab-key.cjs'); } catch { /* packaged: no repo tools here */ } // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * The desktop game's own little web server (desktop/main.cjs): the built game from one folder, with
  * the byte ranges the films seek by, and /rfab-api passed on to rfab.ai the way the Vite proxy does

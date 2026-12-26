@@ -1,3 +1,4 @@
+require('../../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * The narrator: every spoken line in the game, and the tool that turns them into sound through the RFab API.
  *   node tools/art/voice.cjs              make every line whose file is missing or whose words changed (all at once)

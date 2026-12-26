@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * THE SUBTITLE FILE OF THE CUT SCENES (Bruno, Nov 30 2026): public/media/scenes/subs.json, when each word of each line
  * of each baked film is said. With it, a long line shows in parts and each part comes on with its own first word

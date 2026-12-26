@@ -1,3 +1,4 @@
+require('../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * The trailer's narration (Dec 23 2026, Collins: "I would also have the nature documentary feel for the trailer"): the game's own
  * narrator (the same voice and direction as tools/art/voice.cjs) over the round 49 cut, timed to its shots. All lines are asked for at

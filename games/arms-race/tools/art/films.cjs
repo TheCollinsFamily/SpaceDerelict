@@ -1,3 +1,4 @@
+require('../../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * Makes the three wordless films through the RFab API: a still for each shot, all at once; a clip from each still, each as soon as its still is
  * there; then the cuts are made by RFab's own video editor and the result is turned into public/film/<film>.webm.

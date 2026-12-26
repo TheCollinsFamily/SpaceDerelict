@@ -1,3 +1,4 @@
+require('../../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * Draws one picture for every mutation (m_<key>), the clutch egg (u_egg) and two backdrops through the RFab API, all at once, into public/art.
  * node tools/art/mutations.cjs [keys]   draws what is missing, or the keys given, again. The API key comes from RFAB_API_KEY, never from here.

@@ -1,3 +1,4 @@
+require('../../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * Draws the colossal things of src/terror.ts (t_<name>) through the RFab API, all at once, cut out into public/art.
  * node tools/art/terror.cjs [names]   draws what is missing, or the names given, again. The API key comes from RFAB_API_KEY, never from here.

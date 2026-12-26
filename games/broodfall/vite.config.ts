@@ -1,3 +1,4 @@
+import '../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 import { defineConfig, type ProxyOptions } from 'vite';
 
 /**

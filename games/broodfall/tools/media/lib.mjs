@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * The RFab calls of the campaign-media pipeline (tools/media/make.mjs): speech by a
  * text-to-video model that speaks (Veo 3.1 Lite: the picture is thrown away, the voice kept),

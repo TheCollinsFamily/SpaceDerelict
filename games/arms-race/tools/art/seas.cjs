@@ -1,3 +1,4 @@
+require('../../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /** Draws the backdrops of the second route (bg_*) through the RFab API, all at once, into public/art. Key from RFAB_API_KEY. node tools/art/seas.cjs [names] */
 const fs = require('fs'), path = require('path'), sharp = require('C:/Users/Merry/dev/reality-fabricator/reality-fabricator-backend/node_modules/sharp');
 const API = 'https://api.rfab.ai', key = (process.env.RFAB_API_KEY || '').trim(), OUT = path.join(__dirname, '..', '..', 'public', 'art'), only = process.argv.slice(2), sleep = (ms) => new Promise((r) => setTimeout(r, ms));

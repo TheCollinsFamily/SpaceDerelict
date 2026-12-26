@@ -1,3 +1,4 @@
+import '../../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * LEAFLIT'S AI VTUBER STUDIO, run from Node (rfab.ai/vtuber-creator, frontend repo
  * src/assets/vtuber-creator/). What the studio does, step for step, with no browser:

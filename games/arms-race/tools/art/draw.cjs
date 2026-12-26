@@ -1,3 +1,4 @@
+require('../../../../tools/rfab-key.cjs'); // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * Draws the pictures this game has beyond the kids' game, through the RFab API, then cuts them out into public/art and measures them.
  *   node tools/art/draw.cjs              draw what is missing (all at once), then cut out

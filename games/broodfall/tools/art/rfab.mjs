@@ -1,3 +1,4 @@
+import '../../../../tools/rfab-key.cjs'; // the RFab key as Windows holds it now, not as this process was started with (repo tools/rfab-key.cjs)
 /**
  * Shared steps of the art pipeline (notes/GRAPHICS-PLAN.md): still -> clip -> key -> loop,
  * through the RFab API. Every step skips work whose output file already exists, so a
