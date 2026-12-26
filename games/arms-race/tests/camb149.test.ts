@@ -1,3 +1,4 @@
+import { seedRun } from '../src/seed';
 /** Round 149 (the stand-in: the Cambrian as a game of its own, "a draft of body parts at each moult or growth step with art cards like the
  *  cell's ... limbs, eyes, armour and mouths that change both the look and the play"): halfway through each sea of a run the animal moults and
  *  chooses one of two or three parts, each from a different group, each card with what it gives and what it costs; the one taken grows on the
@@ -41,8 +42,8 @@ test('the last Cambrian sea, grown, dies round you before the way up opens: dead
 });
 
 test('the careful bot gets through the dying sea most of the time, in a minute or two, and it costs lives', () => {
-  let out = 0, deaths = 0; const lens: number[] = []; for (let i = 0; i < 6; i++) { const s = last(), bot = new Bot(1); s.checkGrow(); let t = 0;
+  let out = 0, deaths = 0; const lens: number[] = []; for (let i = 0; i < 6; i++) { seedRun('DUSK' + i) /* the same six seas every time: a measure, not a dice roll */; const s = last(), bot = new Bot(1); s.checkGrow(); let t = 0;
     for (; t < 300 * 60 && !s.ashore && !s.run!.over; t++) { s.step(1 / 60, bot.input(s)); deaths += s.evs.filter((e) => e.k === 'die').length; s.evs = []; }
     if (s.ashore) { out++; lens.push(Math.round(t / 60)); } }
-  console.log('dying sea: out', out, 'of 5, lengths', lens.join(', '), 's, deaths', deaths); assert.ok(out >= 3, `out ${out} of 6`); assert.ok(lens.every((x) => x >= DUSK.open), 'never shorter than its parts');
+  console.log('dying sea: out', out, 'of 6, lengths', lens.join(', '), 's, deaths', deaths); assert.ok(out >= 3, `out ${out} of 6`); assert.ok(lens.every((x) => x >= DUSK.open), 'never shorter than its parts');
 });

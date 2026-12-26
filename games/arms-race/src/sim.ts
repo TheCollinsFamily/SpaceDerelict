@@ -1402,4 +1402,4 @@ export function shedCard(s: Sim, k: PartKey): { gain: string; cost: string } {
 }
 /** Round 149: the dying sea (Sim.dusk): how high the dead water rises before the way opens, a starving hunter every few seconds (at most this
  *  often), when the last giant comes, the earliest the way up opens, and how fast the dead water follows you up after. */
-export const DUSK = { rise: 1500, every: 6, most: 2.4, giant: 20, open: 60, chase: 45, below: 500 };
+export const DUSK = { rise: 1500, every: 7, most: 3, giant: 20, open: 60, chase: 45, below: 500 };
