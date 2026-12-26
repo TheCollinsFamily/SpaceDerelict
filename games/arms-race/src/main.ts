@@ -508,6 +508,7 @@ function deepHappen(e: DeepEv) {
   switch (e.k) {
     /* round 138: the wild organelles act (src/wild.ts), each once told what it did, the first time */
     case 'wild' as any: break;
+    case 'lash' as any: sfx.ping(1); if (!d1('lash')) say('Your thread lashed it! It is stunned for a moment.', 3, { k: 'lash' }); break;
     case 'flash' as any: sfx.ping(0); if ((e as any).n && !d1('flash')) say('Blinded! Get round behind it while it cannot see.', 3, { k: 'flash' }); break;
     case 'slime' as any: sfx.dodge(); if (!d1('slime')) say('Slime behind you: whatever follows you through it slows to a crawl.', 3, { k: 'slime' }); break;
     case 'plate' as any: sfx.snap(); if (!d1('plate')) say(`A chalk plate took the bite and broke off. ${(e as any).n} left; they grow back.`, 3, { k: 'plate' }); break;
