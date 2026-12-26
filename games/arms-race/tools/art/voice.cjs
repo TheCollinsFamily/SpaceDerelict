@@ -359,7 +359,9 @@ async function readLines() {
   const { R, all } = require('./read-collect.cjs').collect(), old = fs.existsSync(READ) ? JSON.parse(fs.readFileSync(READ, 'utf8')) : {}, out = {}, ask = [];
   for (const [k, v] of all) {
     const o = old[k], fills = k.includes('*') || v.from === 'walk#';
-    if (o && (o.fixed || o.say === v.say || fills && o.spoken !== undefined && o.say.replace(/\d[\d,]*/g, '#') === v.say.replace(/\d[\d,]*/g, '#'))) out[k] = { ...o, say: o.fixed ? o.say : v.say, from: v.from };
+    /* Dec 25 2026: a template the code fills with a number at play time ("hits % harder", "slows for N s", the mate screen's lines) is not a sentence: said as written, the narrator read the placeholder ("poisons for en-ess"). Silent, like a fill with no spoken form. */
+    if (!fills && /(^|\s)%(\s|$)|(^|\s)N(\s|$)/.test(v.say)) out[k] = { say: v.say, from: v.from, spoken: '' };
+    else if (o && (o.fixed || o.say === v.say || fills && o.spoken !== undefined && o.say.replace(/\d[\d,]*/g, '#') === v.say.replace(/\d[\d,]*/g, '#'))) out[k] = { ...o, say: o.fixed ? o.say : v.say, from: v.from };
     else if (!fills) out[k] = { say: v.say, from: v.from, spoken: v.say.replace(/^\(\s*(.*?)\s*\)([.!?]?)$/, '$1$2') };
     else { out[k] = { say: v.say, from: v.from }; ask.push(k); }
   }

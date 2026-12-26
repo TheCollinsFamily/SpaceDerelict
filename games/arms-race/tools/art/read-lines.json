@@ -214,6 +214,11 @@
   "from": "pattern",
   "spoken": "Your young hatch with you. They bring extra DNA, and a body to go on in if you die."
  },
+ "*% of the way to the next sea, then *%": {
+  "say": "*% of the way to the next sea, then *%",
+  "from": "pattern",
+  "spoken": "You're on your way to the next sea."
+ },
  "** killed you": {
   "say": "** killed you",
   "from": "pattern",
@@ -529,6 +534,16 @@
   "from": "src",
   "spoken": "A grazer has joined you."
  },
+ "a grip on it holds % less long": {
+  "say": "a grip on it holds % less long",
+  "from": "src",
+  "spoken": ""
+ },
+ "a grip on it holds % longer": {
+  "say": "a grip on it holds % longer",
+  "from": "src",
+  "spoken": ""
+ },
  "a gut helps": {
   "say": "A gut helps.",
   "from": "src",
@@ -804,6 +819,16 @@
   "from": "src",
   "spoken": "A sense of taste"
  },
+ "a sense on it works % harder": {
+  "say": "a sense on it works % harder",
+  "from": "src",
+  "spoken": ""
+ },
+ "a sense on it works % less hard": {
+  "say": "a sense on it works % less hard",
+  "from": "src",
+  "spoken": ""
+ },
  "a shoal is passing through": {
   "say": "A shoal is passing through.",
   "from": "src",
@@ -984,6 +1009,16 @@
   "from": "src",
   "spoken": "A way out"
  },
+ "a weapon on it reaches % farther": {
+  "say": "a weapon on it reaches % farther",
+  "from": "src",
+  "spoken": ""
+ },
+ "a weapon on it reaches % less far": {
+  "say": "a weapon on it reaches % less far",
+  "from": "src",
+  "spoken": ""
+ },
  "a whip is one long hair at the back of a cell": {
   "say": "A whip is one long hair at the back of a cell.",
   "from": "src",
@@ -1034,6 +1069,11 @@
   "from": "src",
   "spoken": "Against the odds, the bacterium lives on inside the cell: the first chloroplast."
  },
+ "against the plain *: *": {
+  "say": "Against the plain *: *.",
+  "from": "pattern",
+  "spoken": "Here is how it compares with the plain one."
+ },
  "alkaline vents": {
   "say": "Alkaline vents",
   "from": "src",
@@ -1054,10 +1094,10 @@
   "from": "src",
   "spoken": "Almost nobody agrees now."
  },
- "also as *: click it on the body": {
-  "say": "Also as *: click it on the body.",
+ "also as ***: click it on the body": {
+  "say": "Also as ***: click it on the body.",
   "from": "pattern",
-  "spoken": "It comes in another form, too. Click it on the body."
+  "spoken": "It comes in other forms, too. Just click it on the body."
  },
  "amiskwia": {
   "say": "Amiskwia.",
@@ -1414,6 +1454,11 @@
   "from": "src",
   "spoken": "Bite now."
  },
+ "bites * often": {
+  "say": "bites * often",
+  "from": "pattern",
+  "spoken": "This changes how often it bites."
+ },
  "bites cost the colony * cells": {
   "say": "Bites cost the colony * cells.",
   "from": "pattern",
@@ -1458,6 +1503,16 @@
   "say": "Body segments cost DNA and add a socket above and below.",
   "from": "src",
   "spoken": "Body segments cost DNA and add a socket above and below."
+ },
+ "breath comes back % faster": {
+  "say": "breath comes back % faster",
+  "from": "src",
+  "spoken": ""
+ },
+ "breath comes back % slower": {
+  "say": "breath comes back % slower",
+  "from": "src",
+  "spoken": ""
  },
  "bring down the giant stentor": {
   "say": "Bring down the giant Stentor",
@@ -1893,6 +1948,11 @@
   "say": "Do not move.",
   "from": "src",
   "spoken": "Do not move."
+ },
+ "does not slow": {
+  "say": "does not slow",
+  "from": "src",
+  "spoken": "does not slow"
  },
  "done in *": {
   "say": "done in *",
@@ -2494,6 +2554,16 @@
   "from": "src",
   "spoken": "Food from sunlight"
  },
+ "food is worth % less": {
+  "say": "food is worth % less",
+  "from": "src",
+  "spoken": ""
+ },
+ "food is worth % more": {
+  "say": "food is worth % more",
+  "from": "src",
+  "spoken": ""
+ },
  "food that touches them sticks": {
   "say": "Food that touches them sticks.",
   "from": "src",
@@ -2749,6 +2819,11 @@
   "from": "src",
   "spoken": "Grow your centrioles to level 2 first."
  },
+ "growth spurt, * dna": {
+  "say": "Growth spurt, * DNA",
+  "from": "pattern",
+  "spoken": "A growth spurt."
+ },
  "günter wächtershäuser, #": {
   "say": "Günter Wächtershäuser, 1988",
   "from": "src",
@@ -2809,6 +2884,16 @@
   "from": "src",
   "spoken": "Here are the ideas scientists have had."
  },
+ "hits % harder": {
+  "say": "hits % harder",
+  "from": "src",
+  "spoken": ""
+ },
+ "hits % softer": {
+  "say": "hits % softer",
+  "from": "src",
+  "spoken": ""
+ },
  "hold against it: you fuse, half of each, mixed": {
   "say": "Hold against it: you fuse, half of each, mixed.",
   "from": "src",
@@ -2868,6 +2953,16 @@
   "say": "Hunters like Didinium swallow other cells whole.",
   "from": "src",
   "spoken": "Hunters like Didinium swallow other cells whole."
+ },
+ "hunters see you from % farther": {
+  "say": "hunters see you from % farther",
+  "from": "src",
+  "spoken": ""
+ },
+ "hunters see you from % less far": {
+  "say": "hunters see you from % less far",
+  "from": "src",
+  "spoken": ""
  },
  "i don't know yet": {
   "say": "I don't know yet",
@@ -3118,6 +3213,16 @@
   "say": "It has no mouth.",
   "from": "src",
   "spoken": "It has no mouth."
+ },
+ "it is % longer": {
+  "say": "it is % longer",
+  "from": "src",
+  "spoken": ""
+ },
+ "it is % shorter": {
+  "say": "it is % shorter",
+  "from": "src",
+  "spoken": ""
  },
  "it is called horizontal gene transfer": {
   "say": "It is called horizontal gene transfer.",
@@ -3504,6 +3609,11 @@
   "from": "src",
   "spoken": "Left click"
  },
+ "less far": {
+  "say": "less far",
+  "from": "src",
+  "spoken": "less far"
+ },
  "let all the food in at one place": {
   "say": "Let all the food in at one place",
   "from": "src",
@@ -3854,6 +3964,11 @@
   "from": "src",
   "spoken": "New membrane reaches the skin, and the cell can take one more blow."
  },
+ "new part*": {
+  "say": "New part*",
+  "from": "pattern",
+  "spoken": "A new part."
+ },
  "new part": {
   "say": "New part",
   "from": "src",
@@ -3934,6 +4049,11 @@
   "from": "src",
   "spoken": "No line starts stronger than the first one did."
  },
+ "no longer cracks shells": {
+  "say": "no longer cracks shells",
+  "from": "src",
+  "spoken": "no longer cracks shells"
+ },
  "no parts yet: eat other cells for their genes": {
   "say": "No parts yet: eat other cells for their genes.",
   "from": "src",
@@ -3943,6 +4063,11 @@
   "say": "No plan an animal ever had, yet.",
   "from": "src",
   "spoken": "No plan an animal ever had, yet."
+ },
+ "no poison": {
+  "say": "no poison",
+  "from": "src",
+  "spoken": "no poison"
  },
  "no problem": {
   "say": "No problem.",
@@ -3968,6 +4093,11 @@
   "say": "No wall: the hunter road.",
   "from": "src",
   "spoken": "No wall: the hunter road."
+ },
+ "no wound": {
+  "say": "no wound",
+  "from": "src",
+  "spoken": "no wound"
  },
  "no young hatch with you": {
   "say": "No young hatch with you.",
@@ -4424,6 +4554,21 @@
   "from": "src",
   "spoken": "poison darts"
  },
+ "poisons for * s": {
+  "say": "poisons for * s",
+  "from": "pattern",
+  "spoken": "Its poison lasts for a while."
+ },
+ "poisons for n s": {
+  "say": "poisons for N s",
+  "from": "src",
+  "spoken": ""
+ },
+ "poisons what bites you": {
+  "say": "poisons what bites you",
+  "from": "src",
+  "spoken": "poisons what bites you"
+ },
  "polykrikos, a single cell, fires coiled harpoons much like a jellyfish's stinging cells": {
   "say": "Polykrikos, a single cell, fires coiled harpoons much like a jellyfish's stinging cells.",
   "from": "src",
@@ -4528,6 +4673,16 @@
   "say": "Reach out and wrap around the food",
   "from": "src",
   "spoken": "Reach out and wrap around the food"
+ },
+ "reaches % farther": {
+  "say": "reaches % farther",
+  "from": "src",
+  "spoken": ""
+ },
+ "reaches % less far": {
+  "say": "reaches % less far",
+  "from": "src",
+  "spoken": ""
  },
  "ready: find a cell of your own kind": {
   "say": "Ready: find a cell of your own kind",
@@ -4729,6 +4884,11 @@
   "from": "walk",
   "spoken": "Shrimp-shaped, quick, and one of the first mothers on record to carry her eggs."
  },
+ "slows for n s": {
+  "say": "slows for N s",
+  "from": "src",
+  "spoken": ""
+ },
  "small again, and alive": {
   "say": "Small again, and alive.",
   "from": "src",
@@ -4924,6 +5084,11 @@
   "from": "src",
   "spoken": "Spring threads"
  },
+ "stabs what touches you, *% as hard as a medium spine": {
+  "say": "stabs what touches you, *% as hard as a medium spine",
+  "from": "pattern",
+  "spoken": "It stabs whatever touches you."
+ },
  "stampede ready: dash": {
   "say": "Stampede ready: dash",
   "from": "src",
@@ -5018,6 +5183,21 @@
   "say": "Strike from behind, or find a heavier mouth.",
   "from": "src",
   "spoken": "Strike from behind, or find a heavier mouth."
+ },
+ "strikes * often": {
+  "say": "strikes * often",
+  "from": "pattern",
+  "spoken": "This changes how often it strikes."
+ },
+ "stuns % longer": {
+  "say": "stuns % longer",
+  "from": "src",
+  "spoken": ""
+ },
+ "stuns % shorter": {
+  "say": "stuns % shorter",
+  "from": "src",
+  "spoken": ""
  },
  "such bubbles grow by taking fat from the water and from each other, and they split when shaken": {
   "say": "Such bubbles grow by taking fat from the water and from each other, and they split when shaken.",
@@ -6089,6 +6269,16 @@
   "from": "src",
   "spoken": "Three: faster still."
  },
+ "throws % farther": {
+  "say": "throws % farther",
+  "from": "src",
+  "spoken": ""
+ },
+ "throws % less far": {
+  "say": "throws % less far",
+  "from": "src",
+  "spoken": ""
+ },
  "throws back": {
   "say": "throws back",
   "from": "src",
@@ -6424,6 +6614,11 @@
   "from": "src",
   "spoken": "What your line has become"
  },
+ "what your line learned * *": {
+  "say": "What your line learned * *",
+  "from": "pattern",
+  "spoken": "Here is what your line has learned."
+ },
  "whatever ruled this water was just eaten by you": {
   "say": "Whatever ruled this water was just eaten by you.",
   "from": "src",
@@ -6648,6 +6843,21 @@
   "say": "Works * times as hard as a small one.",
   "from": "pattern",
   "spoken": "It works harder than a small one."
+ },
+ "works like a part *% *": {
+  "say": "works like a part *% *",
+  "from": "pattern",
+  "spoken": "This changes how well the part works."
+ },
+ "wounds bleed for * s": {
+  "say": "wounds bleed for * s",
+  "from": "pattern",
+  "spoken": "The wounds it makes keep bleeding for a while."
+ },
+ "wounds bleed for n s": {
+  "say": "wounds bleed for N s",
+  "from": "src",
+  "spoken": ""
  },
  "wrap and swallow big cells": {
   "say": "Wrap and swallow big cells",
@@ -7093,6 +7303,16 @@
   "say": "You bit its head!",
   "from": "src",
   "spoken": "You bit its head!"
+ },
+ "you bite % harder": {
+  "say": "you bite % harder",
+  "from": "src",
+  "spoken": ""
+ },
+ "you bite % softer": {
+  "say": "you bite % softer",
+  "from": "src",
+  "spoken": ""
  },
  "you bring * dna with you": {
   "say": "You bring * DNA with you.",
@@ -7679,6 +7899,16 @@
   "from": "src",
   "spoken": "You saw yours turn into two!"
  },
+ "you see % farther": {
+  "say": "you see % farther",
+  "from": "src",
+  "spoken": ""
+ },
+ "you see % less far": {
+  "say": "you see % less far",
+  "from": "src",
+  "spoken": ""
+ },
  "you sense big hunters coming from off screen, and which way they are": {
   "say": "You sense big hunters coming from off screen, and which way they are.",
   "from": "src",
@@ -7734,6 +7964,16 @@
   "from": "src",
   "spoken": "You start with darts."
  },
+ "you swim % faster": {
+  "say": "you swim % faster",
+  "from": "src",
+  "spoken": ""
+ },
+ "you swim % slower": {
+  "say": "you swim % slower",
+  "from": "src",
+  "spoken": ""
+ },
  "you swim a little slower": {
   "say": "You swim a little slower.",
   "from": "src",
@@ -7748,6 +7988,16 @@
   "say": "You tore free!",
   "from": "src",
   "spoken": "You tore free!"
+ },
+ "you turn % tighter": {
+  "say": "you turn % tighter",
+  "from": "src",
+  "spoken": ""
+ },
+ "you turn % wider": {
+  "say": "you turn % wider",
+  "from": "src",
+  "spoken": ""
  },
  "you turn faster": {
   "say": "You turn faster.",
@@ -7808,6 +8058,16 @@
   "say": "Your darts reload faster and reach farther.",
   "from": "src",
   "spoken": "Your darts reload faster and reach farther."
+ },
+ "your dash is % stronger": {
+  "say": "your dash is % stronger",
+  "from": "src",
+  "spoken": ""
+ },
+ "your dash is % weaker": {
+  "say": "your dash is % weaker",
+  "from": "src",
+  "spoken": ""
  },
  "your dna is kept": {
   "say": "Your DNA is kept.",
