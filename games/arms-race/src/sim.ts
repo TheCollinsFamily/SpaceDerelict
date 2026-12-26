@@ -918,6 +918,9 @@ export class Sim {
   moult() {
     if (this.food.some((f) => f.kind === 'part')) return; const t = this.T;
     const all = [...new Set([...t.small, ...t.peers, ...t.hunters].flatMap((i) => BEAST[i].parts))].filter((p) => !this.parts.has(p) && !this.closed(p)); if (!all.length) return;
+    /* Dec 26 2026 (Collins: "I would have the floating new parts mostly next to big boss things (happened naturally and was really cool)"): three times in four it drifts by the biggest animal in reach, the giant first; a prize under its nose */
+    const big = random() < 0.75 ? this.npcs.filter((n) => n.hp > 0 && !n.g && n.b.life !== 'fixed' && hypot(n.x - this.me.x, n.y - this.me.y) < 1600 && (n.apex || n.len >= 120)).sort((a, b) => (b.apex ? 1e4 : 0) + b.len - (a.apex ? 1e4 : 0) - a.len)[0] : undefined;
+    if (big) { const a = random() * 2 * PI, d = big.len * 0.6 + rnd(60, 140); this.addFood('part', big.x + cos(a) * d, clamp(big.y + sin(a) * d, TOP + 200, min(FLOOR - 60, this.anoxia - 150)), { part: pick(all), vy: 6, life: 70 }); return; }
     this.addFood('part', this.me.x + (random() < 0.5 ? -1 : 1) * (this.me.st.hunts ? rnd(600, 1000) : rnd(380, 640)), clamp(this.me.y + rnd(-250, 250), TOP + 200, min(FLOOR - 60, this.anoxia - 150)), { part: pick(all), vy: 6, life: 55 });
   }
   /** Round 112 (R110d, the round 110 critic: "16 s of an animal hanging in mid-water with no threat and no movement"): once, early in the first sea, a shoal crosses close by; the first happening used to wait 45 s */
