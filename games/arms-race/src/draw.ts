@@ -1,7 +1,7 @@
 /** Evolution: Cambrian Explosion: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
 import { encounterCards, encounterLine, Sightings } from './encounters';
 import { guards } from './war';
-import { drawOrgans, LURE_SHOWN } from './organs';
+import { drawBuried, drawOrgans, LURE_SHOWN } from './organs';
 import { drawLurk } from './lurk';
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
 import { COAT, FORMS, formsOf, limbOf, Mark, PAINTS, SKIN, SKINS, TRIMS } from './forms';
@@ -645,7 +645,7 @@ export class Scene {
     for (const b of s.brood) this.kin(b, s.tier, s.look);
     /* Round 37 (the critic: several copies of you and no way to tell which one you steer): a gold halo and a marker over the one you steer, whenever a mate or a brood is near. */ if (s.deadT <= 0 && (s.mate || s.brood.some((b) => b.alive))) this.you(me);
     /* round 78a: weapons, rings, clouds and sparks first, then your animal on top of them, then the words */ this.war(s, dt); this.particles(dt, L, R, U, D, 'under'); drawOrgans(c, s, this.now); drawLurk(c, s, s.lurkers, this.now) /* round 141: the carried-in organs' moves */;
-    if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork && this.words) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; if (me.shockT > 0) this.arcs(me); }
+    if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork && this.words) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; drawBuried(c, s); if (me.shockT > 0) this.arcs(me); }
     if (this.words) this.particles(dt, L, R, U, D, 'over');
     this.front(T.props, L, R, D, s);
     if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }

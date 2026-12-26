@@ -101,7 +101,7 @@ export function drawOrgans(c: C2, s: Sim, now: number) {
      decoy lure (lure):     the first bite on your back half tears the lure off instead; it wriggles away and the biter chases it; regrows.
      digging scoop (shovel): by the floor, slow to a stop and you dig in: hunters lose you and you mend; swim off and you burst out.
      net gland (web):       a sticky net at the nearest animal ahead every few seconds: it crawls for a while. */
-export const LURE = { cool: 20, rear: 0.45, chase: 2.6, fly: 260 };
+export const LURE = { cool: 20, rear: 0.45, chase: 2.6, fly: 260, giant: 1.1 };
 export const DIG = { still: 45, take: 0.7, out: 95, mend: 0.25, lose: 700 };
 export const NET = { reach: 320, cone: 0.75, slow: 3, cool: 6 };
 export interface Decoy { x: number; y: number; vx: number; vy: number; t: number; n: Npc }
@@ -112,7 +112,7 @@ export const LURE_SHOWN = { gone: false };
 export function organDecoy(s: Sim, o: Organs, biter: Npc, x: number, y: number): boolean {
   if (!o.has.has('lure') || o.lureCool > 0) return false; const me = s.me, h = me.spine[0]; if (hypot(x - h.x, y - h.y) < me.len * LURE.rear) return false;
   o.lureCool = LURE.cool; const t = me.spine[me.spine.length - 1], a = atan2(t.y - h.y, t.x - h.x) + (random() - 0.5) * 0.8;
-  o.decoys.push({ x: t.x, y: t.y, vx: cos(a) * LURE.fly, vy: sin(a) * LURE.fly, t: 0, n: biter }); biter.state = 'calm'; biter.peace = max(biter.peace, LURE.chase); use(o, 'lure');
+  o.decoys.push({ x: t.x, y: t.y, vx: cos(a) * LURE.fly, vy: sin(a) * LURE.fly, t: 0, n: biter }); biter.state = 'calm'; biter.peace = max(biter.peace, LURE.chase); /* a giant does not chase a lure: it only stops short (round 143, seen in play) */ if (biter.apex) biter.stun = max(biter.stun, LURE.giant); use(o, 'lure');
   s.evs.push({ k: 'note', x: t.x, y: t.y - 34, t: 'a decoy' }); return true;
 }
 function tick143(s: Sim, o: Organs, dt: number, has: Set<PartKey>) {
@@ -129,6 +129,9 @@ function tick143(s: Sim, o: Organs, dt: number, has: Set<PartKey>) {
   for (const q of o.shots) q.t += dt; o.shots = o.shots.filter((q) => q.t < 0.4);
 }
 const abs = Math.abs;
+/** Round 143: dug in, the mound is drawn over your animal (after it), so half of you is under the sand. */
+export function drawBuried(c: C2, s: Sim) { const o = s.organs, me = s.me, L = me.len, mound = pic('x_heave'); if (!o) return;
+  if (o.buried && mound) { const floor = min(FLOOR, s.anoxia), w = max(L * 1.6, 120), hh = w * mound.naturalHeight / mound.naturalWidth * 1.1, k = min(1, o.buryT); c.drawImage(mound, me.x - w / 2, floor - 14 - hh * k, w, hh * k + 14); } }
 function web(c: C2, x: number, y: number, R: number, a: number, alpha: number) { c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha *= alpha; c.strokeStyle = 'rgba(235,245,220,.85)'; c.lineWidth = 2;
   for (let i = 0; i < 8; i++) { const b = i * PI / 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(cos(b) * R, sin(b) * R); c.stroke(); } for (const k of [0.35, 0.65, 0.95]) { c.beginPath(); for (let i = 0; i <= 8; i++) { const b = i * PI / 4, r = R * k * (0.92 + 0.08 * sin(i * 3)); if (i) c.lineTo(cos(b) * r, sin(b) * r); else c.moveTo(r, 0); } c.stroke(); } c.restore(); }
 function draw143(c: C2, s: Sim, o: Organs, now: number) {
@@ -137,5 +140,5 @@ function draw143(c: C2, s: Sim, o: Organs, now: number) {
   for (const q of o.shots) { const n = q.n, k = min(1, q.t / 0.25), x = q.x + (n.x - q.x) * k, y = q.y + (n.y - q.y) * k; c.strokeStyle = 'rgba(235,245,220,.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x, q.y); c.quadraticCurveTo((q.x + x) / 2, (q.y + y) / 2 - 30, x, y); c.stroke(); if (k < 1) web(c, x, y, 14 + 20 * k, q.t * 6, 1); }
   for (const m of o.marks) if (m.k === 'net') web(c, m.n.x, m.n.y, max(26, m.n.len * 0.5), m.n.a, min(1, m.t / 0.4));
   for (const f of o.fx) if (f.k === 'dust') { const k = f.t / f.max; c.fillStyle = `rgba(185,150,100,${0.55 * (1 - k)})`; for (let i = 0; i < 9; i++) { const a = PI + (i / 8) * PI, r = f.r * (0.3 + 0.7 * k); c.beginPath(); c.arc(f.x + cos(a) * r, f.y - 20 + sin(a) * r * 0.5, 8 + 14 * k, 0, 7); c.fill(); } }
-  if (o.buried && mound) { const floor = min(FLOOR, s.anoxia), w = L * 1.35, hh = w * mound.naturalHeight / mound.naturalWidth * 1.1, k = min(1, o.buryT); c.drawImage(mound, me.x - w / 2, floor - 14 - hh * k, w, hh * k + 14); }
+  /* the mound over you: drawBuried, after your animal */
 }

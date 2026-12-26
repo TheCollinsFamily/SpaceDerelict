@@ -612,3 +612,4 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #ed-grow:disabled { opacity: .45; border-style: dotted; } #ed-grow.call { animation: growcall 1.3s ease-in-out infinite; background: rgba(240, 180, 92, .22); }
 @keyframes growcall { 50% { box-shadow: 0 0 0 4px rgba(240, 180, 92, .35); } }
 #ed-segs span small { display: block; color: var(--dim); font-size: .82em; font-weight: 400; }
+#cellstart .cellpick[hidden], #cs-bookbox[hidden] { display: none !important; }

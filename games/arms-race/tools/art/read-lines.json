@@ -199,8 +199,8 @@
   "from": "pattern",
   "spoken": ""
  },
- "* of * sockets used*": {
-  "say": "* of * sockets used*",
+ "* of * sockets used": {
+  "say": "* of * sockets used",
   "from": "pattern",
   "spoken": ""
  },
@@ -299,10 +299,10 @@
   "from": "pattern",
   "spoken": ""
  },
- "+ # sockets , a body segment, * dna": {
-  "say": "+ 2 sockets , a body segment, * DNA",
+ "+ # sockets , * dna": {
+  "say": "+ 2 sockets , * DNA",
   "from": "pattern",
-  "spoken": "You get two more sockets, a body segment, and some DNA."
+  "spoken": "Two more sockets."
  },
  "+* from this line": {
   "say": "+* from this line",
@@ -318,11 +318,6 @@
   "say": ", * times your length",
   "from": "pattern",
   "spoken": ""
- },
- ", a body segment adds #": {
-  "say": ", a body segment adds 2",
-  "from": "src",
-  "spoken": ", a body segment adds 2"
  },
  ", about your size": {
   "say": ", about your size",
@@ -1278,6 +1273,11 @@
   "say": "above you",
   "from": "src",
   "spoken": "above you"
+ },
+ "add a body segment for * dna: one more ring of the body, with a socket on its back and one on its belly": {
+  "say": "Add a body segment for * DNA: one more ring of the body, with a socket on its back and one on its belly",
+  "from": "pattern",
+  "spoken": "Spend some DNA to add a body segment. That's one more ring of the body, with a socket on its back and one on its belly."
  },
  "aegirocassis strained the water like a whale, and was two meters long": {
   "say": "Aegirocassis strained the water like a whale, and was two meters long.",
