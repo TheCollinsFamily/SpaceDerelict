@@ -517,3 +517,12 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #age #ag-line, #age h2, #age #ag-have { margin-right: 360px; }
 /* round 135: other new parts on the same card */
 #m-text .also { display: flex; flex-wrap: wrap; gap: .4em 1.2em; justify-content: center; margin-top: .7em; } #m-text .also figure { margin: 0; display: flex; align-items: center; gap: .4em; } #m-text .also canvas { width: 2.6em; height: 2.6em; } #m-text .also figcaption { text-align: left; line-height: 1.2; } #m-text .also b { display: block; color: #fff4d8; } #m-text .also small { display: block; opacity: .7; font-size: .8em; }
+
+/* Round 137: the final screen carries the line's history (the strip from the shore screen), the parts it learned, and stays scrollable on a tablet with the way on always in view */
+#grave .wide { max-height: 100vh; overflow: auto; } #grave .foot { position: sticky; bottom: -1.6em; background: rgba(14, 10, 8, .94); padding: .8em 0 1em; margin-bottom: -1.6em; }
+#grave.won { background: #071820 radial-gradient(ellipse at 50% 30%, rgba(40, 110, 130, .55), rgba(4, 14, 20, .96)); } #grave.won #g-when { color: #8fd8e0; }
+#g-hist { margin-top: 1.2em; } #g-hist:has(#g-chose:empty) { display: none; } #g-line { width: 100%; } #g-chose { margin: 0 0 .3em; color: #e8dcc0; } #g-chose b { color: #ffd36e; }
+#g-learned { display: flex; flex-wrap: wrap; gap: .5em .9em; margin-top: 1em; align-items: flex-start; } #g-learned:empty { display: none; } #g-learned h3 { width: 100%; margin: 0; font: 400 1.35em var(--old); } #g-learned h3 span { color: var(--dim); font: 400 .7em var(--ui); margin-left: .6em; }
+#g-learned figure { margin: 0; width: 5.2em; text-align: center; } #g-learned canvas { width: 3.6em; height: 3.6em; } #g-learned figcaption { font-size: .78em; color: var(--dim); line-height: 1.2; }
+/* Round 137: DNA the body cannot use is spent here too, on the mate screen, not only by a key in play */
+#ed-spurt { display: block; width: 100%; margin-top: .7em; text-align: left; border-color: rgba(240, 180, 92, .7); background: rgba(240, 180, 92, .14); } #ed-spurt b { color: var(--amber); } #ed-spurt small { display: block; color: var(--dim); font-size: .82em; margin-top: .15em; } #ed-spurt[hidden] { display: none; }
