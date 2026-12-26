@@ -18,6 +18,7 @@ export const ageOf = (t: Pick<Tier, 'ma'>): Age => t.ma > 539 ? 0 : t.ma > 521 ?
 
 /** [the age it first appears in, what the rocks say]. Trophies come from beating a terror, not from an age. */
 export const PART_AGE: Record<PartKey, [Age, string]> = {
+  lure: [1, 'A guess: no lure is known from any Cambrian fossil.'], shovel: [0, 'Burrows deepen at the start of the Cambrian, 539 million years ago.'], web: [1, 'Velvet worms glue their prey; their Cambrian kin may have.'],
   pore: [0, 'Fronds like Charnia, 570 million years ago, seem to have taken food in through their skin.'],
   rasp: [0, 'Kimberella scraped fans of marks into the mat 555 million years ago: the oldest known grazing.'],
   slime: [0, 'Soft bodies with nothing to hide behind. Slime leaves no fossil: a guess.'],

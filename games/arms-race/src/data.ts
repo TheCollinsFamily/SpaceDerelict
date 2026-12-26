@@ -17,7 +17,7 @@ export const BODIES = more.bodies as Record<string, Rig>;
 export const PART_RATIO = more.parts as Record<string, number>;
 
 // ── Parts ────────────────────────────────────────────────────────────────────
-export type PartKey = 'pore' | 'hooks' | 'rasp' | 'gnath' | 'probo' | 'comb' | 'mandible' | 'grasp' | 'cone' | 'tentacle' | 'shears' | 'pincer'
+export type PartKey = 'lure' | 'shovel' | 'web' | 'pore' | 'hooks' | 'rasp' | 'gnath' | 'probo' | 'comb' | 'mandible' | 'grasp' | 'cone' | 'tentacle' | 'shears' | 'pincer'
   | 'spot' | 'hairs' | 'feeler' | 'eye' | 'lens' | 'stalk' | 'lateral' | 'glow'
   | 'cilia' | 'flagellum' | 'bristle' | 'leg' | 'ribbon' | 'flaps' | 'tail' | 'siphon' | 'paddle' | 'chamber'
   | 'slime' | 'spine' | 'plate' | 'pigment' | 'venom' | 'shock' | 'enroll' | 'helmet' | 'ink'
@@ -89,6 +89,10 @@ export const PARTS: Part[] = [
   p('paddle', 'Movement', 'Swimming paddles', 35, 'Strong, steady strokes and a hard turn at any speed. Needs size to work.', 'Belly only.', 'The last pair of legs, flattened into oars. Sea scorpions rowed with them, and some grew longer than you are tall.', { belly: true }),
   p('chamber', 'Movement', 'Chambered shell', 35, 'Gas in sealed rooms holds you up. Breath comes back faster, and heavy parts weigh half.', 'Works anywhere.', 'Pump the water out of a closed room and the shell floats. Plectronoceras had the first on record, barely two centimetres tall.'),
 
+  /* round 143 (the 17:31 directions: "flesh out parts that you can have organs and choices around ... speculative biology is fine"): three parts whose move is seen in play (organs.ts) */
+  p('lure', 'Defense', 'Decoy lure', 25, 'A glowing bulb with false eyes on a stalk. The first bite that lands on your back half tears off the lure instead: it wriggles away and the hunter chases it. It grows back in 20 seconds.', 'Best near the tail.', 'Speculative: no Cambrian fossil shows a lure. Lizards drop a wriggling tail, many fish wear a false eye near the tail, and anglerfish fish with a bulb on a stalk.', { maybe: true }),
+  p('shovel', 'Movement', 'Digging scoop', 20, 'By the sea floor, slow to a stop and you dig in: half buried, hunters lose you and you slowly mend. Swim off and you burst out of the sand.', 'Works only by the floor.', 'The Cambrian began with digging: the burrow Treptichnus pedum marks its start. Whatever made it left no body behind.'),
+  p('web', 'Weapons', 'Net gland', 30, 'Every six seconds it throws a sticky net at the nearest animal ahead: caught, it crawls for three seconds. Prey to catch, or a hunter to get away from.', 'Aims where your head points.', 'Velvet worms shoot glue from two glands beside the mouth to snare their prey. Their Cambrian relatives, the lobopodians, may have had it too: a guess.', { maybe: true }),
   p('slime', 'Defense', 'Slime glands', 10, 'Some bites slip off, and whatever bit you is slowed by a mouthful of it.', 'Works anywhere.', 'The cheapest armor there is. A hagfish can still choke a shark with it.'),
   p('plate', 'Defense', 'Sclerite plate', 20, 'Often stops a bite landing near it. The bigger the plate, the more it covers. Heavy.', 'It only guards what it covers.', 'Mineral skeletons appear in many unrelated families within a few million years. Something was biting.'),
   p('pigment', 'Defense', 'Pigment cells', 20, 'Hunters have to come closer before they notice you.', 'Works anywhere.', 'Wiwaxia and Marrella shimmered, so color already mattered to something with eyes. Camouflage this good is a guess.', { maybe: true }),
@@ -158,12 +162,12 @@ export const BEASTS: Beast[] = [
   b('saccorhytus', 'Saccorhytus', 0.1, 535, 'Shaanxi, China', 'drift', '', BLUE, ['slime'], 'A millimetre of bag and mouth. Once hailed as our oldest ancestor; better scans moved it over to the moulting animals.'),
   b('aldanella', 'Aldanella', 0.3, 530, 'Siberia', 'crawl', 'A', BLUE, ['rasp', 'plate'], 'A snail-like coil the size of a pinhead, from the first wave of small shells.'),
   b('anabarites', 'Anabarites', 1, 535, 'Siberia', 'fixed', 'A', PALE, ['plate'], 'Three-sided tubes from the very start of the Cambrian. Likely a relative of jellyfish.'),
-  b('treptichnus', 'Treptichnus', 6, 539, 'Newfoundland', 'crawl', '', VIOLET, ['probo', 'slime'], 'Named from its burrow, not its body. The first appearance of this trace defines the start of the Cambrian.'),
+  b('treptichnus', 'Treptichnus', 6, 539, 'Newfoundland', 'crawl', '', VIOLET, ['probo', 'slime', 'shovel'], 'Named from its burrow, not its body. The first appearance of this trace defines the start of the Cambrian.'),
   b('protohertzina', 'Protohertzina', 4, 535, 'Worldwide', 'swim', 'H', PALE, ['hooks', 'ribbon', 'hairs'], 'Known from its grasping hooks, which match those of living arrow worms. One of the first hunters in open water.'),
   b('eccentrotheca', 'Eccentrotheca', 3, 520, 'South Australia', 'fixed', 'AS', PALE, ['plate', 'spine'], 'A tube built from irregular mineral collars. A stem relative of the lamp shells.'),
   b('archaeocyathus', 'Archaeocyathus', 14, 520, 'Worldwide', 'fixed', 'A', PALE, ['plate'], 'Sponges that built the first animal reefs, and were nearly all dead within fifteen million years.'),
   b('fallotaspis', 'Fallotaspis', 6, 520, 'Morocco', 'crawl', 'AS', BLUE, ['gnath', 'eye', 'spine', 'plate'], 'Among the earliest trilobites. They arrive in the record with complex eyes already finished.'),
-  b('haikouichthys', 'Haikouichthys', 2.5, 518, CJ, 'swim', '', RED, ['tail', 'gill', 'heart'], 'A fish the length of a paperclip, with a skull of cartilage, gills and eyes. Close to your direct line.'),
+  b('haikouichthys', 'Haikouichthys', 2.5, 518, CJ, 'swim', '', RED, ['tail', 'gill', 'heart', 'lure'], 'A fish the length of a paperclip, with a skull of cartilage, gills and eyes. Close to your direct line.'),
   b('myllokunmingia', 'Myllokunmingia', 2.8, 518, CJ, 'swim', '', RED, ['tail', 'gill'], 'The other candidate for oldest fish. No jaws, no bones, no teeth.'),
   b('vetulicola', 'Vetulicola', 9, 518, CJ, 'swim', '', PALE, ['tail', 'gill'], 'A box with a mouth at one end and a tail at the other. Possibly our cousin, probably embarrassed.'),
   b('yunnanozoon', 'Yunnanozoon', 4, 518, CJ, 'swim', '', RED, ['gill', 'ribbon'], 'Has been called a chordate, a worm and an early vertebrate. Its gill bars are the argument.'),
@@ -197,11 +201,11 @@ export const BEASTS: Beast[] = [
   b('wiwaxia', 'Wiwaxia', 4, 508, BS, 'crawl', 'AS', BLUE, ['rasp', 'spine', 'plate', 'pigment'], 'A scaled slug with two rows of blades. Many blades are broken, so something tried.'),
   b('pikaia', 'Pikaia', 5, 508, BS, 'swim', '', RED, ['tail', 'ribbon', 'shock'], 'The old poster child for our ancestry. It had the muscle blocks, and the electric organ only in this game.'),
   b('marrella', 'Marrella', 2, 508, BS, 'swim', 'S', BLUE, ['feeler', 'spine', 'gill', 'pigment', 'limb'], 'The most common arthropod in the Burgess Shale. Ridges on its horns split light: it shimmered.'),
-  b('ottoia', 'Ottoia', 9, 508, BS, 'crawl', 'H', VIOLET, ['hooks', 'probo'], 'A priapulid. Its gut holds its neighbours, and sometimes its own kind.'),
+  b('ottoia', 'Ottoia', 9, 508, BS, 'crawl', 'H', VIOLET, ['hooks', 'probo', 'shovel'], 'A priapulid. Its gut holds its neighbours, and sometimes its own kind.'),
   b('sidneyia', 'Sidneyia', 13, 508, BS, 'crawl', 'HA', BLUE, ['gnath', 'plate', 'gill'], 'Crushed trilobites and shells between spiked legs. Named for the discoverer\'s teenage son, who found the first one.'),
   b('peytoia', 'Peytoia', 30, 508, BS, 'swim', 'H', BLUE, ['cone', 'flaps'], 'The "jellyfish" that turned out to be a predator\'s mouth.'),
   b('hurdia', 'Hurdia', 25, 508, BS, 'swim', 'HA', BLUE, ['cone', 'gill', 'helmet'], 'A radiodont with a long hollow helmet jutting from its head. Nobody is sure what the helmet was for.'),
-  b('aysheaia', 'Aysheaia', 4, 508, BS, 'crawl', '', BLUE, ['leg'], 'A walking worm found beside sponges, which it probably ate.'),
+  b('aysheaia', 'Aysheaia', 4, 508, BS, 'crawl', '', BLUE, ['leg', 'web'], 'A walking worm found beside sponges, which it probably ate.'),
   b('olenoides', 'Olenoides', 8, 508, BS, 'crawl', 'AS', BLUE, ['gnath', 'plate', 'spine', 'feeler'], 'Legs armed with spines to shred food on its way forward. Some carry half-healed, W-shaped wounds.'),
   b('canadaspis', 'Canadaspis', 5, 508, BS, 'crawl', 'A', BLUE, ['mandible', 'gill', 'plate'], 'Found in thousands, stirring the mud for scraps.'),
   b('waptia', 'Waptia', 7, 508, BS, 'swim', '', BLUE, ['mandible', 'pouch', 'paddle', 'feeler'], 'Carried its eggs under its shell: some of the oldest brood care on record.'),

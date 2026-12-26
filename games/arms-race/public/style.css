@@ -607,3 +607,8 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
   #pause:not([hidden]) { flex-direction: column; overflow: auto; justify-content: flex-start; padding-top: 4vh; } #p-muts { position: static; width: 90vw; max-width: none; margin: 1em 0 0; }
   #cs-booklist { grid-template-columns: 1fr; } .cbook { grid-template-columns: 5em 1fr; }
 }
+/* round 143: more sockets, said where the sockets are counted */
+#ed-grow { display: block; margin: .45em 0 .2em; padding: .45em .8em; font-size: .9em; border: 1px dashed var(--amber); color: #ffe3a0; background: rgba(240, 180, 92, .08); pointer-events: auto; }
+#ed-grow:disabled { opacity: .45; border-style: dotted; } #ed-grow.call { animation: growcall 1.3s ease-in-out infinite; background: rgba(240, 180, 92, .22); }
+@keyframes growcall { 50% { box-shadow: 0 0 0 4px rgba(240, 180, 92, .35); } }
+#ed-segs span small { display: block; color: var(--dim); font-size: .82em; font-weight: 400; }

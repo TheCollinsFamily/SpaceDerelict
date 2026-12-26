@@ -10,7 +10,7 @@ import { ARMS as GUNS, Slot } from './arms';
 import { bondFx, bondOf, bondStats, driven, follow, help, Mine, Scent, Shot, stepArms, stepScent } from './war';
 import { sense, startTerror, stepTerror, Terror, TerrorEv, TerrorKey } from './terror';
 import { shapeOf, SHAPES } from './shapes';
-import { newOrgans, organBite, organBitten, organTick, type Organs } from './organs';
+import { newOrgans, organBite, organBitten, organDecoy, organTick, type Organs } from './organs';
 import { lurkTick, type Lurker, type LurkK } from './lurk';
 import { BODY_PLANS, BUILD, buildCost, buildOf, buildStats, guardAt, Layer } from './bodies';
 import type { Guest } from './deep';
@@ -538,7 +538,7 @@ export class Sim {
     if (this.zoomLeft < 1) this.rescale(dt);
     const me = this.me; this.use = new Set(inp.use ?? []); this.aim = hypot(inp.dx, inp.dy) > 0.1 ? atan2(inp.dy, inp.dx) : null;
     if (!this.fork) organTick(this, this.organs, dt, new Set(live(me.g).map((p) => p.k)));
-    /* round 142: the floor's hunters, from the second sea on (the first is the garden nothing has hunted), not in the Ice, and only where the floor is living water */ if (!this.fork && this.tier >= 1 && !this.ice && this.anoxia >= FLOOR - 40) lurkTick(this, this.lurkers, dt, FLOOR); else this.lurkers.length = 0;
+    /* round 142: the floor's hunters, from the second sea on (the first is the garden nothing has hunted), not in the Ice, and only where the floor is living water */ if (!this.fork && this.tier >= 1 && !this.ice && !this.terror && this.anoxia >= FLOOR - 40) /* round 143: never during a terror's fight */ lurkTick(this, this.lurkers, dt, FLOOR); else this.lurkers.length = 0;
     if (this.deadT > 0) { if (this.run?.over !== 'lost') this.deadT -= dt; if (this.deadT <= 0) this.rebirth(); }
     else { this.swim(me, dt, inp.dx, inp.dy, inp.dash, true); if (inp.shock && !this.hands) this.discharge(); this.mouths(me, dt); this.tether(dt); this.stepHerd(dt); this.giantTick(); if (this.run) this.stepRun(dt); }
     this.stepKin(dt);
@@ -683,6 +683,7 @@ export class Sim {
     if (c.hurt > 0 || !c.alive || (c === this.me && (this.deadT > 0 || this.zoomLeft < 1 || this.fork))) return;
     // Hard 2 and Hard 3 (round 43): what is not a bite (stings, spines, toxic algae, bad water, the mudslide) hurts a fifth, then nearly half, more. These kill the careful bot most.
     const mine = c === this.me; if (mine && !biter) n *= (this.run?.level ?? 0) >= 4 ? 1.45 : (this.run?.level ?? 0) >= 3 ? 1.2 : 1;
+    /* round 143: the decoy lure takes a bite on the back half */ if (mine && biter && !this.fork && organDecoy(this, this.organs, biter, x, y)) return;
     if (mine && this.rush > 0 && blockable && !biter?.apex) { if (biter) { biter.state = 'flee'; biter.t = 3; } return; }
     if (blockable) {
       if (c.st.valve && (c.cool[104] ?? 0) <= 0) { c.cool[104] = 17 / (0.55 + 0.25 * c.st.valve); c.hurt = 0.6; if (mine) { this.count('blocks', 1, 20); this.tell('block'); this.evs.push({ k: 'block', x: c.x, y: c.y, why: 'snapped shut' }); this.riot(); } return; }

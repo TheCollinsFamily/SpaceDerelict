@@ -8,7 +8,8 @@
  *   striking muscle (muscle):  charges up (a red glow at your head); your next bite lands as a BLOW that knocks the animal flying.
  */
 import type { PartKey } from './data';
-import type { Npc, Sim } from './sim';
+import { FLOOR, type Npc, type Sim } from './sim';
+import { pic } from './draw';
 
 export const FLARE = { near: 230, r: 340, dazzle: 2.4, cool: 7, show: 0.9 };
 export const SNARE = { reach: 230, hold: 1, cool: 3.5, reel: 320, push: 240 };
@@ -16,10 +17,10 @@ export const BLOW = { cool: 4, kick: 440, stun: 0.8, show: 0.7 };
 export const PLATE_KICK = { push: 320, stun: 0.5, show: 0.8 };
 export const GUM = { slow: 2.5, peace: 1.6 };
 
-type MarkK = 'dazzle' | 'slime' | 'snare' | 'blow';
-export interface OrganFx { k: 'flare' | 'plate' | 'blow' | 'slime'; x: number; y: number; t: number; max: number; a: number; r: number }
-export interface Organs { has: Set<PartKey>; fx: OrganFx[]; marks: { n: Npc; k: MarkK; t: number; m: number }[]; snare: { n: Npc; t: number; pull: boolean } | null; flareCool: number; snareCool: number; blowCool: number; used: Partial<Record<PartKey, number>> }
-export const newOrgans = (): Organs => ({ has: new Set(), fx: [], marks: [], snare: null, flareCool: 0, snareCool: 0, blowCool: 0, used: {} });
+type MarkK = 'dazzle' | 'slime' | 'snare' | 'blow' | 'net';
+export interface OrganFx { k: 'flare' | 'plate' | 'blow' | 'slime' | 'dust'; x: number; y: number; t: number; max: number; a: number; r: number }
+export interface Organs { has: Set<PartKey>; fx: OrganFx[]; marks: { n: Npc; k: MarkK; t: number; m: number }[]; snare: { n: Npc; t: number; pull: boolean } | null; flareCool: number; snareCool: number; blowCool: number; used: Partial<Record<PartKey, number>>; /** round 143 */ lureCool: number; netCool: number; buryT: number; buried: boolean; decoys: Decoy[]; shots: { x: number; y: number; n: Npc; t: number }[] }
+export const newOrgans = (): Organs => ({ has: new Set(), fx: [], marks: [], snare: null, flareCool: 0, snareCool: 0, blowCool: 0, used: {}, lureCool: 0, netCool: 0, buryT: 0, buried: false, decoys: [], shots: [] });
 const { hypot, atan2, cos, sin, max, min, PI } = Math, /* round 143: read live, for a run's seed (seed.ts) */ random = () => Math.random();
 const free = (n: Npc) => n.hp > 0 && !n.frozen && !n.puppet && n.b.life !== 'fixed';
 const threat = (n: Npc) => !!n.b.hunts || n.state === 'hunt' || n.state === 'coil' || n.state === 'lunge';
@@ -44,6 +45,7 @@ export function organTick(s: Sim, o: Organs, dt: number, has: Set<PartKey>) {
   if (o.snare) { const S = o.snare, n = S.n; S.t -= dt; if (S.t <= 0 || n.hp <= 0) o.snare = null; else { const a = atan2(h.y - n.y, h.x - n.x), d = hypot(h.x - n.x, h.y - n.y);
     if (S.pull) { if (d > me.len * 0.25) { n.vx = cos(a) * SNARE.reel; n.vy = sin(a) * SNARE.reel; } n.stun = max(n.stun, 0.3); }
     else { n.vx = -cos(a) * SNARE.push; n.vy = -sin(a) * SNARE.push; n.slow = max(n.slow, 2); n.peace = max(n.peace, 1); } } }
+  tick143(s, o, dt, has);
 }
 
 /** Your bite landed on n (sim.ts, the mouth loop). */
@@ -89,5 +91,51 @@ export function drawOrgans(c: C2, s: Sim, now: number) {
     if (m.k === 'snare') stars(c, n, now, '#ffb0c4', k);
     if (m.k === 'blow') { const sp = hypot(n.vx, n.vy) || 1; c.fillStyle = 'rgba(255,170,110,.22)'; for (let i = 1; i <= 5; i++) { c.beginPath(); c.arc(n.x - n.vx / sp * i * R * 0.45, n.y - n.vy / sp * i * R * 0.45, R * (0.9 - i * 0.1), 0, 7); c.fill(); } stars(c, n, now, '#ffb27a', k); }
     c.globalAlpha = 1; }
+  draw143(c, s, o, now);
   c.restore();
+}
+
+// ── Round 143: three new parts (data.ts lure, shovel, web), each a move seen in play ───────────────────────────────────────
+/* The 17:31 directions: "flesh out parts that you can have organs and choices around stuff like that to make them interesting and diverse ...
+   speculative biology is fine". Each changes how the animal looks (its own painted part, tools/art/round143.cjs) and how it plays:
+     decoy lure (lure):     the first bite on your back half tears the lure off instead; it wriggles away and the biter chases it; regrows.
+     digging scoop (shovel): by the floor, slow to a stop and you dig in: hunters lose you and you mend; swim off and you burst out.
+     net gland (web):       a sticky net at the nearest animal ahead every few seconds: it crawls for a while. */
+export const LURE = { cool: 20, rear: 0.45, chase: 2.6, fly: 260 };
+export const DIG = { still: 45, take: 0.7, out: 95, mend: 0.25, lose: 700 };
+export const NET = { reach: 320, cone: 0.75, slow: 3, cool: 6 };
+export interface Decoy { x: number; y: number; vx: number; vy: number; t: number; n: Npc }
+/** For drawPart: the player's lure is a bud while it grows back. */
+export const LURE_SHOWN = { gone: false };
+
+/** A bite on the back half, with the lure grown: the lure takes it. True when it did (no harm done). */
+export function organDecoy(s: Sim, o: Organs, biter: Npc, x: number, y: number): boolean {
+  if (!o.has.has('lure') || o.lureCool > 0) return false; const me = s.me, h = me.spine[0]; if (hypot(x - h.x, y - h.y) < me.len * LURE.rear) return false;
+  o.lureCool = LURE.cool; const t = me.spine[me.spine.length - 1], a = atan2(t.y - h.y, t.x - h.x) + (random() - 0.5) * 0.8;
+  o.decoys.push({ x: t.x, y: t.y, vx: cos(a) * LURE.fly, vy: sin(a) * LURE.fly, t: 0, n: biter }); biter.state = 'calm'; biter.peace = max(biter.peace, LURE.chase); use(o, 'lure');
+  s.evs.push({ k: 'note', x: t.x, y: t.y - 34, t: 'a decoy' }); return true;
+}
+function tick143(s: Sim, o: Organs, dt: number, has: Set<PartKey>) {
+  const me = s.me, h = me.spine[0], L = me.len; o.lureCool -= dt; o.netCool -= dt; LURE_SHOWN.gone = o.lureCool > 0;
+  for (const d of o.decoys) { d.t += dt; d.vx = d.vx * (1 - 0.9 * dt) + cos(d.t * 13) * 120 * dt; d.vy = d.vy * (1 - 0.9 * dt) + sin(d.t * 11) * 90 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.t < LURE.chase && d.n.hp > 0) { d.n.state = 'calm'; d.n.tx = d.x; d.n.ty = d.y; d.n.peace = max(d.n.peace, 0.3); } }
+  o.decoys = o.decoys.filter((d) => d.t < LURE.chase + 0.8);
+  /* the scoop */ const floor = min(FLOOR, s.anoxia), low = me.y > floor - L * 0.55 - 30, sp = hypot(me.vx, me.vy);
+  if (!o.buried) { if (has.has('shovel') && low && sp < DIG.still) { o.buryT += dt; if (o.buryT > DIG.take) { o.buried = true; use(o, 'shovel'); o.fx.push({ k: 'dust', x: me.x, y: floor, t: 0, max: 0.9, a: 0, r: L }); s.evs.push({ k: 'note', x: me.x, y: me.y - L * 0.6, t: 'dug in' }); } } else o.buryT = 0; }
+  else if (!has.has('shovel') || sp > DIG.out || !low) { o.buried = false; o.buryT = 0; o.fx.push({ k: 'dust', x: me.x, y: floor, t: 0, max: 0.9, a: 0, r: L * 1.3 }); s.evs.push({ k: 'note', x: me.x, y: me.y - L * 0.6, t: 'burst out' }); }
+  else { me.vx *= 1 - 3 * dt; me.vy *= 1 - 3 * dt; me.hp = min(me.st.hp, me.hp + DIG.mend * dt); for (const n of s.npcs) if (free(n) && !n.apex && threat(n) && hypot(n.x - me.x, n.y - me.y) < DIG.lose) { n.state = 'calm'; n.peace = max(n.peace, 1.2); } }
+  /* the net */ if (has.has('web') && o.netCool <= 0) { let best: Npc | null = null, bd = 1e9;
+    for (const n of s.npcs) { if (!free(n) || n.apex) continue; const d = hypot(n.x - h.x, n.y - h.y); if (d > NET.reach + n.len * 0.3 || d >= bd) continue; const da = abs(atan2(sin(atan2(n.y - h.y, n.x - h.x) - me.a), cos(atan2(n.y - h.y, n.x - h.x) - me.a))); if (da > NET.cone) continue; best = n; bd = d; }
+    if (best) { o.netCool = NET.cool; best.slow = max(best.slow, NET.slow); mark(o, best, 'net', NET.slow); o.shots.push({ x: h.x, y: h.y, n: best, t: 0 }); use(o, 'web'); s.evs.push({ k: 'note', x: best.x, y: best.y - best.len * 0.5, t: 'netted' }); } }
+  for (const q of o.shots) q.t += dt; o.shots = o.shots.filter((q) => q.t < 0.4);
+}
+const abs = Math.abs;
+function web(c: C2, x: number, y: number, R: number, a: number, alpha: number) { c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha *= alpha; c.strokeStyle = 'rgba(235,245,220,.85)'; c.lineWidth = 2;
+  for (let i = 0; i < 8; i++) { const b = i * PI / 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(cos(b) * R, sin(b) * R); c.stroke(); } for (const k of [0.35, 0.65, 0.95]) { c.beginPath(); for (let i = 0; i <= 8; i++) { const b = i * PI / 4, r = R * k * (0.92 + 0.08 * sin(i * 3)); if (i) c.lineTo(cos(b) * r, sin(b) * r); else c.moveTo(r, 0); } c.stroke(); } c.restore(); }
+function draw143(c: C2, s: Sim, o: Organs, now: number) {
+  const me = s.me, L = me.len, lure = pic('p_lure_0'), mound = pic('x_heave');
+  for (const d of o.decoys) { const k = min(1, (LURE.chase + 0.8 - d.t) / 0.8), w = L * 0.16; c.save(); c.globalAlpha = k; c.translate(d.x, d.y); c.rotate(sin(d.t * 14) * 0.6); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(0, 0, 1, 0, 0, w * 1.6); g.addColorStop(0, 'rgba(255,230,150,.7)'); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, w * 1.6, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; if (lure) c.drawImage(lure, -w / 2, -w * 0.55, w, w * 1.1); c.restore(); }
+  for (const q of o.shots) { const n = q.n, k = min(1, q.t / 0.25), x = q.x + (n.x - q.x) * k, y = q.y + (n.y - q.y) * k; c.strokeStyle = 'rgba(235,245,220,.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x, q.y); c.quadraticCurveTo((q.x + x) / 2, (q.y + y) / 2 - 30, x, y); c.stroke(); if (k < 1) web(c, x, y, 14 + 20 * k, q.t * 6, 1); }
+  for (const m of o.marks) if (m.k === 'net') web(c, m.n.x, m.n.y, max(26, m.n.len * 0.5), m.n.a, min(1, m.t / 0.4));
+  for (const f of o.fx) if (f.k === 'dust') { const k = f.t / f.max; c.fillStyle = `rgba(185,150,100,${0.55 * (1 - k)})`; for (let i = 0; i < 9; i++) { const a = PI + (i / 8) * PI, r = f.r * (0.3 + 0.7 * k); c.beginPath(); c.arc(f.x + cos(a) * r, f.y - 20 + sin(a) * r * 0.5, 8 + 14 * k, 0, 7); c.fill(); } }
+  if (o.buried && mound) { const floor = min(FLOOR, s.anoxia), w = L * 1.35, hh = w * mound.naturalHeight / mound.naturalWidth * 1.1, k = min(1, o.buryT); c.drawImage(mound, me.x - w / 2, floor - 14 - hh * k, w, hh * k + 14); }
 }

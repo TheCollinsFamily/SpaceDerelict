@@ -299,6 +299,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "+ # sockets , a body segment, * dna": {
+  "say": "+ 2 sockets , a body segment, * DNA",
+  "from": "pattern",
+  "spoken": "You get two more sockets, a body segment, and some DNA."
+ },
  "+* from this line": {
   "say": "+* from this line",
   "from": "pattern",
@@ -4374,10 +4379,10 @@
   "from": "src",
   "spoken": "Make it smaller first."
  },
- "make something else smaller, or add a body segment": {
-  "say": "Make something else smaller, or add a body segment.",
+ "make something else smaller, or press \"+ # sockets\" at the top to add a body segment": {
+  "say": "Make something else smaller, or press \"+ 2 sockets\" at the top to add a body segment.",
   "from": "src",
-  "spoken": "Make something else smaller, or add a body segment."
+  "spoken": "Make something else smaller, or press \"+ 2 sockets\" at the top to add a body segment."
  },
  "many bacteria throw out a hair, grip, and pull it back in, so that they jerk along a surface": {
   "say": "Many bacteria throw out a hair, grip, and pull it back in, so that they jerk along a surface.",
@@ -4704,10 +4709,10 @@
   "from": "src",
   "spoken": "No fossil this big has been found."
  },
- "no free socket for it": {
-  "say": "No free socket for it.",
+ "no free socket for it. \"+ # sockets\" at the top adds a body segment": {
+  "say": "No free socket for it. \"+ 2 sockets\" at the top adds a body segment.",
   "from": "src",
-  "spoken": "No free socket for it."
+  "spoken": "No free socket for it. \"+ 2 sockets\" at the top adds a body segment."
  },
  "no free socket left *": {
   "say": "No free socket left *.",

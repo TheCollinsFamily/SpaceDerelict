@@ -1,7 +1,7 @@
 /** Evolution: Cambrian Explosion: everything drawn on a canvas. Every animal is a painted picture cut into strips and laid along its spine, so it bends as it turns. Your own body is one painted skin laid the same way, with the parts on it. */
 import { encounterCards, encounterLine, Sightings } from './encounters';
 import { guards } from './war';
-import { drawOrgans } from './organs';
+import { drawOrgans, LURE_SHOWN } from './organs';
 import { drawLurk } from './lurk';
 import { ANIMS, Beast, BEAST, KIN, LAST, PART, PART_RATIO, STARTS, PartKey, Placed, RATIO, SCALE, SITES, TIERS } from './data';
 import { COAT, FORMS, formsOf, limbOf, Mark, PAINTS, SKIN, SKINS, TRIMS } from './forms';
@@ -435,6 +435,10 @@ export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: numb
       if (!rim) { c.rotate(q.rot); if (q.side < 0) c.scale(1, -1); } const h = u * 0.15, w = h / PART_RATIO.flap;
       for (let i = -2; i <= 2; i++) { c.save(); foot(i * u * 0.058, -h * 0.07); if (rim && q.side < 0) { c.translate(0, h * 0.07); c.scale(1, -1); c.translate(0, -h * 0.07); } c.rotate(0.3 + 0.42 * sin(ph * 1.6 - i * 0.8)); im('p_flap', -w * 0.5, 0, w, h, 0.65); c.restore(); } break; }
     case 'siphon': { c.rotate(q.rot + 0.4); const w = u * 0.16, h = w * PART_RATIO.siphon * 0.72 * ((p.dash ?? 0) > 0 ? 1.25 : 1 + 0.04 * sin(ph)); im('p_siphon', -w * 0.88, -h / 2, w, h, 0.6); break; }
+    /* round 143: the three new parts; the lure shrinks to a bud while it grows back (organs.ts LURE_SHOWN) */
+    case 'lure': { if (!rim) c.rotate(q.rot); if (L && LURE_SHOWN.gone) { c.globalAlpha *= 0.4; c.scale(0.45, 0.45); } stand(u * 0.2, 0.05, 0.4); break; }
+    case 'shovel': { if (!rim) c.rotate(q.rot); stand(u * 0.24, 0.35, 0.5); break; }
+    case 'web': { if (!rim) c.rotate(q.rot); stand(u * 0.2, 0.35, 0.5); break; }
     case 'slime': { if (!rim) c.rotate(q.rot); c.scale(1, 1 + 0.05 * sin(ph * 0.5)); if (stand(u * 0.22, 0.4, 0.45, 0.93)) break; for (let i = 0; i < 6; i++) { const x = (i - 2.5) * u * 0.028, r = u * (0.015 + 0.007 * ((i * 5) % 3)), d = u * 0.012 * (1 + sin(ph * 0.5 + i * 1.7)); const gr = c.createRadialGradient(x - r * 0.3, -r * 0.5, r * 0.1, x, 0, r * 1.5); gr.addColorStop(0, 'rgba(250,255,240,.95)'); gr.addColorStop(0.4, 'rgba(196,222,180,.75)'); gr.addColorStop(1, 'rgba(120,150,110,.35)'); c.fillStyle = gr; c.strokeStyle = 'rgba(40,60,40,.45)'; c.lineWidth = u * 0.003; c.beginPath(); c.ellipse(x, -r * 0.2 + d * 0.3, r, r * 1.1 + d, 0, 0, 7); c.fill(); c.stroke(); } break; }
     case 'pigment': { if (!rim) c.rotate(q.rot); if (stand(u * 0.24, F === 2 ? 0.35 : 0.8, 0.5)) break; for (let j = 0; j < 2; j++) for (let i = 0; i < 6 - j; i++) { const x = (i - 2.5 + j * 0.5) * u * 0.033, y = u * (0.012 + j * 0.026); c.fillStyle = `hsl(${(ph * 24 + i * 34 + j * 60) % 360},62%,58%)`; c.strokeStyle = 'rgba(20,12,30,.6)'; c.lineWidth = u * 0.003; c.beginPath(); c.ellipse(x, y, u * 0.018, u * 0.015, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(x - u * 0.005, y - u * 0.005, u * 0.006, u * 0.004, 0, 0, 7); c.fill(); } break; }
     case 'gut': { const w = u * 0.12; c.globalAlpha *= 0.82; c.rotate(q.rot + 0.2); const k = 1 + 0.03 * sin(ph * 0.4); im('p_gut', -w / 2 * k, -w * PART_RATIO.gut / 2 * k, w * k, w * PART_RATIO.gut * k, 0.75, '#d9a060'); break; }

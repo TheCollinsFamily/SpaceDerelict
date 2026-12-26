@@ -10,3 +10,10 @@ exports.FLOOR = [
   ['x_snapcrown', '1:1', `The head of an imagined sea-floor hunter, seen from the side, facing UP: a fleshy rounded bulb the size of a fist at the bottom centre of the picture, crowned with nine long curved arms that fan upward and outward like a grasping hand half open, each arm ringed with small bands and ending in a sharp hooked claw curling inward. Coral pink and warm ochre with darker maroon bands, the hook tips translucent ivory. No stalk below the bulb. ${STYLE}`],
   ['x_heave', '16:9', `A wide low mound of golden ochre sea-floor sand and grey-brown mud bulging up from the flat ground, seen from the side, about four times as wide as it is tall, cracking open at its crest with a dark jagged split, sand grains and small pebbles sliding down its sides, a few tiny puffs of silt lifting from the cracks. Painted like a sunlit Cambrian sea floor. ${STYLE}`],
 ];
+/** Round 143 (the 17:31 directions: "flesh out parts that you can have organs and choices around ... speculative biology is fine"): three new
+ *  parts for the Cambrian editor, each with a move seen in play (src/organs.ts). Drawn as every part is (pale, tinted later): p_<key>_0. */
+exports.PARTS = [
+  ['lure_0', 'a decoy lure: a thin flexible stalk rising from the skin, ending in a plump round glowing bulb with two dark false-eye spots on it and a frilly fringe, like the lure of an anglerfish, seen from the side'],
+  ['shovel_0', 'a digging scoop: a broad curved shovel-shaped plate of hard shell with a serrated front edge and three blunt digging claws, like the front of a mole cricket, seen from the side'],
+  ['web_0', 'a net gland: a fat round gland with a short nozzle at its tip, ringed with muscle, a strand of sticky silky thread coiled out of the nozzle, like the slime papilla of a velvet worm, seen from the side'],
+];
