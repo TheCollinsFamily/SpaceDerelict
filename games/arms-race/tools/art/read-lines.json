@@ -199,8 +199,8 @@
   "from": "pattern",
   "spoken": ""
  },
- "* of * sockets used": {
-  "say": "* of * sockets used",
+ "* of * sockets used*": {
+  "say": "* of * sockets used*",
   "from": "pattern",
   "spoken": ""
  },
@@ -314,6 +314,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ ", a body segment adds #": {
+  "say": ", a body segment adds 2",
+  "from": "src",
+  "spoken": ", a body segment adds 2"
+ },
  ", about your size": {
   "say": ", about your size",
   "from": "src",
@@ -414,6 +419,11 @@
   "from": "src",
   "spoken": "A cell full of them: even more."
  },
+ "a cell holed by a sucker or a drill now floods more slowly, and loses less": {
+  "say": "A cell holed by a sucker or a drill now floods more slowly, and loses less.",
+  "from": "src",
+  "spoken": "A cell holed by a sucker or a drill now floods more slowly, and loses less."
+ },
  "a cell of your own kind glows nearby": {
   "say": "A cell of your own kind glows nearby.",
   "from": "src",
@@ -453,6 +463,11 @@
   "say": "A cell wall is a hard coat a cell builds outside its skin, so bites hurt it less.",
   "from": "src",
   "spoken": "A cell wall is a hard coat a cell builds outside its skin, so bites hurt it less."
+ },
+ "a cell wall, level #": {
+  "say": "A cell wall, level 2.",
+  "from": "walk#",
+  "spoken": "A cell wall."
  },
  "a cell wall": {
   "say": "A cell wall",
@@ -495,7 +510,7 @@
   "spoken": "A coiling thread becomes tentacles, on your first animal."
  },
  "a coiling thread used # times a long thread uncoils from your front, catches the nearest small food and reels it in to you; every bit it lands mends you a little": {
-  "say": "A coiling thread used 34 times A long thread uncoils from your front, catches the nearest small food and reels it in to you; every bit it lands mends you a little.",
+  "say": "A coiling thread used 116 times A long thread uncoils from your front, catches the nearest small food and reels it in to you; every bit it lands mends you a little.",
   "from": "walk#",
   "spoken": "A coiling thread. A long thread uncoils from your front, catches the nearest small food and reels it in to you. Every bit it lands mends you a little."
  },
@@ -518,6 +533,11 @@
   "say": "A contractile vacuole fills and empties every few seconds, so the cell does not burst.",
   "from": "src",
   "spoken": "A contractile vacuole fills and empties every few seconds, so the cell does not burst."
+ },
+ "a contractile vacuole: a star of fine canals that gathers the water seeping into the cell and squirts it out, again and again": {
+  "say": "A contractile vacuole: a star of fine canals that gathers the water seeping into the cell and squirts it out, again and again.",
+  "from": "src",
+  "spoken": "A contractile vacuole: a star of fine canals that gathers the water seeping into the cell and squirts it out, again and again."
  },
  "a copying ribozyme": {
   "say": "A copying ribozyme",
@@ -904,11 +924,6 @@
   "from": "src",
   "spoken": "A second pump"
  },
- "a segment adds #": {
-  "say": "A segment adds 2.",
-  "from": "src",
-  "spoken": "A segment adds 2."
- },
  "a segmented worm rowing on bundles of golden hairs": {
   "say": "A segmented worm rowing on bundles of golden hairs.",
   "from": "walk",
@@ -1019,6 +1034,16 @@
   "from": "src",
   "spoken": "A stack of flat membrane sacs, named after Camillo Golgi, who saw it in 1898."
  },
+ "a star of little canals gathers it and squirts it out again: a contractile vacuole": {
+  "say": "A star of little canals gathers it and squirts it out again: a contractile vacuole.",
+  "from": "src",
+  "spoken": "A star of little canals gathers it and squirts it out again: a contractile vacuole."
+ },
+ "a star of little canals that fills with the water leaking into the cell and squirts it out through the skin, every few seconds, so the cell does not swell and burst": {
+  "say": "A star of little canals that fills with the water leaking into the cell and squirts it out through the skin, every few seconds, so the cell does not swell and burst.",
+  "from": "src",
+  "spoken": "A star of little canals that fills with the water leaking into the cell and squirts it out through the skin, every few seconds, so the cell does not swell and burst."
+ },
  "a star of tubes through the cell: you turn faster still, and split sooner under a hunter": {
   "say": "A star of tubes through the cell: you turn faster still, and split sooner under a hunter.",
   "from": "src",
@@ -1028,6 +1053,11 @@
   "say": "A strand of RNA that copies RNA has been made in the lab, though none copies itself whole yet.",
   "from": "src",
   "spoken": "A strand of RNA that copies RNA has been made in the lab, though none copies itself whole yet."
+ },
+ "a suctorian or a vampire amoeba drains you a fifth less": {
+  "say": "A suctorian or a vampire amoeba drains you a fifth less.",
+  "from": "src",
+  "spoken": "A suctorian or a vampire amoeba drains you a fifth less."
  },
  "a sudden dash shakes them off": {
   "say": "A sudden dash shakes them off.",
@@ -1178,6 +1208,11 @@
   "say": "A whip or cilia, not both.",
   "from": "src",
   "spoken": "A whip or cilia, not both."
+ },
+ "a whip, level #": {
+  "say": "A whip, level 2.",
+  "from": "walk#",
+  "spoken": "A whip."
  },
  "a whip": {
   "say": "A whip.",
@@ -1344,6 +1379,11 @@
   "from": "src",
   "spoken": "An eyespot or taste, not both."
  },
+ "an eyespot, level #": {
+  "say": "An eyespot, level 2.",
+  "from": "walk#",
+  "spoken": "An eyespot."
+ },
  "an eyespot": {
   "say": "An eyespot",
   "from": "src",
@@ -1435,7 +1475,7 @@
   "spoken": "Another segment costs more DNA."
  },
  "armoured cell, in shallow water, #:#": {
-  "say": "Armoured cell, in Shallow water, 2:40.",
+  "say": "Armoured cell, in Shallow water, 2:26.",
   "from": "walk#",
   "spoken": "An armoured cell, in shallow water."
  },
@@ -1909,6 +1949,11 @@
   "from": "walk",
   "spoken": "Centrioles III."
  },
+ "centrioles, level #": {
+  "say": "Centrioles, level 2.",
+  "from": "walk#",
+  "spoken": "Centrioles."
+ },
  "centrioles": {
   "say": "Centrioles",
   "from": "src",
@@ -1923,6 +1968,11 @@
   "say": "Chloroplasts catch sunlight and turn it into food.",
   "from": "src",
   "spoken": "Chloroplasts catch sunlight and turn it into food."
+ },
+ "chloroplasts, level #": {
+  "say": "Chloroplasts, level 2.",
+  "from": "walk#",
+  "spoken": "Chloroplasts."
  },
  "chloroplasts": {
   "say": "Chloroplasts",
@@ -2029,11 +2079,6 @@
   "from": "pattern",
   "spoken": "These animals are the closest to opening."
  },
- "closest to opening": {
-  "say": "Closest to opening",
-  "from": "src",
-  "spoken": "Closest to opening"
- },
  "coleps bites do half": {
   "say": "Coleps bites do half.",
   "from": "src",
@@ -2063,6 +2108,11 @@
   "say": "Continue: *, * * left",
   "from": "pattern",
   "spoken": ""
+ },
+ "contractile vacuole": {
+  "say": "Contractile vacuole",
+  "from": "src",
+  "spoken": "Contractile vacuole"
  },
  "copying a double strand needs that rhythm: apart, copy, apart again": {
   "say": "Copying a double strand needs that rhythm: apart, copy, apart again.",
@@ -2248,6 +2298,11 @@
   "say": "Drag it off to get its DNA back.",
   "from": "src",
   "spoken": "Drag it off to get its DNA back."
+ },
+ "drained less by suckers and drills": {
+  "say": "Drained less by suckers and drills",
+  "from": "src",
+  "spoken": "Drained less by suckers and drills"
  },
  "drawn upside down for fourteen years, and back to front for longer": {
   "say": "Drawn upside down for fourteen years, and back to front for longer.",
@@ -2469,6 +2524,11 @@
   "from": "walk",
   "spoken": "Endoplasmic reticulum II."
  },
+ "endoplasmic reticulum, level #": {
+  "say": "Endoplasmic reticulum, level 2.",
+  "from": "walk#",
+  "spoken": "Endoplasmic reticulum."
+ },
  "endoplasmic reticulum": {
   "say": "Endoplasmic reticulum",
   "from": "src",
@@ -2658,6 +2718,11 @@
   "say": "False feet or a cell wall, not both.",
   "from": "src",
   "spoken": "False feet or a cell wall, not both."
+ },
+ "false feet, level #": {
+  "say": "False feet, level 2.",
+  "from": "walk#",
+  "spoken": "False feet."
  },
  "false feet": {
   "say": "False feet",
@@ -3089,6 +3154,11 @@
   "from": "walk",
   "spoken": "Golgi body II."
  },
+ "golgi body, level #": {
+  "say": "Golgi body, level 2.",
+  "from": "walk#",
+  "spoken": "Golgi body."
+ },
  "golgi body": {
   "say": "Golgi body",
   "from": "src",
@@ -3224,6 +3294,11 @@
   "from": "src",
   "spoken": "Hold on while it breaks down: a huge meal."
  },
+ "holed, the cell is flooding with water": {
+  "say": "Holed, the cell is flooding with water.",
+  "from": "src",
+  "spoken": "Holed, the cell is flooding with water."
+ },
  "how cells divide": {
   "say": "how cells divide",
   "from": "src",
@@ -3250,7 +3325,7 @@
   "spoken": "Hundreds of basal bodies under your skin: room for cilia."
  },
  "hunter cell, in shallow water, #:#": {
-  "say": "Hunter cell, in Shallow water, 3:08.",
+  "say": "Hunter cell, in Shallow water, 2:50.",
   "from": "walk#",
   "spoken": "A hunter cell, in shallow water."
  },
@@ -4100,7 +4175,7 @@
   "spoken": "Light bags. Dash, and you flash blue: every hunter near you is blinded for three seconds."
  },
  "light bags used # times dash and you flash blue: every hunter near you is blinded for three seconds": {
-  "say": "Light bags used 11 times Dash and you flash blue: every hunter near you is blinded for three seconds.",
+  "say": "Light bags used 10 times Dash and you flash blue: every hunter near you is blinded for three seconds.",
   "from": "walk#",
   "spoken": "Light bags. Dash and you flash blue, and every hunter near you is blinded for three seconds."
  },
@@ -4289,6 +4364,11 @@
   "from": "walk",
   "spoken": "Mitochondria III."
  },
+ "mitochondria, level #": {
+  "say": "Mitochondria, level 2.",
+  "from": "walk#",
+  "spoken": "Mitochondria."
+ },
  "mitochondria": {
   "say": "Mitochondria",
   "from": "src",
@@ -4323,11 +4403,6 @@
   "say": "More of them: you mend by yourself, slowly.",
   "from": "src",
   "spoken": "More of them: you mend by yourself, slowly."
- },
- "more segments in the next sea": {
-  "say": "More segments in the next sea.",
-  "from": "src",
-  "spoken": "More segments in the next sea."
  },
  "more taste receptors": {
   "say": "More taste receptors",
@@ -4779,6 +4854,11 @@
   "from": "walk",
   "spoken": "Nucleus III."
  },
+ "nucleus, level #": {
+  "say": "Nucleus, level 2.",
+  "from": "walk#",
+  "spoken": "The nucleus."
+ },
  "nucleus": {
   "say": "Nucleus",
   "from": "src",
@@ -5080,7 +5160,7 @@
   "spoken": "Pikaia."
  },
  "plain cell, in shallow water, #:#": {
-  "say": "Plain cell, in Shallow water, 2:46.",
+  "say": "Plain cell, in Shallow water, 2:39.",
   "from": "walk#",
   "spoken": "A plain cell, in shallow water."
  },
@@ -5128,6 +5208,11 @@
   "say": "Polykrikos, a single cell, fires coiled harpoons much like a jellyfish's stinging cells.",
   "from": "src",
   "spoken": "Polykrikos, a single cell, fires coiled harpoons much like a jellyfish's stinging cells."
+ },
+ "pond water is less salty than the inside of a cell, so water seeps in all the time": {
+  "say": "Pond water is less salty than the inside of a cell, so water seeps in all the time.",
+  "from": "src",
+  "spoken": "Pond water is less salty than the inside of a cell, so water seeps in all the time."
  },
  "pools on volcanic land dry out and fill again": {
   "say": "Pools on volcanic land dry out and fill again.",
@@ -5278,6 +5363,11 @@
   "say": "Ribosomes read the genes and build proteins: they are the cell's builders and its repair crew.",
   "from": "src",
   "spoken": "Ribosomes read the genes and build proteins: they are the cell's builders and its repair crew."
+ },
+ "ribosomes, level #": {
+  "say": "Ribosomes, level 2.",
+  "from": "walk#",
+  "spoken": "Ribosomes."
  },
  "ribosomes": {
   "say": "Ribosomes",
@@ -5480,7 +5570,7 @@
   "spoken": "Slime sacs. Dash and a cloud of slime bursts out round you. Anything caught in it is slowed to a crawl and cannot bite."
  },
  "slime sacs used # times dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite": {
-  "say": "Slime sacs used 2 times Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite.",
+  "say": "Slime sacs used 11 times Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite.",
   "from": "walk#",
   "spoken": "Slime sacs. Dash and a cloud of slime bursts out round you. Anything caught in it is slowed to a crawl and cannot bite."
  },
@@ -5538,11 +5628,6 @@
   "say": "So which came first?",
   "from": "src",
   "spoken": "So which came first?"
- },
- "sockets free: * of *": {
-  "say": "Sockets free: * of *.",
-  "from": "pattern",
-  "spoken": ""
  },
  "soft and free to change shape: your line becomes hunters and burrowers": {
   "say": "Soft and free to change shape: your line becomes hunters and burrowers.",
@@ -5804,6 +5889,11 @@
   "from": "walk",
   "spoken": "Sticky rays III."
  },
+ "sticky rays, level #": {
+  "say": "Sticky rays, level 2.",
+  "from": "walk#",
+  "spoken": "Sticky rays."
+ },
  "sticky rays": {
   "say": "Sticky rays",
   "from": "src",
@@ -5828,6 +5918,11 @@
   "say": "Stop a bite, stun the biter",
   "from": "src",
   "spoken": "Stop a bite, stun the biter"
+ },
+ "stop them and the cell swells up and bursts": {
+  "say": "Stop them and the cell swells up and bursts.",
+  "from": "src",
+  "spoken": "Stop them and the cell swells up and bursts."
  },
  "straight out the other side": {
   "say": "Straight out the other side",
@@ -5915,7 +6010,7 @@
   "spoken": "swan cells"
  },
  "swift cell, in shallow water, #:#": {
-  "say": "Swift cell, in Shallow water, 3:51.",
+  "say": "Swift cell, in Shallow water, 3:44.",
   "from": "walk#",
   "spoken": "A swift cell, in shallow water."
  },
@@ -6223,6 +6318,11 @@
   "say": "the cell finds it the first time it is too full to eat",
   "from": "src",
   "spoken": "the cell finds it the first time it is too full to eat"
+ },
+ "the cell finds it the first time something sucks on it or drills into it": {
+  "say": "the cell finds it the first time something sucks on it or drills into it",
+  "from": "src",
+  "spoken": "the cell finds it the first time something sucks on it or drills into it"
  },
  "the cell finds them after it eats three fat droplets": {
   "say": "the cell finds them after it eats three fat droplets",
@@ -6943,6 +7043,16 @@
   "say": "They drag: you swim a little slower.",
   "from": "src",
   "spoken": "They drag: you swim a little slower."
+ },
+ "they drain you a third less": {
+  "say": "They drain you a third less.",
+  "from": "src",
+  "spoken": "They drain you a third less."
+ },
+ "they drain you half as much": {
+  "say": "They drain you half as much.",
+  "from": "src",
+  "spoken": "They drain you half as much."
  },
  "they had come a long way from the garden": {
   "say": "They had come a long way from the garden.",

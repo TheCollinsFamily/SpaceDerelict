@@ -574,7 +574,7 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #g-new .mline.near { grid-template-columns: 150px 1fr; background: rgba(120, 170, 190, .1); border-color: rgba(150, 200, 215, .4); } #g-new .mline.near small { color: #9fd3e0; }
 #g-new .mline.near canvas { width: 150px; height: 72px; } #g-new .mline.near .cnt { font: inherit; font-weight: 700; color: #f3e6c4; } #g-new .mline.near .add { font-style: normal; color: #cfe89a; font-weight: 600; }
 /* Dec 26 2026: the sea's gift, kept or taken off (editor.ts gift) */
-#ed-gift { margin: 6px 0 0; padding: 8px 12px; border: 1px solid rgba(255, 214, 120, .55); border-radius: 10px; background: rgba(60, 44, 14, .55); max-width: 640px; }
+#ed-head { z-index: 3; } #ed-gift { pointer-events: auto; position: relative; margin: 6px auto 0; padding: 8px 12px; border: 1px solid rgba(255, 214, 120, .55); border-radius: 10px; background: rgba(60, 44, 14, .55); max-width: 640px; }
 #ed-gift p { margin: 0 0 6px; font-size: 14px; line-height: 1.35; }
 #ed-gift .row { display: flex; gap: 8px; }
 #ed-gift button { padding: 5px 14px; border-radius: 8px; border: 1px solid rgba(255, 230, 170, .6); background: rgba(255, 255, 255, .06); color: inherit; font: inherit; cursor: pointer; }

@@ -1,0 +1,45 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 141: the Cambrian as its own game, the five organs, Collins's notes from playing</title><link rel="icon" href="data:,">
+<style>body{font:15px/1.45 system-ui,sans-serif;background:#10161c;color:#e8e2d4;margin:0 auto;padding:18px 24px}h1{font-size:22px}h2{font-size:18px;border-top:1px solid #334;padding-top:12px;margin-top:26px}h3{margin-top:1.4em}.note{color:#b8b0a0;font-size:13px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:.4em 0 1.6em}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:.4em 0 1.6em}figure{margin:0}img{width:100%;display:block;border:1px solid #2a3a44}figcaption{margin-bottom:5px}figcaption b{color:#ffe3a0}ul{padding-left:1.2em}li{margin:.25em 0}</style></head><body>
+<h1>Round 141 (Dec 26 2026): the Cambrian as its own game, the five organs, Collins's notes from playing</h1>
+<p class="note">Frames from real-time play in the browser at tablet size (1024 by 768), muted, looked at by AI readers; no person has judged these yet. "Before" is the build at commit a5b04305 (round 140), started the same way. Sound was not heard here.</p>
+
+<h2>A new player starts the Cambrian from the main menu</h2>
+<p>The Cambrian started from the menu with no cell run and no save, played by a simple pilot steering the real mouse. On both builds the line was run out at about 1.5 minutes to reach the end card. The old build's pilot is plainer (that build has no game pilot), so its run went less far.</p>
+<h3>The start</h3><div class="two"><figure><figcaption><b>Before</b>: choose your first animal</figcaption><img src="before/start.jpg"></figure><figure><figcaption><b>Now</b>: the same screen (unchanged this round)</figcaption><img src="now/start.jpg"></figure></div>
+<h3>Mid-fight</h3><div class="two"><figure><figcaption><b>Before</b>: sea 1, six animals within reach</figcaption><img src="before/fight.jpg"></figure><figure><figcaption><b>Now</b>: sea 1, nine within reach, a meal being eaten</figcaption><img src="now/fight.jpg"></figure></div>
+<h3>The end card</h3><div class="two"><figure><figcaption><b>Before</b>: the line, its numbers, and nothing about what comes next</figcaption><img src="before/endcard.jpg"></figure><figure><figcaption><b>Now</b>: what this line opened, and the three shut animals closest to opening, each with how far along it is and how much this line added</figcaption><img src="now/endcard.jpg"></figure></div>
+
+<h2>The five organs a cell run carries in, each doing its move</h2>
+<p>Each worn by the first animal in the real game, set up so the move happens (a hunter closing in, a small animal ahead, a bite), and the frame taken the moment the game shows it. These organs had no move before this round.</p>
+<div class="three">
+<figure><figcaption><b>Lantern organ</b>: a hunter closes in and the lantern flares; it is dazzled and turns away</figcaption><img src="now/organ-glow.jpg"></figure>
+<figure><figcaption><b>Slime glands</b>: whatever bites you is gummed (green) and slowed. The same bite killed this animal, hence the banner</figcaption><img src="now/organ-slime.jpg"></figure>
+<figure><figcaption><b>Tentacles</b>: one shoots out and snares a small animal, reeling it to your mouth</figcaption><img src="now/organ-tentacle.jpg"></figure>
+<figure><figcaption><b>Sclerite plate</b>: a bite on the plate cracks a chip off it in a white burst and throws the biter back</figcaption><img src="now/organ-plate.jpg"></figure>
+<figure><figcaption><b>Striking muscle</b>: your next bite lands as a blow that knocks the animal flying</figcaption><img src="now/organ-muscle.jpg"></figure>
+</div>
+
+<h2>Collins's notes from playing the Cambrian</h2>
+<ul>
+<li><b>"The randomly evolved parts were confusing and could not be removed ... the player should at least have choice."</b> What the sea grows on the line now waits in the editor, named, with what it does. It says it uses no socket, and one click keeps it or takes it off (below).</li>
+<li><b>"I could change my mouth and not others like old eye spots and cilia."</b> A part could be grabbed only at its socket, not where it is drawn. A whip tail or a fringe is drawn well away from its socket, so it looked fixed. A part is now caught along what is drawn of it. Checked in the editor: right-click on the eyespot takes it off (5 sockets used, then 4); the hooks are caught across the head; the whip tail is caught over most of its length.</li>
+<li><b>"How do we expand the body or get more [sockets]?"</b> The socket count now says "a body segment adds 2" until segments are full.</li>
+<li><b>Floating new parts by the big animals</b>, three times in four. The eyespot (5 DNA, the cheapest sense) or an antenna points to them with a gold arrow at the screen's edge.</li>
+<li><b>More things that happen</b>: a new happening, a moult. The biggest animal near you sheds its skin: for 18 s it is soft and slow (a giant's bites go in like a small thing's), with a pale shimmer along it, and the old skin drifts off with a new part in it.</li>
+<li><b>The species card cut off</b>: the portrait film is now drawn at its box's shape. Collins's screenshot path was not on this computer, so the fix was checked on the card's own sizes.</li>
+</ul>
+<div class="two"><figure><figcaption><b>Now</b>: the sea's gift, at the first change</figcaption><img src="now/gift.jpg"></figure><div></div></div>
+
+<h2>The cell stage, from Collins's notes</h2>
+<ul>
+<li><b>Documentary register.</b> 51 narrator lines rewritten: never "you should", always what the cell does. Lines about what swims near now wait in their own slot and never push the story's own line out (that was the startup clash).</li>
+<li><b>Getting inside and eating "never works"</b>: the latch needed 0.4 s nearly still at a swimming Paramecium's mouth, and in play it never caught. It now catches on touch. Big hunters can be got into from behind and fight to throw you out (high risk, high reward). This is also why <b>cilia</b> were never reached: their genes come from Paramecia.</li>
+<li><b>Organelles found, not given</b>: only the nucleus and ribosomes are innate. Every other organelle is found by what it is for: ER the first time the cell is hurt, peroxisomes after three fats, centrioles in a Paramecium, Golgi when too full, lysosomes when a meal is dissolved from inside, and the new contractile vacuole the first time something holes the cell. The narrator tells each as it is found.</li>
+<li><b>Didinium explained</b> at first sight: a barrel with a snout that shoots poison darts and swallows a Paramecium bigger than itself. Its crown of teeth is now on the Didinium only (it was on every hunter, including the long-necked swan cell).</li>
+<li><b>New threats on the mat</b>: a suctorian rooted on a stalk, whose knobbed tentacles haul a cell in and suck it, and a vampire amoeba (Vampyrella) that rises from under the mat, clamps on and drills. Two hard dashes tear free of either, and then it is soft to bite.</li>
+</ul>
+<div class="two"><figure><figcaption><b>Now</b>: the suctorian has hold (red tips) and has hauled the cell to its body</figcaption><img src="now/suctorian.jpg"></figure><figure><figcaption><b>Now</b>: the vampire amoeba risen and clamped on, drilling, with its line</figcaption><img src="now/vampire.jpg"></figure></div>
+
+<h2>Slime sacs' 0 of 10 in round 140</h2>
+<p>Noise, not a bug: 30 more runs saved 4 of 30 careless and 3 of 30 middling. Only the drawing and its save counter had changed.</p>
+</body></html>

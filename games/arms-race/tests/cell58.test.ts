@@ -11,7 +11,7 @@ test('every organelle has a true job, three levels that say what they do, scienc
 });
 
 test('organelles are built from building stuff, in order, can be taken back, and do what they say', () => {
-  const d = new Deep(1); d.mat = 0; assert.ok(!d.can('er').ok); assert.match(d.can('er').why, /building stuff/);
+  const d = new Deep(1); /* Dec 26 2026: organelles are found before they are built (cell141); here, all found */ for (const o of ['er', 'golgi', 'lyso', 'perox', 'centri', 'cv'] as const) d.found.add(o); d.mat = 0; assert.ok(!d.can('er').ok); assert.match(d.can('er').why, /building stuff/);
   d.mat = 40; assert.ok(!d.can('golgi').ok, 'Golgi needs the ER'); assert.match(d.can('golgi').why, /ER/); assert.ok(!d.can('lyso').ok);
   const room = d.room; assert.ok(d.build('nucleus')); assert.equal(d.room, room + 1, 'a bigger nucleus: room for one more part');
   const m0 = d.mat; assert.ok(d.build('er')); assert.equal(d.olv('er'), 1); assert.equal(m0 - d.mat, d.cost('er') === 3 ? 2 : m0 - d.mat); d.unbuild('er'); assert.equal(d.olv('er'), 0); assert.equal(d.mat, m0, 'taken back: the stuff comes back');
@@ -46,11 +46,11 @@ test('the wall and chloroplasts choose the road; every road has real starts and 
 });
 
 test('cilia: with a whip, the genes from Paramecia say so, and cilia grow only on centrioles at level 2', () => {
-  const d = new Deep(1); d.unlock('whip'); d.apply(['whip']); for (let i = 0; i < 3; i++) d.gene('prey'); assert.ok(d.ulv.cilia, 'three Paramecia: the genes'); assert.ok(d.evs.some((e) => e.k === 'ciliagenes'), 'told');
+  const d = new Deep(1); /* Dec 26 2026: organelles are found before they are built (cell141); here, all found */ for (const o of ['er', 'golgi', 'lyso', 'perox', 'centri', 'cv'] as const) d.found.add(o); d.unlock('whip'); d.apply(['whip']); for (let i = 0; i < 3; i++) d.gene('prey'); assert.ok(d.ulv.cilia, 'three Paramecia: the genes'); assert.ok(d.evs.some((e) => e.k === 'ciliagenes'), 'told');
   d.apply(['cilia']); assert.ok(!d.has.has('cilia'), 'no basal bodies, no cilia'); d.mat = 10; d.build('centri'); d.apply(['cilia']); assert.ok(!d.has.has('cilia'), 'a new pair of centrioles is not enough'); d.build('centri'); d.apply(['cilia']); assert.ok(d.has.has('cilia'), 'centrioles at level 2: cilia'); assert.ok(!d.has.has('whip'), 'one or the other');
 });
 
 test('round 66: an organelle\'s button says how to get it: mitochondria by eating a purple bacterium, not "Wall first"', () => {
-  const d = new Deep(1); d.mat = 40; assert.equal(whyShort(d.can('mito').why), 'Eat a purple bacterium'); assert.equal(whyShort(d.can('chloro').why), 'Wall first', 'no wall yet');
+  const d = new Deep(1); /* Dec 26 2026: organelles are found before they are built (cell141); here, all found */ for (const o of ['er', 'golgi', 'lyso', 'perox', 'centri', 'cv'] as const) d.found.add(o); d.mat = 40; assert.equal(whyShort(d.can('mito').why), 'Eat a purple bacterium'); assert.equal(whyShort(d.can('chloro').why), 'Wall first', 'no wall yet');
   d.has.add('shell'); assert.equal(whyShort(d.can('chloro').why), 'Eat a blue-green bacterium'); assert.equal(whyShort(d.can('golgi').why), 'ER first');
 });

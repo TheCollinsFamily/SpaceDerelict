@@ -69,11 +69,11 @@ let freshB: Batch[] = [];
 let deedsAt: Partial<Record<DeedKey, number>> = {}, startsAt: string[] = [];
 /** Round 141: the end card's "Opened by this line" animals and "Closest to opening" (the three shut animals nearest done, each with what this line added). */
 function nearlyOpen() {
-  const anim = (s: (typeof STARTS)[number], h: string) => `<div class="mline near"><canvas class="nearpic" width="150" height="72" data-beast="${s.beast}"></canvas><div><small>${h}</small><br><b><i>${s.name}</i></b>`;
+  const anim = (s: (typeof STARTS)[number], h: string) => `<div class="mline near"><canvas class="nearpic" width="150" height="72" data-beast="${s.beast}"></canvas><div>${h ? `<small>${h}</small><br>` : ''}<b><i>${s.name}</i></b>`;
   const opened = STARTS.filter((s) => s.locked && meta.starts!.includes(s.id) && !startsAt.includes(s.id)).map((s) => `${anim(s, 'Opened by this line: a new animal to begin as')}<p>${DEEDS[s.id].text}: done.</p></div></div>`);
   const near = STARTS.filter((s) => shut(s.id)).map((s) => { const d = DEEDS[s.id], now = done(d), was = Math.min(d.n, Math.floor(deedsAt[d.k as DeedKey] ?? 0)); return { s, d, now, add: Math.max(0, now - was), f: now / d.n }; })
     .sort((a, b) => b.f - a.f || b.add - a.add).slice(0, 3).filter((x) => x.now > 0);
-  const rows = near.map(({ s, d, now, add }) => `${anim(s, 'Closest to opening')}<p>${d.text}: <b class="cnt">${now} of ${d.n}</b>${add ? `<em class="add"> +${add} from this line</em>` : ''}</p>${meter(d)}</div></div>`);
+  const rows = near.map(({ s, d, now, add }) => `${anim(s, '')}<p>${d.text}: <b class="cnt">${now} of ${d.n}</b>${add ? `<em class="add"> +${add} from this line</em>` : ''}</p>${meter(d)}</div></div>`);
   return opened.join('') + (rows.length ? `<h3 class="nearh">Closest to opening<span>${STARTS.filter((s) => shut(s.id)).length} animals still shut</span></h3>` + rows.join('') : '');
 }
 /** A game played by a person: their hands on the weapons, and only what they have opened in the water. */

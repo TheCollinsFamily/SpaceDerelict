@@ -44,8 +44,8 @@ test('a sentence with live numbers finds its spoken form', () => {
   const a = sentences('The cell divides: 2 of 4. Your daughter cell gets the parts you put on her.'), b = sentences('The cell divides: 3 of 4.');
   assert.equal(a.length, 2); assert.equal(keyOf(a[0]), keyOf(b[0]));
   assert.notEqual(clipFor(bank, a[0]), null, 'the division card heading');
-  assert.equal(clipFor(bank, 'The Stentor got away and tore off 12 DNA!'), clipFor(bank, 'The Stentor got away and tore off 30 DNA!'));
-  assert.notEqual(clipFor(bank, 'The Stentor got away and tore off 12 DNA!'), null, 'a line with a live number');
+  assert.equal(clipFor(bank, 'The Stentor gets away, and tears off 12 DNA.'), clipFor(bank, 'The Stentor gets away, and tears off 30 DNA.'));
+  assert.notEqual(clipFor(bank, 'The Stentor gets away, and tears off 12 DNA.'), null, 'a line with a live number');
   // "J. B. S. Haldane" is one sentence.
   assert.equal(sentences('In the 1920s, Alexander Oparin and J. B. S. Haldane imagined a young sea. In 1953 it changed.').length, 2);
 });
