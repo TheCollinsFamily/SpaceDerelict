@@ -1,0 +1,185 @@
+{
+ "log": [
+  {
+   "place": "mat",
+   "t": 14,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "bact": 14,
+    "purple": 3,
+    "foram": 4,
+    "prey": 3,
+    "amoeba": 2,
+    "alga": 5,
+    "spiro": 2,
+    "blue": 2,
+    "didi": 1,
+    "lacry": 1
+   },
+   "rafts": 0,
+   "pools": 0,
+   "vents": 0,
+   "z": 1.36,
+   "nearest": 9999,
+   "flow": [
+    4,
+    25
+   ],
+   "sub": "card gone"
+  },
+  {
+   "place": "clear",
+   "t": 23,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "purple": 4,
+    "coleps": 4,
+    "didi": 1,
+    "prey": 1,
+    "bact": 7,
+    "lacry": 1,
+    "blue": 2,
+    "alga": 1
+   },
+   "rafts": 0,
+   "pools": 0,
+   "vents": 0,
+   "z": 1.28,
+   "nearest": 9999,
+   "flow": [
+    84,
+    26
+   ],
+   "sub": "card gone"
+  },
+  {
+   "place": "crowd",
+   "t": 33,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "coleps": 5,
+    "bact": 72,
+    "alga": 3,
+    "purple": 2,
+    "spiro": 3,
+    "suct": 8,
+    "foram": 3,
+    "didi": 2,
+    "helio": 1,
+    "prey": 4,
+    "amoeba": 2,
+    "blue": 2,
+    "lacry": 1
+   },
+   "rafts": 8,
+   "pools": 0,
+   "vents": 0,
+   "z": 1.35,
+   "nearest": -1,
+   "flow": [
+    2,
+    26
+   ],
+   "steered": {
+    "secs": 4,
+    "left": -108
+   },
+   "sub": "card gone"
+  },
+  {
+   "place": "sun",
+   "t": 47,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "coleps": 1,
+    "didi": 2,
+    "bact": 32,
+    "alga": 20,
+    "blue": 5,
+    "purple": 2,
+    "helio": 5,
+    "spiro": 2,
+    "foram": 3,
+    "prey": 2
+   },
+   "rafts": 0,
+   "pools": 5,
+   "vents": 0,
+   "z": 1.4,
+   "nearest": -159,
+   "flow": [
+    -9,
+    8
+   ],
+   "steered": {
+    "secs": 0,
+    "left": -166
+   },
+   "sub": "card gone"
+  },
+  {
+   "place": "vent",
+   "t": 60,
+   "hp": 5.6,
+   "max": 6,
+   "n": {
+    "didi": 1,
+    "bact": 32,
+    "blue": 1,
+    "prey": 2,
+    "foram": 4,
+    "purple": 5,
+    "alga": 3,
+    "suct": 2,
+    "amoeba": 2,
+    "spiro": 2
+   },
+   "rafts": 0,
+   "pools": 0,
+   "vents": 5,
+   "z": 1.14,
+   "nearest": 196,
+   "flow": [
+    4,
+    1
+   ],
+   "steered": {
+    "secs": 13,
+    "left": 204
+   },
+   "sub": "card gone"
+  },
+  {
+   "place": "dark",
+   "t": 81,
+   "hp": 6,
+   "max": 6,
+   "n": {
+    "bact": 32,
+    "alga": 2,
+    "purple": 2,
+    "spiro": 2,
+    "amoeba": 3,
+    "foram": 6,
+    "coleps": 4,
+    "lacry": 1,
+    "helio": 1
+   },
+   "rafts": 0,
+   "pools": 0,
+   "vents": 0,
+   "z": 0.64,
+   "nearest": 9999,
+   "flow": [
+    -1,
+    29
+   ],
+   "sub": "card gone"
+  }
+ ],
+ "errors": []
+}

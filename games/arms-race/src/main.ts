@@ -430,7 +430,7 @@ function kidsFit(d: Deep) {
   });
 }
 /** The few words for each part on its button (its whole sentence comes on pointing at it). */
-const PART_SHORT: Partial<Record<DeepPart, string>> = { cilia: 'Swim any way, turn on the spot', whip: 'Fastest, but turns wide', pseudo: 'Wrap and swallow big cells', eyespot: 'See big hunters coming', vacuole: 'Heal by yourself', darts: 'Fire poison darts', shell: 'Bites do half; heavy', tricho: 'Stop a bite, stun the biter', rays: 'Food sticks to you; slower', taste: 'Arrows to genes you need', veil: 'Cling to giants and digest them', mouth: 'Each meal counts more' };
+const PART_SHORT: Partial<Record<DeepPart, string>> = { cilia: 'Swim any way, turn on the spot', whip: 'Fastest, but turns wide', pseudo: 'Wrap and swallow big cells', eyespot: 'See big hunters coming', vacuole: 'Heal by yourself', darts: 'Fire poison darts', shell: 'Bites do half; heavy', tricho: 'Stop a bite, stun the biter', rays: 'Food sticks to you; slower', taste: 'Arrows to genes you need', veil: 'Cling to giants and digest them', mouth: 'Each meal counts more', gas: 'Faster; the current takes you', symb: 'Fed by light; meals count less', glow: 'Flash at a bite; you are seen', heat: 'Seeps feed, not burn; stiff elsewhere' };
 function fitScreen(d: Deep) {
   if (KIDS) { kidsFit(d); return; }
   css59('dv-css', DV_CSS); const had = orgsHad(d); /* Dec 23 2026: what is new when it closes gets its film */

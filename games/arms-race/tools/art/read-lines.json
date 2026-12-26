@@ -414,6 +414,11 @@
   "from": "src",
   "spoken": "A bite tore a cell away, and she was brought back."
  },
+ "a brighter flash": {
+  "say": "A brighter flash",
+  "from": "src",
+  "spoken": "A brighter flash"
+ },
  "a bristle worm from utah, named after the sandworms of dune": {
   "say": "A bristle worm from Utah, named after the sandworms of Dune.",
   "from": "walk",
@@ -538,6 +543,11 @@
   "say": "A coiling thread used 116 times A long thread uncoils from your front, catches the nearest small food and reels it in to you; every bit it lands mends you a little.",
   "from": "walk#",
   "spoken": "A coiling thread. A long thread uncoils from your front, catches the nearest small food and reels it in to you. Every bit it lands mends you a little."
+ },
+ "a cold light": {
+  "say": "A cold light",
+  "from": "src",
+  "spoken": "A cold light"
  },
  "a colony of * cells": {
   "say": "A colony of * cells.",
@@ -719,6 +729,11 @@
   "from": "src",
   "spoken": "A light sensor beside the spot"
  },
+ "a light that calls the bigger hunters": {
+  "say": "A light that calls the bigger hunters",
+  "from": "src",
+  "spoken": "A light that calls the bigger hunters"
+ },
  "a limb holds a mouth, a weapon or a sense": {
   "say": "A limb holds a mouth, a weapon or a sense.",
   "from": "src",
@@ -849,6 +864,11 @@
   "from": "src",
   "spoken": "A pair of them: one whip can grow from a basal body, and you turn a little faster."
  },
+ "a paramecium bursaria can hold some seven hundred chlorella, each in its own bubble of membrane, divided out between the two daughters when it splits": {
+  "say": "A Paramecium bursaria can hold some seven hundred Chlorella, each in its own bubble of membrane, divided out between the two daughters when it splits.",
+  "from": "src",
+  "spoken": "A Paramecium bursaria can hold some seven hundred Chlorella, each in its own bubble of membrane, divided out between the two daughters when it splits."
+ },
  "a paramecium has thousands of trichocysts docked under its skin": {
   "say": "A Paramecium has thousands of trichocysts docked under its skin.",
   "from": "src",
@@ -953,6 +973,11 @@
   "say": "A second pump",
   "from": "src",
   "spoken": "A second pump"
+ },
+ "a seep feeds you faster still": {
+  "say": "A seep feeds you faster still.",
+  "from": "src",
+  "spoken": "A seep feeds you faster still."
  },
  "a segmented worm rowing on bundles of golden hairs": {
   "say": "A segmented worm rowing on bundles of golden hairs.",
@@ -1804,6 +1829,11 @@
   "from": "src",
   "spoken": "blue-green bacteria"
  },
+ "blue-green bacterium": {
+  "say": "Blue-green bacterium",
+  "from": "src",
+  "spoken": "Blue-green bacterium"
+ },
  "body plan: *, as * had it": {
   "say": "Body plan: *, as * had it.",
   "from": "pattern",
@@ -1878,6 +1908,11 @@
   "say": "But some bacteria survive years outside the space station.",
   "from": "src",
   "spoken": "But some bacteria survive years outside the space station."
+ },
+ "but you glow: the didinium finds you from farther off": {
+  "say": "But you glow: the Didinium finds you from farther off.",
+  "from": "src",
+  "spoken": "But you glow: the Didinium finds you from farther off."
  },
  "by itself": {
   "say": "by itself",
@@ -2454,6 +2489,11 @@
   "from": "src",
   "spoken": "Each cilium stands on a basal body, and each beats a moment after its neighbour, so waves run over the cell like wind over grass: metachronal waves."
  },
+ "each flash lasts a tenth of a second and comes from scintillons, tiny sacs at the edge of the cell that light when acid floods them": {
+  "say": "Each flash lasts a tenth of a second and comes from scintillons, tiny sacs at the edge of the cell that light when acid floods them.",
+  "from": "src",
+  "spoken": "Each flash lasts a tenth of a second and comes from scintillons, tiny sacs at the edge of the cell that light when acid floods them."
+ },
  "each half is a new cell, a daughter cell": {
   "say": "Each half is a new cell, a daughter cell.",
   "from": "src",
@@ -2699,6 +2739,11 @@
   "from": "src",
   "spoken": "Every cell is open."
  },
+ "every cell makes chaperones, heat-shock proteins that refold proteins the heat has unfolded": {
+  "say": "Every cell makes chaperones, heat-shock proteins that refold proteins the heat has unfolded.",
+  "from": "src",
+  "spoken": "Every cell makes chaperones, heat-shock proteins that refold proteins the heat has unfolded."
+ },
  "every cell run leaves microfossils, a lost one too: more for each division and for deeper water": {
   "say": "Every cell run leaves microfossils, a lost one too: more for each division and for deeper water.",
   "from": "src",
@@ -2798,6 +2843,11 @@
   "say": "Everything your size that had shells, spines or speed lived, because of things like you.",
   "from": "src",
   "spoken": "Everything your size that had shells, spines or speed lived, because of things like you."
+ },
+ "experiments show copepods do get eaten more near glowing water": {
+  "say": "Experiments show copepods do get eaten more near glowing water.",
+  "from": "src",
+  "spoken": "Experiments show copepods do get eaten more near glowing water."
  },
  "extinct, * million years ago": {
   "say": "Extinct, * million years ago",
@@ -3094,6 +3144,11 @@
   "from": "src",
   "spoken": "Foram"
  },
+ "forams carry it, and live thick under the mat": {
+  "say": "Forams carry it, and live thick under the mat.",
+  "from": "src",
+  "spoken": "Forams carry it, and live thick under the mat."
+ },
  "fossil cells this old show little more than outlines": {
   "say": "Fossil cells this old show little more than outlines.",
   "from": "src",
@@ -3189,6 +3244,11 @@
   "from": "walk",
   "spoken": "Full."
  },
+ "gas vesicles": {
+  "say": "Gas vesicles",
+  "from": "src",
+  "spoken": "Gas vesicles"
+ },
  "genes from *": {
   "say": "Genes from *.",
   "from": "pattern",
@@ -3254,6 +3314,11 @@
   "from": "walk",
   "spoken": "Get to its glowing foot and bite!"
  },
+ "getting it from a foram is a guess": {
+  "say": "Getting it from a foram is a guess.",
+  "from": "src",
+  "spoken": "Getting it from a foram is a guess."
+ },
  "go back to the beginning, and come forward again": {
   "say": "Go back to the beginning, and come forward again.",
   "from": "src",
@@ -3318,6 +3383,21 @@
   "say": "Graze on algae and plankton, or bite small animals and eat the pieces.",
   "from": "src",
   "spoken": "Graze on algae and plankton, or bite small animals and eat the pieces."
+ },
+ "green algae live inside you and feed you in the light: a little food all the time, much more in a pool of sunlight, none in the dark": {
+  "say": "Green algae live inside you and feed you in the light: a little food all the time, much more in a pool of sunlight, none in the dark.",
+  "from": "src",
+  "spoken": "Green algae live inside you and feed you in the light: a little food all the time, much more in a pool of sunlight, none in the dark."
+ },
+ "green lodgers": {
+  "say": "Green lodgers",
+  "from": "src",
+  "spoken": "Green lodgers"
+ },
+ "green paramecia swim toward light: the algae inside them make the host chase what they need, and both are better fed": {
+  "say": "Green Paramecia swim toward light: the algae inside them make the host chase what they need, and both are better fed.",
+  "from": "src",
+  "spoken": "Green Paramecia swim toward light: the algae inside them make the host chase what they need, and both are better fed."
  },
  "grow a wall": {
   "say": "Grow a wall.",
@@ -3394,6 +3474,11 @@
   "from": "src",
   "spoken": "Heat hurts you half as much, and parasites take half as much."
  },
+ "heat-shock proteins": {
+  "say": "Heat-shock proteins",
+  "from": "src",
+  "spoken": "Heat-shock proteins"
+ },
  "held off at the thread's length, the hunter cannot reach the cell": {
   "say": "Held off at the thread's length, the hunter cannot reach the cell.",
   "from": "src",
@@ -3433,6 +3518,11 @@
   "say": "Holed, the cell is flooding with water.",
   "from": "src",
   "spoken": "Holed, the cell is flooding with water."
+ },
+ "hollow bubbles of protein make you light: you swim a tenth faster, but the current carries you nearly twice as hard, so you ride it and cannot hold still against it": {
+  "say": "Hollow bubbles of protein make you light: you swim a tenth faster, but the current carries you nearly twice as hard, so you ride it and cannot hold still against it.",
+  "from": "src",
+  "spoken": "Hollow bubbles of protein make you light: you swim a tenth faster, but the current carries you nearly twice as hard, so you ride it and cannot hold still against it."
  },
  "how cells divide": {
   "say": "how cells divide",
@@ -3568,6 +3658,11 @@
   "say": "In the Cambrian: you turn faster, and swim a little faster.",
   "from": "src",
   "spoken": "In the Cambrian: you turn faster, and swim a little faster."
+ },
+ "in the dark you see twice as far by your own light": {
+  "say": "In the dark you see twice as far by your own light.",
+  "from": "src",
+  "spoken": "In the dark you see twice as far by your own light."
  },
  "in the editor you can put them on buttons": {
   "say": "In the editor you can put them on buttons.",
@@ -4349,6 +4444,11 @@
   "from": "src",
   "spoken": "Loaded and docked"
  },
+ "lodgers that follow the light": {
+  "say": "Lodgers that follow the light",
+  "from": "src",
+  "spoken": "Lodgers that follow the light"
+ },
  "long stiff rays all round you: food that touches one sticks and is drawn in, and a hunter that swims into them is slowed in the glue": {
   "say": "Long stiff rays all round you: food that touches one sticks and is drawn in, and a hunter that swims into them is slowed in the glue.",
   "from": "src",
@@ -4434,6 +4534,11 @@
   "from": "src",
   "spoken": "Many bacteria throw out a hair, grip, and pull it back in, so that they jerk along a surface."
  },
+ "many cyanobacteria float on gas vesicles, hollow spindles of protein that let gas in and keep water out": {
+  "say": "Many cyanobacteria float on gas vesicles, hollow spindles of protein that let gas in and keep water out.",
+  "from": "src",
+  "spoken": "Many cyanobacteria float on gas vesicles, hollow spindles of protein that let gas in and keep water out."
+ },
  "many predators of cells paralyse their prey first: the digestive juice works on a still meal": {
   "say": "Many predators of cells paralyse their prey first: the digestive juice works on a still meal.",
   "from": "src",
@@ -4479,6 +4584,11 @@
   "from": "src",
   "spoken": "Membranes first"
  },
+ "membranes for the heat": {
+  "say": "Membranes for the heat",
+  "from": "src",
+  "spoken": "Membranes for the heat"
+ },
  "metabolism first": {
   "say": "Metabolism first",
   "from": "src",
@@ -4488,6 +4598,11 @@
   "say": "Metaspriggina.",
   "from": "walk",
   "spoken": "Metaspriggina."
+ },
+ "microbes of hot springs are full of them": {
+  "say": "Microbes of hot springs are full of them.",
+  "from": "src",
+  "spoken": "Microbes of hot springs are full of them."
  },
  "minute: finger down * s, * taps": {
   "say": "minute: finger down * s, * taps",
@@ -4524,6 +4639,11 @@
   "from": "src",
   "spoken": "Mitochondria"
  },
+ "more chaperones": {
+  "say": "More chaperones",
+  "from": "src",
+  "spoken": "More chaperones"
+ },
  "more food from fat": {
   "say": "More food from fat",
   "from": "src",
@@ -4543,6 +4663,11 @@
   "say": "More life.",
   "from": "src",
   "spoken": "More life."
+ },
+ "more lodgers": {
+  "say": "More lodgers",
+  "from": "src",
+  "spoken": "More lodgers"
  },
  "more of them: more food from light": {
   "say": "More of them: more food from light.",
@@ -5264,6 +5389,11 @@
   "from": "src",
   "spoken": "Panspermia goes further: that life itself came, on rock thrown from another world."
  },
+ "paramecium bursaria and the sun animalcule acanthocystis keep hundreds of green chlorella cells inside them and share their sugar, a living solar panel": {
+  "say": "Paramecium bursaria and the sun animalcule Acanthocystis keep hundreds of green Chlorella cells inside them and share their sugar, a living solar panel.",
+  "from": "src",
+  "spoken": "Paramecium bursaria and the sun animalcule Acanthocystis keep hundreds of green Chlorella cells inside them and share their sugar, a living solar panel."
+ },
  "paramecium even has a fixed spot where waste leaves the cell: the cytoproct": {
   "say": "Paramecium even has a fixed spot where waste leaves the cell: the cytoproct.",
   "from": "src",
@@ -5419,6 +5549,11 @@
   "from": "src",
   "spoken": "Proteins from the ER go in at one face, are finished and sorted, and leave at the other face in bubbles called vesicles."
  },
+ "proteins that hold their shape in hot water: a seep no longer burns you and feeds you half again as fast": {
+  "say": "Proteins that hold their shape in hot water: a seep no longer burns you and feeds you half again as fast.",
+  "from": "src",
+  "spoken": "Proteins that hold their shape in hot water: a seep no longer burns you and feeds you half again as fast."
+ },
  "protohertzina": {
   "say": "Protohertzina.",
   "from": "walk",
@@ -5439,6 +5574,11 @@
   "from": "src",
   "spoken": "Pump out water so it does not burst"
  },
+ "purple bacteria carry them, thick at a warm seep": {
+  "say": "Purple bacteria carry them, thick at a warm seep.",
+  "from": "src",
+  "spoken": "Purple bacteria carry them, thick at a warm seep."
+ },
  "purple bacteria eaten: * of *": {
   "say": "Purple bacteria eaten: * of *.",
   "from": "pattern",
@@ -5448,6 +5588,11 @@
   "say": "purple bacteria",
   "from": "src",
   "spoken": "purple bacteria"
+ },
+ "purple bacterium": {
+  "say": "Purple bacterium",
+  "from": "src",
+  "spoken": "Purple bacterium"
  },
  "push a biter away": {
   "say": "Push a biter away",
@@ -5473,6 +5618,11 @@
   "say": "Quick cell",
   "from": "src",
   "spoken": "Quick cell"
+ },
+ "radiolarians, cousins of forams, glow too": {
+  "say": "Radiolarians, cousins of forams, glow too.",
+  "from": "src",
+  "spoken": "Radiolarians, cousins of forams, glow too."
  },
  "rays that pull": {
   "say": "Rays that pull",
@@ -5824,6 +5974,11 @@
   "from": "src",
   "spoken": "Some bacteria run that wheel backwards, building food out of carbon dioxide."
  },
+ "some chaperones form barrels: an unfolded protein goes in, the lid shuts, and it comes out folded right": {
+  "say": "Some chaperones form barrels: an unfolded protein goes in, the lid shuts, and it comes out folded right.",
+  "from": "src",
+  "spoken": "Some chaperones form barrels: an unfolded protein goes in, the lid shuts, and it comes out folded right."
+ },
  "some ciliates fire harpoons out of their skin, toxicysts, and didinium paralyses a paramecium with them before swallowing it whole": {
   "say": "Some ciliates fire harpoons out of their skin, toxicysts, and Didinium paralyses a Paramecium with them before swallowing it whole.",
   "from": "src",
@@ -6119,6 +6274,11 @@
   "from": "pattern",
   "spoken": "This changes how often it strikes."
  },
+ "stronger vesicles": {
+  "say": "Stronger vesicles",
+  "from": "src",
+  "spoken": "Stronger vesicles"
+ },
  "stuns % longer": {
   "say": "stuns % longer",
   "from": "src",
@@ -6138,6 +6298,21 @@
   "say": "Sun animalcules, the heliozoa, float with a hundred stiff rays called axopods.",
   "from": "src",
   "spoken": "Sun animalcules, the heliozoa, float with a hundred stiff rays called axopods."
+ },
+ "sun cell": {
+  "say": "Sun cell",
+  "from": "src",
+  "spoken": "Sun cell"
+ },
+ "sun cells carry them, in the sunlit shallows": {
+  "say": "Sun cells carry them, in the sunlit shallows.",
+  "from": "src",
+  "spoken": "Sun cells carry them, in the sunlit shallows."
+ },
+ "sun cells": {
+  "say": "sun cells",
+  "from": "src",
+  "spoken": "sun cells"
  },
  "sun-proof cell, in shallow water, #:#": {
   "say": "Sun-proof cell, in Shallow water, 1:59.",
@@ -6434,6 +6609,11 @@
   "from": "src",
   "spoken": "The biggest hunter in this water is rising, right under the cell: a Stentor."
  },
+ "the biter is startled longer still": {
+  "say": "The biter is startled longer still.",
+  "from": "src",
+  "spoken": "The biter is startled longer still."
+ },
  "the blood spreads, and scavengers come to eat": {
   "say": "The blood spreads, and scavengers come to eat.",
   "from": "src",
@@ -6453,6 +6633,11 @@
   "say": "The bundle can collapse in a moment, so the ray shortens and drags its catch in.",
   "from": "src",
   "spoken": "The bundle can collapse in a moment, so the ray shortens and drags its catch in."
+ },
+ "the burglar-alarm idea: a flash lights up the copepod that bit, so a fish sees and eats it": {
+  "say": "The burglar-alarm idea: a flash lights up the copepod that bit, so a fish sees and eats it.",
+  "from": "src",
+  "spoken": "The burglar-alarm idea: a flash lights up the copepod that bit, so a fish sees and eats it."
  },
  "the cambrian is nearly over": {
   "say": "The Cambrian is nearly over.",
@@ -6534,6 +6719,11 @@
   "from": "src",
   "spoken": "The cell is splitting, with the giant right on it."
  },
+ "the cell makes many more of them when it gets hot": {
+  "say": "The cell makes many more of them when it gets hot.",
+  "from": "src",
+  "spoken": "The cell makes many more of them when it gets hot."
+ },
  "the cell slips out of its mouth": {
   "say": "The cell slips out of its mouth.",
   "from": "src",
@@ -6609,6 +6799,11 @@
   "from": "src",
   "spoken": "The crack closes in 30 seconds."
  },
+ "the current takes you less: you can hold your place in it": {
+  "say": "The current takes you less: you can hold your place in it.",
+  "from": "src",
+  "spoken": "The current takes you less: you can hold your place in it."
+ },
  "the dots in the body still fatten or thin it": {
   "say": "The dots in the body still fatten or thin it.",
   "from": "src",
@@ -6658,6 +6853,11 @@
   "say": "The first time it was shown to scientists, they laughed.",
   "from": "walk",
   "spoken": "The first time it was shown to scientists, they laughed."
+ },
+ "the flash startles longer, and comes back sooner": {
+  "say": "The flash startles longer, and comes back sooner.",
+  "from": "src",
+  "spoken": "The flash startles longer, and comes back sooner."
  },
  "the floor is moving": {
   "say": "The floor is moving",
@@ -7109,6 +7309,11 @@
   "from": "src",
   "spoken": "The veil closes over it, and it begins to melt."
  },
+ "the vesicle wall is one protein, gvpa, laid in a rib round a cone: the more ribs, the deeper it can go before it collapses": {
+  "say": "The vesicle wall is one protein, GvpA, laid in a rib round a cone: the more ribs, the deeper it can go before it collapses.",
+  "from": "src",
+  "spoken": "The vesicle wall is one protein, GvpA, laid in a rib round a cone: the more ribs, the deeper it can go before it collapses."
+ },
  "the violet water has no oxygen": {
   "say": "The violet water has no oxygen.",
   "from": "src",
@@ -7259,6 +7464,16 @@
   "from": "src",
   "spoken": "They drain you half as much."
  },
+ "they feed you more still, and steer you toward light": {
+  "say": "They feed you more still, and steer you toward light.",
+  "from": "src",
+  "spoken": "They feed you more still, and steer you toward light."
+ },
+ "they feed you more, in any light": {
+  "say": "They feed you more, in any light.",
+  "from": "src",
+  "spoken": "They feed you more, in any light."
+ },
  "they had come a long way from the garden": {
   "say": "They had come a long way from the garden.",
   "from": "src",
@@ -7278,6 +7493,11 @@
   "say": "They hurt you half as much.",
   "from": "src",
   "spoken": "They hurt you half as much."
+ },
+ "they keep a share: what you swallow counts #% less": {
+  "say": "They keep a share: what you swallow counts 15% less.",
+  "from": "src",
+  "spoken": "They keep a share: what you swallow counts 15% less."
  },
  "they keep company with animals that eat no meat, and hide you among them": {
   "say": "They keep company with animals that eat no meat, and hide you among them.",
@@ -7499,6 +7719,16 @@
   "from": "src",
   "spoken": "Touched by a hunter, it fires them: each springs out into a long thread in a few thousandths of a second."
  },
+ "trichodesmium rafts on them across the open ocean": {
+  "say": "Trichodesmium rafts on them across the open ocean.",
+  "from": "src",
+  "spoken": "Trichodesmium rafts on them across the open ocean."
+ },
+ "tuned to heat, you are stiff in cool water: away from a seep you swim #% slower": {
+  "say": "Tuned to heat, you are stiff in cool water: away from a seep you swim 8% slower.",
+  "from": "src",
+  "spoken": "Tuned to heat, you are stiff in cool water: away from a seep you swim 8% slower."
+ },
  "turn on the thing that chases you, and meet its mouth at a dash with a weapon or spines in front, three times": {
   "say": "Turn on the thing that chases you, and meet its mouth at a dash with a weapon or spines in front, three times.",
   "from": "src",
@@ -7588,6 +7818,11 @@
   "say": "used * time*",
   "from": "pattern",
   "spoken": ""
+ },
+ "vesicles you can collapse": {
+  "say": "Vesicles you can collapse",
+  "from": "src",
+  "spoken": "Vesicles you can collapse"
  },
  "walks or crawls": {
   "say": "Walks or crawls",
@@ -8104,6 +8339,11 @@
   "from": "src",
   "spoken": "You are bigger than it now."
  },
+ "you are no longer stiff in cool water": {
+  "say": "You are no longer stiff in cool water.",
+  "from": "src",
+  "spoken": "You are no longer stiff in cool water."
+ },
  "you are splitting in two, and it is on you": {
   "say": "You are splitting in two, and it is on you.",
   "from": "walk",
@@ -8588,6 +8828,11 @@
   "say": "You fire poison threads at what is ahead.",
   "from": "src",
   "spoken": "You fire poison threads at what is ahead."
+ },
+ "you flash when bitten: the biter is startled, lets go and stops for a moment": {
+  "say": "You flash when bitten: the biter is startled, lets go and stops for a moment.",
+  "from": "src",
+  "spoken": "You flash when bitten: the biter is startled, lets go and stops for a moment."
  },
  "you fused with a cell of your own kind: each of you gave half its genes, and the new cell is a mix of both, like neither parent": {
   "say": "You fused with a cell of your own kind: each of you gave half its genes, and the new cell is a mix of both, like neither parent.",
@@ -9173,6 +9418,11 @@
   "say": "You swim a little slower.",
   "from": "src",
   "spoken": "You swim a little slower."
+ },
+ "you swim faster still": {
+  "say": "You swim faster still.",
+  "from": "src",
+  "spoken": "You swim faster still."
  },
  "you taste farther: arrows for food from much farther off": {
   "say": "You taste farther: arrows for food from much farther off.",
