@@ -8,7 +8,9 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { execFile } = require('child_process');
 const CLI = 'C:/Users/Merry/dev/claude-deck/src/draw-cli.js';
 const SIZE = { '16:9': '1536x1024', '9:16': '1024x1536', '1:1': '1024x1024', '3:2': '1536x1024', '2:3': '1024x1536' };
-exports.ready = () => fs.existsSync(CLI);
+/* Dec 25 2026: with the Station's clone behind (244 commits, no draw-cli.js yet), every picture went to rfab.ai and cost money without a word. Now it
+   pulls the Station once and, if the tool is still missing, says so out loud. */
+let said = false; exports.ready = () => { if (fs.existsSync(CLI)) return true; try { require('child_process').execFileSync('git', ['-C', path.dirname(path.dirname(CLI)), 'pull', '-q', '--rebase'], { stdio: 'ignore', timeout: 120000 }); } catch { /* offline or a dirty tree: told below */ } if (fs.existsSync(CLI)) return true; if (!said) { said = true; console.warn(`NOT FREE: ${CLI} is missing even after a pull, so pictures go to rfab.ai and cost RFab tokens. Pull C:/Users/Merry/dev/claude-deck.`); } return false; };
 exports.draw = (prompt, ar = '1:1', refs = []) => new Promise((done, failed) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cambrian-draw-')), pf = path.join(dir, 'prompt.txt'), out = path.join(dir, 'out.png');
   fs.writeFileSync(pf, prompt);
