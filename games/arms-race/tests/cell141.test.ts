@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Deep, type Thing } from '../src/deep';
 
-const still = { dx: 0, dy: 0, dash: false };
+const abs = Math.abs, still = { dx: 0, dy: 0, dash: false };
 const big = (d: Deep, k: Thing['k'], x: number, y: number, a = 0, hp = 3): Thing => ({ id: 7, k, x, y, vx: 0, vy: 0, a, r: d.me.r * 2.2, hp, t: 0, got: 0, stuck: false, c: 0 });
 const run = (d: Deep, s: number) => { for (let t = 0; t < s; t += 1 / 60) { d.calm = 1e9; d.step(1 / 60, still); } };
 
@@ -35,4 +35,19 @@ test('only the nucleus and ribosomes are innate: every built organelle is found 
   found({ k: 'full', x: 0, y: 0 }); assert.ok(d.found.has('golgi'), 'too full: Golgi');
   found({ k: 'melt', x: 0, y: 0, r: 1, kind: 'prey' }); assert.ok(d.found.has('lyso'), 'dissolved from inside: lysosomes');
   assert.ok(d.evs.filter((e) => e.k === 'found').length >= 5, 'each is told as it is found');
+});
+
+test('the suctorian on its stalk never moves; its tentacles haul a cell in and suck; two hard dashes tear free, and then it is soft to bite', () => {
+  const d = new Deep(1), t = big(d, 'suct', 0, 0); d.things = [t]; d.me.x = -t.r * 2.6; d.me.y = 0; d.me.vx = d.me.vy = 0; const x0 = d.me.x;
+  const ev: string[] = []; for (let s = 0; s < 90; s++) { d.calm = 0; d.step(1 / 60, still); ev.push(...d.evs.map((e) => e.k)); d.evs = []; }
+  assert.ok(abs(t.x) < 1 && abs(t.y) < 1, 'rooted'); assert.ok(d.me.x > x0 + 10, `hauled in (${x0.toFixed(0)} -> ${d.me.x.toFixed(0)})`); assert.ok(ev.includes('suckheld'));
+  for (let n = 0; n < 2; n++) { d.me.dashT = 0.2; d.step(1 / 60, still); d.me.dashT = 0; d.step(1 / 60, still); }
+  assert.ok((t.shy ?? 0) > 0, 'torn free: it pulls its tentacles in'); d.me.x = -t.r - d.me.r + 2; const hp = t.bit ?? 0; for (let s = 0; s < 40; s++) { d.me.x = -t.r - d.me.r + 2; d.me.y = 0; d.me.vx = d.me.vy = 0; d.step(1 / 60, still); } assert.ok((t.bit ?? 0) > hp || t.hp <= 0, 'soft: it is bitten');
+});
+
+test('the vampire amoeba lies hidden under the mat, rises under a passing cell and drills it; two dashes break its grip; then it sinks again', () => {
+  const d = new Deep(1), t = big(d, 'vamp', 0, 0); d.things = [t]; d.me.x = 600; d.me.y = 0; const ev: string[] = []; const go = (n: number) => { for (let s = 0; s < n; s++) { d.calm = 0; d.step(1 / 60, still); ev.push(...d.evs.map((e) => e.k)); d.evs = []; } };
+  go(30); assert.equal(t.up, -1, 'hidden while the cell is far'); d.me.x = t.r * 0.5; d.me.y = 0; d.me.vx = d.me.vy = 0; go(70); assert.ok(ev.includes('vampup') && ev.includes('vampgrab'), ev.join());
+  const hp0 = d.me.hp; go(90); assert.ok(d.me.hp < hp0, 'drilled'); for (let n = 0; n < 2; n++) { d.me.dashT = 0.2; d.step(1 / 60, still); d.me.dashT = 0; d.step(1 / 60, still); }
+  assert.ok(ev.concat(d.evs.map((e) => e.k)).length && (t.hold ?? 0) <= 0, 'grip broken'); d.me.x = t.r * 3; d.me.y = t.r * 3; go(60 * 8); assert.equal(t.up, -1, 'sunk back under the mat');
 });
