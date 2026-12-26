@@ -56,3 +56,12 @@ test('wild organelles: the two shut ones open by their deeds and stay open', () 
   assert.ok(!wildOpen(m).includes('cocco')); const r = endRun(m, true, 300, 1); assert.deepEqual(r.wilds.map((w) => w.key), ['cocco']); assert.equal(wildOpen(m).length, 5);
   const m2 = newCellMeta(); endRun(m2, true, 300, 0); assert.ok(!wildOpen(m2).includes('cocco'), 'shallow water does not count');
 });
+
+test('cell runs: a road to aim for starts one meal ahead on its gene, and the record counts it when the cell gets there', async () => {
+  const { startRun, AIMS } = await import('../src/cellrun');
+  const h = new Deep(1); startRun(h, 'plain', 0, 'hunt'); assert.equal(h.aim, 'hunt'); assert.equal(h.ate.amoeba, 1); assert.equal(h.next('amoeba')!.left, 1, 'one Amoeba away');
+  const a = new Deep(1); startRun(a, 'plain', 0, 'armour'); assert.equal(a.next('foram')!.left, 1, 'one Foram away'); const p = new Deep(1); startRun(p, 'plain', 0); assert.equal(p.aim, null); assert.equal(p.next('foram')!.left, 2);
+  assert.ok(Object.values(AIMS).every((x) => x.need));
+  const m = newCellMeta(); assert.equal(endRun(m, true, 200, 0, 'garden', 'garden').reached, true); assert.equal(m.roads!.garden, 1);
+  assert.equal(endRun(m, true, 200, 0, 'garden', 'hunt').reached, false); assert.equal(endRun(m, false, 200, 0, 'hunt', null).reached, false); assert.equal(m.roads!.garden, 1);
+});

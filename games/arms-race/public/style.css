@@ -558,3 +558,11 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #deep-ui nav.stick { position: sticky; bottom: -3vh; padding: .8em 1em 1.1em; background: linear-gradient(rgba(2, 8, 10, 0), rgba(2, 8, 10, .95) 35%); width: 100%; display: flex; justify-content: center; gap: .6em; z-index: 2; }
 @media (max-width: 1100px) { #deep-ui .yourcell { grid-template-columns: 220px minmax(0, 1fr); } #deep-ui .yourcell canvas { width: 220px; height: 220px; } }
 .wildb .batch img { float: left; width: 58px; height: 58px; border-radius: 50%; margin: 0 .7em .3em 0; } .wildb .batch:not(.got) img { filter: grayscale(.9) brightness(.55); } .wildb .batch.got h4 { color: var(--wc); }
+/* Round 138: a road to aim for, on the cell run picker */
+#deep-ui.cellpick .aims { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 1000px; width: 100%; align-items: stretch; }
+#deep-ui.cellpick .aims > p { margin: 0; align-self: center; font: italic 1.05rem var(--old); color: #b9cfcb; }
+#deep-ui .aim { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 10px; text-align: left; padding: 6px 10px 6px 6px; border-radius: 12px; border: 1px solid rgba(232,220,192,.18); background: rgba(10,24,28,.85); color: #e8dcc0; font: inherit; cursor: pointer; }
+#deep-ui .aim .roadpics { grid-row: 1 / 4; display: block; } #deep-ui .aim canvas { width: 96px; height: 54px; }
+#deep-ui .aim b { font: 600 .98rem var(--old); color: #f3e6c8; } #deep-ui .aim span { font-size: .76rem; line-height: 1.3; color: #b9cfcb; } #deep-ui .aim small { font-size: .7rem; color: var(--amber, #f0b45c); }
+#deep-ui .aim.on { border-color: #f0c36a; box-shadow: 0 0 0 2px #f0c36a55, 0 0 18px #f0c36a33; background: rgba(48,40,20,.85); }
+@media (max-height: 800px) { #deep-ui.cellpick .docopen .when { font-size: 2rem; } #deep-ui.cellpick .strain .cpic { max-width: 96px; } }

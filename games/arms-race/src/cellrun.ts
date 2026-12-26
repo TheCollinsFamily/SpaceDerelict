@@ -2,7 +2,7 @@
  *  rouglites with unlocks and the like for people who strongly prefer one stage ... and for the way they display and work on the
  *  mudpuppy os"). The cell stage played on its own is a run: you pick a cell to start as (each one opened by a deed in the cell stage),
  *  and how deep the water is (finish on a water to open the next one down). The record of it is kept in the game's meta, for good. */
-import type { Deep } from './deep';
+import type { Deep, Kind, RoadKey } from './deep';
 import { WILDS, WILD_START, type Wild, type WildKey } from './wild';
 
 export type StrainKey = 'plain' | 'crowned' | 'armoured' | 'swift' | 'sunproof' | 'hunter' | 'quick';
@@ -29,7 +29,7 @@ export const WATERS = [
   { name: 'One copy', rule: 'Burst once and the run is over.' },
 ] as const;
 
-export interface CellMeta { runs: number; wins: number; deeds: Partial<Record<CellDeedKey, number>>; open: StrainKey[]; top: number; best: Record<number, number>; last?: StrainKey; level?: number; /** round 138: the wild organelles open (WILD_START until one is earned) */ wild?: WildKey[] }
+export interface CellMeta { runs: number; wins: number; deeds: Partial<Record<CellDeedKey, number>>; open: StrainKey[]; top: number; best: Record<number, number>; last?: StrainKey; level?: number; /** round 138: the wild organelles open (WILD_START until one is earned) */ wild?: WildKey[]; /** round 138: the road aimed for last, and how often each was aimed for and reached */ aim?: RoadKey | null; roads?: Partial<Record<RoadKey, number>> }
 export const newCellMeta = (): CellMeta => ({ runs: 0, wins: 0, deeds: {}, open: ['plain'], top: 0, best: {} });
 export const isOpen = (m: CellMeta, k: StrainKey) => k === 'plain' || m.open.includes(k);
 export const progress = (m: CellMeta, s: Strain) => (s.deed ? Math.min(s.deed.n, Math.floor(m.deeds[s.deed.k] ?? 0)) : 0);
@@ -44,8 +44,15 @@ export function countDeed(m: CellMeta, k: CellDeedKey, n = 1): Strain[] {
 export const nextStrain = (m: CellMeta) => STRAINS.filter((s) => s.deed && !isOpen(m, s.key)).sort((a, b) => progress(m, b) / b.deed!.n - progress(m, a) / a.deed!.n)[0];
 
 /** Sets a fresh cell-stage Deep up as this run's cell, in this water. */
-export function startRun(d: Deep, strain: StrainKey, water: number) {
-  d.strain = strain; d.water = water; const me = d.me;
+/** Round 138: a road to aim for at the start of a cell run. Each is one meal ahead on the gene that opens it (both sources give theirs at the
+ *  second meal), and the end card says whether the cell got there. need: what the road asks, in the picker's words. */
+export const AIMS: Record<RoadKey, { kind: Kind; need: string }> = {
+  hunt: { kind: 'amoeba', need: 'Stay soft: no wall. False feet are one Amoeba away.' },
+  armour: { kind: 'foram', need: 'Grow a wall. It is one Foram away.' },
+  garden: { kind: 'foram', need: 'A wall, then swallow blue-green bacteria. The wall is one Foram away.' },
+};
+export function startRun(d: Deep, strain: StrainKey, water: number, aim: RoadKey | null = null) {
+  d.strain = strain; d.water = water; d.aim = aim; const me = d.me; if (aim) { const k = AIMS[aim].kind; d.ate[k] = Math.max(d.ate[k] ?? 0, 1); }
   if (strain === 'crowned') { me.max += 1; me.got = d.need * 0.5; }
   if (strain === 'swift') { d.ulv.cilia = Math.max(d.ulv.cilia ?? 0, 1); d.has.add('cilia'); d.lvs.cilia = d.ulv.cilia; d.org.centri = Math.max(d.org.centri ?? 1, 2) /* round 58: cilia stand on basal bodies */; me.max -= 1; }
   if (strain === 'hunter') { d.ulv.darts = Math.max(d.ulv.darts ?? 0, 1); d.has.add('darts'); d.lvs.darts = d.ulv.darts; }
@@ -54,10 +61,10 @@ export function startRun(d: Deep, strain: StrainKey, water: number) {
   me.hp = me.max;
 }
 /** A finished run (or a lost one, in the deepest water): counted into the record. What it opened comes back. */
-export function endRun(m: CellMeta, won: boolean, secs: number, water: number) {
-  m.runs++; let deeper = false, best = false; const opened: Strain[] = [];
+export function endRun(m: CellMeta, won: boolean, secs: number, water: number, aim: RoadKey | null = null, road: RoadKey | null = null) {
+  m.runs++; const reached = !!aim && won && aim === road; if (reached) (m.roads ??= {})[aim!] = (m.roads[aim!] ?? 0) + 1; let deeper = false, best = false; const opened: Strain[] = [];
   if (won) { m.wins++; if (!(m.best[water] <= secs)) { m.best[water] = Math.round(secs); best = true; } if (water >= m.top && m.top < WATERS.length - 1) { m.top = water + 1; deeper = true; } opened.push(...countDeed(m, 'runs')); if (water >= 1) countDeed(m, 'busy'); }
-  return { deeper, best, opened, wilds: openWilds(m) };
+  return { deeper, best, opened, wilds: openWilds(m), reached };
 }
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 

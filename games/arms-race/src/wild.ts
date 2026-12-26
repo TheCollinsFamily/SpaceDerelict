@@ -17,7 +17,7 @@ export const WILDS: Wild[] = [
 ];
 export const WILD = Object.fromEntries(WILDS.map((w) => [w.key, w])) as Record<WildKey, Wild>;
 export const WILD_START: WildKey[] = ['scint', 'muco', 'hapto'];
-export const PLATES = 3, PLATE_GROW = 12, FLASH = { r: 300, blind: 2.2, cool: 6 }, SLIME = { r: 75, life: 6, cool: 2.5 }, HAPTO = { reach: 170, every: 4, pull: 260 } /* round 138, measured in real time: at 210 px every 1.3 s it halved a run (2:22, 2:53, 2:55 against 4:36 and 4:59 for the others) */, SNAP = { cool: 8, far: 150 };
+export const PLATES = 3, PLATE_GROW = 12, FLASH = { r: 300, blind: 2.2, cool: 6 }, SLIME = { r: 75, life: 6, cool: 2.5 }, HAPTO = { reach: 150, every: 5, pull: 260 } /* round 138, measured in real time: at 210 px every 1.3 s it halved a run (2:22, 2:53, 2:55 against 4:36 and 4:59 for the others) */, SNAP = { cool: 8, far: 150 };
 
 /** Round 138, measured in real time: reeling in whole prey and fat drops every 3 s still made a run 2:39 to 3:09 against 4:36 to 4:59: the thread takes the small loose bits only. */
 const SMALL = ['base', 'bact', 'blue', 'purple', 'spiro'];
