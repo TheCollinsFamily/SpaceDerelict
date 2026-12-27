@@ -1,0 +1,54 @@
+scene: campaign {"tier":0}
+00:00 [sea 6       ] A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.  <<gave way at a sentence's end after 6.2 s, to a story line>>
+00:06 [cell 0      ] A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.
+00:23 [cell 0      ] That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, the cell digests it.
+00:41 [cell 0      ] The cell is splitting in two, and the hunter is right on it. Its mouth is very close.
+00:46 [cell 1      ]   (DROPPED, never said: Something new inside you. The copy of your genes carries a change. Keep one: it stays for this whole run.)
+00:49 [cell 1      ] Slime sacs. Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite. Swim out of it; they cannot.
+00:52 [cell 1      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen.
+01:06 [cell 1      ] Spring threads. When something bites you, a hundred threads shoot out: the bite is stopped, and the biter is shoved off, stunned. Get round behind it! Then they reload. Spring threads or darts, not both.
+01:21 [cell 1      ]   (DROPPED, never said: Where now? You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to t)
+01:27 [cell 1      ] The tentacles have hold of the cell, and they are hauling it in. Only a hard struggle tears a cell free.
+01:28 [cell 1      ]   (DROPPED, never said: Hunting water. A crowded bloom, thick with hunters: half again as many as anywhere. What drew them is here too)
+01:36 [cell 1      ]   (DROPPED, never said: The cell divides: 1 of 4)
+01:38 [cell 1      ] Holed, the cell is flooding with water. A star of little canals gathers it and squirts it out again: a contractile vacuole. At the next division, it can grow.
+01:51 [cell 1      ] Slime spreads round the cell. Whatever swims into it slows to a crawl, its mouth gummed shut.
+02:01 [cell 1      ] Something big is rising behind the cell: a Dileptus.
+02:05 [cell 2      ] Sticky rays. Long stiff rays all round you: food that touches one sticks and is drawn in, and a hunter that swims into them is slowed in the glue. They drag: you swim a little slower. A mouth, sticky rays or a feeding veil: one of the three.
+02:29 [cell 2      ] Hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum. It mends, and it breaks down poisons. At the next division, it can grow.
+02:39 [cell 2      ]   (DROPPED, never said: Still water. A crowded bloom, and nothing hunting near: few hunters here, and time to mend.)
+02:42 [cell 2      ] Something enormous is coming.
+02:45 [cell 2      ]   (DROPPED, never said: The cell divides: 2 of 4)
+02:48 [cell 2      ] It tore away the other half, and all the food stored in it. Before the cell can split again, it has to eat.
+02:59 [cell 3      ] A thicker wall. More life.
+03:04 [cell 3      ] The Stentor’s water. Sunlit shallows. The giant Stentor feeds here, and it rises for you from below, angry, before your next division.
+03:13 [cell 3      ] The cell divides: 3 of 4
+03:18 [cell 3      ] The new daughter carries a scar, from the one that was taken.
+03:24 [cell 3      ] The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down.
+03:37 [cell 3      ] Its crown is spinning, and the water is pulling toward its mouth.
+03:43 [cell 3      ] It is dizzy, and its glowing foot lies open.
+03:50 [cell 4      ] Gas vesicles. Hollow bubbles of protein make you light: you swim a tenth faster, but the current carries you nearly twice as hard, so you ride it and cannot hold still against it. Blue-green bacteria carry them; open water is full of them.
+04:06 [cell 4      ] The cell divides: 4 of 5
+04:09 [cell 4      ] A colony of 5! Your line is ready. Now go where your kind gather: one of them will call.
+04:20 [cell 4      ] Something big has noticed the cell.
+04:24 [cell 4      ] The genes for cilia are in the cell now. At the next division, the whip could give way to them.
+04:33 [cell 4      ] A pack of Didinia cuts you off, and a giant circles the stranger.
+04:41 [cell 4      ] Now the Coleps are the smaller ones, and they scatter.
+04:46 [cell 4      ] Close enough. Stay by it while it decides, and keep the hunters off.
+04:58 [cell 4      ] Half won over. The stranger circles closer, tasting the water around the cell.
+05:14 [cell 4      ] It has chosen you. Join it!
+05:18 [cell 4      ] Two cells, one: half of you, half of it.
+05:23 [cell 4      ] Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). A bite tore a cell away, and she was brought back. Escaped the hunters by a hair 5 times. The line fused at 5 cells. Slime sacs becomes slime glands, on your first animal. False feet becomes grasping arms, on your first animal. Spring threads becomes quills, on your first animal. A sweet lure becomes decoy lure, on your first animal. Gas vesicles becomes chambered shell, on your first animal. 5 cells together become 3 more body segments: more room for parts. A whip: your animal already has whip tail, so 30 DNA back. An eyespot: your animal already has compound eye, so 30 DNA back. Sticky rays: it has no organ to become, so 30 DNA back. Heat-shock proteins: it has no organ to become, so 30 DNA back. Green lodgers: it has no organ to become, so 30 DNA back. Into the Cambrian: The hunter road. No wall: a soft cell that can stretch, swallow and change its shape. Soft and free to change shape: your line becomes hunters and burrowers. You bring 319 DNA with you.  <<gave way at a sentence's end after 17.2 s, to a story line>>
+05:39 [cell 4      ]   (DROPPED, never said: Protohertzina. Eats meat Arrow worm. No wall: a soft cell that can stretch, swallow and change its shape. A gl)
+05:40 [sea 1       ] Your line comes up into the Cambrian. Slime glands. Grasping arms. Quills. Decoy lure. Chambered shell. Heat-hardy. Many-celled body. Hardy line. Mitochondria.
+05:51 [sea 1       ] Saccorhytus. A tiny bag with a mouth, one millimetre long. It was once called our oldest ancestor, but better scans moved it to the animals that shed their skin, like insects.
+06:47 [sea 1       ] Nothing here hunts yet.
+06:51 [sea 2       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing.
+07:28 [sea 2       ] The mats are nearly gone. Worms everywhere.
+07:33 [sea 2       ] Funisia. Ropes of tubes growing in crowds, all of the same age and size. It may be the earliest sign of animals spawning together, as corals do.
+08:07 [sea 2       ] Something is watching from the dark. In this sea, everything is somebody's meal.
+08:43 [sea 2 fight ] Capinatator. An arrow worm with about fifty grasping spines around its head. Its living relatives are smaller, and make do with fewer.
+09:38 [sea 2 fight ] The giant gives up, and turns away into the dark. You are still alive, and that is enough.
+
+43 lines (3 of them animals), 4.7 min of narration over 9.7 min; cut 0, dropped 7, repeats 0, silences over 60 s 0
+deaths 0; level 0; 0 page errors; 9.8 real min; wrote C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/camp171.json

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 171: the four turning points, before and after</title>
+<style>
+body { background: #0b1418; color: #e9e2cf; font: 15px/1.45 Georgia, serif; margin: 24px; max-width: 1000px; }
+h1 { font-size: 22px; } h2 { font-size: 18px; margin: 30px 0 6px; border-top: 1px solid #2a3a40; padding-top: 16px; }
+.row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+figure { margin: 0; width: 300px; } figure img, figure video { width: 300px; display: block; border: 1px solid #33464d; }
+figure.wide, figure.wide img { width: 420px; }
+figcaption { font-size: 13px; color: #b9b19c; margin-top: 4px; } b.tag { color: #ffd86a; font-weight: normal; }
+p.note { color: #b9b19c; font-size: 14px; max-width: 900px; }
+</style></head><body>
+<h1>Round 171: the four turning points, before and after</h1>
+<p class="note">Before is commit <code>a5b04305</code> (the baseline the stand-in named), after is commit <code>e8c36dc6</code>. Each shot comes from a headless Chromium page, taken at the same moment in both builds. Script (not a repo tool): <code>C:\Users\Merry\AppData\Local\Temp\claude\s\196298194547\scratchpad\moments171.cjs</code>. All the camera work runs on the game clock. The player keeps control throughout, except for the 2.4 s held wide shot of a new sea. AI readers have looked at these shots; no person has judged them yet.</p>
+
+<h2>1. The colony (the cell's climax)</h2>
+<p class="note">The colony moment was put up by hand in both builds (<code>dview.beatGo('colony')</code>) and shot 1.6 s in. Before: the world dims, but the frame stays the same. After: a letterbox frames it like the built-organelle moment, and the caption sits above the lower bar.</p>
+<div class="row">
+<figure><img src="base-colony.jpg"><figcaption><b class="tag">Before</b> a5b04305</figcaption></figure>
+<figure><img src="now-colony.jpg"><figcaption><b class="tag">After</b> letterboxed</figcaption></figure>
+</div>
+
+<h2>2. The step into a new sea</h2>
+<p class="note">Both builds play the first sea to full growth and answer each screen until the Substrate War opens, then shoot 1.2 s in. Before: the title lands right away, over play. After: the camera pulls back to 0.6 behind bars, the sea holds still for 2.4 s, and then the title comes up.</p>
+<div class="row">
+<figure><img src="base-sea.jpg"><figcaption><b class="tag">Before</b> 1.2 s in: title at once</figcaption></figure>
+<figure><img src="now-sea.jpg"><figcaption><b class="tag">After</b> 1.2 s in: held wide, no title yet</figcaption></figure>
+<figure><img src="now-sea-title.jpg"><figcaption><b class="tag">After</b> 3.8 s in: the title, bars leaving</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Phone</b> (844×390), the same moment:</p>
+<div class="row">
+<figure><img src="base-sea-phone.jpg"><figcaption><b class="tag">Before</b> phone, 1.2 s in</figcaption></figure>
+<figure><img src="now-sea-phone.jpg"><figcaption><b class="tag">After</b> phone, 1.2 s in: held wide</figcaption></figure>
+<figure><img src="now-sea-title-phone.jpg"><figcaption><b class="tag">After</b> phone, 3.8 s in: the title</figcaption></figure>
+</div>
+
+<h2>3. A giant arrives</h2>
+<p class="note">The baseline has no giant fight (the fight came later, in round 168), so there is no before. Instead, here is 10 s of it: <code>now-giant-10s.mp4</code>. The run is set in Chengjiang on Gentle, and the fight is started with <code>sim.boutStart()</code>. The camera pulls back to 0.78 and moves 45% of the way toward the giant, behind a letterbox, for 5 s. You keep control.</p>
+<div class="row">
+<figure><img src="now-giant.jpg"><figcaption><b class="tag">After</b> 1.5 s in</figcaption></figure>
+<figure class="wide"><video src="now-giant-10s.mp4" controls muted></video><figcaption><b class="tag">10 s</b> now-giant-10s.mp4</figcaption></figure>
+</div>
+
+<h2>4. A giant dies</h2>
+<p class="note">There is no before for this one either. Here is about 10 s: <code>now-fall-10s.mp4</code> (9.5 s, timed screenshots joined by ffmpeg). The last hit was dealt by hand. The fall plays at a third of the speed for 1.5 s, and the camera pushes in to 1.35 on the giant behind bars. The reward screen waits until the shot ends.</p>
+<div class="row">
+<figure><img src="now-fall.jpg"><figcaption><b class="tag">After</b> 0.7 s after the last hit</figcaption></figure>
+<figure class="wide"><video src="now-fall-10s.mp4" controls muted></video><figcaption><b class="tag">10 s</b> now-fall-10s.mp4</figcaption></figure>
+</div>
+
+<h2>The "A new part" card on a phone</h2>
+<p class="note">Before, in round 170 (left half of that picture), the card sat right beside the cell. After: the card slides right, clear of the cell and the water around it, as far as the screen edge allows. It fades to a quarter only when the cell is actually under it.</p>
+<div class="row">
+<figure class="wide"><img src="base-newpart-phone-round170.jpg"><figcaption><b class="tag">Before</b> round 170's before (a5b04305) and after</figcaption></figure>
+<figure class="wide"><img src="now-newpart-phone.jpg"><figcaption><b class="tag">After</b> slid clear of the cell</figcaption></figure>
+</div>
+
+<h2>The campaign transcript, re-recorded once</h2>
+<p class="note"><code>node tools/scene.cjs --hook campaign --seas 2 --real 18</code> on Gentle, from the cell through sea 2: <code>scene-campaign-cell-to-sea-2.txt</code>. The run had 43 lines over 9.7 min, 0 cut, 0 repeated, and 0 silences over 60 s. The longest quiet stretch was 56 s (round 170 had 97 s before the giant). There were 0 deaths. The 7 lines dropped are readings of cell cards, which the stand-in said are fine as they are. The colony line was said at 04:09, and "Your line comes up into the Cambrian" at 05:40. No person has heard this run.</p>
+</body></html>
