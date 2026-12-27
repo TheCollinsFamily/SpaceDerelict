@@ -3634,6 +3634,11 @@
   "from": "src",
   "spoken": "For a moment its soft throat can be bitten."
  },
+ "for a while, nothing here hunts you": {
+  "say": "For a while, nothing here hunts you.",
+  "from": "src",
+  "spoken": "For a while, nothing here hunts you."
+ },
  "for every run": {
   "say": "for every run",
   "from": "src",
@@ -7969,10 +7974,20 @@
   "from": "src",
   "spoken": "The genes for cilia are in the cell now."
  },
+ "the giant gives up, and turns away into the dark": {
+  "say": "The giant gives up, and turns away into the dark.",
+  "from": "src",
+  "spoken": "The giant gives up, and turns away into the dark."
+ },
  "the giant is brought down": {
   "say": "The giant is brought down.",
   "from": "src",
   "spoken": "The giant is brought down."
+ },
+ "the giant of this sea is dead": {
+  "say": "The giant of this sea is dead.",
+  "from": "src",
+  "spoken": "The giant of this sea is dead."
  },
  "the giant stentor": {
   "say": "the giant Stentor",
@@ -9628,6 +9643,11 @@
   "say": "You are splitting in two, and it is on you.",
   "from": "walk",
   "spoken": "You are splitting in two, and it is on you."
+ },
+ "you are still alive, and that is enough": {
+  "say": "You are still alive, and that is enough.",
+  "from": "src",
+  "spoken": "You are still alive, and that is enough."
  },
  "you are the big one now": {
   "say": "You are the big one now!",

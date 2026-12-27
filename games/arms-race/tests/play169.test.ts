@@ -56,3 +56,8 @@ test('the first sea\'s line is never said over the cell, and the finale\'s first
   const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /if \(m !== 'deep'\) \$\('deep-ui'\)\.hidden = true; else \{[^}]*seaOwed = ''; if \(\/\^sea_\/\.test\(au\.narr\.playing\)\) au\.hushVoice\(\);/);
   assert.match(m, /k: 'fin' \+ e\.stage, must: true, now: e\.stage === 3/);
 });
+
+test('a giant\'s fight is narrated as a fight: its own line as it comes, the species cards wait, and a line as it ends', () => {
+  const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /if \(loud && gid\) au\.say\('beast_' \+ gid, 0\)/); assert.match(m, /const fighting = \(\) => [^;]*sim\.boutOn\(\)/);
+  assert.ok(m.includes("readAloud('The giant of this sea is dead. For a while, nothing here hunts you.')")); assert.ok(m.includes("readAloud('The giant gives up, and turns away into the dark. You are still alive, and that is enough.')"));
+});
