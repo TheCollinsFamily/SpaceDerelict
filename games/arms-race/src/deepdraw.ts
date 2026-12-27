@@ -103,11 +103,42 @@ export class DeepView {
   /** Round 163 (the stand-in: "when a family is active, show it on the animal while you play"): the cell's families (families.ts) on the cell.
    *  Lighthouse: two slow warm beams turning round the cell (the light that draws food, and hunters); urchin: the wall's spikes
    *  tipped in light; rocket: in a dash, a long jet streak behind. */
+  /** Round 167 (the stand-in on round 166: "all three are fringed translucent blobs that don't match their painted cards. Give each family its own
+   *  outline and motion"): each family is a silhouette you can tell at play size without a label, drawn round the cell.
+   *  Urchin: long radial spines turning slowly. Rocket: a pointed nose, two fins and a jet trail always streaming (bright in a dash).
+   *  Engulfer: two false feet ahead, a mouth that opens wide when something it can swallow is in front. Lighthouse: a lantern on a stalk
+   *  and two turning beams. Harpooner: a barbed harpoon ahead, lit when loaded, and a quiver of darts. Sentinel: a big red eye cup ahead and
+   *  a ring of beating cilia. */
+  private mouthO = 0;
   famFx(d: Deep, t: number) {
-    const F = d.fams; if (!F.size) return; const c = this.c, me = d.me, r = me.r; c.save(); c.translate(me.x, me.y);
-    if (F.has('lighthouse')) { const a = t * 0.9; c.globalCompositeOperation = 'lighter'; for (const k of [0, PI]) { const g = c.createRadialGradient(0, 0, r, 0, 0, r * 5); g.addColorStop(0, 'rgba(255,220,120,0.32)'); g.addColorStop(1, 'rgba(255,220,120,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r * 5, a + k - 0.22, a + k + 0.22); c.closePath(); c.fill(); } }
-    if (F.has('urchin')) { c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(230,245,255,0.75)'; for (let i = 0; i < 5; i++) { const a = me.a + i / 5 * TAU; c.beginPath(); c.arc(cos(a) * r * 1.3, sin(a) * r * 1.3, r * 0.07, 0, TAU); c.fill(); } }
-    if (F.has('rocket') && me.dashT > 0) { c.globalCompositeOperation = 'lighter'; const b = me.a + PI; for (let i = 0; i < 8; i++) { const q = r * (1.1 + i * 0.45), R = r * (0.3 - i * 0.025); c.globalAlpha = 0.5 * (1 - i / 8) * min(1, me.dashT * 5); c.fillStyle = '#bfeaff'; c.beginPath(); c.arc(cos(b) * q + sin(t * 40 + i) * 2, sin(b) * q, max(1, R), 0, TAU); c.fill(); } }
+    const F = d.fams; if (!F.size) return; const c = this.c, me = d.me, r = me.r, A = me.a; c.save(); c.translate(me.x, me.y);
+    const ray = (a: number, r0: number, r1: number, w: number, col: string, edge: string) => { const ca = cos(a), sa = sin(a), nx = -sa * w, ny = ca * w; c.beginPath(); c.moveTo(ca * r0 + nx, sa * r0 + ny); c.lineTo(ca * r1, sa * r1); c.lineTo(ca * r0 - nx, sa * r0 - ny); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = edge; c.lineWidth = r * 0.03; c.stroke(); };
+    if (F.has('urchin')) { const n = 14; for (let i = 0; i < n; i++) { const a = A + t * 0.25 + i / n * TAU, L = r * (2.05 + 0.25 * sin(i * 2.3)); ray(a, r * 0.85, L, r * 0.075, 'rgba(236,228,205,0.95)', 'rgba(70,55,35,0.8)'); c.fillStyle = 'rgba(255,250,225,0.9)'; c.beginPath(); c.arc(cos(a) * L, sin(a) * L, r * 0.05, 0, TAU); c.fill(); } }
+    if (F.has('rocket')) { const ca = cos(A), sa = sin(A), b = A + PI;
+      c.globalCompositeOperation = 'lighter'; const on = me.dashT > 0 ? 1 : 0.45; for (let i = 0; i < 14; i++) { const q = r * (1.15 + i * 0.38), R = r * (0.34 - i * 0.02); c.globalAlpha = on * 0.6 * (1 - i / 14); c.fillStyle = i < 3 ? '#fff6d0' : '#9fdcff'; c.beginPath(); c.arc(cos(b) * q + sin(t * 31 + i * 1.7) * r * 0.06, sin(b) * q + cos(t * 27 + i) * r * 0.06, max(1, R), 0, TAU); c.fill(); }
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(200,235,255,0.55)'; c.strokeStyle = 'rgba(30,70,100,0.85)'; c.lineWidth = r * 0.035;
+      c.beginPath(); c.moveTo(ca * r * 1.75, sa * r * 1.75); c.lineTo(cos(A + 0.75) * r * 0.95, sin(A + 0.75) * r * 0.95); c.lineTo(cos(A - 0.75) * r * 0.95, sin(A - 0.75) * r * 0.95); c.closePath(); c.fill(); c.stroke();
+      for (const s of [-1, 1]) { const a0 = b + s * 0.55; c.beginPath(); c.moveTo(cos(b + s * 0.25) * r * 0.9, sin(b + s * 0.25) * r * 0.9); c.lineTo(cos(a0) * r * 1.7, sin(a0) * r * 1.7); c.lineTo(cos(b + s * 0.75) * r * 0.85, sin(b + s * 0.75) * r * 0.85); c.closePath(); c.fill(); c.stroke(); } }
+    if (F.has('engulfer')) { let want = 0; for (const q of d.things) { if (q.hp <= 0 || q.ally || q.r > r * d.gulp) continue; const dx = q.x - me.x, dy = q.y - me.y, dd = hypot(dx, dy); if (dd > r * 5) continue; const da = Math.abs(((Math.atan2(dy, dx) - A + 3 * PI) % TAU) - PI); if (da < 0.9) { want = 1; break; } }
+      this.mouthO += (want - this.mouthO) * 0.12; const o = 0.05 + 0.95 * this.mouthO, wob = sin(t * 3) * 0.05;
+      c.fillStyle = 'rgba(180,240,215,0.72)'; c.strokeStyle = 'rgba(40,110,90,0.85)'; c.lineWidth = r * 0.045;
+      for (const s of [-1, 1]) { const aOut = A + s * 1.15, aIn = A + s * 0.12, tip = A + s * (0.04 + o * 0.62 + wob), L = r * (1.8 + 0.5 * this.mouthO), tx = cos(tip) * L, ty = sin(tip) * L;
+        c.beginPath(); c.moveTo(cos(aOut) * r * 0.92, sin(aOut) * r * 0.92); c.quadraticCurveTo(cos(A + s * (0.95 + o * 0.25)) * r * 2.0, sin(A + s * (0.95 + o * 0.25)) * r * 2.0, tx, ty);
+        c.quadraticCurveTo(cos(A + s * (0.02 + o * 0.38)) * r * 1.65, sin(A + s * (0.02 + o * 0.38)) * r * 1.65, cos(aIn) * r * 0.98, sin(aIn) * r * 0.98); c.closePath(); c.fill(); c.stroke(); }
+      if (this.mouthO > 0.3) { c.fillStyle = `rgba(20,60,50,${0.5 * this.mouthO})`; c.beginPath(); c.arc(cos(A) * r * 1.25, sin(A) * r * 1.25, r * 0.35 * this.mouthO, 0, TAU); c.fill(); } }
+    if (F.has('lighthouse')) { const a = t * 0.9; c.globalCompositeOperation = 'lighter'; for (const k of [0, PI]) { const g = c.createRadialGradient(0, 0, r, 0, 0, r * 5); g.addColorStop(0, 'rgba(255,220,120,0.32)'); g.addColorStop(1, 'rgba(255,220,120,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r * 5, a + k - 0.22, a + k + 0.22); c.closePath(); c.fill(); }
+      c.globalCompositeOperation = 'source-over'; const sw = sin(t * 1.7) * 0.25, ax = cos(A + sw) * r * 1.9, ay = sin(A + sw) * r * 1.9; c.strokeStyle = 'rgba(220,200,150,0.9)'; c.lineWidth = r * 0.06; c.beginPath(); c.moveTo(cos(A) * r * 0.9, sin(A) * r * 0.9); c.quadraticCurveTo(cos(A - 0.3) * r * 1.6, sin(A - 0.3) * r * 1.6, ax, ay); c.stroke();
+      c.globalCompositeOperation = 'lighter'; const gl = c.createRadialGradient(ax, ay, 0, ax, ay, r * 0.8); gl.addColorStop(0, 'rgba(255,250,200,1)'); gl.addColorStop(0.3, 'rgba(255,210,90,0.8)'); gl.addColorStop(1, 'rgba(255,200,80,0)'); c.fillStyle = gl; c.beginPath(); c.arc(ax, ay, r * 0.8, 0, TAU); c.fill(); }
+    if (F.has('harpooner')) { const ready = me.cool <= 0, ca = cos(A), sa = sin(A); c.globalCompositeOperation = 'source-over';
+      c.strokeStyle = ready ? 'rgba(255,240,150,1)' : 'rgba(150,170,160,0.8)'; c.lineWidth = r * 0.07; c.beginPath(); c.moveTo(ca * r * 0.8, sa * r * 0.8); c.lineTo(ca * r * 2.3, sa * r * 2.3); c.stroke();
+      ray(A, r * 2.05, r * 2.65, r * 0.2, ready ? '#ffe680' : '#9fb0a8', 'rgba(60,50,20,0.9)'); for (const s of [-1, 1]) { const bx = ca * r * 2.15, by = sa * r * 2.15; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx - ca * r * 0.3 + -sa * s * r * 0.22, by - sa * r * 0.3 + ca * s * r * 0.22); c.stroke(); }
+      if (ready) { c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(ca * r * 2.4, sa * r * 2.4, 0, ca * r * 2.4, sa * r * 2.4, r * 0.6); g.addColorStop(0, 'rgba(255,240,150,0.8)'); g.addColorStop(1, 'rgba(255,240,150,0)'); c.fillStyle = g; c.beginPath(); c.arc(ca * r * 2.4, sa * r * 2.4, r * 0.6, 0, TAU); c.fill(); c.globalCompositeOperation = 'source-over'; }
+      for (let i = -1; i <= 1; i++) { const a = A + PI + 0.5 + i * 0.22; ray(a, r * 0.8, r * 1.55, r * 0.06, 'rgba(220,235,140,0.9)', 'rgba(60,70,20,0.8)'); } }
+    if (F.has('sentinel')) { c.globalCompositeOperation = 'source-over'; c.strokeStyle = 'rgba(225,250,240,0.75)'; c.lineWidth = r * 0.04; const n = 36;
+      for (let i = 0; i < n; i++) { const a = i / n * TAU, w = sin(t * 9 - i * 0.7) * 0.35; c.beginPath(); c.moveTo(cos(a) * r * 1.0, sin(a) * r * 1.0); c.lineTo(cos(a + w * 0.3) * r * 1.38, sin(a + w * 0.3) * r * 1.38); c.stroke(); }
+      /* an eye like a warnowiid's ocelloid: a dark red pigment cup at the back, a clear lens in front of it, looking ahead */ const ex = cos(A) * r * 0.7, ey = sin(A) * r * 0.7, er = r * 0.36;
+      c.fillStyle = '#7a1410'; c.beginPath(); c.arc(ex - cos(A) * er * 0.25, ey - sin(A) * er * 0.25, er, A + PI / 2, A - PI / 2 + TAU * 0); c.arc(ex + cos(A) * er * 0.1, ey + sin(A) * er * 0.1, er * 0.72, A - PI / 2, A + PI / 2, true); c.closePath(); c.fill();
+      const g = c.createRadialGradient(ex + cos(A) * er * 0.2 - er * 0.15, ey + sin(A) * er * 0.2 - er * 0.15, er * 0.05, ex + cos(A) * er * 0.2, ey + sin(A) * er * 0.2, er * 0.7); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.35, 'rgba(190,235,255,0.75)'); g.addColorStop(1, 'rgba(120,190,230,0.35)'); c.fillStyle = g; c.strokeStyle = 'rgba(30,70,90,0.7)'; c.lineWidth = r * 0.03; c.beginPath(); c.arc(ex + cos(A) * er * 0.2, ey + sin(A) * er * 0.2, er * 0.68, 0, TAU); c.fill(); c.stroke(); }
     c.restore();
   }
   grown(d: Deep) {

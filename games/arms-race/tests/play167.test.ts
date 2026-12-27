@@ -18,3 +18,9 @@ test('Records count a cell run once it is begun, and the one under way', () => {
 test('the page has its icon, so the browser is not answered with a 404', () => {
   assert.ok(fs.readFileSync('public/index.html', 'utf8').includes('<link rel="icon" href="favicon.ico">')); assert.ok(fs.statSync('public/favicon.ico').size > 1000);
 });
+
+test('each of the six cell families has its own outline drawn round the cell, and the engulfer\'s mouth opens for what it can swallow', () => {
+  const s = fs.readFileSync('src/deepdraw.ts', 'utf8'), f = s.slice(s.indexOf('  famFx(d: Deep, t: number) {'), s.indexOf('  grown(d: Deep) {'));
+  for (const k of ['urchin', 'rocket', 'engulfer', 'lighthouse', 'harpooner', 'sentinel']) assert.ok(f.includes(`F.has('${k}')`), k);
+  assert.match(f, /q\.r > r \* d\.gulp/, 'the mouth opens only for what fits'); assert.ok(f.includes('this.mouthO'));
+});
