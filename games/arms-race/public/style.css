@@ -1034,3 +1034,14 @@ body.cb { --meat: #e69f00; --plant: #56b4e9; --rust: #d55e00; } body.cb .fam165 
 /* everything in #hud but the banner's first line and the sea's title (the one line of text a shot keeps) */
 #hud > :not(#banner):not(#era), #banner span { transition: opacity .45s, background-color .25s; }
 body.cine #hud > :not(#banner):not(#era), body.cine #banner span { opacity: 0 !important; pointer-events: none; }
+/* round 173 (the stand-in: "Put '535 Ma · The Substrate War' and its one line in the lower third of the wide shot, as a film title, not the dark full-width band"): a new sea's title in its opening shot, over the empty frame, above the lower bar; it fades in after the shot settles and out before the hold ends (main.ts SEA_HOLD 4.4 s) */
+#era.film { top: auto; bottom: 15%; transform: translateX(-50%); background: none; padding: 0; text-shadow: 0 0 18px rgba(0, 0, 0, .9), 0 2px 4px #000; }
+#era.film small { font: 600 .95em var(--ui); letter-spacing: .18em; text-transform: uppercase; color: #ffd98a; }
+#era.film h2 { font-size: 2.9em; margin: .12em 0 .2em; letter-spacing: .02em; }
+#era.film p { font-size: 1.15em; }
+#era.film.go { animation: eraFilm 4.2s both; }
+@keyframes eraFilm { 0%, 14% { opacity: 0; transform: translate(-50%, .6em); } 30%, 82% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
+/* and once the shot is over, the panels come back one at a time: where you are, your life, what you have eaten, your DNA, the rest */
+body:not(.cine) #hud > #h-top { transition-delay: 0s; } body:not(.cine) #hud > #h-life { transition-delay: .35s; } body:not(.cine) #hud > #h-prog { transition-delay: .7s; }
+body:not(.cine) #hud > #h-gene { transition-delay: 1.05s; } body:not(.cine) #hud > #h-muts, body:not(.cine) #hud > #h-sea, body:not(.cine) #hud > #h-boss { transition-delay: 1.4s; }
+@media (max-height: 500px) { #era.film { bottom: 14%; font-size: .8em; } }

@@ -25,7 +25,7 @@ test('the four turning points: a giant comes, a giant falls, a new sea, the colo
   assert.match(won, /slowT = 1\.5; scene\.film\('fall', 3\.6, 1\.75/, 'slow motion and a push-in on the last hit');
   assert.ok(main.includes("boutWait && scene.shot?.k !== 'fall'"), "the reward waits for the fall's shot");
   const era = main.slice(main.indexOf('function era(_t: number)'), main.indexOf('function showEra()'));
-  assert.ok(era.includes('heldT = SEA_HOLD; eraOwed = true;') && era.includes("scene.film('sea', SEA_HOLD + 0.5, 0.5, { bars: 0.11 })"), 'a held wide shot');
+  assert.ok(era.includes('heldT = SEA_HOLD;') && era.includes("scene.film('sea', SEA_HOLD + 1.6, 0.5, { bars: 0.11 })"), 'a held wide shot (round 173: the title inside it, tests/play173)');
   assert.ok(era.includes('sim.tier > 0 && !bot && !stepBot'), 'not over the first sea (it has its film) or a bot');
   assert.match(main, /if \(live && heldT > 0\) \{ heldT -= dt \* speed; acc = 0;[^}]*if \(heldT <= 0 && eraOwed\) showEra\(\); \}/, 'the sea waits, then the title');
   assert.match(dd, /if \(B\.k === 'colony' \|\| B\.k === 'sex'\) \{ const b = H \* 0\.1 \* io;/, 'colony and joining letterboxed');
@@ -33,7 +33,7 @@ test('the four turning points: a giant comes, a giant falls, a new sea, the colo
 });
 
 test('the held beat is short and the player keeps control outside it', () => {
-  const hold = Number(/const SEA_HOLD = ([\d.]+)/.exec(main)?.[1]); assert.ok(hold > 1 && hold <= 3, `held ${hold} s`);
+  const hold = Number(/const SEA_HOLD = ([\d.]+)/.exec(main)?.[1]); assert.ok(hold > 1 && hold <= 5, `held ${hold} s`) /* round 173: 4.4 s, the opening title inside it */;
   assert.ok(!/heldT = /.test(main.slice(main.indexOf("case 'bout':"), main.indexOf("case 'bout':") + 3000)), 'no hold in a fight: the giant shots keep control');
 });
 

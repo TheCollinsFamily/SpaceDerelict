@@ -6,7 +6,8 @@
  *  colony  the real colony moment: a new cell run, its opening moment let finish, then four divisions made and the fifth cell joined
  *          (Deep.div = 4, cells = 4, apply([], true): the call the division screen makes), so "A colony of 5" opens it. Shot 1.6 s into it.
  *  sea     the step into the second sea the game's own way: the first sea grown full, every screen answered (the way on, a moult skipped)
- *          until the Substrate War is in play. <tag>-sea.jpg 1.2 s into it, <tag>-sea-title.jpg 0.8 s after its title shows.
+ *          until the Substrate War is in play. <tag>-sea.jpg 1.2 s into it, <tag>-sea-title.jpg with its title fully up, <tag>-sea-play.jpg
+ *          1 s of play after control returns.
  *  giant   (builds with seaAt) Chengjiang, the giant's fight begun (sim.boutStart): <tag>-giant.jpg at the middle of the camera's shot,
  *          and <tag>-giant-10s.mp4 from the start, with <tag>-giant-mid.jpg its middle frame.
  *  fall    the same fight, the giant brought beside you and its last hit dealt (sim.harm): <tag>-fall.jpg at the middle of the shot,
@@ -46,10 +47,21 @@ const answer = () => { const A = window.armsrace, s = A.sim, vis = (u) => u && !
     await p.evaluate(() => { const A = window.armsrace; if (A.seaAt) A.seaAt(0, 1); else { document.getElementById('t-new').click(); document.getElementById('s-go').click(); } });
     await until(p, () => window.armsrace.mode === 'play'); await p.waitForTimeout(1500); const t0 = await p.evaluate(() => window.armsrace.sim.tier);
     for (let i = 0; i < 480; i++) { const t = await p.evaluate((ans) => { const A = window.armsrace, s = A.sim; if (A.mode === 'play' && !s.fork && (!s.bout || s.bout.end)) { if (s.growth <= s.need) s.growth = s.need + 1; s.checkGrow(); } if (s.bout && !s.bout.end) { const n = s.npcs.find((q) => q.id === s.bout.id); if (n) s.harm(n, n.hp * 40 + 50, true, 0); } new Function(ans)(); return A.mode === 'play' ? s.tier : -1; }, `(${answer})()`); if (t > t0) break; await p.waitForTimeout(250); }
-    for (let i = 0; i < 30; i++) { await p.waitForTimeout(150); const m = await p.evaluate((ans) => { if (window.armsrace.mode !== 'play') new Function(ans)(); return window.armsrace.mode; }, `(${answer})()`); if (m === 'play' && i > 3) break; }
-    await p.waitForTimeout(1200); await shot(p, 'sea'); const st = await p.evaluate(() => window.armsrace.shot ?? null);
-    await until(p, () => document.getElementById('era').classList.contains('go'), 12000); await p.waitForTimeout(800); await shot(p, 'sea-title');
-    out.sea = { tier: await p.evaluate(() => window.armsrace.sim.tier), shot: st, errs: errs.slice(0, 2) }; await ctx.close(); }
+    /* round 173: three frames of the new sea, in the order they come: <tag>-sea 1.2 s in; <tag>-sea-title with its title fully up (a film title
+     * inside the shot 2 s after it begins, the old band 0.8 s after); <tag>-sea-play 1 s of the sea's own clock after control returns (the sim
+     * stands still through a held shot, so in both builds that is 1 s of play). Screens between (a moult, a place's card) are answered. */
+    const w0 = Date.now(), simT0 = await p.evaluate(() => window.armsrace.sim.time); let st = null, goAt = 0; const due = { sea: 1, title: 1, play: 1, back: 1 }; let hintAt = null;
+    while ((due.sea || due.title || due.play || due.back) && Date.now() - w0 < 25000) { await p.waitForTimeout(100);
+      const s = await p.evaluate((ans) => { const A = window.armsrace, el = document.getElementById('era'); if (A.mode !== 'play' && A.mode !== 'film') new Function(ans)(); return { mode: A.mode, t: A.sim.time, go: el.classList.contains('go'), film: el.classList.contains('film') }; }, `(${answer})()`);
+      if (s.go && !goAt) goAt = Date.now(); const now = Date.now() - w0;
+      if (due.sea && now >= 1200) { due.sea = 0; await shot(p, 'sea'); st = await p.evaluate(() => window.armsrace.shot ?? null); }
+      if (due.title && goAt && Date.now() - goAt >= (s.film ? 2000 : 800)) { due.title = 0; await shot(p, 'sea-title'); }
+      if (due.play && s.mode === 'play' && s.t >= simT0 + 1) { due.play = 0; await shot(p, 'sea-play'); }
+      /* <tag>-sea-back: 3.5 s of play after control returns, the panels back; and when the first hint came, on the sea's clock */
+      if (due.back && s.mode === 'play' && s.t >= simT0 + 3.5) { due.back = 0; await shot(p, 'sea-back'); }
+      if (hintAt === null && await p.evaluate(() => document.getElementById('hint').classList.contains('on'))) hintAt = { wall: (Date.now() - w0) / 1000, play: +(s.t - simT0).toFixed(2), afterTitle: goAt ? (Date.now() - goAt) / 1000 : null }; }
+    for (let i = 0; i < 60 && hintAt === null; i++) { await p.waitForTimeout(250); if (await p.evaluate(() => document.getElementById('hint').classList.contains('on'))) hintAt = { wall: (Date.now() - w0) / 1000, play: +((await p.evaluate(() => window.armsrace.sim.time)) - simT0).toFixed(2) }; }
+    out.sea = { tier: await p.evaluate(() => window.armsrace.sim.tier), shot: st, firstHint: hintAt, errs: errs.slice(0, 2) }; await ctx.close(); }
   const fight = async (p) => { await p.evaluate(() => window.armsrace.seaAt(2, 0)); await until(p, () => window.armsrace.mode === 'play'); await p.waitForTimeout(2000); await p.evaluate(() => { window.armsrace.steer(true); window.armsrace.sim.boutStart(); }); };
   const kill = (p) => p.evaluate(() => { const s = window.armsrace.sim, n = s.npcs.find((q) => q.id === s.bout?.id); if (n) { n.x = s.me.x + 260; n.y = s.me.y; s.harm(n, n.hp * 40 + 50, true, 0); } });
   if (ONLY.includes('giant')) { { const { p, ctx } = await page(b); await fight(p); await until(p, () => { const h = window.armsrace.shot; return h?.k === 'giant' && h.t >= h.T / 2; }); await shot(p, 'giant'); out.giant = { shot: await p.evaluate(() => window.armsrace.shot) }; await ctx.close(); }

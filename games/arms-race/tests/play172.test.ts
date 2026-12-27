@@ -21,7 +21,7 @@ test('cards wait for a shot to end', () => {
 });
 
 test('the camera moves are big enough to see, the painted sea moving with them', () => {
-  assert.ok(draw.includes('const h = H * 1.5 * clamp(this.camK, 0.72, 1.7)'), 'the backdrop scales with the shot');
+  assert.ok(draw.includes('kb = this.camK >= 1 ? min(this.camK, 1.7) :') && draw.includes('const h = H * 1.5 * kb'), 'the backdrop closes in with a push-in (round 173: in a pull-back it fills the width instead, tests/play173)');
   assert.ok(draw.includes('this.camK < 1 ? min(0.8, (1 - this.camK) * 1.6) : 0'), 'a pull-back lifts the dark beyond sight, or the wide shot is a ring of black');
   const film = (k: string) => Number(new RegExp(`scene\\.film\\('${k}', [^,]+, ([\\d.]+)`).exec(main)?.[1]);
   assert.ok(film('sea') <= 0.5, `the new sea pulls back to ${film('sea')}`); assert.ok(film('giant') <= 0.65, `a giant comes: ${film('giant')}`); assert.ok(film('fall') >= 1.6, `a giant falls: ${film('fall')}`);
