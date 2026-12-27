@@ -89,16 +89,54 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
   };
   // A counted run, from the first choice to the fossil record, by mouse where a player uses the mouse.
   const counted = async (p, shot, state) => {
-    const ev = (f, a) => p.evaluate(f, a), mode = (m) => p.waitForFunction((m) => { /* A new age plays its film and its screen the first time, as a player meets them: click through both. */ if (m !== 'film' && m !== 'age') { if (armsrace.mode === 'film') document.getElementById('film').dispatchEvent(new PointerEvent('pointerdown')); else if (armsrace.mode === 'age') document.getElementById('ag-go').click(); } /* Round 28: a mutation choice or the mate question can open late, after the step that caused it; waiting for play, answer them (3 stops in 6 walks). */ if (m === 'play') { if (armsrace.mode === 'draft') document.querySelector('.pick')?.click(); else if (armsrace.mode === 'ask') document.getElementById('a-no')?.click(); } return armsrace.mode === m; }, m, { timeout: 9000, polling: 250 }).catch(async (e) => { throw new Error('waited for ' + m + ', still ' + await p.evaluate(() => armsrace.mode + ' ' + JSON.stringify({ draft: !!armsrace.sim?.run?.draft, fork: !!armsrace.sim?.fork, deadT: armsrace.sim?.deadT }))); }), need = (ok, t) => { if (!ok) bad.push('run: ' + t); };
+    const ev = (f, a) => p.evaluate(f, a), need = (ok, t) => { if (!ok) bad.push('run: ' + t); };
+    const mode = async (target) => {
+      const until = Date.now() + 15000;
+      while (Date.now() < until) {
+        const current = await ev(() => armsrace.mode);
+        if (current === target) return;
+        if (target !== 'film' && target !== 'age' && current === 'film') await p.click('#film');
+        else if (target !== 'film' && target !== 'age' && current === 'age') await p.click('#ag-go');
+        else if (target === 'play' && current === 'draft') await p.locator('.pick').first().click();
+        else if (target === 'play' && current === 'ask') await p.click('#a-no');
+        else if (current === 'event') {
+          await p.waitForTimeout(400); // Arrival cards ignore input for the first 350 ms.
+          const pick = p.locator('#ev-box .rpk:enabled').first();
+          console.log('arrival', await pick.locator('b').innerText());
+          await pick.click();
+          if (await ev(() => armsrace.mode === 'event' || armsrace.sim.run.arrive !== undefined)) throw new Error('arrival choice did not resolve');
+        } else if (current === 'shed') {
+          const before = await ev(() => armsrace.sim.sheds.length);
+          for (const card of await p.locator('#sh-picks button:enabled').all()) {
+            await card.click();
+            if (await p.isDisabled('#sh-go')) continue; // Some parts do not fit this body.
+            const part = await card.getAttribute('data-k');
+            await p.click('#sh-go');
+            if (!await ev(([i, k]) => !armsrace.sim.shed && armsrace.sim.sheds[i] === k, [before, part])) throw new Error('moult did not grow ' + part);
+            console.log('grew', part, 'in tier', await ev(() => armsrace.sim.tier));
+            break;
+          }
+          if (await ev(() => armsrace.mode === 'shed')) throw new Error('no offered part fits');
+        } else await p.waitForTimeout(100);
+      }
+      throw new Error('waited for ' + target + ', still ' + JSON.stringify(await state()));
+    };
     await ev(() => { armsrace.set.cards = false; armsrace.meta.deep = 1; /* round 38: the trip to the past at 50 DNA is walked by tools/deep.cjs */ }); await p.click('#t-new'); await p.click('#hub-new') /* round 165: the stage's own front end */; await p.waitForTimeout(800); await shot('50-start-counted'); await p.click('#s-less'); need((await p.textContent('#s-level')) === 'Gentle', 'the ladder does not step down'); await p.click('#s-more'); need(await p.isDisabled('#s-more'), 'the ladder is open too high'); await p.click('#s-free'); need(await p.isVisible('#s-easy'), 'the endless game lost its three settings'); await p.click('#s-run');
-    await p.click('.plan[data-p=radio]'); await p.click('#s-go'); await mode('draft'); await p.waitForTimeout(900); await shot('51-birth'); const k = await p.locator('.pick').first().getAttribute('data-m'); await p.locator('.pick').first().click(); await mode('play'); need(await ev((k) => armsrace.sim.run.muts[0] === k, k), 'the card did not give its mutation');
+    await p.fill('#s-code', 'MOULT'); await p.click('.plan[data-p=radio]'); await p.click('#s-go'); await mode('draft'); await p.waitForTimeout(900); await shot('51-birth'); const k = await p.locator('.pick').first().getAttribute('data-m'); await p.locator('.pick').first().click(); await mode('play'); need(await ev((k) => armsrace.sim.run.muts[0] === k, k), 'the card did not give its mutation');
     await p.waitForTimeout(600); need((await p.locator('#h-eggs img:not(.gone)').count()) === (k === 'eggs' ? 4 : 3), 'egg count does not match the birth mutation'); await p.evaluate(() => document.querySelectorAll('.go').forEach((e) => e.classList.remove('go'))); await shot('52-eggs');
     // Outgrow a sea: a mutation, then two or three ways on, each with its weather.
     await ev(() => { const s = armsrace.sim; s.run.muts = ['pack']; s.run.owed = []; s.tally(); s.dealT = 0; armsrace.step(2); s.gain(400, true); }); await mode('draft'); await ev(() => { armsrace.sim.run.draft.picks = ['clutch', 'ghost', 'ram']; armsrace.drafting(); }); await p.waitForTimeout(900); await shot('53-draft-pair'); await p.keyboard.press('Escape'); await mode('pause'); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await mode('draft'); await p.waitForTimeout(600);
-    await p.click('.pick[data-m=clutch]'); await mode('fork'); need(await ev(() => armsrace.sim.pair('swarm')), 'two halves do not make a pair'); await p.waitForTimeout(900); await ev(() => { armsrace.sim.fork.forEach((w, i) => { w.cond = ['old', 'feast', 'night'][i]; }); armsrace.choose(); }); await p.waitForTimeout(900); await shot('54-ways'); await p.locator('.way').first().click(); await mode('play'); need((await state()).tier === 1, 'the way on does not lead on');
+    await p.click('.pick[data-m=clutch]'); await mode('fork'); need(await ev(() => armsrace.sim.pair('swarm')), 'two halves do not make a pair'); await p.waitForTimeout(900); await ev(() => { armsrace.sim.fork.forEach((w, i) => { w.cond = ['old', 'feast', 'night'][i]; }); armsrace.choose(); }); await p.waitForTimeout(900); await shot('54-ways');
+    // Take a stop with an arrival card. Play briefly resumes before the card opens.
+    const stop = await ev(() => armsrace.sim.fork.find(w => ['danger', 'strange', 'bought'].includes(armsrace.sim.run.map.nodes[w.node].kind))?.node);
+    if (stop === undefined) throw new Error('seed has no arrival card at the first fork');
+    await p.click('.way[data-n="' + stop + '"]');
+    await mode('event'); await mode('play'); need((await state()).tier === 1, 'the way on does not lead on');
     // What mutations do to a body.
     const looks = [['spite', 'jaw'], ['sun', 'fat'], ['warn', 'reach'], ['hot', 'static'], ['ghost', 'ink'], ['thick', 'giant', 'toxin']];
-    await ev(async (looks) => { const s = armsrace.sim; s.tier = 4; s.sites[4] = 0; s.run.conds[4] = 'calm'; s.zoomLeft = 1; s.growth = 50; s.quiet = 99; await armsrace.art([]); ['grasp', 'eye', 'spine', 'flaps', 'tail', 'gill', 'feeler'].forEach((k) => s.parts.add(k)); s.dna = 300; s.hatch(armsrace.design()); s.run.muts = looks.flat(); s.tally(); s.me = s.body(s.me.g, 0, 300, 120); s.npcs = []; s.populate(true); s.npcs = s.npcs.filter((n) => !n.b.hunts); s.populateFood(true); s.me.hurt = 99; armsrace.scene.snap(s); }, looks); await p.waitForTimeout(900);
+    await ev(async (looks) => { const s = armsrace.sim; s.tier = 4; s.sites[4] = 0; s.run.conds[4] = 'calm'; s.zoomLeft = 1; s.quiet = 99; await armsrace.art([]); ['grasp', 'eye', 'spine', 'flaps', 'tail', 'gill', 'feeler'].forEach((k) => s.parts.add(k)); s.dna = 300; s.hatch(armsrace.design()); s.run.muts = looks.flat(); s.tally(); s.growth = s.need / 2; s.me = s.body(s.me.g, 0, 300, 120); s.npcs = []; s.populate(true); s.npcs = s.npcs.filter((n) => !n.b.hunts); s.populateFood(true); s.me.hurt = 99; armsrace.scene.snap(s); }, looks);
+    // At half growth the simulation deals the moult. Commit a fitting part before the gallery.
+    await mode('shed'); await mode('play'); await p.waitForTimeout(900);
     await ev(() => { const c = document.createElement('canvas'); c.id = 'looks'; c.width = 1600; c.height = 900; c.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0d3a40'; document.body.append(c); });
     await ev((looks) => armsrace.gallery(document.getElementById('looks'), looks), looks); await shot('55-looks'); await ev(() => document.getElementById('looks').remove()); await ev(() => { document.getElementById('era').classList.remove('go'); document.querySelectorAll('.toast').forEach((e) => e.remove()); armsrace.sim.me.hurt = 0; }); await p.waitForTimeout(300); await shot('56-many');
     await mode('play'); await p.keyboard.press('Escape'); await mode('pause'); await p.waitForTimeout(300); await shot('57-pause'); await p.keyboard.press('Escape'); await mode('play');
@@ -111,7 +149,9 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
     for (let i = 0; i < 9 && (await state()).mode === 'play' && !(await ev(() => armsrace.sim.run.over)); i++) { await ev(() => { const s = armsrace.sim; s.deadT = 0; s.zoomLeft = 1; if (!s.me.alive) s.rebirth(); s.me.hurt = 0; s.me.hp = 0.1; s.hurt(s.me, 5, 'Amplectobelua', s.me.x + 20, s.me.y, false); }); await p.waitForTimeout(250); if (i === 1) await shot('61-death'); }
     await p.waitForFunction(() => armsrace.mode === 'grave', null, { timeout: 15000 }); await p.waitForTimeout(3000); await shot('62-extinct'); need(await ev(() => !localStorage.getItem('arms-race.run') && armsrace.meta.lines.length === 1 && armsrace.meta.feats.includes('extinct')), 'the lost line was not written down'); await p.click('#g-lines'); await p.waitForTimeout(1200); await shot('63-collection'); await ev(() => { document.querySelector('#n-list h3:last-of-type').scrollIntoView(); }); await p.waitForTimeout(300); await shot('64-lost-lines'); await p.click('#n-back'); await mode('grave'); await p.click('#g-again'); await mode('draft'); need(await ev(() => armsrace.sim.run.relict && armsrace.sim.run.open.includes('throes') && armsrace.sim.run.eggs === 3), 'the next line does not know what the last one found');
     // And a line that makes it.
-    await p.waitForTimeout(500); await p.locator('.pick').first().click(); await mode('play'); await ev(() => { const s = armsrace.sim; s.tier = 10; s.sites[10] = 0; s.run.conds[10] = 'calm'; s.zoomLeft = 1; s.run.muts = ['ghost', 'still', 'hot', 'blood', 'twin', 'tail']; s.tally(); s.shore = true; s.me.y = -1460; s.me.x = 0; }); await mode('film'); await p.waitForTimeout(300); await p.keyboard.press('Space'); await mode('grave'); await p.waitForTimeout(3000); /* round 69: 65-won is the played counted line's */ need(await ev(() => armsrace.meta.top === 2 && armsrace.meta.wins === 1), 'winning does not open the ladder');
+    await p.waitForTimeout(500); await p.locator('.pick').first().click(); await mode('play'); await ev(() => { const s = armsrace.sim; s.tier = 10; s.sites[10] = 0; s.run.conds[10] = 'calm'; s.zoomLeft = 1; s.run.muts = ['ghost', 'still', 'hot', 'blood', 'twin', 'tail']; s.tally(); s.shore = true; s.me.y = -1460; s.me.x = 0; }); await mode('film'); await p.waitForTimeout(300); await p.keyboard.press('Space'); await mode('grave'); await p.waitForTimeout(3000); /* round 69: 65-won is the played counted line's */ const result = await ev(() => ({ wins: armsrace.meta.wins, top: armsrace.meta.top }));
+    console.log('counted ending', result);
+    need(result.top === 2 && result.wins === 1, 'winning does not open the ladder');
   };
   await Promise.all([part('run', counted), part('seas1', seas(1, 9)), part('seas2', seas(9, 17)), part('seas3', seas(17, 25)), part('start', async (p, shot, state) => {
   await shot('01-title');
