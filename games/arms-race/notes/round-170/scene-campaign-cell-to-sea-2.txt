@@ -1,0 +1,47 @@
+scene: campaign {"tier":0}
+00:00 [sea 6       ] A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.
+00:10 [cell 0      ] That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, the cell digests it.
+00:22 [cell 0      ] A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.
+00:31 [cell 0      ] Something big has noticed the cell.
+00:39 [cell 0      ] A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.
+00:49 [cell 1      ]   (DROPPED, never said: Something new inside you. The copy of your genes carries a change. Keep one: it stays for this whole run.)
+00:54 [cell 1      ]   (DROPPED, never said: Light bags. Dash and you flash blue: every hunter near you is blinded for three seconds. Then they fill again.)
+00:55 [cell 1      ]   (DROPPED, never said: The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these int)
+00:56 [cell 1      ]   (DROPPED, never said: Darts. You fire poison threads at what is ahead. Darts or spring threads, not both.)
+00:56 [cell 1      ] The cell divides: 1 of 4
+00:58 [cell 1      ] Where now? You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there.
+01:19 [cell 1      ] The cell came out of it bigger. Amoebas fit inside it now. What swam below it is its size now.
+01:28 [cell 1      ] Something big is rising behind the cell: a Dileptus.
+01:35 [cell 1      ] Now the Coleps are the smaller ones, and they scatter.
+01:42 [cell 2      ] Cilia. Beating hairs all round you: swim any way at once, slip round a hunter, sweep small food in. A whip or cilia, not both.
+01:55 [cell 2      ] Still water. Sunlit shallows, and nothing hunting near: few hunters here, and time to mend.
+02:00 [cell 2      ] The cell is splitting in two, and the hunter is right on it. Its mouth is very close.
+02:08 [cell 2      ] A bite tears one cell from the colony. She drifts loose, and there is only a moment to take her back.
+02:17 [cell 2      ] Hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum. It mends, and it breaks down poisons. At the next division, it can grow.
+02:33 [cell 2      ]   (DROPPED, never said: The cell divides: 2 of 4)
+02:37 [cell 3      ] A charged skin. Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its bite still lands. Then it charges again. Spring threads, darts or a charged skin: one of the three.
+02:57 [cell 3      ] Two cells now, and the hunter turns to run. From behind, it is soft.
+03:03 [cell 3      ] The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down.
+03:17 [cell 3      ]   (DROPPED, never said: The cell divides: 3 of 4)
+03:17 [cell 3      ] Its crown is spinning, and the water is pulling toward its mouth.
+03:22 [cell 4      ] A stronger charge. The stun lasts longer.
+03:28 [cell 4      ] The cell divides: 4 of 5
+03:30 [cell 4      ] A colony of 5! Your line is ready. Now go where your kind gather: one of them will call.
+03:53 [cell 4      ] A pack of Didinia cuts you off, and a giant circles the stranger.
+04:02 [cell 4      ] Close enough. Stay by it while it decides, and keep the hunters off.
+04:08 [cell 4      ] Inside the Paramecium were thousands of tiny bundles of tubes, the roots of its cilia: centrioles. The cell has the plan for them now, and cilia grow from them.
+04:22 [cell 4      ] Half won over. The stranger circles closer, tasting the water around the cell.
+04:34 [cell 4      ] It has chosen you. Join it!
+04:37 [cell 4      ] Two cells, one: half of you, half of it.
+04:43 [cell 4      ] Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Bites tore 2 cells from the colony, and every one was brought back. Escaped the hunters by a hair 4 times. The line fused at 5 cells. Light bags becomes lantern organ, on your first animal. False feet becomes grasping arms, on your first animal. Darts becomes stinging cells, on your first animal. A sweet lure becomes decoy lure, on your first animal. Gas vesicles becomes chambered shell, on your first animal. 5 cells together become 3 more body segments: more room for parts. A whip: your animal already has whip tail, so 30 DNA back. An eyespot: your animal already has compound eye, so 30 DNA back. Green lodgers: it has no organ to become, so 30 DNA back. Sticky rays: it has no organ to become, so 30 DNA back. Into the Cambrian: The hunter road. No wall: a soft cell that can stretch, swallow and change its shape. Soft and free to change shape: your line becomes hunters and burrowers. You bring 328 DNA with you.  <<gave way at a sentence's end after 19.8 s, to a story line>>
+04:58 [sea 1       ]   (DROPPED, never said: Protohertzina. Eats meat Arrow worm. No wall: a soft cell that can stretch, swallow and change its shape. A gl)
+05:02 [sea 1       ] Your line comes up into the Cambrian. Cold light. Grasping arms. Stinging cells. Decoy lure. Chambered shell. Many-celled body. Hardy line. Mitochondria.
+05:16 [sea 1       ] Saccorhytus. A tiny bag with a mouth, one millimetre long. It was once called our oldest ancestor, but better scans moved it to the animals that shed their skin, like insects.
+05:54 [sea 1       ] The Phosphate Shallows of China, 535 million years ago. Warm water over phosphate mud, which turns what dies here into stone so finely that tiny embryos survive. Swarms of small animals, and few hunters.
+          ---- SILENCE 97 s ----
+07:52 [sea 2 fight ] Timorebestia, the terror beast. A swimming arrow worm as long as your forearm, with swimming arthropods still in its gut.
+08:31 [sea 2 fight ] The giant of this sea is dead. For a while, nothing here hunts you.
+08:47 [sea 2 fight ] Qingjiang, in China. The same age as Chengjiang, but farther out to sea and a little deeper, with almost none of the same animals. This is the kingdom of jellies: drifting, stinging, in thick plankton.
+
+35 lines (2 of them animals), 4.7 min of narration over 8.8 min; cut 0, dropped 7, repeats 0, silences over 60 s 1
+deaths 0; level 0; 0 page errors; 8.9 real min; wrote C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/sc-camp2.json

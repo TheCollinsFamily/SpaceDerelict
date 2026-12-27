@@ -1,0 +1,14 @@
+scene: seaAt(1,0) {"tier":1,"level":0,"title":"The Substrate War"}
+00:00 [sea 2       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing.
+00:20 [sea 2       ] Skara. A crustacean as small as a grain of sand, kept in three dimensions down to its hairs.
+00:54 [sea 2       ] The mats are nearly gone. Worms everywhere.
+01:28 [sea 2       ] For now, it feeds. Every mouthful is a little more of the animal it will become.
+02:10 [sea 2       ] Something is watching from the dark. In this sea, everything is somebody's meal.
+02:20 [sea 2       ] Protohertzina. We know it from its grasping hooks, shaped like those of living arrow worms. One of the first hunters of the open water.
+03:11 [sea 2       ] More than half grown. Soon this sea will be too small for it.
+03:28 [sea 2       ] Timorebestia, the terror beast. A swimming arrow worm as long as your forearm, with swimming arthropods still in its gut.
+04:10 [sea 2 fight ] The giant gives up, and turns away into the dark. You are still alive, and that is enough.
+04:20 [sea 2 fight ] Chengjiang, in southern China, 518 million years ago. Animals now have eyes, shells, armour and grasping claws, and here swim some of the first fish. Everyone is armed now.
+
+10 lines (3 of them animals), 1.5 min of narration over 4.3 min; cut 0, dropped 0, repeats 0, silences over 60 s 0
+deaths 0; level 0; 0 page errors; 4.4 real min; wrote C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/sc-sea2c.json

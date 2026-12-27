@@ -67,3 +67,7 @@ test('a story line does not wait out a long card: the narrator ends his sentence
   assert.ok(main.includes('write(); holdFor(onward); };') && main.includes("go.textContent = 'Listening\\u2026'; setTimeout(() => { if (held) { const h = held; held = null; h(); } }, 20000);"));
   assert.match(main, /readAloud\(`\$\{\$\('b-head'\)\.textContent\}\. \$\{traits\.map\(\(t\) => t\.name\)\.join\('\. '\)\}\.`, \(\) => \{ said = true;/);
 });
+
+test('the quiet count and the animal lines run on the sea clock, so a slow replay counts them as a player would', () => {
+  assert.ok(main.includes('spotClock += dt * speed;') && main.includes('quietSea(dt * speed '));
+});

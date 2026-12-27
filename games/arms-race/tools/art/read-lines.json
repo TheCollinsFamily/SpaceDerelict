@@ -1584,6 +1584,11 @@
   "from": "pattern",
   "spoken": "A wild organelle is open for your next runs."
  },
+ "a wound, a full gut, a near miss": {
+  "say": "A wound, a full gut, a near miss.",
+  "from": "src",
+  "spoken": "A wound, a full gut, a near miss."
+ },
  "above it there is only air, and you cannot breathe that": {
   "say": "Above it there is only air, and you cannot breathe that.",
   "from": "src",
@@ -3269,6 +3274,11 @@
   "from": "src",
   "spoken": "Every complex cell since, yours included, carries its children."
  },
+ "every day here is decided in a moment": {
+  "say": "Every day here is decided in a moment.",
+  "from": "src",
+  "spoken": "Every day here is decided in a moment."
+ },
  "every division needs a fifth less food": {
   "say": "Every division needs a fifth less food.",
   "from": "src",
@@ -4559,6 +4569,11 @@
   "from": "src",
   "spoken": "it does not fit there."
  },
+ "it does not know it is part of a story": {
+  "say": "It does not know it is part of a story.",
+  "from": "src",
+  "spoken": "It does not know it is part of a story."
+ },
  "it draws the water into its mouth, and everything in the water with it": {
   "say": "It draws the water into its mouth, and everything in the water with it.",
   "from": "src",
@@ -4778,6 +4793,11 @@
   "say": "It never touched you",
   "from": "src",
   "spoken": "It never touched you"
+ },
+ "it only knows it is hungry": {
+  "say": "It only knows it is hungry.",
+  "from": "src",
+  "spoken": "It only knows it is hungry."
  },
  "it only moves the question somewhere else, and most scientists doubt it": {
   "say": "It only moves the question somewhere else, and most scientists doubt it.",
@@ -5559,6 +5579,11 @@
   "from": "src",
   "spoken": "Most of these body plans will vanish, and only a few will inherit the sea."
  },
+ "most of what lives here will leave no trace at all": {
+  "say": "Most of what lives here will leave no trace at all.",
+  "from": "src",
+  "spoken": "Most of what lives here will leave no trace at all."
+ },
  "most parts come in three forms at the same price": {
   "say": "Most parts come in three forms at the same price.",
   "from": "src",
@@ -5853,6 +5878,11 @@
   "say": "No young hatch with you.",
   "from": "src",
   "spoken": "No young hatch with you."
+ },
+ "nobody can say which one": {
+  "say": "Nobody can say which one.",
+  "from": "src",
+  "spoken": "Nobody can say which one."
  },
  "nobody expected the second shell": {
   "say": "Nobody expected the second shell.",
@@ -7218,6 +7248,11 @@
   "say": "Something you ate is still alive inside you",
   "from": "walk",
   "spoken": "Something you ate is still alive inside you"
+ },
+ "somewhere in this water is the ancestor of every animal alive today": {
+  "say": "Somewhere in this water is the ancestor of every animal alive today.",
+  "from": "src",
+  "spoken": "Somewhere in this water is the ancestor of every animal alive today."
  },
  "somewhere near, a cell of the same kind is drifting closer": {
   "say": "Somewhere near, a cell of the same kind is drifting closer.",
@@ -9423,6 +9458,11 @@
   "say": "waves opens",
   "from": "src",
   "spoken": "waves opens"
+ },
+ "we know these seas from a few lucky graves": {
+  "say": "We know these seas from a few lucky graves.",
+  "from": "src",
+  "spoken": "We know these seas from a few lucky graves."
  },
  "wet, then dry, then wet: each division needs a fifth less": {
   "say": "Wet, then dry, then wet: each division needs a fifth less.",

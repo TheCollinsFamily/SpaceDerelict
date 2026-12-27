@@ -1,0 +1,18 @@
+Round 170: deaths per sea, before and after (bots; no person has played).
+
+BEFORE: the round 169 film (the page at 480 x 300, the game's own pilot), which was meant to be Gentle and ran on Fair (a new profile's campaign
+starts on Fair; the two "easier" clicks hit the creature screen's rung, which a campaign never uses):
+  line 1: sea 2  3 deaths, sea 3  3 deaths, the line ended
+  line 2: sea 2  1 death,  sea 3  3 deaths, the line ended
+  line 3: sea 3  1 death (the film's time ran out)
+
+AFTER, on Gentle (the campaign screen now chooses its rung):
+  headless, 25 bot runs (node tools/tune.cjs seas169 5 0): 0 deaths in every sea from 1 to 11, every run won
+    (difficulty-gentle-headless-25runs.txt)
+  the page, tools/scene.cjs:
+    campaign from the cell through sea 2 (scene-campaign-cell-to-sea-2.txt): 0 deaths
+    seaAt(1,0), seas 2 and 3 (scene-seas-2-3.txt): 0 deaths
+    seaAt(2,0), sea 3 (scene-sea-3-gentle-first-replay.txt): 0 deaths
+    seaAt(1,0), sea 2 (scene-sea-2-final.txt): 0 deaths
+
+Gentle's rules did not change this round: what killed the "Gentle" line was Fair.

@@ -1,0 +1,12 @@
+npm test, Dec 27 2026, after the round 170 changes:
+1..401
+# tests 401
+# suites 0
+# pass 401
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61444.4504
+
+The run before it was 400/401: cambrian141 'a floating new part drifts beside the big animal' (about 1 run in 6, unchanged code): the test's big animal stood inside the range where a part NOT by a big animal drops, so all 40 often counted as near. It now stands at +1400 and asks for more than half (as the rule says), not 55 percent.
