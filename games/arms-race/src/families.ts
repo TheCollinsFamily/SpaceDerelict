@@ -25,6 +25,11 @@ export const FAM = {
   lighthouse: { reach: 2, seen: 1.33 },
   urchin: { hurt: 0.67, slow: 0.85 },
   rocket: { dash: 1.4, puff: 1.33 },
+  /* round 166 (the stand-in: "a player should face real trade-offs between cell organelles and families, the way they already do with Cambrian parts"):
+   * three more cell families, so the cell has six like the sea */
+  harpooner: { reload: 0.67, seen: 1.2 },
+  engulfer: { gulp: 0.25, slow: 0.9 },
+  sentinel: { sight: 1.3, puff: 1.2 },
 };
 
 export const FAMILIES: Family[] = [
@@ -36,6 +41,9 @@ export const FAMILIES: Family[] = [
   { key: 'sonar', name: 'Sonar', stage: 'sea', frame: 'fish', need: [['melon'], ['lateral', 'feeler', 'nose']], does: 'Clicks and their echoes: with the melon, you see half again as far and feel what is buried from farther off.', price: 'seen', cost: 'Your clicks carry: hunters notice you from a fifth farther.' },
   { key: 'lighthouse', name: 'Lighthouse', stage: 'cell', need: [['glow'], ['lure']], does: 'Your light and your sugar: food drifts to you from twice as far.', price: 'seen', cost: 'Big hunters notice you from a third farther.' },
   { key: 'urchin', name: 'Urchin', stage: 'cell', forms: ['star'], need: [['shell'], ['tricho', 'darts']], does: 'A spiked star in a hard wall: bites on you do a third less.', price: 'weight', cost: 'You swim 15% slower.' },
+  { key: 'harpooner', name: 'Harpooner', stage: 'cell', need: [['whip'], ['darts']], does: 'A whip to close in, darts to finish: your darts load a third faster.', price: 'seen', cost: 'Big hunters notice you from a fifth farther.' },
+  { key: 'engulfer', name: 'Engulfer', stage: 'cell', need: [['pseudo'], ['vacuole']], does: 'False feet and a great vacuole: you swallow cells a quarter bigger than before.', price: 'weight', cost: 'You swim 10% slower.' },
+  { key: 'sentinel', name: 'Sentinel', stage: 'cell', need: [['eyespot'], ['cilia']], does: 'An eyespot and cilia that turn you at once: you see a third farther.', price: 'breath', cost: 'Every dash takes a fifth more breath.' },
   { key: 'rocket', name: 'Rocket', stage: 'cell', forms: ['rod', 'tail'], need: [['jet'], ['gas']], does: 'A long body and a full gas bag: dashes go 40% farther.', price: 'breath', cost: 'Every dash takes a third more breath.' },
 ];
 export const FAMILY = Object.fromEntries(FAMILIES.map((f) => [f.key, f])) as Record<string, Family>;

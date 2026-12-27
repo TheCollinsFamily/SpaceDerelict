@@ -127,7 +127,7 @@ const NEAR_HEAD: SeaSlot[] = ['head', 'back', 'flanks', 'belly', 'tail'];
 /** A part's places, its home first. */
 export const homeSlots = (k: PartKey): SeaSlot[] => { const all = seaSlotsFor(k), h = HOME[k]; return h && all.includes(h) ? [h, ...all.filter((x) => x !== h)] : all; };
 /** The best place for a part: the first of its places that it fits in, its home first (round 163). */
-export function seaBest(g: Genome, tier: number, k: PartKey, add: Parameters<typeof seaPlace>[4], clone: (g: Genome) => Genome) {
+export function seaBest(g: Genome, tier: number, k: PartKey, add: Parameters<typeof seaPlace>[4], clone: (g: Genome) => Genome): { g: Genome; slot: SeaSlot } | { why: string } {
   let why = ''; const all = homeSlots(k);
   /* round 163: an upper part first on the top of the head or the back near it, then wherever it goes, nearest the head first */
   /* round 164 (the stand-in on round 163: "the shell hangs under the chin"): when the top is full, an upper part takes the top place nearest the head
@@ -137,6 +137,9 @@ export function seaBest(g: Genome, tier: number, k: PartKey, add: Parameters<typ
     if (!add(t, tier, q.k, q.size, q.s, 1)) continue; const m = t.parts.pop()!; t.parts.push({ ...q, s: m.s, side: m.side }); const sl = seaSlotOf(n); if (sl === 'head' || sl === 'back') return { g: t, slot: sl }; } return null; };
   /* round 165 (the stand-in on round 164: "the eye is a large dark-red ball in the middle of the body ... Move the eye to the head"): an eye takes the
    * top of the head, or the eyespot's place by the head (the eyespot moves under), before it would go mid-back */
+  /* round 166 (the stand-in on round 165: on the fork screen "Protohertzina's eye is still a dark-red dot in the middle of the body": the eyespot,
+   * moved under by the round 165 swap): an eye grows OUT of the eyespot by the head, as eyes did, so the eyespot becomes it and is gone */
+  if (EYES.has(k)) { const q = g.parts.find((x) => x.k === 'spot' && !x.loan && x.s >= 0.5); if (q) { const t = clone(g); t.parts.splice(g.parts.indexOf(q), 1); if (add(t, tier, k, 1, q.s, q.side === 1 ? -1 : q.side)) { const n = t.parts[t.parts.length - 1]; if (n.k === k) return { g: t, slot: (seaSlotOf(n) === 'back' ? 'back' : 'head') as SeaSlot }; } } }
   if (EYES.has(k)) { const r = seaPlace(g, tier, k, 'head', add, clone, true); if ('g' in r) return { ...r, slot: 'head' as SeaSlot }; const w = swapIn(0.6); if (w) return w; }
   if (UPPER.has(k)) for (const sl of all.filter((x) => x === 'head' || x === 'back')) { const r = seaPlace(g, tier, k, sl, add, clone, true); if ('g' in r) return { ...r, slot: sl }; }
   if (UPPER.has(k)) { const w = swapIn(0); if (w) return w; }

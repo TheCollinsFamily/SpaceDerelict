@@ -369,6 +369,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "*, *: * of * divisions, * genes": {
+  "say": "*, *: * of * divisions, * genes",
+  "from": "pattern",
+  "spoken": ""
+ },
  "*, in any games together": {
   "say": "*, in any games together.",
   "from": "pattern",
@@ -613,11 +618,6 @@
   "say": "A cell of your own kind is coming.",
   "from": "src",
   "spoken": "A cell of your own kind is coming."
- },
- "a cell run is short and is not kept part-way: none to go on with": {
-  "say": "A cell run is short and is not kept part-way: none to go on with",
-  "from": "src",
-  "spoken": "A cell run is short and is not kept part-way: none to go on with"
  },
  "a cell swallowed a blue-green bacterium and did not digest it: every plant and seaweed comes from that meal": {
   "say": "A cell swallowed a blue-green bacterium and did not digest it: every plant and seaweed comes from that meal.",
@@ -1923,6 +1923,11 @@
   "say": "At your size it works at *%.",
   "from": "pattern",
   "spoken": "At your size, it doesn't work at its full strength."
+ },
+ "back in *: * of * divisions made": {
+  "say": "Back in *: * of * divisions made.",
+  "from": "pattern",
+  "spoken": "You're back. Let's carry on dividing."
  },
  "back into the water at once": {
   "say": "Back into the water at once",
@@ -5499,6 +5504,11 @@
   "from": "src",
   "spoken": "No animal you can kill carries it."
  },
+ "no cell run under way: a run is kept at each division and each new water": {
+  "say": "No cell run under way: a run is kept at each division and each new water",
+  "from": "src",
+  "spoken": "No cell run under way: a run is kept at each division and each new water"
+ },
  "no change in speed, turning, sight, bite or health": {
   "say": "No change in speed, turning, sight, bite or health.",
   "from": "src",
@@ -6853,6 +6863,11 @@
   "say": "Something big is coming up from below: a *.",
   "from": "pattern",
   "spoken": "Something big is coming up from below."
+ },
+ "something big is coming up from below: a didinium": {
+  "say": "Something big is coming up from below: a Didinium.",
+  "from": "walk",
+  "spoken": "Something big is coming up from below: a Didinium."
  },
  "something big is rising behind the cell: a *": {
   "say": "Something big is rising behind the cell: a *.",

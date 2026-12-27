@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1024"><title>Round 166: the cell as a full game</title><style>body{background:#0c1418;color:#e6dcc4;font:15px/1.45 system-ui,sans-serif;max-width:1010px;margin:0 auto;padding:18px}h2{margin-top:1.6em;border-top:1px solid #2a3a40;padding-top:.8em}h3{margin:1.2em 0 .3em;color:#ffd84a}figure{margin:0}img{width:100%;display:block;border-radius:5px}figcaption{font-size:13px;padding:.35em .1em .8em;color:#b9c4c0}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.note{background:#14232a;border-left:3px solid #ffd84a;padding:.6em .9em;font-size:14px}code{color:#ffd9a8}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #2a3a40;padding:4px 6px;text-align:left}th{color:#ffd84a;font-weight:600}</style></head><body>
+<h1>Round 166: the cell as a full game</h1>
+<p class="note">Shots at 1280 by 800 (tablet size) unless said. AI readers looked at these; no person has judged them.</p>
+<h2>1. The cell run is kept, and Continue brings it back</h2>
+<p>The run is saved by itself at its start, at each division, at each new water, and every 30 seconds between. The cell’s front end then offers Continue, with where the run is. An ended run is not offered again. A campaign’s cell run is not kept this way (it is short and goes on into the Cambrian, whose run is kept).</p>
+<p>The run below was played by the game’s own pilot (<code>armsrace.drive</code>, the hands-off player the tests use) through one division and into a second water. Then the page was reloaded, "The cell" and "Continue" were clicked.</p>
+<h3>Before the reload: the second division done, in a second water</h3><figure><img src="shots/01-cell-run-before-reload.jpg" alt=""><figcaption></figcaption></figure>
+<h3>After the reload: the cell’s front end</h3><figure><img src="shots/02-cell-front-end-continue.jpg" alt=""><figcaption>Continue is lit, and says where the run is: Shallow water, Open water: 2 of 4 divisions, 2 genes</figcaption></figure>
+<h3>Continue pressed</h3><figure><img src="shots/03-cell-run-resumed.jpg" alt=""><figcaption>The same choice is waiting: a reload does not deal it again.</figcaption></figure>
+<h3>Six seconds on</h3><figure><img src="shots/04-cell-run-resumed-playing.jpg" alt=""><figcaption></figcaption></figure>
+<table><tr><th></th><th>water</th><th>place</th><th>div</th><th>dna</th><th>has</th><th>org</th><th>guests</th><th>route</th><th>hp</th><th>deaths</th></tr><tr><th>Before</th><td>0</td><td>"clear"</td><td>2</td><td>81</td><td>["eyespot","pseudo"]</td><td>{"nucleus":1,"ribo":1}</td><td>["mito"]</td><td>["mat","clear"]</td><td>8</td><td>0</td></tr><tr><th>After</th><td>0</td><td>"clear"</td><td>2</td><td>81</td><td>["eyespot","pseudo"]</td><td>{"nucleus":1,"ribo":1}</td><td>["mito"]</td><td>["mat","clear"]</td><td>8</td><td>0</td></tr></table>
+<p>Every field the same. A run comes back from its last save: at most 30 seconds of play after it are lost.</p>
+<h2>2. The choices across a run</h2>
+<p class="note">Honest note: the branching route map in both games has been there since round 152. Each stop is a kind of water with a gain and a cost. A hunting water has more hunters and pays more, a still water has fewer, a feeding ground has more food and more hunters, a strange stop deals a card of two choices, and a rival stop brings the Stentor early. So the choice the stand-in asked for already changes what comes next. This round shows those screens. The fork between the cell and the Cambrian (round 165) is the one choice added on top.</p>
+<h3>The cell, after a division: "Where now?"</h3><figure><img src="shots/10-cell-where-now.jpg" alt=""><figcaption>Opened here by setting the division’s offer (a test step); in play it opens after every division.</figcaption></figure>
+<h3>The cell: a strange stop’s card, two ways, each with its gain and cost</h3><figure><img src="shots/11-cell-stop-card.jpg" alt=""><figcaption>Walked to with the <code>armsrace.walkTo</code> test hook.</figcaption></figure>
+<h3>The Cambrian, between two seas: the whole map, a card for each way on</h3><figure><img src="shots/12-cambrian-between-seas.jpg" alt=""><figcaption>Reached by outgrowing the first sea (<code>sim.offer()</code>, what reaching the size does), then taking a mutation card.</figcaption></figure>
+<h3>The Cambrian: a strange stop’s card</h3><figure><img src="shots/13-cambrian-stop-card.jpg" alt=""><figcaption>Walked to with <code>armsrace.walkTo</code>.</figcaption></figure>
+<h3>Between the cell and the Cambrian: the fork (round 165)</h3><figure><img src="shots/14-campaign-fork.jpg" alt=""><figcaption>The animal beside it now has no dark ball mid-body: see section 4.</figcaption></figure>
+<h2>3. Three cell builds</h2>
+<p>The cell had three families and the sea six. Three cell families are new, each a gain at a price, so the cell has six too:</p><ul>
+<li><b>Harpooner</b> (a whip and darts): darts load a third faster, but big hunters notice you from a fifth farther.</li>
+<li><b>Engulfer</b> (false feet and a great vacuole): you swallow cells a quarter bigger, but swim 10% slower.</li>
+<li><b>Sentinel</b> (an eyespot and cilia): you see a third farther, but every dash takes a fifth more breath.</li></ul>
+<p>Each build below was put on a live cell run (its genes set through <code>armsrace.deep</code>, the shape set, nothing else). The numbers are the game’s own, read from the run.</p>
+<div class="row3"><figure><img src="shots/build-urchin.jpg" alt=""><figcaption>Urchin: a spiked star in a hard wall</figcaption></figure><figure><img src="shots/build-rocket.jpg" alt=""><figcaption>Rocket: a long body, a gas bag and a squirt jet</figcaption></figure><figure><img src="shots/build-engulfer.jpg" alt=""><figcaption>Engulfer and sentinel: false feet, a great vacuole, cilia and an eyespot</figcaption></figure></div>
+<table><tr><th>Build</th><th>Families</th><th>Swims by</th><th>Speed</th><th>Turn (rad/s)</th><th>Swallows (x its size)</th><th>Dart reload (s)</th><th>Sees (units)</th><th>Bites on it (x)</th></tr><tr><th>Urchin: a spiked star in a hard wall</th><td>urchin</td><td>bare</td><td>96</td><td>3.2</td><td>0.6</td><td>1.8</td><td>896</td><td>0.67</td></tr><tr><th>Rocket: a long body, a gas bag and a squirt jet</th><td>rocket</td><td>whip</td><td>300</td><td>1.53</td><td>0.7</td><td>—</td><td>560</td><td>1</td></tr><tr><th>Engulfer and sentinel: false feet, a great vacuole, cilia and an eyespot</th><td>engulfer, sentinel</td><td>cilia</td><td>128</td><td>9</td><td>1.45</td><td>—</td><td>1165</td><td>1</td></tr></table>
+<p>The urchin is slow, spiked, hard to bite and can only swallow small things. The rocket is the fastest by three times but turns slowly. The engulfer turns at once, swallows things bigger than itself and sees farthest.</p>
+<h2>4. Spot check: the eye and the glow organ, the baseline a5b04305 beside now</h2>
+<p>The same three builds (bastion, angler, inherit), each 300 px across. The baseline pictures are the ones shot at a5b04305 for round 163; "now" is this round’s build. On this screen the stand-in found the dark-red ball in the middle of the body. It was the eyespot, raised four times its size for legibility and drawn as a dark ball, and pushed to the belly when an eye came. Now:</p><ul>
+<li>An eye grows out of the eyespot by the head, so the eyespot is gone (inherit).</li>
+<li>Where the eyespot stays, it is a small red pigment spot, raised twice, not four times (bastion, angler).</li>
+<li>The glow organ is a faint light under the skin (angler).</li></ul>
+<figure><img src="shots/eyecheck.jpg" alt=""><figcaption></figcaption></figure>
+<h3>The fork screen’s animal: round 165 (left), now (right)</h3><figure><img src="shots/forkeye.jpg" alt=""><figcaption></figcaption></figure>
+<p>The baseline animals carry their parts so small they barely show. That was round 162’s fault to fix, and the reason parts are drawn bigger on your own animal now.</p>
+<h2>Tests</h2><p>New: <code>tests/cell166.test.ts</code>. The full suite, run once at the end:</p><pre>npm test, Dec 27 2026, once at the end of round 166:
+# tests 363
+# suites 0
+# pass 363
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61909.4684</pre>
+</body></html>
