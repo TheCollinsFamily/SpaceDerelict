@@ -26,7 +26,12 @@ test('the finale is never offered at a fork; the run drifts there after its last
 });
 
 test('a warm seep draws you in', () => {
-  const d = run(); d.goPlace('vent'); const v = d.vents[0], x = v.x + v.r * 1.2, y = v.y, [fx] = d.flow(x, y), m = run(); m.goPlace('mat'); const [mx] = m.flow(x, y);
+  const d = run(); d.goPlace('vent');
+  // Measure one real seep. Overlapping vents can pull in opposite directions at the probe.
+  const v = d.vents[0];
+  d.vents = [v];
+  const x = v.x + v.r * 1.2, y = v.y, [fx] = d.flow(x, y);
+  const m = run(); m.goPlace('mat'); const [mx] = m.flow(x, y);
   assert.ok(fx < mx - 15, `pulled toward the vent: ${fx.toFixed(0)} against ${mx.toFixed(0)}`);
 });
 

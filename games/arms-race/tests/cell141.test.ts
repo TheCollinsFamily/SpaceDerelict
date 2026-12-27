@@ -46,10 +46,18 @@ test('the suctorian on its stalk never moves; its tentacles haul a cell in and s
 });
 
 test('the vampire amoeba lies hidden under the mat, rises under a passing cell and drills it; two dashes break its grip; then it sinks again', () => {
-  const d = new Deep(1), t = big(d, 'vamp', 0, 0); d.things = [t]; d.me.x = 600; d.me.y = 0; const ev: string[] = []; const go = (n: number) => { for (let s = 0; s < n; s++) { d.calm = 0; d.step(1 / 60, still); ev.push(...d.evs.map((e) => e.k)); d.evs = []; } };
+  const d = new Deep(1), t = big(d, 'vamp', 0, 0);
+  // Keep the encounter solitary. The half-second refill can spawn other hunters that push the cell back into reach.
+  d.fill = () => {};
+  d.things = [t]; d.me.x = 600; d.me.y = 0; const ev: string[] = []; const go = (n: number) => { for (let s = 0; s < n; s++) { d.calm = 0; d.step(1 / 60, still); ev.push(...d.evs.map((e) => e.k)); d.evs = []; } };
   go(30); assert.equal(t.up, -1, 'hidden while the cell is far'); d.me.x = t.r * 0.5; d.me.y = 0; d.me.vx = d.me.vy = 0; go(70); assert.ok(ev.includes('vampup') && ev.includes('vampgrab'), ev.join());
   const hp0 = d.me.hp; go(90); assert.ok(d.me.hp < hp0, 'drilled'); for (let n = 0; n < 2; n++) { d.me.dashT = 0.2; d.step(1 / 60, still); d.me.dashT = 0; d.step(1 / 60, still); }
-  assert.ok(ev.concat(d.evs.map((e) => e.k)).length && (t.hold ?? 0) <= 0, 'grip broken'); d.me.x = t.r * 3; d.me.y = t.r * 3; go(60 * 8); assert.equal(t.up, -1, 'sunk back under the mat');
+  assert.ok(ev.concat(d.evs.map((e) => e.k)).length && (t.hold ?? 0) <= 0, 'grip broken');
+  // Clear the dash impulse and return to the distant starting position so a second ambush cannot mask the sinking.
+  d.me.x = 600; d.me.y = d.me.vx = d.me.vy = 0;
+  go(60 * 8);
+  assert.ok(ev.includes('vampdown'), 'sank after release');
+  assert.equal(t.up, -1, 'sunk back under the mat');
 });
 
 test('the contractile vacuole is found the first time something sucks on the cell, and once grown, a sucker drains it less', () => {
