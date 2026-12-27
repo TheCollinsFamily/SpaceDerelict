@@ -51,6 +51,6 @@ test('the family line: a cell that divides and bursts, an animal that breeds and
 });
 
 test('the campaign has its own screens: its first screen, the bridge, and the family line on the end screen', () => {
-  const h = fs.readFileSync('public/index.html', 'utf8'); for (const id of ['camp', 'c-goals', 'c-hards', 'c-go', 'bridge', 'b-traits', 'b-beast', 'b-go', 'g-family']) assert.match(h, new RegExp(`id="${id}"`), id);
+  const h = fs.readFileSync('public/index.html', 'utf8'); for (const id of ['camp', 'c-goals', 'c-hards', 'camp-go', 'bridge', 'b-traits', 'b-beast', 'b-go', 'g-family']) assert.match(h, new RegExp(`id="${id}"`), id);
   const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /\['camp', m === 'camp'\], \['bridge', m === 'bridge'\]/); assert.match(m, /deepOnly = only === 1 && campNow \? null/);
 });

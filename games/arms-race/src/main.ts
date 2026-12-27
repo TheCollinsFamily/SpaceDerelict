@@ -1530,7 +1530,7 @@ function campScreen() {
     $('c-hards').querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.onclick = () => { au.sfx.ui(); pick = { ...pick, hard: b.dataset.h as HardKey }; draw(); }));
   };
   draw(); $('c-back').onclick = () => { au.sfx.ui(); campNow = null; show('title'); };
-  $('c-go').onclick = () => { au.sfx.ui(); campNow = pick; localStorage.setItem(CAMP_KEY, JSON.stringify(pick)); cellStart(); };
+  /* round 167: was 'c-go', the species card's button's id too: the card's button was never wired (a first kill's card would not close from it) and the campaign's button read 'Keep swimming' */ $('camp-go').onclick = () => { au.sfx.ui(); campNow = pick; localStorage.setItem(CAMP_KEY, JSON.stringify(pick)); cellStart(); };
   show('camp');
 }
 /** A campaign's cell run: the line begins, and the hardship lies on the cell and on the Cambrian still to come. */

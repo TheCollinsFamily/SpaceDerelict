@@ -35,3 +35,14 @@ test('four synergies: an organelle inside with a part outside; each forms, is to
   const f = new Deep(1); f.has.add('shell'); f.org.perox = 1; f.me.hurt = 0; const b2 = f.me.hp; f.harm(1, f.me.x, f.me.y, true); assert.ok(b2 - f.me.hp < plain, `iron wall: ${b2 - f.me.hp} < ${plain}`);
   const m = fs.readFileSync('src/main.ts', 'utf8'); assert.ok(m.includes("case 'syn':") && m.includes('Synergies: what you build inside'));
 });
+
+test('no two elements of the page share an id (the campaign\'s button and the species card\'s were both c-go: the card\'s never closed from its button)', () => {
+  const ids = [...fs.readFileSync('public/index.html', 'utf8').matchAll(/ id="([^"]+)"/g)].map((m) => m[1]), dup = ids.filter((x, i) => ids.indexOf(x) !== i); assert.deepEqual(dup, []);
+});
+
+test('a phone held sideways: the title and the front ends scroll, the map cards\' text is 14 px with danger and gain icons, the cell\'s HUD has a floor', () => {
+  const css = fs.readFileSync('public/style.css', 'utf8'), r = css.slice(css.indexOf('round 167 (the stand-in: "Make the node info card readable'));
+  assert.match(r, /#deep-ui \.place em[^{]*\{ font-size: 14px/); assert.ok(r.includes("content: '\\26A0\\FE0E'") && r.includes("content: '\\2726'"));
+  assert.match(css, /@media \(max-height: 520px\) \{\s*#title, #hub \{ overflow-y: auto;/);
+  assert.match(fs.readFileSync('src/deepdraw.ts', 'utf8'), /hudU\(H: number\) \{[^}]*0\.75 \* k\)/);
+});

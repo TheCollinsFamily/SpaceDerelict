@@ -988,3 +988,37 @@ body.cb .gv { color: #56b4e9; } body.cb .tk { color: #e69f00; }
 .fam165 .cx.unknown .famglyph { filter: grayscale(1); opacity: .45; } .fam165 small em { color: #ff9f8a; font-style: normal; } .fam165 small.needs { color: var(--gold-hi); opacity: .8; }
 body.cb { --meat: #e69f00; --plant: #56b4e9; --rust: #d55e00; } body.cb .fam165 small em { color: #e69f00; }
 /* == round 165: end == */
+
+/* ---------- round 167 (the stand-in: "Make the node info card readable (text 14 px or larger, icons for reward and danger, a compact legend)") ---------- */
+#deep-ui .place em, #deep-ui.mappick .place em, #f-ways .way .risk, #f-ways .way .prize, #f-ways .way p, #f-ways .way .year span, #f-ways .way .year em { font-size: 14px !important; line-height: 1.35; }
+#deep-ui .place .rkind, #f-ways .way .rkind { font-size: 15px !important; } #deep-ui .place .rkind span, #f-ways .way .rkind span:not(.rbadge) { font-size: 14px !important; }
+#f-ways .way small, #f-ways .way .lack, #f-ways .way .offer { font-size: 14px !important; }
+#deep-ui .place .risk, #deep-ui .place .prize, #f-ways .way .risk, #f-ways .way .prize { display: block; padding-left: 1.45em; text-indent: -1.45em; }
+#deep-ui .place .risk::before, #f-ways .way .risk::before { content: '\26A0\FE0E'; display: inline-block; width: 1.45em; text-indent: 0; color: #ff7a5a; font-weight: 700; }
+#deep-ui .place .prize::before, #f-ways .way .prize::before { content: '\2726'; display: inline-block; width: 1.45em; text-indent: 0; color: #8ff08a; font-weight: 700; }
+.rlegend, #deep-ui.mappick .rlegend { font-size: 13px !important; gap: 2px 12px; margin-top: 6px; } .rlegend small { display: none !important; }
+.rlegend::after { content: '\26A0\FE0E danger   \2726 gain'; white-space: pre; color: #cfc4a8; font-size: 13px; }
+.rn small, .rmap.g-c .rn small { font-size: 12px !important; } .rmap.g-s .rn small { font-size: 11px !important; line-height: 1.15; }
+@media (max-width: 760px) { .rn small, .rmap.g-c .rn small, .rmap.g-s .rn small { font-size: 10.5px !important; } #deep-ui .place em, #f-ways .way .risk, #f-ways .way .prize { font-size: 14px !important; } }
+#deep-ui .place .offer, #deep-ui.mappick .place .offer { font-size: 14px !important; } #f-ways .way .lackrow > span, #f-ways .way span:not(.rbadge):not(.rg):not([class]) { font-size: 14px !important; }
+#deep-ui .place span:not(.rbadge):not(.rg) { font-size: 14px !important; } #f-ways .way i { font-size: 13px !important; font-style: normal; }
+
+/* ---------- round 167: a phone held sideways (the stand-in: "a phone screen"). At 844 x 390 the title and the front ends ran 100 to 260 px
+   below the screen and could not scroll (Options, Back out of reach), and a mutation card's text began a screen below its pictures. ---------- */
+@media (max-height: 520px) {
+  #title, #hub { overflow-y: auto; align-items: flex-start; }
+  #title .left { padding-top: 10px; padding-bottom: 14px; } #title h1 img { max-height: 24vh; } #title .sub { font-size: 14px; margin: 0 0 6px; }
+  #title nav { display: grid; grid-template-columns: repeat(2, minmax(0, 15em)); gap: 6px 8px; } #title nav button { min-width: 0; padding: 6px 12px; font-size: 14px; }
+  #hub .hubl { padding-top: 8px; padding-bottom: 12px; } #hub .hub-era { margin: 0; font-size: 13px; } #hub h1 { font-size: 30px; margin: 0 0 4px; } #hub-sub { display: none; }
+  #hub-nav { grid-template-columns: 1fr 1fr; max-width: 30em; gap: 5px 7px; } #hub-nav .hb { padding: 5px 10px 6px; } #hub-nav .hb b { font-size: 16px; } #hub-nav .hb small { font-size: 12px; line-height: 1.2; }
+  #hub-nav .hb.back { margin-top: 0; grid-column: 1 / -1; }
+  #hub-card { transform: scale(.82); transform-origin: top right; }
+  .pick img, .pick .art, .pick canvas { max-height: 30vh; object-fit: cover; } #d-picks { gap: 8px; } .pick h3 { font-size: 18px !important; } .pick .txt { padding: 6px 10px 8px !important; font-size: 14px; }
+}
+@media (max-height: 520px) and (min-width: 700px) { #d-picks { grid-template-columns: repeat(4, 1fr); } #draft .wide { width: 98vw; } #draft h2 { font-size: 24px; margin: 4px 0; } #draft .lead, #draft p.sub { font-size: 14px; margin: 2px 0 6px; } }
+@media (max-height: 520px) { .pick .sci { display: none; } .pick .bond :is(img, canvas, svg) { display: none; } .pick .bond > div:not(:last-child):empty { display: none; } .pick .bond { margin-top: 4px; } }
+@media (max-height: 520px) and (min-width: 700px) {
+  #card .sheet { display: grid; grid-template-columns: 46% 1fr; gap: 12px; align-items: start; max-height: 96vh; width: 96vw; }
+  #card #c-pic { width: 100%; height: auto; max-height: 92vh; object-fit: cover; } #card .side { max-height: 92vh; overflow-y: auto; font-size: 14px; padding: 6px 8px; }
+  #card .side h2, #card .side h3 { font-size: 24px; margin: 4px 0; }
+}
