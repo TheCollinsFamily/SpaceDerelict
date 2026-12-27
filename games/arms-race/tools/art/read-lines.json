@@ -234,6 +234,11 @@
   "from": "pattern",
   "spoken": "Too many parts, and the body gets crowded."
  },
+ "* of * parts": {
+  "say": "* of * parts",
+  "from": "pattern",
+  "spoken": ""
+ },
  "* of * sets, * of * animals and * of * mutations open": {
   "say": "* of * sets, * of * animals and * of * mutations open.",
   "from": "pattern",
@@ -278,6 +283,11 @@
   "say": "* rivals hatch with you.",
   "from": "pattern",
   "spoken": "Rivals hatch with you."
+ },
+ "* set up the run": {
+  "say": "* Set up the run",
+  "from": "pattern",
+  "spoken": "Set up the run."
  },
  "* taken back": {
   "say": "* taken back.",
@@ -393,6 +403,11 @@
   "say": ", and you can buy it now",
   "from": "src",
   "spoken": ", and you can buy it now"
+ },
+ ", best won: heat *": {
+  "say": ", Best won: heat *",
+  "from": "pattern",
+  "spoken": ""
  },
  ", go * at *: *": {
   "say": ", go * at *: *",
@@ -1754,6 +1769,11 @@
   "from": "src",
   "spoken": "As far as it goes"
  },
+ "as found": {
+  "say": "As found",
+  "from": "src",
+  "spoken": "As found"
+ },
  "as it always was": {
   "say": "As it always was.",
   "from": "src",
@@ -2003,6 +2023,11 @@
   "say": "Blue-green bacterium",
   "from": "src",
   "spoken": "Blue-green bacterium"
+ },
+ "body plan": {
+  "say": "Body plan",
+  "from": "src",
+  "spoken": "Body plan"
  },
  "body plan: *, as * had it": {
   "say": "Body plan: *, as * had it.",
@@ -2744,6 +2769,11 @@
   "from": "src",
   "spoken": "Each opens for good by its deed in the cell stage, or now, for microfossils."
  },
+ "each point pays a tenth more *, on top of the rung you chose": {
+  "say": "each point pays a tenth more *, on top of the rung you chose",
+  "from": "pattern",
+  "spoken": "Each point pays a tenth more, on top of the rung you chose."
+ },
  "each stop is a place, and what waits there": {
   "say": "Each stop is a place, and what waits there.",
   "from": "src",
@@ -3188,6 +3218,11 @@
   "say": "Fat feeds you three quarters more.",
   "from": "src",
   "spoken": "Fat feeds you three quarters more."
+ },
+ "feeding ground": {
+  "say": "Feeding ground",
+  "from": "src",
+  "spoken": "Feeding ground"
  },
  "feeds you": {
   "say": "feeds you",
@@ -4774,6 +4809,11 @@
   "from": "src",
   "spoken": "Loaded and docked"
  },
+ "locked: * * in the fossil record": {
+  "say": "Locked: * * in the Fossil record",
+  "from": "pattern",
+  "spoken": "This is still locked. Look to the Fossil record."
+ },
  "lodgers that follow the light": {
   "say": "Lodgers that follow the light",
   "from": "src",
@@ -5229,6 +5269,16 @@
   "from": "src",
   "spoken": "No free sockets there."
  },
+ "no heat": {
+  "say": "No heat",
+  "from": "src",
+  "spoken": "No heat"
+ },
+ "no heat: the rung as it is": {
+  "say": "No heat: the rung as it is.",
+  "from": "src",
+  "spoken": "No heat: the rung as it is."
+ },
  "no line starts stronger than the first one did": {
   "say": "No line starts stronger than the first one did.",
   "from": "src",
@@ -5409,6 +5459,11 @@
   "from": "pattern",
   "spoken": "Not with that one."
  },
+ "not won yet today": {
+  "say": "Not won yet today",
+  "from": "src",
+  "spoken": "Not won yet today"
+ },
  "nothing at all, ever": {
   "say": "Nothing at all, ever",
   "from": "src",
@@ -5524,6 +5579,11 @@
   "from": "src",
   "spoken": "Numbers round the edge show where each part stands."
  },
+ "off: tap to play today's run": {
+  "say": "Off: tap to play today’s run",
+  "from": "src",
+  "spoken": "Off: tap to play today’s run"
+ },
  "olenoides": {
   "say": "Olenoides.",
   "from": "walk",
@@ -5548,6 +5608,11 @@
   "say": "On the sea floor, water seeps through hot rock and comes back up full of hydrogen, building white chimneys of stone.",
   "from": "src",
   "spoken": "On the sea floor, water seeps through hot rock and comes back up full of hydrogen, building white chimneys of stone."
+ },
+ "on: tap to play your own run": {
+  "say": "On: tap to play your own run",
+  "from": "src",
+  "spoken": "On: tap to play your own run"
  },
  "one cell": {
   "say": "One cell.",
@@ -5634,6 +5699,11 @@
   "from": "walk",
   "spoken": "One purple bacterium eaten."
  },
+ "one seed for everyone today, and two heat modifiers it sets": {
+  "say": "one seed for everyone today, and two heat modifiers it sets",
+  "from": "src",
+  "spoken": "one seed for everyone today, and two heat modifiers it sets"
+ },
  "only a hard struggle tears a cell free": {
   "say": "Only a hard struggle tears a cell free.",
   "from": "src",
@@ -5703,6 +5773,11 @@
   "say": "Opens in sea *.",
   "from": "pattern",
   "spoken": "This opens in another sea."
+ },
+ "opens once you have won a run": {
+  "say": "opens once you have won a run",
+  "from": "src",
+  "spoken": "opens once you have won a run"
  },
  "or free: *": {
   "say": "Or free: *",
@@ -5858,6 +5933,11 @@
   "say": "Plants, fungi, seaweeds and most bacteria wrap their cells in a wall.",
   "from": "src",
   "spoken": "Plants, fungi, seaweeds and most bacteria wrap their cells in a wall."
+ },
+ "play the cell stage to meet them": {
+  "say": "Play the cell stage to meet them",
+  "from": "src",
+  "spoken": "Play the cell stage to meet them"
  },
  "played minute * (*)*": {
   "say": "played minute * (*)*",
@@ -6089,6 +6169,11 @@
   "from": "src",
   "spoken": "Ribosomes: tens of thousands of tiny machines, reading the genes and building proteins."
  },
+ "rich water: food nearly twice as thick, a fifth less to divide, and a quarter more hunters come to it": {
+  "say": "Rich water: food nearly twice as thick, a fifth less to divide, and a quarter more hunters come to it.",
+  "from": "src",
+  "spoken": "Rich water: food nearly twice as thick, a fifth less to divide, and a quarter more hunters come to it."
+ },
  "richard lathe, #": {
   "say": "Richard Lathe, 2004",
   "from": "src",
@@ -6203,6 +6288,11 @@
   "say": "Sense which way the light is coming",
   "from": "src",
   "spoken": "Sense which way the light is coming"
+ },
+ "set up the run": {
+  "say": "Set up the run",
+  "from": "src",
+  "spoken": "Set up the run"
  },
  "seventy-two spikes, and it lives on soup": {
   "say": "Seventy-two spikes, and it lives on soup.",
@@ -7049,6 +7139,11 @@
   "from": "walk",
   "spoken": "The animals on it are lit."
  },
+ "the animals' parts": {
+  "say": "The animals’ parts",
+  "from": "src",
+  "spoken": "The animals’ parts"
+ },
  "the answer: *": {
   "say": "The answer: *.",
   "from": "pattern",
@@ -7214,6 +7309,11 @@
   "from": "src",
   "spoken": "The cell slips out of its mouth."
  },
+ "the cell's genes": {
+  "say": "The cell’s genes",
+  "from": "src",
+  "spoken": "The cell’s genes"
+ },
  "the cell": {
   "say": "The cell",
   "from": "src",
@@ -7298,6 +7398,11 @@
   "say": "The current takes you less: you can hold your place in it.",
   "from": "src",
   "spoken": "The current takes you less: you can hold your place in it."
+ },
+ "the daily run, *": {
+  "say": "The daily run, *",
+  "from": "pattern",
+  "spoken": "The daily run."
  },
  "the deep water has lost its oxygen and it is rising, and everything starving is coming for you": {
   "say": "The deep water has lost its oxygen and it is rising, and everything starving is coming for you.",
@@ -7423,6 +7528,11 @@
   "say": "The grains of sand at the very bottom",
   "from": "src",
   "spoken": "The grains of sand at the very bottom"
+ },
+ "the great bloom: twice the algae and plankton and shoals everywhere, and three more hunters": {
+  "say": "The great bloom: twice the algae and plankton and shoals everywhere, and three more hunters.",
+  "from": "src",
+  "spoken": "The great bloom: twice the algae and plankton and shoals everywhere, and three more hunters."
  },
  "the hairy collins' monster": {
   "say": "The Hairy Collins' Monster.",
@@ -8274,6 +8384,11 @@
   "from": "src",
   "spoken": "to your right"
  },
+ "today's run": {
+  "say": "Today’s run",
+  "from": "src",
+  "spoken": "Today’s run"
+ },
  "tokummia": {
   "say": "Tokummia.",
   "from": "walk",
@@ -8644,6 +8759,11 @@
   "from": "pattern",
   "spoken": "Here is what yours can open. Each row opens left to right: a card opens once the one before it is yours."
  },
+ "what your first animal grows into when its body becomes yours": {
+  "say": "what your first animal grows into when its body becomes yours",
+  "from": "src",
+  "spoken": "what your first animal grows into when its body becomes yours"
+ },
  "what your line has become": {
   "say": "What your line has become",
   "from": "src",
@@ -8878,6 +8998,11 @@
   "say": "Wiwaxia.",
   "from": "walk",
   "spoken": "Wiwaxia."
+ },
+ "won today": {
+  "say": "Won today",
+  "from": "src",
+  "spoken": "Won today"
  },
  "wood is the thick walls of cells that have died, and a walled cell divides by building a new wall across its middle": {
   "say": "Wood is the thick walls of cells that have died, and a walled cell divides by building a new wall across its middle.",
@@ -10098,6 +10223,11 @@
   "say": "Your babies are born in different colours",
   "from": "src",
   "spoken": "Your babies are born in different colours"
+ },
+ "your best heat won yet": {
+  "say": "Your best heat won yet.",
+  "from": "src",
+  "spoken": "Your best heat won yet."
  },
  "your best here": {
   "say": "Your best here:",

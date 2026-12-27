@@ -33,7 +33,7 @@ export const WATERS = [
   { name: 'One copy', rule: 'Burst once and the run is over.' },
 ] as const;
 
-export interface CellMeta { /** round 144: microfossils, and what they bought */ purse?: Purse; runs: number; wins: number; deeds: Partial<Record<CellDeedKey, number>>; open: StrainKey[]; top: number; best: Record<number, number>; last?: StrainKey; level?: number; /** round 138: the wild organelles open (WILD_START until one is earned) */ wild?: WildKey[]; /** round 138: the road aimed for last, and how often each was aimed for and reached */ aim?: RoadKey | null; roads?: Partial<Record<RoadKey, number>> }
+export interface CellMeta { /** Round 158: heat, the shape last chosen, and every gene a cell has carried (the codex). */ heat158?: import('./heat').HeatMeta; form158?: import('./slots').CellForm; seen158?: string[]; /** round 144: microfossils, and what they bought */ purse?: Purse; runs: number; wins: number; deeds: Partial<Record<CellDeedKey, number>>; open: StrainKey[]; top: number; best: Record<number, number>; last?: StrainKey; level?: number; /** round 138: the wild organelles open (WILD_START until one is earned) */ wild?: WildKey[]; /** round 138: the road aimed for last, and how often each was aimed for and reached */ aim?: RoadKey | null; roads?: Partial<Record<RoadKey, number>> }
 /** Round 144: the cell stage's purse (src/fossils.ts). */
 export const cellPurse = (m: CellMeta) => (m.purse ??= newPurse());
 export const newCellMeta = (): CellMeta => ({ runs: 0, wins: 0, deeds: {}, open: ['plain'], top: 0, best: {} });

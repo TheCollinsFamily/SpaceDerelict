@@ -11,6 +11,14 @@ const SEA = 'The scene is in the Cambrian sea, half a billion years ago: strange
 const CELL = 'The scene is a drop of ancient seawater seen under a microscope, half a billion years ago: single-celled life only, glassy and translucent, no animals, no humans.';
 const STYLE = 'Richly painted, realistic natural history illustration, like a top-quality animated feature film; one clear subject that fills the square frame and reads at a small size; dark deep-teal water behind it, dramatic warm rim light from above, deep shading. No text, no letters, no numbers, no border, no frame.';
 const CARDS = {
+  /* round 158: body plans (Cambrian) and starting shapes (cell) */
+  bp_serpent: [SEA, 'A long, thin, many-segmented Cambrian sea serpent-like arthropod swimming in a sinuous S-curve, slim but clearly bodied, with small paired flaps along its flanks.'],
+  bp_crawler: [SEA, 'A broad flat Cambrian arthropod crawling on the sea floor on many rows of short jointed legs, its head under a wide pale armoured shield.'],
+  bp_torpedo: [SEA, 'A tall streamlined Cambrian swimmer with fin-like swimming lobes along its sides and a long tapering snout, speeding through open water.'],
+  cf_rod: [CELL, 'A long rod-shaped single cell, a glassy capsule twice as long as wide, with a whip-like flagellum at one end.'],
+  cf_star: [CELL, 'A star-shaped single cell with five stiff pointed arms, like a radiolarian, glassy and spiky.'],
+  cf_flat: [CELL, 'A wide flat disc-shaped single cell gliding over a bacterial mat, seen from above, thin and broad like a pancake.'],
+  cf_tail: [CELL, 'A single cell with a long drawn-out tapering tail behind its round body, like a comet, darting forward.'],
   lights: [SEA, 'Three small Cambrian sea creatures side by side, each showing off one glowing or colourful body part: a bioluminescent lantern organ glowing blue-green, a decoy lure on a stalk with false eyes, and a patch of bright shimmering pigment cells; a large camera-like eye glints among them.'],
   grip: [SEA, 'A Cambrian sea creature with an array of grasping limbs: curling tentacles, spiny grasping arms, strong pincers, and a sticky silk net strung between them, reaching out toward the viewer.'],
   odd: [SEA, 'A bizarre speculative-biology Cambrian creature armed with strange weapons: a crackling organ throwing a blue electric arc, a cloud of drifting spore mines, a snapping claw with a burst of shock water, and visible rings of sound pulsing from a drum-like organ.'],

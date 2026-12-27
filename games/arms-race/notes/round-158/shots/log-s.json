@@ -1,0 +1,80 @@
+{
+ "part": "s",
+ "errs": [],
+ "seas": [
+  {
+   "tier": 0,
+   "title": "The Quiet Garden",
+   "at": 2,
+   "eggs": 3
+  },
+  {
+   "tier": 1,
+   "title": "The Phosphate Shallows",
+   "at": 66,
+   "eggs": 3
+  },
+  {
+   "tier": 2,
+   "title": "Chengjiang",
+   "at": 135,
+   "eggs": 3
+  },
+  {
+   "tier": 3,
+   "title": "Sirius Passet",
+   "at": 256,
+   "eggs": 2
+  }
+ ],
+ "sheds": [
+  [
+   "bristle",
+   "venom",
+   "plate"
+  ],
+  [
+   "web",
+   "plate",
+   "valve"
+  ],
+  [
+   "mine",
+   "spinneret",
+   "probo"
+  ],
+  [
+   "flaps",
+   "club",
+   "cone"
+  ]
+ ],
+ "events": [
+  "Hunting ground",
+  "Hunting ground",
+  "A giant’s empty moult"
+ ],
+ "heatAtStart": [
+  "swift",
+  "deep"
+ ],
+ "body": {
+  "shape": "belly",
+  "segs": 2,
+  "len": 1.27,
+  "girth": [
+   1.472626416533603,
+   1.472626416533603,
+   1.472626416533603,
+   1.472626416533603,
+   1.472626416533603
+  ]
+ },
+ "end": {
+  "mode": "grave",
+  "tier": 3,
+  "title": "Sirius Passet",
+  "text": "Extinct, 516 million years ago\nProtohertzina the last\n\nTimorebestia ate the last of them at Sirius Passet. Most lines end like this, and early.\n\n4 of 11\nseas\n4 min\nswimming\n10\ngenerations\n199\nanimals killed\nFair\nladder\nLeft in the rock\n32 fossils\n\n107 to spend in the Fossil record. Known from birth: sclerite plates: 20, and you can buy it now.\n\nHeat\n\n\nHeat 4\n\nSwift hunters, Deep bites. Fossils +40%.\n\nOpened by this line\nFriends inside\n\nGuard polyps, Sucker mouth, Family arms\n\nOpened by this line\nScorched water\n\nAcid gland, Spore mines\n\nOpened by this line\nThieves and puppets\n\nStolen organs, Puppeteer, Burglar alarm\n\nOpened by this line\nFamily matters\n\nFused mates, Start over\n\nOpened by this line\nThe arsenal\n\nSmasher claw, Snapping claw, Double tap, Heavy hands\n\nFound by this line\nVirgin birth\n\nYou need no mate. Call, and the eggs are there.\n\nFound by this line\nGiant killer\n\nGiants stay spent a third longer, and you bite them 50% harder.\n\nFound by this line\nFeeding frenzy\n\nEating without a pause makes every mouthful worth more, up to double.\n\nFound by this line\nParasite\n\nWhat you kill may hatch one more of your young, up to eight.\n\nFound by this line\nSpare segments\n\nTwo more sockets along the back and two along the belly.\n\nFound by this line\nCast-off tail\n\nOnce in every sea, a deadly bite only gets your tail.\n\nFound by this line\nDeath throes\n\nWhen one of your young dies, it bursts into a cloud of poison.\n\nOpened by this line: a new animal to begin as\nCapinatator\n\nLand 150 bites: done.\n\nOpened by this line: a new animal to begin as\nLyrarapax\n\nKill 10 hunters: done.\n\nOpened by this line: a new animal to begin as\nWiwaxia\n\nStab 25 animals with spines: done.\n\nOpened by this line: a new animal to begin as\nMetaspriggina\n\nReach the third sea: done.\n\nOpened by this line: a new animal to begin as\nCanadia\n\nHatch 15 young: done.\n\nOpened by this line: a new animal to begin as\nWaptia\n\nReach generation 5 with one line: done.\n\nOpened by this line: a new animal to begin as\nOpabinia\n\nFind 20 new parts: done.\n\nOpened by this line: a new animal to begin as\nWronascolex\n\nKill 80 animals: done.\n\nOpened by this line: a new animal to begin as\nNaraoia\n\nGrow 4 extra body segments: done.\n\nOpened by this line: a new animal to begin as\nShaihuludia\n\nWear 3 combinations of parts at once: done.\n\nOpened by this line: a new animal to begin as\nTokummia\n\nKill 2 giants: done.\n\nClosest to opening7 animals still shut\nOlenoides\n\nReach the fifth sea: 4 of 5 +3 from this line\n\nHallucigenia\n\nKill 20 "
+ },
+ "secs": 322
+}

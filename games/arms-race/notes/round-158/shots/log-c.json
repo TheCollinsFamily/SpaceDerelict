@@ -1,0 +1,52 @@
+{
+ "part": "c",
+ "errs": [],
+ "start": {
+  "form": "star",
+  "heat": [
+   "hungry",
+   "teeth"
+  ],
+  "copies": 3
+ },
+ "cards": [
+  {
+   "where": [
+    "A bought place",
+    "Something strange",
+    "Feeding ground"
+   ]
+  },
+  {
+   "stop": "A warm seep"
+  },
+  {
+   "where": [
+    "Still water"
+   ]
+  },
+  {
+   "stop": "Still water"
+  },
+  {
+   "where": [
+    "Hunting water"
+   ]
+  },
+  {
+   "stop": "Hunting water"
+  }
+ ],
+ "end": {
+  "text": "Cell run 4: done in 5:19\n\nPlain cell, in Shallow water, 5:19. A colony of 5 cells.\n\nLight bags used 28 times\nDash and you flash blue: every hunter near you is blinded for three seconds. Then they fill again.\n\nWhat it became\nA whip, level 2\nFalse feet, level 2\nAn eyespot, level 3\nSpring threads\nSticky rays\nGas vesicles\nGreen lodgers\nA squirt vacuole\nA sweet lure\nHeat-shock proteins\nNucleus, level 3\nRibosomes, level 3\nMitochondria\nWhat it opened\nCell run 4: done in 5:19\n\nPlain cell, in Shallow water. Not one burst. Best in this water: 5:19 (a new best!).\n\nThe way it went: Over the mat → A warm seep → Open water → A crowded bloom → Where your kind gather.\n\n51 microfossils left in the rock: 73 to spend in the Fossil record.\n\nHeat\n\n\nHeat 3: Sharp teeth, Hungry division\n\nMicrofossils +30%. Your best heat won yet.\n\nNext to open: Quick cell. Finish 3 cell runs: 2 of 3.\n\nNext wild organelle: Chalk plates. Finish a cell run in Busy water or deeper: 0 of 1.\n\nEscaped the hunters by a hair 2 times.\n\nThe line fused at 5 cells.\n\nTwo become one: the first sex\n\nEach cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Take it on into the Cambrian, and this is what it becomes:\n\nA star-shaped cell: your animal grows a row of spines down its back.\nLight bags becomes lantern organ, on your first animal\nFalse feet becomes grasping arms, on your first animal\nAn eyespot becomes compound eye, on your first animal\n5 cells together become 1 more body segment: more room for parts\nA whip: your animal already has whip tail, so 30 DNA back\nSpring threads: it has no organ to become, so 30 DNA back\nSticky rays: it has no organ to become, so 30 DNA back\nGas vesicles: it has no organ to become, so 30 DNA back\nGreen lodgers: it has no organ to become, so 30 DNA back\nA squirt vacuole: it has no organ to become, so 30 DNA back\nHeat-shock proteins: it has no organ to become, so 30 DNA back\nA sweet lure: it has no organ to become, so 30 DNA back\nMitochondria\nIn the Cambrian: a little faster, and your breath comes back sooner.\nEvery mitochondrion in you was once a free bacterium. It still has its own small ring of DNA, passed down only from mothers.\nA spirochete\nIn the Cambrian: you turn faster, and swim a little faster.\nLynn Margulis thought the whips of cells came from spirochetes that moved in. Almost nobody agrees now. It might have happened anyway.\nInto the Cambrian: The hunter road\n\nNo wall: a soft cell that can stretch, swallow and change its shape. Soft ",
+  "route": [
+   "mat",
+   "vent",
+   "clear",
+   "crowd",
+   "gather"
+  ],
+  "lost": false
+ },
+ "secs": 374
+}

@@ -7,27 +7,28 @@
  * makes the map, walks it, and draws it. Pure but for drawing to an HTML string: tests/route152.test.ts checks every map it makes.
  */
 
-export type NodeKind = 'way' | 'danger' | 'calm' | 'strange' | 'rival' | 'bought';
+export type NodeKind = 'way' | 'feast' | 'danger' | 'calm' | 'strange' | 'rival' | 'bought' /* round 158: feast, a richer feeding ground */;
 export interface RNode { id: number; col: number; lane: number; kind: NodeKind; /** the place (cell) or `site:giant` (Cambrian) */ key: string; /** a strange stop's event (src/routeev.ts) */ ev?: string; /** the Cambrian: the year this stop's sea has (run.ts CondKey) */ sub?: string; next: number[] }
 export interface Route { nodes: RNode[]; cols: number; lanes: number; /** the stops taken, in order */ path: number[] }
 
 /** How each kind is drawn everywhere: its colour, its small glyph (a 24 x 24 SVG path), and its painting's key (public/art/rt_<c|s>_<kind>.webp). */
 export const KIND_LOOK: Record<NodeKind, { color: string; glyph: string }> = {
   way: { color: '#7fd8d0', glyph: 'M3 9c3-2.5 6 2.5 9 0s6-2.5 9 0M3 15c3-2.5 6 2.5 9 0s6-2.5 9 0' },
+  feast: { color: '#c3e85a', glyph: 'M4 13h16a8 8 0 0 1-16 0zM8 10c0-2 2-2 2-4M12 10c0-2 2-2 2-4M16 10c0-2 2-2 2-4' },
   danger: { color: '#ff6b5a', glyph: 'M3 6l3 7 3-6 3 7 3-7 3 6 3-7M5 18h14' },
   calm: { color: '#8fe08a', glyph: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z' },
   strange: { color: '#c79bff', glyph: 'M12 12.5a1 1 0 1 0 1-1a2.6 2.6 0 0 0-3.6 2.6a4.4 4.4 0 0 0 8.4-1.4a6.2 6.2 0 0 0-11.8-2.6A7.8 7.8 0 0 0 20 16' },
   rival: { color: '#ffb347', glyph: 'M4 18l1.5-10 4.5 4.5L12 5l2 7.5L18.5 8 20 18z' },
   bought: { color: '#ffd36e', glyph: 'M12 3l2.6 6 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6 9.4 9z' },
 };
-export const KINDS: NodeKind[] = ['way', 'danger', 'calm', 'strange', 'rival', 'bought'];
+export const KINDS: NodeKind[] = ['way', 'feast', 'danger', 'calm', 'strange', 'rival', 'bought'];
 
 /** What a game puts at a column: the places or seas that can stand there (bought: opened in the Fossil record, drawn as a bought stop). */
 export interface Spot { key: string; bought?: boolean; /** round 153: what the player reads it as (a sea's name): no two stops of a run share one. Default: the key. */ name?: string }
 export interface RouteOpts { lanes?: number; fill: (col: number) => Spot[]; events: string[] }
 
 /** How often each kind is dealt (a bought stop comes from the game's own places, not from this). */
-const WEIGHT: [NodeKind, number][] = [['way', 30], ['danger', 22], ['calm', 15], ['strange', 22], ['rival', 11]];
+const WEIGHT: [NodeKind, number][] = [['way', 18], ['feast', 14], ['danger', 22], ['calm', 15], ['strange', 22], ['rival', 11]];
 
 /** A run's whole map, made once at its start. r: the run's random (a seeded run makes the same map). */
 export function makeRoute(cols: number, r: () => number, o: RouteOpts): Route {

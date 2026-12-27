@@ -9,13 +9,15 @@
 import type { PartKey } from './data';
 import type { PlaceKey } from './places';
 import type { StrainKey } from './cellrun';
+import { CELL_START_FORMS, SEA_PLANS } from './heat';
+import { CELL_FORM } from './slots';
 
 export interface Purse { have: number; all: number; got: string[] }
 export const newPurse = (): Purse => ({ have: 0, all: 0, got: [] });
 export const owns = (p: Purse | undefined, key: string) => !!p?.got.includes(key);
 
 /** kind: what it is, for how the screen draws it. what: the part, place, strain or animal it opens. */
-export interface Boon { key: string; name: string; does: string; cost: number; kind: 'part' | 'egg' | 'dna' | 'animal' | 'life' | 'look' | 'place' | 'strain' | 'pool' | 'sea' | 'more'; what?: string;
+export interface Boon { key: string; name: string; does: string; cost: number; kind: 'part' | 'egg' | 'dna' | 'animal' | 'life' | 'look' | 'place' | 'strain' | 'pool' | 'sea' | 'more' | 'plan' | 'shape' /* round 158 */; what?: string;
   /** Round 151 (the stand-in: "fossils are spent on a visible unlock tree ... model it on the best of the genre: the Hades mirror, or Dead Cells'
    *  blueprints"): its row of the tree, and the boon before it in that row (bought first). */ branch?: string; needs?: string;
   /** Round 151: what a pool lets into the drafts (Cambrian parts at the moult, or cell parts at a division). */ pool?: string[]; /** Round 151: its painted card, public/art/<art>.webp */ art?: string }
@@ -35,6 +37,7 @@ export const FOSSIL_BRANCHES: Branch[] = [
   { key: 'moult', name: 'The moult', line: 'New kinds of part that can grow when your skin splits.' },
   { key: 'seas', name: 'New seas', line: 'Seas that can open at a fork, each with its own animals.' },
   { key: 'clutch', name: 'The clutch', line: 'What every Cambrian run begins with.' },
+  { key: 'plans', name: 'Body plans', line: 'Bodies your first animal can grow into, chosen as a run starts.' },
 ];
 export const FOSSIL_BOONS: Boon[] = [
   { key: 'know:plate', kind: 'part', what: 'plate', name: 'Known from birth: sclerite plates', does: 'Armour plates are in your editor from the first sea, before any animal has given them.', cost: 20, branch: 'born', art: 'pk_plate' },
@@ -51,6 +54,8 @@ export const FOSSIL_BOONS: Boon[] = [
   { key: 'dna', kind: 'dna', name: 'A full yolk', does: 'Every run begins with 30 DNA to spend.', cost: 25, branch: 'clutch', art: 'mt_yolk' },
   { key: 'egg', kind: 'egg', name: 'A bigger clutch', does: 'Every run begins with one more egg: one more life.', cost: 40, branch: 'clutch', needs: 'dna', art: 'mt_egg' },
 ];
+/* round 158 (the stand-in: "an unlock tree ... with new starting body plans"): the body plans and the cell's starting shapes */
+FOSSIL_BOONS.push(...SEA_PLANS.filter((p) => p.cost).map((p): Boon => ({ key: 'plan:' + p.key, kind: 'plan', what: p.key, name: 'Body plan: ' + p.name.toLowerCase(), does: p.does, cost: p.cost, branch: 'plans', needs: p.needs ? 'plan:' + p.needs : undefined, art: 'mt_bp_' + p.key })));
 /** What waking one locked animal costs (its deed still opens it free). */
 export const ANIMAL_COST = 35;
 
@@ -59,6 +64,7 @@ export const MICRO_BRANCHES: Branch[] = [
   { key: 'places', name: 'Places', line: 'Where a cell can drift to after a division.' },
   { key: 'organelles', name: 'Organelles', line: 'New parts that can be offered when your cell divides.' },
   { key: 'membrane', name: 'The membrane', line: 'What every cell run begins with.' },
+  { key: 'shapes', name: 'Shapes', line: 'Shapes your cell can begin as, chosen as a run starts.' },
 ];
 export const MICRO_BOONS: Boon[] = [
   { key: 'place:vent', kind: 'place', what: 'vent', name: 'A new place: a warm seep', does: 'Warm water thick with bacteria, and with suctorians.', cost: 20, branch: 'places' },
@@ -69,6 +75,10 @@ export const MICRO_BOONS: Boon[] = [
   { key: 'look', kind: 'look', name: 'Feel the water', does: 'After each division, three ways on to choose from instead of two.', cost: 20, branch: 'membrane', art: 'mt_look' },
   { key: 'life', kind: 'life', name: 'A thicker membrane', does: 'Every cell run begins with one more life.', cost: 30, branch: 'membrane', needs: 'look', art: 'mt_life' },
 ];
+MICRO_BOONS.push(...CELL_START_FORMS.filter((f) => f.cost).map((f): Boon => ({ key: 'shape:' + f.key, kind: 'shape', what: f.key, name: 'Begin as: ' + CELL_FORM[f.key].name.toLowerCase(), does: CELL_FORM[f.key].does, cost: f.cost, branch: 'shapes', needs: f.needs ? 'shape:' + f.needs : undefined, art: 'mt_cf_' + f.key })));
+/** Round 158: the body plans and cell shapes a purse has (the plain body and the round cell always). */
+export const plansOwned = (p: Purse | undefined) => SEA_PLANS.filter((x) => !x.cost || owns(p, 'plan:' + x.key)).map((x) => x.key);
+export const shapesOwned = (p: Purse | undefined) => CELL_START_FORMS.filter((x) => !x.cost || owns(p, 'shape:' + x.key)).map((x) => x.key);
 /** What opening a locked cell early costs (its deed still opens it free). */
 export const STRAIN_COST: Partial<Record<StrainKey, number>> = { swift: 20, whip: 20, armoured: 25, sunproof: 25, hunter: 30, amoeboid: 30, quick: 35, crowned: 40 };
 

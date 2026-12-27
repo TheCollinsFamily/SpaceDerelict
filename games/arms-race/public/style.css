@@ -813,3 +813,38 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #sh-view { display: flex; gap: 4px; margin-bottom: .45em; } #sh-view button { flex: 1; padding: .35em .4em; font-size: .9rem; } #shed #sh-picks[hidden] { display: none; }
 #sh-view button.on { background: #e9d9b0; color: #14282c; } #shed #sh-moves { display: flex; flex-direction: column; gap: .45em; } #shed #sh-moves[hidden] { display: none; }
 #shed .bp p.gift { color: #cfe8dc; }
+
+/* Round 158: a run's setup (body plan or shape, heat, the daily run), the heat screen, the codex */
+.setup158 { padding: .45em .9em .5em; border-bottom: 1px solid var(--panel-line); }
+.setup158 .su-open { width: 100%; display: flex; align-items: center; gap: .9em; padding: .45em .8em; text-align: left; }
+.setup158 .su-open span { display: grid; } .setup158 .su-open small { color: var(--dim); font-size: .7em; text-transform: uppercase; letter-spacing: .07em; }
+.setup158 .su-open b.hot { color: #ff9a5a; } .setup158 .su-open em { margin-left: auto; font-style: normal; color: #ffd78a; font-size: .9em; }
+#heat158 h3 { margin: .7em 0 .35em; font-size: 1.05em; } #heat158 h3 small { color: var(--dim); font-weight: 400; font-size: .8em; margin-left: .4em; }
+#heat158 .ht-plans { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5em; }
+#heat158 .ht-plan { display: grid; gap: .25em; padding: .4em; text-align: center; align-content: start; }
+#heat158 .ht-plan img, #heat158 .ht-plain { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: grid; place-items: center; background: rgba(127, 216, 208, .08); color: var(--dim); }
+#heat158 .ht-plan small { color: var(--dim); font-size: .74em; line-height: 1.25; }
+#heat158 .ht-plan.on { border-color: #ffd78a; box-shadow: 0 0 0 2px #ffd78a inset; } #heat158 .ht-plan.shut img { filter: grayscale(1) brightness(.45); } #heat158 .ht-plan.shut b { opacity: .6; }
+#heat158 .ht-daily { width: 100%; display: flex; gap: .8em; align-items: baseline; text-align: left; padding: .5em .8em; flex-wrap: wrap; }
+#heat158 .ht-daily span { color: #ff9a5a; } #heat158 .ht-daily em { margin-left: auto; font-style: normal; color: var(--dim); font-size: .85em; } #heat158 .ht-daily small { color: var(--dim); width: 100%; }
+#heat158 .ht-daily.on { border-color: #7fd8d0; box-shadow: 0 0 0 2px #7fd8d0 inset; }
+#heat158 .ht-list.off .ht { opacity: .45; }
+#heat158 { position: fixed; inset: 0; z-index: 60; background: rgba(2, 10, 14, .82); display: grid; place-items: center; }
+#heat158[hidden] { display: none; }
+#heat158 .hbox { width: min(900px, 94vw); max-height: 92vh; overflow: auto; background: var(--ink); border: 1px solid var(--panel-line); border-radius: var(--r); padding: 1.2em 1.4em; }
+#heat158 h2 small { color: var(--dim); font-size: .55em; margin-left: .5em; }
+#heat158 .ht-list { display: grid; grid-template-columns: 1fr 1fr; gap: .55em; margin: .8em 0; }
+#heat158 .ht { display: grid; grid-template-columns: 2.4em 1fr; grid-template-rows: auto auto; text-align: left; gap: .1em .6em; padding: .65em .8em; }
+#heat158 .ht .ht-n { grid-row: span 2; display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; border: 2px solid #8a6a4a; color: #e0b080; font-weight: 700; }
+#heat158 .ht.on { border-color: #ff8a4a; background: rgba(255, 110, 50, .16); } #heat158 .ht.on .ht-n { background: #ff7a3a; color: #1b0a02; border-color: #ff7a3a; }
+#heat158 .ht small { color: var(--dim); }
+#heat158 .ht-foot { display: flex; align-items: center; gap: .8em; } #heat158 .ht-foot span { flex: 1; color: var(--dim); } #heat158 .ht-sum { font-size: 1.5em; color: #ff9a5a; }
+.mline.heat158 b { color: #ff9a5a; }
+#l-tabs { margin: 0 1em; }
+.cx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .55em; margin: .4em 0 1em; }
+.cx { display: grid; grid-template-columns: 64px 1fr; gap: .6em; align-items: center; padding: .45em; border: 1px solid var(--panel-line); border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.cx img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; } .cx b { display: block; } .cx small { color: var(--dim); font-size: .8em; line-height: 1.3; display: block; }
+.cx.unknown img { filter: brightness(0) invert(.5) opacity(.35); } .cx.unknown b { color: var(--dim); }
+/* Round 158: on a 1024 x 768 tablet the Cambrian start's Hatch button sat below the screen (the three rows of animals and the wrapped
+ * bottom bar were 60 px too tall): the animals scroll in their own box on a short screen. */
+@media (max-height: 820px) { #start #s-plans, #start .pickup aside, #cellstart #cs-plans, #cellstart .pickup aside { max-height: calc(100vh - 215px); overflow-y: auto; } #start #s-hard-line { font-size: .8em; } }

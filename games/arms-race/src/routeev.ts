@@ -30,7 +30,7 @@ export interface EvDef<T> { key: string; name: string; art: string; line: string
 const gName = (k: DeepPart) => INVENT[1].find((i) => i.key === k)?.name ?? k;
 const lower = (x: string) => x.replace(/^(A|An|The) /, (m) => m.toLowerCase());
 /** A gene the cell has not got that shows on it (cilia need centrioles; the colony is not a part): an event's gift. */
-const newGene = (d: Deep): DeepPart | null => { const q = INVENT[1].map((i) => i.key).filter((k) => !d.ulv[k] && !d.has.has(k) && k !== 'colony' && k !== 'cilia' && k !== 'shell' /* the wall has its own pick */ && !d.shut?.has(k)); return q.length ? q[Math.floor(Math.random() * q.length)] : null; };
+const newGene = (d: Deep): DeepPart | null => { const q = INVENT[1].map((i) => i.key).filter((k) => !d.ulv[k] && !d.has.has(k) && k !== 'colony' && k !== 'cilia' && k !== 'shell' /* the wall has its own pick */ && !d.shut?.has(k) && !EITHER.some((g) => g.includes(k) && g.some((o) => o !== k && d.has.has(o))) /* round 158: never the either/or partner of a gene worn (it would swap, and the one it names as written over would already be gone) */); return q.length ? q[Math.floor(Math.random() * q.length)] : null; };
 /** A part the cell wears now (what an event can take): the most recent first. */
 const wornGene = (d: Deep): DeepPart | null => { const q = [...d.has].filter((k) => INVENT[1].some((i) => i.key === k) && k !== 'colony'); return q.length ? q[q.length - 1] : null; };
 /** Put a gene on the cell now (and keep it, so it can be fitted again): of an either/or pair, it takes the other's place. */
@@ -186,7 +186,7 @@ export function seaMap(s: Sim, r: () => number = Math.random): Route {
   const bought = new Set(FOSSIL_BOONS.filter((b) => b.kind === 'sea').map((b) => b.what)), hard = (s.run?.level ?? 1) >= 4;
   const M = makeRoute(SHORE - 1, r, { events: SEA_EVENT_KEYS, fill: (c) => SITES[c + 1].flatMap((t, site) => (s.shutSeas.has(t.title) ? [] : t.giants.map((g) => ({ key: site + ':' + g, bought: bought.has(t.title), name: t.title })))) });
   const bag = CONDS.filter((c) => !['refuge', 'hunted', 'old'].includes(c.key) && !(hard && c.easy)).map((c) => c.key);
-  for (const n of M.nodes) n.sub = n.kind === 'danger' ? 'hunted' : n.kind === 'calm' ? (hard ? 'calm' : 'refuge') : n.kind === 'rival' ? 'old' : n.kind === 'strange' ? 'calm' : bag[Math.floor(r() * bag.length)];
+  for (const n of M.nodes) n.sub = n.kind === 'feast' ? 'feast' /* round 158: the great bloom */ : n.kind === 'danger' ? 'hunted' : n.kind === 'calm' ? (hard ? 'calm' : 'refuge') : n.kind === 'rival' ? 'old' : n.kind === 'strange' ? 'calm' : bag[Math.floor(r() * bag.length)];
   return M;
 }
 /** The pilot's answer to a stop's card: the first pick it can take. */

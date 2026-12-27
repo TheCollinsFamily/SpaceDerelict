@@ -24,6 +24,9 @@ const CARDS = {
   rt_s_strange: [SEA, 'A strange speculative-biology sight in the Cambrian sea: an eerie glowing purple microbial mat and bizarre drifting life forms nobody has a fossil of, wondrous and unsettling.'],
   rt_s_rival: [SEA, 'An ancient giant apex predator of the Cambrian sea, scarred, huge and old, with great spined grasping limbs, emerging from shadow; awe and dread.'],
   rt_s_bought: [SEA, 'A newly opened Cambrian sea glowing golden: a rare sunlit basin full of unfamiliar creatures, a sense of a new place unlocked.'],
+  /* round 158: the feeding ground */
+  rt_c_feast: [CELL, 'A rich feeding ground in the microscopic water: dense golden-green clouds of tiny bacteria and algae cells, thick as a meadow, with a small cell feeding in the middle and dark hunters at the edges.'],
+  rt_s_feast: [SEA, 'A Cambrian plankton bloom: water thick with glowing green algae and shoals of tiny swimming larvae, a small animal grazing through it, larger shapes lurking at the edge of the bloom.'],
   ev_virus: [CELL, 'A single cell with a giant virus clamped to its membrane, injecting a glowing strand of genes into it; the cell half accepting, half resisting.'],
   ev_drift: [CELL, 'A burst dead cell spilling loose rings and strands of glowing DNA into the water, and a living cell nearby drawing a few strands into itself.'],
   ev_lodger: [CELL, 'A single cell that has swallowed a green alga which is still alive inside it, glowing green in a bubble within the cell, the cell lit faintly by its light.'],

@@ -83,7 +83,7 @@
   <div class="left">
     <h1><img src="art/u_logo.webp" alt="Evolution: Cambrian Explosion"></h1>
     <p class="sub">545 million years ago, something grew teeth.</p>
-    <nav><button id="t-go" hidden></button><button id="t-go2" hidden></button><button id="t-camp" class="main">Campaign</button><span class="jump">Or jump into one stage:</span><button id="t-life">First life</button><button id="t-cell">The cell</button><button id="t-new">The Cambrian</button><button id="t-log">Species book</button><button id="t-lines">Unlocks and lost lines</button><button id="t-fossil">Fossil record</button><button id="t-film">Watch the intro</button><button id="t-set">Settings</button><button id="t-quit">Quit</button></nav>
+    <nav><button id="t-go" hidden></button><button id="t-go2" hidden></button><button id="t-camp" class="main">Campaign</button><span class="jump">Or play one stage as a game of its own:</span><button id="t-life">First life</button><button id="t-cell">The cell</button><button id="t-new">The Cambrian</button><button id="t-log">Codex</button><button id="t-lines">Unlocks and lost lines</button><button id="t-fossil">Fossil record</button><button id="t-film">Watch the intro</button><button id="t-set">Settings</button><button id="t-quit">Quit</button></nav>
   </div>
 </section>
 
@@ -91,16 +91,17 @@
   <div class="pickup">
     <h2>Choose your first animal</h2>
     <div id="s-plans"></div>
-    <aside><canvas id="s-big" width="760" height="380"></canvas><div id="s-who"></div></aside>
+    <aside><canvas id="s-big" width="760" height="380"></canvas><div id="s-setup" class="setup158"></div><div id="s-who"></div></aside>
     <div class="bottom"><button id="s-back">Back</button><button id="s-lines">Unlocks</button><button id="s-fossil">Fossil record</button><div class="seg" role="group" aria-label="Kind of game"><button id="s-run">Extinction</button><button id="s-free">Endless</button></div><div id="s-step" class="seg"><button id="s-less" aria-label="Easier">−</button><b id="s-level"></b><button id="s-more" aria-label="Harder">+</button></div><div id="s-diff" class="seg" role="group" aria-label="Difficulty"><button id="s-easy">Easy</button><button id="s-normal">Normal</button><button id="s-hard">Hard</button></div><div class="seedchip" title="A seed sets the run's chance: the same seed starts the same way. Leave it empty for a random run."><button id="s-rand" class="on">Random run</button><input id="s-code" placeholder="or a seed" maxlength="8" spellcheck="false" autocomplete="off" aria-label="Seed"></div><span id="s-hard-line"></span><button id="s-deep" hidden title="Begin four billion years ago, as the first life, and come forward to the Cambrian">From the first life</button><button id="s-go" class="main">Hatch</button></div>
   </div>
 </section>
 
 <section id="cellstart" class="screen dim" hidden><div class="pickup cellpick"><h2>The cell <small>1,800 million years ago. Choose the cell your line begins as.</small></h2>
 <div id="cs-plans"></div>
-<aside><canvas id="cs-big" width="760" height="420"></canvas><div id="cs-who"></div></aside>
+<aside><canvas id="cs-big" width="760" height="420"></canvas><div id="cs-setup" class="setup158"></div><div id="cs-who"></div></aside>
 <div class="bottom"><button id="cs-back">Back</button><button id="cs-book">Cell book</button><button id="cs-fossil">Fossil record</button><button id="cs-set">Settings</button><div class="seedchip" title="A seed sets the run's chance: the same seed starts the same way. Leave it empty for a random run."><button id="cs-rand" class="on">Random run</button><input id="cs-code" placeholder="or a seed" maxlength="8" spellcheck="false" autocomplete="off" aria-label="Seed"></div><span id="cs-line"></span><button id="cs-go" class="main">Begin</button></div></div>
 <div id="cs-bookbox" class="wide" hidden><div class="foot top"><h2>Cell book</h2><span>The cells of the shallow water, and the genes each one gives when eaten</span><button id="cs-bookback">Back</button></div><div id="cs-booklist"></div></div></section>
+<div id="heat158" hidden><div class="hbox"><div id="ht-body"></div></div></div>
 <section id="hud" hidden>
   <div id="h-top"><b id="h-when"></b><span id="h-where"></span><em id="h-size"></em></div>
   <div id="h-sea"></div><div id="h-boss" hidden><b></b><div class="bar"><i></i></div><span></span></div>
@@ -146,7 +147,7 @@
     </div><div id="ed-warn"></div><div id="ed-foot"><div id="ed-brood"></div><button id="ed-go" class="main">Hatch</button><button id="ed-undo">Undo all changes</button></div></div>
 </section>
 
-<section id="log" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>Species book</h2><span id="l-count"></span><button id="l-back">Back</button></div><div id="l-list"></div></div></section>
+<section id="log" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>Codex</h2><div id="l-tabs" class="seg"><button data-t="a">Animals</button><button data-t="c">Cells</button><button data-t="p">Parts</button></div><span id="l-count"></span><button id="l-back">Back</button></div><div id="l-list"></div></div></section>
 
 <section id="card" class="screen dim" hidden><div class="sheet"><canvas id="c-pic" width="900" height="560"></canvas><div class="side"><div id="c-text"></div><div class="foot"><span id="c-count"></span><button id="c-go" class="main"></button></div><label class="chk"><input id="c-stop" type="checkbox">Stop pausing for new species</label></div></div></section>
 

@@ -621,3 +621,16 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - Slot labels stand off the body on leader lines (`Zone.lx/ly`). A crest or sail only stands on top (`TOP`): an underside crest is refused, with why.
 - Test-only: `armsrace.moult({body})`, `build().body`, `DeepView.testZ` (one camera scale for a proof). Tests: `tests/body157.test.ts`. Proof: `notes/round-157/index.html`.
 - Full suite, three runs, each 317 of 318: `slots156` (crest now also allowed on the back, behind the head; fixed), `cambrian141` (a random test's wrong bound; fixed), `place145` (a raft with fewer than two suctorians near it; random, passes 5 of 5 alone, cause not found yet, open).
+
+## Round 158: the run around the run (heat, today's run, body plans, a feeding ground, the codex)
+- Already there and not rebuilt: start screens, the ladder, seeds, the Fossil record trees, the route map's danger/calm/strange/rival stops, end screens.
+- `src/heat.ts`: heat (six named modifiers per game, 1 to 3 heat each, open after the game's first win, on top of the rung; each point pays a tenth more fossils or microfossils; best heat won kept); today's run (`dailyCode`, D + date, with two modifiers from `dailyHeat`); body plans (`SEA_PLANS`: serpent, crawler, torpedo from round 157's body changes; `CELL_START_FORMS`); `CARRY` (the campaign: the cell's shape becomes the first animal's body, through `Sim.fromCell(..., grow)`).
+- Effects: `Sim.D` wraps the rung's `D0` (deep, swift); giants' health, lean food, a thin clutch and no quiet corners in `sim.ts` / `main.ts start158`. `Deep.heat` (swift, teeth, hungry, crowd, copy, nocalm).
+- Route: a new stop kind, `feast` (Feeding ground; medallions rt_c_feast / rt_s_feast drawn free). Cell: `Deep.richK` (food 1.8x, a fifth less to divide, hunters x1.25). Cambrian: the great bloom.
+- Fossil record: rows "Body plans" and "Shapes" (`kind: 'plan' | 'shape'`, cards mt_bp_* / mt_cf_*). A plan is grown into when the first animal's body becomes yours (`Genome.grow0`, applied in `oval`).
+- Screens: a "Set up the run" line on both start screens opens one setup screen (plan or shape, today's run, heat). The title's Species book is now the Codex (Animals, Cells, Parts; `seen158` keeps every part grown and gene carried). End screens carry a heat line.
+- Serpent fix: `keepWidth` / `depthOf` (sim.ts): a body change never leaves the body under 0.62 of a plain body's depth as drawn (girth, joints, a long body's taper); round 157's serpent was 0.29.
+- Tablet fix: at 1024x768 the Cambrian start's Hatch and the cell start's bottom bar were below the screen (before this round too); the animals and side panel now scroll in their own boxes on short screens.
+- Tests: `tests/meta158.test.ts`. Proof: `notes/round-158/index.html`. Noted and left as the stand-in asked: the `place145` raft test failed once in round 157's third full run (a raft with fewer than two suctorians near it; random).
+- The C: drive had about 2 GB free during this round.
+- Full suite (once): 322 of 324. legible154 failed every time: the loose-genes event could offer the either/or partner of the gene it writes over (a bug that was already there, brought out by the new map draws); fixed in `newGene`, and it passed 3 of 3 after. run147's warm-seep test failed at random (14 against 19) and passed 3 of 3 alone; open.
