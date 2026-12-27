@@ -29,6 +29,11 @@
   "from": "walk#",
   "spoken": "It bursts."
  },
+ "# dna less to spend": {
+  "say": "20 DNA less to spend.",
+  "from": "src",
+  "spoken": "20 DNA less to spend."
+ },
  "# million years ago": {
   "say": "1,800 million years ago.",
   "from": "src",
@@ -73,6 +78,11 @@
   "say": "* * of your cell burst, and the line went on",
   "from": "pattern",
   "spoken": "Some of your cells burst, and the line went on."
+ },
+ "* * to spend*": {
+  "say": "* * to spend*",
+  "from": "pattern",
+  "spoken": "You have some to spend."
  },
  "* *, * still swimming": {
   "say": "* *, * still swimming.",
@@ -399,6 +409,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ ", * * within reach": {
+  "say": ", * * within reach",
+  "from": "pattern",
+  "spoken": "There are some within reach."
+ },
  ", * new part* to fit": {
   "say": ", * new part* to fit",
   "from": "pattern",
@@ -441,6 +456,11 @@
  },
  ", go * at *: *": {
   "say": ", go * at *: *",
+  "from": "pattern",
+  "spoken": ""
+ },
+ ", on a * body": {
+  "say": ", on a * body",
   "from": "pattern",
   "spoken": ""
  },
@@ -594,6 +614,11 @@
   "from": "src",
   "spoken": "A cell of your own kind is coming."
  },
+ "a cell run is short and is not kept part-way: none to go on with": {
+  "say": "A cell run is short and is not kept part-way: none to go on with",
+  "from": "src",
+  "spoken": "A cell run is short and is not kept part-way: none to go on with"
+ },
  "a cell swallowed a blue-green bacterium and did not digest it: every plant and seaweed comes from that meal": {
   "say": "A cell swallowed a blue-green bacterium and did not digest it: every plant and seaweed comes from that meal.",
   "from": "src",
@@ -678,6 +703,11 @@
   "say": "A coiling thread used 116 times A long thread uncoils from your front, catches the nearest small food and reels it in to you; every bit it lands mends you a little.",
   "from": "walk#",
   "spoken": "A coiling thread. A long thread uncoils from your front, catches the nearest small food and reels it in to you. Every bit it lands mends you a little."
+ },
+ "a cold light becomes lantern organ, on your first animal": {
+  "say": "A cold light becomes lantern organ, on your first animal.",
+  "from": "walk",
+  "spoken": "A cold light becomes lantern organ, on your first animal."
  },
  "a cold light": {
   "say": "A cold light",
@@ -793,6 +823,11 @@
   "say": "A funnel of beating plates",
   "from": "src",
   "spoken": "A funnel of beating plates"
+ },
+ "a gene your cell begins with": {
+  "say": "a gene your cell begins with",
+  "from": "src",
+  "spoken": "a gene your cell begins with"
  },
  "a glass needle with a bundle of hooks for a face": {
   "say": "A glass needle with a bundle of hooks for a face.",
@@ -1059,6 +1094,11 @@
   "from": "src",
   "spoken": "A part you have not found"
  },
+ "a part your first animal is born with": {
+  "say": "a part your first animal is born with",
+  "from": "src",
+  "spoken": "a part your first animal is born with"
+ },
  "a piece of you swims off": {
   "say": "a piece of you swims off",
   "from": "src",
@@ -1264,6 +1304,11 @@
   "from": "src",
   "spoken": "A spirochete"
  },
+ "a squirt vacuole becomes jet siphon, on your first animal": {
+  "say": "A squirt vacuole becomes jet siphon, on your first animal.",
+  "from": "walk",
+  "spoken": "A squirt vacuole becomes jet siphon, on your first animal."
+ },
  "a squirt vacuole": {
   "say": "A squirt vacuole",
   "from": "src",
@@ -1319,6 +1364,11 @@
   "from": "src",
   "spoken": "A suctorian or a vampire amoeba drains you a fifth less."
  },
+ "a suctorian": {
+  "say": "A suctorian.",
+  "from": "walk",
+  "spoken": "A suctorian."
+ },
  "a sudden dash shakes them off": {
   "say": "A sudden dash shakes them off.",
   "from": "src",
@@ -1348,6 +1398,11 @@
   "say": "a swan cell",
   "from": "src",
   "spoken": "a swan cell"
+ },
+ "a sweet lure becomes decoy lure, on your first animal": {
+  "say": "A sweet lure becomes decoy lure, on your first animal.",
+  "from": "walk",
+  "spoken": "A sweet lure becomes decoy lure, on your first animal."
  },
  "a sweet lure": {
   "say": "A sweet lure",
@@ -1739,6 +1794,16 @@
   "from": "src",
   "spoken": "Animals may have begun as a colony like that."
  },
+ "animals met, parts and families found": {
+  "say": "Animals met, parts and families found",
+  "from": "src",
+  "spoken": "Animals met, parts and families found"
+ },
+ "animals met": {
+  "say": "animals met",
+  "from": "src",
+  "spoken": "animals met"
+ },
  "animals to begin as any games together count": {
   "say": "Animals to begin as Any games together count.",
   "from": "src",
@@ -1803,6 +1868,11 @@
   "say": "As a grazer",
   "from": "src",
   "spoken": "As a grazer"
+ },
+ "as a young cell it swam; grown, it settles on a stalk and never moves again": {
+  "say": "As a young cell it swam; grown, it settles on a stalk and never moves again.",
+  "from": "walk",
+  "spoken": "As a young cell it swam; grown, it settles on a stalk and never moves again."
  },
  "as both": {
   "say": "As both",
@@ -1919,6 +1989,11 @@
   "from": "src",
   "spoken": "Before a cell splits, it copies its nucleus."
  },
+ "before a run": {
+  "say": "Before a run",
+  "from": "src",
+  "spoken": "Before a run"
+ },
  "before the cell can split again, it has to eat": {
   "say": "Before the cell can split again, it has to eat.",
   "from": "src",
@@ -2004,6 +2079,11 @@
   "from": "src",
   "spoken": "Beside the nucleus, two tiny barrels of tubes, set at right angles: the centrioles."
  },
+ "best heat won": {
+  "say": "best heat won",
+  "from": "src",
+  "spoken": "best heat won"
+ },
  "best in this water: **": {
   "say": "Best in this water: **.",
   "from": "pattern",
@@ -2073,6 +2153,11 @@
   "say": "Blue-green bacterium",
   "from": "src",
   "spoken": "Blue-green bacterium"
+ },
+ "body plan, starting kit, run modifier, heat, today's run": {
+  "say": "Body plan, starting kit, run modifier, heat, today’s run",
+  "from": "src",
+  "spoken": "Body plan, starting kit, run modifier, heat, today’s run"
  },
  "body plan": {
   "say": "Body plan",
@@ -2299,6 +2384,11 @@
   "from": "src",
   "spoken": "Cells can take genes from what they eat."
  },
+ "cells met, genes and families found": {
+  "say": "Cells met, genes and families found",
+  "from": "src",
+  "spoken": "Cells met, genes and families found"
+ },
  "cells really can take genes from what they eat, and the genes build new parts": {
   "say": "Cells really can take genes from what they eat, and the genes build new parts.",
   "from": "src",
@@ -2310,9 +2400,9 @@
   "spoken": "Cells smell."
  },
  "cells to start as": {
-  "say": "Cells to start as",
+  "say": "cells to start as",
   "from": "src",
-  "spoken": "Cells to start as"
+  "spoken": "cells to start as"
  },
  "cells with two contractile vacuoles fire them in turn like this": {
   "say": "Cells with two contractile vacuoles fire them in turn like this.",
@@ -2374,10 +2464,25 @@
   "from": "src",
   "spoken": "Choanoflagellates, the closest living relatives of animals, often stay joined after dividing, in rosettes of cells, and one of them, Salpingoeca rosetta, can also mate: two cells fuse and mix their genes."
  },
+ "choose a way up first": {
+  "say": "Choose a way up first",
+  "from": "src",
+  "spoken": "Choose a way up first"
+ },
  "choose where: it decides who lives there, which genes you can take, and how dangerous it is": {
   "say": "Choose where: it decides who lives there, which genes you can take, and how dangerous it is.",
   "from": "src",
   "spoken": "Choose where: it decides who lives there, which genes you can take, and how dangerous it is."
+ },
+ "choose your cell, its shape and kit": {
+  "say": "Choose your cell, its shape and kit",
+  "from": "src",
+  "spoken": "Choose your cell, its shape and kit"
+ },
+ "choose your first animal, its body plan and kit": {
+  "say": "Choose your first animal, its body plan and kit",
+  "from": "src",
+  "spoken": "Choose your first animal, its body plan and kit"
  },
  "cilia are tiny hairs all around a cell": {
   "say": "Cilia are tiny hairs all around a cell.",
@@ -2499,6 +2604,11 @@
   "from": "pattern",
   "spoken": "Come up slowly from behind, then dash."
  },
+ "continue endless": {
+  "say": "Continue endless",
+  "from": "src",
+  "spoken": "Continue endless"
+ },
  "continue endless: *, generation *": {
   "say": "Continue endless: *, generation *",
   "from": "pattern",
@@ -2558,6 +2668,11 @@
   "say": "Cut off: get past the hunters to it",
   "from": "src",
   "spoken": "Cut off: get past the hunters to it"
+ },
+ "daily runs won": {
+  "say": "daily runs won",
+  "from": "src",
+  "spoken": "daily runs won"
  },
  "dangerous water leaves more microfossils": {
   "say": "Dangerous water leaves more microfossils.",
@@ -2633,6 +2748,16 @@
   "say": "Deeper water is open: *.",
   "from": "pattern",
   "spoken": "Deeper water is open."
+ },
+ "deepest sea": {
+  "say": "deepest sea",
+  "from": "src",
+  "spoken": "deepest sea"
+ },
+ "deepest water open": {
+  "say": "deepest water open",
+  "from": "src",
+  "spoken": "deepest water open"
  },
  "didinia fit in you now": {
   "say": "Didinia fit in you now.",
@@ -3209,6 +3334,16 @@
   "from": "src",
   "spoken": "False feet: the cell pours itself out in arms and wraps them around its food."
  },
+ "families of genes: the cell": {
+  "say": "Families of genes: the cell",
+  "from": "src",
+  "spoken": "Families of genes: the cell"
+ },
+ "families of parts: the animals": {
+  "say": "Families of parts: the animals",
+  "from": "src",
+  "spoken": "Families of parts: the animals"
+ },
  "far from here, a copy of this cell drifts on, with half of what it had": {
   "say": "Far from here, a copy of this cell drifts on, with half of what it had.",
   "from": "src",
@@ -3248,6 +3383,16 @@
   "say": "Faster, and your arcs are a little tighter.",
   "from": "src",
   "spoken": "Faster, and your arcs are a little tighter."
+ },
+ "fastest win in each water a water opens when the one above it is won": {
+  "say": "Fastest win in each water a water opens when the one above it is won",
+  "from": "src",
+  "spoken": "Fastest win in each water a water opens when the one above it is won"
+ },
+ "fastest win": {
+  "say": "fastest win",
+  "from": "src",
+  "spoken": "fastest win"
  },
  "fastest, and one more life": {
   "say": "Fastest, and one more life.",
@@ -3419,6 +3564,11 @@
   "from": "src",
   "spoken": "Food from sunlight"
  },
+ "food gives a fifth less dna (and pays a tenth more": {
+  "say": "Food gives a fifth less DNA (and pays a tenth more).",
+  "from": "src",
+  "spoken": "Food gives a fifth less DNA (and pays a tenth more)."
+ },
  "food is worth % less": {
   "say": "food is worth % less",
   "from": "src",
@@ -3488,6 +3638,11 @@
   "say": "fossils earned",
   "from": "src",
   "spoken": "fossils earned"
+ },
+ "fossils found": {
+  "say": "fossils found",
+  "from": "src",
+  "spoken": "fossils found"
  },
  "found by this line": {
   "say": "Found by this line",
@@ -3574,10 +3729,20 @@
   "from": "walk",
   "spoken": "Full."
  },
+ "gas vesicles becomes chambered shell, on your first animal": {
+  "say": "Gas vesicles becomes chambered shell, on your first animal.",
+  "from": "walk",
+  "spoken": "Gas vesicles becomes chambered shell, on your first animal."
+ },
  "gas vesicles": {
   "say": "Gas vesicles",
   "from": "src",
   "spoken": "Gas vesicles"
+ },
+ "genes found": {
+  "say": "genes found",
+  "from": "src",
+  "spoken": "genes found"
  },
  "genes from *": {
   "say": "Genes from *.",
@@ -3749,6 +3914,11 @@
   "from": "src",
   "spoken": "Grow it"
  },
+ "grow teeth, shells and eyes, and keep your line alive from sea to sea": {
+  "say": "Grow teeth, shells and eyes, and keep your line alive from sea to sea.",
+  "from": "src",
+  "spoken": "Grow teeth, shells and eyes, and keep your line alive from sea to sea."
+ },
  "grow to divide: * of ***": {
   "say": "Grow to divide: * of ***",
   "from": "pattern",
@@ -3813,6 +3983,11 @@
   "say": "Harder than the last.",
   "from": "src",
   "spoken": "Harder than the last."
+ },
+ "hatch as one of the first animals": {
+  "say": "Hatch as one of the first animals.",
+  "from": "src",
+  "spoken": "Hatch as one of the first animals."
  },
  "heal by yourself": {
   "say": "Heal by yourself",
@@ -3948,6 +4123,11 @@
   "say": "Hunters smell you no farther than before.",
   "from": "src",
   "spoken": "Hunters smell you no farther than before."
+ },
+ "hunters swim #% faster and bite a quarter harder": {
+  "say": "Hunters swim 15% faster and bite a quarter harder.",
+  "from": "src",
+  "spoken": "Hunters swim 15% faster and bite a quarter harder."
  },
  "hunting ground": {
   "say": "Hunting ground",
@@ -4769,6 +4949,11 @@
   "from": "walk",
   "spoken": "Kootenayscolex."
  },
+ "ladder rung open": {
+  "say": "ladder rung open",
+  "from": "src",
+  "spoken": "ladder rung open"
+ },
  "lathe proposed that tide pools, flooded and dried twice a day, pulled strands apart and let them be copied, over and over, like a machine in a laboratory": {
   "say": "Lathe proposed that tide pools, flooded and dried twice a day, pulled strands apart and let them be copied, over and over, like a machine in a laboratory.",
   "from": "src",
@@ -5049,6 +5234,11 @@
   "from": "src",
   "spoken": "Microbes of hot springs are full of them."
  },
+ "microfossils found": {
+  "say": "microfossils found",
+  "from": "src",
+  "spoken": "microfossils found"
+ },
  "minute: finger down * s, * taps": {
   "say": "minute: finger down * s, * taps",
   "from": "pattern",
@@ -5154,6 +5344,11 @@
   "from": "src",
   "spoken": "Most for this sea"
  },
+ "most generations": {
+  "say": "most generations",
+  "from": "src",
+  "spoken": "most generations"
+ },
  "most lines end like this, and early": {
   "say": "Most lines end like this, and early.",
   "from": "src",
@@ -5254,10 +5449,20 @@
   "from": "src",
   "spoken": "New part"
  },
+ "new run": {
+  "say": "New run",
+  "from": "src",
+  "spoken": "New run"
+ },
  "new things for evolution to use each set opens for good, in every kind of game, when its deed is done": {
   "say": "New things for evolution to use Each set opens for good, in every kind of game, when its deed is done.",
   "from": "src",
   "spoken": "New things for evolution to use Each set opens for good, in every kind of game, when its deed is done."
+ },
+ "newest first": {
+  "say": "newest first",
+  "from": "src",
+  "spoken": "newest first"
  },
  "next to it": {
   "say": "next to it",
@@ -5399,6 +5604,11 @@
   "from": "src",
   "spoken": "No room."
  },
+ "no run modifier chosen": {
+  "say": "No run modifier chosen",
+  "from": "src",
+  "spoken": "No run modifier chosen"
+ },
  "no time to mate: the sea is dying": {
   "say": "No time to mate: the sea is dying",
   "from": "src",
@@ -5464,10 +5674,20 @@
   "from": "src",
   "spoken": "none left"
  },
+ "none the water as it is": {
+  "say": "None The water as it is.",
+  "from": "src",
+  "spoken": "None The water as it is."
+ },
  "none yet": {
   "say": "None yet.",
   "from": "src",
   "spoken": "None yet."
+ },
+ "none yet: a line is kept when it ends": {
+  "say": "none yet: a line is kept when it ends",
+  "from": "src",
+  "spoken": "none yet: a line is kept when it ends"
  },
  "none: it is the stentor's prize": {
   "say": "None: it is the Stentor’s prize.",
@@ -5508,6 +5728,11 @@
   "say": "not met.",
   "from": "src",
   "spoken": "not met."
+ },
+ "not on today's run: everyone plays it the same": {
+  "say": "not on today’s run: everyone plays it the same",
+  "from": "src",
+  "spoken": "not on today’s run: everyone plays it the same"
  },
  "not one burst": {
   "say": "Not one burst",
@@ -5694,6 +5919,16 @@
   "from": "src",
   "spoken": "On: tap to play your own run"
  },
+ "one at a time: each gives something and takes something": {
+  "say": "one at a time: each gives something and takes something",
+  "from": "src",
+  "spoken": "one at a time: each gives something and takes something"
+ },
+ "one cell in a shallow sea of bacteria": {
+  "say": "One cell in a shallow sea of bacteria.",
+  "from": "src",
+  "spoken": "One cell in a shallow sea of bacteria."
+ },
  "one cell": {
   "say": "One cell.",
   "from": "src",
@@ -5739,10 +5974,20 @@
   "from": "src",
   "spoken": "One more bite would end the line."
  },
+ "one more egg: one more life": {
+  "say": "One more egg: one more life.",
+  "from": "src",
+  "spoken": "One more egg: one more life."
+ },
  "one more life": {
   "say": "One more life",
   "from": "src",
   "spoken": "One more life"
+ },
+ "one more part from what your cell carried: your first animal grows the * too": {
+  "say": "One more part from what your cell carried: your first animal grows the * too.",
+  "from": "pattern",
+  "spoken": "Here's one more part from what your cell carried. Your first animal grows it too."
  },
  "one more": {
   "say": "One more.",
@@ -5953,6 +6198,11 @@
   "say": "Part of: *.",
   "from": "pattern",
   "spoken": ""
+ },
+ "parts found": {
+  "say": "parts found",
+  "from": "src",
+  "spoken": "parts found"
  },
  "parts you lack": {
   "say": "Parts you lack:",
@@ -6334,6 +6584,16 @@
   "from": "pattern",
   "spoken": "Choosing this rules out something else."
  },
+ "run modifier": {
+  "say": "Run modifier",
+  "from": "src",
+  "spoken": "Run modifier"
+ },
+ "run modifier: *": {
+  "say": "Run modifier: *",
+  "from": "pattern",
+  "spoken": ""
+ },
  "run them down": {
   "say": "Run them down.",
   "from": "src",
@@ -6684,6 +6944,11 @@
   "from": "src",
   "spoken": "Somewhere near, a cell of the same kind is drifting closer."
  },
+ "sound, speed, text size, colours, keys": {
+  "say": "Sound, speed, text size, colours, keys",
+  "from": "src",
+  "spoken": "Sound, speed, text size, colours, keys"
+ },
  "species taken": {
   "say": "species taken",
   "from": "src",
@@ -6743,6 +7008,11 @@
   "say": "Stanleycaris.",
   "from": "walk",
   "spoken": "Stanleycaris."
+ },
+ "starting kit": {
+  "say": "Starting kit",
+  "from": "src",
+  "spoken": "Starting kit"
  },
  "starts with": {
   "say": "Starts with",
@@ -6943,6 +7213,11 @@
   "say": "Swallow what is smaller than you.",
   "from": "src",
   "spoken": "Swallow what is smaller than you."
+ },
+ "swallow, build and divide, and outlast what hunts you": {
+  "say": "Swallow, build and divide, and outlast what hunts you.",
+  "from": "src",
+  "spoken": "Swallow, build and divide, and outlast what hunts you."
  },
  "swallowed whole, in a bag of the cell's own membrane: a food vacuole": {
   "say": "Swallowed whole, in a bag of the cell's own membrane: a food vacuole.",
@@ -7309,6 +7584,11 @@
   "from": "src",
   "spoken": "The Cambrian is nearly over."
  },
+ "the cambrian pays #% more fossils": {
+  "say": "The Cambrian pays 40% more fossils.",
+  "from": "src",
+  "spoken": "The Cambrian pays 40% more fossils."
+ },
  "the cambrian": {
   "say": "The Cambrian",
   "from": "src",
@@ -7629,6 +7909,11 @@
   "from": "src",
   "spoken": "The heart of every ribosome, the machine that builds your proteins, is RNA."
  },
+ "the hunted sea": {
+  "say": "The hunted sea",
+  "from": "src",
+  "spoken": "The hunted sea"
+ },
  "the hunter only picked who it could catch": {
   "say": "The hunter only picked who it could catch.",
   "from": "src",
@@ -7699,6 +7984,11 @@
   "from": "src",
   "spoken": "The idea: the wheel came first."
  },
+ "the inherited organ": {
+  "say": "The inherited organ",
+  "from": "src",
+  "spoken": "The inherited organ"
+ },
  "the iron-sulfur world": {
   "say": "The iron-sulfur world",
   "from": "src",
@@ -7728,6 +8018,11 @@
   "say": "The last giant",
   "from": "src",
   "spoken": "The last giant"
+ },
+ "the last lines *": {
+  "say": "The last lines *",
+  "from": "pattern",
+  "spoken": "These are the last lines."
  },
  "the last of the clutch": {
   "say": "The last of the clutch",
@@ -7938,6 +8233,11 @@
   "say": "The sensor beside it is made of rhodopsin, the same family of protein your own eyes see with.",
   "from": "src",
   "spoken": "The sensor beside it is made of rhodopsin, the same family of protein your own eyes see with."
+ },
+ "the sheltered shallows": {
+  "say": "The sheltered shallows",
+  "from": "src",
+  "spoken": "The sheltered shallows"
  },
  "the shore": {
   "say": "The shore",
@@ -10364,6 +10664,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "your best runs in this stage": {
+  "say": "Your best runs in this stage",
+  "from": "src",
+  "spoken": "Your best runs in this stage"
+ },
  "your body follows the mouse": {
   "say": "Your body follows the mouse.",
   "from": "src",
@@ -10528,6 +10833,11 @@
   "say": "Your line remembers * of * kinds of part.",
   "from": "pattern",
   "spoken": "Your line remembers the kinds of parts it has had."
+ },
+ "your line so far": {
+  "say": "Your line so far",
+  "from": "src",
+  "spoken": "Your line so far"
  },
  "your line's way through the cambrian, sea by sea, to the last sea": {
   "say": "Your line’s way through the Cambrian, sea by sea, to the last sea.",

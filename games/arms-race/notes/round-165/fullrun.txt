@@ -1,0 +1,10 @@
+npm test, Dec 27 2026, once at the end of round 165 (after round 164's loosened thin-body test):
+# tests 359
+# suites 0
+# pass 359
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64313.5528
+An earlier full run this round failed 2 (frameloop: the game-speed change rewrote the pinned loop line; readvoice: the new screens' sentences had no narrator files). Both were fixed (the loop line restored, 61 lines made by tools/art/voice.cjs --walk) before this run.

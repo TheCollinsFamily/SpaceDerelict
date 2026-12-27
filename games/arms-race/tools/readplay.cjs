@@ -15,7 +15,7 @@ const path = require('path'), { chromium } = require('playwright');
   });
   const p = await ctx.newPage(); let errs = 0; p.on('pageerror', (e) => { errs++; console.log('PAGE ERROR', e.message); });
   await p.goto('file:///' + path.join(__dirname, '..', 'dist', 'index.html').replace(/\\/g, '/') + '?noblur'); await p.waitForSelector('body.ready');
-  await p.click('#t-cell'); await p.waitForTimeout(25000);
+  await p.click('#t-cell'); await p.click('#hub-new') /* round 165 */; await p.waitForTimeout(25000);
   const v = await p.evaluate(() => window.__voice), r = v.filter((x) => /voice\/read_/.test(x.src));
   for (const x of r) console.log((x.error ? 'ERROR ' + x.error : x.ended ? 'played to the end' : x.played ? 'playing (cut off by a newer line)' : 'asked'), x.src.split('/').pop());
   const said = await p.evaluate(() => window.armsrace.readLog.slice(-8));

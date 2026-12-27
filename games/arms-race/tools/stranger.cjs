@@ -46,6 +46,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       if (s.mode === 'film') { /* a stranger watches the intro */ }
       else if (reading) { await p.mouse.move(W / 2 + Math.sin(t) * 40, H / 2); }
       else if (s.mode === 'title') await p.click('#t-new', { timeout: 3000 });
+      else if (s.mode === 'hub') await p.click('#hub-new', { timeout: 3000 }); /* round 165 */
       else if (s.mode === 'start') await p.click('#s-go', { timeout: 3000 });
       else if (s.mode === 'draft') await p.locator('.pick').first().click({ timeout: 3000 });
       else if (s.mode === 'fork') await p.locator('.way').first().click({ timeout: 3000 });

@@ -28,9 +28,9 @@ const ORIGINS = ['rna', 'metab', 'lipid', 'vent', 'clay', 'pyrite', 'pond', 'sou
 
   // 1. The start screen: every animal, all opened.
   { const { p, ctx } = await fresh();
-    await p.click('#t-new'); await p.waitForTimeout(400);
+    await p.click('#t-new'); await p.click('#hub-new') /* round 165: the stage's own front end */; await p.waitForTimeout(400);
     const ids = await p.evaluate(() => [...document.querySelectorAll('.plan[data-p]')].map((b) => b.dataset.p)); await p.evaluate((ids) => { armsrace.meta.starts = ids; armsrace.show('title'); }, ids);
-    await p.click('#t-new'); await p.waitForTimeout(400);
+    await p.click('#t-new'); await p.click('#hub-new') /* round 165: the stage's own front end */; await p.waitForTimeout(400);
     for (const id of ids) { await p.click(`.plan[data-p="${id}"]`).catch(() => {}); await p.waitForTimeout(60); }
     console.log('start screen: ' + ids.length + ' animals, ' + await take(p) + ' sentences'); await ctx.close(); }
   // 2. First life and the cell, from every origin.
@@ -41,19 +41,19 @@ const ORIGINS = ['rna', 'metab', 'lipid', 'vent', 'clay', 'pyrite', 'pond', 'sou
     console.log('origin ' + o + ': ' + await take(p) + ' sentences'); await ctx.close(); }
   // 3. The cell runs: the picker (every cell and water pointed at, shut and open), then a run from each cell.
   const OPEN = ['plain', 'crowned', 'armoured', 'swift', 'sunproof', 'hunter', 'quick'];
-  { const q = await fresh(); await q.p.evaluate(() => { armsrace.meta.cell = { runs: 1, wins: 0, deeds: { coleps: 1 }, open: ['plain'], top: 0, best: {} }; }); await q.p.click('#t-cell'); await q.p.waitForTimeout(2500);
+  { const q = await fresh(); await q.p.evaluate(() => { armsrace.meta.cell = { runs: 1, wins: 0, deeds: { coleps: 1 }, open: ['plain'], top: 0, best: {} }; }); await q.p.click('#t-cell'); await q.p.click('#hub-new'); await q.p.waitForTimeout(2500);
     for (const s of await q.p.evaluate(() => [...document.querySelectorAll('#deep-ui .strain[data-s]')].map((b) => b.dataset.s))) { await q.p.click(`#deep-ui .strain[data-s="${s}"]`).catch(() => {}); await q.p.waitForTimeout(60); }
     console.log('cell picker, all shut: ' + await take(q.p) + ' sentences'); await q.ctx.close(); }
   { const { p, ctx } = await fresh();
     await p.evaluate((OPEN) => { const A = armsrace; A.meta.cell = { ...(A.meta.cell ?? {}), deeds: {}, runs: 3, wins: 1, open: OPEN, top: 5, level: 0, best: { 0: 95 } }; }, OPEN);
-    await p.click('#t-cell'); await p.waitForTimeout(2500);
+    await p.click('#t-cell'); await p.click('#hub-new') /* round 165 */; await p.waitForTimeout(2500);
     const strains = await p.evaluate(() => [...document.querySelectorAll('#deep-ui .strain[data-s]')].map((b) => b.dataset.s));
     for (const s of strains) { await p.click(`#deep-ui .strain[data-s="${s}"]`).catch(() => {}); await p.waitForTimeout(60); }
     for (let i = 0; i < 6; i++) { await p.click('#cw-more').catch(() => {}); await p.waitForTimeout(40); } for (let i = 0; i < 6; i++) { await p.click('#cw-less').catch(() => {}); await p.waitForTimeout(40); }
     console.log('cell picker: ' + strains.join(' ') + ', ' + await take(p) + ' sentences'); await ctx.close();
     for (const s of strains) { const { p, ctx } = await fresh();
       await p.evaluate((OPEN) => { const A = armsrace; A.meta.cell = { ...(A.meta.cell ?? {}), deeds: {}, runs: 3, wins: 1, open: OPEN, top: 5, level: 0, best: { 0: 95 } }; }, OPEN);
-      await p.click('#t-cell'); await p.waitForTimeout(2500); await p.click(`#deep-ui .strain[data-s="${s}"]`).catch(() => {}); await p.click('#cr-go').catch(() => {}); await p.waitForTimeout(300);
+      await p.click('#t-cell'); await p.click('#hub-new') /* round 165 */; await p.waitForTimeout(2500); await p.click(`#deep-ui .strain[data-s="${s}"]`).catch(() => {}); await p.click('#cr-go').catch(() => {}); await p.waitForTimeout(300);
       await play(p, 30); console.log('cell run ' + s + ': ' + await take(p) + ' sentences'); await ctx.close(); }
   }
   await b.close();

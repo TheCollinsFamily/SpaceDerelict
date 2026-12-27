@@ -87,6 +87,9 @@
   </div>
 </section>
 
+<!-- round 165: each stage's own front end, and its records -->
+<section id="hub" class="screen" hidden><div class="hubl"><p id="hub-era" class="hub-era"></p><h1 id="hub-name"></h1><p id="hub-sub" class="sub"></p><nav id="hub-nav"></nav></div><aside id="hub-card" class="hubr"></aside></section>
+<section id="records" class="screen dim" hidden><div class="wide"><div class="foot top"><h2 id="rc-head">Records</h2><button id="rc-back">Back</button></div><div id="rc-list"></div></div></section>
 <section id="start" class="screen dim" hidden>
   <div class="pickup">
     <h2>Choose your first animal</h2>
@@ -97,7 +100,7 @@
 </section>
 
 <section id="camp" class="screen dim" hidden><div class="wide campbox"><h2>Campaign <small>One line, from a single cell to the Ordovician.</small></h2><p class="lead">First a cell run, with its map and its choices. What your cell becomes, your first animal starts as.</p><h3>What is your line for?</h3><div class="cgoals" id="c-goals"></div><h3>A hardship? <small>Each lies on both stages, and pays more fossils as heat does.</small></h3><div class="chards" id="c-hards"></div><nav><button id="c-back">Back</button><button id="c-go" class="main">Begin as a cell</button></nav></div></section>
-<section id="bridge" class="screen dim" hidden><div class="wide bridgebox"><h2 id="b-head">Your line comes up into the Cambrian</h2><div class="bpair"><figure class="yourcell"><canvas width="380" height="380"></canvas><figcaption id="b-cellcap"></figcaption></figure><div class="barrow" aria-hidden="true">→</div><figure><canvas id="b-beast" width="560" height="380"></canvas><figcaption id="b-beastcap"></figcaption></figure></div><h3>What it hands on</h3><ul id="b-traits" class="btraits"></ul><p id="b-goal" class="bgoal"></p><nav><button id="b-go" class="main">Into the Cambrian</button></nav></div></section>
+<section id="bridge" class="screen dim" hidden><div class="wide bridgebox"><h2 id="b-head">Your line comes up into the Cambrian</h2><div class="bpair"><figure class="yourcell"><canvas width="380" height="380"></canvas><figcaption id="b-cellcap"></figcaption></figure><div class="barrow" aria-hidden="true">→</div><figure><canvas id="b-beast" width="560" height="380"></canvas><figcaption id="b-beastcap"></figcaption></figure></div><h3>What it hands on</h3><ul id="b-traits" class="btraits"></ul><p id="b-goal" class="bgoal"></p><h3>Choose the way up <small>a fork in the campaign: it changes the Cambrian ahead</small></h3><div id="b-fork" class="bfork"></div><nav><button id="b-go" class="main">Into the Cambrian</button></nav></div></section>
 <section id="cellstart" class="screen dim" hidden><div class="pickup cellpick"><h2>The cell <small>1,800 million years ago. Choose the cell your line begins as.</small></h2>
 <div id="cs-plans"></div>
 <aside><canvas id="cs-big" width="760" height="420"></canvas><div id="cs-setup" class="setup158"></div><div id="cs-who"></div></aside>
@@ -149,12 +152,12 @@
     </div><div id="ed-warn"></div><div id="ed-foot"><div id="ed-brood"></div><button id="ed-go" class="main">Hatch</button><button id="ed-undo">Undo all changes</button></div></div>
 </section>
 
-<section id="log" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>Codex</h2><div id="l-tabs" class="seg"><button data-t="a">Animals</button><button data-t="c">Cells</button><button data-t="p">Parts</button></div><span id="l-count"></span><button id="l-back">Back</button></div><div id="l-list"></div></div></section>
+<section id="log" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>Codex</h2><div id="l-tabs" class="seg"><button data-t="a">Animals</button><button data-t="c">Cells</button><button data-t="p">Parts and families</button></div><span id="l-count"></span><button id="l-back">Back</button></div><div id="l-list"></div></div></section>
 
 <section id="card" class="screen dim" hidden><div class="sheet"><canvas id="c-pic" width="900" height="560"></canvas><div class="side"><div id="c-text"></div><div class="foot"><span id="c-count"></span><button id="c-go" class="main"></button></div><label class="chk"><input id="c-stop" type="checkbox">Stop pausing for new species</label></div></div></section>
 
 <section id="set" class="screen dim" hidden><div class="box"><h2>Settings</h2>
-  <label>Effects<input id="v-fx" type="range" min="0" max="100"></label><label>Music and sea<input id="v-music" type="range" min="0" max="100"></label><label>Narrator (all the way left is off)<input id="v-voice" type="range" min="0" max="100"></label><div class="row"><span>Camera</span><div id="v-cam" class="seg" role="group" aria-label="Camera"><button data-c="0">Auto</button><button data-c="0.8">Far</button><button data-c="1">Normal</button><button data-c="1.25">Close</button></div></div><div class="row"><span>Text size</span><div id="v-ts" class="seg" role="group" aria-label="Text size"><button data-t="0.9">Small</button><button data-t="1">Normal</button><button data-t="1.15">Large</button><button data-t="1.3">Largest</button></div></div>
+  <label>Effects<input id="v-fx" type="range" min="0" max="100"></label><label>Music and sea<input id="v-music" type="range" min="0" max="100"></label><label>Narrator (all the way left is off)<input id="v-voice" type="range" min="0" max="100"></label><div class="row"><span>Camera</span><div id="v-cam" class="seg" role="group" aria-label="Camera"><button data-c="0">Auto</button><button data-c="0.8">Far</button><button data-c="1">Normal</button><button data-c="1.25">Close</button></div></div><div class="row"><span>Game speed</span><div id="v-speed" class="seg" role="group" aria-label="Game speed"><button data-s="0.75">Slower</button><button data-s="1">Normal</button><button data-s="1.25">Faster</button></div></div><div class="row"><span>Colours</span><div id="v-cb" class="seg" role="group" aria-label="Colours"><button data-c="0">As painted</button><button data-c="1">Colourblind-safe</button></div></div><div class="row"><span>Text size</span><div id="v-ts" class="seg" role="group" aria-label="Text size"><button data-t="0.9">Small</button><button data-t="1">Normal</button><button data-t="1.15">Large</button><button data-t="1.3">Largest</button></div></div>
   <div class="chks"><label class="chk"><input id="v-narr" type="checkbox">Narrator</label><label class="chk"><input id="v-gore" type="checkbox">Blood</label><label class="chk"><input id="v-shake" type="checkbox">Screen shake</label><label class="chk"><input id="v-cards" type="checkbox">Pause to show each new species</label></div>
   <h3>Keys</h3><div id="v-keys"></div><div class="foot"><button id="v-reset">Default keys</button><button id="set-back" class="main">Done</button></div></div></section>
 

@@ -17,7 +17,7 @@ const G = path.join(__dirname, '..'), N = +(process.argv[2] || 3), HOW = process
     const ready = Date.now() - t0;
     if (HOW === 'skip') { await p.waitForTimeout(1500); await p.keyboard.press('Space'); }
     await p.waitForFunction(() => armsrace.mode === 'title', null, { timeout: 120000 }); const title = Date.now() - t0;
-    await p.click('#t-new'); await p.waitForFunction(() => armsrace.mode === 'start'); await p.waitForTimeout(4000); /* reads the start screen */
+    await p.click('#t-new'); await p.click('#hub-new') /* round 165: the stage's own front end */; await p.waitForFunction(() => armsrace.mode === 'start'); await p.waitForTimeout(4000); /* reads the start screen */
     counting = true; const c0 = Date.now(); if (HOW === 'evalclick') await p.evaluate(() => document.getElementById('s-go').click()); else await p.click('#s-go', { timeout: 60000 });
     await p.waitForFunction(() => armsrace.mode === 'draft', null, { timeout: 120000 }); const wait = Date.now() - c0; counting = false;
     out.push({ ready, title, hatch: wait, files, kb: Math.round(bytes / 1024) }); console.log(JSON.stringify(out.at(-1)));

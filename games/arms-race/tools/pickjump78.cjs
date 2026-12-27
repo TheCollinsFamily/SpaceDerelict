@@ -13,7 +13,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const p = await b.newPage({ viewport: { width: VW, height: VH } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.addInitScript(() => { localStorage.setItem('arms-race.intro', '1'); localStorage.setItem('arms-race.film.a_garden', '1'); });
   await p.goto(pathToFileURL(path.join(DIST, 'index.html')).href + '?mute&noblur'); await p.waitForSelector('body.ready'); await p.waitForTimeout(1500);
-  await p.click('#t-cell'); await p.waitForTimeout(2500);
+  await p.click('#t-cell'); await p.click('#hub-new') /* round 165 */; await p.waitForTimeout(2500);
   const boxes = (sel) => p.evaluate((sel) => [...document.querySelectorAll(sel)].filter((e) => e.offsetParent).map((e) => { const q = e.getBoundingClientRect(); return { k: e.dataset.s || e.id || e.className, x: Math.round(q.left), y: Math.round(q.top), w: Math.round(q.width), h: Math.round(q.height) }; }), sel);
   const SEL = '#deep-ui .strain, #deep-ui .water, #deep-ui .docopen, #deep-ui button';
   const rest = await boxes(SEL); await p.screenshot({ path: path.join(OUT, `${PRE}-${VW}-pick-rest.jpg`), type: 'jpeg', quality: 86 });

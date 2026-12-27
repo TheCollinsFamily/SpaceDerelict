@@ -18,7 +18,7 @@ fs.mkdirSync(OUT, { recursive: true });
     await p.evaluate(() => { localStorage.setItem('arms-race.intro', '1'); });
     await p.waitForTimeout(2000); if (await p.evaluate(() => armsrace.mode === 'film')) await p.keyboard.press('Space');
     await mode('title'); await shot('01-title');
-    await p.click('#t-new'); await p.waitForTimeout(6000); await shot('02-start');
+    await p.click('#t-new'); await p.click('#hub-new') /* round 165: the stage's own front end */; await p.waitForTimeout(6000); await shot('02-start');
     await p.click('#s-less').catch(() => {}); await p.click('.plan[data-p=radio]').catch(() => {}); await p.click('#s-go'); await p.waitForTimeout(1200);
     if (await p.evaluate(() => armsrace.mode === 'draft')) { await shot('03-draft'); await p.locator('.pick').first().click(); }
     for (let i = 0; i < 20 && !(await p.evaluate(() => armsrace.mode === 'play')); i++) {

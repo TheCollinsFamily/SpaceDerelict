@@ -8,8 +8,8 @@ const SEAS = [['02-mud', 1, 'bristle'], ['03-chengjiang', 2, 'radio'], ['04-burg
   const open = async () => { const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); await p.goto(pathToFileURL(path.join(G, 'dist/index.html')).href + '?mute&noblur'); await p.waitForSelector('body.ready'); await p.addStyleTag({ content: '#era, #banner, #hint, #toasts { display: none !important; }' /* they belong to the jump this script makes, not to the moment shown */ }); await p.waitForTimeout(600); return p; };
   const shot = (p, n) => p.screenshot({ path: path.join(OUT, n + '.jpg'), type: 'jpeg', quality: 92 }).then(() => console.log(n));
   const jobs = [], job = (f) => jobs.push(f);
-  job(async () => { const p = await open(); await p.click('#t-new'); await p.waitForTimeout(900); await shot(p, '01-choose'); await p.close(); });
-  job(async () => { const p = await open(); await p.click('#t-new'); await p.waitForTimeout(400); await p.click('.plan[data-p=radio]'); await p.click('#s-go'); await p.waitForFunction(() => armsrace.mode === 'draft', null, { timeout: 15000 }); await p.waitForTimeout(1200); await shot(p, '13-mutation'); await p.close(); });
+  job(async () => { const p = await open(); await p.click('#t-new'); await p.click('#hub-new') /* round 165: the stage's own front end */; await p.waitForTimeout(900); await shot(p, '01-choose'); await p.close(); });
+  job(async () => { const p = await open(); await p.click('#t-new'); await p.click('#hub-new') /* round 165: the stage's own front end */; await p.waitForTimeout(400); await p.click('.plan[data-p=radio]'); await p.click('#s-go'); await p.waitForFunction(() => armsrace.mode === 'draft', null, { timeout: 15000 }); await p.waitForTimeout(1200); await shot(p, '13-mutation'); await p.close(); });
   for (const [name, tier, plan] of SEAS) job(async () => {
     const p = await open();
     const info = await p.evaluate(async ([tier, plan]) => {

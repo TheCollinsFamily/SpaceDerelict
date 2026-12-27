@@ -210,6 +210,12 @@ export const swell = (gulps: Pose['gulps'], s: number) => { let k = 1; if (gulps
 /** Round 163: parts that sway with the swim on your own animal, and the collar where a part meets the skin: the body's colour, solid at the root,
  *  fading out along the part and into the body, a little wider than it is tall. */
 const SWAY = new Set<PartKey>(['grasp', 'tentacle', 'lure', 'feeler', 'stalk', 'greatarm', 'pincer']);
+/** Round 165 (the stand-in on round 164: "the eye is a large dark-red ball in the middle of the body"): eyes on your own animal at their own size,
+ *  not raised to medium (the floor made a first eyespot a ball half the body's height). */
+const REAL_SIZE = new Set<PartKey>(['eye', 'spot']);
+/** Round 165 (the same: "the glow organ is a blue bead sitting on the back like a sticker. ... blend the glow organ into the body"): on your own
+ *  animal the lantern is light under the skin: drawn faint in screen light, over a soft glow of its own colour, with no collar. */
+const UNDER_SKIN = new Set<PartKey>(['glow']);
 function joint(c: C2, col: string, r: number, side: number) {
   /* round 163 second look: a solid collar read as a blue sticker of its own; now it fades from the middle, and a thin shadow under the root
    * gives the join depth */ const gr = c.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
@@ -253,6 +259,7 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
      * The gills and the brood pouch sit outside and stay as they were. In the editor, the one under the pointer shows whole, to see what it is. */
     if (INSIDE.has(q.k) && i !== hover) { const al = c.globalAlpha, rim = CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined; c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = al * 0.75; drawPart(c, q, W / g.len, dye, p, a.a, roll, rim); c.restore(); c.save(); c.globalAlpha = al * 0.3; drawPart(c, q, W / g.len, dye, p, a.a, roll, rim); c.restore(); c.restore(); return; }
     const own = p.legible && !!q.side && PART[q.k].group !== 'Movement' && !CURVED.has(q.k);
+    if (own && UNDER_SKIN.has(q.k)) { const R = W / g.len * SCALE[2] * 0.16, al = c.globalAlpha; c.globalCompositeOperation = 'screen'; c.globalAlpha = al * (0.5 + 0.12 * sin(p.phase * 0.6)); c.drawImage(puff('#9fe8ff'), -R, -R * 0.75 + q.side * R * 0.15, R * 2, R * 1.5); c.globalAlpha = al * 0.55; drawPart(c, aimed(q), W / g.len, dye, p, a.a, roll); c.restore(); return; }
     /* round 164: your own lure is the rod illicium() draws after the parts; here only its base */ if (own && q.k === 'lure') { joint(c, dye.base, W / g.len * SCALE[2] * 0.055, q.side); c.restore(); return; }
     /* round 163 (the stand-in: "arms and the lure should move a little with the swim"): on your own animal they sway with the stroke */ if (own && SWAY.has(q.k)) c.rotate(sin(p.phase * 0.8 + q.s * 7) * 0.13 * -q.side);
     drawPart(c, aimed(q), W / g.len, dye, p, a.a, roll, CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined);
@@ -445,7 +452,7 @@ function formMarks(c: C2, m: Mark, x: number, y: number, w: number, h: number, p
   c.restore();
 }
 export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: number; bite: number; dash?: number; charge?: number; life?: Life; kick?: Partial<Record<PartKey, number>>; legible?: boolean }, along = 0, roll = 1, rim?: Rim) {
-  const u = W * (p.legible && PART[q.k].group !== 'Movement' ? Math.max(SCALE[q.size], SCALE[2] * OWN_FLOOR) * OWN_GROW : SCALE[q.size]) * (p.legible ? LEGIBLE[q.k] ?? 1 : 1) /* round 162, round 163 */, ph = p.phase, mouth = PART[q.k].group === 'Mouths', L = p.life, snap = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, /** Before the bite it opens: jaws the other way, tubes outward. */ bite = snap > 0.05 || !L ? snap : L.gape * (['cone', 'probo', 'tentacle'].includes(q.k) ? 0.7 : -0.9), open = L && snap <= 0.05 ? L.gape : 0, fear = L?.fear ?? 1, eye = L ? lean(L.look, along, roll, q.side) : 0;
+  const u = W * (p.legible && PART[q.k].group !== 'Movement' && !REAL_SIZE.has(q.k) /* round 165 */ ? Math.max(SCALE[q.size], SCALE[2] * OWN_FLOOR) * OWN_GROW : SCALE[q.size]) * (p.legible ? LEGIBLE[q.k] ?? 1 : 1) /* round 162, round 163 */, ph = p.phase, mouth = PART[q.k].group === 'Mouths', L = p.life, snap = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, /** Before the bite it opens: jaws the other way, tubes outward. */ bite = snap > 0.05 || !L ? snap : L.gape * (['cone', 'probo', 'tentacle'].includes(q.k) ? 0.7 : -0.9), open = L && snap <= 0.05 ? L.gape : 0, fear = L?.fear ?? 1, eye = L ? lean(L.look, along, roll, q.side) : 0;
   const tint = dye.base, F = q.f ?? 0, own = `p_${q.k}_${F}`, form = F > 0 && PART_RATIO[own.slice(2)] && pic(own) ? own : '', /** Dec 25 2026: a form with no painting of its own: the plain one, tinted and marked (forms.ts Mark) */ mk = F > 0 && !form ? FORMS[q.k]?.[F - 1]?.mark : undefined;
   /** Draws a picture of the part; a form's own picture takes the place of the plain one, with the same area and the same root. */
   const im = (n: string, x: number, y: number, w: number, h: number, t = 0.55, col?: string) => {

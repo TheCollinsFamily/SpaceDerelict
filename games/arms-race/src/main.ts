@@ -10,7 +10,7 @@ import { armOf, BONDS, Slot } from './arms';
 import { binds, bondOf, ready } from './war';
 import { BEATEN, HOW, startTerror, TerrorKey } from './terror';
 import { cellDivs, CHOICE_TRAIT, FORM_TRAIT, foreTime, GOAL, KIN_GENS, seaGens, GOALS, goalMet, HARD, HARDS, newLine, type GoalKey, type HardKey, type Lineage, type Trait } from './lineage';
-import { CARRY, CELL_START_FORMS, CELL_HEAT, dailyCode, dailyHeat, HEATS, heatOf, heatOpen, heatPay, isDaily, newHeatMeta, SEA_HEAT, SEA_PLAN, SEA_PLANS, type Game, type HeatMeta } from './heat';
+import { CARRY, CELL_START_FORMS, CELL_HEAT, dailyCode, dailyHeat, HEATS, heatOf, heatOpen, heatPay, isDaily, KITS, MODS, newHeatMeta, SEA_HEAT, SEA_PLAN, SEA_PLANS, type Game, type HeatMeta } from './heat';
 import { FLOOR, FRAME_NAME, keepWidth, meal, preyOf, shedCard, shedFor } from './sim';
 import { applyMoves, BODY_MOVE, bodyOffer, CELL_FORM, CELL_FORMS, CELL_SLOT, CELL_SLOTS, cellCap, type CellForm, type FormDef, cellCount, cellKits, drawZones, kitLine, kitList, slotPills, SEA_SLOTS, seaBest, seaCap, seaCount, seaKits, seaPlace, seaSlotOf, seaSlotsFor, slotBar, SLOT_CSS, zoneAt, type CellSlot, type Chip, type SeaSlot, type Zone } from './slots';
 import { DREAD } from './dread';
@@ -25,11 +25,11 @@ import * as au from './audio';
 import { pad, point, poll, touchFirst } from './pad';
 import { ACTIONS, Action, bind, keys, label, reset } from './keys';
 import { seedRun, unseed, runSeed, clean as cleanSeed } from './seed';
-import { famHtml, famLine, famRows, FORM_WORDS } from './families';
+import { FAMILIES, famHtml, famLine, famRows, FORM_WORDS, type Family } from './families';
 import { CELL_KITS, CELL_TO, FOUND_LINE, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, ROAD_GIFT, onRoad, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE, whyShort } from './deep';
 import { CELL_ART, DeepView, rewind, SPLIT, orgIcon, popFx, SCAR_AT } from './deepdraw';
 import { PLACES, PLACE_START, WAYS, type PlaceKey } from './places';
-import { newPurse, earn, spend, owns, fossilsFor, microFor, knownParts, openPlaces, FOSSIL_BOONS, MICRO_BOONS, ANIMAL_COST, STRAIN_COST, FOSSIL_BRANCHES, MICRO_BRANCHES, ready as boonReady, shutPool, shutSeas, type Boon, type Branch , plansOwned, shapesOwned } from './fossils';
+import { newPurse, earn, spend, owns, fossilsFor, microFor, knownParts, openPlaces, FOSSIL_BOONS, MICRO_BOONS, ANIMAL_COST, STRAIN_COST, FOSSIL_BRANCHES, MICRO_BRANCHES, ready as boonReady, shutPool, shutSeas, type Boon, type Branch , plansOwned, shapesOwned, kitsOwned } from './fossils';
 import { cellPurse, STRAINS, STRAIN, WATERS, newCellMeta, isOpen, progress, countDeed, nextStrain, startRun, endRun, mmss, AIMS, wildOpen, wildProgress, openWilds, type CellDeedKey, type StrainKey } from './cellrun';
 import { WILDS, WILD, WILD_TO, choose as wildChoose, draft as wildDraft, type WildKey } from './wild';
 import { mapHtml, choices as mapChoices, kindBadge, KIND_LOOK, KINDS, type MapLook, type NodeKind, type RNode, type Route } from './route';
@@ -42,7 +42,7 @@ import { Age, ageOf, AGES, newIn, PART_AGE } from './ages';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const SAVE = 'arms-race.save', RUN = 'arms-race.run', META = 'arms-race.meta', BOOK = 'arms-race.book', SET = 'arms-race.set';
 const cv = $<HTMLCanvasElement>('sea'), c = cv.getContext('2d', { alpha: false })!, scene = new Scene(cv, c), editor = new Editor($<HTMLCanvasElement>('ed-cv'));
-const set = { gore: true, shake: true, cards: true, ...JSON.parse(localStorage.getItem(SET) ?? '{}') } as { gore: boolean; shake: boolean; cards: boolean; fx?: number; music?: number; voice?: number; /** round 143: text size (0.9 to 1.3) */ ts?: number; /** round 155: camera distance (0: the game's own, nearer from the third sea) */ cam?: number; /** the narrator level to come back to when it is switched on again */ narr?: number };
+const set = { gore: true, shake: true, cards: true, ...JSON.parse(localStorage.getItem(SET) ?? '{}') } as { gore: boolean; shake: boolean; cards: boolean; fx?: number; music?: number; voice?: number; /** round 143: text size (0.9 to 1.3) */ ts?: number; /** round 155: camera distance (0: the game's own, nearer from the third sea) */ cam?: number; /** the narrator level to come back to when it is switched on again */ narr?: number; /** round 165: game speed (0.75 to 1.25), colourblind-safe colours */ speed?: number; cb?: boolean };
 if (set.fx !== undefined) au.vol.fx = set.fx; if (set.music !== undefined) au.vol.music = set.music; if (set.voice !== undefined) au.vol.voice = set.voice; scene.gore = set.gore; scene.camSet = set.cam ?? 0;
 const keep = () => localStorage.setItem(SET, JSON.stringify({ ...set, fx: au.vol.fx, music: au.vol.music, voice: au.vol.voice }));
 
@@ -89,7 +89,7 @@ function nearlyOpen() {
 /** A game played by a person: their hands on the weapons, and only what they have opened in the water. */
 const mine = () => { sim.hands = true; sim.shut = new Set(shutParts(meta.batches!)); moments = []; moment = null; $('moment').hidden = true; asked = false; };
 
-type Mode = /* round 161 */ 'camp' | 'bridge' | 'event' | 'mapview' | 'bodyview' | 'shed' | 'shop' | 'cellstart' | 'age' | 'deep' | 'ask' | 'draft' | 'grave' | 'lines' | 'film' | 'fork' | 'title' | 'start' | 'play' | 'edit' | 'pause' | 'log' | 'set' | 'end' | 'card';
+type Mode = /* round 165 */ 'hub' | 'records' | /* round 161 */ 'camp' | 'bridge' | 'event' | 'mapview' | 'bodyview' | 'shed' | 'shop' | 'cellstart' | 'age' | 'deep' | 'ask' | 'draft' | 'grave' | 'lines' | 'film' | 'fork' | 'title' | 'start' | 'play' | 'edit' | 'pause' | 'log' | 'set' | 'end' | 'card';
 /** The bot that plays inside armsrace.step(n, true), for the walk's played lineage (round 37). */
 let stepBot: Bot | null = null;
 /** Round 149: the careful bot steering the player's own animal in real time (armsrace.pilot), for a tool's whole played run; every screen still comes up for the tool to click, but at a mate it designs the body itself. */
@@ -124,7 +124,7 @@ function show(m: Mode) {
   /* Round 70 ("not food for you", "riding it 3 of 5" showed through the shore's end screen): the sea stops behind a screen, so its floating words froze there; they go when an end screen comes up */ if (m !== 'play') scene.fx = scene.fx.filter((f) => f.kind !== 'text') /* round 70, the critic: any screen or card over the sea (the sea choice, a card, an end): "old text from the sea shows through every overlay" */; /* Round 38: the end of a life closes the body editor; it stayed open under the end screen (seen in a played life). */ if ((m === 'end' || m === 'grave' || m === 'title' || m === 'start') && editor.open) editor.close();
   /* Round 66: a banner ends when you leave the sea: hidden under a film its animation started again when the sea came back, so "You have
      outgrown The Quiet Garden" was shown a second time in the next sea (the critic, crossing frame 048) */ if (m !== 'play') $('banner').classList.remove('go');
-  mode = m; if (m !== 'deep') $('deep-ui').hidden = true; /* A trip to the deep past owed by a death never carries into another game: it is owed again at the next death. */ if (m === 'grave' || m === 'title' || m === 'start') { deepOwed = false; if (m !== 'grave') campTrip = false; } if (m === 'start') $('s-deep').hidden = !meta.deep; const demoing = m === 'title' || m === 'start'; scene.mag = demoing ? 1.9 : testZoom || 1.3; scene.shift = demoing ? 150 : 0; for (const [id, on] of [['film', m === 'film'], ['title', m === 'title'], ['start', m === 'start'], ['cellstart', m === 'cellstart'], ['shop', m === 'shop'], ['hud', m === 'play' || m === 'pause' || m === 'card'], ['card', m === 'card'], ['pause', m === 'pause'], ['log', m === 'log'], ['set', m === 'set'], ['fork', m === 'fork'], ['event', m === 'event'], ['mapview', m === 'mapview'], ['bodyview', m === 'bodyview'], ['end', m === 'end'], ['draft', m === 'draft'], ['shed', m === 'shed'], ['grave', m === 'grave'], ['lines', m === 'lines'], ['ask', m === 'ask'], ['age', m === 'age'], ['camp', m === 'camp'], ['bridge', m === 'bridge']] as const) $(id).hidden = !on; $('hud').style.visibility = m === 'pause' || m === 'card' ? 'hidden' : '';
+  mode = m; if (m !== 'deep') $('deep-ui').hidden = true; /* A trip to the deep past owed by a death never carries into another game: it is owed again at the next death. */ if (m === 'grave' || m === 'title' || m === 'start') { deepOwed = false; if (m !== 'grave') campTrip = false; } if (m === 'start') $('s-deep').hidden = !meta.deep; const demoing = m === 'title' || m === 'start'; scene.mag = demoing ? 1.9 : testZoom || 1.3; scene.shift = demoing ? 150 : 0; for (const [id, on] of [['film', m === 'film'], ['title', m === 'title'], ['start', m === 'start'], ['cellstart', m === 'cellstart'], ['shop', m === 'shop'], ['hud', m === 'play' || m === 'pause' || m === 'card'], ['card', m === 'card'], ['pause', m === 'pause'], ['log', m === 'log'], ['set', m === 'set'], ['fork', m === 'fork'], ['event', m === 'event'], ['mapview', m === 'mapview'], ['bodyview', m === 'bodyview'], ['end', m === 'end'], ['draft', m === 'draft'], ['shed', m === 'shed'], ['grave', m === 'grave'], ['lines', m === 'lines'], ['ask', m === 'ask'], ['age', m === 'age'], ['camp', m === 'camp'], ['bridge', m === 'bridge'], ['hub', m === 'hub'], ['records', m === 'records']] as const) $(id).hidden = !on; $('hud').style.visibility = m === 'pause' || m === 'card' ? 'hidden' : '';
   document.body.classList.toggle('playing', m === 'play'); if (m === 'title') { const r = read(RUN), s = read(SAVE), at = (s: Save) => (SITES[s.tier][s.sites?.[s.tier] ?? 0] ?? TIERS[s.tier]).title; $('t-go').hidden = !r; $('t-go2').hidden = !s; if (r) $('t-go').textContent = `Continue: ${at(r)}, ${r.run!.eggs} ${r.run!.eggs === 1 ? 'egg' : 'eggs'} left`; if (s) $('t-go2').textContent = `Continue endless: ${at(s)}, generation ${s.gen}`; /* polish r56p: one primary button on the title: Continue when there is a run to go on with, else Campaign */ $('t-camp').classList.toggle('main', !r && !s); $('t-go').classList.toggle('main', !!r); $('t-go2').classList.toggle('main', !r && !!s); }
   if (m === 'pause') { have($('p-muts'), true); runLine(); }
   /* round 143: the title's demo sea is never seeded */ if (m === 'title') unseed();
@@ -282,8 +282,10 @@ function yourCellPic(el: HTMLElement, d: Deep, won: boolean) { const k = el.quer
   const frame = () => { if (!el.isConnected || el.hidden || !k.isConnected) return; const t = (performance.now() - t0) / 1000; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, k.width, k.height); const g = x.createRadialGradient(C, C, 10, C, C, C); g.addColorStop(0, won ? 'rgba(127,216,208,.32)' : 'rgba(150,140,130,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, k.width, k.height);
     x.save(); if (!won) x.filter = 'grayscale(.85) brightness(.7)'; x.translate(C, C + Math.sin(t * 1.2) * 4); x.rotate(Math.sin(t * 0.4) * 0.2 - 0.3); x.translate(-C, -C); try { v.spots = []; v.mini(d, d.has, d.lvs, C, C, d.cells > 1 ? 70 : 104, d.cells, { org: d.org, guests: d.guests }); } catch { x.fillStyle = '#7fd8d0'; x.beginPath(); x.arc(C, C, 90, 0, 7); x.fill(); } x.restore(); requestAnimationFrame(frame); };
   frame(); }
-$('t-camp').onclick = () => { if (!meta.tasted) { into(null); return; } /* round 161: after the first taste, the campaign is its own mode */ au.start(); au.sfx.ui(); campScreen(); }; $('t-life').onclick = () => into(0); $('t-cell').onclick = () => { if (KIDS_CELL) { into(1); return; } au.start(); au.sfx.ui(); cellStart(); };
-$('t-new').onclick = () => { au.start(); au.sfx.ui(); if (KIDS_SEA) { counted = false; diff = 'easy'; } readPlan = ''; cards(); show('start'); };
+$('t-camp').onclick = () => { if (!meta.tasted) { into(null); return; } /* round 161: after the first taste, the campaign is its own mode */ au.start(); au.sfx.ui(); campScreen(); }; $('t-life').onclick = () => into(0); $('t-cell').onclick = () => { if (KIDS_CELL) { into(1); return; } au.start(); au.sfx.ui(); openHub('c'); };
+/* round 165: "The cell" and "The Cambrian" open the stage's own front end; its New run is what these buttons did */ const newCell = () => { hubOn = true; au.start(); au.sfx.ui(); cellStart(); };
+const newSea = () => { hubOn = !KIDS_SEA; au.start(); au.sfx.ui(); if (KIDS_SEA) { counted = false; diff = 'easy'; } readPlan = ''; cards(); show('start'); };
+$('t-new').onclick = () => { if (KIDS_SEA) { newSea(); return; } au.start(); au.sfx.ui(); openHub('s'); };
 $('t-log').onclick = () => openLog('title'); $('t-film').onclick = () => film('intro', () => show('title')); $('t-set').onclick = () => openSet('title'); $('t-quit').onclick = () => (window as any).desktop?.quit(); $('t-quit').hidden = !(window as any).desktop;
 const DOT: Record<Diet, string> = { meat: 'Eats meat', plant: 'Eats plants', both: 'Eats both' };
 let small: [HTMLCanvasElement, string, boolean][] = [], still = 0;
@@ -314,7 +316,7 @@ function parade(dt: number) {
   const k = $<HTMLCanvasElement>('s-big'), x = k.getContext('2d')!, id = START[peek ?? plan].beast; sea(x, k, 'garden'); { const len = Math.min(k.width * 0.74, k.height * 0.74 / RATIO[id]); if (peek && shut(peek)) shutBeast(x, id, k.width / 2, k.height * 0.5, len, still, k.height * 0.16); else drawBeast(x, id, k.width / 2, k.height * 0.5, len, still); } x.filter = 'none';
 }
 function sea(x: CanvasRenderingContext2D, k: HTMLCanvasElement, bg: string) { const i = pic('bg_' + bg); x.clearRect(0, 0, k.width, k.height); if (!i) return; const z = Math.max(k.width / i.naturalWidth, k.height / i.naturalHeight); x.drawImage(i, (k.width - i.naturalWidth * z) / 2, (k.height - i.naturalHeight * z) / 2, i.naturalWidth * z, i.naturalHeight * z); }
-$('s-back').onclick = () => show('title');
+$('s-back').onclick = () => (hubOn ? openHub('s') : show('title')) /* round 165: back to the stage's own front end */;
 $('s-deep').onclick = async () => { deepOnly = null; await preload([...tierArt(0), 'bg_nest', ...beastArt(START[plan].beast)]); begin(); toDeep('start'); };
 $('s-go').onclick = async () => { /* round 58: the first animal of a line that came up from the cell */ if (cellFinish) { await preload(beastArt(START[plan].beast)); const f = cellFinish; cellFinish = null; document.body.classList.remove('roadpick'); f(); return; } $('s-go').textContent = 'Hatching…'; seedRun(cleanSeed($<HTMLInputElement>('s-code').value)); await preload([...tierArt(0), 'bg_nest', ...beastArt(START[plan].beast)]); $('s-go').textContent = 'Hatch'; begin(); };
 /* The deep past: first life and the cell (deep.ts), before the Cambrian. Your first death sends you back; after that a lineage may start there. */
@@ -1259,7 +1261,58 @@ function openLog(from: Mode) {
   });
   show('log');
 }
-$('l-back').onclick = () => show(before); $('p-go').onclick = unpause; $('p-log').onclick = () => openLog('pause'); $('p-set').onclick = () => openSet('pause'); $('p-quit').onclick = () => { write(); sim = demo(); bot = new Bot(); scene.tier = -1; scene.snap(sim); preload(tierArt(5)); show('title'); };
+/**
+ * Round 165 (the stand-in, on the 17:31 directions' "making sure both cell and cambrian can work as their own games, flesh out things like the
+ * menus and choices people expect in a game": "Each stage's own front end: a title screen with Continue, New run, Options ..., a Codex of parts
+ * and families found so far, and a Records screen. It should look designed for this game, not like default buttons"). "The cell" and "The
+ * Cambrian" on the title open their stage's own front end, painted in its own water, with its record beside the menu.
+ */
+let noKit = false; /** round 165, FOR TESTING: armsrace.moult builds without the starting kit */ let hubOn = false; const hubG = (): Game => ($('hub').dataset.g as Game | undefined) ?? 's';
+const hubFos = (g: Game) => (g === 's' ? purse() : cellPurse(cm()));
+function openHub(g: Game) {
+  hubOn = true; const sea = g === 's', r = sea ? read(RUN) : null, s = sea ? read(SAVE) : null, P = hubFos(g), fos = sea ? 'fossils' : 'microfossils', where = (x: Save) => (SITES[x.tier][x.sites?.[x.tier] ?? 0] ?? TIERS[x.tier]).title;
+  const box = $('hub'); box.dataset.g = g; $('hub-era').textContent = sea ? '545 million years ago' : '1,800 million years ago';
+  $('hub-name').textContent = sea ? 'The Cambrian' : 'The cell';
+  $('hub-sub').textContent = sea ? 'Hatch as one of the first animals. Grow teeth, shells and eyes, and keep your line alive from sea to sea.' : 'One cell in a shallow sea of bacteria. Swallow, build and divide, and outlast what hunts you.';
+  const cheap = (sea ? FOSSIL_BOONS : MICRO_BOONS).filter((b) => !owns(P, b.key) && boonReady(P, b) && b.cost <= P.have).length;
+  const items: [string, string, string, () => void, string?][] = [
+    ...(r ? [['hub-go', 'Continue', `${where(r)}, ${r.run!.eggs} ${r.run!.eggs === 1 ? 'egg' : 'eggs'} left`, () => goOn(RUN), 'main'] as [string, string, string, () => void, string]] : []),
+    ...(s ? [['hub-go2', 'Continue endless', `${where(s)}, generation ${s.gen}`, () => goOn(SAVE)] as [string, string, string, () => void]] : []),
+    ...(!sea ? [['hub-go', 'Continue', 'A cell run is short and is not kept part-way: none to go on with', () => {}, 'off'] as [string, string, string, () => void, string]] : []),
+    ['hub-new', 'New run', sea ? 'Choose your first animal, its body plan and kit' : 'Choose your cell, its shape and kit', sea ? newSea : newCell, r ? '' : 'main'],
+    ['hub-setup', 'Set up the run', 'Body plan, starting kit, run modifier, heat, today\u2019s run', () => { if (sea) { readPlan = ''; cards(); show('start'); } else cellStart(); hubOn = true; heatScreen(g); }],
+    ['hub-shop', 'Unlocks', `${P.have} ${fos} to spend${cheap ? `, ${cheap} ${cheap === 1 ? 'unlock' : 'unlocks'} within reach` : ''}`, () => openShop('hub', g === 's' ? 'camb' : 'cell'), cheap ? 'glow' : ''],
+    ['hub-log', 'Codex', sea ? 'Animals met, parts and families found' : 'Cells met, genes and families found', () => { logTab = 'p'; openLog('hub'); }],
+    ['hub-rec', 'Records', 'Your best runs in this stage', () => openRecords(g)],
+    ['hub-set', 'Options', 'Sound, speed, text size, colours, keys', () => openSet('hub')],
+    ['hub-back', 'Back to the title', '', () => { hubOn = false; show('title'); }, 'back'],
+  ];
+  $('hub-nav').innerHTML = items.map(([id, t, sub, , k]) => `<button id="${id}" class="hb ${k ?? ''}"${k === 'off' ? ' disabled' : ''}><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`).join('');
+  for (const [id, , , fn] of items) $(id).onclick = () => { au.sfx.ui(); fn(); };
+  const rec = stageRecords(g).slice(0, 4);
+  $('hub-card').innerHTML = `<h3>Your line so far</h3><div class="hub-nums">${rec.map((x) => `<div><b>${x.v}</b><span>${x.k}</span></div>`).join('')}</div>`
+    + `<div class="hub-mods"><h4>Before a run</h4><p>${hm(g).mod ? `Run modifier: <b>${MODS[g].find((x) => x.key === hm(g).mod)?.name ?? 'none'}</b>` : 'No run modifier chosen'} \u00b7 Kit: <b>${kitNow(g).name}</b>${heatOpen(winsOf(g)) ? ` \u00b7 Heat ${heatOf(g, hm(g).on)}` : ''}</p></div>`;
+  show('hub');
+}
+/** Round 165: a stage's records, the four that matter first (the front end shows those). */
+function stageRecords(g: Game): { k: string; v: string }[] {
+  if (g === 's') { const L = meta.lines ?? [], best = L.reduce((a, l) => Math.max(a, l.gens ?? 0), 0), deep = L.reduce((a, l) => Math.max(a, l.tier), -1), H = hm('s');
+    return [{ k: 'runs', v: String(meta.runs) }, { k: 'wins', v: String(winsOf('s')) }, { k: 'deepest sea', v: deep >= 0 ? TIERS[deep].title : '\u2014' }, { k: 'most generations', v: String(best) },
+      { k: 'ladder rung open', v: LADDER[Math.min(LADDER.length - 1, meta.top)].name }, { k: 'best heat won', v: H.best >= 0 ? String(H.best) : '\u2014' }, { k: 'fossils found', v: String(purse().all) },
+      { k: 'animals met', v: `${BEASTS.filter((b) => book[b.id]).length} of ${BEASTS.length}` }, { k: 'parts found', v: String(new Set(meta.seen158 ?? []).size) }, { k: 'daily runs won', v: String(Object.values(H.daily ?? {}).filter((d) => d.won).length) }]; }
+  const m = cm(), H = hm('c'), fast = Object.entries(m.best).sort((a, b) => +b[0] - +a[0])[0];
+  return [{ k: 'runs', v: String(m.runs) }, { k: 'wins', v: String(m.wins) }, { k: 'deepest water open', v: WATERS[m.top].name }, { k: 'fastest win', v: fast ? `${mmss(fast[1])}, ${WATERS[+fast[0]].name.toLowerCase()}` : '\u2014' },
+    { k: 'best heat won', v: H.best >= 0 ? String(H.best) : '\u2014' }, { k: 'microfossils found', v: String(cellPurse(m).all) }, { k: 'cells to start as', v: `${m.open.length}` }, { k: 'genes found', v: String(new Set(m.seen158 ?? []).size) }, { k: 'daily runs won', v: String(Object.values(H.daily ?? {}).filter((d) => d.won).length) }];
+}
+/** Round 165: the Records screen: every number, then (the Cambrian) the last lines and how they ended, or (the cell) the fastest win in each water. */
+function openRecords(g: Game) {
+  $('rc-head').innerHTML = `Records <small>${g === 's' ? 'The Cambrian' : 'The cell'}</small>`; const box = $('rc-list');
+  box.innerHTML = `<div class="rc-grid">${stageRecords(g).map((x) => `<div class="rc"><b>${x.v}</b><span>${x.k}</span></div>`).join('')}</div>`;
+  if (g === 's') { const L = (meta.lines ?? []).slice(0, 8); box.innerHTML += `<h3>The last lines <span>${L.length ? 'newest first' : 'none yet: a line is kept when it ends'}</span></h3><ol class="rc-lines">${L.map((l) => `<li class="${l.won ? 'won' : ''}"><b>${l.name}</b><span>${l.at}, ${l.gens} ${l.gens === 1 ? 'generation' : 'generations'}, ${Math.round(l.min ?? 0)} min</span><em>${l.won ? 'won' : l.by ? `ended by ${l.by}` : 'ended'}</em></li>`).join('')}</ol>`; }
+  else { const m = cm(); box.innerHTML += `<h3>Fastest win in each water <span>a water opens when the one above it is won</span></h3><ol class="rc-lines">${WATERS.map((w, i) => `<li class="${m.best[i] ? 'won' : ''}"><b>${w.name}</b><span>${i <= m.top ? w.rule : 'Not open yet'}</span><em>${m.best[i] ? mmss(m.best[i]) : '\u2014'}</em></li>`).join('')}</ol>`; }
+  $('rc-back').onclick = () => { au.sfx.ui(); openHub(g); }; show('records');
+}
+$('l-back').onclick = () => (before === 'hub' ? openHub(hubG()) : show(before)); $('p-go').onclick = unpause; $('p-log').onclick = () => openLog('pause'); $('p-set').onclick = () => openSet('pause'); $('p-quit').onclick = () => { write(); sim = demo(); bot = new Bot(); scene.tier = -1; scene.snap(sim); preload(tierArt(5)); show('title'); };
 function openSet(from: Mode) { before = from; settings(); show('set'); }
 $('set-back').onclick = () => show(before);
 function settings() {
@@ -1267,6 +1320,9 @@ function settings() {
   /* round 143: the narrator as a switch beside its slider (off is the slider at 0; on brings back the last level), and the text size */
   { const n = $<HTMLInputElement>('v-narr'); n.checked = au.vol.voice > 0; n.onchange = () => { if (n.checked) au.vol.voice = set.narr || 0.8; else { set.narr = au.vol.voice || set.narr; au.vol.voice = 0; } au.voiceLevel(); au.level(); keep(); settings(); }; }
   document.querySelectorAll<HTMLButtonElement>('#v-cam button').forEach((b) => { b.classList.toggle('on', +b.dataset.c! === (set.cam ?? 0)); b.onclick = () => { set.cam = +b.dataset.c!; scene.camSet = set.cam; keep(); au.sfx.ui(); settings(); }; });
+  /* round 165 (the stand-in: "Options (volume, speed, colourblind-safe palette, text size)") */
+  document.querySelectorAll<HTMLButtonElement>('#v-speed button').forEach((b) => { b.classList.toggle('on', +b.dataset.s! === (set.speed ?? 1)); b.onclick = () => { set.speed = +b.dataset.s!; keep(); au.sfx.ui(); settings(); }; });
+  document.querySelectorAll<HTMLButtonElement>('#v-cb button').forEach((b) => { b.classList.toggle('on', +b.dataset.c! === (set.cb ? 1 : 0)); b.onclick = () => { set.cb = b.dataset.c === '1'; colours(); keep(); au.sfx.ui(); settings(); }; });
   document.querySelectorAll<HTMLButtonElement>('#v-ts button').forEach((b) => { b.classList.toggle('on', +b.dataset.t! === (set.ts ?? 1)); b.onclick = () => { set.ts = +b.dataset.t!; textSize(); keep(); au.sfx.ui(); settings(); }; });
   for (const [id, k] of [['v-gore', 'gore'], ['v-shake', 'shake'], ['v-cards', 'cards']] as const) { const e = $<HTMLInputElement>(id); e.checked = set[k]; e.onchange = () => { set[k] = e.checked; scene.gore = set.gore; keep(); }; }
   $('v-keys').innerHTML = ''; for (const a of ACTIONS) { const d = document.createElement('div'); d.innerHTML = `<span>${a.name}</span>`; const b = document.createElement('button'); b.textContent = binding === a.id ? 'Press a key' : label(keys[a.id]); b.onclick = () => { binding = a.id; settings(); }; d.append(b); $('v-keys').append(d); } $('v-reset').onclick = () => { reset(); settings(); };
@@ -1314,7 +1370,7 @@ for (const C of [CanvasRenderingContext2D, typeof OffscreenCanvasRenderingContex
 function frame(now: number) {
   /* Round 137 (real time, the last sea: a circle drawn with radius -0.39 threw, and because the next frame was asked for only after this one,
      the game froze for good, every frame the same, for 30 minutes): the next frame is asked for first, and an error in one frame is told, not fatal */
-  requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  requestAnimationFrame(frame); const dt0 = Math.min(0.05, (now - last) / 1000 || 0), dt = mode === 'play' || mode === 'deep' ? dt0 * (set.speed ?? 1) : dt0 /* round 165: Options, game speed (the sea and the cell, not the menus) */; last = now;
   try { poll(mode, dt); advance(dt); } catch (e) { frameErrors++; if (frameErrors <= 3) console.error('frame error (the game goes on)', e); }
 }
 function advance(dt: number) {
@@ -1347,7 +1403,7 @@ function advance(dt: number) {
     const e = CELL_EVENTS[key]; if (!e) return null; cellSeed = o.code ?? 'STRANGE'; await into(1); const d = deep!; dview!.intro = 0; if (o.calm) d.things = d.things.filter((t) => t.k !== 'purple' && t.k !== 'didi') /* a test's shot: no swallowed-bacterium close-up or hunter mid-shot */; if (o.form) d.form = o.form as CellForm; /* round 159 */ for (const k of o.parts ?? []) wearGene(d, k as DeepPart); const a = eventCard(e, d), open = () => { cellForce = a; d.arrive = { id: -1, col: 0, lane: 0, kind: 'strange', key: 'mat', next: [] }; }; if (o.hold) held = open; else open(); return a.picks.map((p) => ({ label: p.label, gain: p.gain, cost: p.cost, can: !p.can || p.can(d) }));
   },
   /** Round 156, FOR TESTING ONLY: a fresh run at sea `tier` with these parts on and this much DNA, and the moult's build screen open with this offer. armsrace.build drives it as a player's clicks would. */
-  moult: (o: { code?: string; tier?: number; parts?: string[]; offer?: string[]; body?: string[]; dna?: number; zoom?: number; keep?: boolean; frame?: string[] } = {}) => { bodyO157 = o.body ?? null; testZoom = o.zoom ?? 0; if (!o.keep) { seedRun(o.code ?? 'MOULT'); meta.deep = 1; meta.runs = Math.max(meta.runs, 3); counted = true; step = 1; diff = 'normal'; begin(); for (let i = 0; i < 4 && sim.run?.draft; i++) sim.take(null); sim.toSea(Math.min(o.tier ?? 0, SHORE - 1)); scene.tier = -1; preload(tierArt(sim.tier)); $('era').classList.remove('go') /* the first sea's title, left from begin() */; } /* keep: the next moult of the same animal */ if (o.frame) { /* round 162 */ if (sim.me.g.first) sim.me.g = oval(sim.me.g, sim.tier); keepWidth(applyMoves(sim.me.g, o.frame)); sim.me.st = sim.stat(sim.me.g); } for (const k of o.parts ?? []) graft(sim, k as PartKey); sim.me.hp = sim.me.st.hp; if (o.dna !== undefined) sim.dna = o.dna; sim.shedAt = sim.tier; sim.shed = (o.offer as PartKey[] | undefined) ?? shedFor(sim, Math.random); shedding(); return { offer: [...sim.shed!], dna: sim.dna }; },
+  moult: (o: { code?: string; tier?: number; parts?: string[]; offer?: string[]; body?: string[]; dna?: number; zoom?: number; keep?: boolean; frame?: string[] } = {}) => { bodyO157 = o.body ?? null; testZoom = o.zoom ?? 0; noKit = true /* round 165: the test builds exactly the parts asked, no starting kit */; if (!o.keep) { seedRun(o.code ?? 'MOULT'); meta.deep = 1; meta.runs = Math.max(meta.runs, 3); counted = true; step = 1; diff = 'normal'; begin(); for (let i = 0; i < 4 && sim.run?.draft; i++) sim.take(null); sim.toSea(Math.min(o.tier ?? 0, SHORE - 1)); scene.tier = -1; preload(tierArt(sim.tier)); $('era').classList.remove('go') /* the first sea's title, left from begin() */; } /* keep: the next moult of the same animal */ if (o.frame) { /* round 162 */ if (sim.me.g.first) sim.me.g = oval(sim.me.g, sim.tier); keepWidth(applyMoves(sim.me.g, o.frame)); sim.me.st = sim.stat(sim.me.g); } for (const k of o.parts ?? []) graft(sim, k as PartKey); sim.me.hp = sim.me.st.hp; if (o.dna !== undefined) sim.dna = o.dna; sim.shedAt = sim.tier; sim.shed = (o.offer as PartKey[] | undefined) ?? shedFor(sim, Math.random); shedding(); return { offer: [...sim.shed!], dna: sim.dna }; },
   /** Round 159, FOR TESTING ONLY: a fresh run at sea `tier`, outgrown at once, so the fork screen opens (the map's stops joined to it). */ forkAt: (tier = 0, code = 'FORK') => { seedRun(code); meta.deep = 1; meta.runs = Math.max(meta.runs, 3); counted = true; step = 1; diff = 'normal'; begin(); for (let i = 0; i < 4 && sim.run?.draft; i++) sim.take(null); sim.toSea(Math.min(tier, SHORE - 2)); scene.tier = -1; preload(tierArt(sim.tier)); $('era').classList.remove('go'); sim.offer(); for (let i = 0; i < 4 && sim.run?.draft; i++) sim.take(sim.run.draft.picks[0]); sim.evs = sim.evs.filter((e) => e.k !== 'draft' && e.k !== 'fork'); if (sim.fork) choose(); return sim.fork?.length ?? 0; },
   /** Round 160, FOR TESTING ONLY: a fresh cell run (seed `code`) that has just divided, its "Where now?" map open; walk: stops to take first, by lane. */ cellWhere: async (code = 'WHERE', walk: number[] = []) => { cellSeed = code; await into(1); const d = deep!; dview!.intro = 0; d.things = d.things.filter((t) => t.k !== 'didi'); for (const ln of walk) { const n = mapChoices(d.map!).find((x) => x.lane === ln) ?? mapChoices(d.map!)[0]; d.goNode(n.id); d.arrive = null; } placeScreen(d); return d.map!.nodes.map((n) => ({ id: n.id, col: n.col, lane: n.lane, kind: n.kind, mark: n.mark })); },
   /** Round 160, FOR TESTING ONLY: the run's map as it stands, on the screen a player chooses on (the cell's Where now?, the Cambrian's fork), after a test hook's event. */ mapNow: (game: 'c' | 's') => { if (game === 'c') { const d = deep!; d.arrive = null; cellForce = null; deepHide(); placeScreen(d); } else { sim.run!.arrive = undefined; sim.offer(); for (let i = 0; i < 4 && sim.run?.draft; i++) sim.take(sim.run.draft.picks[0]); sim.evs = sim.evs.filter((e) => e.k !== 'draft' && e.k !== 'fork'); if (sim.fork) choose(); } },
@@ -1445,7 +1501,7 @@ function cellBook() {
   $('cs-bookbox').hidden = false; document.querySelector<HTMLElement>('#cellstart .cellpick')!.hidden = true;
 }
 $('cs-book').onclick = () => { au.sfx.ui(); cellBook(); }; $('cs-bookback').onclick = () => { $('cs-bookbox').hidden = true; document.querySelector<HTMLElement>('#cellstart .cellpick')!.hidden = false; };
-$('cs-back').onclick = () => (campNow ? campScreen() : show('title')); $('cs-set').onclick = () => openSet('cellstart');
+$('cs-back').onclick = () => (campNow ? campScreen() : hubOn ? openHub('c') : show('title')); $('cs-set').onclick = () => openSet('cellstart');
 $('cs-go').onclick = () => { if (!isOpen(cm(), csSel)) return; cellSeed = cleanSeed($<HTMLInputElement>('cs-code').value); into(1); };
 /** Round 161: at the Cambrian's start, what the cell handed on, named, for the first sea's first 40 s. */
 function legacyHud() { const el = $('legacy161'), L = sim.run?.line161, on = !!L?.traits.length && sim.tier === 0 && sim.time < 40; el.hidden = !on; if (!on) return; const k = L!.traits.map((t) => t.key).join(); if (el.dataset.k === k) return; el.dataset.k = k; el.innerHTML = `<small>What your cell handed on</small>${L!.traits.map((t) => `<b class="t-${t.kind}" title="${t.gives}">${t.name}</b>`).join('')}`; }
@@ -1490,7 +1546,21 @@ function bridgeScreen(d: Deep, traits: Trait[], onward: () => void) {
   $('b-goal').innerHTML = L ? `<b>Goal:</b> ${GOAL[L.goal].name}. ${GOAL[L.goal].need} <b>Hardship:</b> ${HARD[L.hard].name}.` : '';
   const k = $<HTMLCanvasElement>('b-beast'), x = k.getContext('2d')!, paint = () => { x.clearRect(0, 0, k.width, k.height); x.filter = `drop-shadow(0 8px 10px rgba(0,0,0,.6)) ${OWN_LOOK}`; drawBody(x, { ...straight(g, k.width / 2, k.height / 2, 330 / Math.max(1, g.len)), amp: 0.05, look: new Set(), legible: true, halo: true } /* round 162: as in play */, 0); x.filter = 'none'; };
   paint(); preload([...BODY_ART, ...SKIN_ART, ...beastArt(B.beast)]).then(paint);
-  $('b-go').onclick = () => { au.sfx.ui(); onward(); };
+  /* round 165 (the stand-in: "give the campaign map a few forks between the cell and the Cambrian. Each fork is a choice that changes the next
+   * stage, such as an inherited organ or a harder sea that pays more"): three ways up, one to take before the Cambrian starts */
+  const worn = new Set(g.parts.map((q) => q.k)), organ = ([...d.has].map((k) => CELL_TO[k as DeepPart]).find((k) => k && k in PART && !worn.has(k as PartKey)) ?? (['eye', 'plate', 'spine'] as PartKey[]).find((k) => !worn.has(k)) ?? 'eye') as PartKey;
+  const ways = [
+    { key: 'organ', name: 'The inherited organ', gives: `One more part from what your cell carried: your first animal grows the ${PART[organ].name.toLowerCase()} too.`, takes: '20 DNA less to spend.', pic: `pk_${organ}` },
+    { key: 'hard', name: 'The hunted sea', gives: 'The Cambrian pays 40% more fossils.', takes: 'Hunters swim 15% faster and bite a quarter harder.', pic: 'bg_burgess' },
+    { key: 'calm', name: 'The sheltered shallows', gives: 'One more egg: one more life.', takes: 'Food gives a fifth less DNA (and pays a tenth more).', pic: 'bg_garden' },
+  ];
+  let way = ''; const go = $<HTMLButtonElement>('b-go'), draw = () => { $('b-fork').innerHTML = ways.map((w) => `<button class="bway${w.key === way ? ' on' : ''}" data-w="${w.key}"><img src="art/${w.pic}.webp" alt=""><b>${w.name}</b><span class="gv">+ ${w.gives}</span><span class="tk">\u2212 ${w.takes}</span></button>`).join(''); $('b-fork').querySelectorAll<HTMLButtonElement>('.bway').forEach((b) => (b.onclick = () => { au.sfx.ui(); way = b.dataset.w!; draw(); })); go.disabled = !way; go.textContent = way ? 'Into the Cambrian' : 'Choose a way up first'; };
+  draw();
+  go.onclick = () => { if (!way) return; au.sfx.ui(); const r = sim.run;
+    if (way === 'organ') { graft(sim, organ); sim.dna = Math.max(0, sim.dna - 20); sim.me.hp = sim.me.st.hp; }
+    else if (r && way === 'hard') r.heat = [...new Set([...(r.heat ?? []), 'swift', 'deep'])];
+    else if (r && way === 'calm') { r.eggs++; r.heat = [...new Set([...(r.heat ?? []), 'lean'])]; }
+    if (sim.run?.line161) (sim.run.line161 as { fork165?: string }).fork165 = way; write(); onward(); };
   show('bridge'); yourCellPic($('bridge'), d, true); readAloud(`${$('b-head').textContent}. ${traits.map((t) => t.name).join('. ')}.`);
 }
 const BURST_WORD = (e: string) => e.startsWith('burst:') ? `Burst by ${BURST_BY[e.slice(6)] ?? 'something in the water'}` : e;
@@ -1511,7 +1581,7 @@ function cellSetup(d: Deep) {
   d.lifeK = owns(P, 'life') ? 1 : 0; startRun(d, csSel, csWater, csAim); d.hurtK = csRung().k; d.diffName = csRung().name;
   d.branches = true; d.placesOpen = openPlaces(P, PLACE_START); d.ways = WAYS + (owns(P, 'look') ? 1 : 0); /* round 151 */ d.shut = shutPool(P, MICRO_BOONS) as Set<DeepPart>; d.cards = owns(P, 'more:div') ? 4 : 3;
   /* round 152: the run's whole route, laid out now */ d.map = cellMap(d);
-  /* round 158: heat, the shape it begins as, and no still water under that heat */ d.heat = heatOn('c'); d.form = formNow(); if (d.heat.includes('nocalm')) for (const n of d.map.nodes) if (n.kind === 'calm') n.kind = 'danger';
+  /* round 158: heat, the shape it begins as, and no still water under that heat */ d.heat = heatOn('c'); d.form = formNow(); if (d.heat.includes('nocalm')) for (const n of d.map.nodes) if (n.kind === 'calm') n.kind = 'danger'; /* round 165: the starting kit */ wearGene(d, kitNow('c').part as DeepPart);
 }
 
 /** Round 152: the route map (src/route.ts): what each kind of stop is called and does, in each game, and the map drawn for each. */
@@ -1673,7 +1743,7 @@ function shopDraw() {
   }
 }
 document.querySelectorAll<HTMLButtonElement>('#sh-tabs button').forEach((b) => (b.onclick = () => { shopTab = b.dataset.t as 'camb' | 'cell'; au.sfx.ui(); shopDraw(); }));
-$('sh-back').onclick = () => { if (before === 'cellstart') cellStart(); else if (before === 'start') { cards(); show('start'); } else show(before); };
+$('sh-back').onclick = () => { if (before === 'hub') openHub(hubG()); else if (before === 'cellstart') cellStart(); else if (before === 'start') { cards(); show('start'); } else show(before); };
 $('t-fossil').onclick = () => openShop('title', 'camb'); $('s-fossil').onclick = () => openShop('start', 'camb'); $('cs-fossil').onclick = () => openShop('cellstart', 'cell'); $('g-fossil').onclick = () => openShop('grave', 'camb');
 
 /** Round 144: the road through the seas on the fork: every sea of the run as a column of its places, the ones taken lit, the next column the
@@ -1688,6 +1758,11 @@ function seedChip(p: 's' | 'cs') { const r = $(p + '-rand'), i = $<HTMLInputElem
 seedChip('s');
 /** The pause menu's line: which game, how hard, and the seed to share. */
 function runLine() { const cell = over === 'deep' && deep; $('p-map').hidden = !(cell ? deep!.map : sim.run?.map) /* round 152 */; const how = cell ? (deep!.diffName ?? 'normal') : counted ? LADDER[step].name : diff; $('p-run').innerHTML = `${cell ? 'The cell' : 'The Cambrian'} · ${how[0].toUpperCase() + how.slice(1)}${runSeed() ? ` · Seed <b>${runSeed()}</b>` : ''}`; }
+/** Round 165: colourblind-safe colours (Okabe and Ito's palette): meat and plant, danger and safe, and the six kinds of part no longer lean on red
+ *  against green. The paintings stay as painted. */
+const KIND0 = { ...KIND_COL }, KIND_CB: Record<string, string> = { Mouths: '#e69f00', Weapons: '#d55e00', Senses: '#f0e442', Movement: '#56b4e9', Defense: '#0072b2', Organs: '#cc79a7' };
+function colours() { Object.assign(KIND_COL, set.cb ? KIND_CB : KIND0); document.body.classList.toggle('cb', !!set.cb); }
+colours();
 function textSize() { document.body.style.fontSize = set.ts && set.ts !== 1 ? `calc(clamp(14px, 1.65vh, 22px) * ${set.ts})` : ''; }
 textSize();
 
@@ -1699,14 +1774,16 @@ const hm = (g: Game): HeatMeta => (g === 's' ? (meta.heat158 ??= newHeatMeta()) 
 const winsOf = (g: Game) => (g === 's' ? meta.wins + (meta.lines ?? []).filter((l) => l.won).length : cm().wins);
 const daily158: Record<Game, boolean> = { c: false, s: false };
 /** The heat modifiers a run of this game starts with: the day's two on a daily run, else the player's own once heat is open. */
-const heatOn = (g: Game): string[] => (daily158[g] ? dailyHeat(g, dailyCode()) : heatOpen(winsOf(g)) ? hm(g).on.filter((k) => HEATS[g].some((h) => h.key === k)) : []);
+const heatOn = (g: Game): string[] => (daily158[g] ? dailyHeat(g, dailyCode()) : [...(heatOpen(winsOf(g)) ? hm(g).on.filter((k) => HEATS[g].some((h) => h.key === k)) : []), ...(MODS[g].some((m) => m.key === hm(g).mod) ? [hm(g).mod!] : []) /* round 165: the run modifier, open from the first run */]);
+/** Round 165: the starting kit chosen (the free one if the chosen one is not owned), and what it puts on at a run's start. */
+const kitNow = (g: Game) => { const own = kitsOwned(g, g === 's' ? purse() : cellPurse(cm())), k = hm(g).kit; return KITS[g].find((x) => x.key === (k && own.includes(k) ? k : own[0]))!; };
 const planNow = () => { const k = meta.plan158 ?? 'plain'; return plansOwned(purse()).includes(k) ? k : 'plain'; };
 const formNow = (): CellForm => { const k = cm().form158 ?? 'round'; return shapesOwned(cellPurse(cm())).includes(k) ? k : 'round'; };
 const planList = (g: Game) => g === 's' ? SEA_PLANS.map((p) => ({ key: p.key, name: p.name, does: p.does, own: plansOwned(purse()).includes(p.key), cost: p.cost, art: p.cost ? `mt_bp_${p.key}` : '' })) : CELL_START_FORMS.map((f) => ({ key: f.key as string, name: CELL_FORM[f.key].name, does: CELL_FORM[f.key].does, own: shapesOwned(cellPurse(cm())).includes(f.key), cost: f.cost, art: f.cost ? `mt_cf_${f.key}` : '' }));
 /** The start screen's one line for the run's setup: what is chosen, and the button to the setup screen. */
 function setupDraw(g: Game) {
   const box = $(g === 's' ? 's-setup' : 'cs-setup'), on = heatOn(g), H = heatOf(g, on), cur = planList(g).find((p) => p.key === (g === 's' ? planNow() : formNow()))!;
-  box.innerHTML = `<button class="su-open"><span><small>${g === 's' ? 'Body plan' : 'Shape'}</small><b>${cur.name}</b></span><span><small>Heat</small><b class="${H ? 'hot' : ''}">${heatOpen(winsOf(g)) || daily158[g] ? H : 'locked'}</b></span><span><small>Daily</small><b>${daily158[g] ? dailyCode() : 'off'}</b></span><em>Set up the run</em></button>`;
+  box.innerHTML = `<button class="su-open"><span><small>${g === 's' ? 'Body plan' : 'Shape'}</small><b>${cur.name}</b></span><span><small>Heat</small><b class="${H ? 'hot' : ''}">${heatOpen(winsOf(g)) || daily158[g] ? H : 'locked'}</b></span><span><small>Kit</small><b>${kitNow(g).name}</b></span><span><small>Modifier</small><b>${MODS[g].find((x) => on.includes(x.key))?.name ?? 'none'}</b></span><span><small>Daily</small><b>${daily158[g] ? dailyCode() : 'off'}</b></span><em>Set up the run</em></button>`;
   box.querySelector<HTMLButtonElement>('.su-open')!.onclick = () => { au.sfx.ui(); heatScreen(g); };
 }
 /** The run's setup screen (the stand-in: "pick the starting form, a difficulty or 'heat' setting with named modifiers, and a seed or daily
@@ -1715,11 +1792,17 @@ function heatScreen(g: Game) {
   const m = hm(g), fos = g === 's' ? 'fossils' : 'microfossils', draw = () => { const on = heatOn(g), H = heatOf(g, on), open = heatOpen(winsOf(g)), day = dailyCode(), rec = m.daily?.[day], cur = g === 's' ? planNow() : formNow();
     $('ht-body').innerHTML = `<h2>Set up the run <small>${g === 's' ? 'The Cambrian' : 'The cell'}</small></h2>`
       + `<h3>${g === 's' ? 'Body plan' : 'Shape'} <small>${g === 's' ? 'what your first animal grows into when its body becomes yours' : 'what your cell begins as; a division can still change it'}</small></h3><div class="ht-plans">${planList(g).map((p) => `<button class="ht-plan${p.key === cur ? ' on' : ''}${p.own ? '' : ' shut'}" data-p="${p.key}">${p.art ? `<img src="art/${p.art}.webp" alt="">` : `<span class="ht-plain">${g === 's' ? 'As found' : 'Round'}</span>`}<b>${p.name}</b><small>${p.own ? p.does : `Locked: ${p.cost} ${fos} in the Fossil record`}</small></button>`).join('')}</div>`
+      /* round 165 (the stand-in: "Starting body plans and starting kits unlock there, so a new run begins with a real choice. Each stage needs at least
+       * one run modifier you choose before starting"): the kit, and one run modifier, open from the first run */
+      + `<h3>Starting kit <small>${g === 's' ? 'a part your first animal is born with' : 'a gene your cell begins with'}</small></h3><div class="ht-plans ht-kits">${KITS[g].map((k) => { const own = kitsOwned(g, g === 's' ? purse() : cellPurse(cm())).includes(k.key); return `<button class="ht-kit${k.key === kitNow(g).key ? ' on' : ''}${own ? '' : ' shut'}" data-k="${k.key}"><img src="art/${k.art}.webp" alt=""><b>${k.name}</b><small>${own ? k.does : `Locked: ${k.cost} ${fos} in the Fossil record`}</small></button>`; }).join('')}</div>`
+      + `<h3>Run modifier <small>${daily158[g] ? 'not on today\u2019s run: everyone plays it the same' : 'one at a time: each gives something and takes something'}</small></h3><div class="ht-mods${daily158[g] ? ' off' : ''}"><button class="ht-mod${m.mod ? '' : ' on'}" data-m=""${daily158[g] ? ' disabled' : ''}><b>None</b><span class="gv">The water as it is.</span></button>${MODS[g].map((x) => `<button class="ht-mod${m.mod === x.key ? ' on' : ''}" data-m="${x.key}"${daily158[g] ? ' disabled' : ''}><b>${x.name}</b><span class="gv">+ ${x.gives}</span><span class="tk">\u2212 ${x.takes}</span></button>`).join('')}</div>`
       + `<h3>Today\u2019s run <small>one seed for everyone today, and two heat modifiers it sets</small></h3><button class="ht-daily${daily158[g] ? ' on' : ''}"><b>${day}</b><span>${HEATS[g].filter((h) => dailyHeat(g, day).includes(h.key)).map((h) => h.name).join(' + ')}</span><em>${daily158[g] ? 'On: tap to play your own run' : 'Off: tap to play today\u2019s run'}</em>${rec ? `<small>${rec.won ? 'Won today' : 'Not won yet today'}</small>` : ''}</button>`
       + `<h3>Heat <small>${open ? `each point pays a tenth more ${fos}, on top of the rung you chose` : 'opens once you have won a run'}</small></h3><div class="ht-list${open && !daily158[g] ? '' : ' off'}">${HEATS[g].map((h) => `<button class="ht${on.includes(h.key) ? ' on' : ''}" data-h="${h.key}"${open && !daily158[g] ? '' : ' disabled'}><span class="ht-n">${h.heat}</span><b>${h.name}</b><small>${h.does}</small></button>`).join('')}</div>`
       + `<div class="ht-foot"><b class="ht-sum">Heat ${H}</b><span>${H ? `+${H * 10}% ${fos}` : 'No heat: the rung as it is.'}${m.best >= 0 ? ` \u00b7 Best won: heat ${m.best}` : ''}</span><button id="ht-none"${open && !daily158[g] ? '' : ' disabled'}>No heat</button><button id="ht-done" class="main">Done</button></div>`;
     const q = (sel: string) => $('ht-body').querySelectorAll<HTMLButtonElement>(sel);
     q('.ht-plan').forEach((b) => (b.onclick = () => { au.sfx.ui(); if (b.classList.contains('shut')) return; if (g === 's') meta.plan158 = b.dataset.p; else cm().form158 = b.dataset.p as CellForm; keepMeta(); draw(); }));
+    q('.ht-kit').forEach((b) => (b.onclick = () => { au.sfx.ui(); if (b.classList.contains('shut')) return; m.kit = b.dataset.k; keepMeta(); draw(); }));
+    q('.ht-mod').forEach((b) => (b.onclick = () => { au.sfx.ui(); m.mod = b.dataset.m || undefined; keepMeta(); draw(); }));
     q('.ht').forEach((b) => (b.onclick = () => { const k = b.dataset.h!; m.on = on.includes(k) ? on.filter((x) => x !== k) : [...on, k]; keepMeta(); au.sfx.ui(); draw(); }));
     q('.ht-daily')[0].onclick = () => { daily158[g] = !daily158[g]; const i = $<HTMLInputElement>(g === 's' ? 's-code' : 'cs-code'); i.value = daily158[g] ? day : ''; i.disabled = daily158[g]; i.dispatchEvent(new Event('input')); au.sfx.ui(); draw(); };
     $('ht-none').onclick = () => { m.on = []; keepMeta(); au.sfx.ui(); draw(); }; $('ht-done').onclick = () => { $('heat158').hidden = true; au.sfx.ui(); setupDraw(g); }; };
@@ -1748,6 +1831,12 @@ function codexPage(t: 'c' | 'p') {
     for (const i of items) { const d = document.createElement('div'); d.className = 'cx' + (i.got ? '' : ' unknown'); d.innerHTML = `<img src="art/${i.art}.webp" alt="" onerror="this.style.visibility='hidden'"><div><b>${i.got ? i.name : 'Not found yet'}</b><small>${i.got ? i.does : ''}</small></div>`; row.append(d); } };
   shelf('The animals\u2019 parts', sea.map((p) => ({ k: p.key, name: p.name, does: p.does, art: 'pk_' + p.key, got: seenS.has(p.key) })));
   shelf('The cell\u2019s genes', cell.map((c) => ({ k: c.key, name: c.name, does: c.does ?? '', art: 'pc_' + c.key, got: seenC.has(c.key) })));
+  /* round 165 (the stand-in: "a Codex of parts and families found so far"): a family is found when every part it needs has been found; its card
+   * says what it does and what it costs, and names the parts */
+  const famShelf = (stage: 'sea' | 'cell', title: string, seen: Set<string>, name: (k: string) => string) => { const fs = FAMILIES.filter((f) => f.stage === stage), got = (f: Family) => f.need.every((n) => n.some((k) => seen.has(k)));
+    const h = document.createElement('h3'); h.innerHTML = `<b>${title}</b> <span>${fs.filter(got).length} of ${fs.length}</span>`; box.append(h); const row = document.createElement('div'); row.className = 'cx-grid fam165'; box.append(row);
+    for (const f of [...fs.filter(got), ...fs.filter((x) => !got(x))]) { const d = document.createElement('div'); d.className = 'cx' + (got(f) ? '' : ' unknown'); d.innerHTML = `<span class="famglyph">${f.name.charAt(0)}</span><div><b>${got(f) ? f.name : 'Not found yet'}</b><small>${got(f) ? `${f.does} <em>${f.cost}</em>` : ''}</small><small class="needs">${f.need.map((n) => n.map(name).join(' or ')).join(' + ')}${f.frame ? `, on a ${f.frame} body` : ''}</small></div>`; row.append(d); } };
+  famShelf('sea', 'Families of parts: the animals', seenS, (k) => PART[k as PartKey]?.name ?? k); famShelf('cell', 'Families of genes: the cell', seenC, (k) => INVENT[1].find((i) => i.key === k)?.name ?? k);
 }
 document.querySelectorAll<HTMLButtonElement>('#l-tabs button').forEach((b) => (b.onclick = () => { logTab = b.dataset.t as 'a' | 'c' | 'p'; au.sfx.ui(); openLog(before); }));
 /** Round 158: what the start screen chose, put on a new Cambrian run: the body plan (the first animal grows into it when its body becomes
@@ -1757,4 +1846,5 @@ function start158() {
   if (!cellRoad) { const P = SEA_PLAN[planNow()]; if (P.moves.length) for (const b of [sim.me, ...sim.brood]) if (b.g.first) b.g.grow0 = [...P.moves]; }
   const r = sim.run; if (!r) return; r.plan = planNow(); r.heat = heatOn('s'); if (r.heat.includes('clutch')) r.eggs = Math.max(1, r.eggs - 1);
   if (r.heat.includes('nocalm') && r.map) for (const n of r.map.nodes) if (n.kind === 'calm') { n.kind = 'danger'; n.sub = 'hunted'; }
+  /* round 165: the starting kit (a line come up from the cell brings its own parts instead) */ if (!cellRoad && !noKit) { graft(sim, kitNow('s').part as PartKey); sim.me.hp = sim.me.st.hp; }
 }

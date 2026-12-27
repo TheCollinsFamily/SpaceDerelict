@@ -34,13 +34,49 @@ export const CELL_HEAT: Heat[] = [
   { key: 'copy', name: 'One copy fewer', does: 'Your cell has one copy fewer (never fewer than one).', heat: 3 },
 ];
 export const HEATS: Record<Game, Heat[]> = { c: CELL_HEAT, s: SEA_HEAT };
-export const heatOf = (g: Game, keys: readonly string[]) => HEATS[g].filter((h) => keys.includes(h.key)).reduce((a, h) => a + h.heat, 0);
+/**
+ * Round 165 (the stand-in: "Each stage needs at least one run modifier you choose before starting ... so a new run begins with a real choice").
+ * Heat opens only after a win, so a first run had nothing to choose. A run modifier is open from the first run: one at a time, each gives and
+ * takes (Slay the Spire's Neow choices, Hades' Pact as a single card). One that is mostly harder pays like heat. Its key rides in the run's heat
+ * list beside the heat keys, and Sim and Deep read it there. Starting kits: a part your run begins with, one free and the rest bought in the
+ * Fossil record (fossils.ts KIT_BOONS).
+ */
+export interface Mod { key: string; name: string; gives: string; takes: string; pay: number }
+export const MODS: Record<Game, Mod[]> = {
+  s: [
+    { key: 'm:rich', name: 'Rich water', gives: 'Food gives a quarter more DNA.', takes: 'Every hunter swims 15% faster.', pay: 0 },
+    { key: 'm:iron', name: 'Iron sea', gives: 'Every bite on you does a fifth less.', takes: 'Food gives a fifth less DNA.', pay: 0 },
+    { key: 'm:titans', name: 'Sea of giants', gives: 'Each run pays as if it had 3 heat.', takes: 'Every giant has 60% more health.', pay: 3 },
+  ],
+  c: [
+    { key: 'm:broth', name: 'Rich broth', gives: 'Each division needs a fifth less food.', takes: 'A third more hunters everywhere.', pay: 0 },
+    { key: 'm:tough', name: 'Tough membrane', gives: 'Every bite on you does a fifth less.', takes: 'Each division needs a fifth more food.', pay: 0 },
+    { key: 'm:swarm', name: 'Swarming water', gives: 'Each run pays as if it had 3 heat.', takes: 'Half again as many hunters everywhere.', pay: 3 },
+  ],
+};
+export interface Kit { key: string; name: string; part: string; does: string; cost: number; art: string }
+export const KITS: Record<Game, Kit[]> = {
+  s: [
+    { key: 'scout', name: 'Scout', part: 'eye', does: 'Begin with a compound eye: you see hunters coming.', cost: 0, art: 'pk_eye' },
+    { key: 'spiker', name: 'Spiker', part: 'spine', does: 'Begin with a spine: a biter pricks itself on you.', cost: 25, art: 'pk_spine' },
+    { key: 'armour', name: 'Armoured', part: 'plate', does: 'Begin with a sclerite plate: bites on the back do less.', cost: 30, art: 'pk_plate' },
+    { key: 'grabber', name: 'Grabber', part: 'grasp', does: 'Begin with grasping arms: hold what tries to swim off.', cost: 35, art: 'pk_grasp' },
+  ],
+  c: [
+    { key: 'seer', name: 'Seer', part: 'eyespot', does: 'Begin with an eyespot: see farther in the dark water.', cost: 0, art: 'pc_eyespot' },
+    { key: 'shelled', name: 'Shelled', part: 'shell', does: 'Begin with a shell: bites do less.', cost: 20, art: 'pc_shell' },
+    { key: 'darter', name: 'Darter', part: 'darts', does: 'Begin with darts: shoot what hunts you.', cost: 25, art: 'pc_darts' },
+    { key: 'floater', name: 'Floater', part: 'gas', does: 'Begin with gas vesicles: rise out of danger.', cost: 30, art: 'pc_gas' },
+  ],
+};
+export const modOf = (g: Game, keys: readonly string[]) => MODS[g].find((m) => keys.includes(m.key));
+export const heatOf = (g: Game, keys: readonly string[]) => HEATS[g].filter((h) => keys.includes(h.key)).reduce((a, h) => a + h.heat, 0) + (modOf(g, keys)?.pay ?? 0);
 /** What heat pays: a tenth more fossils for every point. */
 export const heatPay = (n: number, heat: number) => Math.round(n * (1 + 0.1 * heat));
 /** Heat opens after a game's first win. */
 export const heatOpen = (wins: number) => wins > 0;
 /** The heat record kept between runs, one per game: the best heat won at, and the last chosen. */
-export interface HeatMeta { best: number; on: string[]; daily?: Record<string, { best: number; won: boolean }> }
+export interface HeatMeta { best: number; on: string[]; /** round 165: the run modifier and the starting kit chosen */ mod?: string; kit?: string; daily?: Record<string, { best: number; won: boolean }> }
 export const newHeatMeta = (): HeatMeta => ({ best: -1, on: [] });
 
 // ── The daily run ───────────────────────────────────────────────────────────

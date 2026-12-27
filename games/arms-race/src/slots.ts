@@ -101,7 +101,7 @@ export const seaCount = (g: Genome) => { const n: Record<SeaSlot, number> = { he
 export function seaPlace(g: Genome, tier: number, k: PartKey, slot: SeaSlot, add: (g: Genome, tier: number, k: PartKey, size: number, s: number, side: -1 | 0 | 1) => boolean, clone: (g: Genome) => Genome, /** round 163: placed by the game, not by the player's hand (UPPER parts go on top) */ auto = false): { g: Genome } | { why: string } {
   if (!seaSlotsFor(k).includes(slot)) return { why: `${PART[k].name} cannot go on the ${slot}.` };
   if (seaCount(g)[slot] >= seaCap(tier, g)[slot]) return { why: `Your ${slot} is full: take a part off it first, or change the body to make room.` };
-  const up = auto && UPPER.has(k), tries = (END(k) ? [[0, 0] as [number, 0]] : PART[k].group === 'Mouths' ? [[1, 0] as [number, 0], ...SPOTS.head] : SPOTS[slot]).filter(([, side]) => !(TOP.has(k) || up) || side === -1)
+  const up = auto && (UPPER.has(k) || EYES.has(k)) /* round 165: an eye goes on top of the head */, tries = (END(k) ? [[0, 0] as [number, 0]] : PART[k].group === 'Mouths' ? [[1, 0] as [number, 0], ...SPOTS.head] : SPOTS[slot]).filter(([, side]) => !(TOP.has(k) || up) || side === -1)
     /* round 163: an upper part kept off the head's top goes on the back as near the head as it fits */ .sort((a, b) => up && slot === 'back' ? b[0] - a[0] : 0);
   for (const [s, side] of tries) { const t = clone(g); if (!add(t, tier, k, 1, s, side)) continue; const q = t.parts[t.parts.length - 1]; if (q.k === k && seaSlotOf(q) === slot) return { g: t }; }
   return { why: TOP.has(k) ? `${PART[k].name} stands on top of the ${slot}, and the top of your ${slot} is taken: take a part off it there first.` : `No room on the ${slot}: the body is full there.` };
@@ -121,6 +121,8 @@ export const HOME: Partial<Record<PartKey, SeaSlot>> = {
 };
 /** Round 164: small parts that read as well from below, and give the top of the body up to an upper part (seaBest). */
 const SIDEWAYS = new Set<PartKey>(['spot', 'pigment', 'slime', 'ink', 'venom', 'glow']);
+/** Round 165: eyes, which belong at the head (seaBest). */
+const EYES = new Set<PartKey>(['eye', 'lens', 'lenses'].filter((k) => k in PART) as PartKey[]);
 const NEAR_HEAD: SeaSlot[] = ['head', 'back', 'flanks', 'belly', 'tail'];
 /** A part's places, its home first. */
 export const homeSlots = (k: PartKey): SeaSlot[] => { const all = seaSlotsFor(k), h = HOME[k]; return h && all.includes(h) ? [h, ...all.filter((x) => x !== h)] : all; };
@@ -128,13 +130,16 @@ export const homeSlots = (k: PartKey): SeaSlot[] => { const all = seaSlotsFor(k)
 export function seaBest(g: Genome, tier: number, k: PartKey, add: Parameters<typeof seaPlace>[4], clone: (g: Genome) => Genome) {
   let why = ''; const all = homeSlots(k);
   /* round 163: an upper part first on the top of the head or the back near it, then wherever it goes, nearest the head first */
-  if (UPPER.has(k)) for (const sl of all.filter((x) => x === 'head' || x === 'back')) { const r = seaPlace(g, tier, k, sl, add, clone, true); if ('g' in r) return { ...r, slot: sl }; }
   /* round 164 (the stand-in on round 163: "the shell hangs under the chin"): when the top is full, an upper part takes the top place nearest the head
    * from a small part that reads as well from below (an eyespot, a gland, a pigment patch), and that part moves to the same place underneath */
-  if (UPPER.has(k)) for (const q of g.parts.filter((x) => x.side === -1 && !x.loan && SIDEWAYS.has(x.k)).sort((a, b) => b.s - a.s)) {
+  const swapIn = (from: number) => { for (const q of g.parts.filter((x) => x.side === -1 && !x.loan && SIDEWAYS.has(x.k) && x.s >= from).sort((a, b) => b.s - a.s)) {
     const t = clone(g), i = g.parts.indexOf(q); t.parts.splice(i, 1); if (!add(t, tier, k, 1, q.s, -1)) continue; const n = t.parts[t.parts.length - 1]; if (n.k !== k || n.side !== -1) continue;
-    if (!add(t, tier, q.k, q.size, q.s, 1)) continue; const m = t.parts.pop()!; t.parts.push({ ...q, s: m.s, side: m.side }); const sl = seaSlotOf(n); if (sl === 'head' || sl === 'back') return { g: t, slot: sl };
-  }
+    if (!add(t, tier, q.k, q.size, q.s, 1)) continue; const m = t.parts.pop()!; t.parts.push({ ...q, s: m.s, side: m.side }); const sl = seaSlotOf(n); if (sl === 'head' || sl === 'back') return { g: t, slot: sl }; } return null; };
+  /* round 165 (the stand-in on round 164: "the eye is a large dark-red ball in the middle of the body ... Move the eye to the head"): an eye takes the
+   * top of the head, or the eyespot's place by the head (the eyespot moves under), before it would go mid-back */
+  if (EYES.has(k)) { const r = seaPlace(g, tier, k, 'head', add, clone, true); if ('g' in r) return { ...r, slot: 'head' as SeaSlot }; const w = swapIn(0.6); if (w) return w; }
+  if (UPPER.has(k)) for (const sl of all.filter((x) => x === 'head' || x === 'back')) { const r = seaPlace(g, tier, k, sl, add, clone, true); if ('g' in r) return { ...r, slot: sl }; }
+  if (UPPER.has(k)) { const w = swapIn(0); if (w) return w; }
   for (const sl of UPPER.has(k) ? [...all].sort((a, b) => NEAR_HEAD.indexOf(a) - NEAR_HEAD.indexOf(b)) : all) { const r = seaPlace(g, tier, k, sl, add, clone); if ('g' in r) return { ...r, slot: sl }; why ||= r.why; } return { why: why || 'No room on the body.' };
 }
 /** The pairs that work together, each lit when the body has both halves, or half lit (1 of 2) when it has one. */
