@@ -51,3 +51,8 @@ test('the cell\'s end card reads its heading and lead lines only, and the courts
   const { Deep, COURT } = await import('../src/deep'); const d = new Deep(1); d.fin = { stage: 2, mate: 0, court: COURT.need / 2 - 0.01, wave: 99, t: 0 };
   const m = fs.readFileSync('src/main.ts', 'utf8'); assert.ok(m.includes("case 'courting': say('Half won over.")); assert.ok(fs.readFileSync('src/deep.ts', 'utf8').includes("this.evs.push({ k: 'courting' })"));
 });
+
+test('the first sea\'s line is never said over the cell, and the finale\'s first lines wait for the colony line', () => {
+  const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /if \(m !== 'deep'\) \$\('deep-ui'\)\.hidden = true; else \{[^}]*seaOwed = ''; if \(\/\^sea_\/\.test\(au\.narr\.playing\)\) au\.hushVoice\(\);/);
+  assert.match(m, /k: 'fin' \+ e\.stage, must: true, now: e\.stage === 3/);
+});
