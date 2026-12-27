@@ -20,8 +20,9 @@ test('halfway through a sea of a run the animal moults and is offered two or thr
 });
 
 test('the part taken grows on the body now and is found for good; the others are not', () => {
-  for (let i = 0; i < 12; i++) { const s = at(1 + (i % 4)); s.shed = shedFor(s, Math.random); const [k, other] = s.shed; const before = live(s.me.g).length;
-    assert.ok(s.takeShed(k), 'it fits'); assert.ok(live(s.me.g).some((p) => p.k === k), 'worn'); assert.ok(live(s.me.g).length > before); assert.ok(s.parts.has(k)); assert.equal(s.shed, null);
+  for (let i = 0; i < 12; i++) { const s = at(1 + (i % 4)); s.shed = shedFor(s, Math.random); const [k, other] = s.shed; const before = live(s.me.g).length, was = live(s.me.g).map((p) => p.k);
+    assert.ok(s.takeShed(k), 'it fits'); assert.ok(live(s.me.g).some((p) => p.k === k), 'worn'); const now = live(s.me.g).map((p) => p.k);
+    /* round 169: a better part can take the place of the lesser one of its line (an eye for the eyespot): the suite failed about 1 run in 4 on it */ assert.ok(now.length > before || (now.length === before && was.some((x) => !now.includes(x))), `grown or swapped: ${was} -> ${now}`); assert.ok(s.parts.has(k)); assert.equal(s.shed, null);
     if (other) assert.ok(!live(s.me.g).some((p) => p.k === other)); }
 });
 

@@ -1,0 +1,103 @@
+00:00 [cell 0      ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that.
+00:15 [cell 0      ] That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, the cell digests it.
+00:26 [cell 0      ] A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.
+00:37 [cell 0      ] A suctorian. As a young cell it swam; grown, it settles on a stalk and never moves again. Its tentacles are hollow, tipped with knobs that stick, and through them it sucks its prey dry.
+00:56 [cell 0      ] A sun cell. Its stiff rays are sticky, and they hold whatever touches them while the poison works.
+01:06 [cell 0      ] Now the Coleps are the smaller ones, and they scatter.
+01:11 [cell 1      ] The cell is splitting in two, and the hunter is right on it. Its mouth is very close.
+01:19 [cell 1      ] Something new inside you. The copy of your genes carries a change. Keep one: it stays for this whole run.
+01:30 [cell 1      ] Slime sacs. Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite. Swim out of it; they cannot.
+01:32 [cell 1      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen.
+01:47 [cell 1      ] Darts. You fire poison threads at what is ahead. Darts or spring threads, not both.
+01:55 [cell 1      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there.
+02:12 [cell 1      ] Two cells now, and the hunter turns to run. From behind, it is soft.
+02:21 [cell 1      ] The thing that hunted the cell is food now.
+02:26 [cell 1      ] Something enormous is coming.
+02:29 [cell 1      ] The cell divides: 1 of 4
+02:33 [cell 1      ] A bite tears one cell from the colony. She drifts loose, and there is only a moment to take her back.
+02:41 [cell 1      ]   (DROPPED, never said: Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.)
+02:42 [cell 1      ] Sun engine! Gas vesicles float you up into the light: your chloroplasts feed you twice as fast.
+02:50 [cell 1      ] A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.
+03:06 [cell 2      ]   (DROPPED, never said: The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these int)
+03:06 [cell 2      ]   (DROPPED, never said: A charged skin. Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its)
+03:07 [cell 2      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there. REPEAT (first at 01:55)
+03:26 [cell 2      ] The cell divides: 2 of 4
+03:31 [cell 2      ] A pack of Coleps, each in a barrel of hard plates. Too hard to bite, they nibble at the cell together, like a pack.
+03:57 [cell 2      ] Something big has noticed the cell.
+04:04 [cell 2      ] New cell to start as: the Armoured cell!
+04:38 [cell 3      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen. REPEAT (first at 01:32)
+04:52 [cell 3      ] Cilia. Beating hairs all round you: swim any way at once, slip round a hunter, sweep small food in. A whip or cilia, not both.
+05:05 [cell 3      ] The cell divides: 3 of 4
+05:08 [cell 3      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there. REPEAT (first at 01:55)
+05:24 [cell 3      ] Still water. Sunlit shallows, and nothing hunting near: few hunters here, and time to mend.
+05:29 [cell 3      ] The biggest hunter in this water is rising, right under the cell: a Stentor.
+05:37 [cell 3      ] The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down.
+05:51 [cell 3      ] It is dizzy, and its glowing foot lies open.
+05:56 [cell 3      ] Its crown is spinning, and the water is pulling toward its mouth.
+06:04 [cell 3      ] In through its mouth. Now it is digested from the inside.
+06:10 [cell 3      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen. REPEAT (first at 01:32)
+06:24 [cell 4      ]   (DROPPED, never said: A stronger charge. The stun lasts longer.)
+06:31 [cell 4      ] The cell is splitting, with the giant right on it. Its mouth is very close.
+06:39 [cell 4      ] The cell divides: 4 of 5
+06:41 [cell 4      ] It missed, and now its neck is stretched out, its head unguarded.
+06:47 [cell 4      ] A colony of 5! Your line is ready. Now go where your kind gather: one of them will call.
+07:09 [cell 4      ] The mat bulges. Something is coming up from underneath.
+07:15 [cell 4      ] A vampire amoeba, Vampyrella. It waits under the mat, and when a cell passes over it, it rises, clamps on, drills a hole and drinks it out. The cells that get away are the ones that thrash.
+07:17 [cell 4      ]   (DROPPED, never said: A pack of Didinia cuts you off, and a giant circles the stranger.)
+07:32 [cell 4      ]   (DROPPED, never said: Close enough. Stay by it while it decides, and keep the hunters off.)
+07:32 [cell 4      ] The tentacles have hold of the cell, and they are hauling it in. Only a hard struggle tears a cell free.
+07:54 [cell 4      ] One life left. One more bite would end the line.
+08:00 [cell 4      ] The membrane bursts. Far from here, a copy of this cell drifts on, with half of what it had.
+08:28 [cell 4      ] Caught from behind, the hunter is eaten. Its insides spill into the water, a feast for whatever gets there first.
+08:39 [cell 4      ] All that fat. Small bags appear to burn it, and to break down the poison burning makes: peroxisomes. At the next division, they can grow.
+09:24 [cell 4      ] In through its soft back end. The hunter thrashes to throw the cell out, and if it does, its mouth is right there.
+09:55 [cell 4      ] It has chosen you. Join it!
+09:58 [cell 4      ] Two cells, one: half of you, half of it.
+10:07 [cell 4      ] Cell run 1: done in 6:11. Plain cell, in Shallow water, 6:11. A colony of 5 cells. Slime sacs used 8 times Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite. Swim out of it; they cannot. What it became. A whip, level 2. An eyespot, level 2. A cell wall. Gas vesicles, level 2. Green lodgers. A squirt vacuole. A charged skin, level 2. Nucleus. Ribosomes. Mitochondria. Chloroplasts. What it opened. Plain cell, in Shallow water. 1 burst. Best in this water: 6:11 (a new best!). The way it went: Over the mat → Over the mat → Open water → Sunlit shallows → Where your kind gather. 37 microfossils left in the rock: 37 to spend in the Fossil record. Deeper water is open: Busy water. More hunters about, and their bites hurt half again as much. Three copies of your cell. Next to open: Swift cell. Make a swan cell miss 8 times: 5 of 8. Next wild organelle: Chalk plates. Finish a cell run in Busy water or deeper: 0 of 1. A bite tore a cell away, and she was brought back. The first chloroplast settled in at 1:26. Escaped the hunters by a hair 16 times. Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Take it on into the Cambrian, and this is what it becomes:. Slime sacs becomes slime glands, on your first animal. A cell wall becomes sclerite plate, on your first animal. Gas vesicles becomes chambered shell, on your first animal. A squirt vacuole becomes jet siphon, on your first animal. 5 cells together become 3 more body segments: more room for parts. An eyespot: your animal already has compound eye, so 30 DNA back. Green lodgers: it has no organ to become, so 30 DNA back. A charged skin: it has no organ to become, so 30 DNA back. A whip: your animal already has whip tail, so 30 DNA back. Into the Cambrian: The garden road. A wall and chloroplasts: a cell that lives on light. Your line grazes the light's green, or carries algae inside it. You bring 299 DNA with you.
+11:02 [cell 1      ]   (DROPPED, never said: Something new inside you. The copy of your genes carries a change. Keep one: it stays for this whole run.)
+11:02 [cell 1      ]   (DROPPED, never said: A coiling thread. A long thread uncoils from your front, catches the nearest small food and reels it in to you)
+11:03 [cell 1      ]   (DROPPED, never said: The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these int)
+11:04 [cell 1      ]   (DROPPED, never said: Darts. You fire poison threads at what is ahead. Darts or spring threads, not both.)
+11:04 [cell 1      ]   (DROPPED, never said: The cell divides: 1 of 4)
+11:11 [cell 1      ]   (DROPPED, never said: Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to )
+          ---- SILENCE 107 s ----
+11:53 [cell 1      ] Something enormous is coming. REPEAT (first at 02:26)
+11:56 [cell 1      ]   (DROPPED, never said: Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.)
+12:18 [cell 1      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen. REPEAT (first at 01:32)
+12:33 [cell 2      ] A charged skin. Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its bite still lands. Then it charges again. Spring threads, darts or a charged skin: one of the three.
+12:48 [cell 2      ]   (DROPPED, never said: The cell divides: 2 of 4)
+12:49 [cell 2      ]   (DROPPED, never said: Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to )
+12:50 [cell 2      ]   (DROPPED, never said: Still water. Open water, and nothing hunting near: few hunters here, and time to mend.)
+12:53 [cell 2      ] Sun engine! Gas vesicles float you up into the light: your chloroplasts feed you twice as fast. REPEAT (first at 02:42)
+13:01 [cell 2      ] Now the Coleps are the smaller ones, and they scatter. REPEAT (first at 01:06)
+13:11 [cell 2      ] A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster. REPEAT (first at 02:50)
+13:30 [cell 3      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen. REPEAT (first at 01:32)
+13:44 [cell 3      ]   (DROPPED, never said: A whip. One long beating flagellum: the fastest a cell can go, but it turns in wide arcs. A whip or cilia, not)
+13:45 [cell 3      ] The cell divides: 3 of 4 REPEAT (first at 05:05)
+13:47 [cell 3      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there. REPEAT (first at 01:55)
+14:03 [cell 3      ] The Stentor’s water. Sunlit shallows. The giant Stentor feeds here, and it rises for you from below, angry, before your next division.
+14:08 [cell 3      ] Something big has noticed the cell. REPEAT (first at 03:57)
+14:12 [cell 3      ] All that fat. Small bags appear to burn it, and to break down the poison burning makes: peroxisomes. At the next division, they can grow. REPEAT (first at 08:39)
+14:25 [cell 3      ] The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down. REPEAT (first at 05:37)
+14:39 [cell 3      ] Its crown is spinning, and the water is pulling toward its mouth. REPEAT (first at 05:56)
+14:45 [cell 4      ] It missed, and now its neck is stretched out, its head unguarded. REPEAT (first at 06:41)
+14:51 [cell 4      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen. REPEAT (first at 01:32)
+15:05 [cell 4      ] Green lodgers. Green algae live inside you and feed you in the light: a little food all the time, much more in a pool of sunlight, none in the dark. They keep a share: what you swallow counts 15% less. Sun cells carry them, in the sunlit shallows.
+15:21 [cell 4      ]   (DROPPED, never said: The cell divides: 4 of 5)
+15:30 [cell 4      ]   (DROPPED, never said: A colony of 5! Your line is ready. Now go where your kind gather: one of them will call.)
+15:45 [cell 4      ] The tentacles have hold of the cell, and they are hauling it in. Only a hard struggle tears a cell free. REPEAT (first at 07:32)
+15:55 [cell 4      ] Holed, the cell is flooding with water. A star of little canals gathers it and squirts it out again: a contractile vacuole. At the next division, it can grow.
+16:09 [cell 4      ] One life left. One more bite would end the line. REPEAT (first at 07:54)
+16:15 [cell 4      ] The membrane bursts. Far from here, a copy of this cell drifts on, with half of what it had. REPEAT (first at 08:00)
+16:24 [cell 4      ] Small food everywhere here: a chance to grow back fast.
+16:32 [cell 4      ] The mat bulges. Something is coming up from underneath. REPEAT (first at 07:09)
+16:54 [cell 4      ] A pack of Didinia cuts you off, and a giant circles the stranger.
+17:00 [cell 4      ] Close enough. Stay by it while it decides, and keep the hunters off.
+17:06 [cell 4      ] Caught from behind, the hunter is eaten. Its insides spill into the water, a feast for whatever gets there first. REPEAT (first at 08:28)
+17:21 [cell 4      ] A bite to the head: a big mouthful.
+          ---- SILENCE 81 s ----
+18:46 [cell 4      ] It has chosen you. Join it! REPEAT (first at 09:55)
+18:49 [cell 4      ] Two cells, one: half of you, half of it. REPEAT (first at 09:58)
+18:57 [cell 4      ] Cell run 2: done in 5:52. Plain cell, in Shallow water, 5:52. A colony of 5 cells. A coiling thread used 107 times A long thread uncoils from your front, catches the nearest small food and reels it in to you; every bit it lands mends you a little. A hunter that comes close is lashed and tied: held off at the thread’s length and dragged after you, it cannot reach you for three seconds, and then it is flung away. It holds two at once. What it became. A whip, level 2. An eyespot, level 3. Darts. A cell wall. Gas vesicles. Green lodgers. A squirt vacuole. Heat-shock proteins. Nucleus. Ribosomes. Mitochondria. Chloroplasts. What it opened. Plain cell, in Shallow water. 1 burst. Best in this water: 5:52 (a new best!). The way it went: Over the mat → Open water → Open water → Sunlit shallows → Where your kind gather. 35 microfossils left in the rock: 72 to spend in the Fossil record. Next to open: Quick cell. Finish 3 cell runs: 2 of 3. Next wild organelle: Chalk plates. Finish a cell run in Busy water or deeper: 0 of 1. The first chloroplast settled in at 0:51. Escaped the hunters by a hair 2 times. The line fused at 5 cells. Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Take it on into the Cambrian, and this is what it becomes:. A coiling thread becomes tentacles, on your first animal. Darts becomes stinging cells, on your first animal. A cell wall becomes sclerite plate, on your first animal. Gas vesicles becomes chambered shell, on your first animal. A squirt vacuole becomes jet siphon, on your first animal. 5 cells together become 3 more body segments: more room for parts. A whip: your animal already has whip tail, so 30 DNA back. An eyespot: your animal already has compound eye, so 30 DNA back. Heat-shock proteins: it has no organ to become, so 30 DNA back. Green lodgers: it has no organ to become, so 30 DNA back. Into the Cambrian: The garden road. A wall and chloroplasts: a cell that lives on light. Your line grazes the light's green, or carries algae inside it. You bring 299 DNA with you.
+
+80 lines, 11.4 min of narration over 18.9 min; cut 0, dropped 19, repeats 25, silences over 60 s 2

@@ -1,0 +1,106 @@
+00:00 [sea 1       ] A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.
+00:10 [cell 0      ] A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.
+00:27 [cell 0      ] That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, the cell digests it.
+00:50 [cell 1      ] Something new inside you. The copy of your genes carries a change. Keep one: it stays for this whole run.
+01:01 [cell 1      ] Slime sacs. Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite. Swim out of it; they cannot.
+01:04 [cell 1      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen.
+01:18 [cell 1      ] Cilia. Beating hairs all round you: swim any way at once, slip round a hunter, sweep small food in. A whip or cilia, not both.
+01:31 [cell 1      ] The cell divides: 1 of 4
+01:34 [cell 1      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there.
+01:51 [cell 1      ] The tentacles have hold of the cell, and they are hauling it in. Only a hard struggle tears a cell free.
+02:03 [cell 1      ] Something big has noticed the cell.
+02:10 [cell 1      ] A current is carrying you, and everything else in the water.
+02:15 [cell 1      ] Hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum. It mends, and it breaks down poisons. At the next division, it can grow.
+02:31 [cell 1      ] Torn free. The sun cell pulls its rays in, and for a moment it is soft.
+02:39 [cell 1      ] Something enormous is coming.
+02:42 [cell 1      ] The cell is splitting in two, and the hunter is right on it. Its mouth is very close.
+02:50 [cell 1      ] One life left. One more bite would end the line.
+02:57 [cell 1      ] The membrane bursts. Far from here, a copy of this cell drifts on, with half of what it had.
+03:19 [cell 1      ] Now the Coleps are the smaller ones, and they scatter.
+03:27 [cell 1      ] New cell to start as: the Armoured cell!
+03:34 [cell 1      ] In through its mouth. Now it is digested from the inside.
+03:41 [cell 1      ] In through its soft back end. The hunter thrashes to throw the cell out, and if it does, its mouth is right there.
+03:55 [cell 2      ] The copy changed.
+03:58 [cell 2      ] Spring threads. When something bites you, a hundred threads shoot out: the bite is stopped, and the biter is shoved off, stunned. Get round behind it! Then they reload. Spring threads or darts, not both.
+04:14 [cell 2      ]   (DROPPED, never said: The cell divides: 2 of 4)
+04:14 [cell 2      ]   (DROPPED, never said: Where now?.)
+04:19 [cell 2      ] Still water. Open water, and nothing hunting near: few hunters here, and time to mend.
+04:23 [cell 2      ] The new daughter carries a scar, from the one that was taken.
+04:42 [cell 2      ] Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.
+05:03 [cell 3      ] The copy changed. REPEAT (first at 03:55)
+05:06 [cell 3      ] Tasting both sides. The arrows show how far away each one is.
+05:12 [cell 3      ] The cell divides: 3 of 4
+05:15 [cell 3      ] Where now?.
+05:16 [cell 3      ] The Stentor’s water. Open water. The giant Stentor feeds here, and it rises for you from below, angry, before your next division.
+05:18 [cell 3      ] Sun engine! Gas vesicles float you up into the light: your chloroplasts feed you twice as fast.
+05:50 [cell 3      ] A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.
+06:00 [cell 3      ] The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down.
+06:14 [cell 3      ] Its crown is spinning, and the water is pulling toward its mouth.
+06:20 [cell 3      ] It is dizzy, and its glowing foot lies open.
+06:28 [cell 4      ] The copy changed. REPEAT (first at 03:55)
+06:31 [cell 4      ] A feeding veil. Cling to a cell far bigger than you, throw a veil over it and pour in digestive juice. Hold on while it breaks down: a huge meal. Swim away to let go. A mouth, sticky rays or a feeding veil: one of the three.
+06:46 [cell 4      ]   (DROPPED, never said: The cell divides: 4 of 5)
+06:55 [cell 4      ]   (DROPPED, never said: A colony of 5! Your line is ready. Now go where your kind gather: one of them will call.)
+06:58 [cell 4      ] It missed, and now its neck is stretched out, its head unguarded.
+07:04 [cell 4      ] Too full to eat. The cell begins to stack flat sacs of membrane to pack and ship what it makes: a Golgi body. At the next division, it can grow.
+07:35 [cell 4      ] A pack of Didinia cuts you off, and a giant circles the stranger.
+07:42 [cell 4      ] The genes for cilia are in the cell now. At the next division, the whip could give way to them.
+07:50 [cell 4      ] Close enough. Stay by it while it decides, and keep the hunters off.
+08:00 [cell 4      ] The membrane bursts. Far from here, a copy of this cell drifts on, with half of what it had. REPEAT (first at 02:57)
+08:10 [cell 4      ] Small food everywhere here: a chance to grow back fast.
+08:22 [cell 4      ] The mat bulges. Something is coming up from underneath.
+08:48 [cell 4      ] Half won over. The stranger circles closer, tasting the water around the cell.
+09:03 [cell 4      ] It has chosen you. Join it!
+09:06 [cell 4      ] Two cells, one: half of you, half of it.
+09:12 [cell 4      ] Cell run 1: done in 6:36. Plain cell, in Shallow water, 6:36. A colony of 5 cells. What it became. What it opened. Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Take it on into the Cambrian, and this is what it becomes:. Into the Cambrian: The garden road. You bring 340 DNA with you.
+09:19 [sea 1       ]   (DROPPED, never said: Kimberella. Eats plants Early mollusc. A wall and chloroplasts: a cell that lives on light. A soft dome with a)
+09:50 [sea 1       ]   (DROPPED, never said: Your cell comes up into the Cambrian. Slime glands. Whip tail. Compound eye. Sclerite plate. Chambered shell. )
+10:03 [sea 1       ] Attenborites. A wrinkled bag the size of a raisin, named after David Attenborough. It may have drifted in open water, when almost nothing else did.
+10:20 [sea 1       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing.
+11:11 [sea 2       ] Latouchella. A curled cap a few millimetres across, from the first crowd of small shells. Probably a mollusc.
+11:22 [sea 2       ] Skara. A crustacean as small as a grain of sand, kept in three dimensions down to its hairs.
+11:32 [sea 2       ] Ikaria. The size of a grain of rice, with a front and a back. It may be the oldest animal we know that is built like you.
+11:43 [sea 2       ] Aldanella. A coiled shell the size of a pinhead, from the first wave of tiny shelled animals.
+11:53 [sea 2       ] Amiskwia. It was called an arrow worm, then a ribbon worm, then nothing in particular. In 2019, jaws were found inside its head.
+12:08 [sea 2       ] Uncus. A little worm bent like a fish hook, described in 2024. It may be the oldest of the animals that grow by shedding their skin, like insects do today.
+12:25 [sea 2       ] A rangeomorph: a frond whose every branch is made of smaller copies of itself. They were among the first large living things.
+13:07 [sea 2       ] Bredocaris. An adult less than a millimetre long that kept the look of a larva, preserved down to its hairs.
+13:18 [sea 2       ] Haplophrentis, a hyolith. An ice cream cone with a lid, and two curved stilts to hold it off the mud. It took about 175 years to work out what it was related to.
+13:35 [sea 2       ] Phragmochaeta. One of the oldest known bristle worms, already wearing a coat of bristles, and walking on them too.
+14:09 [sea 2 fight ] Capinatator. An arrow worm with about fifty grasping spines around its head. Its living relatives are smaller, and make do with fewer.
+14:40 [sea 2 fight ] The giant of this sea is dead. For a while, nothing here hunts you.
+14:49 [sea 2 fight ] Kootenayscolex. A bristle worm, a relative of the earthworm, with a pair of feelers on its head.
+14:57 [sea 2 fight ] Spriggina. It seems to have a head, and a body made of segments. Scientists still do not agree on what it was.
+15:08 [sea 2 fight ] Treptichnus is known only from its burrows, not its body. The first of these zigzag burrows marks the start of the Cambrian.
+15:20 [sea 3       ] Fallotaspis, one of the earliest trilobites. Trilobites appear in the rocks with complex eyes already finished.
+15:30 [sea 3       ] Cambropachycope. One and a half millimetres long, and mostly one big compound eye.
+15:39 [sea 3       ] Agnostus. A tiny, blind trilobite with only two body segments, that could fold shut like a locket. Some scientists doubt it was a true trilobite at all.
+15:54 [sea 3       ] Wufengella. A bristly worm in a coat of little caps. It sits near the point where the lamp shells and their kin went their own way.
+16:06 [sea 3       ] Chengjiang, in southern China, 518 million years ago. Animals now have eyes, shells, armour and grasping claws, and here swim some of the first fish. Everyone is armed now.
+17:08 [sea 3       ] Haikouichthys. A fish the length of a paperclip, with gills, eyes, and a skull of soft cartilage. It sits close to the line that leads to you.
+17:23 [sea 3       ] Olivooides. We have its eggs, its embryos and its hatchlings, all smaller than a millimetre. Few animals have a childhood this well recorded.
+17:49 [sea 3       ] Luolishania. A tiny worm with legs. It stood on its back legs and sieved food from the water with its feathery front ones.
+18:00 [sea 3       ] Youti. A larva no bigger than a poppy seed, with its brain, gut and blood vessels still inside. Scientists scanned it, instead of cutting it open.
+18:13 [sea 3       ] Myllokunmingia, the other contender for the oldest fish. No jaws, no bones and no teeth, but a fish all the same.
+18:41 [sea 3       ] Kunmingella. A double shell the size of a lentil. Some still carry their eggs on their back legs.
+18:52 [sea 3       ] Maotianoascus. A comb jelly with eight plump lobes. Comb jellies are the largest animals that swim by beating tiny hairs, then and now.
+19:28 [sea 3       ] Jianfengia. A thin swimmer with many pairs of legs, and one pair of clawed arms held out in front.
+20:19 [sea 3       ] Yunnanozoon. It has been called a worm, a chordate and an early backboned animal. Scientists still argue, mostly about its gill bars.
+21:21 [sea 1       ] The White Sea, in what is now Arctic Russia, 555 million years ago. Flat animals lie on the slime and dissolve it beneath them. Nobody has thought of eating anybody yet.
+21:46 [sea 2       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing. REPEAT (first at 10:20)
+22:31 [sea 2       ] Capinatator. An arrow worm with about fifty grasping spines around its head. Its living relatives are smaller, and make do with fewer. REPEAT (first at 14:09)
+23:15 [sea 2 fight ] The giant gives up, and turns away into the dark. You are still alive, and that is enough.
+23:23 [sea 3       ] Chengjiang, in southern China, 518 million years ago. Animals now have eyes, shells, armour and grasping claws, and here swim some of the first fish. Everyone is armed now. REPEAT (first at 16:06)
+24:19 [sea 1       ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that.
+24:43 [sea 2       ] The Phosphate Shallows of China, 535 million years ago. Warm water over phosphate mud, which turns what dies here into stone so finely that tiny embryos survive. Swarms of small animals, and few hunters.
+25:10 [sea 2 fight ] Timorebestia, the terror beast. A swimming arrow worm as long as your forearm, with swimming arthropods still in its gut.
+25:51 [sea 2 fight ] The giant gives up, and turns away into the dark. You are still alive, and that is enough. REPEAT (first at 23:15)
+26:43 [sea 3       ] Maotianshania. A hooked mud worm found by the thousand, named after Maotian Hill, where the Chengjiang fossils were found.
+27:01 [sea 3       ] Protohertzina. We know it from its grasping hooks, shaped like those of living arrow worms. One of the first hunters of the open water.
+27:22 [sea 3 fight ] Houcaris. A big radiodont known mostly from its spiny arms, built for holding prey that struggles.
+28:07 [sea 4       ] The giant gives up, and turns away into the dark. You are still alive, and that is enough. REPEAT (first at 23:15)
+28:16 [sea 4       ] The First Reefs. Sponges with stony cups have learned to build reefs, the first ever made by animals. For about fifteen million years there will be reefs like these, and then they will be gone. Half of everything here wears a shell.
+          ---- SILENCE 63 s ----
+29:38 [sea 4       ] Half of everything wears a shell. Plenty to graze.
+
+97 lines, 15.9 min of narration over 29.7 min; cut 0, dropped 6, repeats 8, silences over 60 s 1

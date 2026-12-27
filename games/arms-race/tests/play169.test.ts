@@ -69,3 +69,9 @@ test('quiet water in a sea is filled: the sea\'s twist, then a line for the mome
   const lines = [...new Set(SITES.flat().map((T) => T.twist).filter(Boolean))], asides = [...m.matchAll(/line: '((?:[^'\\]|\\.)+)' \}/g)].map((x) => x[1].replace(/\\'/g, "'"));
   assert.equal(asides.length, 8); const missing = [...lines, ...asides].flatMap((t) => sentences(t)).filter((x) => !clipFor(bank as never, x)); assert.deepEqual(missing, []);
 });
+
+test('a story line waiting its turn is not thrown out for a lesser one ("A colony of 5! Your line is ready." was)', () => {
+  const a = fs.readFileSync('src/audio.ts', 'utf8'), d = fs.readFileSync('src/deepdraw.ts', 'utf8');
+  assert.match(a, /if \(waitRead\?\.keep && !keep && performance\.now\(\) - waitRead\.at < 6000\)/); assert.ok(d.includes('readAloud(s, undefined, false, !!o.must)'));
+  const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /You have outgrown this sea|A colony of \$\{e\.cells\}! Your line is ready[^;]*must: true/);
+});

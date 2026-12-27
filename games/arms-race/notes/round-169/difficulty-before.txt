@@ -1,0 +1,53 @@
+
+cell: 5 runs, won 5, mean 3.5 min, deaths 0.0, ended: joined, joined, joined, joined, joined
+  joined 5.6 min, deaths 0, divisions at 150s 72s 49s 54s
+  joined 2.7 min, deaths 0, divisions at 53s 28s 26s 35s
+  joined 2.9 min, deaths 0, divisions at 37s 63s 33s 33s
+  joined 3.2 min, deaths 0, divisions at 32s 55s 36s 43s
+  joined 3.2 min, deaths 0, divisions at 49s 42s 57s 34s
+
+sea: 5 runs, won 3, mean 16.1 min, deaths 5.2, ended: won, lost, lost, won, won
+
+bastion: 5 runs, won 0, mean 9.5 min, deaths 6.6, ended: lost, lost, lost, lost, lost
+
+angler: 5 runs, won 3, mean 12.5 min, deaths 7.4, ended: lost, lost, won, won, won
+
+inherit: 5 runs, won 2, mean 14.9 min, deaths 5.6, ended: lost, won, won, lost, lost
+
+sea | reached | grow s (median) | deaths/run | giant fights | killed | held out 40 s | fight s (median) | deaths in fight
+0 The Quiet Garden       | 20 | 29 | 0.10 | 0 | 0 | 0 | NaN | 0.00
+1 The Substrate War      | 20 | 69 | 0.85 | 20 | 13 | 6 | 33 | 0.42
+2 Chengjiang             | 19 | 79 | 1.32 | 17 | 12 | 5 | 25 | 0.24
+3 Sirius Passet          | 17 | 58 | 1.53 | 15 | 8 | 6 | 40 | 0.07
+4 Emu Bay                | 14 | 56 | 0.93 | 12 | 6 | 6 | 40 | 0.08
+5 The Burgess Shale      | 12 | 109 | 0.92 | 12 | 7 | 5 | 38 | 0.17
+6 Marble Canyon          | 12 | 96 | 0.75 | 11 | 5 | 5 | 40 | 0.10
+7 The Last Cambrian Sea  | 10 | 93 | 0.70 | 0 | 0 | 0 | NaN | 0.00
+8 Fezouata               | 9 | 91 | 0.11 | 9 | 5 | 4 | 35 | 0.11
+9 The Drowned Crater     | 9 | 105 | 0.78 | 8 | 5 | 3 | 31 | 0.13
+10 The Ice                | 8 | 60 | 0.75 | 0 | 0 | 0 | NaN | 0.00
+
+giant | fights | killed | held out | fight s (median) | health left when it gave up | mean distance in fights it outlasted
+Amplectobelua    | 8 | 4 | 4 | 40 | 0.4 0.92 0.5 0.27 | 613 761 854 843
+Anomalocaris daleyae | 7 | 2 | 5 | 40 | 0.63 0.27 0.31 0.22 0.44 | 772 777 814 695 732
+Anomalocaris     | 9 | 6 | 3 | 34 | 0.6 0.71 0.68 | 747 760 946
+Cameroceras      | 3 | 2 | 1 | 35 | 0.41 | 880
+Capinatator      | 7 | 5 | 2 | 33 | 0.22 0.97 | 655 761
+Cordaticaris     | 3 | 1 | 2 | 40 | 0.15 0.47 | 570 841
+Endoceras        | 6 | 3 | 3 | 40 | 0.26 0.37 0.5 | 847 682 715
+Falciscaris      | 1 | 0 | 1 | 40 | 0.87 | 1010
+Guanshancaris    | 1 | 1 | 0 | 22 | - | -
+Houcaris         | 13 | 11 | 2 | 25 | 0.28 0.45 | 787 787
+Hurdia           | 4 | 3 | 1 | 20 | 0.22 | 795
+Iowagnathus      | 2 | 1 | 1 | 40 | 0.39 | 684
+Kerygmachela     | 4 | 2 | 2 | 40 | 0.57 0.46 | 654 1042
+Megalograptus    | 2 | 1 | 1 | 42 | 0.17 | 1101
+Pambdelurion     | 5 | 4 | 1 | 38 | 0.32 | 763
+Paradoxides      | 1 | 0 | 1 | 40 | 1 | 2326
+Pentecopterus    | 3 | 3 | 0 | 9 | - | -
+Peytoia          | 2 | 0 | 2 | 40 | 0.61 1 | 630 953
+Redlichia rex    | 5 | 2 | 3 | 40 | 1 1 0.8 | 2272 2216 1305
+Timorebestia     | 12 | 8 | 4 | 35 | 0.62 0.61 0.38 0.54 | 905 918 747 710
+Titanokorys      | 3 | 2 | 1 | 20 | 0.67 | 864
+
+288 s

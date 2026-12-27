@@ -1,0 +1,12 @@
+npm test, Dec 27 2026, after the round 169 changes:
+1..391
+# tests 391
+# suites 0
+# pass 391
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60989.4864
+
+The run before it was 390/391: camb149 'the part taken grows on the body' (about 1 run in 4, also at 9ecc1c6e before this round): an eye taking the eyespot's place kept the count; the test now accepts a swap. Its first test also failed now and then: the moult's rival pair could leave three armour cards; sim.ts shedFor now keeps the third card from another group (500 moults, none bad).

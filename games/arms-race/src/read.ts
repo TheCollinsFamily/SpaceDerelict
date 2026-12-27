@@ -34,12 +34,12 @@ export function clipsFor(text: string): string[] {
  *  the map ..." was said in full at every one of the four divisions, and "The copy changed. Each division copies your genes ..." three times):
  *  the sentences of a card already said in this visit. A card read again (once) says its heading and only what is new on it. */
 const toldOnce = new Set<string>();
-export function readAloud(text: string, end?: () => void, once = false) {
+export function readAloud(text: string, end?: () => void, once = false, /** round 169: a story line: while waiting its turn it is not thrown out for a lesser one */ keep = false) {
   let t = text.replace(/[·•]/g, ',').replace(/\s+/g, ' ').trim(); if (!t) { end?.(); return; }
   if (once) { const ss = sentences(t); t = ss.filter((x, i) => i === 0 || !toldOnce.has(x)).join(' '); ss.forEach((x) => toldOnce.add(x)); }
   const now = performance.now(); if (t === last && now - lastAt < 8000 && !end) return; last = t; lastAt = now;
   readLog.push(t); if (readLog.length > 50) readLog.shift();
-  sayRead(clipsFor(t), end, t);
+  sayRead(clipsFor(t), end, t, keep);
 }
 /** Stops a reading now (an origin, a sea or an animal being told is left alone). */
 export function hushRead() { last = ''; if (/^read_/.test(narr.playing)) hushVoice(); }

@@ -113,11 +113,11 @@ export function say(name: string, again = 180) {
  *  other. Nothing cuts him off (Dec 23 2026): a new reading waits for the one before, as for a story (an origin, a sea, an animal, a body) is never cut off by one: the newest reading
  *  waits for it, and is dropped if the story ran on for more than six seconds after it was asked. `end` is called when it has all been
  *  said, cut off or dropped (the tablet's questions wait on it). */
-let chain = 0, waitRead: { names: string[]; at: number; end?: () => void; text?: string } | null = null;
+let chain = 0, waitRead: { names: string[]; at: number; end?: () => void; text?: string; keep?: boolean } | null = null;
 export const story = () => talking() && /^(origin|sea|beast|plan)_/.test(narr.playing);
-export function sayRead(names: string[], end?: () => void, text = '') {
+export function sayRead(names: string[], end?: () => void, text = '', keep = false) {
   if (muted() || vol.voice <= 0 || !names.length) { end?.(); return; }
-  /* Dec 23 2026: nothing cuts the narrator off, a reading included: the newest one waits for him to finish */ if (talking()) { if (waitRead) nlog('drop', waitRead.names[0], waitRead.text); waitRead?.end?.(); waitRead = { names, at: performance.now(), end, text }; nlog('wait', names[0], text); return; }
+  /* Dec 23 2026: nothing cuts the narrator off, a reading included: the newest one waits for him to finish */ if (talking()) { /* round 169 ("A colony of 5! Your line is ready ..." waited, and the next line threw it out): a kept line holds its place against a lesser one */ if (waitRead?.keep && !keep && performance.now() - waitRead.at < 6000) { nlog('drop', names[0], text); end?.(); return; } if (waitRead) nlog('drop', waitRead.names[0], waitRead.text); waitRead?.end?.(); waitRead = { names, at: performance.now(), end, text, keep }; nlog('wait', names[0], text); return; }
   hushVoice(); const my = ++chain; let i = 0; readText = text; nlog('start', names[0], text);
   const one = () => {
     if (my !== chain) { end?.(); return; } if (i >= names.length) { end?.(); return; }

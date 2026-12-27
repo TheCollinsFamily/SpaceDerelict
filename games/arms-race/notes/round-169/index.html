@@ -1,0 +1,586 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Round 169: played through, difficulty and narration</title><style>body{font:15px/1.5 Georgia,serif;background:#0d1a1e;color:#e8dcc0;max-width:1200px;margin:2em auto;padding:0 1em}pre{background:#08262c;padding:1em;overflow:auto;font:12px/1.45 Consolas,monospace;max-height:640px}h2{color:#ffe680}img{max-width:100%;border:1px solid #345}a{color:#9fd8ff}</style></head><body>
+<h1>Round 169: the whole game played, difficulty and narration</h1>
+<p>Full test run: 391/391 (<a href="fullrun.txt">fullrun.txt</a>).</p><p>Asked by the RFab Station stand-in (not Collins's words). Bots played in game time (tests/seas169.ts, node tools/tune.cjs seas169), and one campaign was played in the real page with the narrator on (browser muted: nothing was heard here; his log, audio.ts narr.log, says what he started, left waiting, dropped and cut). AI readers only; no person has judged.</p>
+<h2>Difficulty before: 25 runs on Fair (5 each of the cell, sea, bastion, angler, inherit)</h2><p><a href="difficulty-before.txt">difficulty-before.txt</a> · 288 s</p><pre>
+cell: 5 runs, won 5, mean 3.5 min, deaths 0.0, ended: joined, joined, joined, joined, joined
+  joined 5.6 min, deaths 0, divisions at 150s 72s 49s 54s
+  joined 2.7 min, deaths 0, divisions at 53s 28s 26s 35s
+  joined 2.9 min, deaths 0, divisions at 37s 63s 33s 33s
+  joined 3.2 min, deaths 0, divisions at 32s 55s 36s 43s
+  joined 3.2 min, deaths 0, divisions at 49s 42s 57s 34s
+
+sea: 5 runs, won 3, mean 16.1 min, deaths 5.2, ended: won, lost, lost, won, won
+
+bastion: 5 runs, won 0, mean 9.5 min, deaths 6.6, ended: lost, lost, lost, lost, lost
+
+angler: 5 runs, won 3, mean 12.5 min, deaths 7.4, ended: lost, lost, won, won, won
+
+inherit: 5 runs, won 2, mean 14.9 min, deaths 5.6, ended: lost, won, won, lost, lost
+
+sea | reached | grow s (median) | deaths/run | giant fights | killed | held out 40 s | fight s (median) | deaths in fight
+0 The Quiet Garden       | 20 | 29 | 0.10 | 0 | 0 | 0 | NaN | 0.00
+1 The Substrate War      | 20 | 69 | 0.85 | 20 | 13 | 6 | 33 | 0.42
+2 Chengjiang             | 19 | 79 | 1.32 | 17 | 12 | 5 | 25 | 0.24
+3 Sirius Passet          | 17 | 58 | 1.53 | 15 | 8 | 6 | 40 | 0.07
+4 Emu Bay                | 14 | 56 | 0.93 | 12 | 6 | 6 | 40 | 0.08
+5 The Burgess Shale      | 12 | 109 | 0.92 | 12 | 7 | 5 | 38 | 0.17
+6 Marble Canyon          | 12 | 96 | 0.75 | 11 | 5 | 5 | 40 | 0.10
+7 The Last Cambrian Sea  | 10 | 93 | 0.70 | 0 | 0 | 0 | NaN | 0.00
+8 Fezouata               | 9 | 91 | 0.11 | 9 | 5 | 4 | 35 | 0.11
+9 The Drowned Crater     | 9 | 105 | 0.78 | 8 | 5 | 3 | 31 | 0.13
+10 The Ice                | 8 | 60 | 0.75 | 0 | 0 | 0 | NaN | 0.00
+
+giant | fights | killed | held out | fight s (median) | health left when it gave up | mean distance in fights it outlasted
+Amplectobelua    | 8 | 4 | 4 | 40 | 0.4 0.92 0.5 0.27 | 613 761 854 843
+Anomalocaris daleyae | 7 | 2 | 5 | 40 | 0.63 0.27 0.31 0.22 0.44 | 772 777 814 695 732
+Anomalocaris     | 9 | 6 | 3 | 34 | 0.6 0.71 0.68 | 747 760 946
+Cameroceras      | 3 | 2 | 1 | 35 | 0.41 | 880
+Capinatator      | 7 | 5 | 2 | 33 | 0.22 0.97 | 655 761
+Cordaticaris     | 3 | 1 | 2 | 40 | 0.15 0.47 | 570 841
+Endoceras        | 6 | 3 | 3 | 40 | 0.26 0.37 0.5 | 847 682 715
+Falciscaris      | 1 | 0 | 1 | 40 | 0.87 | 1010
+Guanshancaris    | 1 | 1 | 0 | 22 | - | -
+Houcaris         | 13 | 11 | 2 | 25 | 0.28 0.45 | 787 787
+Hurdia           | 4 | 3 | 1 | 20 | 0.22 | 795
+Iowagnathus      | 2 | 1 | 1 | 40 | 0.39 | 684
+Kerygmachela     | 4 | 2 | 2 | 40 | 0.57 0.46 | 654 1042
+Megalograptus    | 2 | 1 | 1 | 42 | 0.17 | 1101
+Pambdelurion     | 5 | 4 | 1 | 38 | 0.32 | 763
+Paradoxides      | 1 | 0 | 1 | 40 | 1 | 2326
+Pentecopterus    | 3 | 3 | 0 | 9 | - | -
+Peytoia          | 2 | 0 | 2 | 40 | 0.61 1 | 630 953
+Redlichia rex    | 5 | 2 | 3 | 40 | 1 1 0.8 | 2272 2216 1305
+Timorebestia     | 12 | 8 | 4 | 35 | 0.62 0.61 0.38 0.54 | 905 918 747 710
+Titanokorys      | 3 | 2 | 1 | 20 | 0.67 | 864
+
+288 s
+</pre>
+<h2>Difficulty after: 40 runs on Fair (8 each)</h2><p><a href="difficulty-after.txt">difficulty-after.txt</a> · 362 s</p><pre>
+cell: 8 runs, won 8, mean 3.5 min, deaths 0.0, ended: joined, joined, joined, joined, joined, joined, joined, joined
+  joined 3.2 min, deaths 0, divisions at 40s 56s 47s 37s
+  joined 3.6 min, deaths 0, divisions at 46s 58s 39s 61s
+  joined 4.7 min, deaths 0, divisions at 60s 100s 66s 43s
+  joined 3.1 min, deaths 0, divisions at 46s 46s 35s 47s
+  joined 2.9 min, deaths 0, divisions at 52s 47s 28s 35s
+  joined 3.6 min, deaths 0, divisions at 73s 43s 38s 49s
+  joined 3.9 min, deaths 0, divisions at 86s 28s 52s 34s
+  joined 2.9 min, deaths 0, divisions at 48s 49s 43s 23s
+
+sea: 8 runs, won 1, mean 9.3 min, deaths 6.3, ended: lost, lost, lost, won, lost, lost, lost, lost
+
+bastion: 8 runs, won 2, mean 14.9 min, deaths 5.8, ended: won, lost, lost, won, lost, lost, lost, lost
+
+angler: 8 runs, won 3, mean 11.3 min, deaths 4.4, ended: won, lost, lost, lost, won, lost, lost, won
+
+inherit: 8 runs, won 5, mean 15.1 min, deaths 6.9, ended: lost, won, lost, won, won, lost, won, won
+
+sea | reached | grow s (median) | deaths/run | giant fights | killed | held out 40 s | fight s (median) | deaths in fight
+0 The Quiet Garden       | 32 | 30 | 0.00 | 0 | 0 | 0 | NaN | 0.00
+1 The Substrate War      | 32 | 61 | 0.81 | 32 | 28 | 4 | 31 | 0.31
+2 Chengjiang             | 32 | 62 | 1.63 | 32 | 25 | 5 | 34 | 0.60
+3 Sirius Passet          | 30 | 61 | 1.73 | 21 | 11 | 7 | 40 | 0.28
+4 Emu Bay                | 18 | 73 | 0.72 | 17 | 13 | 4 | 31 | 0.12
+5 The Burgess Shale      | 17 | 119 | 0.82 | 15 | 12 | 3 | 23 | 0.07
+6 Marble Canyon          | 15 | 100 | 0.80 | 12 | 11 | 1 | 20 | 0.08
+7 The Last Cambrian Sea  | 12 | 137 | 0.08 | 0 | 0 | 0 | NaN | 0.00
+8 Fezouata               | 12 | 128 | 0.33 | 12 | 8 | 4 | 38 | 0.17
+9 The Drowned Crater     | 12 | 88 | 0.50 | 12 | 7 | 5 | 40 | 0.25
+10 The Ice                | 12 | 64 | 0.50 | 0 | 0 | 0 | NaN | 0.00
+
+giant | fights | killed | held out | fight s (median) | health left when it gave up | mean distance in fights it outlasted
+Amplectobelua    | 19 | 15 | 4 | 33 | 0.28 0.41 0.1 0.05 | 641 606 570 600
+Anomalocaris daleyae | 7 | 6 | 1 | 29 | 0.41 | 563
+Anomalocaris     | 5 | 5 | 0 | 20 | - | -
+Cameroceras      | 8 | 4 | 4 | 41 | 0.09 0.16 0.01 0.56 | 526 483 598 538
+Capinatator      | 15 | 14 | 1 | 35 | 0.65 | 483
+Cordaticaris     | 2 | 2 | 0 | 27 | - | -
+Endoceras        | 6 | 4 | 2 | 23 | 0.12 0.33 | 501 633
+Falciscaris      | 2 | 2 | 0 | 38 | - | -
+Houcaris         | 19 | 17 | 2 | 34 | 0.08 0.28 | 516 542
+Hurdia           | 6 | 4 | 2 | 23 | 0.67 0.48 | 637 565
+Iowagnathus      | 3 | 0 | 3 | 42 | 0.29 0.54 0.66 | 527 621 527
+Kerygmachela     | 8 | 5 | 3 | 37 | 0.03 0.15 0.4 | 515 558 539
+Megalograptus    | 4 | 4 | 0 | 34 | - | -
+Pambdelurion     | 6 | 2 | 4 | 44 | 0.36 0.65 0.68 0.1 | 529 730 589 636
+Paradoxides      | 5 | 4 | 1 | 16 | 0.28 | 673
+Pentecopterus    | 1 | 1 | 0 | 6 | - | -
+Peytoia          | 6 | 6 | 0 | 24 | - | -
+Redlichia rex    | 6 | 4 | 2 | 41 | 0.45 0.44 | 582 599
+Timorebestia     | 17 | 14 | 3 | 22 | 0.44 0.95 0.33 | 605 626 550
+Titanokorys      | 3 | 2 | 1 | 43 | 0.52 | 603
+
+362 s
+</pre>
+<h2>Phone: the new-part card under the "Grow to divide" line</h2><p>Round 168 (before): <code>notes/round-168/shots/phone-05-cell-play-60s.jpg</code>. Now:</p><p>phone-newpart-1.jpg</p><img src="shots/phone-newpart-1.jpg"><p>phone-newpart-2.jpg</p><img src="shots/phone-newpart-2.jpg">
+<h2>Narration before: the cell, old build (two cell runs; the second came from pressing "Another cell run")</h2><p><a href="narration-before-cell.txt">narration-before-cell.txt</a> · 80 lines, 11.4 min of narration over 18.9 min; cut 0, dropped 19, repeats 25, silences over 60 s 2</p><pre>00:00 [cell 0      ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that.
+00:15 [cell 0      ] That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, the cell digests it.
+00:26 [cell 0      ] A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.
+00:37 [cell 0      ] A suctorian. As a young cell it swam; grown, it settles on a stalk and never moves again. Its tentacles are hollow, tipped with knobs that stick, and through them it sucks its prey dry.
+00:56 [cell 0      ] A sun cell. Its stiff rays are sticky, and they hold whatever touches them while the poison works.
+01:06 [cell 0      ] Now the Coleps are the smaller ones, and they scatter.
+01:11 [cell 1      ] The cell is splitting in two, and the hunter is right on it. Its mouth is very close.
+01:19 [cell 1      ] Something new inside you. The copy of your genes carries a change. Keep one: it stays for this whole run.
+01:30 [cell 1      ] Slime sacs. Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite. Swim out of it; they cannot.
+01:32 [cell 1      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen.
+01:47 [cell 1      ] Darts. You fire poison threads at what is ahead. Darts or spring threads, not both.
+01:55 [cell 1      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there.
+02:12 [cell 1      ] Two cells now, and the hunter turns to run. From behind, it is soft.
+02:21 [cell 1      ] The thing that hunted the cell is food now.
+02:26 [cell 1      ] Something enormous is coming.
+02:29 [cell 1      ] The cell divides: 1 of 4
+02:33 [cell 1      ] A bite tears one cell from the colony. She drifts loose, and there is only a moment to take her back.
+02:41 [cell 1      ]   (DROPPED, never said: Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.)
+02:42 [cell 1      ] Sun engine! Gas vesicles float you up into the light: your chloroplasts feed you twice as fast.
+02:50 [cell 1      ] A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.
+03:06 [cell 2      ]   (DROPPED, never said: The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these int)
+03:06 [cell 2      ]   (DROPPED, never said: A charged skin. Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its)
+03:07 [cell 2      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there. REPEAT (first at 01:55)
+03:26 [cell 2      ] The cell divides: 2 of 4
+03:31 [cell 2      ] A pack of Coleps, each in a barrel of hard plates. Too hard to bite, they nibble at the cell together, like a pack.
+03:57 [cell 2      ] Something big has noticed the cell.
+04:04 [cell 2      ] New cell to start as: the Armoured cell!
+04:38 [cell 3      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen. REPEAT (first at 01:32)
+04:52 [cell 3      ] Cilia. Beating hairs all round you: swim any way at once, slip round a hunter, sweep small food in. A whip or cilia, not both.
+05:05 [cell 3      ] The cell divides: 3 of 4
+05:08 [cell 3      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there. REPEAT (first at 01:55)
+05:24 [cell 3      ] Still water. Sunlit shallows, and nothing hunting near: few hunters here, and time to mend.
+05:29 [cell 3      ] The biggest hunter in this water is rising, right under the cell: a Stentor.
+05:37 [cell 3      ] The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down.
+05:51 [cell 3      ] It is dizzy, and its glowing foot lies open.
+05:56 [cell 3      ] Its crown is spinning, and the water is pulling toward its mouth.
+06:04 [cell 3      ] In through its mouth. Now it is digested from the inside.
+06:10 [cell 3      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen. REPEAT (first at 01:32)
+06:24 [cell 4      ]   (DROPPED, never said: A stronger charge. The stun lasts longer.)
+06:31 [cell 4      ] The cell is splitting, with the giant right on it. Its mouth is very close.
+06:39 [cell 4      ] The cell divides: 4 of 5
+06:41 [cell 4      ] It missed, and now its neck is stretched out, its head unguarded.
+06:47 [cell 4      ] A colony of 5! Your line is ready. Now go where your kind gather: one of them will call.
+07:09 [cell 4      ] The mat bulges. Something is coming up from underneath.
+07:15 [cell 4      ] A vampire amoeba, Vampyrella. It waits under the mat, and when a cell passes over it, it rises, clamps on, drills a hole and drinks it out. The cells that get away are the ones that thrash.
+07:17 [cell 4      ]   (DROPPED, never said: A pack of Didinia cuts you off, and a giant circles the stranger.)
+07:32 [cell 4      ]   (DROPPED, never said: Close enough. Stay by it while it decides, and keep the hunters off.)
+07:32 [cell 4      ] The tentacles have hold of the cell, and they are hauling it in. Only a hard struggle tears a cell free.
+07:54 [cell 4      ] One life left. One more bite would end the line.
+08:00 [cell 4      ] The membrane bursts. Far from here, a copy of this cell drifts on, with half of what it had.
+08:28 [cell 4      ] Caught from behind, the hunter is eaten. Its insides spill into the water, a feast for whatever gets there first.
+08:39 [cell 4      ] All that fat. Small bags appear to burn it, and to break down the poison burning makes: peroxisomes. At the next division, they can grow.
+09:24 [cell 4      ] In through its soft back end. The hunter thrashes to throw the cell out, and if it does, its mouth is right there.
+09:55 [cell 4      ] It has chosen you. Join it!
+09:58 [cell 4      ] Two cells, one: half of you, half of it.
+10:07 [cell 4      ] Cell run 1: done in 6:11. Plain cell, in Shallow water, 6:11. A colony of 5 cells. Slime sacs used 8 times Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite. Swim out of it; they cannot. What it became. A whip, level 2. An eyespot, level 2. A cell wall. Gas vesicles, level 2. Green lodgers. A squirt vacuole. A charged skin, level 2. Nucleus. Ribosomes. Mitochondria. Chloroplasts. What it opened. Plain cell, in Shallow water. 1 burst. Best in this water: 6:11 (a new best!). The way it went: Over the mat → Over the mat → Open water → Sunlit shallows → Where your kind gather. 37 microfossils left in the rock: 37 to spend in the Fossil record. Deeper water is open: Busy water. More hunters about, and their bites hurt half again as much. Three copies of your cell. Next to open: Swift cell. Make a swan cell miss 8 times: 5 of 8. Next wild organelle: Chalk plates. Finish a cell run in Busy water or deeper: 0 of 1. A bite tore a cell away, and she was brought back. The first chloroplast settled in at 1:26. Escaped the hunters by a hair 16 times. Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Take it on into the Cambrian, and this is what it becomes:. Slime sacs becomes slime glands, on your first animal. A cell wall becomes sclerite plate, on your first animal. Gas vesicles becomes chambered shell, on your first animal. A squirt vacuole becomes jet siphon, on your first animal. 5 cells together become 3 more body segments: more room for parts. An eyespot: your animal already has compound eye, so 30 DNA back. Green lodgers: it has no organ to become, so 30 DNA back. A charged skin: it has no organ to become, so 30 DNA back. A whip: your animal already has whip tail, so 30 DNA back. Into the Cambrian: The garden road. A wall and chloroplasts: a cell that lives on light. Your line grazes the light's green, or carries algae inside it. You bring 299 DNA with you.
+11:02 [cell 1      ]   (DROPPED, never said: Something new inside you. The copy of your genes carries a change. Keep one: it stays for this whole run.)
+11:02 [cell 1      ]   (DROPPED, never said: A coiling thread. A long thread uncoils from your front, catches the nearest small food and reels it in to you)
+11:03 [cell 1      ]   (DROPPED, never said: The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these int)
+11:04 [cell 1      ]   (DROPPED, never said: Darts. You fire poison threads at what is ahead. Darts or spring threads, not both.)
+11:04 [cell 1      ]   (DROPPED, never said: The cell divides: 1 of 4)
+11:11 [cell 1      ]   (DROPPED, never said: Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to )
+          ---- SILENCE 107 s ----
+11:53 [cell 1      ] Something enormous is coming. REPEAT (first at 02:26)
+11:56 [cell 1      ]   (DROPPED, never said: Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.)
+12:18 [cell 1      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen. REPEAT (first at 01:32)
+12:33 [cell 2      ] A charged skin. Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its bite still lands. Then it charges again. Spring threads, darts or a charged skin: one of the three.
+12:48 [cell 2      ]   (DROPPED, never said: The cell divides: 2 of 4)
+12:49 [cell 2      ]   (DROPPED, never said: Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to )
+12:50 [cell 2      ]   (DROPPED, never said: Still water. Open water, and nothing hunting near: few hunters here, and time to mend.)
+12:53 [cell 2      ] Sun engine! Gas vesicles float you up into the light: your chloroplasts feed you twice as fast. REPEAT (first at 02:42)
+13:01 [cell 2      ] Now the Coleps are the smaller ones, and they scatter. REPEAT (first at 01:06)
+13:11 [cell 2      ] A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster. REPEAT (first at 02:50)
+13:30 [cell 3      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen. REPEAT (first at 01:32)
+13:44 [cell 3      ]   (DROPPED, never said: A whip. One long beating flagellum: the fastest a cell can go, but it turns in wide arcs. A whip or cilia, not)
+13:45 [cell 3      ] The cell divides: 3 of 4 REPEAT (first at 05:05)
+13:47 [cell 3      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there. REPEAT (first at 01:55)
+14:03 [cell 3      ] The Stentor’s water. Sunlit shallows. The giant Stentor feeds here, and it rises for you from below, angry, before your next division.
+14:08 [cell 3      ] Something big has noticed the cell. REPEAT (first at 03:57)
+14:12 [cell 3      ] All that fat. Small bags appear to burn it, and to break down the poison burning makes: peroxisomes. At the next division, they can grow. REPEAT (first at 08:39)
+14:25 [cell 3      ] The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down. REPEAT (first at 05:37)
+14:39 [cell 3      ] Its crown is spinning, and the water is pulling toward its mouth. REPEAT (first at 05:56)
+14:45 [cell 4      ] It missed, and now its neck is stretched out, its head unguarded. REPEAT (first at 06:41)
+14:51 [cell 4      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen. REPEAT (first at 01:32)
+15:05 [cell 4      ] Green lodgers. Green algae live inside you and feed you in the light: a little food all the time, much more in a pool of sunlight, none in the dark. They keep a share: what you swallow counts 15% less. Sun cells carry them, in the sunlit shallows.
+15:21 [cell 4      ]   (DROPPED, never said: The cell divides: 4 of 5)
+15:30 [cell 4      ]   (DROPPED, never said: A colony of 5! Your line is ready. Now go where your kind gather: one of them will call.)
+15:45 [cell 4      ] The tentacles have hold of the cell, and they are hauling it in. Only a hard struggle tears a cell free. REPEAT (first at 07:32)
+15:55 [cell 4      ] Holed, the cell is flooding with water. A star of little canals gathers it and squirts it out again: a contractile vacuole. At the next division, it can grow.
+16:09 [cell 4      ] One life left. One more bite would end the line. REPEAT (first at 07:54)
+16:15 [cell 4      ] The membrane bursts. Far from here, a copy of this cell drifts on, with half of what it had. REPEAT (first at 08:00)
+16:24 [cell 4      ] Small food everywhere here: a chance to grow back fast.
+16:32 [cell 4      ] The mat bulges. Something is coming up from underneath. REPEAT (first at 07:09)
+16:54 [cell 4      ] A pack of Didinia cuts you off, and a giant circles the stranger.
+17:00 [cell 4      ] Close enough. Stay by it while it decides, and keep the hunters off.
+17:06 [cell 4      ] Caught from behind, the hunter is eaten. Its insides spill into the water, a feast for whatever gets there first. REPEAT (first at 08:28)
+17:21 [cell 4      ] A bite to the head: a big mouthful.
+          ---- SILENCE 81 s ----
+18:46 [cell 4      ] It has chosen you. Join it! REPEAT (first at 09:55)
+18:49 [cell 4      ] Two cells, one: half of you, half of it. REPEAT (first at 09:58)
+18:57 [cell 4      ] Cell run 2: done in 5:52. Plain cell, in Shallow water, 5:52. A colony of 5 cells. A coiling thread used 107 times A long thread uncoils from your front, catches the nearest small food and reels it in to you; every bit it lands mends you a little. A hunter that comes close is lashed and tied: held off at the thread’s length and dragged after you, it cannot reach you for three seconds, and then it is flung away. It holds two at once. What it became. A whip, level 2. An eyespot, level 3. Darts. A cell wall. Gas vesicles. Green lodgers. A squirt vacuole. Heat-shock proteins. Nucleus. Ribosomes. Mitochondria. Chloroplasts. What it opened. Plain cell, in Shallow water. 1 burst. Best in this water: 5:52 (a new best!). The way it went: Over the mat → Open water → Open water → Sunlit shallows → Where your kind gather. 35 microfossils left in the rock: 72 to spend in the Fossil record. Next to open: Quick cell. Finish 3 cell runs: 2 of 3. Next wild organelle: Chalk plates. Finish a cell run in Busy water or deeper: 0 of 1. The first chloroplast settled in at 0:51. Escaped the hunters by a hair 2 times. The line fused at 5 cells. Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Take it on into the Cambrian, and this is what it becomes:. A coiling thread becomes tentacles, on your first animal. Darts becomes stinging cells, on your first animal. A cell wall becomes sclerite plate, on your first animal. Gas vesicles becomes chambered shell, on your first animal. A squirt vacuole becomes jet siphon, on your first animal. 5 cells together become 3 more body segments: more room for parts. A whip: your animal already has whip tail, so 30 DNA back. An eyespot: your animal already has compound eye, so 30 DNA back. Heat-shock proteins: it has no organ to become, so 30 DNA back. Green lodgers: it has no organ to become, so 30 DNA back. Into the Cambrian: The garden road. A wall and chloroplasts: a cell that lives on light. Your line grazes the light's green, or carries algae inside it. You bring 299 DNA with you.
+
+80 lines, 11.4 min of narration over 18.9 min; cut 0, dropped 19, repeats 25, silences over 60 s 2
+</pre>
+<h2>Narration before the sea fixes: cell (fixed) and the first seas</h2><p><a href="narration-before-seas.txt">narration-before-seas.txt</a> · 67 lines, 12.0 min of narration over 21.3 min; cut 1, dropped 16, repeats 4, silences over 60 s 2</p><pre>00:00 [cell 0      ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that.  &lt;&lt;CUT after 1.1 s>>
+00:01 [cell 0      ] A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.
+00:13 [cell 0      ] Something big is coming up from below: a Didinium.
+00:21 [cell 0      ] A sun cell. Its stiff rays are sticky, and they hold whatever touches them while the poison works.
+00:30 [cell 0      ] Now the Coleps are the smaller ones, and they scatter.
+00:35 [cell 0      ] That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, the cell digests it.
+00:46 [cell 0      ] A suctorian. As a young cell it swam; grown, it settles on a stalk and never moves again. Its tentacles are hollow, tipped with knobs that stick, and through them it sucks its prey dry.
+01:02 [cell 1      ]   (DROPPED, never said: Something new inside you. The copy of your genes carries a change. Keep one: it stays for this whole run.)
+01:02 [cell 1      ]   (DROPPED, never said: Light bags. Dash and you flash blue: every hunter near you is blinded for three seconds. Then they fill again.)
+01:03 [cell 1      ]   (DROPPED, never said: The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these int)
+01:04 [cell 1      ]   (DROPPED, never said: A charged skin. Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its)
+01:04 [cell 1      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there.
+01:16 [cell 1      ]   (DROPPED, never said: Hunting water. Open water, thick with hunters: half again as many as anywhere. What drew them is here too.)
+01:20 [cell 1      ] The cell divides: 1 of 4
+01:22 [cell 1      ] The cell is splitting in two, and the hunter is right on it. Its mouth is very close.
+01:30 [cell 1      ] Two cells now, and the hunter turns to run. From behind, it is soft.
+01:37 [cell 1      ] Something big has noticed the cell.
+01:41 [cell 1      ] Something enormous is coming.
+02:39 [cell 2      ] The copy changed.
+02:41 [cell 2      ] Heat-shock proteins. Proteins that hold their shape in hot water: a seep no longer burns you and feeds you half again as fast. Tuned to heat, you are stiff in cool water: away from a seep you swim 8% slower. Purple bacteria carry them, thick at a warm seep.
+02:57 [cell 2      ]   (DROPPED, never said: The cell divides: 2 of 4)
+02:57 [cell 2      ]   (DROPPED, never said: Where now?.)
+03:07 [cell 2      ]   (DROPPED, never said: Hunting water. Sunlit shallows, thick with hunters: half again as many as anywhere.)
+03:09 [cell 2      ] Two swan cells are coming up, one on each side.
+03:17 [cell 2      ] New cell to start as: the Armoured cell!
+03:20 [cell 2      ] A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.
+03:37 [cell 2      ] Too full to eat. The cell begins to stack flat sacs of membrane to pack and ship what it makes: a Golgi body. At the next division, it can grow.
+03:47 [cell 3      ]   (DROPPED, never said: The copy changed.)
+03:50 [cell 3      ] A feeding veil. Cling to a cell far bigger than you, throw a veil over it and pour in digestive juice. Hold on while it breaks down: a huge meal. Swim away to let go. A mouth, sticky rays or a feeding veil: one of the three.
+04:06 [cell 3      ]   (DROPPED, never said: Where now?.)
+04:13 [cell 3      ]   (DROPPED, never said: Hunting water. Over the mat, thick with hunters: half again as many as anywhere.)
+04:14 [cell 3      ] The cell divides: 3 of 4
+04:16 [cell 3      ] The thing that hunted the cell is food now.
+04:24 [cell 3      ] The biggest hunter in this water is rising, right under the cell: a Stentor.
+04:32 [cell 3      ] The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down.
+04:46 [cell 3      ] Its crown is spinning, and the water is pulling toward its mouth.
+04:54 [cell 4      ] The copy changed. REPEAT (first at 02:39)
+04:56 [cell 4      ] Sticky rays. Long stiff rays all round you: food that touches one sticks and is drawn in, and a hunter that swims into them is slowed in the glue. They drag: you swim a little slower. A mouth, sticky rays or a feeding veil: one of the three.
+05:10 [cell 4      ]   (DROPPED, never said: The cell divides: 4 of 5)
+05:20 [cell 4      ]   (DROPPED, never said: A colony of 5! Your line is ready. Now go where your kind gather: one of them will call.)
+05:21 [cell 4      ] It is dizzy, and its glowing foot lies open.
+05:26 [cell 4      ] A pack of Didinia cuts you off, and a giant circles the stranger.
+05:32 [cell 4      ] Close enough. Stay by it while it decides, and keep the hunters off.
+05:39 [cell 4      ] Hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum. It mends, and it breaks down poisons. At the next division, it can grow.
+05:55 [cell 4      ] The genes for cilia are in the cell now. At the next division, the whip could give way to them.
+06:15 [cell 4      ] Half won over. The stranger circles closer, tasting the water around the cell.
+06:32 [cell 4      ] It has chosen you. Join it!
+06:35 [cell 4      ] Two cells, one: half of you, half of it.
+06:43 [cell 4      ] Cell run 1: done in 4:29. Plain cell, in Shallow water, 4:29. A colony of 5 cells. What it became. What it opened. Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Take it on into the Cambrian, and this is what it becomes:. Into the Cambrian: The hunter road. You bring 298 DNA with you.
+06:59 [sea 1       ]   (DROPPED, never said: Protohertzina. Eats meat Arrow worm. No wall: a soft cell that can stretch, swallow and change its shape. A gl)
+07:21 [sea 2       ]   (DROPPED, never said: Your cell comes up into the Cambrian. Cold light. Grasping arms. Decoy lure. Chambered shell. Heat-hardy. Many)
+07:21 [sea 2       ] The Phosphate Shallows of China, 535 million years ago. Warm water over phosphate mud, which turns what dies here into stone so finely that tiny embryos survive. Swarms of small animals, and few hunters.
+07:52 [sea 2       ] Saccorhytus. A tiny bag with a mouth, one millimetre long. It was once called our oldest ancestor, but better scans moved it to the animals that shed their skin, like insects.
+08:07 [sea 2       ] Attenborites. A wrinkled bag the size of a raisin, named after David Attenborough. It may have drifted in open water, when almost nothing else did.
+08:20 [sea 2       ] Latouchella. A curled cap a few millimetres across, from the first crowd of small shells. Probably a mollusc.
+08:31 [sea 2       ] Uncus. A little worm bent like a fish hook, described in 2024. It may be the oldest of the animals that grow by shedding their skin, like insects do today.
+08:45 [sea 2       ] Aldanella. A coiled shell the size of a pinhead, from the first wave of tiny shelled animals.
+08:55 [sea 2       ] Maotianoascus. A comb jelly with eight plump lobes. Comb jellies are the largest animals that swim by beating tiny hairs, then and now.
+09:38 [sea 2       ] Kunmingella. A double shell the size of a lentil. Some still carry their eggs on their back legs.
+10:00 [sea 2 fight ] Bradgatia. A lettuce of fronds from water too deep for light. It was not a plant: there was no light down there for a plant to use.
+10:12 [sea 2 fight ] Funisia. Ropes of tubes growing in crowds, all of the same age and size. It may be the earliest sign of animals spawning together, as corals do.
+10:32 [sea 2 fight ] Charnia. It looks like a fern, but it lived in deep water where no light reached. A schoolgirl found the first one, and was told there were no fossils in rocks that old.
+11:22 [sea 3       ] Qingjiang, in China. The same age as Chengjiang, but farther out to sea and a little deeper, with almost none of the same animals. This is the kingdom of jellies: drifting, stinging, in thick plankton.
+11:40 [sea 3       ]   (DROPPED, never said: Halkieria. A slug in chain mail, covered in about two thousand little armour plates, with a small shell at eac)
+11:40 [sea 3       ] Phragmochaeta. One of the oldest known bristle worms, already wearing a coat of bristles, and walking on them too.
+          ---- SILENCE 84 s ----
+13:13 [sea 3       ] Haikouichthys. A fish the length of a paperclip, with gills, eyes, and a skull of soft cartilage. It sits close to the line that leads to you.
+13:35 [sea 3       ] Isoxys. A little swimmer in a folded shell with a spike at each end, and huge eyes. It lived in almost every Cambrian ocean.
+13:48 [sea 3       ] Protohertzina. We know it from its grasping hooks, shaped like those of living arrow worms. One of the first hunters of the open water.
+14:00 [sea 3       ] Nectocaris. It has been called the first squid, and a relative of arrow worms. Scientists still argue, mostly about the funnel under its head.
+14:13 [sea 3       ] Maotianshania. A hooked mud worm found by the thousand, named after Maotian Hill, where the Chengjiang fossils were found.
+14:24 [sea 3       ] Xianguangia. It was filed as a sea anemone, until someone looked hard at its combs. Now it is thought to be a comb jelly that had not yet let go of the floor.
+14:55 [sea 3       ] Waptia. It carried its eggs under its shell: one of the oldest known cases of a parent caring for its young.
+15:05 [sea 3 fight ] Timorebestia, the terror beast. A swimming arrow worm as long as your forearm, with swimming arthropods still in its gut.
+          ---- SILENCE 69 s ----
+16:25 [sea 1       ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that. REPEAT (first at 00:00)
+17:14 [sea 2       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing.
+17:34 [sea 2       ] Ikaria. The size of a grain of rice, with a front and a back. It may be the oldest animal we know that is built like you.
+18:36 [sea 2       ] Tribrachidium. A little disc with three curled arms. No animal alive today is built in threes like this.
+18:46 [sea 2       ] Cambropachycope. One and a half millimetres long, and mostly one big compound eye.
+18:55 [sea 2       ] Chancelloria. A bag covered in star-shaped spines. Too simple for an animal with organs, too well armed for a sponge. Nobody is sure what it was.
+19:08 [sea 2       ] Skara. A crustacean as small as a grain of sand, kept in three dimensions down to its hairs.
+19:45 [sea 1       ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that. REPEAT (first at 00:00)
+20:51 [sea 2       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing. REPEAT (first at 17:14)
+21:11 [sea 2       ] Bredocaris. An adult less than a millimetre long that kept the look of a larva, preserved down to its hairs.
+
+67 lines, 12.0 min of narration over 21.3 min; cut 1, dropped 16, repeats 4, silences over 60 s 2
+</pre>
+<h2>Narration mid-way: Gentle, before the quiet-water lines (the line died in Chengjiang and started again)</h2><p><a href="narration-mid-gentle.txt">narration-mid-gentle.txt</a> · 90 lines, 15.8 min of narration over 42.4 min; cut 1, dropped 11, repeats 16, silences over 60 s 8</p><pre>00:00 [sea 1       ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that.  &lt;&lt;CUT after 0.8 s>>
+00:01 [sea 1       ] A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.
+00:11 [cell 0      ] A pack of Coleps, each in a barrel of hard plates. Too hard to bite, they nibble at the cell together, like a pack.
+00:23 [cell 0      ] A sun cell. Its stiff rays are sticky, and they hold whatever touches them while the poison works.
+00:32 [cell 0      ] A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.
+00:44 [cell 0      ] That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, the cell digests it.
+00:55 [cell 0      ] A suctorian. As a young cell it swam; grown, it settles on a stalk and never moves again. Its tentacles are hollow, tipped with knobs that stick, and through them it sucks its prey dry.
+01:13 [cell 0      ] A swan cell, Lacrymaria. Its neck stretches out to many times its body's length, and the head at the end of it grabs whatever it touches. Its head glows red before it strikes, and it strikes in a straight line.
+01:28 [cell 1      ]   (DROPPED, never said: Something new inside you. The copy of your genes carries a change. Keep one: it stays for this whole run.)
+01:29 [cell 1      ]   (DROPPED, never said: Slime sacs. Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and can)
+01:30 [cell 1      ]   (DROPPED, never said: The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these int)
+01:31 [cell 1      ]   (DROPPED, never said: A charged skin. Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its)
+01:31 [cell 1      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there.
+01:47 [cell 1      ] The cell is splitting in two, and the hunter is right on it. Its mouth is very close.
+01:54 [cell 1      ] Two cells now, and the hunter turns to run. From behind, it is soft.
+02:01 [cell 1      ]   (DROPPED, never said: The cell divides: 1 of 4)
+02:09 [cell 1      ] Something enormous is coming.
+02:13 [cell 1      ] A bite tears one cell from the colony. She drifts loose, and there is only a moment to take her back.
+02:23 [cell 1      ] Hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum. It mends, and it breaks down poisons. At the next division, it can grow.
+02:39 [cell 1      ] Something big is rising behind the cell: a Dileptus.
+02:44 [cell 2      ] The copy changed.
+02:46 [cell 2      ] Darts. You fire poison threads at what is ahead. Darts or spring threads, not both.
+02:55 [cell 2      ] Where now?.
+02:56 [cell 2      ] Still water. A crowded bloom, and nothing hunting near: few hunters here, and time to mend.
+03:10 [cell 2      ] Too full to eat. The cell begins to stack flat sacs of membrane to pack and ship what it makes: a Golgi body. At the next division, it can grow.
+03:22 [cell 2      ]   (DROPPED, never said: A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns )
+03:23 [cell 2      ] The cell divides: 2 of 4
+03:31 [cell 2      ] Something big has noticed the cell.
+03:37 [cell 3      ] The copy changed. REPEAT (first at 02:44)
+03:39 [cell 3      ] A stronger charge. The stun lasts longer.
+03:44 [cell 3      ] Where now?. REPEAT (first at 02:55)
+03:46 [cell 3      ] Still water. Sunlit shallows, and nothing hunting near: few hunters here, and time to mend.
+03:52 [cell 3      ] The biggest hunter in this water is rising, right under the cell: a Stentor.
+04:00 [cell 3      ] All that fat. Small bags appear to burn it, and to break down the poison burning makes: peroxisomes. At the next division, they can grow.
+04:13 [cell 4      ]   (DROPPED, never said: The copy changed.)
+04:14 [cell 4      ] A quick recharge. The charge comes back in half the time.
+04:21 [cell 4      ] The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down.
+04:30 [cell 4      ] Two cells now, against the giant, and from behind it is soft.
+04:36 [cell 4      ]   (DROPPED, never said: The cell divides: 4 of 5)
+04:36 [cell 4      ] A colony of 4! Your line is ready. Now go where your kind gather: one of them will call.
+04:45 [cell 4      ] A vampire amoeba, Vampyrella. It waits under the mat, and when a cell passes over it, it rises, clamps on, drills a hole and drinks it out. The cells that get away are the ones that thrash.
+05:02 [cell 4      ] A pack of Didinia cuts you off, and a giant circles the stranger.
+05:09 [cell 4      ] Close enough. Stay by it while it decides, and keep the hunters off.
+05:41 [cell 4      ] Half won over. The stranger circles closer, tasting the water around the cell.
+06:03 [cell 4      ] It has chosen you. Join it!
+06:07 [cell 4      ] A spiral bacterium clings on, wriggling at the cell's edge.
+06:12 [cell 4      ] Two cells, one: half of you, half of it.
+06:19 [cell 4      ] Cell run 1: done in 3:36. Plain cell, in Shallow water, 3:36. A colony of 4 cells. What it became. What it opened. Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Take it on into the Cambrian, and this is what it becomes:. Into the Cambrian: The hunter road. You bring 339 DNA with you.
+06:36 [sea 1       ]   (DROPPED, never said: Protohertzina. Eats meat Arrow worm. No wall: a soft cell that can stretch, swallow and change its shape. A gl)
+06:54 [sea 1       ]   (DROPPED, never said: Saccorhytus. A tiny bag with a mouth, one millimetre long. It was once called our oldest ancestor, but better )
+06:59 [sea 1       ] Attenborites. A wrinkled bag the size of a raisin, named after David Attenborough. It may have drifted in open water, when almost nothing else did.
+07:41 [sea 2       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing.
+08:18 [sea 2       ] Bredocaris. An adult less than a millimetre long that kept the look of a larva, preserved down to its hairs.
+08:38 [sea 2       ] Cambropachycope. One and a half millimetres long, and mostly one big compound eye.
+09:08 [sea 2       ] Agnostus. A tiny, blind trilobite with only two body segments, that could fold shut like a locket. Some scientists doubt it was a true trilobite at all.
+09:35 [sea 2       ] Skara. A crustacean as small as a grain of sand, kept in three dimensions down to its hairs.
+          ---- SILENCE 119 s ----
+11:43 [sea 2       ] Timorebestia, the terror beast. A swimming arrow worm as long as your forearm, with swimming arthropods still in its gut.
+12:27 [sea 3       ] The giant gives up, and turns away into the dark. You are still alive, and that is enough.
+12:29 [sea 3       ]   (DROPPED, never said: Qingjiang, in China. The same age as Chengjiang, but farther out to sea and a little deeper, with almost none )
+12:35 [sea 3       ] Protohertzina. We know it from its grasping hooks, shaped like those of living arrow worms. One of the first hunters of the open water.
+12:47 [sea 3       ] Eccentrotheca. A tube built from rings of mineral, stacked unevenly. An early relative of the lamp shells.
+12:57 [sea 3       ] Chancelloria. A bag covered in star-shaped spines. Too simple for an animal with organs, too well armed for a sponge. Nobody is sure what it was.
+13:10 [sea 3       ] Archaeocyathus. A sponge with a stony cup, one of the builders of the first animal reefs. Within about fifteen million years, nearly all of them were gone.
+14:04 [sea 3       ] Haikouichthys. A fish the length of a paperclip, with gills, eyes, and a skull of soft cartilage. It sits close to the line that leads to you.
+14:19 [sea 3       ] Nectocaris. It has been called the first squid, and a relative of arrow worms. Scientists still argue, mostly about the funnel under its head.
+14:36 [sea 3       ] Isoxys. A little swimmer in a folded shell with a spike at each end, and huge eyes. It lived in almost every Cambrian ocean.
+15:01 [sea 3       ] Haplophrentis, a hyolith. An ice cream cone with a lid, and two curved stilts to hold it off the mud. It took about 175 years to work out what it was related to.
+15:24 [sea 3       ] Choia. A sponge shaped like a sunburst, propped up off the mud on its own glassy needles.
+15:33 [sea 3       ] Anabarites. Little three-sided tubes from the very start of the Cambrian. Probably a distant relative of the jellyfish.
+15:51 [sea 3       ] Vauxia. A branching sponge, with a skeleton made of a tough material a bit like the shell of an insect.
+16:01 [sea 3       ] Xianguangia. It was filed as a sea anemone, until someone looked hard at its combs. Now it is thought to be a comb jelly that had not yet let go of the floor.
+16:31 [sea 1       ] The White Sea, in what is now Arctic Russia, 555 million years ago. Flat animals lie on the slime and dissolve it beneath them. Nobody has thought of eating anybody yet.
+17:42 [sea 1       ] The Phosphate Shallows of China, 535 million years ago. Warm water over phosphate mud, which turns what dies here into stone so finely that tiny embryos survive. Swarms of small animals, and few hunters.
+18:15 [sea 2       ] Kimberella. It scraped the slime with its mouth and left fan-shaped scratches behind. It may be an early relative of snails and clams.
+18:40 [sea 2       ] Kunmingella. A double shell the size of a lentil. Some still carry their eggs on their back legs.
+19:13 [sea 2       ] Maotianoascus. A comb jelly with eight plump lobes. Comb jellies are the largest animals that swim by beating tiny hairs, then and now.
+          ---- SILENCE 93 s ----
+20:59 [sea 2 fight ] Capinatator. An arrow worm with about fifty grasping spines around its head. Its living relatives are smaller, and make do with fewer.
+21:10 [sea 1       ] The White Sea, in what is now Arctic Russia, 555 million years ago. Flat animals lie on the slime and dissolve it beneath them. Nobody has thought of eating anybody yet. REPEAT (first at 16:31)
+22:03 [sea 2       ] The Phosphate Shallows of China, 535 million years ago. Warm water over phosphate mud, which turns what dies here into stone so finely that tiny embryos survive. Swarms of small animals, and few hunters. REPEAT (first at 17:42)
+22:24 [sea 2       ] Aldanella. A coiled shell the size of a pinhead, from the first wave of tiny shelled animals.
+          ---- SILENCE 102 s ----
+24:15 [sea 2 fight ] Timorebestia, the terror beast. A swimming arrow worm as long as your forearm, with swimming arthropods still in its gut. REPEAT (first at 11:43)
+24:58 [sea 2 fight ] The White Sea, in what is now Arctic Russia, 555 million years ago. Flat animals lie on the slime and dissolve it beneath them. Nobody has thought of eating anybody yet. REPEAT (first at 16:31)
+25:46 [sea 1       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing. REPEAT (first at 07:41)
+26:28 [sea 2       ] Youti. A larva no bigger than a poppy seed, with its brain, gut and blood vessels still inside. Scientists scanned it, instead of cutting it open.
+          ---- SILENCE 94 s ----
+28:14 [sea 2       ] Amiskwia. It was called an arrow worm, then a ribbon worm, then nothing in particular. In 2019, jaws were found inside its head.
+28:32 [sea 2       ] Timorebestia, the terror beast. A swimming arrow worm as long as your forearm, with swimming arthropods still in its gut. REPEAT (first at 11:43)
+29:16 [sea 2 fight ] The giant gives up, and turns away into the dark. You are still alive, and that is enough. REPEAT (first at 12:27)
+29:25 [sea 3       ] Chengjiang, in southern China, 518 million years ago. Animals now have eyes, shells, armour and grasping claws, and here swim some of the first fish. Everyone is armed now.
+          ---- SILENCE 76 s ----
+30:58 [sea 3       ] Jianfengia. A thin swimmer with many pairs of legs, and one pair of clawed arms held out in front.
+31:08 [sea 3       ] Myllokunmingia, the other contender for the oldest fish. No jaws, no bones and no teeth, but a fish all the same.
+          ---- SILENCE 100 s ----
+32:59 [sea 3       ] Yunnanozoon. It has been called a worm, a chordate and an early backboned animal. Scientists still argue, mostly about its gill bars.
+          ---- SILENCE 153 s ----
+35:45 [sea 3 fight ] Amplectobelua, the embracing beast. One spine on each arm is so long that the arm closes on it like pliers.
+36:03 [sea 3 fight ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that. REPEAT (first at 00:00)
+37:06 [sea 2       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing. REPEAT (first at 07:41)
+          ---- SILENCE 85 s ----
+38:50 [sea 2 fight ] Timorebestia, the terror beast. A swimming arrow worm as long as your forearm, with swimming arthropods still in its gut. REPEAT (first at 11:43)
+39:36 [sea 2 fight ] The giant gives up, and turns away into the dark. You are still alive, and that is enough. REPEAT (first at 12:27)
+39:44 [sea 3       ] Chengjiang, in southern China, 518 million years ago. Animals now have eyes, shells, armour and grasping claws, and here swim some of the first fish. Everyone is armed now. REPEAT (first at 29:25)
+40:43 [sea 3       ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that. REPEAT (first at 00:00)
+41:37 [sea 2       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing. REPEAT (first at 07:41)
+41:56 [sea 2       ] Ikaria. The size of a grain of rice, with a front and a back. It may be the oldest animal we know that is built like you.
+42:08 [sea 2       ] Uncus. A little worm bent like a fish hook, described in 2024. It may be the oldest of the animals that grow by shedding their skin, like insects do today.
+
+90 lines, 15.8 min of narration over 42.4 min; cut 1, dropped 11, repeats 16, silences over 60 s 8
+</pre>
+<h2>Narration after: one campaign on Gentle, 30 minutes from the cell (the line died twice in the third sea and the game began it again)</h2><p><a href="narration-after.txt">narration-after.txt</a> · 97 lines, 15.9 min of narration over 29.7 min; cut 0, dropped 6, repeats 8, silences over 60 s 1</p><pre>00:00 [sea 1       ] A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.
+00:10 [cell 0      ] A purple bacterium, swallowed but never digested, lives on inside the cell: its first mitochondrion. It burns food with oxygen, and from now on the cell swims faster.
+00:27 [cell 0      ] That blue-green bacterium could have stayed as a chloroplast, but only in a cell with a wall. Without one, the cell digests it.
+00:50 [cell 1      ] Something new inside you. The copy of your genes carries a change. Keep one: it stays for this whole run.
+01:01 [cell 1      ] Slime sacs. Dash and a cloud of slime bursts out round you: anything caught in it is slowed to a crawl and cannot bite. Swim out of it; they cannot.
+01:04 [cell 1      ] The copy changed. Each division copies your genes, and the copy is never quite the same. Take one of these into this line: you fit it on the next screen.
+01:18 [cell 1      ] Cilia. Beating hairs all round you: swim any way at once, slip round a hunter, sweep small food in. A whip or cilia, not both.
+01:31 [cell 1      ] The cell divides: 1 of 4
+01:34 [cell 1      ] Where now?. You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there.
+01:51 [cell 1      ] The tentacles have hold of the cell, and they are hauling it in. Only a hard struggle tears a cell free.
+02:03 [cell 1      ] Something big has noticed the cell.
+02:10 [cell 1      ] A current is carrying you, and everything else in the water.
+02:15 [cell 1      ] Hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum. It mends, and it breaks down poisons. At the next division, it can grow.
+02:31 [cell 1      ] Torn free. The sun cell pulls its rays in, and for a moment it is soft.
+02:39 [cell 1      ] Something enormous is coming.
+02:42 [cell 1      ] The cell is splitting in two, and the hunter is right on it. Its mouth is very close.
+02:50 [cell 1      ] One life left. One more bite would end the line.
+02:57 [cell 1      ] The membrane bursts. Far from here, a copy of this cell drifts on, with half of what it had.
+03:19 [cell 1      ] Now the Coleps are the smaller ones, and they scatter.
+03:27 [cell 1      ] New cell to start as: the Armoured cell!
+03:34 [cell 1      ] In through its mouth. Now it is digested from the inside.
+03:41 [cell 1      ] In through its soft back end. The hunter thrashes to throw the cell out, and if it does, its mouth is right there.
+03:55 [cell 2      ] The copy changed.
+03:58 [cell 2      ] Spring threads. When something bites you, a hundred threads shoot out: the bite is stopped, and the biter is shoved off, stunned. Get round behind it! Then they reload. Spring threads or darts, not both.
+04:14 [cell 2      ]   (DROPPED, never said: The cell divides: 2 of 4)
+04:14 [cell 2      ]   (DROPPED, never said: Where now?.)
+04:19 [cell 2      ] Still water. Open water, and nothing hunting near: few hunters here, and time to mend.
+04:23 [cell 2      ] The new daughter carries a scar, from the one that was taken.
+04:42 [cell 2      ] Against the odds, the bacterium lives on inside the cell: the first chloroplast. From now on, light is food.
+05:03 [cell 3      ] The copy changed. REPEAT (first at 03:55)
+05:06 [cell 3      ] Tasting both sides. The arrows show how far away each one is.
+05:12 [cell 3      ] The cell divides: 3 of 4
+05:15 [cell 3      ] Where now?.
+05:16 [cell 3      ] The Stentor’s water. Open water. The giant Stentor feeds here, and it rises for you from below, angry, before your next division.
+05:18 [cell 3      ] Sun engine! Gas vesicles float you up into the light: your chloroplasts feed you twice as fast.
+05:50 [cell 3      ] A dead animal from the world above has sunk to the mat. Everything is coming to eat it, and the hunters with them.
+06:00 [cell 3      ] The giant Stentor. It draws the water into its mouth, and everything in the water with it. Its one weak spot is the glowing foot that holds it down.
+06:14 [cell 3      ] Its crown is spinning, and the water is pulling toward its mouth.
+06:20 [cell 3      ] It is dizzy, and its glowing foot lies open.
+06:28 [cell 4      ] The copy changed. REPEAT (first at 03:55)
+06:31 [cell 4      ] A feeding veil. Cling to a cell far bigger than you, throw a veil over it and pour in digestive juice. Hold on while it breaks down: a huge meal. Swim away to let go. A mouth, sticky rays or a feeding veil: one of the three.
+06:46 [cell 4      ]   (DROPPED, never said: The cell divides: 4 of 5)
+06:55 [cell 4      ]   (DROPPED, never said: A colony of 5! Your line is ready. Now go where your kind gather: one of them will call.)
+06:58 [cell 4      ] It missed, and now its neck is stretched out, its head unguarded.
+07:04 [cell 4      ] Too full to eat. The cell begins to stack flat sacs of membrane to pack and ship what it makes: a Golgi body. At the next division, it can grow.
+07:35 [cell 4      ] A pack of Didinia cuts you off, and a giant circles the stranger.
+07:42 [cell 4      ] The genes for cilia are in the cell now. At the next division, the whip could give way to them.
+07:50 [cell 4      ] Close enough. Stay by it while it decides, and keep the hunters off.
+08:00 [cell 4      ] The membrane bursts. Far from here, a copy of this cell drifts on, with half of what it had. REPEAT (first at 02:57)
+08:10 [cell 4      ] Small food everywhere here: a chance to grow back fast.
+08:22 [cell 4      ] The mat bulges. Something is coming up from underneath.
+08:48 [cell 4      ] Half won over. The stranger circles closer, tasting the water around the cell.
+09:03 [cell 4      ] It has chosen you. Join it!
+09:06 [cell 4      ] Two cells, one: half of you, half of it.
+09:12 [cell 4      ] Cell run 1: done in 6:36. Plain cell, in Shallow water, 6:36. A colony of 5 cells. What it became. What it opened. Two become one: the first sex. Each cell gives half its genes (meiosis), and the new cell is a mix of both (fertilisation). Take it on into the Cambrian, and this is what it becomes:. Into the Cambrian: The garden road. You bring 340 DNA with you.
+09:19 [sea 1       ]   (DROPPED, never said: Kimberella. Eats plants Early mollusc. A wall and chloroplasts: a cell that lives on light. A soft dome with a)
+09:50 [sea 1       ]   (DROPPED, never said: Your cell comes up into the Cambrian. Slime glands. Whip tail. Compound eye. Sclerite plate. Chambered shell. )
+10:03 [sea 1       ] Attenborites. A wrinkled bag the size of a raisin, named after David Attenborough. It may have drifted in open water, when almost nothing else did.
+10:20 [sea 1       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing.
+11:11 [sea 2       ] Latouchella. A curled cap a few millimetres across, from the first crowd of small shells. Probably a mollusc.
+11:22 [sea 2       ] Skara. A crustacean as small as a grain of sand, kept in three dimensions down to its hairs.
+11:32 [sea 2       ] Ikaria. The size of a grain of rice, with a front and a back. It may be the oldest animal we know that is built like you.
+11:43 [sea 2       ] Aldanella. A coiled shell the size of a pinhead, from the first wave of tiny shelled animals.
+11:53 [sea 2       ] Amiskwia. It was called an arrow worm, then a ribbon worm, then nothing in particular. In 2019, jaws were found inside its head.
+12:08 [sea 2       ] Uncus. A little worm bent like a fish hook, described in 2024. It may be the oldest of the animals that grow by shedding their skin, like insects do today.
+12:25 [sea 2       ] A rangeomorph: a frond whose every branch is made of smaller copies of itself. They were among the first large living things.
+13:07 [sea 2       ] Bredocaris. An adult less than a millimetre long that kept the look of a larva, preserved down to its hairs.
+13:18 [sea 2       ] Haplophrentis, a hyolith. An ice cream cone with a lid, and two curved stilts to hold it off the mud. It took about 175 years to work out what it was related to.
+13:35 [sea 2       ] Phragmochaeta. One of the oldest known bristle worms, already wearing a coat of bristles, and walking on them too.
+14:09 [sea 2 fight ] Capinatator. An arrow worm with about fifty grasping spines around its head. Its living relatives are smaller, and make do with fewer.
+14:40 [sea 2 fight ] The giant of this sea is dead. For a while, nothing here hunts you.
+14:49 [sea 2 fight ] Kootenayscolex. A bristle worm, a relative of the earthworm, with a pair of feelers on its head.
+14:57 [sea 2 fight ] Spriggina. It seems to have a head, and a body made of segments. Scientists still do not agree on what it was.
+15:08 [sea 2 fight ] Treptichnus is known only from its burrows, not its body. The first of these zigzag burrows marks the start of the Cambrian.
+15:20 [sea 3       ] Fallotaspis, one of the earliest trilobites. Trilobites appear in the rocks with complex eyes already finished.
+15:30 [sea 3       ] Cambropachycope. One and a half millimetres long, and mostly one big compound eye.
+15:39 [sea 3       ] Agnostus. A tiny, blind trilobite with only two body segments, that could fold shut like a locket. Some scientists doubt it was a true trilobite at all.
+15:54 [sea 3       ] Wufengella. A bristly worm in a coat of little caps. It sits near the point where the lamp shells and their kin went their own way.
+16:06 [sea 3       ] Chengjiang, in southern China, 518 million years ago. Animals now have eyes, shells, armour and grasping claws, and here swim some of the first fish. Everyone is armed now.
+17:08 [sea 3       ] Haikouichthys. A fish the length of a paperclip, with gills, eyes, and a skull of soft cartilage. It sits close to the line that leads to you.
+17:23 [sea 3       ] Olivooides. We have its eggs, its embryos and its hatchlings, all smaller than a millimetre. Few animals have a childhood this well recorded.
+17:49 [sea 3       ] Luolishania. A tiny worm with legs. It stood on its back legs and sieved food from the water with its feathery front ones.
+18:00 [sea 3       ] Youti. A larva no bigger than a poppy seed, with its brain, gut and blood vessels still inside. Scientists scanned it, instead of cutting it open.
+18:13 [sea 3       ] Myllokunmingia, the other contender for the oldest fish. No jaws, no bones and no teeth, but a fish all the same.
+18:41 [sea 3       ] Kunmingella. A double shell the size of a lentil. Some still carry their eggs on their back legs.
+18:52 [sea 3       ] Maotianoascus. A comb jelly with eight plump lobes. Comb jellies are the largest animals that swim by beating tiny hairs, then and now.
+19:28 [sea 3       ] Jianfengia. A thin swimmer with many pairs of legs, and one pair of clawed arms held out in front.
+20:19 [sea 3       ] Yunnanozoon. It has been called a worm, a chordate and an early backboned animal. Scientists still argue, mostly about its gill bars.
+21:21 [sea 1       ] The White Sea, in what is now Arctic Russia, 555 million years ago. Flat animals lie on the slime and dissolve it beneath them. Nobody has thought of eating anybody yet.
+21:46 [sea 2       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing. REPEAT (first at 10:20)
+22:31 [sea 2       ] Capinatator. An arrow worm with about fifty grasping spines around its head. Its living relatives are smaller, and make do with fewer. REPEAT (first at 14:09)
+23:15 [sea 2 fight ] The giant gives up, and turns away into the dark. You are still alive, and that is enough.
+23:23 [sea 3       ] Chengjiang, in southern China, 518 million years ago. Animals now have eyes, shells, armour and grasping claws, and here swim some of the first fish. Everyone is armed now. REPEAT (first at 16:06)
+24:19 [sea 1       ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that.
+24:43 [sea 2       ] The Phosphate Shallows of China, 535 million years ago. Warm water over phosphate mud, which turns what dies here into stone so finely that tiny embryos survive. Swarms of small animals, and few hunters.
+25:10 [sea 2 fight ] Timorebestia, the terror beast. A swimming arrow worm as long as your forearm, with swimming arthropods still in its gut.
+25:51 [sea 2 fight ] The giant gives up, and turns away into the dark. You are still alive, and that is enough. REPEAT (first at 23:15)
+26:43 [sea 3       ] Maotianshania. A hooked mud worm found by the thousand, named after Maotian Hill, where the Chengjiang fossils were found.
+27:01 [sea 3       ] Protohertzina. We know it from its grasping hooks, shaped like those of living arrow worms. One of the first hunters of the open water.
+27:22 [sea 3 fight ] Houcaris. A big radiodont known mostly from its spiny arms, built for holding prey that struggles.
+28:07 [sea 4       ] The giant gives up, and turns away into the dark. You are still alive, and that is enough. REPEAT (first at 23:15)
+28:16 [sea 4       ] The First Reefs. Sponges with stony cups have learned to build reefs, the first ever made by animals. For about fifteen million years there will be reefs like these, and then they will be gone. Half of everything here wears a shell.
+          ---- SILENCE 63 s ----
+29:38 [sea 4       ] Half of everything wears a shell. Plenty to graze.
+
+97 lines, 15.9 min of narration over 29.7 min; cut 0, dropped 6, repeats 8, silences over 60 s 1
+</pre>
+<h2>Narration before: the last Cambrian sea and after (started there by the test hook finale; its Quiet Garden line at 0:00 comes from the hook, not a player path)</h2><p><a href="narration-before-finale.txt">narration-before-finale.txt</a> · 22 lines, 4.4 min of narration over 14.5 min; cut 0, dropped 0, repeats 0, silences over 60 s 2</p><pre>00:00 [sea 8       ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that.
+00:16 [sea 8       ] Balhuticaris. More than a hundred body segments and around two hundred legs. It probably swam on its back.
+00:25 [sea 8       ] Tamisiocaris. A giant from a family of hunters that switched to eating plankton: a whale, long before whales.
+01:35 [sea 8       ] Fezouata, in Morocco, 478 million years ago, near the South Pole of its day. This is the Ordovician. The sea is full again, fuller than ever, and some old Cambrian families are still here, grown into giants.
+01:54 [sea 9       ] A conodont. For 130 years, only its teeth were known. They were among the first teeth in our own family line.
+02:05 [sea 9       ] Didymograptus, the tuning-fork graptolite. A whole colony of tiny animals, each in its own cup. Geologists use graptolites like this one to tell the age of rocks.
+02:35 [sea 9       ] Utaurora. For a century, Opabinia had no certain relatives. In 2022 it got one: this fossil, which had been filed as a radiodont.
+02:50 [sea 9       ] Pahvantia. It was first thought to strain food with an amazingly fine mesh. Looked at again, the mesh turned out to be part of its body.
+03:02 [sea 9       ] Hurdia. A radiodont with a long, hollow helmet sticking out from its head. Nobody is sure what the helmet was for.
+03:12 [sea 9       ] Aegirocassis. Two metres long, and it ate plankton. The family of the great hunters ended with a gentle giant, something like a whale.
+03:25 [sea 9       ] Buccaspinea, the spiny mouth. The best fossil has lost its head but kept its mouth, which is the part that would worry you.
+03:36 [sea 9       ] Paradoxides. A trilobite as long as your forearm. The same kinds are found in Wales and in Newfoundland, which were neighbours back then.
+03:47 [sea 9       ] Anomalocaris, the strange shrimp. Its parts were first named as a shrimp, a jellyfish and a sea cucumber, before anyone saw they were one big hunter.
+04:01 [sea 9       ] Orthoceras. A straight-shelled cousin of the squid. Whole floors of Swedish limestone are paved with it, and so are many hotel lobbies.
+04:13 [sea 9       ] Pricyclopyge. Almost all eyes. It swam in dim water, maybe upside down, and two round spots on its back may have made light.
+04:26 [sea 9       ] Iowagnathus. A conodont whose teeth alone are more than three centimetres long. The rest was probably half a metre of eel-like body, but nobody has found it.
+04:40 [sea 9       ] Sacabambaspis. A jawless fish with two eyes at the very front, like headlights. Dozens were found in one layer, killed by a flood of fresh water.
+          ---- SILENCE 129 s ----
+07:01 [sea 9       ] Furca. A cousin of Marrella, thirty million years later, with more spikes.
+07:23 [sea 9       ] Echinosphaerites. A stone ball with a few thin arms, a cousin of sea urchins. They are called crystal apples, for the crystals that fill them as fossils.
+07:39 [sea 9       ] Plumulites. A worm covered in plates like the tiles of a roof. For 150 years only the separate plates were known, and they were blamed on barnacles, starfish and molluscs.
+07:55 [sea 9       ] Cantabrigiaster. One of the oldest starfish-like animals. Its arms have no edges yet, only rows of struts.
+          ---- SILENCE 375 s ----
+14:19 [sea 9       ] Cameroceras. Books say nine metres long, but that number goes back to one shell nobody can find. It was probably a more modest giant.
+
+22 lines, 4.4 min of narration over 14.5 min; cut 0, dropped 0, repeats 0, silences over 60 s 2
+</pre>
+<h2>Narration after: the last Cambrian sea and after (same hook)</h2><p><a href="narration-after-finale.txt">narration-after-finale.txt</a> · 27 lines, 5.2 min of narration over 10.9 min; cut 0, dropped 0, repeats 0, silences over 60 s 3</p><pre>00:00 [sea 8       ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that.
+00:16 [sea 8       ] Balhuticaris. More than a hundred body segments and around two hundred legs. It probably swam on its back.
+00:25 [sea 8       ] Tamisiocaris. A giant from a family of hunters that switched to eating plankton: a whale, long before whales.
+00:48 [sea 8       ] The biggest thing left in the dying sea has found it.
+01:02 [sea 8       ] Pahvantia. It was first thought to strain food with an amazingly fine mesh. Looked at again, the mesh turned out to be part of its body.
+01:39 [sea 8       ] Above, the water is still alive. The way up is open.
+01:49 [sea 9       ] Fezouata, in Morocco, 478 million years ago, near the South Pole of its day. This is the Ordovician. The sea is full again, fuller than ever, and some old Cambrian families are still here, grown into giants.
+02:08 [sea 9       ] A conodont. For 130 years, only its teeth were known. They were among the first teeth in our own family line.
+02:24 [sea 9       ] Pricyclopyge. Almost all eyes. It swam in dim water, maybe upside down, and two round spots on its back may have made light.
+02:37 [sea 9       ] Iowagnathus. A conodont whose teeth alone are more than three centimetres long. The rest was probably half a metre of eel-like body, but nobody has found it.
+02:51 [sea 9       ] Anomalocaris, the strange shrimp. Its parts were first named as a shrimp, a jellyfish and a sea cucumber, before anyone saw they were one big hunter.
+03:30 [sea 9       ] Sacabambaspis. A jawless fish with two eyes at the very front, like headlights. Dozens were found in one layer, killed by a flood of fresh water.
+03:44 [sea 9       ] Didymograptus, the tuning-fork graptolite. A whole colony of tiny animals, each in its own cup. Geologists use graptolites like this one to tell the age of rocks.
+03:59 [sea 9       ] Orthoceras. A straight-shelled cousin of the squid. Whole floors of Swedish limestone are paved with it, and so are many hotel lobbies.
+          ---- SILENCE 65 s ----
+05:14 [sea 9       ] Thick plankton, and giants that eat nothing else.
+          ---- SILENCE 99 s ----
+06:59 [sea 9       ] Aegirocassis. Two metres long, and it ate plankton. The family of the great hunters ended with a gentle giant, something like a whale.
+          ---- SILENCE 70 s ----
+08:22 [sea 9       ] Megistaspis. A broad, smooth trilobite as long as your forearm. A few kept their legs, and some of the legs had spikes.
+08:35 [sea 9       ] Furca. A cousin of Marrella, thirty million years later, with more spikes.
+08:57 [sea 9       ] The giant of this sea is dead. For a while, nothing here hunts you.
+09:08 [sea 10      ] Ampyx. A blind trilobite with a long spike on its nose. Some are found in single file, spines touching, as if they were marching in a line when the mud came down.
+09:23 [sea 10      ] The Drowned Crater, in Iowa, 467 million years ago. A rock from space blasted a hole about five kilometres wide, and the sea flooded in. In its dark, still water lived the oldest sea scorpions we know.
+09:44 [sea 10      ] Lunataspis, the oldest known horseshoe crab. Its family has lived through every great extinction since.
+09:53 [sea 10      ] Onychopterella. A small sea scorpion from cold water. Its gut, and even its gills, are there in the rock.
+10:03 [sea 10      ] Promissum. A big conodont, with its eyes and swimming muscles preserved. It was first described as an early land plant.
+10:13 [sea 10      ] Ceratiocaris. A shrimp-like animal in a folded shell, with a three-pointed tail. That design lasted well over a hundred million years.
+10:26 [sea 10      ] Cameroceras. Books say nine metres long, but that number goes back to one shell nobody can find. It was probably a more modest giant.
+10:39 [sea 10      ] Astraspis. A jawless fish in armour studded with tiny stars. Break a piece and it is like a tooth inside, because it is made of the same stuff.
+
+27 lines, 5.2 min of narration over 10.9 min; cut 0, dropped 0, repeats 0, silences over 60 s 3
+</pre>
+</body></html>
