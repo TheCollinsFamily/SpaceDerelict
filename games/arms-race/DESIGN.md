@@ -719,3 +719,20 @@ of the animal. See [before](notes/f8/before.jpg).
   appearance controls. The brood, Hatch and Undo stay below them.
 - Rejected shrinking the whole editor. The sockets and the painted parts
   need to stay big enough to hit. Prices, simulation and saves are unchanged.
+
+## Crew round 9, December 27 2026, choosing the next generation
+
+After round 168 the sea announced five combinations after hatching.
+In the editor the player could read a long description and still miss
+the part that would change the next swim.
+
+- **Find a partner.** A turquoise plus follows the working body. Try a whip
+  tail and the panic gland lights up. Hover to see what it does to a dash.
+  A loose organ names a matching part and its price if known.
+- **See the trade.** Beside the body, compare the draft with the parent.
+  A new pair appears in sea green. Breaking an inherited pair leaves a
+  rust warning until the player restores it or hatches. The comparison
+  uses the same stats as the swim, including parts held on limbs.
+- Kept the existing illustrated cards and the player's choice of socket.
+  No automatic fitting, change to prices, balance or saves. No art spend.
+  [Play notes](notes/2026-12-27-personas-pairs.md).
