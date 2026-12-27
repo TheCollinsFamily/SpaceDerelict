@@ -18,7 +18,8 @@ if (typeof window !== 'undefined') (window as unknown as { armsraceRead: unknown
 
 /** Plain words from a card's HTML: headings and paragraphs, not its buttons. */
 export function cardWords(el: HTMLElement): string {
-  const parts: string[] = []; el.querySelectorAll('h1, h2, h3, p, li, .lead, .read').forEach((n) => { if (n.closest('button')) return; const t = (n as HTMLElement).innerText ?? n.textContent ?? ''; if (t.trim() && !parts.some((p) => p.includes(t.trim()))) parts.push(t.trim()); });
+  /* round 169 (one whole run read as a film: the cell's end card took 55 s, every organelle and its use, and what came next was dropped): an end card (.yourcell) reads its heading and its lead lines */ const brief = !!el.querySelector('.yourcell');
+  const parts: string[] = []; el.querySelectorAll(brief ? 'h1, h2, h3, p.lead' : 'h1, h2, h3, p, li, .lead, .read').forEach((n) => { if (n.closest('button')) return; const t = (n as HTMLElement).innerText ?? n.textContent ?? ''; if (t.trim() && !parts.some((p) => p.includes(t.trim()))) parts.push(t.trim()); });
   return parts.join('. ').replace(/\.\s*\./g, '.').replace(/\s+/g, ' ').trim();
 }
 
@@ -29,8 +30,13 @@ export function clipsFor(text: string): string[] {
   return out;
 }
 
-export function readAloud(text: string, end?: () => void) {
-  const t = text.replace(/[·•]/g, ',').replace(/\s+/g, ' ').trim(); if (!t) { end?.(); return; }
+/** Round 169 (one whole run's narration read as a film: "Where now? You have divided, and the water carries you on. The whole way ahead is on
+ *  the map ..." was said in full at every one of the four divisions, and "The copy changed. Each division copies your genes ..." three times):
+ *  the sentences of a card already said in this visit. A card read again (once) says its heading and only what is new on it. */
+const toldOnce = new Set<string>();
+export function readAloud(text: string, end?: () => void, once = false) {
+  let t = text.replace(/[·•]/g, ',').replace(/\s+/g, ' ').trim(); if (!t) { end?.(); return; }
+  if (once) { const ss = sentences(t); t = ss.filter((x, i) => i === 0 || !toldOnce.has(x)).join(' '); ss.forEach((x) => toldOnce.add(x)); }
   const now = performance.now(); if (t === last && now - lastAt < 8000 && !end) return; last = t; lastAt = now;
   readLog.push(t); if (readLog.length > 50) readLog.shift();
   sayRead(clipsFor(t), end, t);

@@ -38,3 +38,16 @@ test('on a phone, the cell\'s new-part card sits under the "Grow to divide" line
 test('the narrator keeps a log of what he started, left waiting, dropped and cut (audio.ts narr.log)', () => {
   const a = fs.readFileSync('src/audio.ts', 'utf8'); for (const k of ['start', 'wait', 'drop', 'cut', 'end']) assert.ok(a.includes(`nlog('${k}'`), k);
 });
+
+test('the narration reads as one film: a card seen again says only its heading and what is new; a synergy waits for the organelle line it comes with', () => {
+  const m = fs.readFileSync('src/main.ts', 'utf8'), d = fs.readFileSync('src/deepdraw.ts', 'utf8'), r = fs.readFileSync('src/read.ts', 'utf8');
+  assert.match(m, /readAloud\(cardWords\(el\), undefined, true/); assert.match(r, /if \(once\) \{ const ss = sentences\(t\); t = ss\.filter\(\(x, i\) => i === 0 \|\| !toldOnce\.has\(x\)\)/);
+  assert.ok(!/say\(`\$\{y\.name\}! \$\{y\.does\}`, 7, \{[^}]*now: true/.test(m), 'the synergy line is not said over the line before it');
+  assert.match(m, /say\(line, 4, \{ k: 'guest' \+ g, must: true/); assert.match(d, /else if \(o\.must && this\.wait\.k !== k && !this\.wait2\) this\.wait2 =/);
+});
+
+test('the cell\'s end card reads its heading and lead lines only, and the courtship has a line half way (81 s were silent)', async () => {
+  const r = fs.readFileSync('src/read.ts', 'utf8'); assert.match(r, /const brief = !!el\.querySelector\('\.yourcell'\)/); assert.match(r, /brief \? 'h1, h2, h3, p\.lead'/);
+  const { Deep, COURT } = await import('../src/deep'); const d = new Deep(1); d.fin = { stage: 2, mate: 0, court: COURT.need / 2 - 0.01, wave: 99, t: 0 };
+  const m = fs.readFileSync('src/main.ts', 'utf8'); assert.ok(m.includes("case 'courting': say('Half won over.")); assert.ok(fs.readFileSync('src/deep.ts', 'utf8').includes("this.evs.push({ k: 'courting' })"));
+});

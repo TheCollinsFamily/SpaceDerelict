@@ -1674,14 +1674,14 @@ export class DeepView {
    *  GAP seconds of the view's clock, and a warning (o.must) needs only MUST_GAP; a line that comes too soon waits (one at a time, for up to
    *  8 s) and is then said, or dropped. The game's routine events say nothing at all (main.ts deepHappen). */
   static GAP = 7; static MUST_GAP = 2.5; /** The gate's clock: the stage's own seconds (it stops under a card and slows in slow motion). */ get clock() { return this.dref?.time ?? this.vt; }
-  private said = new Set<string>(); private lastSay = -99; private wait: { s: string; t: number; k: string; at: number; must?: boolean; stale?: () => boolean } | null = null; private sayD: Deep | null = null; told = 0;
+  private said = new Set<string>(); private lastSay = -99; private wait: { s: string; t: number; k: string; at: number; must?: boolean; stale?: () => boolean } | null = null; /** Round 169: a second must-line that came while one waited (a story line and the synergy it makes, in the same moment): said after it, not thrown away. */ private wait2: { s: string; t: number; k: string; at: number; must?: boolean; stale?: () => boolean } | null = null; private sayD: Deep | null = null; told = 0;
   /** Round 75 (R62b): which counter a line speaks of, by its words, so it is lit whenever the line is shown (even after waiting for a gap). */
   litBy = new Map<string, 'count' | 'bar' | 'colony'>();
   /** Round 77: the line on screen's own test of being out of date (a count that has moved on). */
   sayStale: (() => boolean) | null = null;
   tell(s: string, t = 4, o: { k?: string; news?: boolean; must?: boolean; now?: boolean; lit?: 'count' | 'bar' | 'colony'; stale?: () => boolean } = {}) { if (o.lit) this.litBy.set(s, o.lit); if (o.stale?.()) return; /* round 77: out of date before it is said */ const k = o.k ?? s, now = this.clock; if (!o.news && this.said.has(k)) return; const gap = now - this.lastSay;
     /* round 59: a big moment's one line (o.now) is said at once, over whatever was being said: the stage's clock nearly stops under a moment */
-    /* round 76 ("once a line starts, a new one must not fire over it"): it waits while the caption on screen is still up or the narrator is still talking, as well as for the gap */ if (!o.now && (gap < (o.must ? DeepView.MUST_GAP : DeepView.GAP) || this.sayT > 0 || this.busy())) { this.waited++; if (DeepView.aside(o.k)) { if (!this.asideW) this.asideW = { s, t, k, at: now }; return; } if (!this.wait || (o.must && !this.wait.must)) this.wait ={ s, t, k, at: now, must: o.must, stale: o.stale }; return; } this.said.add(k); this.wait = null; this.lastSay = now; this.told++;
+    /* round 76 ("once a line starts, a new one must not fire over it"): it waits while the caption on screen is still up or the narrator is still talking, as well as for the gap */ if (!o.now && (gap < (o.must ? DeepView.MUST_GAP : DeepView.GAP) || this.sayT > 0 || this.busy())) { this.waited++; if (DeepView.aside(o.k)) { if (!this.asideW) this.asideW = { s, t, k, at: now }; return; } if (!this.wait || (o.must && !this.wait.must)) this.wait ={ s, t, k, at: now, must: o.must, stale: o.stale }; else if (o.must && this.wait.k !== k && !this.wait2) this.wait2 = { s, t, k, at: now, must: true, stale: o.stale }; return; } this.said.add(k); this.wait = null; this.lastSay = now; this.told++;
     if (!o.now && (this.split > 0 || (this.grew && this.grew.at < 0))) { this.held = [s, t, o.stale]; return; } /* Dec 23 2026: a moment's own line (o.now) is never held back */ this.say = s; this.sayStale = o.stale ?? null; this.sayT = max(t, 1 + s.split(' ').length / 2.6) /* round 70: a subtitle stays up as long as the narrator takes to say it (about 2.6 words a second); a 29-word line had 4 s */; /* round 47: read aloud, for everyone (not by the hidden warm-up copy) */ if (!this.quiet) readAloud(s); }
   /** Round 58: the line that waited for the gap, said once the gap is past (within 8 s), and the run's memory cleared for a new cell. */
   /** Round 76: the narrator is still saying something (never for the hidden warm-up copy, which says nothing). */
@@ -1693,8 +1693,9 @@ export class DeepView {
    *  only once the narrator is free and nothing else waits, and is dropped after 20 s. */
   static aside = (k?: string) => !!k && /^(meet-|shadow-)/.test(k);
   private asideW: { s: string; t: number; k: string; at: number } | null = null;
-  private sayOn(d: Deep) { if (d !== this.sayD) { this.sayD = d; this.said.clear(); this.wait = null; this.asideW = null; this.lastSay = -99; }
+  private sayOn(d: Deep) { if (d !== this.sayD) { this.sayD = d; this.said.clear(); this.wait = null; this.wait2 = null; this.asideW = null; this.lastSay = -99; }
     { const a = this.asideW; if (a && this.clock - a.at > 20) this.asideW = null; else if (a && !this.wait && this.sayT <= 0 && !this.busy() && this.clock - this.lastSay >= DeepView.GAP) { this.asideW = null; this.tell(a.s, a.t, { k: a.k, news: true }); return; } }
+    if (!this.wait && this.wait2) { this.wait = { ...this.wait2, at: this.clock }; this.wait2 = null; }
     const w = this.wait; if (!w) return; if (this.clock - w.at > (w.must ? 16 : 8)) { this.wait = null; return; } if (this.sayT <= 0 && !this.busy() && this.clock - this.lastSay >= (w.must ? DeepView.MUST_GAP : DeepView.GAP)) { this.wait = null; this.tell(w.s, w.t, { k: w.k, news: true, must: w.must, stale: w.stale }); } }
   /** Round 47: a hidden copy drawn only to warm the graphics card (main.ts) reads nothing aloud. */
   quiet = false;

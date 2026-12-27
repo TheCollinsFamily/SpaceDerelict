@@ -379,10 +379,10 @@
   "from": "pattern",
   "spoken": ""
  },
- "*, giant of *: stay alive * s or kill it": {
-  "say": "*, giant of *: stay alive * s or kill it",
+ "*, giant of *: *": {
+  "say": "*, giant of *: *",
   "from": "pattern",
-  "spoken": "Here is a giant. Stay alive long enough, or kill it."
+  "spoken": ""
  },
  "*, in any games together": {
   "say": "*, in any games together.",
@@ -414,10 +414,10 @@
   "from": "pattern",
   "spoken": "Call a mate to put it on."
  },
- "*kill it and choose a reward, or stay alive * seconds and it gives up": {
-  "say": "*Kill it and choose a reward, or stay alive * seconds and it gives up.",
+ "*kill it and choose a reward, or stay alive near it for * seconds and it gives up": {
+  "say": "*Kill it and choose a reward, or stay alive near it for * seconds and it gives up.",
   "from": "pattern",
-  "spoken": "Kill it and choose a reward, or stay alive long enough and it gives up."
+  "spoken": "Kill it and choose a reward, or stay alive near it long enough and it gives up."
  },
  "*px georgia, serif": {
   "say": "*px Georgia, serif",
@@ -4004,6 +4004,11 @@
   "from": "src",
   "spoken": "Half the hunters: an egg back, or mend."
  },
+ "half won over": {
+  "say": "Half won over.",
+  "from": "src",
+  "spoken": "Half won over."
+ },
  "halkieria": {
   "say": "Halkieria.",
   "from": "walk",
@@ -7104,6 +7109,11 @@
   "from": "src",
   "spoken": "Starts with"
  },
+ "stay alive near it * s or kill it": {
+  "say": "stay alive near it * s or kill it",
+  "from": "pattern",
+  "spoken": "Stay alive near it for a while, or kill it."
+ },
  "stay away from its mouth: it swallows whole": {
   "say": "Stay away from its mouth: it swallows whole.",
   "from": "src",
@@ -8399,6 +8409,11 @@
   "from": "src",
   "spoken": "The Stentor’s water"
  },
+ "the stranger circles closer, tasting the water around the cell": {
+  "say": "The stranger circles closer, tasting the water around the cell.",
+  "from": "src",
+  "spoken": "The stranger circles closer, tasting the water around the cell."
+ },
  "the stun lasts longer": {
   "say": "The stun lasts longer.",
   "from": "src",
@@ -8898,6 +8913,11 @@
   "say": "Tokummia.",
   "from": "walk",
   "spoken": "Tokummia."
+ },
+ "too far: swim back to it, its clock waits": {
+  "say": "too far: swim back to it, its clock waits",
+  "from": "src",
+  "spoken": "too far: swim back to it, its clock waits"
  },
  "too full to eat": {
   "say": "Too full to eat.",
