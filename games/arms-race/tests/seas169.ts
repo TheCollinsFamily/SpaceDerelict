@@ -19,7 +19,7 @@ import { autoPick, boutCard, graft, seaArrive } from '../src/routeev';
 
 export type Kind = 'cell' | 'sea' | 'bastion' | 'angler' | 'inherit';
 export interface Order { kind: Kind; plan: string; level: number; seed: number }
-export interface SeaRow { tier: number; title: string; giant: string; grow: number; deaths: number; bout: 'won' | 'fled' | '-' | 'open'; boutS: number; boutDeaths: number; /** what health the giant had left when it gave up (0..1) */ left?: number; near?: number }
+export interface SeaRow { tier: number; title: string; giant: string; grow: number; deaths: number; bout: 'won' | 'fled' | '-' | 'open'; boutS: number; boutDeaths: number; /** round 170: what dealt the last blow of each death */ by?: string[]; /** what health the giant had left when it gave up (0..1) */ left?: number; near?: number }
 export interface CellRow { div: number; s: number }
 export interface Result { o: Order; seas: SeaRow[]; cell: { divs: CellRow[]; deaths: number; done: boolean; min: number } | null; won: boolean; over: string; min: number; deaths: number }
 
@@ -32,12 +32,12 @@ function cellRun(maxMin = 25) {
 export function play(o: Order): Result {
   let cell: Result['cell'] = null, from: Deep | null = null;
   if (o.kind === 'cell' || o.kind === 'inherit') { const c = cellRun(); cell = c.out; from = c.d; if (o.kind === 'cell') return { o, seas: [], cell, won: c.d.done, over: c.d.done ? 'joined' : 'cell unfinished', min: c.out.min, deaths: c.out.deaths }; }
-  const run = newRun(o.level, MUTS.map((m) => m.key), null), s = new Sim(newGenome(o.plan), 'normal', 0, run), bot = new Bot(1); s.populateFood(true);
+  const run = newRun(o.level, MUTS.map((m) => m.key), null), s = new Sim(newGenome(o.plan), (process.env.DIFF || 'normal') as 'normal', 0, run) /* round 170: DIFF=easy plays Gentle */, bot = new Bot(1); s.populateFood(true);
   if (from) { const d = from, h = s.fromCell([...(d.wild.key ? [d.wild.key] : []), ...d.has], d.cells, { ...CELL_TO, ...WILD_TO }, CARRY[d.form].moves); s.takeCell(h); }
   if (o.kind === 'bastion') { graft(s, 'plate'); graft(s, 'spine'); } if (o.kind === 'angler') { graft(s, 'lure'); graft(s, 'glow'); }
   const seas: SeaRow[] = []; let row: SeaRow | null = null, near = 0, nearN = 0, enter = 0, deaths0 = 0, boutAt = 0, boutD0 = 0;
   const open = () => { row = { tier: s.tier, title: s.T.title, giant: s.giant, grow: -1, deaths: 0, bout: '-', boutS: 0, boutDeaths: 0 }; enter = s.time; deaths0 = s.deaths; seas.push(row); };
-  open();
+  let lastBy = '', dPrev = s.deaths; open();
   while (s.time < 100 * 60 && !run.over) {
     if (run.draft) s.take(bot.choose(s)); if (s.shed) s.takeShed(s.shed[0] ?? null);
     if (s.run?.arrive !== undefined && s.run.map) { const n = s.run.map.nodes[s.run.arrive]; autoPick(seaArrive(s, n, ''), s); s.run.arrive = undefined; }
@@ -48,8 +48,10 @@ export function play(o: Order): Result {
     if (s.bout && r.bout === '-') { r.bout = 'open'; near = 0; nearN = 0; boutAt = s.time; boutD0 = s.deaths; r.giant = s.bout.name; }
     for (const e of s.evs) { if (e.k === 'mate') s.hatch(bot.design(s)); if (e.k === 'bout' && e.on !== 'come') { r.bout = e.on; r.boutS = Math.round(s.time - boutAt); r.boutDeaths = s.deaths - boutD0; if (e.on === 'fled') { const n = s.npcs.find((q) => q.id === s.bout?.id); if (n) r.left = +(n.hp / n.max).toFixed(2); r.near = Math.round(near / nearN); } if (e.on === 'won') autoPick(boutCard(s, s.giant, ''), s); } }
     if (s.bout && !s.bout.end) { const n = s.npcs.find((q) => q.id === s.bout!.id); if (n) { near += Math.hypot(n.x - s.me.x, n.y - s.me.y); nearN++; } }
+    for (const e of s.evs) if (e.k === 'hurt') lastBy = (e as { by?: string }).by ?? '?'; if (s.deaths > dPrev) { (row!.by ??= []).push(lastBy); dPrev = s.deaths; }
     s.evs = [];
   }
+  if (run.over && run.over !== 'won') (row!.by ??= []).push('END:' + run.over);
   row!.deaths = s.deaths - deaths0;
   return { o, seas, cell, won: run.over === 'won', over: run.over || 'time', min: s.time / 60, deaths: s.deaths };
 }
@@ -70,5 +72,6 @@ if (isMainThread) (async () => {
     console.log(`${t} ${(SITES[t]?.[0]?.title ?? '').padEnd(22)} | ${rows.length} | ${med(rows.filter((x) => x.grow >= 0).map((x) => x.grow))} | ${(rows.reduce((a, x) => a + x.deaths, 0) / rows.length).toFixed(2)} | ${f.length + rows.filter((x) => x.bout === 'open').length} | ${rows.filter((x) => x.bout === 'won').length} | ${rows.filter((x) => x.bout === 'fled').length} | ${med(f.map((x) => x.boutS))} | ${(f.reduce((a, x) => a + x.boutDeaths, 0) / (f.length || 1)).toFixed(2)}`); }
   const giants: Record<string, { n: number; won: number; fled: number; s: number[]; left: number[]; near: number[] }> = {}; for (const x of sea.flatMap((r) => r.seas)) if (x.bout === 'won' || x.bout === 'fled') { const g = (giants[x.giant] ??= { n: 0, won: 0, fled: 0, s: [], left: [], near: [] }); g.n++; g[x.bout]++; g.s.push(x.boutS); if (x.left !== undefined) { g.left.push(x.left); g.near.push(x.near ?? 0); } }
   console.log('\ngiant | fights | killed | held out | fight s (median) | health left when it gave up | mean distance in fights it outlasted'); for (const [k, g] of Object.entries(giants).sort()) console.log(`${k.padEnd(16)} | ${g.n} | ${g.won} | ${g.fled} | ${med(g.s)} | ${g.left.join(' ') || '-'} | ${g.near.join(' ') || '-'}`);
+  console.log('\nsea | what dealt the killing blow (count)'); for (const t of tiers) { const c: Record<string, number> = {}; for (const x of sea.flatMap((r) => r.seas.filter((y) => y.tier === t))) for (const b of x.by ?? []) c[b] = (c[b] ?? 0) + 1; console.log(`${t} ${(SITES[t]?.[0]?.title ?? '').padEnd(22)} | ${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}`); }
   console.log(`\n${((Date.now() - at) / 1000).toFixed(0)} s`);
 })();

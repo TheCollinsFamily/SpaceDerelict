@@ -106,7 +106,7 @@ export function say(name: string, again = 180) {
   // something else triggers"): nothing cuts the narrator off. A line asked for while he talks waits for him (only the latest one waits).
   if (talking()) { if (next && next !== name) nlog('drop', next); next = name; nlog('wait', name); return; }
   said.set(name, now); hushVoice(); const el = new Audio(`voice/${name}.webm`); el.volume = Math.min(1, vol.voice); voiceEl = el; narr.playing = name; nlog('start', name);
-  const done = () => { if (voiceEl === el) { nlog('end', name); voiceEl = null; narr.playing = ''; level(); const n = next; next = ''; if (n) say(n); else if (waitRead && performance.now() - waitRead.at < 6000) { const w = waitRead; waitRead = null; sayRead(w.names, w.end, w.text); } else waitRead = null; } };
+  const done = () => { if (voiceEl === el) { nlog('end', name); voiceEl = null; narr.playing = ''; level(); if (waitRead?.keep && performance.now() - waitRead.at < KEEP_WAIT) { const w = waitRead; waitRead = null; sayRead(w.names, w.end, w.text, true); return; } const n = next; next = ''; if (n) say(n); else if (waitRead && performance.now() - waitRead.at < (waitRead.keep ? KEEP_WAIT : 6000)) { const w = waitRead; waitRead = null; sayRead(w.names, w.end, w.text, w.keep); } else waitRead = null; } };
   el.onended = el.onerror = done; el.play().then(level, done);
 }
 /** Dec 23 2026: the words on screen, read by the same narrator (src/read.ts): a sentence a file (voice/read_<hash>.webm), one after the
@@ -117,7 +117,7 @@ let chain = 0, waitRead: { names: string[]; at: number; end?: () => void; text?:
 export const story = () => talking() && /^(origin|sea|beast|plan)_/.test(narr.playing);
 export function sayRead(names: string[], end?: () => void, text = '', keep = false) {
   if (muted() || vol.voice <= 0 || !names.length) { end?.(); return; }
-  /* Dec 23 2026: nothing cuts the narrator off, a reading included: the newest one waits for him to finish */ if (talking()) { /* round 169 ("A colony of 5! Your line is ready ..." waited, and the next line threw it out): a kept line holds its place against a lesser one */ if (waitRead?.keep && !keep && performance.now() - waitRead.at < 6000) { nlog('drop', names[0], text); end?.(); return; } if (waitRead) nlog('drop', waitRead.names[0], waitRead.text); waitRead?.end?.(); waitRead = { names, at: performance.now(), end, text, keep }; nlog('wait', names[0], text); return; }
+  /* Dec 23 2026: nothing cuts the narrator off, a reading included: the newest one waits for him to finish */ if (talking()) { /* round 169 ("A colony of 5! Your line is ready ..." waited, and the next line threw it out): a kept line holds its place against a lesser one */ if (waitRead?.keep && !keep && performance.now() - waitRead.at < KEEP_WAIT) { nlog('drop', names[0], text); end?.(); return; } if (waitRead) nlog('drop', waitRead.names[0], waitRead.text); waitRead?.end?.(); waitRead = { names, at: performance.now(), end, text, keep }; nlog('wait', names[0], text); return; }
   hushVoice(); const my = ++chain; let i = 0; readText = text; nlog('start', names[0], text);
   const one = () => {
     if (my !== chain) { end?.(); return; } if (i >= names.length) { end?.(); return; }
@@ -128,7 +128,9 @@ export function sayRead(names: string[], end?: () => void, text = '', keep = fal
   one();
 }
 /** A reading has been said to its end: what waited for it goes next (a line asked for more than six seconds ago is dropped: it is old news). */
-function afterRead() { const n = next; next = ''; if (n) { say(n); return; } if (waitRead && performance.now() - waitRead.at < 6000) { const w = waitRead; waitRead = null; sayRead(w.names, w.end, w.text); } else if (waitRead) { nlog('drop', waitRead.names[0], waitRead.text); waitRead.end?.(); waitRead = null; } }
+/** Round 170 (a whole run read as a film: "A colony of 5! Your line is ready" and "Your cell comes up into the Cambrian" waited behind a long card and were thrown out as old news): a story line waits up to this long, and goes before a waiting animal's line. */
+export const KEEP_WAIT = 30000;
+function afterRead() { if (waitRead?.keep && performance.now() - waitRead.at < KEEP_WAIT) { const w = waitRead; waitRead = null; sayRead(w.names, w.end, w.text, true); return; } const n = next; next = ''; if (n) { say(n); return; } if (waitRead && performance.now() - waitRead.at < 6000) { const w = waitRead; waitRead = null; sayRead(w.names, w.end, w.text); } else if (waitRead) { nlog('drop', waitRead.names[0], waitRead.text); waitRead.end?.(); waitRead = null; } }
 /** Stops the narrator now. */
 export function hushVoice() { if (voiceEl && !voiceEl.ended && narr.playing) nlog('cut', narr.playing, /^read_/.test(narr.playing) ? readText : undefined); between = false; const el = voiceEl; voiceEl = null; narr.playing = ''; next = ''; chain++; if (el) { const f = el.onended as (() => void) | null; el.onended = el.onerror = null; el.pause(); el.removeAttribute('src'); el.load(); f?.(); } level(); }
 /** The settings slider moved. */

@@ -4624,6 +4624,11 @@
   "from": "src",
   "spoken": "It has gone wild, and it is hungry."
  },
+ "it has had enough": {
+  "say": "It has had enough.",
+  "from": "src",
+  "spoken": "It has had enough."
+ },
  "it has no mouth": {
   "say": "It has no mouth.",
   "from": "src",
@@ -4903,6 +4908,11 @@
   "say": "Its body also gave you * of this DNA.",
   "from": "pattern",
   "spoken": "Its body also gave you some of this DNA."
+ },
+ "its body will feed this whole sea for days": {
+  "say": "Its body will feed this whole sea for days.",
+  "from": "src",
+  "spoken": "Its body will feed this whole sea for days."
  },
  "its crown goes to the cell, and * dna": {
   "say": "Its crown goes to the cell, and * DNA.",
@@ -6018,6 +6028,11 @@
   "say": "Nothing this big has been found.",
   "from": "src",
   "spoken": "Nothing this big has been found."
+ },
+ "nothing this size has ever lost to an animal like you": {
+  "say": "Nothing this size has ever lost to an animal like you.",
+  "from": "src",
+  "spoken": "Nothing this size has ever lost to an animal like you."
  },
  "nothing to start with: everything is still to win": {
   "say": "Nothing to start with: everything is still to win.",
@@ -8184,15 +8199,30 @@
   "from": "src",
   "spoken": "The giant is brought down."
  },
+ "the giant is dead": {
+  "say": "The giant is dead.",
+  "from": "src",
+  "spoken": "The giant is dead."
+ },
  "the giant of this sea is dead": {
   "say": "The giant of this sea is dead.",
   "from": "src",
   "spoken": "The giant of this sea is dead."
  },
+ "the giant sinks back into the dark, and leaves this sea to you": {
+  "say": "The giant sinks back into the dark, and leaves this sea to you.",
+  "from": "src",
+  "spoken": "The giant sinks back into the dark, and leaves this sea to you."
+ },
  "the giant stentor": {
   "say": "the giant Stentor",
   "from": "src",
   "spoken": "the giant Stentor"
+ },
+ "the giant turns away, still hungry, to look for easier prey": {
+  "say": "The giant turns away, still hungry, to look for easier prey.",
+  "from": "src",
+  "spoken": "The giant turns away, still hungry, to look for easier prey."
  },
  "the gold arrow: your eyespot has caught the glint of a new part": {
   "say": "The gold arrow: your eyespot has caught the glint of a new part.",
@@ -9318,6 +9348,11 @@
   "say": "Until now you split, and every daughter was a copy.",
   "from": "walk",
   "spoken": "Until now you split, and every daughter was a copy."
+ },
+ "until now": {
+  "say": "Until now.",
+  "from": "src",
+  "spoken": "Until now."
  },
  "unused too long, your line has lost: *": {
   "say": "Unused too long, your line has lost: *.",

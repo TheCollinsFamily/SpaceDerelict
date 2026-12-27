@@ -20,7 +20,7 @@ if (typeof window !== 'undefined') (window as unknown as { armsraceRead: unknown
 export function cardWords(el: HTMLElement): string {
   /* round 169 (one whole run read as a film: the cell's end card took 55 s, every organelle and its use, and what came next was dropped): an end card (.yourcell) reads its heading and its lead lines */ const brief = !!el.querySelector('.yourcell');
   const parts: string[] = []; el.querySelectorAll(brief ? 'h1, h2, h3, p.lead' : 'h1, h2, h3, p, li, .lead, .read').forEach((n) => { if (n.closest('button')) return; const t = (n as HTMLElement).innerText ?? n.textContent ?? ''; if (t.trim() && !parts.some((p) => p.includes(t.trim()))) parts.push(t.trim()); });
-  return parts.join('. ').replace(/\.\s*\./g, '.').replace(/\s+/g, ' ').trim();
+  return parts.join('. ').replace(/([?!])\./g, '$1') /* round 170: "Where now?." */.replace(/\.\s*\./g, '.').replace(/\s+/g, ' ').trim();
 }
 
 /** The narrator's files for a text, in order (sentences it has no file for are left out, and logged). */
@@ -36,7 +36,7 @@ export function clipsFor(text: string): string[] {
 const toldOnce = new Set<string>();
 export function readAloud(text: string, end?: () => void, once = false, /** round 169: a story line: while waiting its turn it is not thrown out for a lesser one */ keep = false) {
   let t = text.replace(/[·•]/g, ',').replace(/\s+/g, ' ').trim(); if (!t) { end?.(); return; }
-  if (once) { const ss = sentences(t); t = ss.filter((x, i) => i === 0 || !toldOnce.has(x)).join(' '); ss.forEach((x) => toldOnce.add(x)); }
+  if (once) { const ss = sentences(t); t = ss.filter((x) => !toldOnce.has(x)).join(' '); ss.forEach((x) => toldOnce.add(x)); /* round 170 ("The copy changed." was said at every division): a card seen again says only what is new on it, and nothing if nothing is */ if (!t) { end?.(); return; } }
   const now = performance.now(); if (t === last && now - lastAt < 8000 && !end) return; last = t; lastAt = now;
   readLog.push(t); if (readLog.length > 50) readLog.shift();
   sayRead(clipsFor(t), end, t, keep);

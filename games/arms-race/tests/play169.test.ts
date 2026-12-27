@@ -41,7 +41,7 @@ test('the narrator keeps a log of what he started, left waiting, dropped and cut
 
 test('the narration reads as one film: a card seen again says only its heading and what is new; a synergy waits for the organelle line it comes with', () => {
   const m = fs.readFileSync('src/main.ts', 'utf8'), d = fs.readFileSync('src/deepdraw.ts', 'utf8'), r = fs.readFileSync('src/read.ts', 'utf8');
-  assert.match(m, /readAloud\(cardWords\(el\), undefined, true/); assert.match(r, /if \(once\) \{ const ss = sentences\(t\); t = ss\.filter\(\(x, i\) => i === 0 \|\| !toldOnce\.has\(x\)\)/);
+  assert.match(m, /readAloud\(cardWords\(el\), undefined, true/); assert.match(r, /if \(once\) \{ const ss = sentences\(t\); t = ss\.filter\(\(x\) => !toldOnce\.has\(x\)\)/) /* round 170: not even the heading again */;
   assert.ok(!/say\(`\$\{y\.name\}! \$\{y\.does\}`, 7, \{[^}]*now: true/.test(m), 'the synergy line is not said over the line before it');
   assert.match(m, /say\(line, 4, \{ k: 'guest' \+ g, must: true/); assert.match(d, /else if \(o\.must && this\.wait\.k !== k && !this\.wait2\) this\.wait2 =/);
 });
@@ -63,7 +63,7 @@ test('a giant\'s fight is narrated as a fight: its own line as it comes, the spe
 });
 
 test('quiet water in a sea is filled: the sea\'s twist, then a line for the moment, each with a narrator file', async () => {
-  const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /const QUIET_SEA = 55/); assert.ok(m.includes('quietSea(dt);'));
+  const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /const QUIET_SEA = 42/) /* round 170: was 55 */; assert.ok(m.includes('quietSea(dt);'));
   const { READ_BANK } = await import('../src/readvoice'); const { clipFor, sentences } = await import('../src/readkey'); const { SITES } = await import('../src/data');
   const bank = { exact: new Set(READ_BANK.exact), silent: new Set(READ_BANK.silent), patterns: READ_BANK.patterns.map(([k, h]) => [new RegExp(k), h] as [RegExp, string]) };
   const lines = [...new Set(SITES.flat().map((T) => T.twist).filter(Boolean))], asides = [...m.matchAll(/line: '((?:[^'\\]|\\.)+)' \}/g)].map((x) => x[1].replace(/\\'/g, "'"));
@@ -72,6 +72,6 @@ test('quiet water in a sea is filled: the sea\'s twist, then a line for the mome
 
 test('a story line waiting its turn is not thrown out for a lesser one ("A colony of 5! Your line is ready." was)', () => {
   const a = fs.readFileSync('src/audio.ts', 'utf8'), d = fs.readFileSync('src/deepdraw.ts', 'utf8');
-  assert.match(a, /if \(waitRead\?\.keep && !keep && performance\.now\(\) - waitRead\.at < 6000\)/); assert.ok(d.includes('readAloud(s, undefined, false, !!o.must)'));
+  assert.match(a, /if \(waitRead\?\.keep && !keep && performance\.now\(\) - waitRead\.at < KEEP_WAIT\)/) /* round 170: 30 s, was 6 */; assert.ok(d.includes('readAloud(s, undefined, false, !!o.must)'));
   const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /You have outgrown this sea|A colony of \$\{e\.cells\}! Your line is ready[^;]*must: true/);
 });
