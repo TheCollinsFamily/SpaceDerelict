@@ -24,3 +24,14 @@ test('each of the six cell families has its own outline drawn round the cell, an
   for (const k of ['urchin', 'rocket', 'engulfer', 'lighthouse', 'harpooner', 'sentinel']) assert.ok(f.includes(`F.has('${k}')`), k);
   assert.match(f, /q\.r > r \* d\.gulp/, 'the mouth opens only for what fits'); assert.ok(f.includes('this.mouthO'));
 });
+
+test('four synergies: an organelle inside with a part outside; each forms, is told once a run, and does what it says', async () => {
+  const { Deep } = await import('../src/deep'); const { SYNERGIES } = await import('../src/families');
+  assert.equal(SYNERGIES.length, 4); for (const y of SYNERGIES) assert.ok(y.name && y.does && y.look && y.part.length, y.key);
+  const d = new Deep(1); d.has.add('whip'); d.guests.push('mito', 'mito'); assert.ok(d.syns.has('powerhouse'));
+  d.has.add('shell'); d.org.perox = 1; assert.ok(d.syns.has('ironwall')); d.evs = []; d.step(1 / 60, { dx: 0, dy: 0, dash: false }); assert.deepEqual(d.evs.filter((e) => e.k === 'syn').map((e) => (e as { key: string }).key).sort(), ['ironwall', 'powerhouse']);
+  d.evs = []; d.step(1 / 60, { dx: 0, dy: 0, dash: false }); assert.equal(d.evs.filter((e) => e.k === 'syn').length, 0, 'told once');
+  const e = new Deep(1); e.has.add('shell'); const before = e.me.hp; e.me.hurt = 0; e.harm(1, e.me.x, e.me.y, true); const plain = before - e.me.hp;
+  const f = new Deep(1); f.has.add('shell'); f.org.perox = 1; f.me.hurt = 0; const b2 = f.me.hp; f.harm(1, f.me.x, f.me.y, true); assert.ok(b2 - f.me.hp < plain, `iron wall: ${b2 - f.me.hp} < ${plain}`);
+  const m = fs.readFileSync('src/main.ts', 'utf8'); assert.ok(m.includes("case 'syn':") && m.includes('Synergies: what you build inside'));
+});

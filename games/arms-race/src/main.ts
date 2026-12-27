@@ -25,7 +25,7 @@ import * as au from './audio';
 import { pad, point, poll, touchFirst } from './pad';
 import { ACTIONS, Action, bind, keys, label, reset } from './keys';
 import { seedRun, unseed, runSeed, clean as cleanSeed } from './seed';
-import { FAMILIES, famHtml, famLine, famRows, FORM_WORDS, type Family } from './families';
+import { FAMILIES, famHtml, famLine, famRows, FORM_WORDS, SYNERGIES, type Family } from './families';
 import { CELL_KITS, CELL_TO, FOUND_LINE, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, ROAD_GIFT, onRoad, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE, whyShort } from './deep';
 import { CELL_ART, DeepView, rewind, SPLIT, orgIcon, popFx, SCAR_AT } from './deepdraw';
 import { PLACES, PLACE_START, WAYS, type PlaceKey } from './places';
@@ -574,12 +574,16 @@ function deepFrame(dt: number) {
  *  run (news: a line that says something new each time, such as a count or a name), at least DeepView.GAP s between lines (a warning, must,
  *  only MUST_GAP), and routine events (a meal, a full stomach, a colony cell staying, a better level of a part) say nothing: the screen
  *  shows them. */
+const SYN_COL: Record<string, string> = { powerhouse: '#ffd36e', sunengine: '#8ff08a', digestcup: '#ffb35a', ironwall: '#dfefff' };
 function deepHappen(e: DeepEv) {
   if (e.k === 'place') { /* round 145: an arrival card (DeepView.arriveDraw) names the place, what you play with there, its risk and its prize */ if (dview) dview.arrive = { k: e.place, t: 0 }; const P = PLACES[e.place]; readAloud(`${P.name}. ${P.feature}`); return; }
   const sfx = au.sfx, v = dview!, say = (s: string, t: number, o: { k?: string; news?: boolean; must?: boolean; now?: boolean; lit?: 'count' | 'bar' | 'colony'; stale?: () => boolean } = {}) => v.tell(s, t, o); v.hear(e); const dk = ({ outgrow: 'coleps', neckstuck: 'neck', torefree: 'torefree', kill: 'kills', trophy: 'stentor', /* round 138 */ nearmiss: 'near' } as Partial<Record<string, CellDeedKey>>)[e.k]; if (dk && deep && deep.stage === 1) cellDeed(dk);
   switch (e.k) {
     /* round 138: the wild organelles act (src/wild.ts), each once told what it did, the first time */
     case 'wild' as any: break;
+    /* round 167: a synergy forms: told once a run, with a ring of its colour round the cell and its effect drawn from then on (DeepView.synFx); kept for the Codex */
+    case 'syn': { const y = SYNERGIES.find((x) => x.key === e.key); if (!y) break; const me = deep!.me; v.flashT = Math.max(v.flashT, 0.35); for (let i = 0; i < 3; i++) v.fx.push({ x: me.x, y: me.y, t: i * 0.18, k: 'ring', c: SYN_COL[y.key] ?? '#ffe08a', r: 0 } as never); sfx.grow();
+      say(`${y.name}! ${y.does}`, 7, { news: true, must: true, now: true }); if (!KIDS_CELL) { const m = cm(); if (!(m.syn167 ??= []).includes(y.key)) { m.syn167.push(y.key); keepMeta(); } } break; }
     /* Dec 26 2026: an organelle found in the water (deep.ts FIND): what it is, told as it happens; it can be grown from the next division */
     case 'suckheld': sfx.dodge(); say('The tentacles have hold of the cell, and they are hauling it in. Only a hard struggle tears a cell free.', 3.5, { k: 'suckheld', must: true }); break;
     case 'vampup': sfx.ping(1); say('The mat bulges. Something is coming up from underneath.', 2.5, { k: 'vampup' }); break;
@@ -1846,6 +1850,8 @@ function codexPage(t: 'c' | 'p') {
     const h = document.createElement('h3'); h.innerHTML = `<b>${title}</b> <span>${fs.filter(got).length} of ${fs.length}</span>`; box.append(h); const row = document.createElement('div'); row.className = 'cx-grid fam165'; box.append(row);
     for (const f of [...fs.filter(got), ...fs.filter((x) => !got(x))]) { const d = document.createElement('div'); d.className = 'cx' + (got(f) ? '' : ' unknown'); d.innerHTML = `<span class="famglyph">${f.name.charAt(0)}</span><div><b>${got(f) ? f.name : 'Not found yet'}</b><small>${got(f) ? `${f.does} <em>${f.cost}</em>` : ''}</small><small class="needs">${f.need.map((n) => n.map(name).join(' or ')).join(' + ')}${f.frame ? `, on a ${f.frame} body` : ''}</small></div>`; row.append(d); } };
   famShelf('sea', 'Families of parts: the animals', seenS, (k) => PART[k as PartKey]?.name ?? k); famShelf('cell', 'Families of genes: the cell', seenC, (k) => INVENT[1].find((i) => i.key === k)?.name ?? k);
+  /* round 167: the synergies, each listed once it has formed in a run */ { const got = new Set(cm().syn167 ?? []), on = ORG as Record<string, { name: string }>, h = document.createElement('h3'); h.innerHTML = `<b>Synergies: what you build inside, with what you wear</b> <span>${SYNERGIES.filter((y) => got.has(y.key)).length} of ${SYNERGIES.length}</span>`; box.append(h); const row = document.createElement('div'); row.className = 'cx-grid fam165'; box.append(row);
+    for (const y of [...SYNERGIES.filter((x) => got.has(x.key)), ...SYNERGIES.filter((x) => !got.has(x.key))]) { const d = document.createElement('div'), ok = got.has(y.key); d.className = 'cx' + (ok ? '' : ' unknown'); d.innerHTML = `<span class="famglyph" style="color:${SYN_COL[y.key]}">${ok ? '\u2726' : '?'}</span><div><b>${ok ? y.name : 'Not found yet'}</b><small>${ok ? `${y.does} <em>${y.look}</em>` : 'Build an organelle that works with a part you wear.'}</small>${ok ? `<small class="needs">${y.org[1] > 1 ? y.org[1] + ' ' : ''}${on[y.org[0]]?.name ?? y.org[0]} + ${y.part.map((k) => INVENT[1].find((i) => i.key === k)?.name ?? k).join(' or ')}</small>` : ''}</div>`; row.append(d); } }
 }
 document.querySelectorAll<HTMLButtonElement>('#l-tabs button').forEach((b) => (b.onclick = () => { logTab = b.dataset.t as 'a' | 'c' | 'p'; au.sfx.ui(); openLog(before); }));
 /** Round 158: what the start screen chose, put on a new Cambrian run: the body plan (the first animal grows into it when its body becomes

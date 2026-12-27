@@ -42,10 +42,21 @@ export const FAMILIES: Family[] = [
   { key: 'lighthouse', name: 'Lighthouse', stage: 'cell', need: [['glow'], ['lure']], does: 'Your light and your sugar: food drifts to you from twice as far.', price: 'seen', cost: 'Big hunters notice you from a third farther.' },
   { key: 'urchin', name: 'Urchin', stage: 'cell', forms: ['star'], need: [['shell'], ['tricho', 'darts']], does: 'A spiked star in a hard wall: bites on you do a third less.', price: 'weight', cost: 'You swim 15% slower.' },
   { key: 'harpooner', name: 'Harpooner', stage: 'cell', need: [['whip'], ['darts']], does: 'A whip to close in, darts to finish: your darts load a third faster.', price: 'seen', cost: 'Big hunters notice you from a fifth farther.' },
-  { key: 'engulfer', name: 'Engulfer', stage: 'cell', need: [['pseudo'], ['vacuole']], does: 'False feet and a great vacuole: you swallow cells a quarter bigger than before.', price: 'weight', cost: 'You swim 10% slower.' },
+  { key: 'engulfer', name: 'Engulfer', stage: 'cell', need: [['pseudo'], ['vacuole']], does: 'False feet and a water pump to hold the swelling: you swallow cells a quarter bigger than before.', price: 'weight', cost: 'You swim 10% slower.' },
   { key: 'sentinel', name: 'Sentinel', stage: 'cell', need: [['eyespot'], ['cilia']], does: 'An eyespot and cilia that turn you at once: you see a third farther.', price: 'breath', cost: 'Every dash takes a fifth more breath.' },
   { key: 'rocket', name: 'Rocket', stage: 'cell', forms: ['rod', 'tail'], need: [['jet'], ['gas']], does: 'A long body and a full gas bag: dashes go 40% farther.', price: 'breath', cost: 'Every dash takes a third more breath.' },
 ];
+/** Round 167 (the stand-in: "Builds must combine. Add 3-4 named organ synergies. Each should be announced in play with an effect you can see,
+ *  and listed in the Codex once found"): an organelle built inside the cell working with a part on it. A family is parts together; a synergy is
+ *  what you build inside meeting what you wear outside. org: [organelle, how many at least]; part: one of these on the cell. */
+export interface Synergy { key: string; name: string; org: [string, number]; part: string[]; does: string; look: string }
+export const SYNERGIES: Synergy[] = [
+  { key: 'powerhouse', name: 'Powerhouse', org: ['mito', 2], part: ['whip'], does: 'Two mitochondria feed the whip: your breath comes back a third faster.', look: 'Gold sparks run down the whip.' },
+  { key: 'sunengine', name: 'Sun engine', org: ['chloro', 1], part: ['gas'], does: 'Gas vesicles float you up into the light: your chloroplasts feed you twice as fast.', look: 'Green motes of light rise off you.' },
+  { key: 'digestcup', name: 'Digestive cup', org: ['lyso', 1], part: ['pseudo'], does: 'Lysosomes pour into the false feet\u2019s cup: while a meal digests, it mends you.', look: 'An amber glow inside you while you digest.' },
+  { key: 'ironwall', name: 'Iron wall', org: ['perox', 1], part: ['shell'], does: 'Peroxisomes harden the wall from inside: bites do a fifth less.', look: 'A bright sheen runs round your wall.' },
+];
+export const SYN_K = { powerhouse: 1.35, sunengine: 2, digestcup: 0.12, ironwall: 0.8 };
 export const FAMILY = Object.fromEntries(FAMILIES.map((f) => [f.key, f])) as Record<string, Family>;
 
 /** The families a Cambrian body forms now: every need met by a part it wears, on its own frame where the family asks for one. */
