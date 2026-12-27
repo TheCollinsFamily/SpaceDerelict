@@ -727,4 +727,4 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - The cell on a phone (`deepdraw.ts`): the camera comes in up to 1.4x on a short screen, a dark strip behind the title and bar, and on a narrow screen the division dots sit right of the bar, off the genes panel.
 - Honest limits: in the headless browser here the sea runs at 3-6 frames a second, so the giant's 40 s was not lived through in real time (the proof sets its clock near the end); its kill in the proof is set by a test hook (its health to nothing, then one bite). No person has played a giant fight.
 - Still on a phone: the "A new part" card's top edge covers the end of the cell's "Grow to divide" line.
-- Tests: `tests/sea168.test.ts`. Proof: `notes/round-168/index.html`.
+- Tests: `tests/sea168.test.ts`; full run 379/379. Proof: `notes/round-168/index.html`.

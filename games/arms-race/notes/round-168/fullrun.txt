@@ -1,0 +1,1 @@
+npm test in games/arms-race at the end of round 168 (Dec 27 2026): tests 379, pass 379, fail 0. (The run before it failed 1 of 379: strange153 wants every event pick to change how the animal looks, and several new picks did not; fixed in 480ae515.)

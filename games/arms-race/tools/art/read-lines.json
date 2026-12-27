@@ -4354,6 +4354,11 @@
   "from": "walk",
   "spoken": "Into the Cambrian: The hunter road."
  },
+ "iron wall": {
+  "say": "Iron wall!",
+  "from": "walk",
+  "spoken": "Iron wall!"
+ },
  "iron-sulfur clusters still sit at the core of many of your oldest enzymes": {
   "say": "Iron-sulfur clusters still sit at the core of many of your oldest enzymes.",
   "from": "src",
@@ -6273,6 +6278,11 @@
   "say": "Peroxisomes burn fats, and break down hydrogen peroxide, a poison the cell makes itself.",
   "from": "src",
   "spoken": "Peroxisomes burn fats, and break down hydrogen peroxide, a poison the cell makes itself."
+ },
+ "peroxisomes harden the wall from inside: bites do a fifth less": {
+  "say": "Peroxisomes harden the wall from inside: bites do a fifth less.",
+  "from": "walk",
+  "spoken": "Peroxisomes harden the wall from inside: bites do a fifth less."
  },
  "peroxisomes": {
   "say": "Peroxisomes",
