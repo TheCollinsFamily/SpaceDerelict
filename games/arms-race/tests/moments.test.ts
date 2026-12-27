@@ -15,7 +15,7 @@ test('a carcass comes, with its scavengers and two big hunters guarding it, and 
   const c = d.carcass!; assert.ok(c, 'a carcass is put'); assert.equal(c.wounds.length, 3);
   d.me.x = c.x + 1300; d.me.y = c.y; d.fill();
   const on = d.things.filter((t) => t.home === c.id); assert.ok(on.filter((t) => t.k === 'bact').length >= 4, 'food on it');
-  for (let i = 0; i < 14; i++) d.fill() /* a guard placed too near you waits for a later fill */; assert.equal(d.things.filter((t) => t.home === c.id && t.k === 'didi' && t.r > 20).length, 2, 'two guards, no more');
+  for (let i = 0; i < 40; i++) d.fill() /* a guard placed too near you waits for a later fill (round 173: 14 fills fell short once in a full run, and not in 20 reruns of this file) */; assert.equal(d.things.filter((t) => t.home === c.id && t.k === 'didi' && t.r > 20).length, 2, 'two guards, no more');
   // Into a wound: hold still on it and you are inside, fed from within.
   d.things = []; const w = c.wounds[0], p = d.woundAt(c, w); d.me.x = p.x; d.me.y = p.y; d.me.vx = d.me.vy = 0;
   for (let i = 0; i < 30; i++) d.step(1 / 30, still); assert.equal(d.inside?.k, 'wound');

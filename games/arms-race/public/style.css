@@ -1040,7 +1040,7 @@ body.cine #hud > :not(#banner):not(#era), body.cine #banner span { opacity: 0 !i
 #era.film h2 { font-size: 2.9em; margin: .12em 0 .2em; letter-spacing: .02em; }
 #era.film p { font-size: 1.15em; }
 #era.film.go { animation: eraFilm 4.2s both; }
-@keyframes eraFilm { 0%, 14% { opacity: 0; transform: translate(-50%, .6em); } 30%, 82% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
+@keyframes eraFilm { 0%, 22% { opacity: 0; transform: translate(-50%, .6em); } 38%, 84% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
 /* and once the shot is over, the panels come back one at a time: where you are, your life, what you have eaten, your DNA, the rest */
 body:not(.cine) #hud > #h-top { transition-delay: 0s; } body:not(.cine) #hud > #h-life { transition-delay: .35s; } body:not(.cine) #hud > #h-prog { transition-delay: .7s; }
 body:not(.cine) #hud > #h-gene { transition-delay: 1.05s; } body:not(.cine) #hud > #h-muts, body:not(.cine) #hud > #h-sea, body:not(.cine) #hud > #h-boss { transition-delay: 1.4s; }

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 const main = fs.readFileSync('src/main.ts', 'utf8'), draw = fs.readFileSync('src/draw.ts', 'utf8'), dd = fs.readFileSync('src/deepdraw.ts', 'utf8'), css = fs.readFileSync('public/style.css', 'utf8');
 
 test('through a sea shot the panels go and one line of text stays', () => {
-  assert.ok(main.includes("document.body.classList.toggle('cine', mode === 'play' && !!scene.shot && scene.shotIn() > 0.15)"), 'the page knows a shot is on');
+  assert.ok(main.includes("document.body.classList.toggle('cine', mode === 'play' && !!scene.shot && (heldT > 0") && main.includes('|| scene.shotIn() > 0.15));'), 'the page knows a shot is on (round 173: from the first frame of a held beat)');
   assert.ok(css.includes('body.cine #hud > :not(#banner):not(#era), body.cine #banner span { opacity: 0 !important; pointer-events: none; }'), 'every panel but the banner and the title, and the banner\'s second line');
   assert.ok(draw.includes('if (se > 0.1) this.words = false;'), 'no labels, animal cards at the side or floating words on the canvas');
   assert.ok(main.includes('if (scene.shot && scene.shotIn() > 0.1) return; /* round 172: no arrows or rings'), 'no arrows');
