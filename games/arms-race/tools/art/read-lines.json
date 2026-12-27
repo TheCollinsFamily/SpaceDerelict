@@ -8299,6 +8299,11 @@
   "from": "src",
   "spoken": "this one"
  },
+ "this run: *": {
+  "say": "This run: *.",
+  "from": "pattern",
+  "spoken": ""
+ },
  "this sea": {
   "say": "this sea",
   "from": "src",

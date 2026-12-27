@@ -72,6 +72,39 @@ export const CELL_EVENTS: Record<string, EvDef<Deep>> = {
       { label: 'Let it drive you', gain: 'A spirochete wriggles at your edge: you swim and turn faster.', cost: w ? `It does your ${lower(gName(w))}\u2019s work, and the ${lower(gName(w))} withers: lost for good.` : 'It feeds on you: one less health, for the rest of the run.', can: (x) => !x.guests.includes('spiro'), do: (x) => { x.guests.push('spiro'); cellPay(x, w); } },
       { label: 'Eat it, keep its motor', gain: (d.org.centri ?? 0) < 3 ? 'Its spinning parts become more of your centrioles: you turn faster, and whips grow from them.' : 'A third of a division\u2019s food: your centrioles are full grown.', cost: 'It lashes as it dies: you lose two health now.', do: (x) => { if ((x.org.centri ?? 0) < 3) x.org.centri = (x.org.centri ?? 0) + 1; else { x.me.got += x.need * 0.33; x.me.r *= 1.05; } x.me.hp = Math.max(1, x.me.hp - 2); } },
     ]; } },
+  /* ── Round 159 (the stand-in: "at least 8 written events per game, each with 2–3 options ... Some options only appear for certain parts or
+   *  body plans"): four more for the cell. An option a part or a shape opens is only dealt to a cell that has it, and says so. As round 153 asked,
+   *  every choice shows on the cell: its size, its organelles, its genes or its colony change. */
+  broth: { key: 'broth', name: 'A burst giant', art: 'ev_broth', line: 'Something far bigger than you has burst here. Its insides hang in the water in a cloud, and the bacteria are already coming for it.',
+    science: 'When a cell dies and bursts, bacteria bloom on it within minutes. Some protists live by following such clouds, and some giant amoebae swallow a whole dead cell at a time.',
+    picks: (d) => [
+      { label: 'Gorge on it', gain: 'Half a division\u2019s food, now: you swell a sixth bigger.', cost: 'A parasite bacterium comes in with it and stays: one less health, for the rest of the run.', do: (x) => { x.me.got += x.need * 0.5; x.me.r *= 1.16; lifeDown(x); } },
+      { label: 'Eat the bacteria that eat it', gain: 'Healed whole, and more lysosomes grow in you to digest them: a quarter of a division\u2019s food.', cost: 'The cloud draws the giant overhead, now.', do: (x) => { x.me.got += x.need * 0.25; x.me.hp = x.me.max; x.org.lyso = Math.min(3, (x.org.lyso ?? 0) + 1); x.nextGiant = x.time + 3; } },
+      ...(d.has.has('pseudo') ? [{ label: 'False feet: flow round all of it', gain: 'You wrap the whole cloud: a full division\u2019s food, healed whole, and a fifth bigger.', cost: 'So full you swim 8% slower, for the rest of the run.', do: (x: Deep) => { x.me.got += x.need; x.me.hp = x.me.max; x.me.r *= 1.2; x.spK *= 0.92; } }] : []),
+    ] },
+  snare: { key: 'snare', name: 'A tentacle has you', art: 'ev_snare', line: 'A stalked hunter has stuck a sucking tentacle into your skin. It does not chase: it waits, and drinks.',
+    science: 'Suctorians are ciliates that lose their hairs as adults, stand on a stalk and suck other ciliates dry through hollow tentacles, like drinking straws.',
+    picks: (d) => [
+      { label: 'Tear free', gain: 'Smaller and lighter: you swim a tenth faster, for the rest of the run.', cost: 'You leave a tenth of yourself on the tentacle, and one health for the rest of the run.', do: (x) => { x.me.r *= 0.9; x.spK *= 1.1; lifeDown(x); } },
+      { label: 'Wait until it lets go', gain: 'Your peroxisomes grow to clear its juices from you: you keep every part.', cost: 'You lose two health now.', do: (x) => { x.me.hp = Math.max(1, x.me.hp - 2); x.org.perox = Math.min(3, (x.org.perox ?? 0) + 1); } },
+      ...(d.has.has('zap') ? [{ label: 'Charged skin: shock it off', gain: 'It lets go, and you eat the burnt tip: a quarter of a division, and a little bigger.', cost: 'The shock costs you one health now.', do: (x: Deep) => { x.me.hp = Math.max(1, x.me.hp - 1); x.me.got += x.need * 0.25; x.me.r *= 1.06; } }]
+        : d.has.has('shell') ? [{ label: 'Cell wall: let it slide off', gain: 'It cannot get through: you keep every part and every health, and your Golgi thickens the wall where it pushed.', cost: 'It holds you while it tries: the giant has time to find you.', do: (x: Deep) => { x.nextGiant = x.time + 4; x.org.golgi = Math.min(3, (x.org.golgi ?? 0) + 1); } }] : []),
+    ] },
+  swarm: { key: 'swarm', name: 'A fog of bacteria', art: 'ev_swarm', line: 'The water ahead is thick with bacteria, a swarm so dense it clouds the light. They are food, and they are many.',
+    science: 'Bacteria talk to each other with chemicals, and when enough gather they change together: they glow, or build a slime city. It is called quorum sensing.',
+    picks: (d) => [
+      { label: 'Eat a way through', gain: 'Half a division\u2019s food, now: you come out a sixth bigger.', cost: 'Big and full, you swim 8% slower, for the rest of the run.', do: (x) => { x.me.got += x.need * 0.5; x.me.r *= 1.16; x.spK *= 0.92; } },
+      { label: 'Let them coat you', gain: 'A living film on you, a tenth thicker: one more health, for the rest of the run.', cost: 'They take their share: every division needs a tenth more food.', do: (x) => { x.lifeK += 1; x.me.max += 1; x.me.hp += 1; x.needK *= 1.1; x.me.r *= 1.1; } },
+      ...(d.has.has('lure') ? [{ label: 'Sweet lure: call the swarm to you', gain: 'They pour in to your sugar, and lysosomes grow to take them: half a division now, and every division needs a tenth less food.', cost: 'Every hunter smells it too: the giant comes now.', do: (x: Deep) => { x.me.got += x.need * 0.5; x.needK *= 0.9; x.org.lyso = Math.min(3, (x.org.lyso ?? 0) + 1); x.nextGiant = x.time + 2; } }]
+        : d.has.has('glow') ? [{ label: 'Cold light: glow with them', gain: 'They take you for one of them and feed you: healed whole, and a little bigger.', cost: 'Your light shows you to hunters: one less health, for the rest of the run.', do: (x: Deep) => { x.me.got += x.need * 0.25; x.me.r *= 1.06; x.me.hp = x.me.max; lifeDown(x); } }] : []),
+    ] },
+  mate: { key: 'mate', name: 'A stranger of your kind', art: 'ev_mate', line: 'Another cell of your own kind has drifted against you, and its membrane is opening to yours.',
+    science: 'Two single cells can fuse and mix their genes, then split again: syngamy, the first sex. Paramecia pair up and swap half their nuclei through a bridge between them.',
+    picks: (d) => { const k = newGene(d), w = wornGene(d); return [
+      { label: 'Fuse and mix your genes', gain: (k ? `${gName(k)} grows on you now` : 'Its genes, though you have them all, and its body: a tenth bigger') + ', and you are healed whole.', cost: w ? `Its genes write over your ${lower(gName(w))}: lost for good.` : 'One less health, for the rest of the run.', do: (x) => { if (k) wearGene(x, k); else x.me.r *= 1.1; cellPay(x, w); x.me.hp = x.me.max; } },
+      { label: 'Eat it', gain: 'Half a division\u2019s food, now: a sixth bigger.', cost: 'It is your own kind: its poisons are made for you. You lose two health now.', do: (x) => { x.me.got += x.need * 0.5; x.me.r *= 1.16; x.me.hp = Math.max(1, x.me.hp - 2); } },
+      ...(d.form === 'star' || d.form === 'flat' ? [{ label: `${d.form === 'star' ? 'Star' : 'Flat'} shape: lock arms and stay`, gain: 'It joins you: one more cell in your colony, two more health.', cost: 'Two to feed: every division needs a quarter more food.', do: (x: Deep) => { x.cells++; x.me.max += 2; x.me.hp += 2; x.needK *= 1.25; x.evs.push({ k: 'colony' }); } }] : []),
+    ]; } },
 };
 /** An event's card, made for the one who meets it. */
 export const eventCard = <T,>(e: EvDef<T>, x: T): Arrival<T> => ({ key: e.key, kind: 'strange', name: e.name, line: e.line, science: e.science, art: e.art, picks: e.picks(x) });
@@ -118,6 +151,10 @@ const firstFit = (s: Sim, ks: PartKey[]) => ks.find((k) => !worn(s).includes(k) 
 /** A part the animal wears, of these groups (in order), for an event to take; never its only mouth. */
 const takeable = (s: Sim, groups: string[]) => { const w = worn(s), mouths = w.filter((k) => PART[k]?.group === 'Mouths').length; for (const gr of groups) { const k = [...w].reverse().find((x) => PART[x]?.group === gr && (gr !== 'Mouths' || mouths > 1)); if (k) return k; } return null; };
 const resize = (s: Sim, f: number) => { const g = body(s); g.len = Math.max(0.6, Math.min(1.8, g.len * f)); s.me.g = g; restat(s); };
+/** Round 159: what a body plan opens on an event: the plan the line began with, or a body that now has that plan's look. */
+const crawlerOf = (s: Sim) => s.run?.plan === 'crawler' || s.me.g.shell === 'shield';
+const serpentOf = (s: Sim) => s.run?.plan === 'serpent' || (!s.me.g.first && ((s.me.g.segs ?? 0) >= 3 || s.me.g.shape === 'worm'));
+const torpedoOf = (s: Sim) => s.run?.plan === 'torpedo' || s.me.g.shape === 'fish';
 export const SEA_EVENTS: Record<string, EvDef<Sim>> = {
   fluke: { key: 'fluke', name: 'A fluke asks for a ride', art: 'ev_fluke', line: 'A tiny worm has settled on your head. It wants to be carried somewhere a bigger animal will eat you, and it is willing to pay its way.',
     science: 'Parasites that change their hosts are real: a fluke makes snails climb into the light, and a barnacle grows roots through a crab and takes its body over. Some give their host something back.',
@@ -148,6 +185,39 @@ export const SEA_EVENTS: Record<string, EvDef<Sim>> = {
     picks: (s) => { const k = firstFit(s, ['guard', 'venom', 'quills']), t = takeable(s, ['Defense', 'Senses', 'Weapons', 'Movement']); return [
       { label: 'Let them grow', gain: k ? `${pName(k)} grow on you: they sting what grabs you.` : 'They settle, though there is no room on you.', cost: 'They take a share of every meal: a tenth less DNA from each.', do: (x) => { if (k) graft(x, k); evK(x).dna *= 0.9; } },
       { label: 'Roll them off in the sand', gain: '40 DNA: you eat the ones you crush.', cost: t ? `The sand grinds off your ${pName(t)} too.` : 'They sting you as they go: a quarter of your health.', do: (x) => { x.dna += 40; if (t) cut(x, t); else hurt(x, 0.25); } },
+    ]; } },
+  /* ── Round 159: four more for the Cambrian, with options the body plan or a part opens. Every choice shows on the body (round 153). */
+  carcass: { key: 'carcass', name: 'A drowned giant', art: 'ev_carcass', line: 'The body of a giant lies on the sea floor, still whole. Nothing has dared it yet.',
+    science: 'A dead whale on the deep floor feeds a whole town of animals for decades: a whale fall. Bone-eating worms live nowhere else.',
+    picks: (s) => { const t = takeable(s, ['Senses', 'Movement', 'Defense']), crawl = crawlerOf(s), k = crawl ? firstFit(s, ['plate', 'helmet', 'enroll']) : null, pouch = canGraft(s, 'pouch') && !worn(s).includes('pouch'); return [
+      { label: 'Eat the carcass', gain: '80 DNA, now.', cost: t ? `A tapeworm comes in with it and eats your ${pName(t)} away.` : 'A tapeworm comes in with it and swells you: a tenth less DNA from every meal.', do: (x) => { x.dna += 80; if (t) cut(x, t); else { resize(x, 1.06); evK(x).dna *= 0.9; } } },
+      { label: 'Lay your eggs in it', gain: pouch ? 'One more egg, and a Brood pouch grows on you to carry the next.' : 'One more egg: your young hatch on a feast.', cost: pouch ? 'The scavengers come while you lay: you lose a third of your health now.' : 'The scavengers come while you lay: a third of your health now, and laying leaves you smaller.', do: (x) => { x.run!.eggs++; if (pouch) graft(x, 'pouch'); else resize(x, 0.94); hurt(x, 0.33); } },
+      ...(crawl ? [{ label: 'Shield crawler: moult inside its ribs', gain: (k ? `Healed whole, and a ${pName(k)} grows on you in the safety of its bones.` : 'Healed whole, and you come out of the moult bigger.'), cost: 'The moult takes time: 30 DNA spent.', do: (x: Sim) => { if (k) graft(x, k); else resize(x, 1.06); x.me.hp = x.me.st.hp; x.dna = Math.max(0, x.dna - 30); } }] : []),
+    ]; } },
+  crevice: { key: 'crevice', name: 'Pinned against the rock', art: 'ev_crevice', line: 'A hunter\u2019s arm has caught you and holds you against the rock. It is pulling you toward its mouth.',
+    science: 'Lizards drop their tails, crabs their claws, and some worms let their back half go to escape. Shedding a part to live is called autotomy, and the part often grows back.',
+    picks: (s) => { const t = takeable(s, ['Movement', 'Weapons', 'Senses', 'Defense']), mus = canGraft(s, 'muscle') && !worn(s).includes('muscle'), k = firstFit(s, ['plate', 'helmet', 'enroll']), out: Pick<Sim>[] = [
+      { label: 'Shed a limb to escape', gain: 'Lighter, and you remember: 12% faster, for the rest of the run.', cost: t ? `Your ${pName(t)} stays in its grip.` : 'You let your back end go: a shorter body, with less health.', do: (x) => { if (t) cut(x, t); else resize(x, 0.9); evK(x).sp *= 1.12; restat(x); } },
+      { label: 'Fight free', gain: mus ? 'You bite until it lets go: 40 DNA, and the fight builds Muscle in you.' : 'You bite until it lets go: 40 DNA, and you come out bigger for it.', cost: 'You lose 40% of your health now.', do: (x) => { if (mus) graft(x, 'muscle'); else resize(x, 1.05); hurt(x, 0.4); x.dna += 40; } },
+    ];
+    if (crawlerOf(s)) out.push({ label: 'Shield crawler: wedge in under your shield', gain: k ? `It cannot lever you out: you lose nothing, rest there (healed a quarter), and your shield grows a ${pName(k)}.` : 'It cannot lever you out: you lose nothing, rest there (healed a quarter), and come out bigger.', cost: 'It waits you out: 25 DNA of feeding lost.', do: (x) => { if (k) graft(x, k); else resize(x, 1.04); x.me.hp = Math.min(x.me.st.hp, x.me.hp + x.me.st.hp * 0.25); x.dna = Math.max(0, x.dna - 25); } });
+    else if (serpentOf(s)) out.push({ label: 'Long body: slip through the crack', gain: 'You pour out of its grip whole, and come out longer and faster: 6% faster, for the rest of the run.', cost: 'The rock scrapes you: you lose 15% of your health now.', do: (x) => { resize(x, 1.06); hurt(x, 0.15); evK(x).sp *= 1.06; restat(x); } });
+    else if (worn(s).includes('ink')) out.push({ label: 'Ink: blind it and go', gain: 'You keep every part, and it loses you in the cloud.', cost: 'The ink takes time to make again: 30 DNA, and you come out smaller for the effort.', do: (x) => { resize(x, 0.96); x.dna = Math.max(0, x.dna - 30); } });
+    return out; } },
+  upwell: { key: 'upwell', name: 'The cold rising', art: 'ev_upwell', line: 'Cold water is welling up from the deep here, dark and thick with food, and cold enough to slow a heart.',
+    science: 'Where deep water rises, it brings up what sank: the richest fishing grounds on Earth are upwellings. The cold also holds more oxygen than warm water.',
+    picks: (s) => { const gill = worn(s).includes('gill'), more = gill && canGraft(s, 'gill'); return [
+      { label: 'Feed in it', gain: '70 DNA, now, and you grow fat against the cold.', cost: 'The cold gets into you: a tenth less health, for the rest of the run.', do: (x) => { x.dna += 70; resize(x, 1.06); evK(x).hp *= 0.9; restat(x); } },
+      { label: 'Ride it up and away', gain: 'It throws you along: 10% faster, for the rest of the run.', cost: 'The cold shock takes a third of your health now, and you come out of it smaller.', do: (x) => { evK(x).sp *= 1.1; resize(x, 0.94); hurt(x, 0.33); restat(x); } },
+      ...(gill ? [{ label: 'Gills: breathe the cold deep', gain: more ? 'Your gills drink the rich cold and a second gill grows: healed whole, and a tenth more health for the rest of the run.' : 'Your gills drink the rich cold: healed whole, a tenth more health for the rest of the run, and you grow on it.', cost: 'They grow big to do it: you swim 5% slower, for the rest of the run.', do: (x: Sim) => { if (more) graft(x, 'gill'); else resize(x, 1.05); evK(x).hp *= 1.1; evK(x).sp *= 0.95; restat(x); x.me.hp = x.me.st.hp; } }] : []),
+    ]; } },
+  clutch: { key: 'clutch', name: 'Another animal\u2019s eggs', art: 'ev_clutch', line: 'A clutch of eggs is stuck to the rock, not yours. Their mother is nowhere to be seen.',
+    science: 'Some fish lay their eggs in other fishes\u2019 nests, and the cuckoo catfish has its young eat the hosts\u2019 eggs. Brood parasites are found in birds, fish and insects.',
+    picks: (s) => { const lure = worn(s).includes('lure'), fast = torpedoOf(s), pouch = canGraft(s, 'pouch') && !worn(s).includes('pouch'); return [
+      { label: 'Eat them', gain: '60 DNA, now, and you grow on them.', cost: 'Their mother comes back as you eat: you lose a quarter of your health.', do: (x) => { x.dna += 60; resize(x, 1.06); hurt(x, 0.25); } },
+      { label: 'Raise them as your own', gain: pouch ? 'One more egg, carried in a Brood pouch that grows on you.' : 'One more egg: a life in hand.', cost: pouch ? 'Feeding them takes from you: 15% less DNA from every meal.' : 'Feeding them takes from you: 15% less DNA from every meal, and you grow thin.', do: (x) => { x.run!.eggs++; if (pouch) graft(x, 'pouch'); else resize(x, 0.94); evK(x).dna *= 0.85; } },
+      ...(lure ? [{ label: 'Lure: bait it with them', gain: 'Your lure smells of eggs now: a fifth more DNA from every meal.', cost: 'Heavy with them, you swim 8% slower, for the rest of the run, and you are bigger to see.', do: (x: Sim) => { evK(x).dna *= 1.2; evK(x).sp *= 0.92; resize(x, 1.05); restat(x); } }]
+        : fast ? [{ label: 'Torpedo: snatch them and run', gain: '40 DNA, and you are gone before she comes: you grow on them.', cost: 'You burn hard: 10% less health now.', do: (x: Sim) => { x.dna += 40; resize(x, 1.04); hurt(x, 0.1); } }] : []),
     ]; } },
 };
 export const SEA_EVENT_KEYS = Object.keys(SEA_EVENTS);

@@ -848,3 +848,19 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 /* Round 158: on a 1024 x 768 tablet the Cambrian start's Hatch button sat below the screen (the three rows of animals and the wrapped
  * bottom bar were 60 px too tall): the animals scroll in their own box on a short screen. */
 @media (max-height: 820px) { #start #s-plans, #start .pickup aside, #cellstart #cs-plans, #cellstart .pickup aside { max-height: calc(100vh - 215px); overflow-y: auto; } #start #s-hard-line { font-size: .8em; } }
+/* Round 159 (the stand-in: "in fork-s.jpg the two stop cards are cut off at the bottom, and their text runs past 768 px. Make them fit"): on a
+   short screen the fork packs down: the what-happened box loses its two pictures, the map is lower, and each card lays its sea beside its words
+   and keeps what decides the choice (the stop, what it holds this run, the sea's year, the parts there), not the sea's long telling. */
+#f-ways .way .offer { margin: 0; padding: .1em 1em .5em; font-size: .92em; color: #f3e6c4; text-align: left; } #f-ways .way .offer b { color: #ffd36e; }
+.places .place .offer { margin: .3em 0 0; font-size: .85em; color: #f3e6c4; text-align: left; } .places .place .offer b { color: #ffd36e; }
+@media (max-height: 820px) {
+  #fork .wide { padding-top: 0; padding-bottom: 0; } #fork { padding-top: 6px; padding-bottom: 6px; }
+  #f-chose { padding: .45em .9em; } #f-chose .pair, #f-chose .why .long { display: none; } #f-chose .why { font-size: .82em; } #f-chose .why .kid { margin: .15em 0; }
+  #fork h2 { font-size: 1.55em; margin: .25em 0 0; } #fork:has(.rmap) #f-route { margin-top: 2px; } #fork:has(.rmap) .rmap, #fork .rmap.g-s { height: 138px; }
+  #f-ways { gap: .8em; } #f-ways .way { grid-template-columns: 9.5em 1fr; align-content: stretch; } #f-ways .way > * { grid-column: 2; }
+  #f-ways .way canvas.sea { grid-column: 1; grid-row: 1 / span 4; height: 100%; width: 100%; min-height: 0; }
+  #f-ways .way .rkind { padding: .3em .8em .2em; } #f-ways .way .rkind span:not(.rbadge) { display: none; } #f-ways .way .offer { padding: 0 .8em .3em; font-size: .85em; }
+  #f-ways .way .txt { padding: .1em .8em .5em !important; gap: .15em; } #f-ways .way .txt .line, #f-ways .way .txt .twist, #f-ways .way .txt .dawn, #f-ways .way .txt > p:has(> i) { display: none; }
+  #f-ways .way h3 { font-size: 1.3em !important; margin: 0; } #f-ways .way .txt small { font-size: .75em; } #f-ways .way .year { font-size: .8em; }
+  #f-ways .way .got > span { font-size: .78em; } #f-ways .way .got .pt i { display: none; } #f-ways .way .got canvas { width: 30px; height: 30px; }
+}

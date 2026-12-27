@@ -1,0 +1,99 @@
+{
+ "part": "ev",
+ "errs": [],
+ "ev": [
+  {
+   "g": "s",
+   "k": "crevice",
+   "picks": [
+    "Shed a limb to escape",
+    "Fight free",
+    "Shield crawler: wedge in under your shield"
+   ],
+   "took": "Shield crawler: wedge in under your shield",
+   "before": 1
+  },
+  "hooks,flagellum,spot,hooks,eye,plate",
+  {
+   "g": "s",
+   "k": "carcass",
+   "picks": [
+    "Eat the carcass",
+    "Lay your eggs in it"
+   ],
+   "took": "Lay your eggs in it",
+   "before": 1
+  },
+  "hooks,flagellum,spot,hooks,pouch",
+  {
+   "g": "s",
+   "k": "upwell",
+   "picks": [
+    "Feed in it",
+    "Ride it up and away",
+    "Gills: breathe the cold deep"
+   ],
+   "took": "Gills: breathe the cold deep",
+   "before": 1
+  },
+  "hooks,flagellum,spot,hooks,gill,gill",
+  {
+   "g": "c",
+   "k": "swarm",
+   "picks": [
+    "Eat a way through",
+    "Let them coat you",
+    "Sweet lure: call the swarm to you"
+   ],
+   "took": "Sweet lure: call the swarm to you",
+   "before": 1
+  },
+  {
+   "r": "29.1",
+   "cells": 1,
+   "org": {
+    "nucleus": 1,
+    "ribo": 1,
+    "lyso": 1
+   }
+  },
+  {
+   "g": "c",
+   "k": "mate",
+   "picks": [
+    "Fuse and mix your genes",
+    "Eat it",
+    "Star shape: lock arms and stay"
+   ],
+   "took": "Star shape: lock arms and stay",
+   "before": 1
+  },
+  {
+   "r": "22.0",
+   "cells": 2,
+   "org": {
+    "nucleus": 1,
+    "ribo": 1
+   }
+  },
+  {
+   "g": "c",
+   "k": "broth",
+   "picks": [
+    "Gorge on it",
+    "Eat the bacteria that eat it",
+    "False feet: flow round all of it"
+   ],
+   "took": "False feet: flow round all of it",
+   "before": 1
+  },
+  {
+   "r": "32.5",
+   "cells": 1,
+   "org": {
+    "nucleus": 1,
+    "ribo": 1
+   }
+  }
+ ]
+}

@@ -634,3 +634,11 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - Tests: `tests/meta158.test.ts`. Proof: `notes/round-158/index.html`. Noted and left as the stand-in asked: the `place145` raft test failed once in round 157's third full run (a raft with fewer than two suctorians near it; random).
 - The C: drive had about 2 GB free during this round.
 - Full suite (once): 322 of 324. legible154 failed every time: the loose-genes event could offer the either/or partner of the gene it writes over (a bug that was already there, brought out by the new map draws); fixed in `newGene`, and it passed 3 of 3 after. run147's warm-seep test failed at random (14 against 19) and passed 3 of 3 alone; open.
+
+## Round 159 (Dec 27 2026): a dilemma at every stop
+- Asked by the RFab Station stand-in (not Collins's words): events with choices at the stops, at least 8 a game, some options only for certain parts or body plans; the fork cards fit 1024x768 and say what the stop holds this run; the serpent readable in play.
+- Four new events a game in `src/routeev.ts`, nine each. Cell: broth, snare, swarm, mate. Cambrian: carcass, crevice, upwell, clutch. A third choice opened by a body plan (crawler, serpent, torpedo: `crawlerOf` etc., from `run.plan` or the body's look), a part (gill, lure, ink) or a gene or shape (pseudo, zap, shell, lure, glow, star/flat). Every choice changes the body (round 153's rule). Art `public/art/ev_*.webp` via codex.
+- Fork: `offerHtml` in main.ts ("This run:"), a short-screen layout in style.css (max-height 820px). Test hook `armsrace.forkAt(tier, code)`; `armsrace.strange` takes `plan` and `form`.
+- Serpent: `outline()` in draw.ts; on your own long body the skin is laid again at 0.42 over its parts, then the outline. LEGIBLE gains pouch, muscle, gill.
+- Open: the cell's map at 1024x768 stacks a column's stops on each other (names overlap); it was so before. `run147`'s warm-seep flake and `place145`'s raft flake stay noted.
+- Tests: `tests/events159.test.ts`. Full suite once: 328 of 328. Proof: `notes/round-159/index.html`.

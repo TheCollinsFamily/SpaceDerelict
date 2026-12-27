@@ -193,7 +193,7 @@ const aimed = (q: Placed): Placed => { if (!q.side) return q; const fl = q.side 
 const INSIDE = new Set<PartKey>(['gut', 'heart', 'muscle', 'adrenal']);
 /** Round 154 (the stand-in: "each graftable part needs its own clear shape, size and colour at normal play zoom"; Spore's parts read from across
  *  the screen): how much bigger each part is drawn on a body drawn to be read, and the colour of the ring round each kind. */
-export const LEGIBLE: Partial<Record<PartKey, number>> = { spot: 4, eye: 2.3, lens: 2.1, lenses: 1.9, hooks: 2.1, leech: 4, guard: 4.4, crest: 1.6, sail: 1.15, spinneret: 2, venom: 2.8, plate: 1.9, helmet: 1.5, glow: 2, rasp: 2.3, spine: 2, quills: 1.9, feeler: 1.5, hairs: 2.2, nose: 2.6, lateral: 1.5, pore: 2.6, cone: 1.8, comb: 1.6, dart: 2.2, mine: 2.2, slime: 2, pigment: 1.8, ink: 2, mandible: 1.7, grasp: 1.5, probo: 1.5, ram: 1.7, club: 1.6, lash: 1.6, smash: 1.6, popper: 1.6, blade: 1.7, spray: 2.2, boom: 1.8, arc: 1.8, shock: 2, valve: 1.5, enroll: 1.4, stalk: 1.6, pincer: 1.5, shears: 1.7, tentacle: 1.3, maw: 1.4, gnath: 1.6, sieve: 1.3, web: 1.8, greatarm: 1.2 };
+export const LEGIBLE: Partial<Record<PartKey, number>> = { spot: 4, eye: 2.3, lens: 2.1, lenses: 1.9, hooks: 2.1, leech: 4, guard: 4.4, crest: 1.6, sail: 1.15, spinneret: 2, venom: 2.8, plate: 1.9, helmet: 1.5, glow: 2, rasp: 2.3, spine: 2, quills: 1.9, feeler: 1.5, hairs: 2.2, nose: 2.6, lateral: 1.5, pore: 2.6, cone: 1.8, comb: 1.6, dart: 2.2, mine: 2.2, slime: 2, pigment: 1.8, ink: 2, mandible: 1.7, grasp: 1.5, probo: 1.5, ram: 1.7, club: 1.6, lash: 1.6, smash: 1.6, popper: 1.6, blade: 1.7, spray: 2.2, boom: 1.8, arc: 1.8, shock: 2, valve: 1.5, enroll: 1.4, stalk: 1.6, pincer: 1.5, shears: 1.7, tentacle: 1.3, maw: 1.4, gnath: 1.6, sieve: 1.3, web: 1.8, greatarm: 1.2, pouch: 1.5, muscle: 1.5, gill: 1.4 /* round 159: organs the new events grow */ };
 export const KIND_COL: Record<string, string> = { Mouths: '#ff9a3c', Weapons: '#ff4d4d', Senses: '#ffe45c', Movement: '#56c8ff', Defense: '#9dff6a', Organs: '#ff86dc' };
 const OVER_SKIN = new Set(['Weapons', 'Defense', 'Senses']);
 const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink', 'valve', 'nose', 'muscle', 'adrenal', 'leech', 'quills', 'boom']);
@@ -222,8 +222,9 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   const img = skinPic(g), HH = r.h / r.w * W / g.len; if (g.sides) along(c, g, L, W, wide, roll, p.phase, true, img, HH);
   const over = (q: Placed) => FRONT.has(q.k) || (!!p.legible && OVER_SKIN.has(PART[q.k].group)) /* round 154: on your own animal, weapons, armour and senses sit over the skin, not behind it */;
   g.parts.forEach((q, i) => { if (!over(q)) put(q, i); });
+  let skinCut: Cut | null = null;
   if (img) {
-    const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => (g.shell === 'cone' && s < 0.62 ? 0.72 : 1) * girthAt(g, s) * joinAt(s) * bodyAt(g, s) * wide * swell(p.gulps, s) * (1 - 0.1 * (p.life?.dash ?? 0)) * (g.cover === 'goo' ? 1 + 0.05 * sin(p.phase * 1.4 - s * 9) : 1), sides: drawnSides(g) }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); if (g.sides) along(c, g, L, W, wide, roll, p.phase, false, img, HH); marks(c, g, L, W, wide, roll, has, p.phase); darkBack(c, g, L, W * wide, roll); if (p.hurts) sores(c, g, L, W * wide, roll, p.hurts);
+    const H = r.h / r.w * W / g.len, o: Cut = skinCut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => (g.shell === 'cone' && s < 0.62 ? 0.72 : 1) * girthAt(g, s) * joinAt(s) * bodyAt(g, s) * wide * swell(p.gulps, s) * (1 - 0.1 * (p.life?.dash ?? 0)) * (g.cover === 'goo' ? 1 + 0.05 * sin(p.phase * 1.4 - s * 9) : 1), sides: drawnSides(g) }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); if (g.sides) along(c, g, L, W, wide, roll, p.phase, false, img, HH); marks(c, g, L, W, wide, roll, has, p.phase); darkBack(c, g, L, W * wide, roll); if (p.hurts) sores(c, g, L, W * wide, roll, p.hurts);
     if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; lay(c, img, L, o); c.restore(); }
   }
   if (img && g.paint) paintOn(c, g, L, W, roll);
@@ -232,10 +233,20 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   // Out of the mouth of a straight shell comes the front of the body.
   if (g.shell === 'cone' && img) { const H = r.h / r.w * W / g.len, f = 0.6; lay(c, img, L, { sx: img.width * f, sy: 0, sw: img.width * (1 - f), sh: img.height, x0: f, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 3), 20, 200), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s) * joinAt(s) * bodyAt(g, s), sides: drawnSides(g) }); }
   g.parts.forEach((q, i) => { if (over(q)) put(q, i); });
+  /* round 159 (the stand-in: "in-play parts are drawn on top of the body. At play zoom, draw the body's outline over its parts ... so you can see the
+   * serpent"): on your own long body, the skin again, faint, over the parts, and its outline drawn clear over everything */
+  if (p.legible && img && skinCut && bodyKind(g) === 'long') { c.save(); c.globalAlpha *= 0.42; lay(c, img, L, skinCut); c.restore(); outline(c, g, L, W, wide, roll); }
   /* round 154 (the stand-in: "Losing a part should leave a visible scar or stump"): where an event took a part, a torn stump on the skin */
   for (const q of (g.lost ?? []).slice(-4)) { const a = on(L, q.s), e = edge(g, q.s, q.side || 1) * W * wide * (q.side ? q.side : 0), u = W / g.len * 0.045; c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, e * 0.9);
     c.fillStyle = '#5a1418'; c.strokeStyle = '#ffc4b8'; c.lineWidth = u * 0.22; c.beginPath(); c.ellipse(0, 0, u * 1.1, u * 0.75, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#8c2a26'; c.beginPath(); c.ellipse(0, -u * 0.15 * (q.side || 1), u * 0.55, u * 0.35, 0, 0, 7); c.fill();
     c.strokeStyle = 'rgba(255,214,200,.85)'; c.lineWidth = u * 0.14; c.beginPath(); for (const j of [-1, 0, 1]) { c.moveTo(j * u * 0.55, -u * 0.95); c.lineTo(j * u * 0.55 + u * 0.12, u * 0.95); } c.stroke(); c.restore(); }
+}
+/** Round 159: the body's outline, both edges and round the ends, as the skin is drawn: a dark line under a pale one, so it reads on any sea. */
+function outline(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number) {
+  const P: { x: number; y: number }[] = [], N = 36;
+  for (const side of [-1, 1]) for (let i = 0; i <= N; i++) { const s = side < 0 ? 0.02 + i * 0.96 / N : 0.98 - i * 0.96 / N, a = on(L, s), e = edge(g, s, side) * W * wide * side; P.push({ x: a.x - sin(a.a) * roll * e, y: a.y + cos(a.a) * roll * e }); }
+  const u = W / g.len; c.save(); c.lineJoin = 'round'; c.beginPath(); P.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.closePath();
+  c.strokeStyle = 'rgba(6,16,22,.75)'; c.lineWidth = u * 0.022; c.stroke(); c.strokeStyle = 'rgba(232,246,240,.9)'; c.lineWidth = u * 0.009; c.stroke(); c.restore();
 }
 /** Round 154: where each part of a posed body sits (as drawBody puts it), for the body screen's labels. */
 export function partSpots(p: Pose): { q: Placed; x: number; y: number }[] {

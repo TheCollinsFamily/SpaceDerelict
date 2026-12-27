@@ -38,6 +38,15 @@ const CARDS = {
   ev_spiro: [CELL, 'A round single-celled protist with corkscrew-shaped spiral bacteria stuck along its edge, lashing like oars and driving it through the water.'],
   ev_polyps: [SEA, 'A small armoured Cambrian arthropod on the sea floor with a cluster of tiny pale stinging polyps, like little sea anemones, growing on its back.'],
   ev_twin: [SEA, 'A translucent egg of a Cambrian sea creature on the sea floor whose embryo has split into two tiny twins curled side by side inside it.'],
+  /* round 159: four more events a game */
+  ev_broth: [CELL, 'A giant single cell burst open, its insides hanging in the water as a glowing cloud, swarms of tiny bacteria rushing in, a small cell approaching to feed.'],
+  ev_snare: [CELL, 'A stalked suctorian protist standing on a thin stalk, its hollow straw-like tentacles stuck into a smaller round cell and drinking from it.'],
+  ev_swarm: [CELL, 'A dense fog of countless tiny rod-shaped bacteria filling the water like a cloud, a single larger cell at its edge about to go in.'],
+  ev_mate: [CELL, 'Two single cells of the same kind pressed together, their membranes opening into one bridge between them, glowing strands of genes passing across.'],
+  ev_carcass: [SEA, 'The whole dead body of a giant Cambrian predator lying on the sea floor, untouched, a small animal and a few scavengers approaching it warily.'],
+  ev_crevice: [SEA, 'A small Cambrian animal caught by a giant predator\'s spiny grasping limb and pinned against a rock with a narrow crack in it, struggling to escape.'],
+  ev_upwell: [SEA, 'Cold dark water welling up from a deep trench in the Cambrian sea, a column thick with drifting plankton and food, a small animal at its edge, blue cold light.'],
+  ev_clutch: [SEA, 'A clutch of translucent round eggs of another Cambrian animal stuck to a rock, tiny embryos visible inside, a small animal looking at them, no parent in sight.'],
 };
 const arg = (k) => process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : '';
 let keys = Object.keys(CARDS); if (arg('--only')) keys = arg('--only').split(','); if (process.argv.includes('--missing')) keys = keys.filter((k) => !fs.existsSync(path.join(OUT, k + '.webp')));
