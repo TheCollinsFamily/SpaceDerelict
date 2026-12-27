@@ -304,6 +304,11 @@
   "from": "pattern",
   "spoken": "The lit places are where else it can go."
  },
+ "* this run: *": {
+  "say": "* This run: *.",
+  "from": "pattern",
+  "spoken": ""
+ },
  "* to spend in the fossil record.*": {
   "say": "* to spend in the Fossil record.*",
   "from": "pattern",
@@ -1248,6 +1253,11 @@
   "say": "A star of tubes through the cell: you turn faster still, and split sooner under a hunter.",
   "from": "src",
   "spoken": "A star of tubes through the cell: you turn faster still, and split sooner under a hunter."
+ },
+ "a stop an earlier pick of yours made: met there, later": {
+  "say": "A stop an earlier pick of yours made: met there, later.",
+  "from": "src",
+  "spoken": "A stop an earlier pick of yours made: met there, later."
  },
  "a strand of rna that copies rna has been made in the lab, though none copies itself whole yet": {
   "say": "A strand of RNA that copies RNA has been made in the lab, though none copies itself whole yet.",
@@ -4718,6 +4728,11 @@
   "say": "Leave the animals and graze.",
   "from": "src",
   "spoken": "Leave the animals and graze."
+ },
+ "left by a choice": {
+  "say": "Left by a choice",
+  "from": "src",
+  "spoken": "Left by a choice"
  },
  "left click": {
   "say": "Left click",

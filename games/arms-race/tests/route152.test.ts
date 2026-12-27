@@ -19,7 +19,7 @@ const seaRun = (bought = false) => { const s = new Sim(newGenome('arrow'), 'norm
 
 /** Checks one map: two or three stops a column, every stop reachable from the start and leading on to the end, no two paths crossing. */
 function sound(R: Route, what: string) {
-  for (let c = 0; c < R.cols; c++) { const col = R.nodes.filter((n) => n.col === c); assert.ok(col.length >= 1 && col.length <= 3, `${what}: column ${c} has ${col.length}`); }
+  for (let c = 0; c < R.cols; c++) { const col = R.nodes.filter((n) => n.col === c); assert.ok(col.length >= 1 && col.length <= R.lanes /* round 160: the cell has four lanes */, `${what}: column ${c} has ${col.length}`); }
   assert.ok(R.nodes.filter((n) => n.next.length > 1).length >= 2, `${what}: choices to make`);
   assert.equal(reach(R).size, R.nodes.length, `${what}: every stop can be reached`);
   for (const n of R.nodes) if (n.col < R.cols - 1) { assert.ok(n.next.length >= 1, `${what}: ${n.id} leads on`); for (const t of n.next) assert.equal(R.nodes[t].col, n.col + 1); }

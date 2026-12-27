@@ -8,7 +8,7 @@
 import type { Deep, DeepPart } from './deep';
 import { INVENT, EITHER } from './deep';
 import { type Sim, type Genome, live, oval, cloneGenome, clearFor, shedFit } from './sim';
-import { makeRoute, type NodeKind, type RNode, type Route } from './route';
+import { makeRoute, here as mapHere, reach, type NodeKind, type RNode, type Route } from './route';
 import { PLACES, PLACE_START, type PlaceKey } from './places';
 import { COND, CONDS } from './run';
 import { SHORE, SITES, PART, type PartKey } from './data';
@@ -17,6 +17,40 @@ import { FOSSIL_BOONS } from './fossils';
 export interface Pick<T> { label: string; gain: string; cost: string; can?: (g: T) => boolean; do: (g: T) => void }
 export interface Arrival<T> { key: string; kind: NodeKind; name: string; line: string; science?: string; art: string; picks: Pick<T>[] }
 const none = () => {};
+
+/** Round 160 (the stand-in: "some event picks should leave something that shows on the map later ... a parasite you carried becomes a later stop,
+ *  the eggs you stole bring a hunting parent onto your path, or a colony cell opens a new branch. That way a choice still matters three stops on"):
+ *  what a pick leaves on the route map, to meet later. short: the words on the stop; line: what its card says. */
+export const MARKS: Record<string, { short: string; line: string }> = {
+  mother: { short: 'Her mother', line: 'The mother of the eggs you ate hunts here, and she has your smell.' },
+  fluke: { short: 'Fluke off', line: 'The fluke you carry wants off here, onto a bigger animal.' },
+  bloom: { short: 'Parasite', line: 'The parasite you swallowed with the burst giant blooms in you here.' },
+  colony: { short: 'Colony', line: 'A rich water only a colony can hold: two of you opened this way.' },
+};
+type Map0 = Route | null | undefined;
+/** The stop an earlier choice can be left on: one the player can still reach, `ahead` columns past where they are (one, if that is past the end);
+ *  never the old giant, a bought stop or one already marked. Null if there is none. */
+export function spotAhead(R: Map0, ahead = 2): RNode | null {
+  if (!R) return null; const h = mapHere(R), base = h ? h.col : -1, open = reach(R);
+  for (const a of [ahead, 1]) { const col = base + a; if (col >= R.cols || col < 0) continue; const q = R.nodes.filter((n) => n.col === col && open.has(n.id) && !n.mark && n.kind !== 'rival' && n.kind !== 'bought'); if (q.length) return q[Math.floor(q.length / 2)]; }
+  return null;
+}
+/** Leave a mark on that stop: it becomes a stop of this kind (and this event, for a strange one). */
+export function markAhead(R: Map0, mark: string, kind: NodeKind, ev?: string, ahead = 2): RNode | null { const n = spotAhead(R, ahead); if (!n) return null; n.kind = kind; n.mark = mark; if (ev) n.ev = ev; else delete n.ev; return n; }
+/** The words a pick's card adds when it leaves a mark (empty when there is no stop left to put it on). */
+const ahead = (R: Map0, t: string) => (spotAhead(R) ? ' ' + t : '');
+/** A colony opens a new way: a rich water in the next column, joined from where the cell is and on to the column after. */
+export function addBranch(d: Deep): RNode | null {
+  const R = d.map; if (!R) return null; const h = mapHere(R), col = (h ? h.col : -1) + 1; if (col >= R.cols) return null;
+  const inCol = R.nodes.filter((n) => n.col === col), taken = new Set(inCol.map((n) => n.lane)), want = h ? h.lane : 0;
+  let lane = [...Array(R.lanes).keys()].filter((l) => !taken.has(l)).sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0]; if (lane === undefined) lane = R.lanes++;
+  const keys = new Set(inCol.map((n) => n.key)), key = d.placesOpen.find((k) => k !== 'gather' && !keys.has(k)) ?? inCol[0]?.key ?? 'mat';
+  const n: RNode = { id: R.nodes.length, col, lane, kind: 'feast', key, mark: 'colony', next: [] }; R.nodes.push(n); if (h) h.next.push(n.id);
+  const nx = R.nodes.filter((m) => m.col === col + 1).sort((a, b) => Math.abs(a.lane - lane) - Math.abs(b.lane - lane)); n.next = nx.slice(0, 2).map((m) => m.id).sort((a, b) => R.nodes[a].lane - R.nodes[b].lane);
+  if (h) h.next.sort((a, b) => R.nodes[a].lane - R.nodes[b].lane); return n;
+}
+/** Events that only come as a mark left by an earlier pick: never dealt to a map at random. */
+const FOLLOW = new Set(['bloomout', 'flukeout']);
 
 // ── The cell ────────────────────────────────────────────────────────────────
 /** A gene the cell has not got, any of them (a rare one is not held back by the Fossil record): what the danger stop gives. */
@@ -62,8 +96,8 @@ export const CELL_EVENTS: Record<string, EvDef<Deep>> = {
     ] },
   cyst: { key: 'cyst', name: 'A cyst in the mud', art: 'ev_cyst', line: 'An old cell of your own kind walled itself up here and waited out bad water. The wall is cracking.',
     science: 'Many protists can turn into cysts, dried and walled, and wake years later. Some cysts in old lake mud have been woken after a century.',
-    picks: () => [
-      { label: 'Wake it and stay together', gain: 'It joins you: one more cell in your colony, two more health, room for two more parts.', cost: 'Two to feed: every division needs a quarter more food.', do: (x) => { x.cells++; x.me.max += 2; x.me.hp += 2; x.needK *= 1.25; x.evs.push({ k: 'colony' }); } },
+    picks: (d) => [
+      { label: 'Wake it and stay together', gain: 'It joins you: one more cell in your colony, two more health, room for two more parts.' + (d.map && (mapHere(d.map)?.col ?? -1) + 1 < d.map.cols ? ' Together you open a new way: a rich water only a colony reaches, next on your map.' : ''), cost: 'Two to feed: every division needs a quarter more food.', do: (x) => { x.cells++; x.me.max += 2; x.me.hp += 2; x.needK *= 1.25; x.evs.push({ k: 'colony' }); addBranch(x); } },
       { label: 'Crack it and eat it', gain: 'Healed whole, and a quarter of a division\u2019s food.', cost: 'The noise brings the giant overhead, now.', do: (x) => { x.me.hp = x.me.max; x.me.got += x.need * 0.25; x.nextGiant = x.time + 3; } },
     ] },
   spiro: { key: 'spiro', name: 'A spiral at your edge', art: 'ev_spiro', line: 'A corkscrew bacterium has stuck to your skin and is lashing about. It could drive you along, or be your next meal.',
@@ -75,10 +109,17 @@ export const CELL_EVENTS: Record<string, EvDef<Deep>> = {
   /* ── Round 159 (the stand-in: "at least 8 written events per game, each with 2–3 options ... Some options only appear for certain parts or
    *  body plans"): four more for the cell. An option a part or a shape opens is only dealt to a cell that has it, and says so. As round 153 asked,
    *  every choice shows on the cell: its size, its organelles, its genes or its colony change. */
+  /* round 160: a stop the burst giant's parasite leaves on the map (MARKS.bloom); never dealt at random */
+  bloomout: { key: 'bloomout', name: 'Your parasite blooms', art: 'ev_bloomout', line: 'The parasite bacterium you took in with the burst giant has been eating and dividing inside you all this time. Now it fills you.',
+    science: 'Some bacteria live inside amoebae and other protists, safe from the world, multiplying until they burst their host. Legionella, the cause of Legionnaires\u2019 disease, lives this way in amoebae.',
+    picks: () => [
+      { label: 'Burst it out through your skin', gain: 'The parasite is gone: the health it took comes back.', cost: 'It tears you open on the way out: you are a tenth smaller.', do: (x) => { x.lifeK += 1; x.me.max += 1; x.me.hp += 1; x.me.r *= 0.9; } },
+      { label: 'Wall it in and farm it', gain: 'Walled in a vacuole it makes food for you: every division needs a tenth less food, and lysosomes grow to keep it.', cost: 'It keeps the health it took.', do: (x) => { x.needK *= 0.9; x.org.lyso = Math.min(3, (x.org.lyso ?? 0) + 1); } },
+    ] },
   broth: { key: 'broth', name: 'A burst giant', art: 'ev_broth', line: 'Something far bigger than you has burst here. Its insides hang in the water in a cloud, and the bacteria are already coming for it.',
     science: 'When a cell dies and bursts, bacteria bloom on it within minutes. Some protists live by following such clouds, and some giant amoebae swallow a whole dead cell at a time.',
     picks: (d) => [
-      { label: 'Gorge on it', gain: 'Half a division\u2019s food, now: you swell a sixth bigger.', cost: 'A parasite bacterium comes in with it and stays: one less health, for the rest of the run.', do: (x) => { x.me.got += x.need * 0.5; x.me.r *= 1.16; lifeDown(x); } },
+      { label: 'Gorge on it', gain: 'Half a division\u2019s food, now: you swell a sixth bigger.', cost: 'A parasite bacterium comes in with it and stays: one less health, for the rest of the run.' + ahead(d.map, 'Two waters on, it blooms in you (a stop on your map).'), do: (x) => { x.me.got += x.need * 0.5; x.me.r *= 1.16; lifeDown(x); markAhead(x.map, 'bloom', 'strange', 'bloomout'); } },
       { label: 'Eat the bacteria that eat it', gain: 'Healed whole, and more lysosomes grow in you to digest them: a quarter of a division\u2019s food.', cost: 'The cloud draws the giant overhead, now.', do: (x) => { x.me.got += x.need * 0.25; x.me.hp = x.me.max; x.org.lyso = Math.min(3, (x.org.lyso ?? 0) + 1); x.nextGiant = x.time + 3; } },
       ...(d.has.has('pseudo') ? [{ label: 'False feet: flow round all of it', gain: 'You wrap the whole cloud: a full division\u2019s food, healed whole, and a fifth bigger.', cost: 'So full you swim 8% slower, for the rest of the run.', do: (x: Deep) => { x.me.got += x.need; x.me.hp = x.me.max; x.me.r *= 1.2; x.spK *= 0.92; } }] : []),
     ] },
@@ -103,12 +144,12 @@ export const CELL_EVENTS: Record<string, EvDef<Deep>> = {
     picks: (d) => { const k = newGene(d), w = wornGene(d); return [
       { label: 'Fuse and mix your genes', gain: (k ? `${gName(k)} grows on you now` : 'Its genes, though you have them all, and its body: a tenth bigger') + ', and you are healed whole.', cost: w ? `Its genes write over your ${lower(gName(w))}: lost for good.` : 'One less health, for the rest of the run.', do: (x) => { if (k) wearGene(x, k); else x.me.r *= 1.1; cellPay(x, w); x.me.hp = x.me.max; } },
       { label: 'Eat it', gain: 'Half a division\u2019s food, now: a sixth bigger.', cost: 'It is your own kind: its poisons are made for you. You lose two health now.', do: (x) => { x.me.got += x.need * 0.5; x.me.r *= 1.16; x.me.hp = Math.max(1, x.me.hp - 2); } },
-      ...(d.form === 'star' || d.form === 'flat' ? [{ label: `${d.form === 'star' ? 'Star' : 'Flat'} shape: lock arms and stay`, gain: 'It joins you: one more cell in your colony, two more health.', cost: 'Two to feed: every division needs a quarter more food.', do: (x: Deep) => { x.cells++; x.me.max += 2; x.me.hp += 2; x.needK *= 1.25; x.evs.push({ k: 'colony' }); } }] : []),
+      ...(d.form === 'star' || d.form === 'flat' ? [{ label: `${d.form === 'star' ? 'Star' : 'Flat'} shape: lock arms and stay`, gain: 'It joins you: one more cell in your colony, two more health.' + (d.map && (mapHere(d.map)?.col ?? -1) + 1 < d.map.cols ? ' Together you open a new way: a rich water only a colony reaches, next on your map.' : ''), cost: 'Two to feed: every division needs a quarter more food.', do: (x: Deep) => { x.cells++; x.me.max += 2; x.me.hp += 2; x.needK *= 1.25; x.evs.push({ k: 'colony' }); addBranch(x); } }] : []),
     ]; } },
 };
 /** An event's card, made for the one who meets it. */
 export const eventCard = <T,>(e: EvDef<T>, x: T): Arrival<T> => ({ key: e.key, kind: 'strange', name: e.name, line: e.line, science: e.science, art: e.art, picks: e.picks(x) });
-export const CELL_EVENT_KEYS = Object.keys(CELL_EVENTS);
+export const CELL_EVENT_KEYS = Object.keys(CELL_EVENTS).filter((k) => !FOLLOW.has(k));
 /** The card on arriving at a cell stop (null: a plain way on, no card). */
 export function cellArrive(d: Deep, n: RNode): Arrival<Deep> | null {
   const P = PLACES[n.key as PlaceKey];
@@ -159,7 +200,7 @@ export const SEA_EVENTS: Record<string, EvDef<Sim>> = {
   fluke: { key: 'fluke', name: 'A fluke asks for a ride', art: 'ev_fluke', line: 'A tiny worm has settled on your head. It wants to be carried somewhere a bigger animal will eat you, and it is willing to pay its way.',
     science: 'Parasites that change their hosts are real: a fluke makes snails climb into the light, and a barnacle grows roots through a crab and takes its body over. Some give their host something back.',
     picks: (s) => { const k = firstFit(s, ['leech', 'hooks', 'spine']), t = takeable(s, ['Senses', 'Defense', 'Weapons', 'Movement']); return [
-      { label: 'Carry it', gain: k ? `It roots in and grows a ${pName(k)} of its own on you.` : 'It roots in.', cost: 'It drinks from you too: a tenth less health, for the rest of the run.', do: (x) => { if (k) graft(x, k); const e = evK(x); e.hp *= 0.9; restat(x); } },
+      { label: 'Carry it', gain: k ? `It roots in and grows a ${pName(k)} of its own on you.` : 'It roots in.', cost: 'It drinks from you too: a tenth less health, for the rest of the run.' + ahead(s.run?.map, 'Two seas on, it wants off (a stop on your map).'), do: (x) => { if (k) { graft(x, k); if (x.run) x.run.fluke = k; } const e = evK(x); e.hp *= 0.9; restat(x); const n = markAhead(x.run?.map, 'fluke', 'strange', 'flukeout'); if (n) n.sub = 'calm'; } },
       { label: 'Scrape it off on rock', gain: 'Healed whole: it was eating you.', cost: t ? `The rock takes your ${pName(t)} with it.` : 'It bites as it goes: 30 DNA.', do: (x) => { if (t) cut(x, t); else x.dna = Math.max(0, x.dna - 30); x.me.hp = x.me.st.hp; } },
     ]; } },
   husk: { key: 'husk', name: 'A giant\u2019s empty moult', art: 'ev_husk', line: 'The whole skin of a giant lies here, hollow, every plate and joint still in place.',
@@ -187,6 +228,13 @@ export const SEA_EVENTS: Record<string, EvDef<Sim>> = {
       { label: 'Roll them off in the sand', gain: '40 DNA: you eat the ones you crush.', cost: t ? `The sand grinds off your ${pName(t)} too.` : 'They sting you as they go: a quarter of your health.', do: (x) => { x.dna += 40; if (t) cut(x, t); else hurt(x, 0.25); } },
     ]; } },
   /* ── Round 159: four more for the Cambrian, with options the body plan or a part opens. Every choice shows on the body (round 153). */
+  /* round 160: the stop where the fluke you carried gets off (MARKS.fluke); never dealt at random */
+  flukeout: { key: 'flukeout', name: 'The fluke gets off', art: 'ev_flukeout', line: 'The fluke on your head has been waiting for this sea. A bigger animal swims here, and it wants to be eaten by it, with you or without you.',
+    science: 'A fluke\u2019s life runs through two or three hosts, and it changes each one so it gets eaten by the next: snails climb into the light, ants cling to grass tips, fish swim near the surface where the birds are.',
+    picks: (s) => { const k = (s.run?.fluke as PartKey | undefined), has = !!k && worn(s).includes(k), t = has ? k! : takeable(s, ['Weapons', 'Senses']); return [
+      { label: 'Let it go to its next host', gain: 'It leaves you whole: the health it drank is yours again.', cost: t ? `It takes the ${pName(t)} it grew on you with it.` : 'It tears loose: you come out smaller.', do: (x) => { if (t) cut(x, t); else resize(x, 0.94); evK(x).hp /= 0.9; if (x.run) delete x.run.fluke; restat(x); } },
+      { label: 'Keep carrying it', gain: 'It pays to stay: 50 DNA, and it fattens you for its next host.', cost: 'It still drinks from you: a tenth less health again, for the rest of the run.', do: (x) => { x.dna += 50; resize(x, 1.05); evK(x).hp *= 0.9; restat(x); } },
+    ]; } },
   carcass: { key: 'carcass', name: 'A drowned giant', art: 'ev_carcass', line: 'The body of a giant lies on the sea floor, still whole. Nothing has dared it yet.',
     science: 'A dead whale on the deep floor feeds a whole town of animals for decades: a whale fall. Bone-eating worms live nowhere else.',
     picks: (s) => { const t = takeable(s, ['Senses', 'Movement', 'Defense']), crawl = crawlerOf(s), k = crawl ? firstFit(s, ['plate', 'helmet', 'enroll']) : null, pouch = canGraft(s, 'pouch') && !worn(s).includes('pouch'); return [
@@ -214,13 +262,13 @@ export const SEA_EVENTS: Record<string, EvDef<Sim>> = {
   clutch: { key: 'clutch', name: 'Another animal\u2019s eggs', art: 'ev_clutch', line: 'A clutch of eggs is stuck to the rock, not yours. Their mother is nowhere to be seen.',
     science: 'Some fish lay their eggs in other fishes\u2019 nests, and the cuckoo catfish has its young eat the hosts\u2019 eggs. Brood parasites are found in birds, fish and insects.',
     picks: (s) => { const lure = worn(s).includes('lure'), fast = torpedoOf(s), pouch = canGraft(s, 'pouch') && !worn(s).includes('pouch'); return [
-      { label: 'Eat them', gain: '60 DNA, now, and you grow on them.', cost: 'Their mother comes back as you eat: you lose a quarter of your health.', do: (x) => { x.dna += 60; resize(x, 1.06); hurt(x, 0.25); } },
+      { label: 'Eat them', gain: '60 DNA, now, and you grow on them.', cost: 'Their mother comes back as you eat: you lose a quarter of your health.' + ahead(s.run?.map, 'And she follows: two seas on, a hunting ground on your map is hers.'), do: (x) => { x.dna += 60; resize(x, 1.06); hurt(x, 0.25); const n = markAhead(x.run?.map, 'mother', 'danger'); if (n) n.sub = 'hunted'; } },
       { label: 'Raise them as your own', gain: pouch ? 'One more egg, carried in a Brood pouch that grows on you.' : 'One more egg: a life in hand.', cost: pouch ? 'Feeding them takes from you: 15% less DNA from every meal.' : 'Feeding them takes from you: 15% less DNA from every meal, and you grow thin.', do: (x) => { x.run!.eggs++; if (pouch) graft(x, 'pouch'); else resize(x, 0.94); evK(x).dna *= 0.85; } },
       ...(lure ? [{ label: 'Lure: bait it with them', gain: 'Your lure smells of eggs now: a fifth more DNA from every meal.', cost: 'Heavy with them, you swim 8% slower, for the rest of the run, and you are bigger to see.', do: (x: Sim) => { evK(x).dna *= 1.2; evK(x).sp *= 0.92; resize(x, 1.05); restat(x); } }]
         : fast ? [{ label: 'Torpedo: snatch them and run', gain: '40 DNA, and you are gone before she comes: you grow on them.', cost: 'You burn hard: 10% less health now.', do: (x: Sim) => { x.dna += 40; resize(x, 1.04); hurt(x, 0.1); } }] : []),
     ]; } },
 };
-export const SEA_EVENT_KEYS = Object.keys(SEA_EVENTS);
+export const SEA_EVENT_KEYS = Object.keys(SEA_EVENTS).filter((k) => !FOLLOW.has(k));
 /** The card on arriving at a Cambrian stop. title: the sea's name. */
 export function seaArrive(s: Sim, n: RNode, title: string): Arrival<Sim> | null {
   switch (n.kind) {
@@ -229,7 +277,10 @@ export function seaArrive(s: Sim, n: RNode, title: string): Arrival<Sim> | null 
       { label: 'Lay again', gain: 'One more egg: a lost life comes back.', cost: '', do: (x) => { x.run!.eggs++; } },
       { label: 'Feed in peace', gain: 'Healed whole, and 40 DNA.', cost: '', do: (x) => { x.me.hp = x.me.st.hp; x.dna += 40; } },
     ] };
-    case 'danger': return { key: 'danger', kind: 'danger', name: COND.hunted.name, art: 'rt_s_danger', line: `${title}: four more hunters than usual. Something rare grows here, and the moult can give it to you.`, picks: [
+    case 'danger': if (n.mark === 'mother') return { key: 'danger', kind: 'danger', name: 'The eggs\u2019 mother', art: 'rt_s_danger', line: `${title}: ${MARKS.mother.line} Four more hunters than usual are here with her.`, picks: [
+      { label: 'Go in', gain: 'Your moult here offers a rare part, and you lay an extra egg when you leave.', cost: 'Four more hunters than usual, and she is hunting for you.', do: none },
+    ] };
+      return { key: 'danger', kind: 'danger', name: COND.hunted.name, art: 'rt_s_danger', line: `${title}: four more hunters than usual. Something rare grows here, and the moult can give it to you.`, picks: [
       { label: 'Go in', gain: 'Your moult here offers a rare part, and you lay an extra egg when you leave.', cost: 'Four more hunters than usual.', do: none },
     ] };
     case 'rival': return { key: 'rival', kind: 'rival', name: COND.old.name, art: 'rt_s_rival', line: `${title}. The giant here has outlived everything: half again the health of any other.`, picks: [
@@ -247,7 +298,7 @@ export function seaArrive(s: Sim, n: RNode, title: string): Arrival<Sim> | null 
  *  the ones open; those the Fossil record opened stand as bought stops. */
 export function cellMap(d: Deep, r: () => number = Math.random): Route {
   const spots = d.placesOpen.filter((k) => k !== 'gather').map((k) => ({ key: k, bought: !PLACE_START.includes(k) }));
-  return makeRoute(3, r, { fill: (c) => spots.map((x) => ({ ...x, name: x.key + '@' + c })) /* a kind of water can come again further on: the cell drifts between waters, it does not visit named seas */, events: CELL_EVENT_KEYS });
+  return makeRoute(3, r, { lanes: 4 /* round 160: four lanes, so paths branch and rejoin */, fill: (c) => spots.map((x) => ({ ...x, name: x.key + '@' + c })) /* a kind of water can come again further on: the cell drifts between waters, it does not visit named seas */, events: CELL_EVENT_KEYS });
 }
 /** The Cambrian's map: one column for each sea from the second to the seventh (the last Cambrian sea is the end). A stop is a sea and its
  *  giant, and the year it has: a danger stop is a hunting ground, a calm one a quiet corner, a rival one the old one, the rest the usual

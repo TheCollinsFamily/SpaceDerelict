@@ -195,7 +195,7 @@ export function ladderRun(r: Run): Run { if (r.ladder === LADDER_V) return r; r.
 /** A line of the player's that died out, kept as a body. It can turn up again, gone wild. */
 export interface Relict { g: Genome; tier: number; muts: MutKey[]; name: string; by: string; at?: string; gens: number; won?: boolean; level: number; min: number }
 export interface Run { /** Round 152: the run's route map (src/route.ts), the stop whose card is still to show, the moult's rare card owed by a danger stop, and what the map's events changed (src/routeev.ts EvK). */ map?: import('./route').Route; arrive?: number; rareShed?: boolean; evK?: { hp: number; sp: number; dna: number };
-  /** Round 158: the heat modifiers on (src/heat.ts), and the body plan the line began with (SEA_PLANS). */ heat?: string[]; plan?: string;
+  /** Round 158: the heat modifiers on (src/heat.ts), and the body plan the line began with (SEA_PLANS). */ heat?: string[]; plan?: string; /** Round 160: the part the fluke you carry grew on you (it takes it when it gets off) */ fluke?: string;
   /** Round 149: fossils the shore paid for the Cambrian (once a run; the end pays only the rest). */ shore?: number;
   /** Waves of the ice lived through, and the frost boon this run carries. */ ice?: number; frost?: boolean;
   /** Which ladder the level counts on (round 43): missing on a run saved before the eight Hard rungs became five. */ ladder?: number;

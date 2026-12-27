@@ -642,3 +642,12 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - Serpent: `outline()` in draw.ts; on your own long body the skin is laid again at 0.42 over its parts, then the outline. LEGIBLE gains pouch, muscle, gill.
 - Open: the cell's map at 1024x768 stacks a column's stops on each other (names overlap); it was so before. `run147`'s warm-seep flake and `place145`'s raft flake stay noted.
 - Tests: `tests/events159.test.ts`. Full suite once: 328 of 328. Proof: `notes/round-159/index.html`.
+
+## Round 160 (Dec 27 2026): the map you plan a run on
+- Asked by the RFab Station stand-in (not Collins's words): both games' route maps readable at 1024x768 with no overlap, Slay-the-Spire-like lanes; event picks that leave something on the map later; your own animal with enough contrast at play zoom. The baseline it named, `a5b04305`, has round 59's game code: no route map in either game then.
+- Maps (`src/route.ts`, style.css "round 160 map" block): no wobble off a lane; height = lanes x 70 px (Cambrian) / 72 px (cell) + 20; the cell map has 4 lanes (`cellMap`), any lane count drawn the same way. Past and unreachable stops fade, open lines thicker, choosable names on a plate. Overlap counted on the page: round 159 had 5 (cell) and 6 (Cambrian); now 0 on every map shot.
+- Lasting consequences (`src/routeev.ts`: `MARKS`, `spotAhead`, `markAhead`, `addBranch`, `FOLLOW`): clutch/Eat -> "Her mother" hunting ground two seas on; fluke/Carry -> "Fluke off" (new event `flukeout`, takes back the part, `run.fluke`); broth/Gorge -> "Parasite" (new event `bloomout`); mate lock arms and cyst wake -> a "Colony" branch (a new rich water, a fifth lane if the column is full). The two follow-on events are never dealt at random. Cards show `This run:` with the mark.
+- Own animal (`src/draw.ts`): `halo()` (a dark blurred body shape under it, `Pose.halo`), `outline()` on every own body; a part an event grows glows in its kind's colour about 6 s (`scene.kick` 20, the glow capped at its old brightness).
+- Test hooks: `armsrace.cellWhere`, `mapNow`, `walkTo`. Edits this round were made by rerunnable scratch scripts (not repo tools).
+- Open: the pause menu's whole-run map was not shot (same drawing and sizes). `run147`/`place145` flakes stay noted.
+- Full suite once: 333 of 334 (readvoice: the new legend entry and the marked "This run:" line had no narrator file; made, then 4 of 4 alone). Tests: `tests/map160.test.ts`; `tests/route152.test.ts` allows as many stops a column as the map has lanes. Proof: `notes/round-160/index.html`.

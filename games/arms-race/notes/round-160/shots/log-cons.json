@@ -1,0 +1,138 @@
+{
+ "errs": [],
+ "runs": [
+  {
+   "tag": "s-clutch",
+   "took": {
+    "label": "Eat them",
+    "gain": "60 DNA, now, and you grow on them.",
+    "cost": "Their mother comes back as you eat: you lose a quarter of your health. And she follows: two seas on, a hunting ground on your map is hers.",
+    "can": true
+   },
+   "marks": [
+    {
+     "id": 3,
+     "col": 1,
+     "lane": 2,
+     "kind": "danger",
+     "mark": "mother"
+    }
+   ],
+   "boxes": [
+    {
+     "n": 14,
+     "over": 0,
+     "pairs": [],
+     "off": 0,
+     "h": 230
+    }
+   ],
+   "offer": []
+  },
+  {
+   "tag": "s-fluke",
+   "took": {
+    "label": "Carry it",
+    "gain": "It roots in and grows a Sucker mouth of its own on you.",
+    "cost": "It drinks from you too: a tenth less health, for the rest of the run. Two seas on, it wants off (a stop on your map).",
+    "can": true
+   },
+   "marks": [
+    {
+     "id": 3,
+     "col": 1,
+     "lane": 2,
+     "kind": "strange",
+     "mark": "fluke",
+     "ev": "flukeout"
+    }
+   ],
+   "boxes": [
+    {
+     "n": 14,
+     "over": 0,
+     "pairs": [],
+     "off": 0,
+     "h": 230
+    }
+   ],
+   "offer": [],
+   "stopPicks": [
+    "Let it go to its next host",
+    "Keep carrying it"
+   ],
+   "after": "hooks,flagellum,spot,hooks"
+  },
+  {
+   "tag": "c-broth",
+   "took": {
+    "label": "Gorge on it",
+    "gain": "Half a division’s food, now: you swell a sixth bigger.",
+    "cost": "A parasite bacterium comes in with it and stays: one less health, for the rest of the run. Two waters on, it blooms in you (a stop on your map).",
+    "can": true
+   },
+   "marks": [
+    {
+     "id": 5,
+     "col": 1,
+     "lane": 1,
+     "kind": "strange",
+     "mark": "bloom",
+     "ev": "bloomout"
+    }
+   ],
+   "boxes": [
+    {
+     "n": 13,
+     "over": 0,
+     "pairs": [],
+     "off": 0,
+     "h": 308
+    }
+   ],
+   "offer": [],
+   "stopPicks": [
+    "Burst it out through your skin",
+    "Wall it in and farm it"
+   ],
+   "after": {
+    "needK": 0.9,
+    "org": {
+     "nucleus": 1,
+     "ribo": 1,
+     "lyso": 1
+    }
+   }
+  },
+  {
+   "tag": "c-mate",
+   "took": {
+    "label": "Star shape: lock arms and stay",
+    "gain": "It joins you: one more cell in your colony, two more health. Together you open a new way: a rich water only a colony reaches, next on your map.",
+    "cost": "Two to feed: every division needs a quarter more food.",
+    "can": true
+   },
+   "marks": [
+    {
+     "id": 11,
+     "col": 0,
+     "lane": 4,
+     "kind": "feast",
+     "mark": "colony"
+    }
+   ],
+   "boxes": [
+    {
+     "n": 14,
+     "over": 0,
+     "pairs": [],
+     "off": 0,
+     "h": 380
+    }
+   ],
+   "offer": [
+    "Colony. A rich water only a colony can hold: two of you opened this way."
+   ]
+  }
+ ]
+}

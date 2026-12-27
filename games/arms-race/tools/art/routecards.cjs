@@ -38,6 +38,9 @@ const CARDS = {
   ev_spiro: [CELL, 'A round single-celled protist with corkscrew-shaped spiral bacteria stuck along its edge, lashing like oars and driving it through the water.'],
   ev_polyps: [SEA, 'A small armoured Cambrian arthropod on the sea floor with a cluster of tiny pale stinging polyps, like little sea anemones, growing on its back.'],
   ev_twin: [SEA, 'A translucent egg of a Cambrian sea creature on the sea floor whose embryo has split into two tiny twins curled side by side inside it.'],
+  /* round 160: the stops an earlier pick leaves on the map */
+  ev_bloomout: [CELL, 'A single cell swollen from inside with a dense glowing cloud of parasitic bacteria multiplying within it, pressing against its membrane, about to burst out.'],
+  ev_flukeout: [SEA, 'A small Cambrian animal with a parasitic worm-like fluke on its head, the fluke straining toward a much larger predator swimming close by in the dim water.'],
   /* round 159: four more events a game */
   ev_broth: [CELL, 'A giant single cell burst open, its insides hanging in the water as a glowing cloud, swarms of tiny bacteria rushing in, a small cell approaching to feed.'],
   ev_snare: [CELL, 'A stalked suctorian protist standing on a thin stalk, its hollow straw-like tentacles stuck into a smaller round cell and drinking from it.'],

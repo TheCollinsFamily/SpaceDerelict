@@ -1,0 +1,1 @@
+333 of 334 on the one full run. The failure: readvoice, "every sentence the game can read has a narrator file": the new legend entry (Left by a choice, and its line) and the marked stop's "This run:" line had none. Made with the narrator tool (2 lines spoken, 0 failed; the third is a pattern); readvoice then passed 4 of 4 alone. The suite was not run again.

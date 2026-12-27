@@ -111,7 +111,7 @@ function skinPic(g: Genome): HTMLCanvasElement | null { const n = 'b_' + (SKIN[g
 // ── Your body ────────────────────────────────────────────────────────────────
 interface Pt { x: number; y: number; a: number }
 const M = 46;
-export interface Pose { /** Round 154: drawn to be read (your own animal, the body screen): parts bigger, in their own colours, ringed in their kind's colour, weapons and senses over the skin. */ legible?: boolean; scars?: Body['scars']; time?: number; spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; gulps?: { k: number; big: number }[]; amp?: number; dash?: number; hot?: number; charge?: number; /** How lately each weapon went off: 1 just now, 0 long ago. */ kick?: Partial<Record<PartKey, number>>; /** What it feels, and how many wounds it carries: src/life.ts. */ life?: Life; hurts?: number;
+export interface Pose { /** Round 160: a dark soft shadow under the body (your own animal, in play). */ halo?: boolean; /** Round 154: drawn to be read (your own animal, the body screen): parts bigger, in their own colours, ringed in their kind's colour, weapons and senses over the skin. */ legible?: boolean; scars?: Body['scars']; time?: number; spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; gulps?: { k: number; big: number }[]; amp?: number; dash?: number; hot?: number; charge?: number; /** How lately each weapon went off: 1 just now, 0 long ago. */ kick?: Partial<Record<PartKey, number>>; /** What it feels, and how many wounds it carries: src/life.ts. */ life?: Life; hurts?: number;
   /** Mutations that show. */
   look?: ReadonlySet<string> }
 export const straight = (g: Genome, x: number, y: number, len: number, phase = 0): Pose => ({ g, len: len * g.len, roll: 1, phase, bite: 0, spine: row(x, y, len * g.len, NODES) });
@@ -205,11 +205,11 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   const g = p.g, has = (k: string) => !!p.look?.has(k);
   if (g.first) { if (has('ghost')) c.globalAlpha *= 0.5; const b = began(g).beast; const track = line(p.spine, p.len, p.phase, ANIMS[b] ? (p.amp ?? 0.03) * 0.5 : p.amp ?? 0.03); beast(c, b, track, p.len, p.roll, p.phase * 0.16, p.bite > 0, undefined, undefined, g.hue); scars(c, track, p.scars, p.time ?? 0, p.len, p.roll, () => p.len * RATIO[b] * 0.23, true); if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; beast(c, b, line(p.spine, p.len, p.phase, (p.amp ?? 0.03) * 0.5), p.len, p.roll, p.phase * 0.16, p.bite > 0); c.restore(); } return; }
   const L = line(p.spine, p.len, p.phase, (p.amp ?? 0.045) * (buildOf(g, 'cover')?.bend ?? 1) * (g.shell === 'cone' || g.shell === 'spiral' ? 0.6 : 1)), r = rigOf(g), W = p.len, dye = dyeOf(g), roll = abs(p.roll) < 0.3 ? 0.3 * (p.roll < 0 ? -1 : 1) : p.roll;
-  const wide = has('fat') ? 1.25 : 1; if (has('spite')) thorns(c, g, L, W * wide, roll);
+  const wide = has('fat') ? 1.25 : 1; if (p.legible && p.halo) halo(c, g, L, W, wide, roll); if (has('spite')) thorns(c, g, L, W * wide, roll);
   const put = (q: Placed, i: number) => {
     const a = on(L, q.s), e = edge(g, q.s, q.side) * W * wide;
     c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, e * q.side * (PART[q.k].group === 'Organs' && q.k !== 'gill' ? 0.3 : 0.9));
-    if (i === hover) { c.shadowColor = '#ffe9a8'; c.shadowBlur = 18; } else if (p.legible && !INSIDE.has(q.k) && PART[q.k].group !== 'Movement' /* fins and tails are big already; ringed, the whole body glowed */) { const kk = p.kick?.[q.k] ?? 0; if (kk > 0.05) { c.shadowColor = KIND_COL[PART[q.k].group] ?? '#fff'; c.shadowBlur = 16 * kk; } /* round 154 ringed each part in its kind's colour; round 156 (the stand-in: "lower the part glow so the body outline stays sharp. Glow only during an action"): only while it acts */ }
+    if (i === hover) { c.shadowColor = '#ffe9a8'; c.shadowBlur = 18; } else if (p.legible && !INSIDE.has(q.k) && PART[q.k].group !== 'Movement' /* fins and tails are big already; ringed, the whole body glowed */) { const kk = p.kick?.[q.k] ?? 0; if (kk > 0.05) { c.shadowColor = KIND_COL[PART[q.k].group] ?? '#fff'; c.shadowBlur = 16 * min(1, kk) /* round 160: an event's new part is lit longer, never brighter */; } /* round 154 ringed each part in its kind's colour; round 156 (the stand-in: "lower the part glow so the body outline stays sharp. Glow only during an action"): only while it acts */ }
     if (PART[q.k].group === 'Mouths') { if (has('jaw')) c.scale(1.5, 1.5); if (has('reach')) c.scale(1.4, 1.05); }
     // Where it meets the skin it presses a soft shadow into it.
     if (q.side && FRONT.has(q.k) && PART[q.k].group !== 'Organs') { const u = W / g.len * SCALE[q.size] * 0.075, al = c.globalAlpha; c.globalAlpha = al * 0.5; c.drawImage(puff('#1a0a08'), -u, -u * 0.55 - q.side * u * 0.28, u * 2, u * 1.1); c.globalAlpha = al; }
@@ -232,6 +232,7 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   scars(c, L, p.scars, p.time ?? 0, W, roll, q => edge(g, q.s, q.side) * W * wide);
   // Out of the mouth of a straight shell comes the front of the body.
   if (g.shell === 'cone' && img) { const H = r.h / r.w * W / g.len, f = 0.6; lay(c, img, L, { sx: img.width * f, sy: 0, sw: img.width * (1 - f), sh: img.height, x0: f, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 3), 20, 200), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s) * joinAt(s) * bodyAt(g, s), sides: drawnSides(g) }); }
+  /* round 160: every own body has its outline, under the parts that sit over the skin (a long body's goes over them, below) */ if (p.legible && img && bodyKind(g) !== 'long') outline(c, g, L, W, wide, roll);
   g.parts.forEach((q, i) => { if (over(q)) put(q, i); });
   /* round 159 (the stand-in: "in-play parts are drawn on top of the body. At play zoom, draw the body's outline over its parts ... so you can see the
    * serpent"): on your own long body, the skin again, faint, over the parts, and its outline drawn clear over everything */
@@ -242,11 +243,19 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
     c.strokeStyle = 'rgba(255,214,200,.85)'; c.lineWidth = u * 0.14; c.beginPath(); for (const j of [-1, 0, 1]) { c.moveTo(j * u * 0.55, -u * 0.95); c.lineTo(j * u * 0.55 + u * 0.12, u * 0.95); } c.stroke(); c.restore(); }
 }
 /** Round 159: the body's outline, both edges and round the ends, as the skin is drawn: a dark line under a pale one, so it reads on any sea. */
+function bodyPath(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number, grow = 1) {
+  const N = 36; c.beginPath(); let first = true;
+  for (const side of [-1, 1]) for (let i = 0; i <= N; i++) { const s = side < 0 ? 0.02 + i * 0.96 / N : 0.98 - i * 0.96 / N, a = on(L, s), e = edge(g, s, side) * W * wide * side * grow, x = a.x - sin(a.a) * roll * e, y = a.y + cos(a.a) * roll * e; if (first) c.moveTo(x, y); else c.lineTo(x, y); first = false; }
+  c.closePath();
+}
 function outline(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number) {
-  const P: { x: number; y: number }[] = [], N = 36;
-  for (const side of [-1, 1]) for (let i = 0; i <= N; i++) { const s = side < 0 ? 0.02 + i * 0.96 / N : 0.98 - i * 0.96 / N, a = on(L, s), e = edge(g, s, side) * W * wide * side; P.push({ x: a.x - sin(a.a) * roll * e, y: a.y + cos(a.a) * roll * e }); }
-  const u = W / g.len; c.save(); c.lineJoin = 'round'; c.beginPath(); P.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.closePath();
-  c.strokeStyle = 'rgba(6,16,22,.75)'; c.lineWidth = u * 0.022; c.stroke(); c.strokeStyle = 'rgba(232,246,240,.9)'; c.lineWidth = u * 0.009; c.stroke(); c.restore();
+  const u = W / g.len; c.save(); c.lineJoin = 'round'; bodyPath(c, g, L, W, wide, roll);
+  c.strokeStyle = 'rgba(6,16,22,.8)'; c.lineWidth = u * 0.024; c.stroke(); c.strokeStyle = 'rgba(232,246,240,.9)'; c.lineWidth = u * 0.009; c.stroke(); c.restore();
+}
+/** Round 160 (the stand-in: "the shield crawler is a pale, see-through ghost against the sea floor ... Give your own animal enough contrast to stand
+ *  out at play zoom"): a dark, soft shadow round your own body, drawn under it, so a pale animal reads on a pale floor. One fill, blurred. */
+function halo(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number) {
+  const u = W / g.len; c.save(); c.filter = `blur(${Math.max(3, u * 0.045).toFixed(1)}px)`; c.fillStyle = 'rgba(2,8,12,.8)'; bodyPath(c, g, L, W, wide, roll, 1.4); c.fill(); c.restore();
 }
 /** Round 154: where each part of a posed body sits (as drawBody puts it), for the body screen's labels. */
 export function partSpots(p: Pose): { q: Placed; x: number; y: number }[] {
@@ -906,7 +915,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     let life = this.lives.get(b); if (this.sea && !b.g.first) { const f = feel(this.sea, b); life = life ? ease(life, f, this.dt) : f; this.lives.set(b, life); }
     // Mates that never left: each a small body grown into your flank.
     const own = this.sea?.me === b, mates = own ? this.sea!.run?.n.fused ?? 0 : 0; if (mates && !b.g.first) for (let i = 0; i < mates; i++) { const p = b.spine[5 + i], q = b.spine[6 + i], a = atan2(p.y - q.y, p.x - q.x), side = i % 2 ? -1 : 1, d = b.len * 0.1; this.c.save(); this.c.translate(p.x - sin(a) * d * side, p.y + cos(a) * d * side); this.c.rotate(a + side * 0.6 + 0.1 * sin(this.now * 1.4 + i)); drawBody(this.c, { ...straight({ ...b.g, parts: b.g.parts.filter((x) => PART[x.k].group === 'Mouths' || x.k === 'eye' || x.k === 'spot').slice(0, 2) }, 0, 0, b.len * 0.36, this.now * 4), roll: b.roll }, tier); this.c.restore(); }
-    drawBody(this.c, { legible: own, look, kick: own ? this.kick : undefined, life, scars: b.scars, time: this.sea?.time, hurts: wounds(b), gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier);
+    drawBody(this.c, { legible: own, halo: own, look, kick: own ? this.kick : undefined, life, scars: b.scars, time: this.sea?.time, hurts: wounds(b), gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier);
     /* Dec 25 2026 (Collins: a grabbing claw that pulls you along): what a gripping limb holds is tied to its tip by a taut, bloodied strand */ const L = own ? b.latch : undefined; if (L && this.sea) { const F = this.sea.face(b, L.p), n = L.n.spine[L.j] ?? L.n, c = this.c, mx = (F.x + n.x) / 2, my = (F.y + n.y) / 2 + 3; c.save(); c.lineCap = 'round'; for (const [col, w] of [['rgba(20,6,6,.7)', 4.5], [L.n.b.blood, 2.2]] as [string, number][]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(F.x, F.y); c.quadraticCurveTo(mx, my, n.x, n.y); c.stroke(); } /* Dec 25 2026 (the hold could not be seen: the claw sits on the wound): a clamp drawn round the held spot, two dark jaws closing on a ring of the held one's blood, dark-rimmed so pale blood shows, and a flash as it bites in */ const ang = F.dir, R = 9 + 3 * L.p.size, sq = 1 - 0.12 * sin(this.now * 14); c.lineWidth = 5; c.strokeStyle = 'rgba(16,4,4,.85)'; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.stroke(); c.lineWidth = 2.4; c.strokeStyle = L.n.b.blood; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.stroke();
       c.lineWidth = 4.5; c.strokeStyle = '#f2e6c8'; for (const k of [-1, 1]) { c.beginPath(); c.arc(n.x, n.y, R + 5, ang + PI + k * 0.35 * sq, ang + PI + k * 1.25 * sq, k < 0); c.stroke(); } if (L.age < 0.3) { const k = L.age / 0.3; c.globalAlpha = 1 - k; c.lineWidth = 3; c.strokeStyle = '#fff6d8'; c.beginPath(); c.arc(n.x, n.y, R + 6 + 22 * k, 0, 7); c.stroke(); c.globalAlpha = 1; } c.restore(); }
   }

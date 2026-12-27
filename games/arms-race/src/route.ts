@@ -8,7 +8,7 @@
  */
 
 export type NodeKind = 'way' | 'feast' | 'danger' | 'calm' | 'strange' | 'rival' | 'bought' /* round 158: feast, a richer feeding ground */;
-export interface RNode { id: number; col: number; lane: number; kind: NodeKind; /** the place (cell) or `site:giant` (Cambrian) */ key: string; /** a strange stop's event (src/routeev.ts) */ ev?: string; /** the Cambrian: the year this stop's sea has (run.ts CondKey) */ sub?: string; next: number[] }
+export interface RNode { id: number; col: number; lane: number; kind: NodeKind; /** round 160: what an earlier choice left here (routeev.ts MARKS) */ mark?: string; /** the place (cell) or `site:giant` (Cambrian) */ key: string; /** a strange stop's event (src/routeev.ts) */ ev?: string; /** the Cambrian: the year this stop's sea has (run.ts CondKey) */ sub?: string; next: number[] }
 export interface Route { nodes: RNode[]; cols: number; lanes: number; /** the stops taken, in order */ path: number[] }
 
 /** How each kind is drawn everywhere: its colour, its small glyph (a 24 x 24 SVG path), and its painting's key (public/art/rt_<c|s>_<kind>.webp). */
@@ -45,7 +45,7 @@ function deal1(cols: number, r: () => number, o: RouteOpts): Route {
   const used = new Set<string>(), nm = (x: Spot) => x.name ?? x.key;
   for (let c = 0; c < cols; c++) {
     const all = [...o.fill(c)].sort(() => r() - 0.5), seen = new Set<string>(), uniq = all.filter((x) => !used.has(nm(x)) && !seen.has(nm(x)) && !!seen.add(nm(x))), spots = uniq.length ? uniq : all.slice(0, 1);
-    const want = c === 0 || r() < 0.6 ? L : L - 1, n = Math.max(1, Math.min(want, spots.length)), lanes = n >= L ? [...Array(L).keys()] : n === 1 ? [Math.floor(L / 2)] : pick([[0, 1], [1, 2]].map((x) => x.filter((y) => y < L))) /* round 153: two stops sit side by side, so the column before and after can reach both (top and bottom made two tracks that never met) */;
+    const want = c === 0 || r() < 0.6 ? L : L - 1, n = Math.max(1, Math.min(want, spots.length)), lanes = n >= L ? [...Array(L).keys()] : n === 1 ? [Math.floor(L / 2)] : ((o0) => Array.from({ length: n }, (_, i) => o0 + i))(Math.floor(r() * (L - n + 1))) /* round 153: stops sit side by side, so the column before and after can reach them all (top and bottom made two tracks that never met); round 160: any number of lanes, the same draw for three */;
     const bought = spots.filter((s) => s.bought), plain = spots.filter((s) => !s.bought), col: RNode[] = [];
     const withBought = bought.length > 0 && r() < 0.75, bLane = withBought ? pick(lanes) : -1;
     for (const lane of lanes) {
@@ -85,13 +85,15 @@ export function take(R: Route, id: number): RNode { if (!choices(R).some((x) => 
 export const done = (R: Route) => !!here(R) && here(R)!.col >= R.cols - 1;
 
 /** How a game draws its map: art(n) the face picture's url, label(n) the stop's name; start and end are the run's two fixed ends. */
-export interface MapLook { game: 'c' | 's'; label: (n: RNode) => string; start: { name: string; art: string }; end: { name: string; art: string }; pick: boolean }
+export interface MapLook { game: 'c' | 's'; label: (n: RNode) => string; /** round 160: the short words on a stop an earlier choice left (routeev.ts MARKS) */ mark?: (n: RNode) => string; start: { name: string; art: string }; end: { name: string; art: string }; pick: boolean }
 const glyph = (k: NodeKind) => `<svg class="rg" viewBox="0 0 24 24" aria-hidden="true"><path d="${KIND_LOOK[k].glyph}"/></svg>`;
 export const kindBadge = (k: NodeKind) => `<span class="rbadge" style="--k:${KIND_LOOK[k].color}">${glyph(k)}</span>`;
 /** The map, as HTML: columns left to right, the start and the end at the two sides, lines between stops (the path taken lit, the ways still
  *  open bright, the rest dim). Stops the player can go to now are buttons (class can); the rest are shown, not pressed. */
 export function mapHtml(R: Route, M: MapLook): string {
-  const C = R.cols + 2, X = (col: number) => ((col + 1.5) / C) * 100, Y = (n: RNode) => ((n.lane + 0.5) / R.lanes) * 100 + (((n.id * 37) % 9) - 4) * 0.9;
+  /* round 160 (the stand-in: "at 1024x768, every stop name and icon in both games' maps is readable with no overlap"): no more wobble off a stop's
+   * lane (it pushed neighbours into each other); the map is as tall as its lanes need (style.css, --lanes) */
+  const C = R.cols + 2, X = (col: number) => ((col + 1.5) / C) * 100, Y = (n: RNode) => ((n.lane + 0.5) / R.lanes) * 100;
   const H = here(R), can = new Set(choices(R).map((x) => x.id)), open = reach(R), on = new Set(R.path), sx = X(-1), ex = X(R.cols);
   const line = (x1: number, y1: number, x2: number, y2: number, cls: string) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" vector-effect="non-scaling-stroke"/>`;
   let svg = '';
@@ -102,7 +104,7 @@ export function mapHtml(R: Route, M: MapLook): string {
   }
   const node = (n: RNode) => { const st = on.has(n.id) ? (H?.id === n.id ? 'here' : 'past') : can.has(n.id) && M.pick ? 'can' : open.has(n.id) ? 'ahead' : 'gone';
     const tag = st === 'can' ? 'button' : 'div';
-    return `<${tag} class="rn ${st} k-${n.kind}" data-n="${n.id}" style="left:${X(n.col)}%;top:${Y(n)}%;--k:${KIND_LOOK[n.kind].color}"><span class="rface"><img src="art/rt_${M.game}_${n.kind}.webp" alt=""></span>${kindBadge(n.kind)}<small>${M.label(n)}</small>${st === 'here' ? '<em class="rhere">You</em>' : ''}</${tag}>`; };
+    return `<${tag} class="rn ${st} k-${n.kind}" data-n="${n.id}" style="left:${X(n.col)}%;top:${Y(n)}%;--k:${KIND_LOOK[n.kind].color}"><span class="rface"><img src="art/rt_${M.game}_${n.kind}.webp" alt=""></span>${kindBadge(n.kind)}<small>${M.label(n)}</small>${n.mark && M.mark ? `<em class="rmark">${M.mark(n)}</em>` : ''}${st === 'here' ? '<em class="rhere">You</em>' : ''}</${tag}>`; };
   const end = (x: number, e: { name: string; art: string }, cls: string) => `<div class="rn rend ${cls}" style="left:${x}%;top:50%"><span class="rface"><img src="${e.art}" alt=""></span><small>${e.name}</small>${cls === 'start' && !H ? '<em class="rhere">You</em>' : ''}</div>`;
-  return `<div class="rmap g-${M.game}" style="--cols:${C}"><svg class="rlines" viewBox="0 0 100 100" preserveAspectRatio="none">${svg}</svg>${end(sx, M.start, 'start')}${R.nodes.map(node).join('')}${end(ex, M.end, 'end')}</div>`;
+  return `<div class="rmap g-${M.game}" style="--cols:${C};--lanes:${R.lanes}"><svg class="rlines" viewBox="0 0 100 100" preserveAspectRatio="none">${svg}</svg>${end(sx, M.start, 'start')}${R.nodes.map(node).join('')}${end(ex, M.end, 'end')}</div>`;
 }
