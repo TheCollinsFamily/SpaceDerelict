@@ -31,7 +31,7 @@ function words(raw) {
 }
 
 /** A piece of code, a style, a file name or a key, not words. */
-const codey = (s) => /[{};=\\_/<>]|=>|\b[a-z]+\.\w|\w\(|\b\d+(px|ms|vh|vw|em|deg|s)\b|#[0-9a-f]{3,6}\b|\b[a-z]+[A-Z][a-zA-Z]*\b|\b\w+\.(ts|js|webm|webp|png|jpg|json|mp3)\b|https?:/.test(s);
+const codey = (s) => /[{};=\\_/<>]|=>|\b[a-z]+\.\w|\w\(|\b\d+(px|ms|vh|vw|em|deg|s)\b|#[0-9a-f]{3,6}\b|\b[a-z]+[A-Z][a-zA-Z]*\b|\b\w+\.(ts|js|webm|webp|png|jpg|json|mp3)\b|https?:/.test(s) || /^[a-z]+:[a-z]\w*$/.test(s) /* round 151: a key like more:div */;
 
 function fromSource(R) {
   const out = new Map(); // key -> { say, from, file }
@@ -50,7 +50,7 @@ function fromSource(R) {
     const visit = (n) => {
       if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isLiteralTypeNode(n)) return;
       const p = n.parent;
-      const skip = p && (ts.isElementAccessExpression(p) || ts.isCaseClause(p) || (ts.isBinaryExpression(p) && /===|!==|==|!=|in$/.test(p.operatorToken.getText())) || (ts.isPropertyAssignment(p) && p.name === n) || (ts.isCallExpression(p) && /\b(querySelector|querySelectorAll|getElementById|\$|getItem|setItem|addEventListener|test|startsWith|includes|log|warn|error|key|classList)\b|\.(add|remove|toggle|has|get|set)$/.test(p.expression.getText())));
+      const skip = p && (ts.isElementAccessExpression(p) || ts.isCaseClause(p) || (ts.isBinaryExpression(p) && /===|!==|==|!=|in$/.test(p.operatorToken.getText())) || (ts.isPropertyAssignment(p) && p.name === n) || (ts.isBinaryExpression(p) && p.operatorToken.kind === ts.SyntaxKind.EqualsToken && /\.(className|id|dataset\.\w+)$/.test(p.left.getText())) /* round 151: a class name set by assignment */ || (ts.isCallExpression(p) && /\b(querySelector|querySelectorAll|getElementById|\$|getItem|setItem|addEventListener|test|startsWith|includes|log|warn|error|key|classList)\b|\.(add|remove|toggle|has|get|set)$/.test(p.expression.getText())));
       const named = p && ts.isPropertyAssignment(p) && /^(name|title)$/.test(p.name.getText());
       if (!skip && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))) add(n.text, named);
       else if (!skip && ts.isTemplateExpression(n)) add(n.head.text + n.templateSpans.map((s) => H + s.literal.text).join(''), false);

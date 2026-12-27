@@ -4759,16 +4759,6 @@
   "from": "src",
   "spoken": "More threads, docked closer"
  },
- "more:div": {
-  "say": "more:div",
-  "from": "src",
-  "spoken": "more:div"
- },
- "more:moult": {
-  "say": "more:moult",
-  "from": "src",
-  "spoken": "more:moult"
- },
  "most animals never leave one": {
   "say": "Most animals never leave one.",
   "from": "src",
@@ -5958,11 +5948,6 @@
   "say": "She drifts off into the dark.",
   "from": "src",
   "spoken": "She drifts off into the dark."
- },
- "shgroup shtree": {
-  "say": "shgroup shtree",
-  "from": "src",
-  "spoken": "shgroup shtree"
  },
  "shook off a parasite": {
   "say": "Shook off a parasite",
