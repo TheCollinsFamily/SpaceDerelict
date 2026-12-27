@@ -225,7 +225,7 @@
   "spoken": "This was millions of years ago."
  },
  "* million years ago": {
-  "say": "* million years ago.",
+  "say": "* million years ago",
   "from": "pattern",
   "spoken": "Millions of years ago."
  },
@@ -333,6 +333,11 @@
   "say": "* This run: *.",
   "from": "pattern",
   "spoken": ""
+ },
+ "* to * million years ago": {
+  "say": "* to * million years ago",
+  "from": "pattern",
+  "spoken": "Millions of years ago."
  },
  "* to spend in the fossil record.*": {
   "say": "* to spend in the Fossil record.*",
@@ -1629,6 +1634,16 @@
   "from": "src",
   "spoken": "Again and again in these years the deep water went bad and the trilobites died back."
  },
+ "again the line changed with it": {
+  "say": "Again the line changed with it.",
+  "from": "src",
+  "spoken": "Again the line changed with it."
+ },
+ "again the sea changed": {
+  "say": "Again the sea changed.",
+  "from": "src",
+  "spoken": "Again the sea changed."
+ },
  "against the odds, the bacterium lives on inside the cell: the first chloroplast": {
   "say": "Against the odds, the bacterium lives on inside the cell: the first chloroplast.",
   "from": "src",
@@ -1658,6 +1673,11 @@
   "say": "All that fat.",
   "from": "src",
   "spoken": "All that fat."
+ },
+ "all that is left of it is pressed into the stone": {
+  "say": "All that is left of it is pressed into the stone.",
+  "from": "src",
+  "spoken": "All that is left of it is pressed into the stone."
  },
  "almost every bacterium has a wall outside its membrane": {
   "say": "Almost every bacterium has a wall outside its membrane.",
@@ -1774,6 +1794,16 @@
   "from": "pattern",
   "spoken": "And more besides."
  },
+ "and another giant fell": {
+  "say": "And another giant fell.",
+  "from": "src",
+  "spoken": "And another giant fell."
+ },
+ "and at the end of it all, it swam up into the light": {
+  "say": "And at the end of it all, it swam up into the light.",
+  "from": "src",
+  "spoken": "And at the end of it all, it swam up into the light."
+ },
  "and everything above it": {
   "say": "And everything above it.",
   "from": "src",
@@ -1863,6 +1893,11 @@
   "say": "Another costs * DNA.",
   "from": "pattern",
   "spoken": "Another one costs more DNA."
+ },
+ "another giant came up out of the dark": {
+  "say": "Another giant came up out of the dark.",
+  "from": "src",
+  "spoken": "Another giant came up out of the dark."
  },
  "another segment costs * dna": {
   "say": "Another segment costs * DNA.",
@@ -2609,6 +2644,11 @@
   "from": "src",
   "spoken": "Click an organelle to grow it."
  },
+ "click or press a key to skip": {
+  "say": "Click or press a key to skip",
+  "from": "src",
+  "spoken": "Click or press a key to skip"
+ },
  "click to dash": {
   "say": "Click to dash.",
   "from": "src",
@@ -3014,6 +3054,11 @@
   "from": "src",
   "spoken": "Each needs the other to be made."
  },
+ "each new sea killed most of what came into it": {
+  "say": "Each new sea killed most of what came into it.",
+  "from": "src",
+  "spoken": "Each new sea killed most of what came into it."
+ },
  "each one empties into a meal, and food now breaks down far faster": {
   "say": "Each one empties into a meal, and food now breaks down far faster.",
   "from": "src",
@@ -3378,6 +3423,11 @@
   "say": "Experiments show copepods do get eaten more near glowing water.",
   "from": "src",
   "spoken": "Experiments show copepods do get eaten more near glowing water."
+ },
+ "extinct at *": {
+  "say": "Extinct at *",
+  "from": "pattern",
+  "spoken": "Here, it went extinct."
  },
  "extinct, * million years ago": {
   "say": "Extinct, * million years ago",
@@ -4444,6 +4494,11 @@
   "from": "walk",
   "spoken": "Inside the wound."
  },
+ "instead, it brought the giant down": {
+  "say": "Instead, it brought the giant down.",
+  "from": "src",
+  "spoken": "Instead, it brought the giant down."
+ },
  "into a bag inside the cell, a food vacuole, where it is digested": {
   "say": "Into a bag inside the cell, a food vacuole, where it is digested.",
   "from": "src",
@@ -4494,10 +4549,25 @@
   "from": "src",
   "spoken": "It beats and pushes the cell along fast, like a tail."
  },
+ "it became * * **": {
+  "say": "It became * * **.",
+  "from": "pattern",
+  "spoken": "It became something new."
+ },
  "it began as a cell: *, in **": {
   "say": "It began as a cell: *, in **.",
   "from": "pattern",
   "spoken": "It began as a cell."
+ },
+ "it began small, on the sea floor, food for almost everything": {
+  "say": "It began small, on the sea floor, food for almost everything.",
+  "from": "src",
+  "spoken": "It began small, on the sea floor, food for almost everything."
+ },
+ "it began with five cells that held on to each other, and became one body": {
+  "say": "It began with five cells that held on to each other, and became one body.",
+  "from": "src",
+  "spoken": "It began with five cells that held on to each other, and became one body."
  },
  "it bites with its glowing front, and from behind it is soft": {
   "say": "It bites with its glowing front, and from behind it is soft.",
@@ -4734,6 +4804,11 @@
   "from": "src",
   "spoken": "It keeps its own skin."
  },
+ "it lasted * million years, and you played * of its *": {
+  "say": "It lasted * million years, and you played * of its *.",
+  "from": "pattern",
+  "spoken": "It lasted for millions of years, and you played a part of its story."
+ },
  "it lays a little egg": {
   "say": "It lays a little egg",
   "from": "src",
@@ -4804,6 +4879,11 @@
   "from": "src",
   "spoken": "It only moves the question somewhere else, and most scientists doubt it."
  },
+ "it outlived the cambrian": {
+  "say": "It outlived the Cambrian.",
+  "from": "src",
+  "spoken": "It outlived the Cambrian."
+ },
  "it packs what the cell makes and ships it where it is needed": {
   "say": "It packs what the cell makes and ships it where it is needed.",
   "from": "src",
@@ -4823,6 +4903,11 @@
   "say": "It shoots its long neck out at you.",
   "from": "walk",
   "spoken": "It shoots its long neck out at you."
+ },
+ "it should have fled": {
+  "say": "It should have fled.",
+  "from": "src",
+  "spoken": "It should have fled."
  },
  "it splits into two": {
   "say": "It splits into two",
@@ -4934,6 +5019,11 @@
   "from": "src",
   "spoken": "Its body will feed this whole sea for days."
  },
+ "its children came down to the sea floor, small, and food for almost everything": {
+  "say": "Its children came down to the sea floor, small, and food for almost everything.",
+  "from": "src",
+  "spoken": "Its children came down to the sea floor, small, and food for almost everything."
+ },
  "its crown goes to the cell, and * dna": {
   "say": "Its crown goes to the cell, and * DNA.",
   "from": "pattern",
@@ -4993,6 +5083,11 @@
   "say": "Its last meals are still inside the fossils.",
   "from": "walk",
   "spoken": "Its last meals are still inside the fossils."
+ },
+ "its line is still swimming": {
+  "say": "Its line is still swimming.",
+  "from": "src",
+  "spoken": "Its line is still swimming."
  },
  "its mouth is very close": {
   "say": "Its mouth is very close.",
@@ -6549,6 +6644,11 @@
   "from": "src",
   "spoken": "Plenty to graze."
  },
+ "pointer: coarse": {
+  "say": "(pointer: coarse)",
+  "from": "src",
+  "spoken": ""
+ },
  "poison darts": {
   "say": "poison darts",
   "from": "src",
@@ -7429,6 +7529,11 @@
   "from": "pattern",
   "spoken": "Still swimming, millions of years ago."
  },
+ "still swimming": {
+  "say": "Still swimming",
+  "from": "src",
+  "spoken": "Still swimming"
+ },
  "still water": {
   "say": "Still water",
   "from": "src",
@@ -7758,6 +7863,11 @@
   "say": "Tap the right one.",
   "from": "src",
   "spoken": "Tap the right one."
+ },
+ "tap to skip": {
+  "say": "Tap to skip",
+  "from": "src",
+  "spoken": "Tap to skip"
  },
  "taste the water to find food": {
   "say": "Taste the water to find food",
@@ -8459,6 +8569,11 @@
   "from": "src",
   "spoken": "The line goes on, on its last life."
  },
+ "the line went on, into stranger water": {
+  "say": "The line went on, into stranger water.",
+  "from": "src",
+  "spoken": "The line went on, into stranger water."
+ },
  "the mat bulges": {
   "say": "The mat bulges.",
   "from": "src",
@@ -8884,10 +8999,25 @@
   "from": "src",
   "spoken": "Then call a mate"
  },
+ "then came a giant, the biggest hunter it had ever met": {
+  "say": "Then came a giant, the biggest hunter it had ever met.",
+  "from": "src",
+  "spoken": "Then came a giant, the biggest hunter it had ever met."
+ },
  "then it charges again": {
   "say": "Then it charges again.",
   "from": "src",
   "spoken": "Then it charges again."
+ },
+ "then the line was gone": {
+  "say": "Then the line was gone.",
+  "from": "src",
+  "spoken": "Then the line was gone."
+ },
+ "then the sea changed, and the line went with it": {
+  "say": "Then the sea changed, and the line went with it.",
+  "from": "src",
+  "spoken": "Then the sea changed, and the line went with it."
  },
  "then the sea cooled, and cleared, and filled with plankton as it had never been filled before": {
   "say": "Then the sea cooled, and cleared, and filled with plankton as it had never been filled before.",
@@ -9088,6 +9218,16 @@
   "say": "This is the last",
   "from": "src",
   "spoken": "This is the last"
+ },
+ "this is where the last of them was taken": {
+  "say": "This is where the last of them was taken.",
+  "from": "src",
+  "spoken": "This is where the last of them was taken."
+ },
+ "this line kept going": {
+  "say": "This line kept going.",
+  "from": "src",
+  "spoken": "This line kept going."
  },
  "this one has *": {
   "say": "This one has *.",
@@ -10973,6 +11113,11 @@
   "say": "You outlasted the hunters by being too hard, too quick or too many to finish.",
   "from": "src",
   "spoken": "You outlasted the hunters by being too hard, too quick or too many to finish."
+ },
+ "you played * of its *": {
+  "say": "You played * of its *.",
+  "from": "pattern",
+  "spoken": "You played a part of its story."
  },
  "you saw yours turn into two": {
   "say": "You saw yours turn into two!",

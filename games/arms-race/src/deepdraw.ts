@@ -9,6 +9,7 @@ const FAR = ['cl_prey', 'cl_bact', 'cl_amoeba', 'cl_alga'];
 export const CELL_ART = ['cl_me', 'cl_nucleus', 'cl_prey', 'cl_alga', 'cl_foram', 'cl_amoeba', 'cl_didi', 'cl_purple', 'cl_bact', 'cl_blue', 'cl_proto', 'cl_lipid', 'cl_cheat', /* round 53 */ 'cl_dilep', 'cl_lacry', 'cl_helio', 'cl_coleps', 'cl_stentor'];
 type C2 = CanvasRenderingContext2D;
 import { readAloud } from './read';
+import { keep } from './reel';
 import { talking } from './audio';
 import { formK, type CellForm } from './slots';
 const { cos, sin, PI, min, max, hypot, random, floor, abs } = Math, TAU = PI * 2;
@@ -1519,7 +1520,7 @@ export class DeepView {
    *  colony: the colony reaches COLONY_GOAL: each cell lights in turn, then all at once, and a ring goes out to call a cell of your kind.
    *  sex: the first sex. Two cells, each nucleus halving its genes (meiosis), meet and run together; the two halves join (fertilisation), the
    *    new cell is born in a burst of light, and the screen goes white into the stage's end. */
-  beat: { k: 'sym' | 'cilia' | 'colony' | 'sex' | 'org'; t: number; T: number; g?: Guest; whip?: boolean; o?: Org; end?: () => void; ang: number } | null = null;
+  beat: { k: 'sym' | 'cilia' | 'colony' | 'sex' | 'org'; t: number; T: number; took?: boolean; g?: Guest; whip?: boolean; o?: Org; end?: () => void; ang: number } | null = null;
   static BEAT_T = { sym: 4.8, cilia: 4.4, colony: 3.4, sex: 5.6, org: 5.5 };
   /** Reduced motion asked for: the camera barely moves. */
   calmMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1557,7 +1558,7 @@ export class DeepView {
     /* the world falls away round the moment */ { const g = c.createRadialGradient(sx, sy, R * 1.2, sx, sy, hypot(W, H) * 0.7); g.addColorStop(0, 'rgba(0,4,8,0)'); g.addColorStop(1, `rgba(0,4,8,${(B.k === 'sex' ? 0.9 : 0.72) * io})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     if (B.k === 'sym') { this.symFx(d, t, sx, sy, R, B); /* round 68: while the narrator is on it, the new mitochondrion or chloroplast is ringed where it sits in the cell (its place from spots, as orgFx) */ const g = B.g; if (g === 'mito' || g === 'chloro') { const sp = this.spots?.find((q) => q.o === g); this.spots = []; this.hl = t > 3.0 && t < B.T - 0.3 ? g : null; if (this.hl) this.sayOrg = g; if (sp && this.hl) this.ringAt(sp, t, sm((t - 3.0) / 0.6) * io, u); } }
     else if (B.k === 'cilia') this.ciliaFx(d, t, sx, sy, R, W, H, B.whip ?? false, io);
-    else if (B.k === 'colony') this.colonyFx(d, t, sx, sy, R, W, H);
+    else if (B.k === 'colony') { this.colonyFx(d, t, sx, sy, R, W, H); /* round 174: the colony of five, all lit, kept for the run's epilogue */ if (t >= 1.9 && !B.took) { B.took = true; const S = STAGES[d.stage] ?? STAGES[1]; keep('colony', this.cv, S.ma, `A colony of ${COLONY_GOAL + 1}`); } }
     else if (B.k === 'org') this.orgFx(d, t, W, H, io, B);
     else this.sexFx(d, t, W, H, io);
     /* the way out of it: a thin bar at the bottom running down the seconds */ c.fillStyle = 'rgba(255,240,200,.35)'; c.fillRect(W / 2 - 60 * u, H - 18 * u, 120 * u * (1 - t / B.T), 3 * u);

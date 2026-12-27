@@ -20,7 +20,7 @@ function gameCode() {
 
 // The files that read words aloud (they import src/read.ts) and the ones whose words they put on the cards they read. Words read from
 // elsewhere (the start screen's animals, from data.ts) come in by the walk; a sentence neither finds fails tests/readvoice.test.ts.
-const READ_FROM = ['main.ts', 'deep.ts', 'deepdraw.ts', 'editor.ts', 'kidsask.ts', 'kids.ts', 'cellrun.ts', 'origins.ts'];
+const READ_FROM = ['main.ts', 'deep.ts', 'deepdraw.ts', 'editor.ts', 'kidsask.ts', 'kids.ts', 'cellrun.ts', 'origins.ts', 'reel.ts' /* round 174: the epilogue's story */];
 const ENT = { '&amp;': '&', '&nbsp;': ' ', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&rsquo;': '’', '&mdash;': '—', '&ndash;': '–', '&times;': '×', '&hellip;': '…' };
 const H = '\u0001';
 

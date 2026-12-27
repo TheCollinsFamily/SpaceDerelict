@@ -1,0 +1,67 @@
+{
+ "takes": [
+  {
+   "k": "colony",
+   "ma": 1800,
+   "place": "A colony of 5",
+   "say": "It began with five cells that held on to each other, and became one body.",
+   "kb": 21
+  },
+  {
+   "k": "first",
+   "ma": 545,
+   "place": "The Quiet Garden",
+   "say": "Its children came down to the sea floor, small, and food for almost everything.",
+   "kb": 26
+  },
+  {
+   "k": "sea",
+   "ma": 535,
+   "place": "The Substrate War",
+   "say": "Then the sea changed, and the line went with it.",
+   "kb": 29
+  },
+  {
+   "k": "giant",
+   "ma": 535,
+   "place": "Timorebestia",
+   "say": "Then came a giant, the biggest hunter it had ever met.",
+   "kb": 30
+  },
+  {
+   "k": "sea",
+   "ma": 518,
+   "place": "Qingjiang",
+   "say": "The line went on, into stranger water.",
+   "kb": 9
+  },
+  {
+   "k": "giant",
+   "ma": 518,
+   "place": "Houcaris",
+   "say": "Another giant came up out of the dark.",
+   "kb": 13
+  },
+  {
+   "k": "sea",
+   "ma": 516,
+   "place": "The First Reefs",
+   "say": "Again the sea changed. Again the line changed with it.",
+   "kb": 32
+  }
+ ],
+ "by": "Timorebestia",
+ "helped": [
+  "colony: divisions given",
+  "sea 1: growth filled",
+  "sea 2: growth filled",
+  "giant: called, and its last hit dealt",
+  "end: eggs and brood spent, died to the nearest hunter"
+ ],
+ "epilogue": {
+  "after": 39.561,
+  "mode": "grave"
+ },
+ "errs": [],
+ "minutes": 3.9
+}

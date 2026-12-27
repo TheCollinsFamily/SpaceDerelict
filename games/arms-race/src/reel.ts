@@ -1,0 +1,88 @@
+/** Round 174 (the RFab Station stand-in, on round 173: "end each run with a short documentary epilogue ... made from that run's own moments"):
+ *  each turning point that is shot as a film (the colony of five, the first sea, every new sea's wide shot, each giant's arrival and fall, and
+ *  the line's last moment) keeps one small frame here, with its date and place. When the line ends, by death, extinction or the last sea, the
+ *  frames play again in order behind bars, a slow push on each, a line in the lower third, the narrator telling the line's story; then a
+ *  closing card says how long the line lasted and what it became, and the end screen comes. A click or a key skips it.
+ *  Cheap on memory: at most MAX frames a run, each a 640x360 JPEG (about 40 KB); where the page may not read its canvas back (the game opened
+ *  from its file: its pictures taint the canvas), the 640x360 copy itself is kept (0.9 MB each, about 7 MB at most). */
+import { readAloud, hushRead } from './read';
+
+export type Take = { k: 'colony' | 'first' | 'sea' | 'giant' | 'fall' | 'end'; ma: number; place: string; say: string; /** the JPEG, when the page may read its own canvas back ('' when it may not: a page opened from a file) */ src: string; pic: CanvasImageSource };
+export const MAX = 8, TW = 640, TH = 360;
+export const reel: Take[] = [];
+
+/** What the narrator says over each kind of frame: the line's story told in the past, as a documentary closes. Fixed sentences, so every one
+ *  has the narrator's own file (tools/art/voice.cjs makes them; tools/art/read-collect.cjs finds them here). Seas and giants take turns. */
+export const TOLD = {
+  colony: ['It began with five cells that held on to each other, and became one body.'],
+  first: ['Its children came down to the sea floor, small, and food for almost everything.'],
+  firstAlone: ['It began small, on the sea floor, food for almost everything.'],
+  sea: ['Then the sea changed, and the line went with it.', 'The line went on, into stranger water.', 'Again the sea changed. Again the line changed with it.', 'Each new sea killed most of what came into it. This line kept going.'],
+  giant: ['Then came a giant, the biggest hunter it had ever met.', 'Another giant came up out of the dark.'],
+  fall: ['It should have fled. Instead, it brought the giant down.', 'And another giant fell.'],
+  end: ['This is where the last of them was taken.'],
+  endWon: ['And at the end of it all, it swam up into the light.'],
+  lost: ['Then the line was gone. All that is left of it is pressed into the stone.'],
+  won: ['It outlived the Cambrian. Its line is still swimming.'],
+} as const;
+
+/** A new run: the frames of the last one go. */
+export function reelClear() { reel.length = 0; }
+
+/** Keeps a frame of `cv` as it is now, cropped to 16:9 from its middle (a phone's wider screen loses its sides). */
+export function keep(k: Take['k'], cv: HTMLCanvasElement, ma: number, place: string) {
+  if (k !== 'colony' && reel.some((t) => t.k === 'end')) return; if ((k === 'colony' || k === 'first' || k === 'end') && reel.some((t) => t.k === k)) return;
+  if (!cv.width || !cv.height) return;
+  const n = reel.filter((t) => t.k === k).length, pool = k === 'first' && !reel.some((t) => t.k === 'colony') ? TOLD.firstAlone : TOLD[k];
+  const o = document.createElement('canvas'); o.width = TW; o.height = TH; let src = '', pic: CanvasImageSource = o;
+  try { const x = o.getContext('2d')!, r = Math.min(cv.width / TW, cv.height / TH), w = TW * r, h = TH * r; x.drawImage(cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h, 0, 0, TW, TH); } catch { return; }
+  try { src = o.toDataURL('image/jpeg', 0.78); if (typeof Image !== 'undefined') { const i = new Image(); i.src = src; pic = i; } } catch { src = ''; }
+  const t: Take = { k, ma, place, say: pool[Math.min(n, pool.length - 1)], src, pic };
+  if (k === 'colony') reel.unshift(t); else reel.push(t);
+  /* at most MAX: the line's last frame always has a place; the giants' arrivals go first (their falls tell more), then the middle seas */
+  while (reel.length > (reel.some((q) => q.k === 'end') ? MAX : MAX - 1)) { let i = reel.findIndex((q) => q.k === 'giant'); if (i < 0) i = reel.findIndex((q, j) => q.k === 'sea' && j < reel.length - 2); if (i < 0) i = 1; reel.splice(i, 1); }
+}
+
+export type Card = { name: string; span: string; lasted: string; became: string; fate: string; won: boolean };
+/** How far the epilogue has got, for a check that cannot see it: the frame shown (-1 none, reel.length the closing card). */
+export const playing = { on: false, i: -1, t: 0, skipped: false };
+
+const PER = 4, LONGEST = 7.5, CARD = 6.5, FADE = 0.8;
+/** Plays the epilogue over everything, then calls done (once), also when skipped. With no frames it goes straight on. */
+export function playReel(card: Card, done: () => void) {
+  if (!reel.length || typeof document === 'undefined') { done(); return; }
+  const imgs = reel.map((t) => t.pic);
+  const k = document.createElement('canvas'); k.id = 'reel'; k.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;background:#000;cursor:pointer;touch-action:none'; document.body.append(k);
+  const x = k.getContext('2d')!, touch = matchMedia('(pointer: coarse)').matches; let i = -1, t0 = 0, said = false, saidAt = 0, ended = false, raf = 0; Object.assign(playing, { on: true, i: -1, t: 0, skipped: false });
+  const finish = (skip: boolean) => { if (ended) return; ended = true; playing.on = false; playing.skipped = skip; cancelAnimationFrame(raf); removeEventListener('keydown', key, true); k.remove(); if (skip) hushRead(); done(); };
+  const key = (e: KeyboardEvent) => { e.preventDefault(); e.stopImmediatePropagation(); finish(true); };
+  /* the tap that skips must not land on the end screen that comes up under it: its click is swallowed */ const eat = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); };
+  addEventListener('keydown', key, true); k.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); addEventListener('click', eat, true); setTimeout(() => removeEventListener('click', eat, true), 600); finish(true); });
+  const next = (now: number) => { i++; t0 = now; said = false; saidAt = 0; playing.i = i; const line = i < reel.length ? reel[i].say : card.won ? TOLD.won[0] : TOLD.lost[0]; readAloud(line, () => { said = true; saidAt = performance.now(); }, false, true); };
+  const draw = (now: number) => {
+    if (ended) return; raf = requestAnimationFrame(draw);
+    const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr); if (k.width !== W || k.height !== H) { k.width = W; k.height = H; }
+    if (i < 0) next(now); const t = (now - t0) / 1000; playing.t = t;
+    const dwell = i < reel.length ? Math.min(LONGEST, Math.max(PER, said ? (saidAt - t0) / 1000 + 0.5 : LONGEST)) : CARD;
+    if (t >= dwell) { if (i >= reel.length) { finish(false); return; } next(now); }
+    const T = (now - t0) / 1000, bar = H * 0.11, u = H / 900; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    const shotAt = (j: number, tt: number, a: number) => { const im = imgs[j]; if (im instanceof HTMLImageElement && (!im.complete || !im.naturalWidth)) return; const ph = H - bar * 2, s = Math.max(W / TW, ph / TH) * (1 + 0.09 * Math.min(1, tt / LONGEST)), w = TW * s, h = TH * s, dx = (j % 2 ? -1 : 1) * W * 0.02 * Math.min(1, tt / LONGEST);
+      x.save(); x.beginPath(); x.rect(0, bar, W, ph); x.clip(); x.globalAlpha = a; x.drawImage(im, (W - w) / 2 + dx, bar + (ph - h) / 2, w, h); x.restore(); };
+    if (i < reel.length) {
+      if (i > 0 && T < FADE) shotAt(i - 1, 99, 1); shotAt(i, T, Math.min(1, T / FADE));
+      const tk = reel[i], a = Math.min(1, Math.max(0, (T - 0.5) / 0.6)) * Math.min(1, Math.max(0, (dwell - T) / 0.5)); x.globalAlpha = a; x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = 14 * u;
+      const y = H - bar - 70 * u, ma = `${tk.ma.toLocaleString('en')} Ma`, rest = `  ·  ${tk.place}`; x.font = `600 ${40 * u}px Georgia, serif`; const wm = x.measureText(ma).width, wr = x.measureText(rest).width, x0 = W / 2 - (wm + wr) / 2;
+      x.textAlign = 'left'; x.fillStyle = '#e7c977'; x.fillText(ma, x0, y); x.fillStyle = '#f1e8cf'; x.fillText(rest, x0 + wm, y); x.shadowBlur = 0; x.globalAlpha = 1;
+    } else {
+      if (T < FADE) shotAt(reel.length - 1, 99, 1 - T / FADE);
+      const a = Math.min(1, Math.max(0, (T - 0.4) / 0.8)); x.globalAlpha = a; x.textAlign = 'center'; const cy = H / 2;
+      x.fillStyle = '#e7c977'; x.font = `600 ${22 * u}px Georgia, serif`; x.fillText(card.span.toUpperCase().split('').join(String.fromCharCode(8202)), W / 2, cy - 110 * u);
+      x.fillStyle = '#f1e8cf'; x.font = `${66 * u}px Georgia, serif`; x.fillText(card.name, W / 2, cy - 28 * u);
+      x.font = `italic ${30 * u}px Georgia, serif`; x.fillStyle = '#d9cfb4'; x.fillText(card.lasted, W / 2, cy + 34 * u); x.fillText(card.became, W / 2, cy + 78 * u);
+      x.font = `600 ${26 * u}px Georgia, serif`; x.fillStyle = card.won ? '#9fe0b0' : '#c9a98a'; x.fillText(card.fate, W / 2, cy + 140 * u); x.globalAlpha = 1;
+    }
+    x.fillStyle = '#000'; x.fillRect(0, 0, W, bar); x.fillRect(0, H - bar, W, bar);
+    x.globalAlpha = 0.45; x.fillStyle = '#cfc6ae'; x.textAlign = 'right'; x.font = `${18 * u}px Georgia, serif`; x.fillText(touch ? 'Tap to skip' : 'Click or press a key to skip', W - 28 * u, H - bar / 2 + 6 * u); x.globalAlpha = 1;
+  };
+  raf = requestAnimationFrame(draw);
+}
