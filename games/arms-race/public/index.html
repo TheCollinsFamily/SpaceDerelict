@@ -99,7 +99,7 @@
 <section id="cellstart" class="screen dim" hidden><div class="pickup cellpick"><h2>The cell <small>1,800 million years ago. Choose the cell your line begins as.</small></h2>
 <div id="cs-plans"></div>
 <aside><canvas id="cs-big" width="760" height="420"></canvas><div id="cs-who"></div></aside>
-<div class="bottom"><button id="cs-back">Back</button><button id="cs-book">Cell book</button><button id="cs-fossil">Fossil record</button><button id="cs-set">Settings</button><div id="cs-diff" class="seg" role="group" aria-label="Difficulty"><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div><div class="seedchip" title="A seed sets the run's chance: the same seed starts the same way. Leave it empty for a random run."><button id="cs-rand" class="on">Random run</button><input id="cs-code" placeholder="or a seed" maxlength="8" spellcheck="false" autocomplete="off" aria-label="Seed"></div><span id="cs-line"></span><button id="cs-go" class="main">Begin</button></div></div>
+<div class="bottom"><button id="cs-back">Back</button><button id="cs-book">Cell book</button><button id="cs-fossil">Fossil record</button><button id="cs-set">Settings</button><div class="seedchip" title="A seed sets the run's chance: the same seed starts the same way. Leave it empty for a random run."><button id="cs-rand" class="on">Random run</button><input id="cs-code" placeholder="or a seed" maxlength="8" spellcheck="false" autocomplete="off" aria-label="Seed"></div><span id="cs-line"></span><button id="cs-go" class="main">Begin</button></div></div>
 <div id="cs-bookbox" class="wide" hidden><div class="foot top"><h2>Cell book</h2><span>The cells of the shallow water, and the genes each one gives when eaten</span><button id="cs-bookback">Back</button></div><div id="cs-booklist"></div></div></section>
 <section id="hud" hidden>
   <div id="h-top"><b id="h-when"></b><span id="h-where"></span><em id="h-size"></em></div>
@@ -119,6 +119,8 @@
 
 <section id="age" class="screen dim" hidden><div class="wide"><canvas id="ag-me" width="560" height="240"></canvas><small id="ag-when"></small><h2 id="ag-title"></h2><p id="ag-line"></p><p id="ag-have"></p><div id="ag-parts"></div><div class="foot"><button id="ag-film">Watch the film again</button><button id="ag-go" class="main">Into the sea</button></div></div></section>
 
+<section id="event" class="screen dim" hidden><div class="wide"><div id="ev-box"></div></div></section>
+<section id="mapview" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>The way ahead</h2><span id="mv-line"></span><button id="mv-back">Back</button></div><div id="mv-map"></div><div id="mv-info" class="rinfo"></div><div id="mv-legend"></div></div></section>
 <section id="fork" class="screen dim" hidden><div class="wide"><div id="f-chose" hidden></div><h2>You have outgrown this sea. Where now?</h2><div id="f-route"></div><div id="f-ways"></div></div></section>
 
 <section id="draft" class="screen" hidden><div class="wide"><h2 id="d-head"></h2><p id="d-sub"></p><div id="d-picks"></div><div class="foot"><div id="d-have"></div><button id="d-again"></button><button id="d-pass"></button></div></div></section>
@@ -129,7 +131,7 @@
 <section id="shop" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>Fossil record</h2><div id="sh-tabs" class="seg" role="group" aria-label="Which game"><button data-t="camb">The Cambrian</button><button data-t="cell">The cell</button></div><span id="sh-have"></span><button id="sh-back">Back</button></div><p id="sh-line"></p><div id="sh-list"></div></div></section>
 <section id="lines" class="screen dim" hidden><div class="wide"><div class="foot top"><h2>Unlocks and lost lines</h2><span id="n-count"></span><button id="n-back">Back</button></div><div id="n-list"></div></div></section>
 
-<section id="pause" class="screen dim" hidden><div class="box"><h2>Paused</h2><p id="p-run"></p><nav><button id="p-go" class="main">Keep swimming</button><button id="p-log">Species book</button><button id="p-set">Settings</button><button id="p-quit">Save and quit to menu</button></nav></div><div id="p-muts"></div></section>
+<section id="pause" class="screen dim" hidden><div class="box"><h2>Paused</h2><p id="p-run"></p><nav><button id="p-go" class="main">Keep swimming</button><button id="p-map" hidden>Map of the run</button><button id="p-log">Species book</button><button id="p-set">Settings</button><button id="p-quit">Save and quit to menu</button></nav></div><div id="p-muts"></div></section>
 
 <section id="editor" hidden>
   <canvas id="ed-cv"></canvas>

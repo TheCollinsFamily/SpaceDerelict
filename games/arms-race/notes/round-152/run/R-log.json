@@ -1,0 +1,912 @@
+{
+ "shots": [
+  {
+   "k": "cell-start",
+   "f": "R-01-cell-start.jpg"
+  },
+  {
+   "k": "cell-start-gentle",
+   "f": "R-02-cell-start-gentle.jpg"
+  },
+  {
+   "k": "cell-map-start",
+   "f": "R-03-cell-map-start.jpg",
+   "map": [
+    {
+     "id": 0,
+     "st": "ahead",
+     "kind": "way",
+     "name": "Sunlit shallows"
+    },
+    {
+     "id": 1,
+     "st": "ahead",
+     "kind": "strange",
+     "name": "Over the mat"
+    },
+    {
+     "id": 2,
+     "st": "ahead",
+     "kind": "way",
+     "name": "Open water"
+    },
+    {
+     "id": 3,
+     "st": "ahead",
+     "kind": "calm",
+     "name": "Open water"
+    },
+    {
+     "id": 4,
+     "st": "ahead",
+     "kind": "bought",
+     "name": "A warm seep"
+    },
+    {
+     "id": 5,
+     "st": "ahead",
+     "kind": "rival",
+     "name": "Over the mat"
+    },
+    {
+     "id": 6,
+     "st": "ahead",
+     "kind": "way",
+     "name": "A crowded bloom"
+    },
+    {
+     "id": 7,
+     "st": "ahead",
+     "kind": "bought",
+     "name": "A warm seep"
+    }
+   ]
+  },
+  {
+   "k": "cell-map-0",
+   "f": "R-04-cell-map-0.jpg",
+   "map": [
+    {
+     "id": 0,
+     "st": "can",
+     "kind": "way",
+     "name": "Sunlit shallows"
+    },
+    {
+     "id": 1,
+     "st": "can",
+     "kind": "strange",
+     "name": "Over the mat"
+    },
+    {
+     "id": 2,
+     "st": "can",
+     "kind": "way",
+     "name": "Open water"
+    },
+    {
+     "id": 3,
+     "st": "ahead",
+     "kind": "calm",
+     "name": "Open water"
+    },
+    {
+     "id": 4,
+     "st": "ahead",
+     "kind": "bought",
+     "name": "A warm seep"
+    },
+    {
+     "id": 5,
+     "st": "ahead",
+     "kind": "rival",
+     "name": "Over the mat"
+    },
+    {
+     "id": 6,
+     "st": "ahead",
+     "kind": "way",
+     "name": "A crowded bloom"
+    },
+    {
+     "id": 7,
+     "st": "ahead",
+     "kind": "bought",
+     "name": "A warm seep"
+    }
+   ],
+   "took": {
+    "id": 0,
+    "st": "can",
+    "kind": "way",
+    "name": "Sunlit shallows"
+   }
+  },
+  {
+   "k": "cell-map-1",
+   "f": "R-05-cell-map-1.jpg",
+   "map": [
+    {
+     "id": 0,
+     "st": "here",
+     "kind": "way",
+     "name": "Sunlit shallows"
+    },
+    {
+     "id": 1,
+     "st": "gone",
+     "kind": "strange",
+     "name": "Over the mat"
+    },
+    {
+     "id": 2,
+     "st": "gone",
+     "kind": "way",
+     "name": "Open water"
+    },
+    {
+     "id": 3,
+     "st": "can",
+     "kind": "calm",
+     "name": "Open water"
+    },
+    {
+     "id": 4,
+     "st": "gone",
+     "kind": "bought",
+     "name": "A warm seep"
+    },
+    {
+     "id": 5,
+     "st": "ahead",
+     "kind": "rival",
+     "name": "Over the mat"
+    },
+    {
+     "id": 6,
+     "st": "ahead",
+     "kind": "way",
+     "name": "A crowded bloom"
+    },
+    {
+     "id": 7,
+     "st": "gone",
+     "kind": "bought",
+     "name": "A warm seep"
+    }
+   ],
+   "took": {
+    "id": 3,
+    "st": "can",
+    "kind": "calm",
+    "name": "Open water"
+   }
+  },
+  {
+   "k": "cell-card-calm",
+   "f": "R-06-cell-card-calm.jpg",
+   "kind": "calm",
+   "title": "Still water",
+   "picks": [
+    "Mend+ Healed whole, and a quarter of a division’s food.",
+    "Grow a spare copy+ One more copy of you: a burst undone."
+   ]
+  },
+  {
+   "k": "cell-map-2",
+   "f": "R-07-cell-map-2.jpg",
+   "map": [
+    {
+     "id": 0,
+     "st": "past",
+     "kind": "way",
+     "name": "Sunlit shallows"
+    },
+    {
+     "id": 1,
+     "st": "gone",
+     "kind": "strange",
+     "name": "Over the mat"
+    },
+    {
+     "id": 2,
+     "st": "gone",
+     "kind": "way",
+     "name": "Open water"
+    },
+    {
+     "id": 3,
+     "st": "here",
+     "kind": "calm",
+     "name": "Open water"
+    },
+    {
+     "id": 4,
+     "st": "gone",
+     "kind": "bought",
+     "name": "A warm seep"
+    },
+    {
+     "id": 5,
+     "st": "can",
+     "kind": "rival",
+     "name": "Over the mat"
+    },
+    {
+     "id": 6,
+     "st": "can",
+     "kind": "way",
+     "name": "A crowded bloom"
+    },
+    {
+     "id": 7,
+     "st": "gone",
+     "kind": "bought",
+     "name": "A warm seep"
+    }
+   ],
+   "took": {
+    "id": 5,
+    "st": "can",
+    "kind": "rival",
+    "name": "Over the mat"
+   }
+  },
+  {
+   "k": "cell-card-rival",
+   "f": "R-08-cell-card-rival.jpg",
+   "kind": "rival",
+   "title": "The Stentor’s water",
+   "picks": [
+    "Face it+ Divide here and you take its prize: a rare gene, and 8 more microfossils.− The biggest hunter of the water, early and angry."
+   ]
+  },
+  {
+   "k": "cell-map-end",
+   "f": "R-09-cell-map-end.jpg",
+   "map": [
+    {
+     "id": 0,
+     "st": "past",
+     "kind": "way",
+     "name": "Sunlit shallows"
+    },
+    {
+     "id": 1,
+     "st": "gone",
+     "kind": "strange",
+     "name": "Over the mat"
+    },
+    {
+     "id": 2,
+     "st": "gone",
+     "kind": "way",
+     "name": "Open water"
+    },
+    {
+     "id": 3,
+     "st": "past",
+     "kind": "calm",
+     "name": "Open water"
+    },
+    {
+     "id": 4,
+     "st": "gone",
+     "kind": "bought",
+     "name": "A warm seep"
+    },
+    {
+     "id": 5,
+     "st": "here",
+     "kind": "rival",
+     "name": "Over the mat"
+    },
+    {
+     "id": 6,
+     "st": "gone",
+     "kind": "way",
+     "name": "A crowded bloom"
+    },
+    {
+     "id": 7,
+     "st": "gone",
+     "kind": "bought",
+     "name": "A warm seep"
+    }
+   ]
+  },
+  {
+   "k": "cell-end",
+   "f": "R-10-cell-end.jpg"
+  },
+  {
+   "k": "camb-fork-0",
+   "f": "R-11-camb-fork-0.jpg",
+   "map": [
+    {
+     "id": 0,
+     "st": "can",
+     "kind": "danger",
+     "name": "The Substrate War"
+    },
+    {
+     "id": 1,
+     "st": "can",
+     "kind": "way",
+     "name": "The Substrate War"
+    },
+    {
+     "id": 2,
+     "st": "can",
+     "kind": "strange",
+     "name": "The Phosphate Shallows"
+    },
+    {
+     "id": 3,
+     "st": "ahead",
+     "kind": "strange",
+     "name": "Chengjiang"
+    },
+    {
+     "id": 4,
+     "st": "ahead",
+     "kind": "danger",
+     "name": "Qingjiang"
+    },
+    {
+     "id": 5,
+     "st": "ahead",
+     "kind": "way",
+     "name": "Chengjiang"
+    },
+    {
+     "id": 6,
+     "st": "ahead",
+     "kind": "danger",
+     "name": "Sirius Passet"
+    },
+    {
+     "id": 7,
+     "st": "ahead",
+     "kind": "way",
+     "name": "Sirius Passet"
+    },
+    {
+     "id": 8,
+     "st": "ahead",
+     "kind": "strange",
+     "name": "Xiaoshiba"
+    },
+    {
+     "id": 9,
+     "st": "ahead",
+     "kind": "bought",
+     "name": "Guanshan"
+    },
+    {
+     "id": 10,
+     "st": "ahead",
+     "kind": "calm",
+     "name": "Emu Bay"
+    },
+    {
+     "id": 11,
+     "st": "ahead",
+     "kind": "bought",
+     "name": "The Spence Shale"
+    },
+    {
+     "id": 12,
+     "st": "ahead",
+     "kind": "rival",
+     "name": "The Burgess Shale"
+    },
+    {
+     "id": 13,
+     "st": "ahead",
+     "kind": "danger",
+     "name": "Marble Canyon"
+    },
+    {
+     "id": 14,
+     "st": "ahead",
+     "kind": "bought",
+     "name": "Linyi"
+    },
+    {
+     "id": 15,
+     "st": "ahead",
+     "kind": "rival",
+     "name": "The House Range"
+    }
+   ],
+   "took": {
+    "id": 0,
+    "st": "can",
+    "kind": "danger",
+    "name": "The Substrate War"
+   },
+   "tier": 0
+  },
+  {
+   "k": "camb-fork-0-cards",
+   "f": "R-12-camb-fork-0-cards.jpg"
+  },
+  {
+   "k": "camb-card-danger",
+   "f": "R-13-camb-card-danger.jpg",
+   "kind": "danger",
+   "picks": [
+    "Go in+ Your moult here offers a rare part, and you lay an extra egg when you leave.− Four more hunters than usual."
+   ]
+  },
+  {
+   "k": "camb-moult-rare",
+   "f": "R-14-camb-moult-rare.jpg",
+   "offered": [
+    "Net gland",
+    "Pressure line",
+    "Quills"
+   ],
+   "rare": "web"
+  },
+  {
+   "k": "camb-card-strange",
+   "f": "R-15-camb-card-strange.jpg",
+   "kind": "strange",
+   "picks": [
+    "Graze it+ 80 DNA, now.− It is poison: you lose two fifths of your health.",
+    "Taste the edge+ 20 DNA, now."
+   ]
+  },
+  {
+   "k": "camb-card-danger",
+   "f": "R-16-camb-card-danger.jpg",
+   "kind": "danger",
+   "picks": [
+    "Go in+ Your moult here offers a rare part, and you lay an extra egg when you leave.− Four more hunters than usual."
+   ]
+  },
+  {
+   "k": "camb-fork-1",
+   "f": "R-17-camb-fork-1.jpg",
+   "map": [
+    {
+     "id": 0,
+     "st": "past",
+     "kind": "danger",
+     "name": "The Substrate War"
+    },
+    {
+     "id": 1,
+     "st": "gone",
+     "kind": "way",
+     "name": "The Substrate War"
+    },
+    {
+     "id": 2,
+     "st": "gone",
+     "kind": "strange",
+     "name": "The Phosphate Shallows"
+    },
+    {
+     "id": 3,
+     "st": "past",
+     "kind": "strange",
+     "name": "Chengjiang"
+    },
+    {
+     "id": 4,
+     "st": "gone",
+     "kind": "danger",
+     "name": "Qingjiang"
+    },
+    {
+     "id": 5,
+     "st": "gone",
+     "kind": "way",
+     "name": "Chengjiang"
+    },
+    {
+     "id": 6,
+     "st": "here",
+     "kind": "danger",
+     "name": "Sirius Passet"
+    },
+    {
+     "id": 7,
+     "st": "gone",
+     "kind": "way",
+     "name": "Sirius Passet"
+    },
+    {
+     "id": 8,
+     "st": "can",
+     "kind": "strange",
+     "name": "Xiaoshiba"
+    },
+    {
+     "id": 9,
+     "st": "can",
+     "kind": "bought",
+     "name": "Guanshan"
+    },
+    {
+     "id": 10,
+     "st": "gone",
+     "kind": "calm",
+     "name": "Emu Bay"
+    },
+    {
+     "id": 11,
+     "st": "ahead",
+     "kind": "bought",
+     "name": "The Spence Shale"
+    },
+    {
+     "id": 12,
+     "st": "ahead",
+     "kind": "rival",
+     "name": "The Burgess Shale"
+    },
+    {
+     "id": 13,
+     "st": "ahead",
+     "kind": "danger",
+     "name": "Marble Canyon"
+    },
+    {
+     "id": 14,
+     "st": "ahead",
+     "kind": "bought",
+     "name": "Linyi"
+    },
+    {
+     "id": 15,
+     "st": "ahead",
+     "kind": "rival",
+     "name": "The House Range"
+    }
+   ],
+   "took": {
+    "id": 9,
+    "st": "can",
+    "kind": "bought",
+    "name": "Guanshan"
+   },
+   "tier": 3
+  },
+  {
+   "k": "camb-fork-1-cards",
+   "f": "R-18-camb-fork-1-cards.jpg"
+  },
+  {
+   "k": "camb-card-bought",
+   "f": "R-19-camb-card-bought.jpg",
+   "kind": "bought",
+   "picks": [
+    "Swim in+ Its own animals, and the parts they carry."
+   ]
+  },
+  {
+   "k": "camb-fork-2",
+   "f": "R-20-camb-fork-2.jpg",
+   "map": [
+    {
+     "id": 0,
+     "st": "past",
+     "kind": "danger",
+     "name": "The Substrate War"
+    },
+    {
+     "id": 1,
+     "st": "gone",
+     "kind": "way",
+     "name": "The Substrate War"
+    },
+    {
+     "id": 2,
+     "st": "gone",
+     "kind": "strange",
+     "name": "The Phosphate Shallows"
+    },
+    {
+     "id": 3,
+     "st": "past",
+     "kind": "strange",
+     "name": "Chengjiang"
+    },
+    {
+     "id": 4,
+     "st": "gone",
+     "kind": "danger",
+     "name": "Qingjiang"
+    },
+    {
+     "id": 5,
+     "st": "gone",
+     "kind": "way",
+     "name": "Chengjiang"
+    },
+    {
+     "id": 6,
+     "st": "past",
+     "kind": "danger",
+     "name": "Sirius Passet"
+    },
+    {
+     "id": 7,
+     "st": "gone",
+     "kind": "way",
+     "name": "Sirius Passet"
+    },
+    {
+     "id": 8,
+     "st": "gone",
+     "kind": "strange",
+     "name": "Xiaoshiba"
+    },
+    {
+     "id": 9,
+     "st": "here",
+     "kind": "bought",
+     "name": "Guanshan"
+    },
+    {
+     "id": 10,
+     "st": "gone",
+     "kind": "calm",
+     "name": "Emu Bay"
+    },
+    {
+     "id": 11,
+     "st": "can",
+     "kind": "bought",
+     "name": "The Spence Shale"
+    },
+    {
+     "id": 12,
+     "st": "can",
+     "kind": "rival",
+     "name": "The Burgess Shale"
+    },
+    {
+     "id": 13,
+     "st": "ahead",
+     "kind": "danger",
+     "name": "Marble Canyon"
+    },
+    {
+     "id": 14,
+     "st": "ahead",
+     "kind": "bought",
+     "name": "Linyi"
+    },
+    {
+     "id": 15,
+     "st": "ahead",
+     "kind": "rival",
+     "name": "The House Range"
+    }
+   ],
+   "took": {
+    "id": 12,
+    "st": "can",
+    "kind": "rival",
+    "name": "The Burgess Shale"
+   },
+   "tier": 4
+  },
+  {
+   "k": "camb-fork-2-cards",
+   "f": "R-21-camb-fork-2-cards.jpg"
+  },
+  {
+   "k": "camb-card-rival",
+   "f": "R-22-camb-card-rival.jpg",
+   "kind": "rival",
+   "picks": [
+    "Face it+ Kill it and choose a mutation twice.− The oldest, toughest giant of the sea."
+   ]
+  },
+  {
+   "k": "camb-fork-3",
+   "f": "R-23-camb-fork-3.jpg",
+   "map": [
+    {
+     "id": 0,
+     "st": "past",
+     "kind": "danger",
+     "name": "The Substrate War"
+    },
+    {
+     "id": 1,
+     "st": "gone",
+     "kind": "way",
+     "name": "The Substrate War"
+    },
+    {
+     "id": 2,
+     "st": "gone",
+     "kind": "strange",
+     "name": "The Phosphate Shallows"
+    },
+    {
+     "id": 3,
+     "st": "past",
+     "kind": "strange",
+     "name": "Chengjiang"
+    },
+    {
+     "id": 4,
+     "st": "gone",
+     "kind": "danger",
+     "name": "Qingjiang"
+    },
+    {
+     "id": 5,
+     "st": "gone",
+     "kind": "way",
+     "name": "Chengjiang"
+    },
+    {
+     "id": 6,
+     "st": "past",
+     "kind": "danger",
+     "name": "Sirius Passet"
+    },
+    {
+     "id": 7,
+     "st": "gone",
+     "kind": "way",
+     "name": "Sirius Passet"
+    },
+    {
+     "id": 8,
+     "st": "gone",
+     "kind": "strange",
+     "name": "Xiaoshiba"
+    },
+    {
+     "id": 9,
+     "st": "past",
+     "kind": "bought",
+     "name": "Guanshan"
+    },
+    {
+     "id": 10,
+     "st": "gone",
+     "kind": "calm",
+     "name": "Emu Bay"
+    },
+    {
+     "id": 11,
+     "st": "gone",
+     "kind": "bought",
+     "name": "The Spence Shale"
+    },
+    {
+     "id": 12,
+     "st": "here",
+     "kind": "rival",
+     "name": "The Burgess Shale"
+    },
+    {
+     "id": 13,
+     "st": "can",
+     "kind": "danger",
+     "name": "Marble Canyon"
+    },
+    {
+     "id": 14,
+     "st": "can",
+     "kind": "bought",
+     "name": "Linyi"
+    },
+    {
+     "id": 15,
+     "st": "can",
+     "kind": "rival",
+     "name": "The House Range"
+    }
+   ],
+   "took": {
+    "id": 13,
+    "st": "can",
+    "kind": "danger",
+    "name": "Marble Canyon"
+   },
+   "tier": 5
+  },
+  {
+   "k": "camb-fork-3-cards",
+   "f": "R-24-camb-fork-3-cards.jpg"
+  },
+  {
+   "k": "camb-card-danger",
+   "f": "R-25-camb-card-danger.jpg",
+   "kind": "danger",
+   "picks": [
+    "Go in+ Your moult here offers a rare part, and you lay an extra egg when you leave.− Four more hunters than usual."
+   ]
+  }
+ ],
+ "cell": {
+  "taken": [
+   {
+    "id": 0,
+    "st": "can",
+    "kind": "way",
+    "name": "Sunlit shallows"
+   },
+   {
+    "id": 3,
+    "st": "can",
+    "kind": "calm",
+    "name": "Open water"
+   },
+   {
+    "id": 5,
+    "st": "can",
+    "kind": "rival",
+    "name": "Over the mat"
+   }
+  ],
+  "secs": 153,
+  "seen": [
+   "calm",
+   "rival"
+  ]
+ },
+ "camb": {
+  "taken": [
+   {
+    "id": 0,
+    "st": "can",
+    "kind": "danger",
+    "name": "The Substrate War"
+   },
+   {
+    "id": 9,
+    "st": "can",
+    "kind": "bought",
+    "name": "Guanshan"
+   },
+   {
+    "id": 12,
+    "st": "can",
+    "kind": "rival",
+    "name": "The Burgess Shale"
+   },
+   {
+    "id": 13,
+    "st": "can",
+    "kind": "danger",
+    "name": "Marble Canyon"
+   }
+  ],
+  "rareShot": 1,
+  "secs": 989,
+  "seen": [
+   "danger",
+   "strange",
+   "bought",
+   "rival"
+  ],
+  "path": [
+   0,
+   3,
+   6,
+   9,
+   12,
+   13
+  ],
+  "tier": 6
+ },
+ "cellLine": "Busy water. More hunters about, and their bites hurt half again as much. Three copies of your cell.",
+ "cellRung": "How hard: 3 of 7",
+ "gentleLine": "Gentle water. Bites, stings and drills do 40% less. Three copies of your cell.",
+ "cellLine2": "Busy water. More hunters about, and their bites hurt half again as much. Three copies of your cell.",
+ "rung": "Gentle",
+ "errors": []
+}

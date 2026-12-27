@@ -414,6 +414,16 @@
   "from": "src",
   "spoken": "A bite tore a cell away, and she was brought back."
  },
+ "a bought place": {
+  "say": "A bought place",
+  "from": "src",
+  "spoken": "A place that you have bought."
+ },
+ "a bought sea": {
+  "say": "A bought sea",
+  "from": "src",
+  "spoken": "A sea that you have bought."
+ },
  "a brighter flash": {
   "say": "A brighter flash",
   "from": "src",
@@ -944,6 +954,11 @@
   "from": "src",
   "spoken": "A question from Mudpuppy School."
  },
+ "a quiet corner": {
+  "say": "A quiet corner",
+  "from": "src",
+  "spoken": "A quiet corner"
+ },
  "a red eyespot": {
   "say": "a red eyespot",
   "from": "src",
@@ -1239,6 +1254,11 @@
   "from": "src",
   "spoken": "A water pump"
  },
+ "a way on": {
+  "say": "A way on",
+  "from": "src",
+  "spoken": "A way on"
+ },
  "a way out": {
   "say": "A way out",
   "from": "src",
@@ -1418,6 +1438,11 @@
   "say": "an egg in reserve",
   "from": "src",
   "spoken": "an egg in reserve"
+ },
+ "an event, and a choice with a price": {
+  "say": "An event, and a choice with a price.",
+  "from": "src",
+  "spoken": "An event, and a choice with a price."
  },
  "an eye in one cell": {
   "say": "An eye in one cell",
@@ -1818,11 +1843,6 @@
   "say": "Bites, stings and drills do 40% less.",
   "from": "src",
   "spoken": "Bites, stings and drills do 40% less."
- },
- "bites, stings and drills do #% more": {
-  "say": "Bites, stings and drills do 40% more.",
-  "from": "src",
-  "spoken": "Bites, stings and drills do 40% more."
  },
  "bitten: it startles": {
   "say": "(bitten: it startles)",
@@ -2554,6 +2574,11 @@
   "from": "src",
   "spoken": "Each opens for good by its deed in the cell stage, or now, for microfossils."
  },
+ "each stop is a place, and what waits there": {
+  "say": "Each stop is a place, and what waits there.",
+  "from": "src",
+  "spoken": "Each stop is a place, and what waits there."
+ },
  "each wakes for good by its deed in a run, or now, for fossils": {
   "say": "Each wakes for good by its deed in a run, or now, for fossils.",
   "from": "src",
@@ -2999,6 +3024,11 @@
   "from": "src",
   "spoken": "Feelers let a cell taste the water, so it can find food it cannot see."
  },
+ "few hunters: mend, or grow a spare copy": {
+  "say": "Few hunters: mend, or grow a spare copy.",
+  "from": "src",
+  "spoken": "Few hunters: mend, or grow a spare copy."
+ },
  "find it and join it: the first sex": {
   "say": "Find it and join it: the first sex.",
   "from": "src",
@@ -3324,6 +3354,11 @@
   "from": "kids",
   "spoken": "genes from the Paramecia I ate"
  },
+ "gentle water": {
+  "say": "Gentle water",
+  "from": "src",
+  "spoken": "Gentle water"
+ },
  "get out from over it": {
   "say": "Get out from over it.",
   "from": "src",
@@ -3484,6 +3519,11 @@
   "from": "src",
   "spoken": "Half damage, and dying costs nothing."
  },
+ "half the hunters: an egg back, or mend": {
+  "say": "Half the hunters: an egg back, or mend.",
+  "from": "src",
+  "spoken": "Half the hunters: an egg back, or mend."
+ },
  "halkieria": {
   "say": "Halkieria.",
   "from": "walk",
@@ -3579,11 +3619,6 @@
   "from": "src",
   "spoken": "how cells divide"
  },
- "how deep the water is": {
-  "say": "How deep the water is",
-  "from": "src",
-  "spoken": "How deep the water is"
- },
  "how did life begin": {
   "say": "How did life begin?",
   "from": "src",
@@ -3598,6 +3633,11 @@
   "say": "How does a cell make a new cell?",
   "from": "src",
   "spoken": "How does a cell make a new cell?"
+ },
+ "how hard: * of *": {
+  "say": "How hard: * of *",
+  "from": "pattern",
+  "spoken": ""
  },
  "hundreds of basal bodies under your skin: room for cilia": {
   "say": "Hundreds of basal bodies under your skin: room for cilia.",
@@ -3633,6 +3673,16 @@
   "say": "hunters see you from % less far",
   "from": "src",
   "spoken": ""
+ },
+ "hunting ground": {
+  "say": "Hunting ground",
+  "from": "src",
+  "spoken": "Hunting ground"
+ },
+ "hunting water": {
+  "say": "Hunting water",
+  "from": "src",
+  "spoken": "Hunting water"
  },
  "hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum": {
   "say": "Hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum.",
@@ -4243,6 +4293,11 @@
   "say": "Its food, so each new cell is full",
   "from": "src",
   "spoken": "Its food, so each new cell is full"
+ },
+ "its giant: *.*": {
+  "say": "Its giant: *.*",
+  "from": "pattern",
+  "spoken": "And this is its giant."
  },
  "its gut is full of sediment": {
   "say": "Its gut is full of sediment.",
@@ -5399,6 +5454,11 @@
   "from": "pattern",
   "spoken": "Opened for every run."
  },
+ "opened in the fossil record": {
+  "say": "Opened in the Fossil record.",
+  "from": "src",
+  "spoken": "Opened in the Fossil record."
+ },
  "opened*, go **, screen *x*": {
   "say": "opened*, go **, screen *x*",
   "from": "pattern",
@@ -5568,6 +5628,16 @@
   "say": "played minute * (*)*",
   "from": "pattern",
   "spoken": ""
+ },
+ "point at a stop to see it": {
+  "say": "Point at a stop to see it.",
+  "from": "src",
+  "spoken": "Point at a stop to see it."
+ },
+ "point at a stop": {
+  "say": "Point at a stop.",
+  "from": "src",
+  "spoken": "Point at a stop."
  },
  "poison darts": {
   "say": "poison darts",
@@ -6184,6 +6254,11 @@
   "from": "src",
   "spoken": "Something of it stays with you."
  },
+ "something strange": {
+  "say": "Something strange",
+  "from": "src",
+  "spoken": "Something strange"
+ },
  "something you ate is still alive inside you": {
   "say": "Something you ate is still alive inside you",
   "from": "walk",
@@ -6333,6 +6408,11 @@
   "say": "Still swimming, * million years ago",
   "from": "pattern",
   "spoken": "Still swimming, millions of years ago."
+ },
+ "still water": {
+  "say": "Still water",
+  "from": "src",
+  "spoken": "Still, quiet water."
  },
  "stings and poison hurt less": {
   "say": "Stings and poison hurt less",
@@ -7174,6 +7254,11 @@
   "from": "src",
   "spoken": "the last of your young is gone"
  },
+ "the last sea": {
+  "say": "The last sea",
+  "from": "src",
+  "spoken": "The last sea"
+ },
  "the last": {
   "say": "the last",
   "from": "src",
@@ -7239,6 +7324,11 @@
   "from": "src",
   "spoken": "The nucleus holds your genes: the plans for everything the cell makes."
  },
+ "the old one": {
+  "say": "The old one",
+  "from": "src",
+  "spoken": "The old one"
+ },
  "the old skin drifts off with something in it": {
   "say": "The old skin drifts off with something in it.",
   "from": "src",
@@ -7284,6 +7374,11 @@
   "from": "src",
   "spoken": "The parts you found go on there."
  },
+ "the place as it is": {
+  "say": "The place as it is.",
+  "from": "src",
+  "spoken": "The place as it is."
+ },
  "the plan of *, * million years ago": {
   "say": "The plan of *, * million years ago.",
   "from": "pattern",
@@ -7328,6 +7423,11 @@
   "say": "The sea grew * on your line.",
   "from": "pattern",
   "spoken": "The sea grew something new on your line."
+ },
+ "the sea in its own weather": {
+  "say": "The sea in its own weather.",
+  "from": "src",
+  "spoken": "The sea in its own weather."
  },
  "the sea is dying": {
   "say": "The sea is dying",
@@ -7398,6 +7498,11 @@
   "say": "The Stentor is gone for good.",
   "from": "src",
   "spoken": "The Stentor is gone for good."
+ },
+ "the stentor's water": {
+  "say": "The Stentor’s water",
+  "from": "src",
+  "spoken": "The Stentor’s water"
  },
  "the sun cell pulls its rays in, and for a moment it is soft": {
   "say": "The sun cell pulls its rays in, and for a moment it is soft.",
@@ -7474,11 +7579,6 @@
   "from": "src",
   "spoken": "The wall is one Foram away."
  },
- "the water as it is": {
-  "say": "The water as it is.",
-  "from": "src",
-  "spoken": "The water as it is."
- },
  "the water fell by something like # to # meters, the warm shelves dried out, and in about a million years some # of every hundred species of sea animal were gone": {
   "say": "The water fell by something like 50 to 100 meters, the warm shelves dried out, and in about a million years some 85 of every hundred species of sea animal were gone.",
   "from": "src",
@@ -7509,10 +7609,20 @@
   "from": "src",
   "spoken": "The white ring is food."
  },
+ "the whole way ahead is on the map: plan a path to the stops you want": {
+  "say": "The whole way ahead is on the map: plan a path to the stops you want.",
+  "from": "src",
+  "spoken": "The whole way ahead is on the map: plan a path to the stops you want."
+ },
  "the worm has missed, and hangs out of its hole, spent": {
   "say": "The worm has missed, and hangs out of its hole, spent.",
   "from": "src",
   "spoken": "The worm has missed, and hangs out of its hole, spent."
+ },
+ "the year: *": {
+  "say": "The year: *.",
+  "from": "pattern",
+  "spoken": ""
  },
  "the young moon was far closer": {
   "say": "The young Moon was far closer.",
@@ -9649,6 +9759,11 @@
   "from": "src",
   "spoken": "Your cell's road into the Cambrian"
  },
+ "your cell's way from the mat to where its kind gather": {
+  "say": "Your cell’s way from the mat to where its kind gather.",
+  "from": "src",
+  "spoken": "Your cell’s way from the mat to where its kind gather."
+ },
  "your cells burn food in a wheel of reactions, the citric acid cycle": {
   "say": "Your cells burn food in a wheel of reactions, the citric acid cycle.",
   "from": "src",
@@ -9758,6 +9873,11 @@
   "say": "Your line remembers * of * kinds of part.",
   "from": "pattern",
   "spoken": "Your line remembers the kinds of parts it has had."
+ },
+ "your line's way through the cambrian, sea by sea, to the last sea": {
+  "say": "Your line’s way through the Cambrian, sea by sea, to the last sea.",
+  "from": "src",
+  "spoken": "Your line’s way through the Cambrian, sea by sea, to the last sea."
  },
  "your mouth cannot eat algae or plankton: it bites meat": {
   "say": "Your mouth cannot eat algae or plankton: it bites meat.",

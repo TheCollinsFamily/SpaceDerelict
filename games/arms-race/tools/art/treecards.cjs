@@ -32,4 +32,4 @@ let keys = Object.keys(CARDS); if (arg('--only')) keys = arg('--only').split(','
 (async () => { if (!CHATGPT.ready()) throw new Error('the ChatGPT route is not ready (see chatgpt.cjs)'); fs.mkdirSync(RAW, { recursive: true }); let bad = 0, i = 0; console.log(keys.length, 'cards');
   const one = async (k) => { const [where, what] = CARDS[k]; try { const r = await CHATGPT.draw(`${what} ${where} ${STYLE}`, '1:1'); fs.writeFileSync(path.join(RAW, 'mt_' + k + '.webp'), await sharp(r.buf).webp({ quality: 92 }).toBuffer());
     await sharp(r.buf).resize(420, 420, { fit: 'cover' }).webp({ quality: 84 }).toFile(path.join(OUT, 'mt_' + k + '.webp')); console.log('mt_' + k, 'via', r.via); if (r.via !== 'codex') console.log('  NOT FREE:', r.via); } catch (e) { bad++; console.log('mt_' + k, 'FAILED', e.message.slice(0, 200)); } };
-  const lanes = Array.from({ length: 7 }, async () => { while (i < keys.length) await one(keys[i++]); }); await Promise.all(lanes); process.exit(bad ? 1 : 0); })();
+  const lanes = Array.from({ length: 3 }, async () => { while (i < keys.length) await one(keys[i++]); }); await Promise.all(lanes); process.exit(bad ? 1 : 0); })();

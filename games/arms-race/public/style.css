@@ -731,3 +731,53 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 .node.shut { opacity: .62; } .node.shut .art img { filter: grayscale(.85) brightness(.55); } .node:not(.got):not(.shut) .art img { filter: saturate(.75) brightness(.85); }
 /* round 151: the deeper moult and the richer division deal four cards: four in a row */
 #sh-picks:has(> :nth-child(4)) { grid-template-columns: repeat(4, 1fr); gap: .9em; } #deep-ui.wildpick .wilds:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 1200px; }
+
+/* ── Round 152: the route map (src/route.ts) ─────────────────────────────── */
+.rmap { position: relative; width: 100%; max-width: 1080px; height: 196px; margin: 4px auto 10px; }
+.rlines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rlines line { stroke-width: 3px; stroke-linecap: round; } .rlines .dim { stroke: rgba(232,220,192,.14); stroke-dasharray: 2 7; } .rlines .open { stroke: rgba(255,227,160,.55); stroke-dasharray: 7 6; } .rlines .took { stroke: #ffc96b; stroke-width: 5px; filter: drop-shadow(0 0 4px rgba(255,190,90,.7)); }
+.rn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: 92px; padding: 0; margin: 0; background: none; border: 0; color: var(--ink, #e8dcc0); text-align: center; font: inherit; }
+.rn .rface { position: relative; display: block; width: 58px; height: 58px; border-radius: 50%; overflow: hidden; border: 3px solid var(--k, #7fd8d0); background: #05161b; box-shadow: 0 4px 14px rgba(0,0,0,.55); transition: transform .15s, box-shadow .15s; }
+.rn .rface img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rn .rbadge { position: absolute; top: 34px; left: calc(50% + 14px); }
+.rbadge { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #0b1a1e; border: 2px solid var(--k); flex: none; }
+.rbadge .rg { width: 16px; height: 16px; fill: none; stroke: var(--k); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .rbadge .rg path { fill: none; }
+.rn small { font-size: .7rem; line-height: 1.1; max-width: 92px; color: #cfc4a8; text-shadow: 0 1px 3px #000; }
+.rn.past .rface { filter: saturate(.35) brightness(.75); border-color: #ffc96b; } .rn.past small { color: #a99d82; }
+.rn.here .rface { border-color: #ffe3a0; box-shadow: 0 0 0 4px rgba(255,227,160,.35), 0 0 22px rgba(255,210,120,.7); } .rn.here small { color: #ffe3a0; font-weight: 600; }
+.rn.can { cursor: pointer; } .rn.can .rface { animation: rnpulse 1.6s ease-in-out infinite; } .rn.can:hover .rface, .rn.can:focus-visible .rface, .rn.lit .rface { transform: scale(1.14); box-shadow: 0 0 0 4px var(--k), 0 0 24px var(--k); } .rn.can small { color: #fff1cf; font-weight: 600; }
+@keyframes rnpulse { 50% { box-shadow: 0 0 0 3px rgba(255,227,160,.25), 0 0 18px var(--k); } }
+.rn.ahead .rface { opacity: .92; } .rn.gone { opacity: .3; } .rn.gone .rface { filter: grayscale(.8); }
+.rn .rhere { position: absolute; top: -14px; font-style: normal; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; background: #ffe3a0; color: #2a1c06; padding: 0 6px; border-radius: 6px; font-weight: 700; }
+.rn.rend .rface { width: 70px; height: 70px; border-color: rgba(232,220,192,.5); border-style: double; border-width: 4px; } .rn.rend.end .rface { border-color: #ffd36e; } .rn.rend small { font-family: var(--old); font-size: .8rem; color: #ffe3a0; }
+.rlegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; max-width: 1080px; margin: 10px auto 0; font-size: .78rem; }
+.rlegend span { display: inline-flex; align-items: center; gap: 5px; } .rlegend b { font-weight: 600; } .rlegend small { color: var(--dim, #a99d82); }
+.rinfo { max-width: 760px; margin: 0 auto; min-height: 5.2em; padding: 10px 14px; border-radius: 12px; background: rgba(4,18,24,.75); border: 1px solid rgba(232,220,192,.14); font-size: .9rem; }
+.rinfo h3 { margin: .3em 0 .2em; font-family: var(--old); color: #ffe3a0; } .rinfo h3 small { font-family: inherit; font-size: .7em; color: var(--dim, #a99d82); } .rinfo p { margin: .2em 0; } .rinfo .risk { color: #ffb4a0; } .rinfo .prize { color: #b9f0b0; }
+.rihead { display: flex; align-items: center; gap: 8px; } .rihead span { color: var(--dim, #a99d82); font-size: .88em; }
+.rkind { display: flex; align-items: center; gap: 6px; font-style: normal; font-weight: 700; color: var(--k); font-size: .92rem; } .rkind span { font-weight: 400; color: #cfc4a8; font-size: .82rem; }
+/* the cell's ways on: smaller cards under the map, each ringed in its kind's colour */
+#deep-ui.mappick .places { grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); gap: 10px; }
+#deep-ui.mappick .place { border-color: var(--k); box-shadow: inset 0 3px 0 var(--k); padding: 8px 10px 10px; gap: 4px; }
+#deep-ui.mappick .place .pp { max-width: 96px; } #deep-ui.mappick .place b { font-size: 1.12rem; } #deep-ui.mappick .place em.rkind { justify-content: center; text-align: center; width: auto; }
+#deep-ui.mappick h2 { margin: 0; } #deep-ui.mappick .lead { margin: .2em 0 .1em; }
+/* the Cambrian's ways on carry their kind too */
+#f-ways .way[data-n] { border-top: 4px solid var(--k); } #f-ways .way .rkind { padding: .35em 1em .5em; flex-wrap: wrap; }
+#fork:has(.rmap) h2 { margin-bottom: .1em; } #fork:has(.rmap) .rmap { height: 172px; }
+/* a stop's card */
+.rcard { display: grid; grid-template-columns: minmax(220px, 34%) 1fr; gap: 22px; max-width: 980px; margin: 0 auto; padding: 18px; border-radius: 18px; background: linear-gradient(180deg, rgba(20,40,46,.96), rgba(5,20,26,.97)); border: 1px solid var(--k); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 0 40px rgba(0,0,0,.5), inset 0 4px 0 var(--k); text-align: left; }
+.rcard .rpic img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; border: 2px solid var(--k); display: block; }
+.rcard h2 { font-family: var(--old); font-size: 2rem; margin: .15em 0 .2em; color: #ffe3a0; } .rcard .lead { font-size: 1.02rem; margin: 0 0 .5em; } .rcard .sci { font-size: .86rem; color: #b8c9c0; font-style: italic; border-left: 3px solid var(--k); padding-left: 10px; margin: 0 0 .8em; }
+.rpicks { display: grid; gap: 10px; } .rpk { display: grid; gap: 3px; text-align: left; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(232,220,192,.25); background: rgba(10,30,36,.9); color: inherit; font: inherit; cursor: pointer; }
+.rpk:hover:not(:disabled), .rpk:focus-visible { border-color: var(--k); box-shadow: 0 0 0 2px var(--k); } .rpk b { font-size: 1.08rem; color: #fff1cf; } .rpk .gain { color: #b9f0b0; font-size: .92rem; } .rpk .cost { color: #ffb4a0; font-size: .92rem; } .rpk:disabled { opacity: .45; cursor: default; }
+#deep-ui.rcardon { justify-content: center; }
+#event .wide, #mapview .wide { width: min(1100px, 96vw); } #event { display: grid; place-items: center; } #event[hidden], #mapview[hidden] { display: none; }
+#mapview .rmap { height: 230px; margin: 18px auto; } #mapview .foot span { color: var(--dim, #a99d82); font-size: .9rem; }
+@media (max-width: 760px) { .rcard { grid-template-columns: 1fr; } .rn { width: 70px; } .rn small { font-size: .6rem; } .rn .rface { width: 44px; height: 44px; } .rn .rbadge { top: 26px; left: calc(50% + 10px); } }
+/* round 152, after the first look: the cell's map a little taller; the Cambrian's (eight columns, beside the fork's other news) smaller stops */
+.rmap.g-c { height: 236px; } .rmap.g-c .rn .rface { width: 54px; height: 54px; } .rmap.g-c .rn .rbadge { top: 32px; }
+.rmap.g-s .rn { width: 84px; } .rmap.g-s .rn .rface { width: 42px; height: 42px; border-width: 2px; } .rmap.g-s .rn .rbadge { top: 22px; left: calc(50% + 8px); width: 20px; height: 20px; } .rmap.g-s .rn .rbadge .rg { width: 13px; height: 13px; }
+.rmap.g-s .rn small { font-size: .6rem; max-width: 84px; } .rmap.g-s .rn.rend .rface { width: 54px; height: 54px; }
+#fork:has(.rmap) #f-route { margin-top: 14px; } #fork .rmap.g-s { height: 210px; } #mapview .rmap.g-s { height: 260px; }
+/* the stop panel keeps one height, or pointing at a stop moved the whole (centred) map screen, its Back button too */
+#mv-info { height: 8.6em; min-height: 0; overflow: auto; box-sizing: border-box; }

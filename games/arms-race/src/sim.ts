@@ -19,6 +19,7 @@ import { builtLine, camouflage, type Lived } from './select';
 export interface Change { short: string; why: string; part?: string; /** Round 38: one short line a 7-year-old can read. */ kid?: string; /** How the ones without it died: caught, or went hungry. */ how?: 'eat' | 'starve'; /** A colour change: how far the hue moved. */ moved?: number }
 export interface SeaMark { tier: number; sea: string; changes: Change[]; lines: string[] }
 import { ageOf, PART_AGE } from './ages';
+import { choices as mapChoices, take as mapTake } from './route';
 import { COND, CondKey, CONDS, DEAL, FeatKey, From, ladderRun, MUT, MutKey, PACE, PAIRS, PairKey, pairOf, Relict, Run } from './run';
 export type { Placed };
 
@@ -238,7 +239,7 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 /** use: the buttons with weapons on them that are down. */
 export interface Input { dx: number; dy: number; dash: boolean; shock: boolean; use?: Slot[] }
 export interface Save { v: 2; marks?: SeaMark[]; sexAt?: number; crown?: number; g: Genome; tier: number; growth: number; dna: number; banked: number; gen: number; parts: PartKey[]; log: Record<string, number>; hist: Snap[]; diff: Difficulty; time: number; plant: number; meat: number; kills: number; deaths: number; done: boolean; sites?: number[]; giant?: string; answers?: Partial<Record<AnswerKey, number>>; press?: Partial<Record<AnswerKey, number>>; fork?: Way[]; run?: Run; /** What lives inside the line's cells since the deep past: mitochondria, a chloroplast, a spirochete. */ inner?: Guest[] }
-export interface Way { site: number; giant: string; cond?: CondKey }
+export interface Way { site: number; giant: string; cond?: CondKey; /** round 152: the route map's stop this way is */ node?: number }
 
 const DIFF = { easy: { hurt: 0.5, speed: 0.88, lose: 0 }, normal: { hurt: 1.5, speed: 1.04, lose: 0.5 }, hard: { hurt: 2, speed: 1.12, lose: 1 } } as const;
 let ids = 1;
@@ -339,7 +340,7 @@ export class Sim {
     if (m('echoes')) bite *= 0.9; if (m('crush')) { s.arms *= 1.45; s.rate *= 0.8; } if (m('dynamo')) s.breathBack *= 0.92; if (m('overgrow')) { const k = 1 + 0.05 * (g.segs ?? 0); bite *= k; s.arms *= k; hp *= k; sp *= 1 + (k - 1) / 2; s.turn *= 0.92; } if (m('reflex')) hp -= 1; if (m('choir')) hp -= 2; if (m('fused')) { const n = this.run!.n.fused ?? 0; hp += 2 * n; sp *= 1 - 0.03 * n; }
     if (m('klepto')) bite *= 0.92; if (m('puppet')) bite *= 0.9; if (m('alarm')) s.hide *= 1.1; if (m('herd')) s.sight *= 0.92; if (m('eggs')) hp += 0.5 * this.run!.eggs * bondOf('eggs', g); hp += this.run!.n.grown ?? 0;
     const b = bondStats(this.mu, g); hp += b.hp ?? 0; sp *= 1 + (b.speed ?? 0); bite *= 1 + (b.bite ?? 0); s.arms *= 1 + (b.arms ?? 0); s.rate *= 1 + (b.rate ?? 0); s.turn *= 1 + (b.turn ?? 0); s.breathBack *= 1 + (b.breathBack ?? 0); s.food *= 1 + (b.food ?? 0); s.dash *= 1 + (b.dash ?? 0); s.heal += b.heal ?? 0;
-    if (this.cond === 'warm') sp *= 1.12; if (this.cond === 'glass') s.sight *= 1.5; if (this.cond === 'cold') sp *= 0.88; if (this.cond === 'night') s.sight = max(300, s.sight * 0.67); s.hp = max(3, Math.round(hp)); s.speed *= sp; s.floor *= sp; s.bite *= bite; return s;
+    /* round 152: the route map's events */ const ek = this.run?.evK; if (ek) { hp *= ek.hp; sp *= ek.sp; } if (this.cond === 'warm') sp *= 1.12; if (this.cond === 'glass') s.sight *= 1.5; if (this.cond === 'cold') sp *= 0.88; if (this.cond === 'night') s.sight = max(300, s.sight * 0.67); s.hp = max(3, Math.round(hp)); s.speed *= sp; s.floor *= sp; s.bite *= bite; return s;
   }
   /** How well a mutation and the body go together (arms.ts): 0 to 4. */
   bond(k: MutKey) { if (this.bonds.g !== this.me.g || this.bonds.n !== this.me.g.parts.length) this.bonds = { g: this.me.g, n: this.me.g.parts.length, q: {} }; return this.m(k) ? this.bonds.q[k] ??= bondOf(k, this.me.g) : 0; }
@@ -632,7 +633,7 @@ export class Sim {
     if (this.m('drink') || this.m('regrow')) return; const room = c.st.hp + (this.m('fat') && c === this.me ? 6 : 0); if (c.hp < room) c.hp = min(room, c.hp + f.val * (c.st.kits.has('larder') ? 0.36 : c.st.graze ? 0.24 : 0.12) * (this.cond === 'sick' ? 0.5 : 1));
   }
   /** Returns what it added to growth ("Eaten in this sea"): round 71, the floating "+" is this, so it matches the counter. */
-  gain(v: number, meat: boolean): number { let grew = 0; if (meat) this.lifeIn.meat += v; else this.lifeIn.plant += v; const r = this.run; if (this.cond === 'lean') v *= 1.4; this.dna += v * (1 + YOUNG * this.helpers) * (this.m('hoard') ? 0.9 : 1) * (this.m('decor') ? 0.9 : 1) * (r ? 0.9 * (this.m('junk') ? 1.25 : 1) * (this.m('twin') ? 0.7 : 1) * (this.cond === 'red' ? 1.4 : this.cond === 'refuge' ? 0.67 : 1) : 1); if (r && !meat) this.count('grazer', v, 250); if (meat) this.meat += v; else this.plant += v; this.tell(meat ? 'meat' : 'plant', v); if (this.zoomLeft >= 1) { grew = v * (this.me.st.hunts ? 1 : 1.2) * (this.m('eggs') ? 0.9 : 1) * (this.m('junk') ? 0.92 : 1) * (this.m('nurse') ? 0.93 : 1); this.growth += grew; } this.checkGrow(); return grew; }
+  gain(v: number, meat: boolean): number { let grew = 0; if (meat) this.lifeIn.meat += v; else this.lifeIn.plant += v; const r = this.run; if (this.cond === 'lean') v *= 1.4; if (r?.evK) v *= r.evK.dna /* round 152 */; this.dna += v * (1 + YOUNG * this.helpers) * (this.m('hoard') ? 0.9 : 1) * (this.m('decor') ? 0.9 : 1) * (r ? 0.9 * (this.m('junk') ? 1.25 : 1) * (this.m('twin') ? 0.7 : 1) * (this.cond === 'red' ? 1.4 : this.cond === 'refuge' ? 0.67 : 1) : 1); if (r && !meat) this.count('grazer', v, 250); if (meat) this.meat += v; else this.plant += v; this.tell(meat ? 'meat' : 'plant', v); if (this.zoomLeft >= 1) { grew = v * (this.me.st.hunts ? 1 : 1.2) * (this.m('eggs') ? 0.9 : 1) * (this.m('junk') ? 0.92 : 1) * (this.m('nurse') ? 0.93 : 1); this.growth += grew; } this.checkGrow(); return grew; }
   learn(p: PartKey, x: number, y: number, from?: string) { if (this.parts.has(p)) { this.dna += 8; return; } if (this.pair('nest')) this.dna += 25; else if (this.m('decor')) this.dna += 10; this.parts.add(p); this.tell('part'); this.evs.push({ k: 'part', part: p, x, y, lost: this.forget(p), from }); }
   /** The next kind of part to be lost when the line is full: the one longest unused. */
   fading(not?: PartKey): PartKey | undefined { const worn = new Set(live(this.me.g).map((p) => p.k)); return [...this.parts].find((k) => !BASIC.includes(k) && !worn.has(k) && k !== not); }
@@ -968,7 +969,7 @@ export class Sim {
    *  mouths that change both the look and the play"): halfway through each sea of a run the animal moults, and the new skin grows one of two or
    *  three parts (shedFor), chosen by the player: it is found for good, and grows on the body now, free (its DNA is not asked at the next mating,
    *  since the body already wears it). */
-  shed: PartKey[] | null = null; shedAt = -1; sheds: PartKey[] = []; /** Round 151: what the Fossil record has not opened yet (main.ts fills them for a counted run; empty, everything is open) and how many cards a moult deals. */ shutParts = new Set<PartKey>(); shutSeas = new Set<string>(); moultCards = 3;
+  shed: PartKey[] | null = null; shedAt = -1; sheds: PartKey[] = []; /** Round 151: what the Fossil record has not opened yet (main.ts fills them for a counted run; empty, everything is open) and how many cards a moult deals. */ shutParts = new Set<PartKey>(); shutSeas = new Set<string>(); moultCards = 3; /** round 152: the rare card a danger stop dealt, to mark it */ rareCard: PartKey | null = null;
   takeShed(k: PartKey | null): boolean {
     const o = this.shed; this.shed = null; if (!k || !o?.includes(k)) return false; this.parts.add(k); this.sheds.push(k); const g = shedFit(this.me.g, this.tier, k); if (!g) return false;
     this.me.g = g; this.refresh(); this.me.hp = min(this.me.st.hp, this.me.hp + 1); return true;
@@ -1001,6 +1002,7 @@ export class Sim {
   /** The ways on. Not the giant just left behind, and not the same one twice, or the choice is not a choice. */
   offer() {
     this.evolve();
+    /* round 152: a run with a route map takes its ways on from the map's stops joined to where it is */ const M = this.run?.map; if (M && this.tier < M.cols) { const ways = mapChoices(M).map((n) => { const [site, giant] = n.key.split(':'); return { site: +site, giant, cond: n.sub as CondKey, node: n.id }; }); if (ways.length > 1) { this.fork = ways; this.run!.owed.push(this.cond === 'two' ? 'rare' : 'sea'); this.deal(); this.evs.push({ k: 'fork' }); } else this.go(ways[0]); return; }
     const opts: Way[] = []; SITES[this.tier + 1].forEach((t, site) => { if (this.shutSeas.has(t.title)) return /* round 151: a sea not yet bought in the Fossil record */; const near = t.giants.filter((g) => g !== this.giant && !opts.some((o) => o.giant === g)), far = t.giants.filter((g) => !opts.some((o) => o.giant === g)); opts.push({ site, giant: pick(near.length ? near : far.length ? far : t.giants) }); });
     if (this.run) this.weather(opts);
     if (opts.length > 1) { this.fork = opts; if (this.run) { this.run.owed.push(this.cond === 'two' ? 'rare' : 'sea'); this.deal(); } this.evs.push({ k: 'fork' }); } else this.go(opts[0]);
@@ -1029,7 +1031,7 @@ export class Sim {
   onward() { if (!this.ashore) return; this.ashore = false; this.offer(); }
   /** On into the next sea. What answered the player mostly stays behind with the animals that grew it. */
   go(w: Way) {
-    this.me.scars = undefined; this.fork = null; this.dusk = null /* round 149 */; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
+    this.me.scars = undefined; this.fork = null; this.dusk = null /* round 149 */; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run?.map && w.node !== undefined) { const n = mapTake(this.run.map, w.node); if (n.kind !== 'way') this.run.arrive = n.id; if (n.kind === 'danger') this.run.rareShed = true; } if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
     this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier }); this.wearCrown(); 
   }
   /** A generation has passed for the sea as well: the strongest habit since the last one is answered, and an answer nobody needs any more fades. */
@@ -1396,6 +1398,7 @@ export function shedFor(s: Sim, r: () => number): PartKey[] {
   const groups = SHED_GROUPS.slice().sort(() => r() - 0.5), out: PartKey[] = [];
   for (const gr of groups) { if (out.length >= s.moultCards) break; const c = ok.filter((k) => PART[k].group === gr && !out.includes(k)).sort((a, b) => score(b) - score(a))[0]; if (c) out.push(c); }
   if (out.length >= 2 && r() < 0.4) { const pair = RIVALS.find(([a, b]) => ok.includes(a) && ok.includes(b) && !out.includes(a) && !out.includes(b)); if (pair) out.splice(0, 2, pair[0], pair[1]); }
+  /* round 152: a danger stop of the route map: the first card is a rare part, one the Fossil record has not opened if there is one */ if (s.run?.rareShed) { const all = PARTS.filter((p) => SHED_GROUPS.includes(p.group) && !p.trophy && !s.closed(p.key) && !worn.has(p.key) && !out.includes(p.key) && !rivalsOn(g, p.key).length && shedFit(g, s.tier, p.key)).map((p) => p.key), shut = all.filter((k) => s.shutParts.has(k)), q = shut.length ? shut : all.filter((k) => !s.parts.has(k)); if (q.length) { const k = q[Math.floor(r() * q.length)]; out.unshift(k); if (out.length > s.moultCards) out.pop(); s.rareCard = k; } s.run.rareShed = false; }
   return out;
 }
 /** A card's two lines: what the part gives (the first sentence of its own words) and what it costs this animal, measured: its speed, its turn,

@@ -28,6 +28,8 @@ import { PLACES, PLACE_START, WAYS, type PlaceKey } from './places';
 import { newPurse, earn, spend, owns, fossilsFor, microFor, knownParts, openPlaces, FOSSIL_BOONS, MICRO_BOONS, ANIMAL_COST, STRAIN_COST, FOSSIL_BRANCHES, MICRO_BRANCHES, ready as boonReady, shutPool, shutSeas, type Boon, type Branch } from './fossils';
 import { cellPurse, STRAINS, STRAIN, WATERS, newCellMeta, isOpen, progress, countDeed, nextStrain, startRun, endRun, mmss, AIMS, wildOpen, wildProgress, openWilds, type CellDeedKey, type StrainKey } from './cellrun';
 import { WILDS, WILD, WILD_TO, choose as wildChoose, draft as wildDraft, type WildKey } from './wild';
+import { mapHtml, choices as mapChoices, kindBadge, KIND_LOOK, KINDS, type MapLook, type NodeKind, type RNode, type Route } from './route';
+import { cellArrive, seaArrive, cellMap, seaMap, autoPick, type Arrival } from './routeev';
 import { RULE, hueName, seenHue } from './select';
 import type { Change } from './sim';
 import { Origin, OriginKey, ORIGINS } from './origins';
@@ -83,7 +85,7 @@ function nearlyOpen() {
 /** A game played by a person: their hands on the weapons, and only what they have opened in the water. */
 const mine = () => { sim.hands = true; sim.shut = new Set(shutParts(meta.batches!)); moments = []; moment = null; $('moment').hidden = true; asked = false; };
 
-type Mode = 'shed' | 'shop' | 'cellstart' | 'age' | 'deep' | 'ask' | 'draft' | 'grave' | 'lines' | 'film' | 'fork' | 'title' | 'start' | 'play' | 'edit' | 'pause' | 'log' | 'set' | 'end' | 'card';
+type Mode = 'event' | 'mapview' | 'shed' | 'shop' | 'cellstart' | 'age' | 'deep' | 'ask' | 'draft' | 'grave' | 'lines' | 'film' | 'fork' | 'title' | 'start' | 'play' | 'edit' | 'pause' | 'log' | 'set' | 'end' | 'card';
 /** The bot that plays inside armsrace.step(n, true), for the walk's played lineage (round 37). */
 let stepBot: Bot | null = null;
 /** Round 149: the careful bot steering the player's own animal in real time (armsrace.pilot), for a tool's whole played run; every screen still comes up for the tool to click, but at a mate it designs the body itself. */
@@ -116,7 +118,7 @@ function show(m: Mode) {
   /* Round 70 ("not food for you", "riding it 3 of 5" showed through the shore's end screen): the sea stops behind a screen, so its floating words froze there; they go when an end screen comes up */ if (m !== 'play') scene.fx = scene.fx.filter((f) => f.kind !== 'text') /* round 70, the critic: any screen or card over the sea (the sea choice, a card, an end): "old text from the sea shows through every overlay" */; /* Round 38: the end of a life closes the body editor; it stayed open under the end screen (seen in a played life). */ if ((m === 'end' || m === 'grave' || m === 'title' || m === 'start') && editor.open) editor.close();
   /* Round 66: a banner ends when you leave the sea: hidden under a film its animation started again when the sea came back, so "You have
      outgrown The Quiet Garden" was shown a second time in the next sea (the critic, crossing frame 048) */ if (m !== 'play') $('banner').classList.remove('go');
-  mode = m; if (m !== 'deep') $('deep-ui').hidden = true; /* A trip to the deep past owed by a death never carries into another game: it is owed again at the next death. */ if (m === 'grave' || m === 'title' || m === 'start') { deepOwed = false; if (m !== 'grave') campTrip = false; } if (m === 'start') $('s-deep').hidden = !meta.deep; const demoing = m === 'title' || m === 'start'; scene.mag = demoing ? 1.9 : 1.3; scene.shift = demoing ? 150 : 0; for (const [id, on] of [['film', m === 'film'], ['title', m === 'title'], ['start', m === 'start'], ['cellstart', m === 'cellstart'], ['shop', m === 'shop'], ['hud', m === 'play' || m === 'pause' || m === 'card'], ['card', m === 'card'], ['pause', m === 'pause'], ['log', m === 'log'], ['set', m === 'set'], ['fork', m === 'fork'], ['end', m === 'end'], ['draft', m === 'draft'], ['shed', m === 'shed'], ['grave', m === 'grave'], ['lines', m === 'lines'], ['ask', m === 'ask'], ['age', m === 'age']] as const) $(id).hidden = !on; $('hud').style.visibility = m === 'pause' || m === 'card' ? 'hidden' : '';
+  mode = m; if (m !== 'deep') $('deep-ui').hidden = true; /* A trip to the deep past owed by a death never carries into another game: it is owed again at the next death. */ if (m === 'grave' || m === 'title' || m === 'start') { deepOwed = false; if (m !== 'grave') campTrip = false; } if (m === 'start') $('s-deep').hidden = !meta.deep; const demoing = m === 'title' || m === 'start'; scene.mag = demoing ? 1.9 : 1.3; scene.shift = demoing ? 150 : 0; for (const [id, on] of [['film', m === 'film'], ['title', m === 'title'], ['start', m === 'start'], ['cellstart', m === 'cellstart'], ['shop', m === 'shop'], ['hud', m === 'play' || m === 'pause' || m === 'card'], ['card', m === 'card'], ['pause', m === 'pause'], ['log', m === 'log'], ['set', m === 'set'], ['fork', m === 'fork'], ['event', m === 'event'], ['mapview', m === 'mapview'], ['end', m === 'end'], ['draft', m === 'draft'], ['shed', m === 'shed'], ['grave', m === 'grave'], ['lines', m === 'lines'], ['ask', m === 'ask'], ['age', m === 'age']] as const) $(id).hidden = !on; $('hud').style.visibility = m === 'pause' || m === 'card' ? 'hidden' : '';
   document.body.classList.toggle('playing', m === 'play'); if (m === 'title') { const r = read(RUN), s = read(SAVE), at = (s: Save) => (SITES[s.tier][s.sites?.[s.tier] ?? 0] ?? TIERS[s.tier]).title; $('t-go').hidden = !r; $('t-go2').hidden = !s; if (r) $('t-go').textContent = `Continue: ${at(r)}, ${r.run!.eggs} ${r.run!.eggs === 1 ? 'egg' : 'eggs'} left`; if (s) $('t-go2').textContent = `Continue endless: ${at(s)}, generation ${s.gen}`; /* polish r56p: one primary button on the title: Continue when there is a run to go on with, else Campaign */ $('t-camp').classList.toggle('main', !r && !s); $('t-go').classList.toggle('main', !!r); $('t-go2').classList.toggle('main', !r && !!s); }
   if (m === 'pause') { have($('p-muts'), true); runLine(); }
   /* round 143: the title's demo sea is never seeded */ if (m === 'title') unseed();
@@ -522,6 +524,7 @@ function deepFrame(dt: number) {
     else if (d.wild.offer && dview!.split <= 0 && !deepAuto) wildScreen(d);
     else if (d.draft && dview!.split <= 0 && !deepAuto) draftScreen(d);
     else if (d.fit && dview!.split <= 0 && !deepAuto) fitScreen(d);
+    else if (d.arrive && dview!.split <= 0 && !deepAuto) cellArriveScreen(d) /* round 152: a stop's card */;
     else if (d.placeOffer && dview!.split <= 0 && !deepAuto) placeScreen(d);
     else if (d.lost) { const rec = cellRecord(d, false); deepShow(`${yourCell(d, false, 'Your line has ended')}<p class="lead">${burstBy(d)}${d.water >= 5 ? `In ${WATERS[d.water].name}, one burst ends the run.` : `That was the last copy of your line: ${d.deaths} bursts, in ${WATERS[d.water].name}.`}</p><h3 class="ycopen">What it opened</h3>${rec}<nav class="stick"><button id="dg-again" class="main">Another cell run</button>${KIDS_CELL ? '' : '<button id="dg-fossil">Fossil record</button><button id="dg-home">Back to the title</button>'}</nav>`, (el) => { el.querySelector<HTMLButtonElement>('#dg-fossil')?.addEventListener('click', () => { au.sfx.ui(); deep = null; deepHide(); openShop('title', 'cell'); }); el.querySelector<HTMLButtonElement>('#dg-again')!.onclick = () => { au.sfx.ui(); deep = null; deepHide(); into(1); }; el.querySelector<HTMLButtonElement>('#dg-home')?.addEventListener('click', () => { deep = null; deepHide(); show('title'); }); yourCellPic(el, d, false); }); }
     else if (d.done && d.stage === 0) deepShow(`<h2>First life: done</h2><p class="lead">You ate purple bacteria, and the third stayed alive inside you. It will become the first mitochondrion, and you a true cell: that is the next stage.</p><nav><button id="dg-next" class="main">Go on: the cell</button><button id="dg-home">Back to the title</button></nav>`, (el) => { (el.querySelector('#dg-next') as HTMLButtonElement).onclick = () => { au.sfx.ui(); d.done = false; d.only = null; deepOnly = null; d.enter(1); d.evs.push({ k: 'divide', stage: 1, n: 0 }); deepHide(); }; (el.querySelector('#dg-home') as HTMLButtonElement).onclick = () => { deep = null; deepHide(); show('title'); }; });
@@ -711,7 +714,7 @@ function happen(e: Ev) {
     case 'answer': editor.news = e; break;
     // Round 31: the sea's answer in the water, once a sea: its name and why on the banner, a ring on each animal that carries it.
     case 'answered': if (!bot) { const A = ANSWER[e.key]; banner('The sea answers you: ' + A.now.toLowerCase(), A.why + ' ' + A.beat, 'answer'); S('grow'); for (const p of e.at) scene.ring(p.x, p.y, 160, '#ffb060'); } break;
-    case 'fork': if (bot) sim.go(sim.fork![0]); else if (sim.fork) { write(); if (!sim.run?.draft) {
+    case 'fork': if (bot) { sim.go(sim.fork![0]); /* round 152 */ if (sim.run?.arrive !== undefined) { const n = sim.run.map!.nodes[sim.run.arrive]; autoPick(seaArrive(sim, n, seaOf(n).T.title), sim); sim.run.arrive = undefined; } } else if (sim.fork) { write(); if (!sim.run?.draft) {
       /* Round 23: the choice used to cut in 0.26 s after the last bite. Now the moment is swum through first: the sea goes on, the body
          glows, and the line says what happened; then the choice. A save loaded at a choice opens it at once (crossT stays 0). */
       if (mode === 'play' && sim.time > 1) { sim.crossT = 2.6; S('grow'); $('era').classList.remove('go'); clearTimeout(hintT); $('hint').classList.remove('on'); /* Round 37: a sea's hint does not follow you into the next. */ banner('You have outgrown ' + sim.T.title, sim.mark ? (sim.mark.same ? `Your line ${sim.mark.why}, so this sea left it as it was.` /* round 85: was "It left its mark on your line: no change: it already fitted, because already matched the blue water." */ : `It left its mark on your line: ${sim.mark.what}, because ${sim.mark.why}.`) : 'The sea is too small for what you have become.'); scene.ring(sim.me.x, sim.me.y, 420, '#ffe08a'); }
@@ -1065,7 +1068,7 @@ function choose() {
   askedAt = performance.now(); chose(); forkRoute(); const box = $('f-ways'); box.innerHTML = ''; box.className = sim.fork!.length > 2 ? 'three' : ''; show('fork'); preload([...new Set(sim.fork!.flatMap((w) => tierArt(sim.tier + 1, w.site)))]);
   for (const w of sim.fork!) {
     const T = SITES[sim.tier + 1][w.site], G = BEAST[w.giant], b = document.createElement('button'); b.className = 'way'; const here = [...new Set([...T.small, ...T.peers, ...T.hunters, w.giant])], fresh = here.filter((i) => !book[i]).length, count = (p: PartKey) => here.filter((i) => BEAST[i].parts.includes(p)).length, age = ageOf(T), dawn = age > ageOf(sim.T), want = [...new Set(here.flatMap((i) => BEAST[i].parts))].filter((p) => !sim.parts.has(p) && PART_AGE[p][0] <= age && !sim.shut.has(p)).sort((x, y) => (dawn ? +(PART_AGE[y][0] === age) - +(PART_AGE[x][0] === age) : 0) || count(y) - count(x)).slice(0, 8);
-    const k = document.createElement('canvas'); k.className = 'sea'; k.width = 900; k.height = 400; b.append(k); b.insertAdjacentHTML('beforeend', `<div class="txt"><small>${T.ma} million years ago · ${T.where}</small><h3>${T.title}</h3><p class="line">${T.line}</p><p class="twist">${T.twist}</p>${w.cond && w.cond !== 'calm' ? `<div class="year"><b>${COND[w.cond].name}</b><span class="risk">${COND[w.cond].risk}</span><span class="prize">${COND[w.cond].prize}</span></div>` : sim.run ? `<div class="year"><b>${COND.calm.name}</b><span>Nothing out of the way.</span></div>` : ''}${dawn ? `<p class="dawn">A new age: <b>${AGES[age].title}</b>. ${newIn(age).filter((p) => want.includes(p)).length} kinds of part are new here.</p>` : ''}<p>Ruled by <i>${G.name}</i>, ${size(G.cm)} long. ${fresh ? `${fresh} animals here are not in your book.` : 'You have eaten everything here before.'}</p><div class="got"><span>${want.length ? 'Parts you lack:' : 'You have every part found here.'}</span></div></div>`);
+    const k = document.createElement('canvas'); k.className = 'sea'; k.width = 900; k.height = 400; b.append(k); if (w.node !== undefined && sim.run?.map) { const n = sim.run.map.nodes[w.node]; b.dataset.n = String(n.id); b.style.setProperty('--k', KIND_LOOK[n.kind].color); b.classList.add('rk-' + n.kind); b.insertAdjacentHTML('beforeend', `<em class="rkind">${kindBadge(n.kind)}${KIND_NAME.s[n.kind][0]}<span>${KIND_NAME.s[n.kind][1]}</span></em>`); } b.insertAdjacentHTML('beforeend', `<div class="txt"><small>${T.ma} million years ago · ${T.where}</small><h3>${T.title}</h3><p class="line">${T.line}</p><p class="twist">${T.twist}</p>${w.cond && w.cond !== 'calm' ? `<div class="year"><b>${COND[w.cond].name}</b><span class="risk">${COND[w.cond].risk}</span><span class="prize">${COND[w.cond].prize}</span></div>` : sim.run ? `<div class="year"><b>${COND.calm.name}</b><span>Nothing out of the way.</span></div>` : ''}${dawn ? `<p class="dawn">A new age: <b>${AGES[age].title}</b>. ${newIn(age).filter((p) => want.includes(p)).length} kinds of part are new here.</p>` : ''}<p>Ruled by <i>${G.name}</i>, ${size(G.cm)} long. ${fresh ? `${fresh} animals here are not in your book.` : 'You have eaten everything here before.'}</p><div class="got"><span>${want.length ? 'Parts you lack:' : 'You have every part found here.'}</span></div></div>`);
     for (const p of want) { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d')!; x.translate(48, 48); icon(x, p, 76); c.title = partName(p) + (dawn && PART_AGE[p][0] === age ? ' (new in this age)' : ''); if (dawn && PART_AGE[p][0] === age) c.className = 'new'; /* Pointing at a part names it on the card itself: a tooltip comes late and never with a pad. */ const lab = b.querySelector('.got span')!, was = lab.textContent; c.onpointerenter = () => { lab.innerHTML = '<b>' + partName(p) + '</b>: ' + PART[p].does; }; c.onpointerleave = () => { lab.textContent = was; }; /* Round 86: each part's name under its icon, not only on hover ("Parts you lack:" was a row of bare icons) */ const pt = document.createElement('div'); pt.className = 'pt' + (c.className ? ' new' : ''); pt.append(c); pt.insertAdjacentHTML('beforeend', `<i>${partName(p)}</i>`); pt.onpointerenter = c.onpointerenter; pt.onpointerleave = c.onpointerleave; c.onpointerenter = c.onpointerleave = null; b.querySelector('.got')!.append(pt); }
     preload(['bg_' + T.bg, 'a_' + G.id, ...T.peers.slice(0, 2).map((i) => 'a_' + i)]).then(() => { k.classList.add('drawn'); const x = k.getContext('2d')!; sea(x, k, T.bg); x.save(); x.filter = 'brightness(.12) opacity(.8) blur(2px)'; const L = Math.min(620, 330 / RATIO[G.id]); drawBeast(x, G.id, 560, 175, L, 1); x.restore(); T.peers.filter((i) => BEAST[i].life !== 'fixed').slice(0, 2).forEach((i, n) => { drawBeast(x, i, 150 + n * 130, 270 + n * 45, Math.min(130, 90 / RATIO[i]), n); }); });
     b.onclick = () => { if (!sim.fork || performance.now() - askedAt < 350) return; au.sfx.ui(); const was = ageOf(sim.T); sim.go(w); dashQ = shockQ = false; last = performance.now(); if (ageOf(sim.T) > was) { /* Collins, Dec 25 2026: "the narration should start when the video is and go into the beginning of play, not wait for the beginning of play": the new sea is told from the film's first frame (the film plays under him, as film() already lowers it while he talks); the old trigger at the start of play finds it said and stays quiet */ if (!bot && !stepBot) au.say('sea_' + sim.T.key); dawnOf(ageOf(sim.T), true); } else show('play'); }; box.append(b);
@@ -1225,7 +1228,7 @@ function advance(dt: number) {
   if (mode === 'play' && deepOwed && sim.deadT <= 0 && !fight && !moment && !sim.run?.draft && !sim.fork) { deepOwed = false; toDeep('first'); return; } if (mode === 'edit') { editor.draw(dt); return; }
   if (mode === 'start') parade(dt); if (mode === 'cellstart') cellParade(dt); if (mode === 'card') drawCard(dt); if (moment) drawMoment(dt); else if (mode === 'play' && moments.length && !$('era').classList.contains('go') /* round 136 (arriving in the Burgess Shale, its title and line faded under two trophy cards): no card while a sea introduces itself; was only the sea's own card */ && !sim.terror && sim.deadT <= 0 && !sim.run?.draft && !sim.fork && !sim.dusk /* round 150: no card over the dying sea; it waits for the shore */ && cardT <= 0 && performance.now() >= momentHold && !fight) openMoment(moments.shift()!); if (mode === 'play' && !moment && !sim.terror && cardT > 0 && !fight && (cardT -= dt) <= 0 && queue.length && sim.deadT <= 0) openCard(queue.shift()!, 'play');
   if (seaOwed && mode === 'play' && !bot) { au.say('sea_' + seaOwed); seaOwed = ''; }
-  if (mode === 'play' && !bot && sim.run?.draft) drafting(); else if (mode === 'play' && !bot && sim.fork && sim.crossT <= 0 && !sim.evs.some((e) => e.k === 'fork')) choose(); /* the fork event plays the crossing first */
+  if (mode === 'play' && !bot && sim.run?.arrive !== undefined && sim.run.map && !sim.fork && sim.crossT <= 0) seaArriveScreen() /* round 152: a stop's card, once its sea is in front of you */; else if (mode === 'play' && !bot && sim.run?.draft) drafting(); else if (mode === 'play' && !bot && sim.fork && sim.crossT <= 0 && !sim.evs.some((e) => e.k === 'fork')) choose(); /* the fork event plays the crossing first */
   const live = (mode === 'play' && !moment) || (!!bot && (mode === 'title' || mode === 'start'));
   if (live) { sim.half = scene.cv.width / 2 / scene.z; sim.halfV = scene.cv.height / 2 / scene.z; slowT = Math.max(0, slowT - dt); acc += dt * speed * (slowT > 0 ? 0.35 : 1); const st = 1 / 60; let n = 0; while (acc >= st && n++ < 8 * speed) { acc -= st; sim.step(st, bot ? bot.input(sim) : pilot ? (sim.time - pilotAsk > 1 && (pilotAsk = sim.time, pilot.wants(sim) && !sim.mate && !sim.fork && sim.call()), pilot.input(sim)) : input()); const es = sim.evs; sim.evs = []; for (const e of es) happen(e); if ((mode as Mode) === 'edit') return; } }
   scene.words = mode === 'play'; /* round 85: no words of play under a menu */
@@ -1275,9 +1278,12 @@ export type { Genome };
  *  the cells earned by deeds). The cells are the strains (src/cellrun.ts), each drawn alive with its gift on it (Collins, Dec 23 2026: "the
  *  choices you have should be intuitive, dont say it"); a shut one shows its deed and its price in microfossils. Then how deep the water is,
  *  what to aim for, how hard, and the seed. The children's page keeps cellOpen. */
-const CELL_DIFF = { easy: { k: 0.6, line: 'Bites, stings and drills do 40% less.' }, normal: { k: 1, line: 'The water as it is.' }, hard: { k: 1.4, line: 'Bites, stings and drills do 40% more.' } } as const;
-type CellDiff = keyof typeof CELL_DIFF;
-const CS = 'arms-race.cellstart'; const cs: { diff: CellDiff } = { diff: 'normal', ...JSON.parse(localStorage.getItem(CS) ?? '{}') };
+/** Round 152 (the stand-in: "merge the cell's two difficulty controls into one rung picker, and the line under Begin must name the rung that
+ *  is picked"): the cell's rungs are one ladder, as the Cambrian's are: Gentle water (every harm 40% less, the old Easy) and then the waters
+ *  (src/cellrun.ts WATERS), each opened by finishing the one above it. The old Hard (40% more) is gone: the deeper waters are the harder rungs. */
+const GENTLE = { name: 'Gentle water', rule: 'Bites, stings and drills do 40% less. Three copies of your cell.', k: 0.6 };
+const CS = 'arms-race.cellstart'; const cs: { diff?: string; gentle?: boolean } = { ...JSON.parse(localStorage.getItem(CS) ?? '{}') }; if (cs.gentle === undefined) cs.gentle = cs.diff === 'easy';
+const csRung = () => (cs.gentle ? GENTLE : { ...WATERS[csWater], k: 1 });
 let csPeek: StrainKey | null = null, csT = 0, cellSeed = '', csSel: StrainKey = 'plain', csWater = 0, csAim: RoadKey | null = null, csDeep: Deep | null = null;
 const csKeep = () => localStorage.setItem(CS, JSON.stringify(cs));
 type CsTile = { k: HTMLCanvasElement; key: StrainKey; v: DeepView; b: HTMLElement };
@@ -1301,21 +1307,18 @@ function cellStart() {
     b.onpointerenter = b.onfocus = () => { csPeek = s.key; cellChosen(); }; b.onpointerleave = b.onblur = () => { csPeek = null; cellChosen(); };
     box.append(b); const k = b.querySelector('canvas')!; csTiles.push({ k, key: s.key, b, v: new DeepView(k, k.getContext('2d')!) }); }
   const big = $<HTMLCanvasElement>('cs-big'); csBig = new DeepView(big, big.getContext('2d')!);
-  document.querySelectorAll<HTMLButtonElement>('#cs-diff button').forEach((b) => (b.onclick = () => { cs.diff = b.dataset.d as CellDiff; csKeep(); au.sfx.ui(); cellChosen(); }));
   seedChip('cs'); $('cs-bookbox').hidden = true; document.querySelector<HTMLElement>('#cellstart .cellpick')!.hidden = false; cellChosen(); show('cellstart');
 }
 function cellChosen() {
   const m = cm(), key = csPeek ?? csSel, s = STRAIN[key], open = isOpen(m, key), P = cellPurse(m), price = STRAIN_COST[key] ?? 0;
   csTiles.forEach((t) => t.b.classList.toggle('on', t.key === csSel));
-  document.querySelectorAll<HTMLElement>('#cs-diff button').forEach((b) => b.classList.toggle('on', b.dataset.d === cs.diff));
-  $('cs-line').textContent = CELL_DIFF[cs.diff].line;
-  const W = WATERS[csWater], best = m.best[csWater];
+  const W = csRung(), best = cs.gentle ? 0 : m.best[csWater]; $('cs-line').innerHTML = `<b>${W.name}.</b> ${W.rule}`;
   $('cs-who').innerHTML = `<h2><i>${s.name}</i></h2>${key === 'plain' ? '<p class="tag">The classic start</p>' : ''}<dl><dt>Starts with</dt><dd class="gift">${s.gift}</dd>${s.cost ? `<dt>But</dt><dd>${s.cost}</dd>` : ''}</dl>${open ? '' : `<div class="cslock"><p><b>Not open yet.</b> ${s.deed!.text}: ${progress(m, s)} of ${s.deed!.n}.</p><button id="cs-buy"${P.have < price ? ' disabled' : ''}>Open it now: ${price} microfossils</button><small>You have ${P.have}.</small></div>`}`
-    + `<div class="cswater"><button id="csw-less" aria-label="Shallower"${csWater <= 0 ? ' disabled' : ''}>\u2212</button><div><small>How deep the water is</small><b>${W.name}</b><span>${W.rule}</span>${best ? `<small>Best: ${mmss(best)}</small>` : ''}</div><button id="csw-more" aria-label="Deeper"${csWater >= m.top ? ' disabled' : ''}>+</button></div>`
+    + `<div class="cswater"><button id="csw-less" aria-label="Easier"${cs.gentle ? ' disabled' : ''}>\u2212</button><div><small>How hard: ${cs.gentle ? 1 : csWater + 2} of ${WATERS.length + 1}</small><b>${W.name}</b><span>${W.rule}</span>${best ? `<small>Best: ${mmss(best)}</small>` : ''}</div><button id="csw-more" aria-label="Harder"${!cs.gentle && csWater >= m.top ? ' disabled' : ''}>+</button></div>`
     + (m.runs > 0 ? `<div class="csaims"><small>Aim for</small>${(Object.keys(ROADS) as RoadKey[]).map((k) => `<button data-a="${k}" class="${csAim === k ? 'on' : ''}" title="${AIMS[k].need}">${ROADS[k].name.replace(/^The /, '')}</button>`).join('')}</div>` : '');
   const buy = document.getElementById('cs-buy'); if (buy) buy.onclick = () => { if (!spend(cellPurse(cm()), 'strain:' + key, price)) return; cm().open.push(key); keepMeta(); au.sfx.grow(); csSel = key; csPeek = null; cellStart(); };
-  $('csw-less').onclick = () => { csWater = Math.max(0, csWater - 1); au.sfx.ui(); cellChosen(); readAloud(WATERS[csWater].name + '. ' + WATERS[csWater].rule); };
-  $('csw-more').onclick = () => { csWater = Math.min(cm().top, csWater + 1); au.sfx.ui(); cellChosen(); readAloud(WATERS[csWater].name + '. ' + WATERS[csWater].rule); };
+  $('csw-less').onclick = () => { if (csWater <= 0) cs.gentle = true; else csWater--; csKeep(); au.sfx.ui(); cellChosen(); readAloud(csRung().name + '. ' + csRung().rule); };
+  $('csw-more').onclick = () => { if (cs.gentle) cs.gentle = false; else csWater = Math.min(cm().top, csWater + 1); csKeep(); au.sfx.ui(); cellChosen(); readAloud(csRung().name + '. ' + csRung().rule); };
   document.querySelectorAll<HTMLButtonElement>('.csaims button').forEach((b) => (b.onclick = () => { const k = b.dataset.a as RoadKey; csAim = csAim === k ? null : k; au.sfx.ui(); cellChosen(); if (csAim) readAloud(`${ROADS[csAim].name}. ${AIMS[csAim].need}`); }));
   const go = $<HTMLButtonElement>('cs-go'); go.disabled = !isOpen(m, csSel); go.textContent = csSel === 'plain' ? 'Begin' : `Begin as the ${STRAIN[csSel].name.toLowerCase()}`;
 }
@@ -1340,14 +1343,65 @@ $('cs-go').onclick = () => { if (!isOpen(cm(), csSel)) return; cellSeed = cleanS
 /** What the start screen chose, put on the new cell: the seed, the cell, the water, the aim, the difficulty, and what microfossils bought. */
 function cellSetup(d: Deep) {
   seedRun(cellSeed); const m = cm(), P = cellPurse(m); m.last = csSel; m.level = csWater; m.aim = csAim; keepMeta();
-  d.lifeK = owns(P, 'life') ? 1 : 0; startRun(d, csSel, csWater, csAim); d.hurtK = CELL_DIFF[cs.diff].k; d.diffName = cs.diff;
+  d.lifeK = owns(P, 'life') ? 1 : 0; startRun(d, csSel, csWater, csAim); d.hurtK = csRung().k; d.diffName = csRung().name;
   d.branches = true; d.placesOpen = openPlaces(P, PLACE_START); d.ways = WAYS + (owns(P, 'look') ? 1 : 0); /* round 151 */ d.shut = shutPool(P, MICRO_BOONS) as Set<DeepPart>; d.cards = owns(P, 'more:div') ? 4 : 3;
+  /* round 152: the run's whole route, laid out now */ d.map = cellMap(d);
 }
+
+/** Round 152: the route map (src/route.ts): what each kind of stop is called and does, in each game, and the map drawn for each. */
+const KIND_NAME: Record<'c' | 's', Record<NodeKind, [string, string]>> = {
+  c: { way: ['A way on', 'The place as it is.'], danger: ['Hunting water', 'Half again the hunters; a rare gene at the next division.'], calm: ['Still water', 'Few hunters: mend, or grow a spare copy.'], strange: ['Something strange', 'An event, and a choice with a price.'], rival: ['The Stentor’s water', 'The giant rises early and angry; divide through it for its prize.'], bought: ['A bought place', 'Opened in the Fossil record.'] },
+  s: { way: ['A way on', 'The sea in its own weather.'], danger: ['Hunting ground', 'Four more hunters; a rare part at the moult, an egg as you leave.'], calm: ['A quiet corner', 'Half the hunters: an egg back, or mend.'], strange: ['Something strange', 'An event, and a choice with a price.'], rival: ['The old one', 'A giant with half again the health; kill it for two mutations.'], bought: ['A bought sea', 'Opened in the Fossil record.'] },
+};
+const legend = (g: 'c' | 's') => `<div class="rlegend">${KINDS.map((k) => `<span>${kindBadge(k)}<b>${KIND_NAME[g][k][0]}</b><small>${KIND_NAME[g][k][1]}</small></span>`).join('')}</div>`;
+const seaOf = (n: RNode) => { const [site, giant] = n.key.split(':'); return { T: SITES[n.col + 1][+site], giant }; };
+const cellLook = (pick: boolean): MapLook => ({ game: 'c', pick, label: (n) => PLACES[n.key as PlaceKey].name, start: { name: PLACES.mat.name, art: `art/${PLACES.mat.art}.webp` }, end: { name: PLACES.gather.name, art: `art/${PLACES.gather.art}.webp` } });
+const seaLook = (pick: boolean): MapLook => ({ game: 's', pick, label: (n) => seaOf(n).T.title, start: { name: SITES[0][sim.sites[0] ?? 0].title, art: `art/bg_${SITES[0][sim.sites[0] ?? 0].bg}.webp` }, end: { name: 'The last sea' /* chosen at its own fork: the last Cambrian sea, or another of its time */, art: `art/bg_${SITES[SHORE][0].bg}.webp` } });
+/** What a stop is, for the panel beside the map (pointing at a stop fills it). */
+function stopInfo(g: 'c' | 's', n: RNode) {
+  const [kn, kl] = KIND_NAME[g][n.kind], head = `<div class="rihead">${kindBadge(n.kind)}<b>${kn}</b><span>${kl}</span></div>`;
+  if (g === 'c') { const P = PLACES[n.key as PlaceKey]; return `${head}<h3>${P.name}</h3><p>${P.line}</p><p class="risk">${P.risk}</p><p class="prize">${P.prize}</p>`; }
+  const { T, giant } = seaOf(n), C = COND[(n.sub ?? 'calm') as keyof typeof COND]; return `${head}<h3>${T.title} <small>${T.ma} million years ago</small></h3><p>${T.line}</p><p>Its giant: <b>${BEAST[giant]?.name ?? giant}</b>.${C && C.key !== 'calm' ? ` The year: <b>${C.name}</b>. ${C.risk} ${C.prize}` : ''}</p>`;
+}
+function wireMap(el: ParentNode, g: 'c' | 's', R: Route, info: HTMLElement | null, go?: (n: RNode) => void) {
+  const base = info?.innerHTML ?? '';
+  el.querySelectorAll<HTMLElement>('.rmap .rn[data-n]').forEach((b) => { const n = R.nodes[+b.dataset.n!];
+    b.onpointerenter = b.onfocus = () => { if (info) info.innerHTML = stopInfo(g, n); }; b.onpointerleave = b.onblur = () => { if (info) info.innerHTML = base; };
+    if (go && b.classList.contains('can')) b.onclick = () => go(n); });
+}
+/** A stop's card (src/routeev.ts): its painting, what it is, and its picks, each with what it gives and what it costs. */
+function arriveHtml<T>(a: Arrival<T>, x: T, g: 'c' | 's') {
+  return `<div class="rcard" style="--k:${KIND_LOOK[a.kind].color}"><div class="rpic"><img src="art/${a.art}.webp" alt=""></div><div class="rtxt"><div class="rihead">${kindBadge(a.kind)}<b>${KIND_NAME[g][a.kind][0]}</b></div><h2>${a.name}</h2><p class="lead">${a.line}</p>${a.science ? `<p class="sci">${a.science}</p>` : ''}<div class="rpicks">${a.picks.map((p, i) => `<button class="rpk" data-i="${i}"${p.can && !p.can(x) ? ' disabled' : ''}><b>${p.label}</b>${p.gain ? `<span class="gain">+ ${p.gain}</span>` : ''}${p.cost ? `<span class="cost">\u2212 ${p.cost}</span>` : ''}</button>`).join('')}</div></div></div>`;
+}
+function cellArriveScreen(d: Deep) {
+  const a = cellArrive(d, d.arrive!); if (!a) { d.arrive = null; return; }
+  deepShow(arriveHtml(a, d, 'c'), (el) => { el.classList.add('rcardon'); const at = performance.now(); el.querySelectorAll<HTMLButtonElement>('.rpk').forEach((b) => (b.onclick = () => { if (performance.now() - at < 350) return; au.sfx.ui(); a.picks[+b.dataset.i!].do(d); d.arrive = null; deepHide(); })); });
+}
+function seaArriveScreen() {
+  const r = sim.run!, n = r.map!.nodes[r.arrive!], a = seaArrive(sim, n, seaOf(n).T.title); if (!a) { r.arrive = undefined; return; }
+  $('ev-box').innerHTML = arriveHtml(a, sim, 's'); show('event'); const at = performance.now();
+  $('ev-box').querySelectorAll<HTMLButtonElement>('.rpk').forEach((b) => (b.onclick = () => { if (performance.now() - at < 350) return; au.sfx.ui(); a.picks[+b.dataset.i!].do(sim); r.arrive = undefined; write(); last = performance.now(); show('play'); }));
+  point($('ev-box').querySelector('.rpk'));
+}
+/** The pause menu's map: the whole run, where you are and what is behind you; nothing pressed. */
+function mapView() {
+  const cell = over === 'deep' && !!deep?.map, R = cell ? deep!.map! : sim.run?.map; if (!R) return; const g = cell ? 'c' : 's';
+  $('mv-line').textContent = cell ? 'Your cell’s way from the mat to where its kind gather. Point at a stop to see it.' : 'Your line’s way through the Cambrian, sea by sea, to the last sea. Point at a stop to see it.';
+  $('mv-map').innerHTML = mapHtml(R, cell ? cellLook(false) : seaLook(false)); $('mv-info').innerHTML = '<p class="dimmer">Point at a stop.</p>'; $('mv-legend').innerHTML = legend(g);
+  wireMap($('mv-map'), g, R, $('mv-info')); show('mapview');
+}
+$('mv-back').onclick = () => { au.sfx.ui(); show('pause'); }; $('p-map').onclick = () => { au.sfx.ui(); mapView(); };
 
 /** Round 144: after a division, where the cell drifts next (src/places.ts): who lives there, which genes come, how dangerous it is. */
 const dots = (n: number) => `<span class="dots" aria-label="danger ${n} of 3">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(3 - n)}</span>`;
 const routeHtml = (d: Deep, next = true) => `<ol class="route">${d.route.map((k, i) => `<li class="${i === d.route.length - 1 ? 'here' : ''}"><img src="art/${PLACES[k].art}.webp" alt=""><span>${PLACES[k].name}</span></li>`).join('')}${next ? '<li class="next"><span>?</span></li>' : ''}${Array.from({ length: Math.max(0, 3 - d.route.length) }, () => '<li class="later"><span></span></li>').join('')}</ol>`;
 function placeScreen(d: Deep) {
+  /* round 152: a run with a route map chooses on the map: the whole way ahead, and a card for each stop it can go to now */ if (d.map) {
+    const R = d.map, offer = mapChoices(R);
+    deepShow(`<h2>Where now?</h2><p class="lead">You have divided, and the water carries you on. The whole way ahead is on the map: plan a path to the stops you want. Each stop is a place, and what waits there.</p>${mapHtml(R, cellLook(true))}<div class="places rways">${offer.map((n) => { const P = PLACES[n.key as PlaceKey]; return `<button class="place" data-n="${n.id}" style="--tint:${P.tint};--k:${KIND_LOOK[n.kind].color}"><div class="pp"><img src="art/${P.art}.webp" alt=""></div><em class="rkind">${kindBadge(n.kind)}${KIND_NAME.c[n.kind][0]}</em><b>${P.name}</b><span>${KIND_NAME.c[n.kind][1]}</span><em class="risk">${dots(P.danger)}${P.risk}</em><em class="prize">${P.prize}</em></button>`; }).join('')}</div>${legend('c')}`, (el) => {
+      el.classList.add('placepick', 'mappick'); const at = performance.now(), go = (n: RNode) => { if (performance.now() - at < 350) return; au.sfx.ui(); d.goNode(n.id); deepHide(); };
+      wireMap(el, 'c', R, null, go); el.querySelectorAll<HTMLButtonElement>('.place[data-n]').forEach((b) => { const n = R.nodes[+b.dataset.n!]; b.onclick = () => go(n); b.onpointerenter = b.onfocus = () => { const P = PLACES[n.key as PlaceKey]; readAloud(`${P.name}. ${KIND_NAME.c[n.kind][0]}. ${KIND_NAME.c[n.kind][1]}`); el.querySelector(`.rn[data-n="${n.id}"]`)?.classList.add('lit'); }; b.onpointerleave = b.onblur = () => el.querySelector(`.rn[data-n="${n.id}"]`)?.classList.remove('lit'); });
+    }); return; }
   const offer = d.placeOffer!;
   deepShow(`<h2>Where now?</h2><p class="lead">You have divided, and the water carries you on. Choose where: it decides who lives there, which genes you can take, and how dangerous it is. Dangerous water leaves more microfossils.</p>${routeHtml(d)}<div class="places">${offer.map((k) => { const P = PLACES[k]; return `<button class="place" data-p="${k}" style="--tint:${P.tint}"><div class="pp"><img src="art/${P.art}.webp" alt=""></div><b>${P.name}</b><span>${P.line}</span><em class="risk">${dots(P.danger)}${P.risk}</em><em class="prize">${P.prize}</em></button>`; }).join('')}</div>`, (el) => {
     el.classList.add('placepick'); const at = performance.now();
@@ -1358,7 +1412,7 @@ function placeScreen(d: Deep) {
 /** Round 144: the Cambrian's purse, what a run left, and what it buys on every new run. */
 const purse = () => (meta.purse ??= newPurse());
 let fossilsGot = 0, bookAt = new Set<string>();
-function boons() { const P = purse(), r = sim.run; for (const p of knownParts(P)) sim.parts.add(p); if (!r) return; /* round 151 */ sim.shutParts = shutPool(P, FOSSIL_BOONS) as Set<PartKey>; sim.shutSeas = shutSeas(P); sim.moultCards = owns(P, 'more:moult') ? 4 : 3; if (owns(P, 'egg')) r.eggs++; if (owns(P, 'dna')) sim.dna += 30; }
+function boons() { const P = purse(), r = sim.run; for (const p of knownParts(P)) sim.parts.add(p); if (!r) return; /* round 151 */ sim.shutParts = shutPool(P, FOSSIL_BOONS) as Set<PartKey>; sim.shutSeas = shutSeas(P); sim.moultCards = owns(P, 'more:moult') ? 4 : 3; if (owns(P, 'egg')) r.eggs++; if (owns(P, 'dna')) sim.dna += 30; /* round 152: the run's whole route, laid out at its start */ if (!r.map && sim.tier === 0) r.map = seaMap(sim); }
 function fossilLine() {
   const P = purse(), next = [...FOSSIL_BOONS.filter((b) => !owns(P, b.key) && boonReady(P, b)).map((b) => ({ name: b.name, cost: b.cost })), ...STARTS.filter((s) => shut(s.id)).map((s) => ({ name: 'Wake ' + s.name, cost: ANIMAL_COST }))].sort((a, b) => a.cost - b.cost)[0];
   return `<div class="mline fos"><small>Left in the rock</small><br><b>${fossilsGot} fossils</b><p>${P.have} to spend in the Fossil record.${next ? ` ${next.name}: ${next.cost}${P.have >= next.cost ? ', and you can buy it now' : ''}.` : ''}</p></div>`;
@@ -1405,6 +1459,7 @@ $('t-fossil').onclick = () => openShop('title', 'camb'); $('s-fossil').onclick =
 /** Round 144: the road through the seas on the fork: every sea of the run as a column of its places, the ones taken lit, the next column the
  *  choice in front of you, and the ones after it still dark (a map, as roguelites show one, of what the line has crossed and has still to). */
 function forkRoute() {
+  /* round 152: a run with a route map shows it: the whole run, where you are, and the stops you can go to now (each the card below) */ const R = sim.run?.map; if (R) { $('f-route').innerHTML = mapHtml(R, seaLook(true)); wireMap($('f-route'), 's', R, null, (n) => $<HTMLButtonElement>(`#f-ways .way[data-n="${n.id}"]`)?.click()); return; }
   const at = sim.tier, cols = SITES.map((ss, i) => `<li class="${i < at ? 'past' : i === at ? 'here' : i === at + 1 ? 'next' : 'later'}">${ss.map((T, j) => `<i class="${i <= at && sim.sites[i] === j ? 'took' : ''}" title="${T.title}"></i>`).join('')}<span>${i <= at ? SITES[i][sim.sites[i] ?? 0].title : i === at + 1 ? 'Now' : ''}</span></li>`).join('');
   $('f-route').innerHTML = `<ol class="seas">${cols}</ol>`;
 }
@@ -1412,6 +1467,6 @@ function forkRoute() {
 function seedChip(p: 's' | 'cs') { const r = $(p + '-rand'), i = $<HTMLInputElement>(p + '-code'); const lit = () => r.classList.toggle('on', !cleanSeed(i.value)); i.oninput = () => { i.value = cleanSeed(i.value); lit(); }; r.onclick = () => { i.value = ''; lit(); au.sfx.ui(); }; lit(); }
 seedChip('s');
 /** The pause menu's line: which game, how hard, and the seed to share. */
-function runLine() { const cell = over === 'deep' && deep; const how = cell ? (deep!.diffName ?? 'normal') : counted ? LADDER[step].name : diff; $('p-run').innerHTML = `${cell ? 'The cell' : 'The Cambrian'} · ${how[0].toUpperCase() + how.slice(1)}${runSeed() ? ` · Seed <b>${runSeed()}</b>` : ''}`; }
+function runLine() { const cell = over === 'deep' && deep; $('p-map').hidden = !(cell ? deep!.map : sim.run?.map) /* round 152 */; const how = cell ? (deep!.diffName ?? 'normal') : counted ? LADDER[step].name : diff; $('p-run').innerHTML = `${cell ? 'The cell' : 'The Cambrian'} · ${how[0].toUpperCase() + how.slice(1)}${runSeed() ? ` · Seed <b>${runSeed()}</b>` : ''}`; }
 function textSize() { document.body.style.fontSize = set.ts && set.ts !== 1 ? `calc(clamp(14px, 1.65vh, 22px) * ${set.ts})` : ''; }
 textSize();
