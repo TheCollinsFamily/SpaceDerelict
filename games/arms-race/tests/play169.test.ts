@@ -61,3 +61,11 @@ test('a giant\'s fight is narrated as a fight: its own line as it comes, the spe
   const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /if \(loud && gid\) au\.say\('beast_' \+ gid, 0\)/); assert.match(m, /const fighting = \(\) => [^;]*sim\.boutOn\(\)/);
   assert.ok(m.includes("readAloud('The giant of this sea is dead. For a while, nothing here hunts you.')")); assert.ok(m.includes("readAloud('The giant gives up, and turns away into the dark. You are still alive, and that is enough.')"));
 });
+
+test('quiet water in a sea is filled: the sea\'s twist, then a line for the moment, each with a narrator file', async () => {
+  const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /const QUIET_SEA = 55/); assert.ok(m.includes('quietSea(dt);'));
+  const { READ_BANK } = await import('../src/readvoice'); const { clipFor, sentences } = await import('../src/readkey'); const { SITES } = await import('../src/data');
+  const bank = { exact: new Set(READ_BANK.exact), silent: new Set(READ_BANK.silent), patterns: READ_BANK.patterns.map(([k, h]) => [new RegExp(k), h] as [RegExp, string]) };
+  const lines = [...new Set(SITES.flat().map((T) => T.twist).filter(Boolean))], asides = [...m.matchAll(/line: '((?:[^'\\]|\\.)+)' \}/g)].map((x) => x[1].replace(/\\'/g, "'"));
+  assert.equal(asides.length, 4); const missing = [...lines, ...asides].flatMap((t) => sentences(t)).filter((x) => !clipFor(bank as never, x)); assert.deepEqual(missing, []);
+});

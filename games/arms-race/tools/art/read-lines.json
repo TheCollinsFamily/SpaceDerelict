@@ -1444,6 +1444,11 @@
   "from": "src",
   "spoken": "A thicker wall"
  },
+ "a tide runs along the slope, one way and then the other": {
+  "say": "A tide runs along the slope, one way and then the other.",
+  "from": "src",
+  "spoken": "A tide runs along the slope, one way and then the other."
+ },
  "a trilobite cousin that never bothered with the hard shell, and had a gut like a tree instead": {
   "say": "A trilobite cousin that never bothered with the hard shell, and had a gut like a tree instead.",
   "from": "walk",
@@ -2669,6 +2674,16 @@
   "from": "src",
   "spoken": "Costs nothing."
  },
+ "crowded as a city": {
+  "say": "Crowded as a city.",
+  "from": "src",
+  "spoken": "Crowded as a city."
+ },
+ "crowded, rich and well armed: one hunter more than usual": {
+  "say": "Crowded, rich and well armed: one hunter more than usual.",
+  "from": "src",
+  "spoken": "Crowded, rich and well armed: one hunter more than usual."
+ },
  "crowned cell, in shallow water, #:#": {
   "say": "Crowned cell, in Shallow water, 2:25.",
   "from": "walk#",
@@ -2708,6 +2723,16 @@
   "say": "Dangerous water leaves more microfossils.",
   "from": "src",
   "spoken": "Dangerous water leaves more microfossils."
+ },
+ "dark water": {
+  "say": "Dark water.",
+  "from": "src",
+  "spoken": "Dark water."
+ },
+ "dark, still water": {
+  "say": "Dark, still water.",
+  "from": "src",
+  "spoken": "Dark, still water."
  },
  "darts and spring threads reload faster, and new membrane reaches your skin: one more life": {
   "say": "Darts and spring threads reload faster, and new membrane reaches your skin: one more life.",
@@ -2763,6 +2788,11 @@
   "say": "Dash with *.",
   "from": "pattern",
   "spoken": "Now, dash!"
+ },
+ "dead water rises from below": {
+  "say": "Dead water rises from below.",
+  "from": "src",
+  "spoken": "Dead water rises from below."
  },
  "deamer and damer argue it happened at hot springs on land, not in the sea": {
   "say": "Deamer and Damer argue it happened at hot springs on land, not in the sea.",
@@ -2873,6 +2903,11 @@
   "say": "Drawn upside down for fourteen years, and back to front for longer.",
   "from": "walk",
   "spoken": "Drawn upside down for fourteen years, and back to front for longer."
+ },
+ "drifting jellies that sting, thick plankton, little algae": {
+  "say": "Drifting jellies that sting, thick plankton, little algae.",
+  "from": "src",
+  "spoken": "Drifting jellies that sting, thick plankton, little algae."
  },
  "drop it and your * comes off": {
   "say": "Drop it and your * comes off.",
@@ -3259,6 +3294,11 @@
   "from": "src",
   "spoken": "Every mitochondrion in you was once a free bacterium."
  },
+ "every mouthful is a little more of the animal it will become": {
+  "say": "Every mouthful is a little more of the animal it will become.",
+  "from": "src",
+  "spoken": "Every mouthful is a little more of the animal it will become."
+ },
  "every mutation gives something and takes something": {
   "say": "Every mutation gives something and takes something.",
   "from": "src",
@@ -3313,6 +3353,11 @@
   "say": "Extinct, * million years ago",
   "from": "pattern",
   "spoken": "Extinct, millions of years ago."
+ },
+ "eyes count for less": {
+  "say": "Eyes count for less.",
+  "from": "src",
+  "spoken": "Eyes count for less."
  },
  "eyes got better on both sides": {
   "say": "Eyes got better on both sides.",
@@ -3463,6 +3508,11 @@
   "say": "Feelers let a cell taste the water, so it can find food it cannot see.",
   "from": "src",
   "spoken": "Feelers let a cell taste the water, so it can find food it cannot see."
+ },
+ "few hunters, but they notice you from farther off": {
+  "say": "Few hunters, but they notice you from farther off.",
+  "from": "src",
+  "spoken": "Few hunters, but they notice you from farther off."
  },
  "few hunters: mend, or grow a spare copy": {
   "say": "Few hunters: mend, or grow a spare copy.",
@@ -3649,6 +3699,11 @@
   "from": "src",
   "spoken": "For now they run from you!"
  },
+ "for now, it feeds": {
+  "say": "For now, it feeds.",
+  "from": "src",
+  "spoken": "For now, it feeds."
+ },
  "foram": {
   "say": "Foram",
   "from": "src",
@@ -3678,6 +3733,11 @@
   "say": "fossils found",
   "from": "src",
   "spoken": "fossils found"
+ },
+ "foul, thin water": {
+  "say": "Foul, thin water.",
+  "from": "src",
+  "spoken": "Foul, thin water."
  },
  "found by this line": {
   "say": "Found by this line",
@@ -4004,6 +4064,11 @@
   "from": "src",
   "spoken": "Half damage, and dying costs nothing."
  },
+ "half of everything wears a shell": {
+  "say": "Half of everything wears a shell.",
+  "from": "src",
+  "spoken": "Half of everything wears a shell."
+ },
  "half the hunters: an egg back, or mend": {
   "say": "Half the hunters: an egg back, or mend.",
   "from": "src",
@@ -4189,6 +4254,11 @@
   "from": "src",
   "spoken": "Hunting water"
  },
+ "hurt animals are the ones hunters choose": {
+  "say": "Hurt animals are the ones hunters choose.",
+  "from": "src",
+  "spoken": "Hurt animals are the ones hunters choose."
+ },
  "hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum": {
   "say": "Hurt, the cell folds its own membrane into a maze round the nucleus: the endoplasmic reticulum.",
   "from": "src",
@@ -4283,6 +4353,11 @@
   "say": "in the skin",
   "from": "src",
   "spoken": "in the skin"
+ },
+ "in this sea, everything is somebody's meal": {
+  "say": "In this sea, everything is somebody's meal.",
+  "from": "src",
+  "spoken": "In this sea, everything is somebody's meal."
  },
  "in through its mouth": {
   "say": "In through its mouth.",
@@ -5239,6 +5314,11 @@
   "from": "src",
   "spoken": "Mating is how you change: a partner answers, you follow the calls to it, and then you design the body your children get."
  },
+ "mats everywhere, and a slow swell": {
+  "say": "Mats everywhere, and a slow swell.",
+  "from": "src",
+  "spoken": "Mats everywhere, and a slow swell."
+ },
  "mats grow on the sea floor": {
   "say": "Mats grow on the sea floor.",
   "from": "src",
@@ -5374,6 +5454,11 @@
   "from": "src",
   "spoken": "More lodgers"
  },
+ "more of everything, hunters too": {
+  "say": "More of everything, hunters too.",
+  "from": "src",
+  "spoken": "More of everything, hunters too."
+ },
  "more of them: more food from light": {
   "say": "More of them: more food from light.",
   "from": "src",
@@ -5388,6 +5473,11 @@
   "say": "More taste receptors",
   "from": "src",
   "spoken": "More taste receptors"
+ },
+ "more than half grown": {
+  "say": "More than half grown.",
+  "from": "src",
+  "spoken": "More than half grown."
  },
  "more threads, docked closer": {
   "say": "More threads, docked closer",
@@ -5419,6 +5509,11 @@
   "from": "src",
   "spoken": "Most lines end like this, and early."
  },
+ "most of the prey wears a shell": {
+  "say": "Most of the prey wears a shell.",
+  "from": "src",
+  "spoken": "Most of the prey wears a shell."
+ },
  "most parts come in three forms at the same price": {
   "say": "Most parts come in three forms at the same price.",
   "from": "src",
@@ -5433,6 +5528,16 @@
   "say": "Moved to the skin it is called a basal body, and a cilium or a whip is built up out of it, with the same nine-fold pattern inside.",
   "from": "src",
   "spoken": "Moved to the skin it is called a basal body, and a cilium or a whip is built up out of it, with the same nine-fold pattern inside."
+ },
+ "mudslides come down the cliff without warning": {
+  "say": "Mudslides come down the cliff without warning.",
+  "from": "src",
+  "spoken": "Mudslides come down the cliff without warning."
+ },
+ "murky": {
+  "say": "Murky.",
+  "from": "src",
+  "spoken": "Murky."
  },
  "mutations they only add choices": {
   "say": "Mutations They only add choices.",
@@ -5849,6 +5954,11 @@
   "from": "src",
   "spoken": "Nothing can bite you."
  },
+ "nothing here hunts yet": {
+  "say": "Nothing here hunts yet.",
+  "from": "src",
+  "spoken": "Nothing here hunts yet."
+ },
  "nothing here is bigger than you": {
   "say": "Nothing here is bigger than you",
   "from": "src",
@@ -6013,6 +6123,11 @@
   "say": "One half of it is still missing.",
   "from": "src",
   "spoken": "One half of it is still missing."
+ },
+ "one hunter more than usual, and most of them are big": {
+  "say": "One hunter more than usual, and most of them are big.",
+  "from": "src",
+  "spoken": "One hunter more than usual, and most of them are big."
  },
  "one kind out of a larger group: *": {
   "say": "One kind out of a larger group: *.",
@@ -6349,6 +6464,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "plenty to graze": {
+  "say": "Plenty to graze.",
+  "from": "src",
+  "spoken": "Plenty to graze."
+ },
  "poison darts": {
   "say": "poison darts",
   "from": "src",
@@ -6578,6 +6698,11 @@
   "say": "Ribosomes: tens of thousands of tiny machines, reading the genes and building proteins.",
   "from": "src",
   "spoken": "Ribosomes: tens of thousands of tiny machines, reading the genes and building proteins."
+ },
+ "rich grazing, and one hunter more than usual": {
+  "say": "Rich grazing, and one hunter more than usual.",
+  "from": "src",
+  "spoken": "Rich grazing, and one hunter more than usual."
  },
  "rich water: food nearly twice as thick, a fifth less to divide, and a quarter more hunters come to it": {
   "say": "Rich water: food nearly twice as thick, a fifth less to divide, and a quarter more hunters come to it.",
@@ -6844,6 +6969,11 @@
   "from": "src",
   "spoken": "Smooth ER has none: in your own liver cells it is where drugs and poisons are broken down."
  },
+ "so clear that hunters notice you from farther off": {
+  "say": "So clear that hunters notice you from farther off.",
+  "from": "src",
+  "spoken": "So clear that hunters notice you from farther off."
+ },
  "so does yours": {
   "say": "So does yours.",
   "from": "src",
@@ -7009,6 +7139,11 @@
   "from": "src",
   "spoken": "Something is swallowing you!"
  },
+ "something is watching from the dark": {
+  "say": "Something is watching from the dark.",
+  "from": "src",
+  "spoken": "Something is watching from the dark."
+ },
  "something it shook loose is drifting nearby": {
   "say": "Something it shook loose is drifting nearby.",
   "from": "src",
@@ -7038,6 +7173,11 @@
   "say": "Somewhere near, a cell of the same kind is drifting closer.",
   "from": "src",
   "spoken": "Somewhere near, a cell of the same kind is drifting closer."
+ },
+ "soon this sea will be too small for it": {
+  "say": "Soon this sea will be too small for it.",
+  "from": "src",
+  "spoken": "Soon this sea will be too small for it."
  },
  "sound, speed, text size, colours, keys": {
   "say": "Sound, speed, text size, colours, keys",
@@ -7148,6 +7288,11 @@
   "say": "Stay out from under the shadow.",
   "from": "src",
   "spoken": "Stay out from under the shadow."
+ },
+ "stay out of it": {
+  "say": "Stay out of it.",
+  "from": "src",
+  "spoken": "Stay out of it."
  },
  "stay soft: grow no cell wall": {
   "say": "Stay soft: grow no cell wall.",
@@ -7343,6 +7488,11 @@
   "say": "swan cells",
   "from": "src",
   "spoken": "swan cells"
+ },
+ "swarms of tiny animals, and few hunters": {
+  "say": "Swarms of tiny animals, and few hunters.",
+  "from": "src",
+  "spoken": "Swarms of tiny animals, and few hunters."
  },
  "swift cell, in shallow water, #:#": {
   "say": "Swift cell, in Shallow water, 3:44.",
@@ -7598,6 +7748,11 @@
   "say": "That's okay!",
   "from": "src",
   "spoken": "That's okay!"
+ },
+ "the age of the straight shells: hunters that reach for you": {
+  "say": "The age of the straight shells: hunters that reach for you.",
+  "from": "src",
+  "spoken": "The age of the straight shells: hunters that reach for you."
  },
  "the angry giant": {
   "say": "The angry giant",
@@ -8084,6 +8239,11 @@
   "from": "src",
   "spoken": "The ice comes down and goes back."
  },
+ "the ice comes down from above": {
+  "say": "The ice comes down from above.",
+  "from": "src",
+  "spoken": "The ice comes down from above."
+ },
  "the ice drank the sea, some # of every hundred kinds of sea animal died out, and this one did not": {
   "say": "The ice drank the sea, some 85 of every hundred kinds of sea animal died out, and this one did not.",
   "from": "src",
@@ -8193,6 +8353,11 @@
   "say": "The mat bulges.",
   "from": "src",
   "spoken": "The mat bulges."
+ },
+ "the mats are nearly gone": {
+  "say": "The mats are nearly gone.",
+  "from": "src",
+  "spoken": "The mats are nearly gone."
  },
  "the membrane bursts": {
   "say": "The membrane bursts.",
@@ -8339,6 +8504,11 @@
   "from": "src",
   "spoken": "The sea in its own weather."
  },
+ "the sea is draining away": {
+  "say": "The sea is draining away.",
+  "from": "src",
+  "spoken": "The sea is draining away."
+ },
  "the sea is dying": {
   "say": "The sea is dying",
   "from": "src",
@@ -8443,6 +8613,11 @@
   "say": "The surface is sinking.",
   "from": "src",
   "spoken": "The surface is sinking."
+ },
+ "the surface sinks, and above it you cannot breathe": {
+  "say": "The surface sinks, and above it you cannot breathe.",
+  "from": "src",
+  "spoken": "The surface sinks, and above it you cannot breathe."
  },
  "the tail is back": {
   "say": "the tail is back",
@@ -8758,6 +8933,16 @@
   "say": "They were purple bacteria once, swallowed and not digested.",
   "from": "src",
   "spoken": "They were purple bacteria once, swallowed and not digested."
+ },
+ "thick plankton, and giants that eat nothing else": {
+  "say": "Thick plankton, and giants that eat nothing else.",
+  "from": "src",
+  "spoken": "Thick plankton, and giants that eat nothing else."
+ },
+ "thin air: breath comes back slowly": {
+  "say": "Thin air: breath comes back slowly.",
+  "from": "src",
+  "spoken": "Thin air: breath comes back slowly."
  },
  "thin water": {
   "say": "Thin water",
@@ -9583,6 +9768,16 @@
   "say": "works like a part *% *",
   "from": "pattern",
   "spoken": "This changes how well the part works."
+ },
+ "worms everywhere": {
+  "say": "Worms everywhere.",
+  "from": "src",
+  "spoken": "Worms everywhere."
+ },
+ "wounded, it keeps low and keeps eating": {
+  "say": "Wounded, it keeps low and keeps eating.",
+  "from": "src",
+  "spoken": "Wounded, it keeps low and keeps eating."
  },
  "wounds bleed for * s": {
   "say": "wounds bleed for * s",
@@ -10663,6 +10858,16 @@
   "say": "you see % less far",
   "from": "src",
   "spoken": ""
+ },
+ "you see less, and so do the things looking for you": {
+  "say": "You see less, and so do the things looking for you.",
+  "from": "src",
+  "spoken": "You see less, and so do the things looking for you."
+ },
+ "you see less, and so do they": {
+  "say": "You see less, and so do they.",
+  "from": "src",
+  "spoken": "You see less, and so do they."
  },
  "you sense big hunters coming from off screen, and which way they are": {
   "say": "You sense big hunters coming from off screen, and which way they are.",

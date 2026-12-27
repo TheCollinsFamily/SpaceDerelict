@@ -14,7 +14,7 @@ const esbuild = require(path.join(G, 'node_modules', 'esbuild')), ts = require(p
 /** The game's own code, bundled for node: the sentence split and keys, and the tablet's questions. */
 function gameCode() {
   const tmp = path.join(G, 'dist-test', '_readcode-' + process.pid + '.cjs'); fs.mkdirSync(path.dirname(tmp), { recursive: true });
-  esbuild.buildSync({ stdin: { contents: "export * from './src/readkey'; export { ownQuestions, PART as KID_PART } from './src/kidsask';", resolveDir: G, loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: tmp, loader: { '.json': 'json' }, logLevel: 'error', define: { 'window': 'globalThis' } });
+  esbuild.buildSync({ stdin: { contents: "export * from './src/readkey'; export { ownQuestions, PART as KID_PART } from './src/kidsask'; export { SITES } from './src/data';", resolveDir: G, loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: tmp, loader: { '.json': 'json' }, logLevel: 'error', define: { 'window': 'globalThis' } });
   try { return require(tmp); } finally { try { fs.unlinkSync(tmp); } catch { /* in use */ } }
 }
 
@@ -77,6 +77,12 @@ function fromKids(R) {
   return out;
 }
 
+/** Round 169: each sea's twist, said in quiet water (main.ts quietSea): read from the data, so no literal in the source carries it. */
+function fromSeas(R) {
+  const out = new Map(); for (const T of R.SITES.flat()) for (const s of R.sentences(T.twist ?? '')) { const k = R.keyOf(s); if (k && !out.has(k)) out.set(k, { say: s, from: 'src' }); }
+  return out;
+}
+
 function fromWalk(R) {
   const out = new Map(); if (!fs.existsSync(HEARD)) return out;
   for (const s of JSON.parse(fs.readFileSync(HEARD, 'utf8'))) { const k = R.keyOf(s); if (k && !out.has(k)) out.set(k, { say: s, from: k.includes('#') ? 'walk#' : 'walk' }); }
@@ -87,7 +93,7 @@ function fromWalk(R) {
  *  when it has a number in it (the pattern's spoken line says it without), kept when it is plain words (a name said in full beats the pattern). */
 function collect() {
   const R = gameCode(), all = new Map();
-  for (const m of [fromSource(R), fromKids(R), fromWalk(R)]) for (const [k, v] of m) if (!all.has(k)) all.set(k, v);
+  for (const m of [fromSource(R), fromKids(R), fromSeas(R), fromWalk(R)]) for (const [k, v] of m) if (!all.has(k)) all.set(k, v);
   const pats = [...all].filter(([k]) => k.includes('*')).map(([k]) => R.patternRe(k));
   for (const [k, v] of [...all]) if (v.from === 'walk#' && pats.some((re) => re.test(k))) all.delete(k);
   return { R, all };

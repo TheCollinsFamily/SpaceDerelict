@@ -671,7 +671,7 @@ let grewFits = new Set<string>(), grewSaid = false, grewD: Deep | null = null;
 /** What the ice gave every run: lived-through waves, at best, in any run before. */
 function frost() { const n = meta.ice ?? 0, r = sim.run; if (!r) return; if (n >= 1) r.eggs++; if (n >= 2) sim.dna += 40; if (n >= 3) { r.frost = true; sim.me.st = sim.stat(sim.me.g); sim.me.hp = sim.me.st.hp; } if (n >= 5) { const k = (['maw', 'greatarm', 'lenses', 'sieve', 'fluke'] as PartKey[])[Math.floor(Math.random() * 5)]; sim.parts.add(k); } }
 function begin() {
-  deepOwed = false;
+  deepOwed = false; asideSaid.clear(); /* round 169 */
   const wild = meta.lines.filter((l) => !l.won && l.tier > 0).slice(0, 6); meta.level = step; keepMeta();
   sim = new Sim(newGenome(plan), diff, Object.keys(book).length > 8 ? Math.floor(Math.random() * SITES[0].length) : 0, counted ? newRun(step, opened(meta.feats, meta.batches), wild.length ? wild[Math.floor(Math.random() * wild.length)] : null) : null); frost(); boons(); start158(); if (KIDS_SEA) try { if (localStorage.getItem('armsrace-crown')) { localStorage.removeItem('armsrace-crown'); sim.stentor(); sim.wearCrown(); } } catch {} /* round 55: a crown won on The Cell tile */ sim.populateFood(true); bot = null; queue = []; mine(); fresh = []; freshB = []; deedsAt = { ...meta.deeds }; startsAt = [...meta.starts!]; bookAt = new Set(Object.keys(book)); hinted.clear(); learned.clear(); editor.seen.clear(); scene.tier = -1; scene.sightNow = 300; scene.snap(sim); show('play'); era(0); write(); preload(tierArt(1));
   setTimeout(() => hint('move', 'Your body follows the mouse. Click to dash.'), 3500); setTimeout(() => hint('eat', { meat: 'Touch small animals with your mouth to bite them, then swim through the pieces.', plant: 'Swim through green algae and pale plankton to graze. Mats grow on the sea floor.', both: 'Graze on algae and plankton, or bite small animals and eat the pieces.' }[START[plan].diet]), 11000);
@@ -808,6 +808,21 @@ function happen(e: Ev) {
 }
 /** A sea to be told by the narrator once the player is really in it (begin() also runs behind a trip to the deep past). */
 let seaOwed = '';
+/** Round 169 (one whole run heard as a film: in the seas the narrator spoke only for a new sea or a new species, with 76 to 153 s of silence
+ *  between, eight times in 40 minutes): after QUIET_SEA seconds of silence in play, he says what is happening, at most twice a sea: the sea's
+ *  own twist first, then one line for the moment (a hunter near, wounded, half grown, grazing), each said once a run. */
+const QUIET_SEA = 55, ASIDES: { when: () => boolean; line: string }[] = [
+  { when: () => sim.npcs.some((q) => q.b.hunts && q.hp > 0 && Math.hypot(q.x - sim.me.x, q.y - sim.me.y) < 700), line: 'Something is watching from the dark. In this sea, everything is somebody\'s meal.' },
+  { when: () => sim.me.hp < sim.me.st.hp * 0.5, line: 'Wounded, it keeps low and keeps eating. Hurt animals are the ones hunters choose.' },
+  { when: () => sim.growth >= sim.need * 0.5, line: 'More than half grown. Soon this sea will be too small for it.' },
+  { when: () => true, line: 'For now, it feeds. Every mouthful is a little more of the animal it will become.' },
+];
+let quietT = 0, quietTier = -1, quietN = 0; const asideSaid = new Set<string>();
+function quietSea(dt: number) {
+  if (mode !== 'play' || bot || stepBot || !sim.run) { quietT = 0; return; } if (sim.tier !== quietTier) { quietTier = sim.tier; quietN = 0; quietT = 0; }
+  if (au.talking() || fighting() || sim.deadT > 0) { quietT = 0; return; } if ((quietT += dt) < QUIET_SEA || quietN >= 2) return; quietT = 0;
+  const tw = sim.T.twist && !asideSaid.has(sim.T.twist) ? sim.T.twist : ASIDES.find((x) => !asideSaid.has(x.line) && x.when())?.line; if (!tw) return; asideSaid.add(tw); quietN++; readAloud(tw);
+}
 function era(_t: number) { const T = sim.T, el = $('era'); if (!bot && !stepBot) seaOwed = T.key; el.innerHTML = `<small>${T.ma} million years ago · ${T.where}</small><h2>${T.title}</h2><p>${T.line}</p>${sim.tier || sim.sites[0] ? `<span>${T.twist}</span>` : ''}`; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); el.onanimationend = () => el.classList.remove('go'); /* round 66: one message at a time in the band: the sea's title takes the last sea's banner away */ $('banner').classList.remove('go'); }
 /** Round 66 (the critic: "your messages all land in the middle of the screen, right on top of my animal, and they stack"): a banner and a
  *  sea's title share one band above the animal (style.css #banner, #era), and a new one takes the one before it away. */
@@ -1398,7 +1413,7 @@ function advance(dt: number) {
   const fight = fighting();
   if (mode === 'play' && deepOwed && sim.deadT <= 0 && !fight && !moment && !sim.run?.draft && !sim.fork) { deepOwed = false; toDeep('first'); return; } if (mode === 'edit') { editor.draw(dt); return; }
   if (mode === 'start') parade(dt); if (mode === 'cellstart') cellParade(dt); if (mode === 'card') drawCard(dt); if (moment) drawMoment(dt); else if (mode === 'play' && moments.length && !$('era').classList.contains('go') /* round 136 (arriving in the Burgess Shale, its title and line faded under two trophy cards): no card while a sea introduces itself; was only the sea's own card */ && !sim.terror && sim.deadT <= 0 && !sim.run?.draft && !sim.fork && !sim.dusk /* round 150: no card over the dying sea; it waits for the shore */ && cardT <= 0 && performance.now() >= momentHold && !fight) openMoment(moments.shift()!); if (mode === 'play' && !moment && !sim.terror && cardT > 0 && !fight && (cardT -= dt) <= 0 && queue.length && sim.deadT <= 0) openCard(queue.shift()!, 'play');
-  if (seaOwed && mode === 'play' && !bot) { au.say('sea_' + seaOwed); seaOwed = ''; }
+  if (seaOwed && mode === 'play' && !bot) { au.say('sea_' + seaOwed); seaOwed = ''; } quietSea(dt);
   if (mode === 'play' && !bot && boutWait) { const a = boutWait; boutWait = null; seaArriveScreen(a); } /* round 168 */ else if (mode === 'play' && !bot && sim.run?.arrive !== undefined && sim.run.map && !sim.fork && sim.crossT <= 0) seaArriveScreen() /* round 152: a stop's card, once its sea is in front of you */; else if (mode === 'play' && !bot && sim.run?.draft) drafting(); else if (mode === 'play' && !bot && sim.fork && sim.crossT <= 0 && !sim.evs.some((e) => e.k === 'fork')) choose(); /* the fork event plays the crossing first */
   const live = (mode === 'play' && !moment) || (!!bot && (mode === 'title' || mode === 'start'));
   if (live) { sim.half = scene.cv.width / 2 / scene.z; sim.halfV = scene.cv.height / 2 / scene.z; slowT = Math.max(0, slowT - dt); acc += dt * speed * (slowT > 0 ? 0.35 : 1); const st = 1 / 60; let n = 0; while (acc >= st && n++ < 8 * speed) { acc -= st; sim.step(st, bot ? bot.input(sim) : pilot ? (sim.time - pilotAsk > 1 && (pilotAsk = sim.time, pilot.wants(sim) && !sim.mate && !sim.fork && sim.call()), pilot.input(sim)) : input()); const es = sim.evs; sim.evs = []; for (const e of es) happen(e); if ((mode as Mode) === 'edit') return; } }
