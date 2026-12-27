@@ -22,6 +22,7 @@ test('cards wait for a shot to end', () => {
 
 test('the camera moves are big enough to see, the painted sea moving with them', () => {
   assert.ok(draw.includes('const h = H * 1.5 * clamp(this.camK, 0.72, 1.7)'), 'the backdrop scales with the shot');
+  assert.ok(draw.includes('this.camK < 1 ? min(0.8, (1 - this.camK) * 1.6) : 0'), 'a pull-back lifts the dark beyond sight, or the wide shot is a ring of black');
   const film = (k: string) => Number(new RegExp(`scene\\.film\\('${k}', [^,]+, ([\\d.]+)`).exec(main)?.[1]);
   assert.ok(film('sea') <= 0.5, `the new sea pulls back to ${film('sea')}`); assert.ok(film('giant') <= 0.65, `a giant comes: ${film('giant')}`); assert.ok(film('fall') >= 1.6, `a giant falls: ${film('fall')}`);
   for (const k of ['sea', 'giant', 'fall']) { const b = Number(new RegExp(`scene\\.film\\('${k}'[^)]*bars: ([\\d.]+)`).exec(main)?.[1]); assert.ok(b >= 0.1 && b <= 0.12, `${k} bars ${b}`); }

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 172: the four turning points as film shots, before and after</title>
+<style>
+body { background: #0b1418; color: #e9e2cf; font: 15px/1.45 Georgia, serif; margin: 24px; max-width: 1340px; }
+h1 { font-size: 22px; } h2 { font-size: 18px; margin: 30px 0 6px; border-top: 1px solid #2a3a40; padding-top: 16px; }
+.row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+figure { margin: 0; width: 420px; } figure img, figure video { width: 420px; display: block; border: 1px solid #33464d; }
+figcaption { font-size: 13px; color: #b9b19c; margin-top: 4px; } b.tag { color: #ffd86a; font-weight: normal; } b.old { color: #9fb7c0; font-weight: normal; }
+p.note { color: #b9b19c; font-size: 14px; max-width: 1100px; } code { color: #d8cfb6; }
+</style></head><body>
+<h1>Round 172: the four turning points as film shots</h1>
+<p class="note"><b class="old">Before</b> is commit <code>a5b04305</code>, the baseline the stand-in named. <b class="tag">After</b> is commit <code>45afa239</code>. Every picture was taken by the repo tool <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\moments.cjs</code>, the same way in both builds: headless Chromium, muted, desktop at 960×540 and phone at 844×390.<br>
+<b>What changed:</b> through each turning point the interface steps out. Gone during the shot are the lives and health box, the DNA panel, the "Eaten" bar, the hints, the cards at the side, the genes list, the floating "+20 eaten" words, the "not food for you" labels, and the arrows and rings. One line of text stays: the narrator's caption in the cell, or the giant's name in the sea. Letterbox bars take 11% of the height (10% in the cell), and nothing is drawn over them. The camera moves are big: the painted sea now scales with the camera, so a pull-back shows more water. The giant's species card waits until its fall has been shown. Only AI readers have looked at these; no person has judged them.</p>
+
+<h2>1. The colony of 5 (the cell's climax)</h2>
+<p class="note">The real colony moment in both builds: a new cell run whose first moment is let finish, then four divisions made and the fifth cell joined, through the call the division screen makes. "A colony of 5" opens it, and the shot is 1.6 s in. Before: the title, bar, genes list, lives and help line stay up, with the caption across the top. After: the camera pushes in until the cell's radius fills 22% of the height (the baseline 15% was no closer than the usual camera), behind bars, with the caption as the one line of text.</p>
+<div class="row">
+<figure><img src="base-colony.jpg"><figcaption><b class="old">Before</b> a5b04305, 1.6 s into the colony</figcaption></figure>
+<figure><img src="now-colony.jpg"><figcaption><b class="tag">After</b> 1.6 s into the colony</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Phone</b>, the same moment:</p>
+<div class="row">
+<figure><img src="base-colony-phone.jpg"><figcaption><b class="old">Before</b> phone</figcaption></figure>
+<figure><img src="now-colony-phone.jpg"><figcaption><b class="tag">After</b> phone</figcaption></figure>
+</div>
+
+<h2>2. The step into a new sea, and its title</h2>
+<p class="note">Both builds play the first sea to full growth and answer each screen until the Substrate War is in play. Before: the title lands over play straight away, with every panel up. After: the sea holds still for 2.6 s while the camera pulls back to half its zoom. The painted backdrop goes with it, and the dark beyond the animal's sight lifts as a film crew would light the water, so you see the whole sea. On the first try the wide shot was a ring of black; the dark lifting is what fixed it. Then the title comes up and the panels return.</p>
+<div class="row">
+<figure><img src="base-sea.jpg"><figcaption><b class="old">Before</b> 1.2 s into the new sea</figcaption></figure>
+<figure><img src="now-sea.jpg"><figcaption><b class="tag">After</b> 1.2 s in: the held wide shot</figcaption></figure>
+</div>
+<div class="row">
+<figure><img src="base-sea-title.jpg"><figcaption><b class="old">Before</b> the title (0.8 s after it shows)</figcaption></figure>
+<figure><img src="now-sea-title.jpg"><figcaption><b class="tag">After</b> the title, after the held shot</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Phone</b>, the same moment:</p>
+<div class="row">
+<figure><img src="base-sea-phone.jpg"><figcaption><b class="old">Before</b> phone, 1.2 s in</figcaption></figure>
+<figure><img src="now-sea-phone.jpg"><figcaption><b class="tag">After</b> phone, 1.2 s in: held wide</figcaption></figure>
+</div>
+<p class="note">Left as it is, as asked: on a phone the sea's hint after the title still reads "Your body follows the mouse. Click to dash."</p>
+
+<h2>3. A giant arrives</h2>
+<p class="note">The baseline has no giant fight, so there is no before. The run is set in Chengjiang on Gentle, and the fight is begun with <code>sim.boutStart()</code>. The camera pulls back to 0.6 and moves halfway toward the giant behind bars for 5 s, while you keep control. The giant's name is the one line of text. Clip: <code>now-giant-10s.mp4</code>.</p>
+<div class="row">
+<figure><img src="now-giant.jpg"><figcaption><b class="tag">After</b> the middle of the shot (2.5 s of 5)</figcaption></figure>
+<figure><img src="now-giant-mid.jpg"><figcaption><b class="tag">After</b> the clip's middle frame (5 s)</figcaption></figure>
+<figure><video src="now-giant-10s.mp4" controls muted></video><figcaption>now-giant-10s.mp4, 10 s</figcaption></figure>
+</div>
+
+<h2>4. A giant dies</h2>
+<p class="note">There is no before for this one either. The last hit is dealt by hand. It plays at a third of the speed for 1.5 s while the camera pushes in to 1.75 on the giant behind bars. Its species card and its reward wait until the shot ends; in round 171 the card opened over its own fall. Clip: <code>now-fall-10s.mp4</code>, from a second before the hit.</p>
+<div class="row">
+<figure><img src="now-fall.jpg"><figcaption><b class="tag">After</b> the middle of the shot</figcaption></figure>
+<figure><img src="now-fall-mid.jpg"><figcaption><b class="tag">After</b> the clip's middle frame (5 s)</figcaption></figure>
+<figure><video src="now-fall-10s.mp4" controls muted></video><figcaption>now-fall-10s.mp4, 10 s</figcaption></figure>
+</div>
+</body></html>
