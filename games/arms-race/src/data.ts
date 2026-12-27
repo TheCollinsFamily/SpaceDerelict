@@ -22,13 +22,18 @@ export type PartKey = 'lure' | 'shovel' | 'web' | 'pore' | 'hooks' | 'rasp' | 'g
   | 'cilia' | 'flagellum' | 'bristle' | 'leg' | 'ribbon' | 'flaps' | 'tail' | 'siphon' | 'paddle' | 'chamber'
   | 'slime' | 'spine' | 'plate' | 'pigment' | 'venom' | 'shock' | 'enroll' | 'helmet' | 'ink'
   | 'gut' | 'gill' | 'heart' | 'pouch' | 'muscle' | 'adrenal' | 'valve' | 'nose' | 'maw' | 'greatarm' | 'lenses' | 'sieve' | 'fluke'
-  | 'ram' | 'club' | 'lash' | 'dart' | 'quills' | 'smash' | 'popper' | 'blade' | 'spray' | 'leech' | 'boom' | 'mine' | 'guard' | 'arc' | 'limb';
+  | 'ram' | 'club' | 'lash' | 'dart' | 'quills' | 'smash' | 'popper' | 'blade' | 'spray' | 'leech' | 'boom' | 'mine' | 'guard' | 'arc' | 'limb'
+  /* round 156 (the stand-in: "at least 3 new parts per game, each with its own silhouette and its own action in play. Speculative biology is fine") */ | 'crest' | 'sail' | 'spinneret';
 export type Group = 'Mouths' | 'Weapons' | 'Senses' | 'Movement' | 'Defense' | 'Organs';
 export const GROUPS: Group[] = ['Mouths', 'Weapons', 'Senses', 'Movement', 'Defense', 'Organs'];
 /** bite: damage, seconds between bites and reach of a mouth that can bite. where: what the player is told about placing it. */
 export interface Part { key: PartKey; name: string; group: Group; cost: number; does: string; where: string; science: string; plant?: boolean; meat?: boolean; bite?: [number, number, number]; belly?: boolean; sides?: boolean; maybe?: boolean; /** Earned only by beating this terror. */ trophy?: 'pass' | 'maw' | 'arms' | 'stare' | 'chase' }
 const p = (key: PartKey, group: Group, name: string, cost: number, does: string, where: string, science: string, o: Partial<Part> = {}): Part => ({ key, group, name, cost, does, where, science, ...o });
 export const PARTS: Part[] = [
+  /* round 156: three speculative parts, drawn in code (draw.ts), each seen doing its job in play (war.ts) */
+  p('crest', 'Defense', 'Threat crest', 25, 'A fan of red-tipped rays on the head that flares at a hunter closing in: it balks and stops for a moment. Every few seconds.', 'On the head.', 'Speculative. Many living animals flash a sudden display at a hunter, and the startle buys them a moment. No Cambrian crest is known.'),
+  p('sail', 'Movement', 'Dorsal sail', 25, 'A tall ribbed sail along the back: faster in a straight line, slower to turn.', 'Along the back.', 'Speculative. Sails like this grew on reptiles and fish hundreds of millions of years later; nothing in the Cambrian is known to have had one.'),
+  p('spinneret', 'Weapons', 'Silk gland', 25, 'Spins a sticky thread behind you as you swim. Whatever swims through it is slowed and caught for a moment.', 'Best near the tail.', 'Speculative. Spiders and caddisfly larvae spin silk; a sea animal that laid threads behind it is a guess.'),
   p('pore', 'Mouths', 'Mouth pore', 5, 'Swallows algae, plankton and scraps of meat. Cannot bite.', 'Works anywhere, best at the front.', 'The first mouths were a hole. Saccorhytus, half a billion years old, was little else.', { plant: true, meat: true }),
   p('hooks', 'Mouths', 'Grasping hooks', 15, 'Quick bites. Weak against shells unless you strike from behind.', 'Works anywhere, best at the front.', 'The oldest weapons in the record. Living arrow worms still snap shut on their prey with the same curved needles.', { meat: true, bite: [1.5, 0.45, 20] }),
   p('rasp', 'Mouths', 'Radula', 15, 'Grazes algae, and strips microbial mat twice as fast as any other mouth.', 'Works anywhere, best low at the front.', 'A ribbon of teeth that files food off rock. Snails still use one. Odontogriphus carried an early version.', { plant: true }),
@@ -170,7 +175,7 @@ export const BEASTS: Beast[] = [
   b('haikouichthys', 'Haikouichthys', 2.5, 518, CJ, 'swim', '', RED, ['tail', 'gill', 'heart', 'lure'], 'A fish the length of a paperclip, with a skull of cartilage, gills and eyes. Close to your direct line.'),
   b('myllokunmingia', 'Myllokunmingia', 2.8, 518, CJ, 'swim', '', RED, ['tail', 'gill'], 'The other candidate for oldest fish. No jaws, no bones, no teeth.'),
   b('vetulicola', 'Vetulicola', 9, 518, CJ, 'swim', '', PALE, ['tail', 'gill'], 'A box with a mouth at one end and a tail at the other. Possibly our cousin, probably embarrassed.'),
-  b('yunnanozoon', 'Yunnanozoon', 4, 518, CJ, 'swim', '', RED, ['gill', 'ribbon'], 'Has been called a chordate, a worm and an early vertebrate. Its gill bars are the argument.'),
+  b('yunnanozoon', 'Yunnanozoon', 4, 518, CJ, 'swim', '', RED, ['gill', 'ribbon', 'sail'], 'Has been called a chordate, a worm and an early vertebrate. Its gill bars are the argument.'),
   b('fuxianhuia', 'Fuxianhuia', 10, 518, CJ, 'crawl', 'A', BLUE, ['heart', 'gill', 'feeler'], 'So well preserved that its brain and blood vessels have been mapped, and disputed.'),
   b('microdictyon', 'Microdictyon', 7, 518, CJ, 'crawl', 'S', BLUE, ['leg', 'spine'], 'For years only its net-like plates were known. They turned out to be shoulder pads on a legged worm.'),
   b('eoredlichia', 'Eoredlichia', 8, 518, CJ, 'crawl', 'AS', BLUE, ['eye', 'feeler', 'plate'], 'A common early trilobite, sometimes fossilised with its antennae and gut in place.'),
@@ -183,7 +188,7 @@ export const BEASTS: Beast[] = [
   b('halkieria', 'Halkieria', 6, 518, SP, 'crawl', 'AS', BLUE, ['plate', 'slime'], 'A slug in chain mail: about two thousand sclerites, with a clam-like shell at each end.'),
   b('kerygmachela', 'Kerygmachela', 17, 518, SP, 'swim', 'H', BLUE, ['grasp', 'flaps', 'gill'], 'Part velvet worm, part Anomalocaris. Its preserved brain is a single lobe.'),
   b('pambdelurion', 'Pambdelurion', 50, 518, SP, 'swim', 'H', BLUE, ['cone', 'flaps', 'leg'], 'Half a metre of flaps and bristled arms over a ring mouth. The gentle end of the giant lobopodians.'),
-  b('tamisiocaris', 'Tamisiocaris', 70, 518, SP, 'swim', '', BLUE, ['comb', 'flaps'], 'A whale before whales: a giant descended from hunters that went over to eating plankton.'),
+  b('tamisiocaris', 'Tamisiocaris', 70, 518, SP, 'swim', '', BLUE, ['comb', 'flaps', 'sail'], 'A whale before whales: a giant descended from hunters that went over to eating plankton.'),
   b('timorebestia', 'Timorebestia', 30, 518, SP, 'swim', 'H', PALE, ['hooks', 'ribbon', 'lateral'], '"Terror beast." An arrow worm the length of your forearm, with swimming arthropods still in its gut.'),
   b('kiisortoqia', 'Kiisortoqia', 5, 518, SP, 'swim', 'HA', BLUE, ['grasp', 'gill', 'paddle'], 'An arthropod that turned its antennae into weapons.'),
   b('redlichia', 'Redlichia rex', 30, 514, EB, 'crawl', 'HAS', BLUE, ['gnath', 'spine', 'plate'], 'A trilobite that ate trilobites. The dung around it is full of crushed shell.'),
@@ -222,14 +227,14 @@ export const BEASTS: Beast[] = [
   b('metaspriggina', 'Metaspriggina', 6, 506, MC, 'swim', '', RED, ['lens', 'tail', 'lateral'], 'An early fish whose first gill bar is thicker than the rest. Give it a hundred million years and it is a jaw.'),
   b('yawunik', 'Yawunik', 13, 506, MC, 'swim', 'HA', BLUE, ['grasp', 'feeler'], 'Its front claws carried teeth and whips at once, for catching and for feeling.'),
   b('stanleycaris', 'Stanleycaris', 8, 506, 'Stanley Glacier, Canada', 'swim', 'H', BLUE, ['eye', 'grasp', 'flaps'], 'A radiodont with a third, large eye in the middle of its face.'),
-  b('kootenayscolex', 'Kootenayscolex', 2.5, 506, MC, 'crawl', '', RED, ['bristle', 'feeler', 'spot'], 'A bristle worm, kin to the earthworm, with a pair of feelers on its head.'),
+  b('kootenayscolex', 'Kootenayscolex', 2.5, 506, MC, 'crawl', '', RED, ['bristle', 'feeler', 'spot', 'spinneret'], 'A bristle worm, kin to the earthworm, with a pair of feelers on its head.'),
   b('mollisonia', 'Mollisonia', 3, 506, MC, 'crawl', 'A', BLUE, ['gill', 'pincer', 'eye'], 'Tiny pincers in front of its mouth: the first hint of spiders and scorpions.'),
   b('elrathia', 'Elrathia', 3.5, 505, 'Utah', 'crawl', 'A', BLUE, ['plate', 'enroll'], 'The trilobite in every museum shop. It lived in water with almost no oxygen in it.'),
   b('agnostus', 'Agnostus', 0.8, 500, 'Sweden', 'drift', 'A', BLUE, ['enroll', 'hairs'], 'An odd little trilobite: blind, with only two body segments, and able to fold shut like a locket. A few researchers doubt it was a true trilobite at all.'),
   b('plectronoceras', 'Plectronoceras', 1.8, 490, 'North China', 'crawl', 'A', BLUE, ['siphon', 'chamber', 'tentacle'], 'The first undisputed cephalopod. One thumbnail shell, and behind it every squid there will ever be.'),
   b('skara', 'Skara', 0.1, 497, 'Sweden', 'swim', '', BLUE, ['comb', 'hairs'], 'A crustacean the size of a grain of sand, preserved in three dimensions down to the hairs.'),
   b('mosineia', 'Mosineia', 9, 500, 'Wisconsin', 'crawl', 'A', BLUE, ['gill', 'plate'], 'Lived on a tidal flat. It or its close kin made the oldest footprints on land we know of, a puzzle for 150 years.'),
-  b('cambropachycope', 'Cambropachycope', 0.15, 497, 'Sweden', 'swim', '', BLUE, ['eye', 'hairs'], 'One and a half millimetres long and mostly a single compound eye.'),
+  b('cambropachycope', 'Cambropachycope', 0.15, 497, 'Sweden', 'swim', '', BLUE, ['eye', 'hairs', 'crest'], 'One and a half millimetres long and mostly a single compound eye.'),
   b('conodont', 'Conodont', 4, 495, 'Worldwide', 'swim', 'H', RED, ['lens', 'tail', 'shears'], 'For 130 years only its teeth were known. They were the first things in our family line that could bite.'),
   b('aglaspis', 'Aglaspis', 8, 495, 'Wisconsin', 'crawl', 'AS', BLUE, ['spine', 'plate'], 'A horseshoe-crab lookalike with a shell of phosphate, the same mineral as your bones.'),
   // ── Added for this game ──
@@ -257,7 +262,7 @@ export const BEASTS: Beast[] = [
   b('lyrarapax', 'Lyrarapax', 8, 518, CJ, 'swim', 'H', BLUE, ['grasp', 'flaps', 'eye'], 'Its brain is preserved, and it is laid out much like that of a living velvet worm.'),
   b('retifacies', 'Retifacies', 12, 518, CJ, 'crawl', 'A', BLUE, ['plate', 'feeler', 'stalk'], 'Named for the net pattern stamped all over its shield. A flat, quiet thing the size of a hand.'),
   b('cindarella', 'Cindarella', 10, 518, CJ, 'crawl', '', BLUE, ['stalk', 'gut', 'gill'], 'A soft cousin of the trilobites with more than 2,000 lenses in each stalked eye. Enough to live by daylight in clear water.'),
-  b('cricocosmia', 'Cricocosmia', 5, 518, CJ, 'crawl', '', VIOLET, ['probo', 'plate'], 'Two rows of studs down its sides and a burrow with neighbors on every side. It ate mud.'),
+  b('cricocosmia', 'Cricocosmia', 5, 518, CJ, 'crawl', '', VIOLET, ['probo', 'plate', 'spinneret'], 'Two rows of studs down its sides and a burrow with neighbors on every side. It ate mud.'),
   b('kunmingella', 'Kunmingella', 0.5, 518, CJ, 'swim', '', BLUE, ['pouch', 'mandible'], 'A double shell the size of a lentil. Some specimens still carry their eggs on their back legs, 518 million years overdue.'),
   b('yohoia', 'Yohoia', 2.3, 508, BS, 'swim', '', BLUE, ['grasp', 'eye', 'gill', 'limb'], 'An elbowed arm ending in four spines, folded under its head like a mantis shrimp\'s. It may have struck the same way.'),
   b('buenellus', 'Buenellus', 5, 518, SP, 'crawl', 'A', BLUE, ['plate', 'eye'], 'The trilobite of Sirius Passet, in a place crowded with things that were not trilobites.'),
@@ -306,7 +311,7 @@ export const BEASTS: Beast[] = [
   b('youti', 'Youti', 0.3, 520, 'Yunnan, China', 'crawl', '', BLUE, ['leg', 'gut'], 'A larva no bigger than a poppy seed, with its brain, gut and blood vessels still inside. It was scanned, not opened.'),
   b('facivermis', 'Facivermis', 5, 518, CJ, 'fixed', 'S', BLUE, ['comb', 'spine'], 'A legged worm that moved into a tube and gave up its back legs. One of the first animals known to have become simpler.'),
   b('cotyledion', 'Cotyledion', 4, 518, CJ, 'fixed', 'A', PALE, ['plate', 'cilia'], 'A goblet covered in little scales. Better fossils showed a U-shaped gut, and moved it from the sponges and corals to the goblet worms.'),
-  b('bushizheia', 'Bushizheia', 5, 518, CJ, 'crawl', 'A', BLUE, ['stalk', 'grasp', 'plate'], 'Two front limbs a third as long as its body, with at least a dozen joints each. They look borrowed from something bigger.'),
+  b('bushizheia', 'Bushizheia', 5, 518, CJ, 'crawl', 'A', BLUE, ['stalk', 'grasp', 'plate', 'crest'], 'Two front limbs a third as long as its body, with at least a dozen joints each. They look borrowed from something bigger.'),
   b('guangweicaris', 'Guangweicaris', 4, 514, 'Guanshan, China', 'crawl', 'A', BLUE, ['stalk', 'plate', 'gill'], 'Wide in the middle and narrow behind. A late cousin of Fuxianhuia, from a shelf where storms kept burying everyone.'),
   b('guanshancaris', 'Guanshancaris', 30, 514, 'Guanshan, China', 'swim', 'H', BLUE, ['grasp', 'cone', 'flaps'], 'Its arms lie beside broken trilobites and bitten lamp shells. That is not proof, but it is a poor alibi.'),
   b('shaihuludia', 'Shaihuludia', 7.5, 507, 'Spence Shale, Utah', 'crawl', 'S', RED, ['bristle', 'spine', 'feeler'], 'Its bristles are fused into blades. One fossil is known, and it was named for the sandworms of Dune and for throwing stars.'),
@@ -473,7 +478,7 @@ export const ANSWER = Object.fromEntries(ANSWERS.map((a) => [a.key, a])) as Reco
 export const SPREAD = [0, 0.35, 0.6, 0.85];
 
 // ── Parts that work together ─────────────────────────────────────────────────
-export type KitKey = 'sniper' | 'juggler' | 'thunder' | 'bully' | 'field' | 'riot' | 'trail' | 'lantern' | 'ghost' | 'grapple' | 'fortress' | 'ambush' | 'coat' | 'ram' | 'mill' | 'sweep' | 'wire' | 'larder' | 'nerve' | 'low' | 'drive' | 'wound' | 'bell' | 'picture' | 'cradle' | 'compost' | 'lance';
+export type KitKey = 'beacon' | 'drink' | 'crown' | 'snare' | 'sniper' | 'juggler' | 'thunder' | 'bully' | 'field' | 'riot' | 'trail' | 'lantern' | 'ghost' | 'grapple' | 'fortress' | 'ambush' | 'coat' | 'ram' | 'mill' | 'sweep' | 'wire' | 'larder' | 'nerve' | 'low' | 'drive' | 'wound' | 'bell' | 'picture' | 'cradle' | 'compost' | 'lance';
 /** need: one part out of each group. */
 export interface Kit { key: KitKey; name: string; need: PartKey[][]; does: string }
 /**
@@ -524,6 +529,11 @@ export const KITS: Kit[] = [
   { key: 'riot', name: 'Riot shield', need: [['boom', 'shock'], ['plate', 'valve', 'helmet']], does: 'Every bite you stop sends out a shock wave.' },
   { key: 'trail', name: 'On the scent', need: [['nose'], ['shears', 'blade', 'hooks', 'pincer']], does: 'While anything near you is bleeding, you swim 15% faster.' },
   { key: 'lance', name: 'Lance', need: [['helmet'], ['spine']], does: 'In a dash your spines do half as much again.' },
+  /* round 156 (the stand-in: "some pairs work together (lantern + eyespot, hooks + sucker)") */
+  { key: 'beacon', name: 'Lantern eye', need: [['glow'], ['spot', 'eye', 'lens', 'lenses']], does: 'Your eyes see by your own light: a third farther.' },
+  { key: 'drink', name: 'Hook and drink', need: [['hooks', 'grasp', 'pincer'], ['leech']], does: 'Your sucker holds twice as long and drinks twice as much.' },
+  { key: 'crown', name: 'Stinging crown', need: [['guard'], ['crest']], does: 'Your polyps\' stings stun what they hit.' },
+  { key: 'snare', name: 'Silk snare', need: [['spinneret'], ['hooks', 'grasp', 'pincer', 'mandible', 'shears']], does: 'Your bites do half as much again to anything caught in your thread.' },
 ];
 export const kitsOf = (parts: Placed[]) => new Set(KITS.filter((k) => k.need.every((g) => parts.some((p) => g.includes(p.k)))).map((k) => k.key));
 

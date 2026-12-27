@@ -19,6 +19,9 @@ export const CARD: Partial<Record<DeepPart, { gain: string; cost: string }>> = {
   gas: { gain: 'A tenth faster; ride the current.', cost: 'The current throws you about.' },
   symb: { gain: 'Fed by the light, all the time.', cost: 'Meals count 15% less; nothing in the dark.' },
   glow: { gain: 'Flash a biter off; see in the dark; win a mate sooner.', cost: 'The Didinium sees you from farther off.' },
+  /* round 156 */ jet: { gain: 'Your dash jets half again as far.', cost: 'Each jet costs more breath.' },
+  zap: { gain: 'Stun what bites you, then recharge.', cost: 'Its bite still lands.' },
+  lure: { gain: 'Food drifts to you from far off.', cost: 'Hunters smell you from farther off.' },
   heat: { gain: 'Seeps feed you fast and never burn.', cost: '8% slower in cool water.' },
 };
 /** An upgrade's card: its own line, and the price of taking a better level rather than a new part. */

@@ -25,6 +25,10 @@ const W = {
   gas: 'Its body is packed with dozens of pale-blue glinting hollow spindle-shaped gas bubbles stacked like a honeycomb, buoyant, floating upward.',
   symb: 'Its body is full of many bright green round algae cells living inside it, glowing green in a shaft of sunlight shining down on it.',
   glow: 'It is bursting with cold blue-green bioluminescent light from sparks under its skin, a bright halo lighting the dark water around it.',
+  /* round 156 */
+  jet: 'At its rear, one big clear swollen water bag with a narrow nozzle, squirting a powerful jet of water backward in a bright plume of bubbles, the cell shooting forward.',
+  zap: 'Its whole outline crackles with bright golden electric charge, and one jagged lightning arc leaps from its skin to a small predator cell beside it, which recoils stunned.',
+  lure: 'At its front, one amber glowing pore leaking a trail of golden sugar grains drifting ahead, and many tiny bacteria streaming in toward the sweet trail.',
   heat: 'It sits beside a glowing hot seep in the sea floor, its rim glowing ember-orange and full of glowing orange granules, shimmering heat around it.',
 };
 const only = (process.argv[process.argv.indexOf('--only') + 1] || '').split(',').filter((k) => W[k] && process.argv.includes('--only'));

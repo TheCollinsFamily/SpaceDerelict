@@ -602,3 +602,14 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - Camera: nearer by a quarter from the third sea; Settings > Camera (Auto, Far, Normal, Close; `set.cam`, `Scene.camSet`).
 - The body screen draws the first-sea animal as its painting, as play does.
 - Tests: `tests/acts155.test.ts`. Proof (spot check against a5b04305, and a 10 s clip): `notes/round-155/index.html`.
+
+## Round 156: building the body (slots), six new parts, glow only in action
+- One slot model for both games (`src/slots.ts`): the animal's head, back, belly, flanks and tail (`SEA_SLOTS`, `seaSlotsFor`, `seaCap`, `seaPlace`), the cell's front, rear, skin and inside (`CELL_SLOT`, `cellCap`, `cellFit`), and the screen pieces both use (`slotBar`, `slotPills`, `kitList`, `drawZones`).
+- The moult (`shedding()` in `main.ts`) is a build screen: the body large, a part grows on it the moment it is picked, lit places show where else it can go, pointing at one draws it there first; worn parts can be moved or taken off. One part a moult is free, each more costs its DNA (`Sim.takeBuild`). Bots still use `takeShed`.
+- The division's Parts tab keeps to the cell's places (also in `Deep.apply`, so bots and tests do too), rings them on the cell, and lists the pairs; one new gene a division is free, each more costs a building stuff (`GENE_COST`).
+- New pairs: `KITS` beacon, drink, crown, snare (`data.ts`, rules in `sim.ts`/`war.ts`); `CELL_KITS` charge, stroke, bait, garden (`deep.ts`).
+- New parts, drawn in code, each acting in play: threat crest (flares, the hunter balks), dorsal sail (faster straight, slower to turn), silk gland (a thread that catches and slows); cell: squirt vacuole (a jet dash), charged skin (stuns a biter), sweet lure (draws food, Didinia smell you farther).
+- Glow: a part's coloured ring only while it acts; the lantern part and its pool of light dimmer. Test-only: `armsrace.moult`, `build`, `genome`; `strange(..., {bare})` takes no first-sea mutation (the sting proof without dazzle).
+- The three new genes' division cards: lines in `src/partcards.ts`, paintings `public/art/pc_jet|zap|lure.webp` (free, ChatGPT route, `tools/art/partcards.cjs --only`).
+- Tests: `tests/slots156.test.ts` (10). The one full run: 312 of 313; the failure was those three cards missing (`finale148`), now made, and `finale148` passes alone (3 of 3).
+- Proof: `notes/round-156/index.html`.

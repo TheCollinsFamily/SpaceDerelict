@@ -119,6 +119,11 @@
   "from": "pattern",
   "spoken": "This costs DNA."
  },
+ "* costs * dna: you have *": {
+  "say": "* costs * DNA: you have *.",
+  "from": "pattern",
+  "spoken": "This one costs DNA."
+ },
  "* damage every * seconds*.*": {
   "say": "* damage every * seconds*.*",
   "from": "pattern",
@@ -153,6 +158,11 @@
   "say": "* From now on these can turn up in every game:",
   "from": "pattern",
   "spoken": "From now on, these can turn up in every game."
+ },
+ "* grows on your *": {
+  "say": "* grows on your *.",
+  "from": "pattern",
+  "spoken": "It grows on you."
  },
  "* hunted you one sea ago": {
   "say": "* hunted you one sea ago.",
@@ -193,6 +203,11 @@
   "say": "* million years ago.",
   "from": "pattern",
   "spoken": "Millions of years ago."
+ },
+ "* moved to your *": {
+  "say": "* moved to your *.",
+  "from": "pattern",
+  "spoken": "It's been moved."
  },
  "* nothing out of the way": {
   "say": "* Nothing out of the way.",
@@ -249,10 +264,30 @@
   "from": "pattern",
   "spoken": "The more parts you carry, the slower you go."
  },
+ "* picked up: * point at a lit place to move it there, or take it off with ✕ below": {
+  "say": "* picked up: * Point at a lit place to move it there, or take it off with ✕ below.",
+  "from": "pattern",
+  "spoken": "You've picked it up. Point at a lit place to move it there, or take it off with the cross below."
+ },
  "* rivals hatch with you": {
   "say": "* rivals hatch with you.",
   "from": "pattern",
   "spoken": "Rivals hatch with you."
+ },
+ "* taken back": {
+  "say": "* taken back.",
+  "from": "pattern",
+  "spoken": "You've taken it back."
+ },
+ "* taken off: its place is free": {
+  "say": "* taken off: its place is free.",
+  "from": "pattern",
+  "spoken": "It's off now, and its place is free."
+ },
+ "* the lit places are where else it can go": {
+  "say": "* The lit places are where else it can go.",
+  "from": "pattern",
+  "spoken": "The lit places are where else it can go."
  },
  "* to spend in the fossil record.*": {
   "say": "* to spend in the Fossil record.*",
@@ -369,10 +404,25 @@
   "from": "src",
   "spoken": ", smaller than you"
  },
+ ", the first new part is free": {
+  "say": ", the first new part is free",
+  "from": "src",
+  "spoken": ", the first new part is free"
+ },
+ ", this build costs *": {
+  "say": ", this build costs *",
+  "from": "pattern",
+  "spoken": "Here's what this build costs."
+ },
  ": * waves opens * for every run": {
   "say": ": * waves opens * for every run",
   "from": "pattern",
   "spoken": "Live through enough waves, and something opens for every run."
+ },
+ "a bag at your back that fills with water and squirts it out: your dash is a jet that goes half again as far": {
+  "say": "A bag at your back that fills with water and squirts it out: your dash is a jet that goes half again as far.",
+  "from": "src",
+  "spoken": "A bag at your back that fills with water and squirts it out: your dash is a jet that goes half again as far."
  },
  "a better part": {
   "say": "A BETTER PART",
@@ -399,6 +449,11 @@
   "from": "src",
   "spoken": "A bigger part covers more sockets, and does more with each of them than small ones would."
  },
+ "a bigger voltage across a bigger stretch of membrane: an electric eel stacks thousands of cells to reach six hundred volts": {
+  "say": "A bigger voltage across a bigger stretch of membrane: an electric eel stacks thousands of cells to reach six hundred volts.",
+  "from": "src",
+  "spoken": "A bigger voltage across a bigger stretch of membrane: an electric eel stacks thousands of cells to reach six hundred volts."
+ },
  "a bite cost the colony one cell": {
   "say": "A bite cost the colony one cell.",
   "from": "src",
@@ -418,6 +473,11 @@
   "say": "A bite tore a cell away, and she was brought back.",
   "from": "src",
   "spoken": "A bite tore a cell away, and she was brought back."
+ },
+ "a bitter edge": {
+  "say": "A bitter edge",
+  "from": "src",
+  "spoken": "A bitter edge"
  },
  "a bought place": {
   "say": "A bought place",
@@ -524,6 +584,11 @@
   "from": "src",
   "spoken": "A chalk plate takes the bite and breaks away."
  },
+ "a charged skin": {
+  "say": "A charged skin",
+  "from": "src",
+  "spoken": "A charged skin"
+ },
  "a cheat cell": {
   "say": "a cheat cell",
   "from": "src",
@@ -613,6 +678,11 @@
   "say": "A current is carrying you, and everything else in the water.",
   "from": "src",
   "spoken": "A current is carrying you, and everything else in the water."
+ },
+ "a dash that jets far": {
+  "say": "A dash that jets far",
+  "from": "src",
+  "spoken": "A dash that jets far"
  },
  "a daughter does not let go: one more cell in your colony, room for two more parts, and more life": {
   "say": "A daughter does not let go: one more cell in your colony, room for two more parts, and more life.",
@@ -743,6 +813,11 @@
   "say": "A jellyfish's capsule fires at over five million times gravity: one of the fastest movements in life.",
   "from": "src",
   "spoken": "A jellyfish's capsule fires at over five million times gravity: one of the fastest movements in life."
+ },
+ "a jet bag on a free-swimming cell like this one is a guess": {
+  "say": "A jet bag on a free-swimming cell like this one is a guess.",
+  "from": "src",
+  "spoken": "A jet bag on a free-swimming cell like this one is a guess."
  },
  "a light sensor beside the spot": {
   "say": "A light sensor beside the spot",
@@ -959,6 +1034,11 @@
   "from": "src",
   "spoken": "A question from Mudpuppy School."
  },
+ "a quick recharge": {
+  "say": "A quick recharge",
+  "from": "src",
+  "spoken": "A quick recharge"
+ },
  "a quiet corner": {
   "say": "A quiet corner",
   "from": "src",
@@ -1064,6 +1144,11 @@
   "from": "src",
   "spoken": "A skeleton that builds itself"
  },
+ "a skin that discharges into a biter is a guess, but electric fish do it with cells stacked in rows": {
+  "say": "A skin that discharges into a biter is a guess, but electric fish do it with cells stacked in rows.",
+  "from": "src",
+  "spoken": "A skin that discharges into a biter is a guess, but electric fish do it with cells stacked in rows."
+ },
  "a slug in chain mail with a shell at each end": {
   "say": "A slug in chain mail with a shell at each end.",
   "from": "walk",
@@ -1114,6 +1199,11 @@
   "from": "src",
   "spoken": "A spirochete"
  },
+ "a squirt vacuole": {
+  "say": "A squirt vacuole",
+  "from": "src",
+  "spoken": "A squirt vacuole"
+ },
  "a stack of flat membrane sacs, named after camillo golgi, who saw it in #": {
   "say": "A stack of flat membrane sacs, named after Camillo Golgi, who saw it in 1898.",
   "from": "src",
@@ -1138,6 +1228,21 @@
   "say": "A strand of RNA that copies RNA has been made in the lab, though none copies itself whole yet.",
   "from": "src",
   "spoken": "A strand of RNA that copies RNA has been made in the lab, though none copies itself whole yet."
+ },
+ "a stronger charge": {
+  "say": "A stronger charge",
+  "from": "src",
+  "spoken": "A stronger charge"
+ },
+ "a stronger squirt": {
+  "say": "A stronger squirt",
+  "from": "src",
+  "spoken": "A stronger squirt"
+ },
+ "a stronger trail draws bacteria from farther: they follow a gradient, and a steeper one reaches out more": {
+  "say": "A stronger trail draws bacteria from farther: they follow a gradient, and a steeper one reaches out more.",
+  "from": "src",
+  "spoken": "A stronger trail draws bacteria from farther: they follow a gradient, and a steeper one reaches out more."
  },
  "a suctorian or a vampire amoeba drains you a fifth less": {
   "say": "A suctorian or a vampire amoeba drains you a fifth less.",
@@ -1173,6 +1278,16 @@
   "say": "a swan cell",
   "from": "src",
   "spoken": "a swan cell"
+ },
+ "a sweet lure": {
+  "say": "A sweet lure",
+  "from": "src",
+  "spoken": "A sweet lure"
+ },
+ "a sweeter lure": {
+  "say": "A sweeter lure",
+  "from": "src",
+  "spoken": "A sweeter lure"
  },
  "a thicker skin: more life, and you win fights for fat against other bubbles": {
   "say": "A thicker skin: more life, and you win fights for fat against other bubbles.",
@@ -1689,10 +1804,25 @@
   "from": "src",
   "spoken": "Bacteria make bacteriocins, poisons for their own close relatives, the ones that want what they want."
  },
+ "bacteria swim up a trail of sugar, a habit called chemotaxis": {
+  "say": "Bacteria swim up a trail of sugar, a habit called chemotaxis.",
+  "from": "src",
+  "spoken": "Bacteria swim up a trail of sugar, a habit called chemotaxis."
+ },
  "bags of digesting juice bud off: lysosomes": {
   "say": "Bags of digesting juice bud off: lysosomes.",
   "from": "src",
   "spoken": "Bags of digesting juice bud off: lysosomes."
+ },
+ "bait and watch": {
+  "say": "Bait and watch",
+  "from": "src",
+  "spoken": "Bait and watch"
+ },
+ "bait food to you": {
+  "say": "Bait food to you",
+  "from": "src",
+  "spoken": "Bait food to you"
  },
  "beat like tiny oars, to swim and turn": {
   "say": "Beat like tiny oars, to swim and turn",
@@ -1939,10 +2069,20 @@
   "from": "src",
   "spoken": "Busy water"
  },
+ "but each squirt costs more breath": {
+  "say": "But each squirt costs more breath.",
+  "from": "src",
+  "spoken": "But each squirt costs more breath."
+ },
  "but some bacteria survive years outside the space station": {
   "say": "But some bacteria survive years outside the space station.",
   "from": "src",
   "spoken": "But some bacteria survive years outside the space station."
+ },
+ "but the hunters smell it too and find you from farther away": {
+  "say": "But the hunters smell it too and find you from farther away.",
+  "from": "src",
+  "spoken": "But the hunters smell it too and find you from farther away."
  },
  "but you glow: the didinium finds you from farther off": {
   "say": "But you glow: the Didinium finds you from farther off.",
@@ -2084,6 +2224,11 @@
   "from": "src",
   "spoken": "Cells to start as"
  },
+ "cells with two contractile vacuoles fire them in turn like this": {
+  "say": "Cells with two contractile vacuoles fire them in turn like this.",
+  "from": "src",
+  "spoken": "Cells with two contractile vacuoles fire them in turn like this."
+ },
  "centrioles are little bundles of tubes: they pull the copied genes apart when you divide, and every whip and cilium grows from one": {
   "say": "Centrioles are little bundles of tubes: they pull the copied genes apart when you divide, and every whip and cilium grows from one.",
   "from": "src",
@@ -2113,6 +2258,11 @@
   "say": "Chains of up to a hundred letters have formed this way in the lab.",
   "from": "src",
   "spoken": "Chains of up to a hundred letters have formed this way in the lab."
+ },
+ "charged wall": {
+  "say": "Charged wall",
+  "from": "src",
+  "spoken": "Charged wall"
  },
  "chloroplasts catch sunlight and turn it into food": {
   "say": "Chloroplasts catch sunlight and turn it into food.",
@@ -2799,6 +2949,11 @@
   "from": "src",
   "spoken": "Every cell is open."
  },
+ "every cell keeps a voltage across its membrane, and purple bacteria pump protons to make theirs": {
+  "say": "Every cell keeps a voltage across its membrane, and purple bacteria pump protons to make theirs.",
+  "from": "src",
+  "spoken": "Every cell keeps a voltage across its membrane, and purple bacteria pump protons to make theirs."
+ },
  "every cell makes chaperones, heat-shock proteins that refold proteins the heat has unfolded": {
   "say": "Every cell makes chaperones, heat-shock proteins that refold proteins the heat has unfolded.",
   "from": "src",
@@ -3143,6 +3298,11 @@
   "say": "Follow the warm light.",
   "from": "src",
   "spoken": "Follow the warm light."
+ },
+ "food comes from farther still": {
+  "say": "Food comes from farther still.",
+  "from": "src",
+  "spoken": "Food comes from farther still."
  },
  "food counts for more still": {
   "say": "Food counts for more still.",
@@ -3684,6 +3844,11 @@
   "from": "src",
   "spoken": ""
  },
+ "hunters smell you no farther than before": {
+  "say": "Hunters smell you no farther than before.",
+  "from": "src",
+  "spoken": "Hunters smell you no farther than before."
+ },
  "hunting ground": {
   "say": "Hunting ground",
   "from": "src",
@@ -3943,6 +4108,11 @@
   "say": "It comes up where the sand trembles.",
   "from": "src",
   "spoken": "It comes up where the sand trembles."
+ },
+ "it does not fit there": {
+  "say": "it does not fit there.",
+  "from": "src",
+  "spoken": "it does not fit there."
  },
  "it draws the water into its mouth, and everything in the water with it": {
   "say": "It draws the water into its mouth, and everything in the water with it.",
@@ -4399,6 +4569,11 @@
   "from": "src",
   "spoken": "Its tentacles are hollow, tipped with knobs that stick, and through them it sucks its prey dry."
  },
+ "jet stroke": {
+  "say": "Jet stroke",
+  "from": "src",
+  "spoken": "Jet stroke"
+ },
  "join it": {
   "say": "Join it!",
   "from": "src",
@@ -4453,6 +4628,11 @@
   "say": "Keep the cell safe from hard bites",
   "from": "src",
   "spoken": "Keep the cell safe from hard bites"
+ },
+ "keep this body": {
+  "say": "Keep this body",
+  "from": "src",
+  "spoken": "Keep this body"
  },
  "kill one, and eat what it drops": {
   "say": "Kill one, and eat what it drops.",
@@ -4563,6 +4743,11 @@
   "say": "Like you, some trilobites survived attacks.",
   "from": "src",
   "spoken": "Like you, some trilobites survived attacks."
+ },
+ "lit garden": {
+  "say": "Lit garden",
+  "from": "src",
+  "spoken": "Lit garden"
  },
  "little stones from the sea floor": {
   "say": "Little stones from the sea floor",
@@ -4984,6 +5169,11 @@
   "from": "src",
   "spoken": "No animal you can kill carries it."
  },
+ "no change in speed, turning, sight, bite or health": {
+  "say": "No change in speed, turning, sight, bite or health.",
+  "from": "src",
+  "spoken": "No change in speed, turning, sight, bite or health."
+ },
  "no crown this time": {
   "say": "No crown this time.",
   "from": "src",
@@ -5148,6 +5338,21 @@
   "say": "None: it is the Stentor’s prize.",
   "from": "src",
   "spoken": "None: it is the Stentor’s prize."
+ },
+ "not enough building stuff": {
+  "say": "Not enough building stuff.",
+  "from": "src",
+  "spoken": "Not enough building stuff."
+ },
+ "not enough dna for *": {
+  "say": "Not enough DNA for *.",
+  "from": "pattern",
+  "spoken": "Not enough DNA for that."
+ },
+ "not enough dna": {
+  "say": "Not enough DNA",
+  "from": "src",
+  "spoken": "Not enough DNA"
  },
  "not found yet": {
   "say": "Not found yet",
@@ -5739,6 +5944,11 @@
   "from": "src",
   "spoken": "Pump out water so it does not burst"
  },
+ "pumps that work faster put the charge back faster: the proton pumps of purple bacteria are driven by light, and turn over in thousandths of a second": {
+  "say": "Pumps that work faster put the charge back faster: the proton pumps of purple bacteria are driven by light, and turn over in thousandths of a second.",
+  "from": "src",
+  "spoken": "Pumps that work faster put the charge back faster: the proton pumps of purple bacteria are driven by light, and turn over in thousandths of a second."
+ },
  "purple bacteria carry them, thick at a warm seep": {
   "say": "Purple bacteria carry them, thick at a warm seep.",
   "from": "src",
@@ -6139,6 +6349,16 @@
   "from": "src",
   "spoken": "Some bacteria run that wheel backwards, building food out of carbon dioxide."
  },
+ "some baits carry a bitter or poisonous note that puts off the eaters you do not want, while the ones you want still come": {
+  "say": "Some baits carry a bitter or poisonous note that puts off the eaters you do not want, while the ones you want still come.",
+  "from": "src",
+  "spoken": "Some baits carry a bitter or poisonous note that puts off the eaters you do not want, while the ones you want still come."
+ },
+ "some cells really move by squirting: the vorticellids and some dinoflagellates snap or jet": {
+  "say": "Some cells really move by squirting: the vorticellids and some dinoflagellates snap or jet.",
+  "from": "src",
+  "spoken": "Some cells really move by squirting: the vorticellids and some dinoflagellates snap or jet."
+ },
  "some chaperones form barrels: an unfolded protein goes in, the lid shuts, and it comes out folded right": {
   "say": "Some chaperones form barrels: an unfolded protein goes in, the lid shuts, and it comes out folded right.",
   "from": "src",
@@ -6309,6 +6529,11 @@
   "from": "src",
   "spoken": "Spring threads or darts, not both."
  },
+ "spring threads, darts or a charged skin: one of the three": {
+  "say": "Spring threads, darts or a charged skin: one of the three.",
+  "from": "src",
+  "spoken": "Spring threads, darts or a charged skin: one of the three."
+ },
  "spring threads": {
   "say": "Spring threads",
   "from": "src",
@@ -6463,6 +6688,11 @@
   "say": "Stronger vesicles",
   "from": "src",
   "spoken": "Stronger vesicles"
+ },
+ "stun what bites you": {
+  "say": "Stun what bites you",
+  "from": "src",
+  "spoken": "Stun what bites you"
  },
  "stuns % longer": {
   "say": "stuns % longer",
@@ -6634,6 +6864,11 @@
   "from": "src",
   "spoken": "Swim up."
  },
+ "take a part off it first, or keep your daughter: each cell more makes room": {
+  "say": "Take a part off it first, or keep your daughter: each cell more makes room.",
+  "from": "src",
+  "spoken": "Take a part off it first, or keep your daughter: each cell more makes room."
+ },
  "take a part off, or keep your daughter for two more": {
   "say": "Take a part off, or keep your daughter for two more.",
   "from": "src",
@@ -6664,6 +6899,11 @@
   "from": "src",
   "spoken": "Take something off first."
  },
+ "taken back": {
+  "say": "taken back",
+  "from": "src",
+  "spoken": "taken back"
+ },
  "taken by an event: a scar where it stood, and it is not offered again this run": {
   "say": "Taken by an event: a scar where it stood, and it is not offered again this run.",
   "from": "src",
@@ -6673,6 +6913,11 @@
   "say": "Taken by an event: a stump where it stood.",
   "from": "src",
   "spoken": "Taken by an event: a stump where it stood."
+ },
+ "taken off": {
+  "say": "taken off",
+  "from": "src",
+  "spoken": "taken off"
  },
  "takes off your *": {
   "say": "Takes off your *",
@@ -6994,6 +7239,11 @@
   "from": "src",
   "spoken": "The cells that get away are the ones that thrash."
  },
+ "the charge comes back in half the time": {
+  "say": "The charge comes back in half the time.",
+  "from": "src",
+  "spoken": "The charge comes back in half the time."
+ },
  "the chimneys are riddled with tiny pores, each with a thin mineral wall between alkaline vent water and the acid sea": {
   "say": "The chimneys are riddled with tiny pores, each with a thin mineral wall between alkaline vent water and the acid sea.",
   "from": "src",
@@ -7248,6 +7498,16 @@
   "say": "The iron-sulfur world",
   "from": "src",
   "spoken": "The iron-sulfur world"
+ },
+ "the jet costs no more breath than a plain dash": {
+  "say": "The jet costs no more breath than a plain dash.",
+  "from": "src",
+  "spoken": "The jet costs no more breath than a plain dash."
+ },
+ "the jet goes farther still": {
+  "say": "The jet goes farther still.",
+  "from": "src",
+  "spoken": "The jet goes farther still."
  },
  "the ladder goes on": {
   "say": "The ladder goes on",
@@ -7529,6 +7789,11 @@
   "from": "src",
   "spoken": "The Stentor’s water"
  },
+ "the stun lasts longer": {
+  "say": "The stun lasts longer.",
+  "from": "src",
+  "spoken": "The stun lasts longer."
+ },
  "the sun cell pulls its rays in, and for a moment it is soft": {
   "say": "The sun cell pulls its rays in, and for a moment it is soft.",
   "from": "src",
@@ -7599,6 +7864,11 @@
   "from": "src",
   "spoken": "The violet water has no oxygen."
  },
+ "the wall holds the charge: it comes back in half the time": {
+  "say": "The wall holds the charge: it comes back in half the time.",
+  "from": "src",
+  "spoken": "The wall holds the charge: it comes back in half the time."
+ },
  "the wall is one foram away": {
   "say": "The wall is one Foram away.",
   "from": "src",
@@ -7628,6 +7898,11 @@
   "say": "The way up is open.",
   "from": "src",
   "spoken": "The way up is open."
+ },
+ "the whip refills the squirt bag as it beats: a jet costs no more breath than a dash": {
+  "say": "The whip refills the squirt bag as it beats: a jet costs no more breath than a dash.",
+  "from": "src",
+  "spoken": "The whip refills the squirt bag as it beats: a jet costs no more breath than a dash."
  },
  "the white ring is food": {
   "say": "The white ring is food.",
@@ -7664,6 +7939,11 @@
   "from": "src",
   "spoken": "Then call a mate"
  },
+ "then it charges again": {
+  "say": "Then it charges again.",
+  "from": "src",
+  "spoken": "Then it charges again."
+ },
  "then the sea cooled, and cleared, and filled with plankton as it had never been filled before": {
   "say": "Then the sea cooled, and cleared, and filled with plankton as it had never been filled before.",
   "from": "src",
@@ -7693,6 +7973,11 @@
   "say": "These are new:",
   "from": "src",
   "spoken": "These are new:"
+ },
+ "these new genes cost * building stuff": {
+  "say": "These new genes cost * building stuff.",
+  "from": "pattern",
+  "spoken": "These new genes cost building stuff."
  },
  "they are called extrusomes": {
   "say": "They are called extrusomes.",
@@ -8044,6 +8329,11 @@
   "from": "pattern",
   "spoken": "Two of them are coming up, one on each side."
  },
+ "two bags that fire in turn: one fills while the other squirts": {
+  "say": "Two bags that fire in turn: one fills while the other squirts.",
+  "from": "src",
+  "spoken": "Two bags that fire in turn: one fills while the other squirts."
+ },
  "two become one: the first sex": {
   "say": "Two become one: the first sex",
   "from": "src",
@@ -8088,6 +8378,11 @@
   "say": "Two of them: faster, and your breath comes back sooner.",
   "from": "src",
   "spoken": "Two of them: faster, and your breath comes back sooner."
+ },
+ "two squirt bags": {
+  "say": "Two squirt bags",
+  "from": "src",
+  "spoken": "Two squirt bags"
  },
  "two": {
   "say": "Two.",
@@ -9619,6 +9914,11 @@
   "from": "src",
   "spoken": "You heal faster."
  },
+ "you leak sugar from your front: bacteria and scraps drift to you from far off": {
+  "say": "You leak sugar from your front: bacteria and scraps drift to you from far off.",
+  "from": "src",
+  "spoken": "You leak sugar from your front: bacteria and scraps drift to you from far off."
+ },
  "you lived through it": {
   "say": "You lived through it",
   "from": "src",
@@ -9663,6 +9963,11 @@
   "say": "You sense hunters from much farther off.",
   "from": "src",
   "spoken": "You sense hunters from much farther off."
+ },
+ "you sense where the sugar went: the lure draws from half as far again": {
+  "say": "You sense where the sugar went: the lure draws from half as far again.",
+  "from": "src",
+  "spoken": "You sense where the sugar went: the lure draws from half as far again."
  },
  "you split in two": {
   "say": "You split in two!",
@@ -9753,6 +10058,11 @@
   "say": "You turn faster.",
   "from": "src",
   "spoken": "You turn faster."
+ },
+ "your * is full": {
+  "say": "Your * is full.",
+  "from": "pattern",
+  "spoken": "It's full."
  },
  "your animal in *: * kinds of part": {
   "say": "Your animal in *: * kinds of part.",
@@ -9939,6 +10249,11 @@
   "from": "src",
   "spoken": "Your own brothers and sisters."
  },
+ "your own light feeds your lodgers: they pay out even in the dark": {
+  "say": "Your own light feeds your lodgers: they pay out even in the dark.",
+  "from": "src",
+  "spoken": "Your own light feeds your lodgers: they pay out even in the dark."
+ },
  "your road's gift: +* dna": {
   "say": "Your road's gift: +* DNA",
   "from": "pattern",
@@ -9948,6 +10263,11 @@
   "say": "Your sister",
   "from": "src",
   "spoken": "Your sister"
+ },
+ "your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its bite still lands": {
+  "say": "Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its bite still lands.",
+  "from": "src",
+  "spoken": "Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its bite still lands."
  },
  "your sperm and the cilia in your windpipe are built the same way": {
   "say": "Your sperm and the cilia in your windpipe are built the same way.",

@@ -44,8 +44,19 @@ const fair = (s: Sim, n: Npc, d: number) => n.b.hunts ? n.state !== 'calm' || n.
 const around = (s: Sim, x: number, y: number, r: number, hand: boolean) => s.npcs.filter((n) => alive(n) && s.touch(n, x, y, r) && (hand || fair(s, n, hypot(n.x - s.me.x, n.y - s.me.y)))).sort((a, b) => hypot(a.x - x, a.y - y) - hypot(b.x - x, b.y - y));
 
 /** Every weapon of the player, and of the young where they have learned to use them. */
+/** Round 156 (the stand-in: new parts, "each with its own silhouette and its own action in play"): the threat crest flares at a hunter closing
+ *  in and it balks; the silk gland lays a thread behind you that slows and catches what swims through it. */
+function display(s: Sim, dt: number) {
+  const me = s.me, parts = live(me.g), crest = parts.filter((p) => p.k === 'crest').length, silk = parts.some((p) => p.k === 'spinneret');
+  if (crest && s.deadT <= 0 && (s.crestT -= dt) <= 0) { const h = me.spine[0], R = 150 + me.len * 0.4, n = s.npcs.find((n) => alive(n) && n.b.hunts && !n.frozen && (n.state === 'hunt' || n.state === 'lunge' || n.state === 'coil') && hypot(n.x - h.x, n.y - h.y) < R + n.len * 0.3);
+    if (n) { s.crestT = 6.5 - 1.5 * min(2, crest - 1); n.stun = max(n.stun, n.apex ? 0.3 : 0.9); s.evs.push({ k: 'arm', part: 'crest', x: h.x, y: h.y, a: atan2(n.y - h.y, n.x - h.x), r: R, to: [{ x: n.x, y: n.y }], f: 0 }); } }
+  if (!silk) { s.thread = []; return; } const end = me.spine[me.spine.length - 1]; s.threadT -= dt;
+  if (s.deadT <= 0 && s.threadT <= 0 && hypot(me.vx, me.vy) > 25) { s.threadT = 0.07; s.thread.push({ x: end.x, y: end.y, t: s.time }); } s.thread = s.thread.filter((q) => s.time - q.t < 4).slice(-70);
+  for (const n of s.npcs) { if (!alive(n) || n.b.life === 'fixed' || (n.caught ?? 0) > s.time) continue; const R = 12 + n.len * 0.14, hit = s.thread.find((q) => hypot(q.x - n.x, q.y - n.y) < R); if (!hit) continue;
+    n.slow = max(n.slow, 2.2); n.caught = s.time + 2.2; s.thread = s.thread.filter((q) => hypot(q.x - hit.x, q.y - hit.y) > R * 1.6); s.evs.push({ k: 'arm', part: 'spinneret', x: hit.x, y: hit.y, a: 0, r: R, f: 0 }); }
+}
 export function stepArms(s: Sim, dt: number) {
-  const me = s.me;
+  const me = s.me; display(s, dt);
   for (const q of s.later) q.t -= dt; for (const q of s.later.filter((q) => q.t <= 0)) q.go(); s.later = s.later.filter((q) => q.t > 0);
   if (s.deadT <= 0) {
     const on = binds(me.g); if (s.hands) { if (on.shock && (on.shock === 'auto' ? s.npcs.filter((n) => alive(n) && n.b.hunts && n.state !== 'calm' && n.state !== 'flee' && hypot(n.x - me.x, n.y - me.y) < 230).length : s.use.has(on.shock))) s.discharge(); if (on.ink && on.ink !== 'auto' && s.use.has(on.ink) && (me.cool[102] ?? 0) <= 0) s.squirt(me); }
@@ -98,7 +109,7 @@ function fire(s: Sim, c: Body, p: Placed, i: number, a: Arm, hand: boolean, shar
     case 'ram': { if (c.dashT <= 0 && s.rush <= 0) return; const n = s.npcs.find((n) => alive(n) && s.touch(n, c.x, c.y, R)); if (!n) return; done = true; ev(c.x, c.y, c.a, 40); dmg *= st.dash / 2.05; strike(s, c, n, dmg, c.a, a, c.x, c.y); if (st.kits.has('bully')) for (const o of s.npcs) if (o !== n && alive(o) && hypot(o.x - n.x, o.y - n.y) < 110) strike(s, c, o, dmg * 0.5, c.a, {} as Arm, o.x, o.y); break; }
     case 'pass': { if (hypot(c.vx, c.vy) < st.speed * 0.6) return; const L = c.len * 0.2 * SCALE[p.size], x = at.x + cos(at.n) * L * 0.7, y = at.y + sin(at.n) * L * 0.7, n = s.npcs.find((n) => alive(n) && s.touch(n, x, y, 12)); if (!n) return; done = true; ev(x, y, at.n, 30); strike(s, c, n, dmg * (c.dashT > 0 ? 1.5 : 1), c.a, a, x, y); break; }
     case 'drop': { if (!hand && (hypot(c.vx, c.vy) < 60 || !s.npcs.some((n) => n.b.hunts && alive(n) && n.state !== 'calm' && hypot(n.x - c.x, n.y - c.y) < 700))) return; done = true; const q = c.spine[13]; s.mines.push({ x: q.x, y: q.y, t: 25, dmg, arm: a, r: R * (st.kits.has('field') ? 1.5 : 1), f: p.f ?? 0 }); if (s.mines.length > (st.kits.has('field') ? 12 : 7)) s.mines.shift(); ev(q.x, q.y, 0, 20); break; }
-    case 'guard': { for (const g of guards(s)) if (g.i === i) { const n = s.npcs.find((n) => alive(n) && s.touch(n, g.x, g.y, 18 * SCALE[p.size]) && (n.b.hunts ? n.state !== 'calm' : n.seen > 0)); if (n) { done = true; strike(s, c, n, dmg, atan2(n.y - c.y, n.x - c.x), a, g.x, g.y); /* round 155 (the stand-in: "polyps flash and sting what touches them, with a hit mark on the hunter") */ if (c === s.me) { n.stung = s.time + 2.4; s.evs.push({ k: 'arm', part: 'guard', x: g.x, y: g.y, a: atan2(n.y - g.y, n.x - g.x), r: 0, to: [{ x: n.x, y: n.y }], f: 0 }); } break; } } if (!done) return; break; }
+    case 'guard': { for (const g of guards(s)) if (g.i === i) { const n = s.npcs.find((n) => alive(n) && s.touch(n, g.x, g.y, 18 * SCALE[p.size]) && (n.b.hunts ? n.state !== 'calm' : n.seen > 0)); if (n) { done = true; strike(s, c, n, dmg, atan2(n.y - c.y, n.x - c.x), a, g.x, g.y); /* round 155 (the stand-in: "polyps flash and sting what touches them, with a hit mark on the hunter") */ if (c === s.me) { n.stung = s.time + 2.4; if (c.st.kits.has('crown')) n.stun = max(n.stun, n.apex ? 0.2 : 0.7) /* round 156: the stinging crown */; s.evs.push({ k: 'arm', part: 'guard', x: g.x, y: g.y, a: atan2(n.y - g.y, n.x - g.x), r: 0, to: [{ x: n.x, y: n.y }], f: 0 }); } break; } } if (!done) return; break; }
   }
   if (!done || again) return; c.cool[i] = pause(s, c, p) * (a.way === 'near' && hand && !around(s, at.x, at.y, R, true).length ? 0.35 : 1);
   if (mine && s.m('echoes')) s.later.push({ t: 0.5, go: () => { if (s.deadT <= 0 && s.me === c) fire(s, c, p, i, a, hand, share * 0.5, true); } });
@@ -109,7 +120,7 @@ export function strike(s: Sim, c: Body, n: Npc, dmg: number, dir: number, a: Arm
   if (n.hp <= 0) return; const mine = c === s.me, st = c.st, sneak = mine && (s.unseen || s.hidden || s.unaware(n));
   let k = dmg * (n.hp < n.max ? 1 + st.trail : 1) * (n.hard && !a.pierce && !a.push ? 0.6 : 1) * (sneak ? 1.6 : 1) * (mine ? s.blow() : 1);
   if (a.stun) { const t = a.stun * (n.apex ? 0.12 : 1); if (n.stun < t) { n.stun = t; if (mine) s.tell('stun'); } } if (a.push) { const f = a.push / clamp(n.len / 90, 0.7, 4) * (n.apex ? 0.15 : 1); n.vx += cos(dir) * f; n.vy += sin(dir) * f; for (const p of n.spine) { p.x += cos(dir) * f * 0.02; p.y += sin(dir) * f * 0.02; } }
-  if (a.poison) n.poison = max(n.poison, a.poison); if (a.bleed) n.bleed = max(n.bleed, a.bleed); if (a.slow) n.slow = max(n.slow, a.slow); if (a.leech && c.hp < st.hp && c.alive) c.hp = min(st.hp, c.hp + min(n.hp, k) * a.leech); /* round 155 (the stand-in: "the sucker latches on"): it is seen holding on */ if (a.leech && mine) n.sucked = s.time + 1.3;
+  if (a.poison) n.poison = max(n.poison, a.poison); if (a.bleed) n.bleed = max(n.bleed, a.bleed); if (a.slow) n.slow = max(n.slow, a.slow); if (a.leech && c.hp < st.hp && c.alive) c.hp = min(st.hp, c.hp + min(n.hp, k) * a.leech * (st.kits.has('drink') ? 2 : 1)); /* round 155 (the stand-in: "the sucker latches on"): it is seen holding on */ if (a.leech && mine) n.sucked = s.time + (st.kits.has('drink') ? 2.6 : 1.3);
   s.evs.push({ k: 'bite', x, y, n: k, by: 'arm', blood: n.b.blood }); if (mine) s.tell('armhit'); n.held = min(n.held, 0.4);
   s.harm(n, k, true, dir, 'shell'); if (mine && n.hp <= 0) s.tell('armkill'); if (mine) bondFx(s, 'bite', { n, x: n.x, y: n.y, sneak });
 }

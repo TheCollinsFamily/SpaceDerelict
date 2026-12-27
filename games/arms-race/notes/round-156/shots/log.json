@@ -1,0 +1,466 @@
+{
+ "s": [
+  {
+   "name": "Lantern hunter",
+   "moults": [
+    {
+     "offer": [
+      "glow",
+      "crest",
+      "sail"
+     ],
+     "put": [
+      {
+       "k": "glow",
+       "slot": "head",
+       "fresh": true
+      },
+      {
+       "k": "sail",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "cost": 25,
+     "slots": {
+      "head": 3,
+      "back": 1,
+      "belly": 3,
+      "flanks": 0,
+      "tail": 1
+     }
+    },
+    {
+     "offer": [
+      "lateral",
+      "spinneret",
+      "plate"
+     ],
+     "put": [
+      {
+       "k": "lateral",
+       "slot": "flanks",
+       "fresh": true
+      }
+     ],
+     "cost": 0,
+     "slots": {
+      "head": 3,
+      "back": 1,
+      "belly": 3,
+      "flanks": 1,
+      "tail": 1
+     }
+    },
+    {
+     "offer": [
+      "tail",
+      "gill",
+      "quills"
+     ],
+     "put": [
+      {
+       "k": "gill",
+       "slot": "flanks",
+       "fresh": true
+      },
+      {
+       "k": "quills",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "cost": 20,
+     "slots": {
+      "head": 3,
+      "back": 2,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 1
+     }
+    }
+   ],
+   "after": {
+    "parts": [
+     {
+      "k": "hooks",
+      "s": 1,
+      "side": 0
+     },
+     {
+      "k": "flagellum",
+      "s": 0,
+      "side": 0
+     },
+     {
+      "k": "spot",
+      "s": 0.7459999999999999,
+      "side": -1
+     },
+     {
+      "k": "hooks",
+      "s": 0.5,
+      "side": 1
+     },
+     {
+      "k": "leech",
+      "s": 0.6366666666666666,
+      "side": 1
+     },
+     {
+      "k": "eye",
+      "s": 0.3633333333333333,
+      "side": 1
+     },
+     {
+      "k": "glow",
+      "s": 0.9099999999999999,
+      "side": 1
+     },
+     {
+      "k": "sail",
+      "s": 0.5,
+      "side": -1
+     },
+     {
+      "k": "lateral",
+      "s": 0.22666666666666666,
+      "side": 1
+     },
+     {
+      "k": "gill",
+      "s": 0.3633333333333333,
+      "side": -1
+     },
+     {
+      "k": "quills",
+      "s": 0.6366666666666666,
+      "side": -1
+     }
+    ],
+    "kits": [
+     "beacon",
+     "drink"
+    ],
+    "dna": 380
+   },
+   "z": 1.144619665934515,
+   "act": "hook",
+   "z2": 1.210394805422307
+  },
+  {
+   "name": "Silk sailer",
+   "moults": [
+    {
+     "offer": [
+      "sail",
+      "spinneret",
+      "glow"
+     ],
+     "put": [
+      {
+       "k": "sail",
+       "slot": "back",
+       "fresh": true
+      },
+      {
+       "k": "spinneret",
+       "slot": "tail",
+       "fresh": true
+      }
+     ],
+     "cost": 25,
+     "slots": {
+      "head": 1,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 2
+     }
+    },
+    {
+     "offer": [
+      "crest",
+      "mandible",
+      "eye"
+     ],
+     "put": [
+      {
+       "k": "mandible",
+       "slot": "head",
+       "fresh": true
+      }
+     ],
+     "cost": 0,
+     "slots": {
+      "head": 2,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 2
+     }
+    },
+    {
+     "offer": [
+      "hooks",
+      "gill",
+      "lure"
+     ],
+     "put": [
+      {
+       "k": "hooks",
+       "slot": "head",
+       "fresh": true
+      }
+     ],
+     "cost": 0,
+     "slots": {
+      "head": 3,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 2
+     }
+    }
+   ],
+   "after": {
+    "parts": [
+     {
+      "k": "hooks",
+      "s": 1,
+      "side": 0
+     },
+     {
+      "k": "flagellum",
+      "s": 0,
+      "side": 0
+     },
+     {
+      "k": "grasp",
+      "s": 0.5,
+      "side": 1
+     },
+     {
+      "k": "spot",
+      "s": 0.6366666666666666,
+      "side": 1
+     },
+     {
+      "k": "sail",
+      "s": 0.5,
+      "side": -1
+     },
+     {
+      "k": "spinneret",
+      "s": 0.09,
+      "side": -1
+     },
+     {
+      "k": "mandible",
+      "s": 0.7733333333333332,
+      "side": -1
+     },
+     {
+      "k": "hooks",
+      "s": 0.9099999999999999,
+      "side": 1
+     }
+    ],
+    "kits": [
+     "snare"
+    ],
+    "dna": 400
+   },
+   "z": 1.177805416611033,
+   "act": "snag",
+   "z2": 1.2230738562491243
+  },
+  {
+   "name": "Crowned fortress",
+   "moults": [
+    {
+     "offer": [
+      "crest",
+      "quills",
+      "sail"
+     ],
+     "put": [
+      {
+       "k": "crest",
+       "slot": "head",
+       "fresh": true
+      },
+      {
+       "k": "quills",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "cost": 25,
+     "slots": {
+      "head": 3,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     }
+    },
+    {
+     "offer": [
+      "helmet",
+      "spinneret",
+      "eye"
+     ],
+     "put": [
+      {
+       "k": "helmet",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "cost": 0,
+     "slots": {
+      "head": 3,
+      "back": 2,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     }
+    },
+    {
+     "offer": [
+      "spine",
+      "glow",
+      "gill"
+     ],
+     "put": [
+      {
+       "k": "spine",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "cost": 0,
+     "slots": {
+      "head": 3,
+      "back": 3,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     }
+    }
+   ],
+   "after": {
+    "parts": [
+     {
+      "k": "hooks",
+      "s": 1,
+      "side": 0
+     },
+     {
+      "k": "flagellum",
+      "s": 0,
+      "side": 0
+     },
+     {
+      "k": "spot",
+      "s": 0.7459999999999999,
+      "side": -1
+     },
+     {
+      "k": "guard",
+      "s": 0.5,
+      "side": 1
+     },
+     {
+      "k": "plate",
+      "s": 0.6366666666666666,
+      "side": 1
+     },
+     {
+      "k": "crest",
+      "s": 0.9099999999999999,
+      "side": 1
+     },
+     {
+      "k": "quills",
+      "s": 0.5,
+      "side": -1
+     },
+     {
+      "k": "helmet",
+      "s": 0.6366666666666666,
+      "side": -1
+     },
+     {
+      "k": "spine",
+      "s": 0.3633333333333333,
+      "side": -1
+     }
+    ],
+    "kits": [
+     "lance",
+     "crown"
+    ],
+    "dna": 400
+   },
+   "z": 1.1741573980850672,
+   "act": "flare",
+   "z2": 1.2079414079725643
+  }
+ ],
+ "c": [
+  {
+   "name": "Charged wall",
+   "has": [
+    "shell",
+    "zap",
+    "eyespot"
+   ],
+   "z": 1.800808393353703,
+   "ev": {
+    "jets": 0,
+    "zaps": 1,
+    "lured": 0
+   }
+  },
+  {
+   "name": "Jet stroke",
+   "has": [
+    "whip",
+    "jet",
+    "darts"
+   ],
+   "z": 1.8139797937492679,
+   "ev": {
+    "jets": 1,
+    "zaps": 0,
+    "lured": 0
+   }
+  },
+  {
+   "name": "Sweet trap",
+   "has": [
+    "lure",
+    "eyespot",
+    "rays",
+    "gas"
+   ],
+   "z": 1.8151282014567545,
+   "ev": {
+    "jets": 0,
+    "zaps": 0,
+    "lured": 17
+   }
+  }
+ ],
+ "errs": [],
+ "cslot": {
+  "room": "4/4",
+  "slots": []
+ },
+ "sting": {
+  "muts": [],
+  "got": true
+ }
+}
