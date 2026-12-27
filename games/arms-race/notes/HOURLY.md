@@ -669,3 +669,13 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - Long-family goal: eight generations of animals (`KIN_GENS`, `seaGens`); the family record shows the cell's divisions as one row.
 - Test hook: `armsrace.moult({ frame: ['tall'] })` grows the body plan's frame first (FOR TESTING ONLY).
 - Tests: `tests/families162.test.ts`; `tests/lineage161.test.ts` changed. Proof: `notes/round-162/index.html`.
+
+## Round 163 (Dec 27 2026): parts that grow from the animal
+- Asked by the RFab Station stand-in (not Collins's words): each part kind at a home on the body, never stacked; the body kept at full length; a joint where a part meets the body; arms and lure moving with the swim; families shown on the animal in play. Also: make code changes with the Edit tool, not rewriting scripts (round 162's rerun scripts duplicated imports and constants three times).
+- Why builds bunched: `shedFit` (every moult and event graft) tried the belly first, s 0.5 then 0.3, for every part. Now it asks `seaBest`, which tries each part's home first (`src/slots.ts` `HOME`, `homeSlots`): eyes, arms, tentacles, head shield at the head; shells, plates, spines, glands, lantern on the back; siphon and tail weapons at the rear; gills on the flanks. `UPPER` parts (lure, head shield, melon, eye stalk) go on top or on the back nearest the head when placed by the game; a player placing by hand (`seaPlace` without `auto`) is not limited. Sockets keep parts off one point.
+- Known limit: a tier-0 Protohertzina has one head socket a side (the mouth's spill and the eyespot take the top), so a grafted eye that comes after the arms grows mid-back.
+- Sizes (`src/draw.ts`): round 162's `OWN_GROW` 1.2 and the 1.4 given to parts with no `LEGIBLE` entry are gone (they made the whip long and the shell bigger than the body); your parts are drawn at least medium (`OWN_FLOOR`), fins and tails at their real size; the hinged shell back to 0.2.
+- `joint()`: a fading collar of the body's colour over each part's root and a soft shadow under it; `SWAY` parts rotate with the stroke.
+- Families in play: `famFx` (sea: angler glow, bastion flash with the note "shell takes a third" from `hurt()` via `Sim.famHit`, bellows jet in a dash, sonar ring, limpet suckers, strangler glow) and `DeepView.famFx` (lighthouse beams, urchin spike tips, rocket jet).
+- Not changed: the arrow plan's built body is its painted skin, wavier and slimmer than the baseline's long striped body. Measured: same body length (100 units); without the outline the skin is just as wavy, so the outline does not cause it.
+- Tests: `tests/parts163.test.ts`; `tests/slots156.test.ts` changed (the grafted eye takes the head). Proof: `notes/round-163/index.html`.

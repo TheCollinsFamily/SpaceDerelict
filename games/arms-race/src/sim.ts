@@ -10,7 +10,7 @@ import { ARMS as GUNS, Slot } from './arms';
 import { bondFx, bondOf, bondStats, driven, follow, help, Mine, Scent, Shot, stepArms, stepScent } from './war';
 import { sense, startTerror, stepTerror, Terror, TerrorEv, TerrorKey } from './terror';
 import { bodyAt, joinAt, shapeOf, SHAPES } from './shapes';
-import { applyMoves } from './slots';
+import { applyMoves, seaBest } from './slots';
 import { newOrgans, organBite, organBitten, organDecoy, organTick, type Organs } from './organs';
 import { lurkTick, type Lurker, type LurkK } from './lurk';
 import { BODY_PLANS, BUILD, buildCost, buildOf, buildStats, guardAt, Layer } from './bodies';
@@ -550,7 +550,7 @@ export class Sim {
     if (this.zoomLeft < 1) this.rescale(dt);
     const me = this.me; this.use = new Set(inp.use ?? []); this.aim = hypot(inp.dx, inp.dy) > 0.1 ? atan2(inp.dy, inp.dx) : null;
     if (!this.fork) organTick(this, this.organs, dt, new Set(live(me.g).map((p) => p.k)));
-    /* round 162: the angler draws small animals in */ famTick(this, dt);
+    /* round 162: the angler draws small animals in */ this.lured = famTick(this, dt); this.famHit = max(0, this.famHit - dt);
     /* round 142: the floor's hunters, from the second sea on (the first is the garden nothing has hunted), not in the Ice, and only where the floor is living water */ if (!this.fork && this.tier >= 1 && !this.ice && !this.terror && this.anoxia >= FLOOR - 40) /* round 143: never during a terror's fight */ lurkTick(this, this.lurkers, dt, FLOOR); else this.lurkers.length = 0;
     if (this.deadT > 0) { if (this.run?.over !== 'lost') this.deadT -= dt; if (this.deadT <= 0) this.rebirth(); }
     else { this.swim(me, dt, inp.dx, inp.dy, inp.dash, true); if (inp.shock && !this.hands) this.discharge(); this.mouths(me, dt); this.tether(dt); this.stepHerd(dt); this.giantTick(); if (this.run) this.stepRun(dt); }
@@ -711,7 +711,7 @@ export class Sim {
       if (why) { c.hurt = 0.45; if (mine) { this.count('blocks', 1, 20); this.tell('block'); this.riot(); } if (c.st.kits.has('bell')) c.breath = min(1, c.breath + 0.34); if (mine && why !== 'flinched') this.push('crack', 1.3); if (mine) this.evs.push({ k: 'block', x: c.x, y: c.y, why, at: { x, y }, hard: why === 'blocked' && live(c.g).some((q) => q.k === 'plate' || q.k === 'helmet' || q.k === 'quills') }); return; }
     }
     // A line that eats only plants is not smelled from as far, and is built to be bitten.
-    let d = n * (biter?.sib ? 0.45 : 1) * (mine ? (biter?.apex ? this.weight : this.D.hurt) * (c.st.hunts ? 1 : 0.75) * (this.m('thick') ? 0.75 : 1) * (biter && this.cond === 'molting' ? 1.2 : 1) * (this.m('school') ? this.brood.filter((b) => b.alive).length >= 2 ? this.pair('shoal') ? 0.5 : 0.7 : 1.12 : 1) * (this.pair('leviathan') && biter && !biter.apex && biter.state !== 'lunge' ? 0.5 : 1) : 1); if (c.st.fams?.has('bastion') && biter) d *= FAM.bastion.hurt; /* round 162 */ if (spare && d >= c.hp - 0.5) return; c.hp -= d; if (c === this.me) this.lifeIn.bit++; c.hurt = 0.75 + (c.st.enroll ? min(1.6, 0.6 + 0.2 * c.st.enroll) : 0);
+    let d = n * (biter?.sib ? 0.45 : 1) * (mine ? (biter?.apex ? this.weight : this.D.hurt) * (c.st.hunts ? 1 : 0.75) * (this.m('thick') ? 0.75 : 1) * (biter && this.cond === 'molting' ? 1.2 : 1) * (this.m('school') ? this.brood.filter((b) => b.alive).length >= 2 ? this.pair('shoal') ? 0.5 : 0.7 : 1.12 : 1) * (this.pair('leviathan') && biter && !biter.apex && biter.state !== 'lunge' ? 0.5 : 1) : 1); if (c.st.fams?.has('bastion') && biter) { d *= FAM.bastion.hurt; /* round 163: seen in play: the shell flashes and the bite is marked cut */ if (mine) { this.famHit = 0.6; this.evs.push({ k: 'note', x: c.x, y: c.y - 34, t: 'shell takes a third' }); } } /* round 162 */ if (spare && d >= c.hp - 0.5) return; c.hp -= d; if (c === this.me) this.lifeIn.bit++; c.hurt = 0.75 + (c.st.enroll ? min(1.6, 0.6 + 0.2 * c.st.enroll) : 0);
     if (c.st.kits.has('fortress') && c.hp > 0) { c.hp = min(c.st.hp, c.hp + d * 0.3); if (biter && !biter.apex) biter.stun = max(biter.stun, 1.2); } if (mine && c.st.enroll && c.hp > 0) this.evs.push({ k: 'note', x: c.x, y: c.y - 44, t: 'curled up' });
     const a = atan2(c.y - y, c.x - x); c.vx += cos(a) * 190; c.vy += sin(a) * 190;
     if (mine && biter && d > 0 && c.hp > 0) {
@@ -949,7 +949,7 @@ export class Sim {
   /** Round 112 (R110d, the round 110 critic: "16 s of an animal hanging in mid-water with no threat and no movement"): once, early in the first sea, a shoal crosses close by; the first happening used to wait 45 s */
   firstShoal = false;
   /** Round 113: the first of the first shoal a biter catches is a feast (a ring of extra meat), once; until then the one nearest a biter's mouth is held like the hungry marker's (bait) */
-  firstCatch = false; bait: Npc | null = null;
+  firstCatch = false; bait: Npc | null = null; /** Round 163: how long the bastion's shell still flashes after it cut a bite, and how many small animals the angler's bulb draws now (draw.ts famFx). */ famHit = 0; lured = 0;
   event(kind?: Happening, near = false) {
     const t = this.T, me = this.me, k = kind ?? pick(t.water.slides ? ['carcass', 'slide', 'bloom', 'school', 'moult'] as const : ['carcass', 'carcass', 'bloom', 'school', 'moult'] as const);
     const x = me.x + (random() < 0.5 ? -1 : 1) * rnd(420, 640);
@@ -1409,6 +1409,7 @@ const SHED_GROUPS = ['Mouths', 'Weapons', 'Senses', 'Movement', 'Defense'];
 /** The body with part k grown on it (a first-generation painting becomes its built body first), or null when there is no room. */
 export function shedFit(g0: Genome, tier: number, k: PartKey): Genome | null {
   const g = g0.first ? oval(g0, tier) : cloneGenome(g0);
+  /* round 163: its home on the body first (slots.ts HOME: eyes and arms at the head, shells over the back, the siphon at the rear) */ const r = seaBest(g, tier, k, addPart, cloneGenome); if ('g' in r) return r.g;
   for (const side of [1, -1, 0] as const) for (const s of [0.5, 0.3, 0.7, 0.15, 0.85]) { const t = cloneGenome(g); if (addPart(t, tier, k, 1, s, side)) return t; }
   return null;
 }

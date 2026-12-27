@@ -37,7 +37,7 @@ test('a place holds so many parts and then refuses, and the later seas give the 
 
 test('a moult built on the screen costs its DNA, grows its parts into the line, and lights the pairs it completes', () => {
   const s = sea(); s.dna = 100; graft(s, 'eye'); let g = s.me.g;
-  for (const [k, sl] of [['glow', 'head'], ['sail', 'back']] as const) { const r = seaPlace(g, s.tier, k, sl, addPart, cloneGenome); assert.ok('g' in r, k); g = r.g; }
+  for (const [k, sl] of [['glow', 'back'], ['sail', 'back']] as const) { /* round 163: the grafted eye now grows at the head (slots.ts HOME), so the lantern goes on the back */ const r = seaPlace(g, s.tier, k, sl, addPart, cloneGenome); assert.ok('g' in r, k); g = r.g; }
   const sight0 = s.me.st.sight; s.takeBuild(g, ['glow', 'sail'], PART.sail.cost);
   assert.equal(s.dna, 100 - PART.sail.cost, 'one part free, the other paid'); assert.ok(s.parts.has('glow') && s.parts.has('sail'), 'the line keeps both'); assert.ok(s.me.st.kits.has('beacon'), 'lantern and eye: the lantern eye is lit');
   assert.ok(s.me.st.sight > sight0 * 1.3, `the lantern eye sees farther: ${sight0.toFixed(0)} -> ${s.me.st.sight.toFixed(0)}`);

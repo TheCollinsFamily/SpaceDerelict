@@ -196,8 +196,10 @@ const INSIDE = new Set<PartKey>(['gut', 'heart', 'muscle', 'adrenal']);
 export const LEGIBLE: Partial<Record<PartKey, number>> = { spot: 4, eye: 2.3, lens: 2.1, lenses: 1.9, hooks: 2.1, leech: 4, guard: 4.4, crest: 1.6, sail: 1.15, spinneret: 2, venom: 2.8, plate: 1.9, helmet: 1.5, glow: 2, rasp: 2.3, spine: 2, quills: 1.9, feeler: 1.5, hairs: 2.2, nose: 2.6, lateral: 1.5, pore: 2.6, cone: 1.8, comb: 1.6, dart: 2.2, mine: 2.2, slime: 2, pigment: 1.8, ink: 2, mandible: 1.7, grasp: 1.5, probo: 1.5, ram: 1.7, club: 1.6, lash: 1.6, smash: 1.6, popper: 1.6, blade: 1.7, spray: 2.2, boom: 1.8, arc: 1.8, shock: 2, valve: 1.5, enroll: 1.4, stalk: 1.6, pincer: 1.5, shears: 1.7, tentacle: 1.3, maw: 1.4, gnath: 1.6, sieve: 1.3, web: 1.8, greatarm: 1.2, pouch: 1.5, muscle: 1.5, gill: 1.4 /* round 159: organs the new events grow */, chamber: 1.7, lure: 1.7, siphon: 1.4, cilia: 1.3 /* round 162 */ };
 /** Round 162 (the stand-in: "every part and inherited organ should change the animal's outline at play zoom ... drawing the parts properly at full
  *  strength, not by shrinking them or hiding them"): a part on your own animal is drawn at least at medium size (a new part is small, 0.6 of
- *  medium), and a fifth bigger again. */
-export const OWN_GROW = 1.2;
+ *  medium), and a fifth bigger again. Round 163 (the stand-in on round 162: "the shell is bigger than the body ... the body looks shorter and
+ *  pinched"): no fifth bigger, a floor of medium, no floor for fins and tails (a part with no LEGIBLE entry had been given 1.4, which drew
+ *  the whip tail half again as long and made the body look short). */
+export const OWN_GROW = 1, OWN_FLOOR = 1;
 /** Round 162: your own body's colour at play zoom: deeper and with more contrast, so a pale skin is not a ghost on the floor. */
 export const OWN_LOOK = 'saturate(1.6) contrast(1.25) brightness(.95)';
 export const KIND_COL: Record<string, string> = { Mouths: '#ff9a3c', Weapons: '#ff4d4d', Senses: '#ffe45c', Movement: '#56c8ff', Defense: '#9dff6a', Organs: '#ff86dc' };
@@ -205,6 +207,15 @@ const OVER_SKIN = new Set(['Weapons', 'Defense', 'Senses']);
 const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink', 'valve', 'nose', 'muscle', 'adrenal', 'leech', 'quills', 'boom']);
 /** How much a mouthful on its way down swells the body at s (0 tail, 1 snout). */
 export const swell = (gulps: Pose['gulps'], s: number) => { let k = 1; if (gulps) for (const q of gulps) { const u = (s - (0.9 - 0.55 * q.k)) / 0.075; k += q.big * Math.exp(-u * u) * min(1, (1 - q.k) * 3); } return min(k, 1.42); };
+/** Round 163: parts that sway with the swim on your own animal, and the collar where a part meets the skin: the body's colour, solid at the root,
+ *  fading out along the part and into the body, a little wider than it is tall. */
+const SWAY = new Set<PartKey>(['grasp', 'tentacle', 'lure', 'feeler', 'stalk', 'greatarm', 'pincer']);
+function joint(c: C2, col: string, r: number, side: number) {
+  /* round 163 second look: a solid collar read as a blue sticker of its own; now it fades from the middle, and a thin shadow under the root
+   * gives the join depth */ const gr = c.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  c.save(); c.translate(0, side * r * 0.35); c.scale(1.7, 0.6); c.globalAlpha *= 0.7; c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r, 0, PI * 2); c.fill();
+  const sh = c.createRadialGradient(0, -side * r * 0.5, 0, 0, -side * r * 0.5, r * 0.9); sh.addColorStop(0, 'rgba(10,20,26,.45)'); sh.addColorStop(1, 'rgba(10,20,26,0)'); c.fillStyle = sh; c.beginPath(); c.arc(0, -side * r * 0.5, r * 0.9, 0, PI * 2); c.fill(); c.restore();
+}
 /** Round 72: the back and belly lines lay() draws (shapes.ts drawnSide). */
 const drawnSides = (g: Genome): [(s: number) => number, (s: number) => number] => { const o = shapeOf(g); return [(s) => o.top(s) * drawnSide(g, s, -1), (s) => o.bot(s) * drawnSide(g, s, 1)]; };
 export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
@@ -223,7 +234,12 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
      * muscle and panic gland are seen through the body wall: their shape darkens the skin (multiply), with a faint wash of their own colour over it.
      * The gills and the brood pouch sit outside and stay as they were. In the editor, the one under the pointer shows whole, to see what it is. */
     if (INSIDE.has(q.k) && i !== hover) { const al = c.globalAlpha, rim = CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined; c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = al * 0.75; drawPart(c, q, W / g.len, dye, p, a.a, roll, rim); c.restore(); c.save(); c.globalAlpha = al * 0.3; drawPart(c, q, W / g.len, dye, p, a.a, roll, rim); c.restore(); c.restore(); return; }
-    drawPart(c, aimed(q), W / g.len, dye, p, a.a, roll, CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined); c.restore();
+    const own = p.legible && !!q.side && PART[q.k].group !== 'Movement' && !CURVED.has(q.k);
+    /* round 163 (the stand-in: "arms and the lure should move a little with the swim"): on your own animal they sway with the stroke */ if (own && SWAY.has(q.k)) c.rotate(sin(p.phase * 0.8 + q.s * 7) * 0.13 * -q.side);
+    drawPart(c, aimed(q), W / g.len, dye, p, a.a, roll, CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined);
+    /* round 163 (the stand-in: "where a part meets the body, draw a short base or shade it into the body colour, so it doesn't read as a cut-out
+     * sticker"): a collar of the body's own colour over the part's root, fading out, so the part grows out of the skin */ if (own) joint(c, dye.base, W / g.len * SCALE[2] * 0.055, q.side);
+    c.restore();
   };
   const img = skinPic(g), HH = r.h / r.w * W / g.len; if (g.sides) along(c, g, L, W, wide, roll, p.phase, true, img, HH);
   const over = (q: Placed) => FRONT.has(q.k) || (!!p.legible && OVER_SKIN.has(PART[q.k].group)) /* round 154: on your own animal, weapons, armour and senses sit over the skin, not behind it */;
@@ -267,6 +283,24 @@ function halo(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number) 
 export function partSpots(p: Pose): { q: Placed; x: number; y: number }[] {
   const g = p.g, L = line(p.spine, p.len, p.phase, p.amp ?? 0), W = p.len, roll = p.roll;
   return g.parts.map((q) => { const a = on(L, q.s), t = edge(g, q.s, q.side) * W * q.side * (PART[q.k].group === 'Organs' && q.k !== 'gill' ? 0.3 : 0.9); return { q, x: a.x - sin(a.a) * roll * t, y: a.y + cos(a.a) * roll * t }; });
+}
+/**
+ * Round 163 (the stand-in: "when a family is active, show it on the animal while you play, for example the angler's lure glowing, small prey
+ * drifting toward you, or the fortress showing its bite cut on a hit. Right now it only shows on the moult screen"). Drawn over your own animal:
+ *   angler: the lure's bulb glows and pulses, brighter while it draws animals in;  bastion: the shell flashes white when it cuts a bite (with the
+ *   note "shell takes a third", sim.ts hurt);  jet bellows: a jet of bubbles from the rear in a dash;  sonar: a ring of clicks from the head
+ *   every 1.6 s;  limpet: near the floor, a ring of suckers pressed to it;  strangler: a faint ring round the coils.
+ */
+export function famFx(c: C2, b: { g: Genome; st: { fams?: Set<string> }; spine: { x: number; y: number }[]; len: number; roll: number; phase: number; dashT: number; y: number; a: number }, time: number, hit: number, lured: number) {
+  const F = b.st.fams!, spots = partSpots({ g: b.g, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase } as Pose), at = (k: PartKey) => spots.find((s) => s.q.k === k), r = b.len;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  if (F.has('angler')) { const s = at('lure'); if (s) { const k = 0.55 + 0.25 * sin(time * 4) + min(0.35, lured * 0.08), R = r * (0.28 + 0.06 * sin(time * 4)); c.globalAlpha = k; c.drawImage(puff('#ffd86a'), s.x - R, s.y - R, R * 2, R * 2); } }
+  if (F.has('bastion') && hit > 0) for (const k of ['plate', 'valve', 'helmet', 'enroll'] as PartKey[]) { const s = at(k); if (!s) continue; const R = r * 0.32 * (1.3 - hit * 0.5); c.globalAlpha = min(1, hit * 1.6); c.drawImage(puff('#eef8ff'), s.x - R, s.y - R, R * 2, R * 2); }
+  if (F.has('bellows') && b.dashT > 0) { const t = b.spine[b.spine.length - 1], u = b.spine[b.spine.length - 2] ?? t, a = atan2(t.y - u.y, t.x - u.x); for (let i = 0; i < 7; i++) { const d = r * (0.08 + i * 0.09), R = r * (0.05 + 0.025 * i); c.globalAlpha = 0.55 * (1 - i / 7) * min(1, b.dashT * 4); c.drawImage(puff('#bfeaff'), t.x + cos(a) * d - R + sin(time * 30 + i) * 3, t.y + sin(a) * d - R, R * 2, R * 2); } }
+  if (F.has('sonar')) { const h = b.spine[0], k = (time % 1.6) / 1.6; c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.5 * (1 - k); c.strokeStyle = '#bfe8ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(h.x, h.y, r * (0.2 + k * 1.6), b.a - 0.7, b.a + 0.7); c.stroke(); }
+  if (F.has('limpet')) { const s = at('skirt'); if (s && b.y > FLOOR - 220) { c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.55; c.strokeStyle = '#ffe9c8'; c.setLineDash([3, 4]); c.lineWidth = 2; c.beginPath(); c.ellipse(s.x, s.y + r * 0.04, r * 0.22, r * 0.06, 0, 0, PI * 2); c.stroke(); c.setLineDash([]); } }
+  if (F.has('strangler')) { const s = at('coil'); if (s) { c.globalAlpha = 0.3 + 0.15 * sin(time * 3); c.drawImage(puff('#ffb08a'), s.x - r * 0.2, s.y - r * 0.2, r * 0.4, r * 0.4); } }
+  c.restore();
 }
 /** How many tints a body takes: the body it began with and each segment bought. */
 export const segTints = (g: Genome) => 1 + (g.segs ?? 0);
@@ -391,7 +425,7 @@ function formMarks(c: C2, m: Mark, x: number, y: number, w: number, h: number, p
   c.restore();
 }
 export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: number; bite: number; dash?: number; charge?: number; life?: Life; kick?: Partial<Record<PartKey, number>>; legible?: boolean }, along = 0, roll = 1, rim?: Rim) {
-  const u = W * (p.legible ? Math.max(SCALE[q.size], SCALE[2]) * OWN_GROW : SCALE[q.size]) * (p.legible ? LEGIBLE[q.k] ?? 1.4 : 1) /* round 162 */, ph = p.phase, mouth = PART[q.k].group === 'Mouths', L = p.life, snap = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, /** Before the bite it opens: jaws the other way, tubes outward. */ bite = snap > 0.05 || !L ? snap : L.gape * (['cone', 'probo', 'tentacle'].includes(q.k) ? 0.7 : -0.9), open = L && snap <= 0.05 ? L.gape : 0, fear = L?.fear ?? 1, eye = L ? lean(L.look, along, roll, q.side) : 0;
+  const u = W * (p.legible && PART[q.k].group !== 'Movement' ? Math.max(SCALE[q.size], SCALE[2] * OWN_FLOOR) * OWN_GROW : SCALE[q.size]) * (p.legible ? LEGIBLE[q.k] ?? 1 : 1) /* round 162, round 163 */, ph = p.phase, mouth = PART[q.k].group === 'Mouths', L = p.life, snap = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, /** Before the bite it opens: jaws the other way, tubes outward. */ bite = snap > 0.05 || !L ? snap : L.gape * (['cone', 'probo', 'tentacle'].includes(q.k) ? 0.7 : -0.9), open = L && snap <= 0.05 ? L.gape : 0, fear = L?.fear ?? 1, eye = L ? lean(L.look, along, roll, q.side) : 0;
   const tint = dye.base, F = q.f ?? 0, own = `p_${q.k}_${F}`, form = F > 0 && PART_RATIO[own.slice(2)] && pic(own) ? own : '', /** Dec 25 2026: a form with no painting of its own: the plain one, tinted and marked (forms.ts Mark) */ mk = F > 0 && !form ? FORMS[q.k]?.[F - 1]?.mark : undefined;
   /** Draws a picture of the part; a form's own picture takes the place of the plain one, with the same area and the same root. */
   const im = (n: string, x: number, y: number, w: number, h: number, t = 0.55, col?: string) => {
@@ -458,7 +492,7 @@ export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: numb
       c.fillStyle = 'rgba(240,255,250,.75)'; c.beginPath(); c.ellipse(-r * 0.36, -r * 0.46, r * 0.2, r * 0.11, -0.6, 0, 2 * PI); c.fill(); if (mk) formMarks(c, mk, -r * 1.3, -r * 1.3, r * 2.6, r * 2.6, ph); break; }
     // Weapons, organs and shells that stand on the skin by their lower edge. hit: the jerk when it goes off.
     case 'ram': case 'club': case 'lash': case 'dart': case 'quills': case 'smash': case 'popper': case 'blade': case 'spray': case 'leech': case 'boom': case 'mine': case 'guard': case 'arc': case 'valve': case 'nose': {
-      const hit = p.kick?.[q.k] ?? 0, W = { ram: 0.13, club: 0.12, lash: 0.12, dart: 0.085, quills: 0.22, smash: 0.17, popper: 0.17, blade: 0.13, spray: 0.11, leech: 0.1, boom: 0.13, mine: 0.12, guard: 0.11, arc: 0.12, valve: p.legible ? 0.3 : 0.2, nose: 0.1 }[q.k], sway = { lash: 0.16, club: 0.07, arc: 0.08, nose: 0.05, guard: 0.05, mine: 0.06 }[q.k as 'lash'] ?? 0.015;
+      const hit = p.kick?.[q.k] ?? 0, W = { ram: 0.13, club: 0.12, lash: 0.12, dart: 0.085, quills: 0.22, smash: 0.17, popper: 0.17, blade: 0.13, spray: 0.11, leech: 0.1, boom: 0.13, mine: 0.12, guard: 0.11, arc: 0.12, valve: 0.2 /* round 163: back from round 162's 0.3 on your own animal, which was bigger than the body */, nose: 0.1 }[q.k], sway = { lash: 0.16, club: 0.07, arc: 0.08, nose: 0.05, guard: 0.05, mine: 0.06 }[q.k as 'lash'] ?? 0.015;
       c.rotate(q.rot + sin(ph * 0.6 + q.s * 9) * sway + (q.k === 'club' ? sin(hit * PI) * 1.5 : q.k === 'smash' ? sin(hit * PI) * 0.9 : q.k === 'lash' ? sin(hit * 9) * 0.5 * hit : 0)); const grow = q.k === 'smash' || q.k === 'dart' || q.k === 'blade' ? 1 + 0.3 * sin(hit * PI) : q.k === 'boom' || q.k === 'spray' || q.k === 'leech' || q.k === 'quills' ? 1 + 0.16 * sin(hit * PI) : 1; c.scale(q.k === 'boom' || q.k === 'spray' ? 2 - grow : 1, grow); stand(u * W, 0.1, 0.5);
       if (q.k === 'arc') { const g = u * 0.16 * (1 + hit); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.4 + 0.25 * sin(ph * 2) + 0.35 * hit; c.drawImage(puff('#8fe0ff'), -g / 2, -u * 0.14 - g / 2, g, g); c.restore(); } break; }
     case 'muscle': case 'adrenal': { const w = u * (q.k === 'muscle' ? 0.2 : 0.1), k = 1 + (q.k === 'muscle' ? 0.05 : 0.08) * sin(ph * 1.2), R = PART_RATIO[q.k + '_0'] ?? 1; c.globalAlpha *= 0.85; c.rotate(q.rot); im('p_' + q.k + '_0', -w / 2, -w * R / 2 * k, w, w * R * k, 0.75, q.k === 'muscle' ? '#c8504a' : '#e0a848'); break; }
@@ -927,6 +961,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     if (own) this.c.filter = OWN_LOOK; /* round 162 */
     drawBody(this.c, { legible: own, halo: own, look, kick: own ? this.kick : undefined, life, scars: b.scars, time: this.sea?.time, hurts: wounds(b), gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier);
     if (own) this.c.filter = 'none'; /* round 162 */
+    if (own && this.sea && b.st.fams?.size && !b.g.first) famFx(this.c, b, this.sea.time, this.sea.famHit, this.sea.lured);
     /* Dec 25 2026 (Collins: a grabbing claw that pulls you along): what a gripping limb holds is tied to its tip by a taut, bloodied strand */ const L = own ? b.latch : undefined; if (L && this.sea) { const F = this.sea.face(b, L.p), n = L.n.spine[L.j] ?? L.n, c = this.c, mx = (F.x + n.x) / 2, my = (F.y + n.y) / 2 + 3; c.save(); c.lineCap = 'round'; for (const [col, w] of [['rgba(20,6,6,.7)', 4.5], [L.n.b.blood, 2.2]] as [string, number][]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(F.x, F.y); c.quadraticCurveTo(mx, my, n.x, n.y); c.stroke(); } /* Dec 25 2026 (the hold could not be seen: the claw sits on the wound): a clamp drawn round the held spot, two dark jaws closing on a ring of the held one's blood, dark-rimmed so pale blood shows, and a flash as it bites in */ const ang = F.dir, R = 9 + 3 * L.p.size, sq = 1 - 0.12 * sin(this.now * 14); c.lineWidth = 5; c.strokeStyle = 'rgba(16,4,4,.85)'; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.stroke(); c.lineWidth = 2.4; c.strokeStyle = L.n.b.blood; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.stroke();
       c.lineWidth = 4.5; c.strokeStyle = '#f2e6c8'; for (const k of [-1, 1]) { c.beginPath(); c.arc(n.x, n.y, R + 5, ang + PI + k * 0.35 * sq, ang + PI + k * 1.25 * sq, k < 0); c.stroke(); } if (L.age < 0.3) { const k = L.age / 0.3; c.globalAlpha = 1 - k; c.lineWidth = 3; c.strokeStyle = '#fff6d8'; c.beginPath(); c.arc(n.x, n.y, R + 6 + 22 * k, 0, 7); c.stroke(); c.globalAlpha = 1; } c.restore(); }
   }

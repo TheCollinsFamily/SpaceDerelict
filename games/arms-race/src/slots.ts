@@ -89,21 +89,45 @@ const SPOTS: Record<SeaSlot, [number, -1 | 0 | 1][]> = {
 };
 /** Parts that stand on top of the body: on the head they go on top or not at all (round 157: a crest under the chin was a bug). */
 export const TOP = new Set<PartKey>(['crest', 'sail']);
+/** Round 163: parts that read only from above (an eye, a head shield, a lure on its stalk, a melon): the moult puts them on top, never under the
+ *  chin; when the top of the head is full they go on the back, as near the head as they fit. A player who picks the place by hand can still put
+ *  them anywhere they go (seaPlace without `auto`). */
+export const UPPER = new Set<PartKey>(['stalk', 'helmet', 'lure', 'melon']);
 export const seaCount = (g: Genome) => { const n: Record<SeaSlot, number> = { head: 0, back: 0, belly: 0, flanks: 0, tail: 0 }; for (const q of g.parts) if (!q.loan) n[seaSlotOf(q)]++; return n; };
 /**
  * Puts a part in a place, if it fits there: a free spot in that place, room on the body, and the place not full. `add` is sim.ts addPart
  * (passed in, so this file stays free of the simulation). Returns the new genome, or why it did not fit.
  */
-export function seaPlace(g: Genome, tier: number, k: PartKey, slot: SeaSlot, add: (g: Genome, tier: number, k: PartKey, size: number, s: number, side: -1 | 0 | 1) => boolean, clone: (g: Genome) => Genome): { g: Genome } | { why: string } {
+export function seaPlace(g: Genome, tier: number, k: PartKey, slot: SeaSlot, add: (g: Genome, tier: number, k: PartKey, size: number, s: number, side: -1 | 0 | 1) => boolean, clone: (g: Genome) => Genome, /** round 163: placed by the game, not by the player's hand (UPPER parts go on top) */ auto = false): { g: Genome } | { why: string } {
   if (!seaSlotsFor(k).includes(slot)) return { why: `${PART[k].name} cannot go on the ${slot}.` };
   if (seaCount(g)[slot] >= seaCap(tier, g)[slot]) return { why: `Your ${slot} is full: take a part off it first, or change the body to make room.` };
-  const tries = (END(k) ? [[0, 0] as [number, 0]] : PART[k].group === 'Mouths' ? [[1, 0] as [number, 0], ...SPOTS.head] : SPOTS[slot]).filter(([, side]) => !TOP.has(k) || side === -1);
+  const up = auto && UPPER.has(k), tries = (END(k) ? [[0, 0] as [number, 0]] : PART[k].group === 'Mouths' ? [[1, 0] as [number, 0], ...SPOTS.head] : SPOTS[slot]).filter(([, side]) => !(TOP.has(k) || up) || side === -1)
+    /* round 163: an upper part kept off the head's top goes on the back as near the head as it fits */ .sort((a, b) => up && slot === 'back' ? b[0] - a[0] : 0);
   for (const [s, side] of tries) { const t = clone(g); if (!add(t, tier, k, 1, s, side)) continue; const q = t.parts[t.parts.length - 1]; if (q.k === k && seaSlotOf(q) === slot) return { g: t }; }
   return { why: TOP.has(k) ? `${PART[k].name} stands on top of the ${slot}, and the top of your ${slot} is taken: take a part off it there first.` : `No room on the ${slot}: the body is full there.` };
 }
-/** The best place for a part: the first of its places that it fits in. */
+/**
+ * Round 163 (the stand-in: "give each part kind a slot along the body: eye and arms at the head, the shell over the back, spines along the back
+ * or sides, the siphon at the rear, the lure on a stalk ahead of the mouth"): the place a part grows first, when it fits there. Before, a moult
+ * or an event's graft tried the belly first for everything, so a build bunched under the front half (round 162's bastion: plate, spine and head
+ * shield all on the belly).
+ */
+export const HOME: Partial<Record<PartKey, SeaSlot>> = {
+  eye: 'head', lens: 'head', lenses: 'head', spot: 'head', stalk: 'head', feeler: 'head', nose: 'head', melon: 'head', crest: 'head', helmet: 'head',
+  grasp: 'head', tentacle: 'head', pincer: 'head', hooks: 'head', lure: 'head', guard: 'head',
+  plate: 'back', valve: 'back', chamber: 'back', enroll: 'back', spine: 'back', quills: 'back', sail: 'back', glow: 'back', pigment: 'back', slime: 'back', ink: 'back', venom: 'back',
+  siphon: 'tail', tail: 'tail', lash: 'tail', club: 'tail', mine: 'tail',
+  gill: 'flanks', pouch: 'belly', skirt: 'belly', leg: 'belly', bristle: 'belly', shovel: 'belly', coil: 'back',
+};
+const NEAR_HEAD: SeaSlot[] = ['head', 'back', 'flanks', 'belly', 'tail'];
+/** A part's places, its home first. */
+export const homeSlots = (k: PartKey): SeaSlot[] => { const all = seaSlotsFor(k), h = HOME[k]; return h && all.includes(h) ? [h, ...all.filter((x) => x !== h)] : all; };
+/** The best place for a part: the first of its places that it fits in, its home first (round 163). */
 export function seaBest(g: Genome, tier: number, k: PartKey, add: Parameters<typeof seaPlace>[4], clone: (g: Genome) => Genome) {
-  let why = ''; for (const sl of seaSlotsFor(k)) { const r = seaPlace(g, tier, k, sl, add, clone); if ('g' in r) return { ...r, slot: sl }; why ||= r.why; } return { why: why || 'No room on the body.' };
+  let why = ''; const all = homeSlots(k);
+  /* round 163: an upper part first on the top of the head or the back near it, then wherever it goes, nearest the head first */
+  if (UPPER.has(k)) for (const sl of all.filter((x) => x === 'head' || x === 'back')) { const r = seaPlace(g, tier, k, sl, add, clone, true); if ('g' in r) return { ...r, slot: sl }; }
+  for (const sl of UPPER.has(k) ? [...all].sort((a, b) => NEAR_HEAD.indexOf(a) - NEAR_HEAD.indexOf(b)) : all) { const r = seaPlace(g, tier, k, sl, add, clone); if ('g' in r) return { ...r, slot: sl }; why ||= r.why; } return { why: why || 'No room on the body.' };
 }
 /** The pairs that work together, each lit when the body has both halves, or half lit (1 of 2) when it has one. */
 export function seaKits(g: Genome): Kit[] {
