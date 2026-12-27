@@ -216,6 +216,24 @@ function joint(c: C2, col: string, r: number, side: number) {
   c.save(); c.translate(0, side * r * 0.35); c.scale(1.7, 0.6); c.globalAlpha *= 0.7; c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r, 0, PI * 2); c.fill();
   const sh = c.createRadialGradient(0, -side * r * 0.5, 0, 0, -side * r * 0.5, r * 0.9); sh.addColorStop(0, 'rgba(10,20,26,.45)'); sh.addColorStop(1, 'rgba(10,20,26,0)'); c.fillStyle = sh; c.beginPath(); c.arc(0, -side * r * 0.5, r * 0.9, 0, PI * 2); c.fill(); c.restore();
 }
+/** Round 164 (the stand-in on round 163: "the round 163 lure and glow read as a yellow-white smear on the back. A lure should be a stalk ahead of the
+ *  mouth with a lit bulb"): on your own animal the decoy lure is a fishing rod grown from its socket, arching up and forward past the snout, with a
+ *  pale bulb at the tip that sways with the swim. The painted lure is not drawn there. Root, bend and tip; famFx lights the tip. */
+const lureArc = (g: Genome, L: Pt[], W: number, roll: number, q: Placed, phase: number) => {
+  const a = on(L, q.s), up = (p: Pt, d: number) => ({ x: p.x - sin(p.a) * roll * d * q.side, y: p.y + cos(p.a) * roll * d * q.side }), root = up(a, edge(g, q.s, q.side) * W * 0.85);
+  const h = past(L, 1.16 + 0.015 * sin(phase * 0.8)), tip = up(h, W * (0.2 + 0.02 * sin(phase * 0.8 + 1))), mid = up(on(L, Math.min(1, (q.s + 1) / 2)), W * 0.34);
+  return { root, mid, tip };
+};
+function illicium(c: C2, g: Genome, L: Pt[], W: number, roll: number, q: Placed, phase: number, col: string) {
+  const { root, mid, tip } = lureArc(g, L, W, roll, q, phase), gone = LURE_SHOWN.gone, u = W / g.len;
+  c.save(); c.lineCap = 'round'; c.beginPath(); c.moveTo(root.x, root.y); c.quadraticCurveTo(mid.x, mid.y, gone ? (root.x + mid.x) / 2 : tip.x, gone ? (root.y + mid.y) / 2 : tip.y);
+  c.strokeStyle = 'rgba(4,10,14,.9)'; c.lineWidth = max(3, u * 0.034); c.stroke(); c.strokeStyle = col; c.lineWidth = max(1.6, u * 0.02); c.stroke();
+  if (!gone) { const R = max(3, u * 0.042), gr = c.createRadialGradient(tip.x - R * 0.3, tip.y - R * 0.3, 0, tip.x, tip.y, R); gr.addColorStop(0, '#fffbe0'); gr.addColorStop(0.55, '#ffd45a'); gr.addColorStop(1, '#c9781e');
+    c.beginPath(); c.arc(tip.x, tip.y, R, 0, PI * 2); c.fillStyle = gr; c.fill(); c.strokeStyle = 'rgba(4,10,14,.9)'; c.lineWidth = max(1.2, u * 0.01); c.stroke(); }
+  c.restore();
+}
+/** Where your lure's bulb is, for the angler's glow (famFx). */
+export const lureTip = (p: Pose, q: Placed) => { const L = line(p.spine, p.len, p.phase, p.amp ?? 0.045), roll = abs(p.roll) < 0.3 ? 0.3 * (p.roll < 0 ? -1 : 1) : p.roll; return lureArc(p.g, L, p.len, roll, q, p.phase).tip; };
 /** Round 72: the back and belly lines lay() draws (shapes.ts drawnSide). */
 const drawnSides = (g: Genome): [(s: number) => number, (s: number) => number] => { const o = shapeOf(g); return [(s) => o.top(s) * drawnSide(g, s, -1), (s) => o.bot(s) * drawnSide(g, s, 1)]; };
 export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
@@ -235,6 +253,7 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
      * The gills and the brood pouch sit outside and stay as they were. In the editor, the one under the pointer shows whole, to see what it is. */
     if (INSIDE.has(q.k) && i !== hover) { const al = c.globalAlpha, rim = CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined; c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = al * 0.75; drawPart(c, q, W / g.len, dye, p, a.a, roll, rim); c.restore(); c.save(); c.globalAlpha = al * 0.3; drawPart(c, q, W / g.len, dye, p, a.a, roll, rim); c.restore(); c.restore(); return; }
     const own = p.legible && !!q.side && PART[q.k].group !== 'Movement' && !CURVED.has(q.k);
+    /* round 164: your own lure is the rod illicium() draws after the parts; here only its base */ if (own && q.k === 'lure') { joint(c, dye.base, W / g.len * SCALE[2] * 0.055, q.side); c.restore(); return; }
     /* round 163 (the stand-in: "arms and the lure should move a little with the swim"): on your own animal they sway with the stroke */ if (own && SWAY.has(q.k)) c.rotate(sin(p.phase * 0.8 + q.s * 7) * 0.13 * -q.side);
     drawPart(c, aimed(q), W / g.len, dye, p, a.a, roll, CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined);
     /* round 163 (the stand-in: "where a part meets the body, draw a short base or shade it into the body colour, so it doesn't read as a cut-out
@@ -256,6 +275,7 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   if (g.shell === 'cone' && img) { const H = r.h / r.w * W / g.len, f = 0.6; lay(c, img, L, { sx: img.width * f, sy: 0, sw: img.width * (1 - f), sh: img.height, x0: f, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 3), 20, 200), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s) * joinAt(s) * bodyAt(g, s), sides: drawnSides(g) }); }
   /* round 160: every own body has its outline, under the parts that sit over the skin (a long body's goes over them, below) */ if (p.legible && img && bodyKind(g) !== 'long') outline(c, g, L, W, wide, roll);
   g.parts.forEach((q, i) => { if (over(q)) put(q, i); });
+  if (p.legible) for (const q of g.parts) if (q.k === 'lure' && q.side) illicium(c, g, L, W, roll, q, p.phase, dye.base);
   /* round 159 (the stand-in: "in-play parts are drawn on top of the body. At play zoom, draw the body's outline over its parts ... so you can see the
    * serpent"): on your own long body, the skin again, faint, over the parts, and its outline drawn clear over everything */
   if (p.legible && img && skinCut && bodyKind(g) === 'long') { c.save(); c.globalAlpha *= 0.42; lay(c, img, L, skinCut); c.restore(); outline(c, g, L, W, wide, roll); }
@@ -294,7 +314,7 @@ export function partSpots(p: Pose): { q: Placed; x: number; y: number }[] {
 export function famFx(c: C2, b: { g: Genome; st: { fams?: Set<string> }; spine: { x: number; y: number }[]; len: number; roll: number; phase: number; dashT: number; y: number; a: number }, time: number, hit: number, lured: number) {
   const F = b.st.fams!, spots = partSpots({ g: b.g, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase } as Pose), at = (k: PartKey) => spots.find((s) => s.q.k === k), r = b.len;
   c.save(); c.globalCompositeOperation = 'lighter';
-  if (F.has('angler')) { const s = at('lure'); if (s) { const k = 0.55 + 0.25 * sin(time * 4) + min(0.35, lured * 0.08), R = r * (0.28 + 0.06 * sin(time * 4)); c.globalAlpha = k; c.drawImage(puff('#ffd86a'), s.x - R, s.y - R, R * 2, R * 2); } }
+  if (F.has('angler')) { const l = at('lure'), s = l && l.q.side && !LURE_SHOWN.gone ? lureTip({ g: b.g, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase } as Pose, l.q) : null; if (s) { const k = 0.55 + 0.25 * sin(time * 4) + min(0.35, lured * 0.08), R = r * (0.13 + 0.03 * sin(time * 4)); c.globalAlpha = k; c.drawImage(puff('#ffd86a'), s.x - R, s.y - R, R * 2, R * 2); } }
   if (F.has('bastion') && hit > 0) for (const k of ['plate', 'valve', 'helmet', 'enroll'] as PartKey[]) { const s = at(k); if (!s) continue; const R = r * 0.32 * (1.3 - hit * 0.5); c.globalAlpha = min(1, hit * 1.6); c.drawImage(puff('#eef8ff'), s.x - R, s.y - R, R * 2, R * 2); }
   if (F.has('bellows') && b.dashT > 0) { const t = b.spine[b.spine.length - 1], u = b.spine[b.spine.length - 2] ?? t, a = atan2(t.y - u.y, t.x - u.x); for (let i = 0; i < 7; i++) { const d = r * (0.08 + i * 0.09), R = r * (0.05 + 0.025 * i); c.globalAlpha = 0.55 * (1 - i / 7) * min(1, b.dashT * 4); c.drawImage(puff('#bfeaff'), t.x + cos(a) * d - R + sin(time * 30 + i) * 3, t.y + sin(a) * d - R, R * 2, R * 2); } }
   if (F.has('sonar')) { const h = b.spine[0], k = (time % 1.6) / 1.6; c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.5 * (1 - k); c.strokeStyle = '#bfe8ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(h.x, h.y, r * (0.2 + k * 1.6), b.a - 0.7, b.a + 0.7); c.stroke(); }
@@ -496,7 +516,11 @@ export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: numb
       c.rotate(q.rot + sin(ph * 0.6 + q.s * 9) * sway + (q.k === 'club' ? sin(hit * PI) * 1.5 : q.k === 'smash' ? sin(hit * PI) * 0.9 : q.k === 'lash' ? sin(hit * 9) * 0.5 * hit : 0)); const grow = q.k === 'smash' || q.k === 'dart' || q.k === 'blade' ? 1 + 0.3 * sin(hit * PI) : q.k === 'boom' || q.k === 'spray' || q.k === 'leech' || q.k === 'quills' ? 1 + 0.16 * sin(hit * PI) : 1; c.scale(q.k === 'boom' || q.k === 'spray' ? 2 - grow : 1, grow); stand(u * W, 0.1, 0.5);
       if (q.k === 'arc') { const g = u * 0.16 * (1 + hit); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.4 + 0.25 * sin(ph * 2) + 0.35 * hit; c.drawImage(puff('#8fe0ff'), -g / 2, -u * 0.14 - g / 2, g, g); c.restore(); } break; }
     case 'muscle': case 'adrenal': { const w = u * (q.k === 'muscle' ? 0.2 : 0.1), k = 1 + (q.k === 'muscle' ? 0.05 : 0.08) * sin(ph * 1.2), R = PART_RATIO[q.k + '_0'] ?? 1; c.globalAlpha *= 0.85; c.rotate(q.rot); im('p_' + q.k + '_0', -w / 2, -w * R / 2 * k, w, w * R * k, 0.75, q.k === 'muscle' ? '#c8504a' : '#e0a848'); break; }
-    case 'spine': { const h = u * 0.24 * (L ? 0.94 + 0.14 * fear : 1); c.rotate(q.rot - (q.side ? 0.5 * (1 - fear) : 0)); im('p_spine', -h * 0.18, -h * 0.94, h * 0.368, h); break; }
+    case 'spine': {
+      /* round 164 (the stand-in on round 163: "one big horn sticks up from the back ... The spines should run along the back in a row"): on your own
+       * animal a spine part is a row of four, raked back, tallest in the middle, standing a little into the skin */
+      if (p.legible && q.side) { const h = u * 0.17 * (L ? 0.94 + 0.14 * fear : 1); for (const [dx, k] of [[-1.5, 0.7], [-0.5, 1], [0.5, 0.92], [1.5, 0.66]]) { c.save(); c.translate(dx * h * 0.42, h * 0.12); c.rotate(q.rot - 0.5 * (1 - fear)); im('p_spine', -h * k * 0.18, -h * k * 0.94, h * k * 0.368, h * k); c.restore(); } break; }
+      const h = u * 0.24 * (L ? 0.94 + 0.14 * fear : 1); c.rotate(q.rot - (q.side ? 0.5 * (1 - fear) : 0)); im('p_spine', -h * 0.18, -h * 0.94, h * 0.368, h); break; }
     case 'plate': { const w = u * 0.27; if (!rim) c.rotate(q.rot); im('p_plate', -w / 2, -w * 0.3, w, w * 0.415, 0.75); break; }
     case 'limb': { /* Dec 25 2026 (Collins: appendages that point a part where you want it): two jointed segments out from the socket, the way it is turned; what it holds sits at the tip, pointing on */
       /* its kind (forms.ts limb): an eye stalk is one thin smooth stalk with an eye on the end; a long arm has a third joint; a clasping arm is short and thick, spined on the inside */

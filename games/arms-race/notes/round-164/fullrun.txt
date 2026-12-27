@@ -1,0 +1,5 @@
+npm test, Dec 27 2026, after the round 164 changes: 352 of 353 passed; the one failure (tests/meta158.test.ts 'a long thin body keeps a readable width', the thinnest body at keepWidth's girth limit reaching 0.994 of the mark after the fuller tail end) was answered in the test and rerun alone:
+# tests 353
+# pass 352
+# fail 1
+meta158 alone after the change: # pass 6, # fail 0

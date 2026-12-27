@@ -17,7 +17,7 @@ test('the drawn outline is uneven: grooves for every segment, back unlike belly,
   const g = { segs: 3, shape: 'worm' }, n = drawnSegs(g); let back = 0, belly = 0; for (let i = 1; i < 2000; i++) { const s = i / 2000, d = 1 / 2000; for (const side of [-1, 1]) { const a = grooveAt(g, s - d, side), b = grooveAt(g, s, side), c = grooveAt(g, s + d, side); if (b < a && b < c && b < 0.97) side < 0 ? back++ : belly++; } }
   assert.ok(back >= n - 2 && belly >= n - 2, `grooves: ${back} on the back, ${belly} on the belly, for ${n} segments`);
   assert.notEqual(Math.round(drawnSide(g, 0.4, -1) * 100), Math.round(drawnSide(g, 0.4, 1) * 100), 'back and belly differ');
-  assert.ok(joinAt(0.05) < 0.4 && joinAt(0.5) > 0.95, 'a waist before the tail'); assert.ok(joinAt(0.75) < joinAt(0.89), 'a neck, then the head');
+  /* round 164: the tail end is a lozenge's (the stand-in on round 163's "pinched, wavy ribbon"), not a carrot's point */ assert.ok(joinAt(0.05) < 0.7 && joinAt(0.05) > 0.5 && joinAt(0.5) > 0.95, 'narrower before the tail, not a point'); assert.ok(joinAt(0.75) < joinAt(0.89), 'a neck, then the head');
   assert.equal(drawnSide({ shell: 'dome' }, 0.5, -1), 1, 'under a shell the back is the shell');
 });
 

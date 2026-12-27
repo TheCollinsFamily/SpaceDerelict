@@ -119,6 +119,8 @@ export const HOME: Partial<Record<PartKey, SeaSlot>> = {
   siphon: 'tail', tail: 'tail', lash: 'tail', club: 'tail', mine: 'tail',
   gill: 'flanks', pouch: 'belly', skirt: 'belly', leg: 'belly', bristle: 'belly', shovel: 'belly', coil: 'back',
 };
+/** Round 164: small parts that read as well from below, and give the top of the body up to an upper part (seaBest). */
+const SIDEWAYS = new Set<PartKey>(['spot', 'pigment', 'slime', 'ink', 'venom', 'glow']);
 const NEAR_HEAD: SeaSlot[] = ['head', 'back', 'flanks', 'belly', 'tail'];
 /** A part's places, its home first. */
 export const homeSlots = (k: PartKey): SeaSlot[] => { const all = seaSlotsFor(k), h = HOME[k]; return h && all.includes(h) ? [h, ...all.filter((x) => x !== h)] : all; };
@@ -127,6 +129,12 @@ export function seaBest(g: Genome, tier: number, k: PartKey, add: Parameters<typ
   let why = ''; const all = homeSlots(k);
   /* round 163: an upper part first on the top of the head or the back near it, then wherever it goes, nearest the head first */
   if (UPPER.has(k)) for (const sl of all.filter((x) => x === 'head' || x === 'back')) { const r = seaPlace(g, tier, k, sl, add, clone, true); if ('g' in r) return { ...r, slot: sl }; }
+  /* round 164 (the stand-in on round 163: "the shell hangs under the chin"): when the top is full, an upper part takes the top place nearest the head
+   * from a small part that reads as well from below (an eyespot, a gland, a pigment patch), and that part moves to the same place underneath */
+  if (UPPER.has(k)) for (const q of g.parts.filter((x) => x.side === -1 && !x.loan && SIDEWAYS.has(x.k)).sort((a, b) => b.s - a.s)) {
+    const t = clone(g), i = g.parts.indexOf(q); t.parts.splice(i, 1); if (!add(t, tier, k, 1, q.s, -1)) continue; const n = t.parts[t.parts.length - 1]; if (n.k !== k || n.side !== -1) continue;
+    if (!add(t, tier, q.k, q.size, q.s, 1)) continue; const m = t.parts.pop()!; t.parts.push({ ...q, s: m.s, side: m.side }); const sl = seaSlotOf(n); if (sl === 'head' || sl === 'back') return { g: t, slot: sl };
+  }
   for (const sl of UPPER.has(k) ? [...all].sort((a, b) => NEAR_HEAD.indexOf(a) - NEAR_HEAD.indexOf(b)) : all) { const r = seaPlace(g, tier, k, sl, add, clone); if ('g' in r) return { ...r, slot: sl }; why ||= r.why; } return { why: why || 'No room on the body.' };
 }
 /** The pairs that work together, each lit when the body has both halves, or half lit (1 of 2) when it has one. */

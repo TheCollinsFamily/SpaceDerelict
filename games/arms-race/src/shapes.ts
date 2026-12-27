@@ -39,10 +39,15 @@ const bell = (s: number, at: number, w: number) => Math.exp(-(((s - at) / w) ** 
 /* round 73: four, and one more for each bought (six read as fine ribbing that vanished at the 100 px a body has in the sea) */
 export const drawnSegs = (g: { segs?: number }) => 4 + (g.segs ?? 0);
 /** The waist, the neck and the head: a share of the whole height. */
-export const joinAt = (s: number) => { const t = Math.max(0, Math.min(1, (s - 0.04) / 0.36)), u = t * t * (3 - 2 * t); return (0.28 + 0.72 * u) * (1 - 0.26 * bell(s, 0.74, 0.055) + 0.24 * bell(s, 0.89, 0.065)); };
+/* round 164 (the stand-in on round 163: "the same body is a pinched, wavy ribbon that narrows in the middle", against the baseline's "long, smooth,
+ * striped spindle"): the neck was a pinch of a quarter of the height and the head a bulge of a quarter, which at sea size read as a wasp's
+ * waist behind the head. Both are a twelfth now: the head still stands out, the trunk runs smooth. The tail end began at 0.28 of the height and
+ * reached full height only 40% along, which made a pointed carrot of the back third; it starts at 0.55 and is full by 30%, as the baseline's lozenge. */
+export const joinAt = (s: number) => { const t = Math.max(0, Math.min(1, (s - 0.02) / 0.28)), u = t * t * (3 - 2 * t); return (0.55 + 0.45 * u) * (1 - 0.08 * bell(s, 0.74, 0.07) + 0.08 * bell(s, 0.89, 0.07)); };
 /** The groove between segments, at s, on one side. */
 export const grooveAt = (g: { segs?: number; shape?: string }, s: number, side: number) => {
-  const n = drawnSegs(g), a = Math.min(0.4, 0.28 + 0.03 * (g.segs ?? 0)) * (g.shape === 'beads' ? 0.35 : 1), mid = Math.sin(Math.PI * Math.max(0, Math.min(1, (s - 0.08) / 0.78))) ** 0.7;
+  /* round 164: grooves cut a quarter of the height were the round 163 "wavy ribbon"; a sixteenth marks the segments and keeps the line smooth */
+  const n = drawnSegs(g), a = Math.min(0.12, 0.06 + 0.015 * (g.segs ?? 0)) * (g.shape === 'beads' ? 0.35 : 1), mid = Math.sin(Math.PI * Math.max(0, Math.min(1, (s - 0.08) / 0.78))) ** 0.7;
   return 1 - a * mid * Math.abs(Math.cos(Math.PI * (n * s + (side < 0 ? 0 : 0.5)))) ** 7;
 };
 /** Back and belly, as drawn: the shape's own lines, the back arched, the belly flatter, each with its grooves. */
