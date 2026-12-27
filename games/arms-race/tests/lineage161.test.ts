@@ -20,7 +20,7 @@ test('every hardship lies on both stages as heat modifiers that exist; every goa
   const c = new Set(CELL_HEAT.map((h) => h.key)), s = new Set(SEA_HEAT.map((h) => h.key));
   for (const h of HARDS) { for (const k of h.cell) assert.ok(c.has(k), k); for (const k of h.sea) assert.ok(s.has(k), k); if (h.key !== 'none') assert.ok(h.cell.length && h.sea.length, h.key); }
   for (const g of GOALS) assert.ok(g.need.length > 20 && g.pay > 0, g.key);
-  const L = newLine('kin', 'none'); assert.equal(goalMet(L, { tier: 1, won: false, kills: 0 }), false); for (let i = 0; i < 12; i++) L.fore.push({ stage: 'cell', at: 'x', end: 'Divided', died: false, t: i }); assert.ok(goalMet(L, { tier: 1, won: false, kills: 0 }));
+  const L = newLine('kin', 'none'); assert.equal(goalMet(L, { tier: 1, won: false, kills: 0 }), false); for (let i = 0; i < 12; i++) L.fore.push({ stage: 'cell', at: 'x', end: 'Divided', died: false, t: i }); assert.equal(goalMet(L, { tier: 1, won: false, kills: 0 }), false, 'round 162: a cell dividing is not a generation'); for (let i = 0; i < 8; i++) L.fore.push({ stage: 'sea', at: 'x', end: 'Bred', died: false, t: i }); assert.ok(goalMet(L, { tier: 1, won: false, kills: 0 }));
   assert.ok(goalMet(newLine('far', 'none'), { tier: 7, won: false, kills: 0 })); assert.ok(goalMet(newLine('hunt', 'none'), { tier: 0, won: false, kills: 40 }));
 });
 

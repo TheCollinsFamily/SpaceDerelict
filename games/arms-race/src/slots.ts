@@ -75,7 +75,7 @@ export function seaSlotOf(q: Pick<Placed, 'k' | 's' | 'side'>): SeaSlot {
 /** The places a part can be put. */
 export function seaSlotsFor(k: PartKey): SeaSlot[] {
   const P = PART[k]; if (P.group === 'Mouths') return ['head']; if (END(k)) return ['tail']; if (FLANK.has(k)) return ['flanks'];
-  if (k === 'crest') return ['head', 'back'] /* round 157: on top of the head, or behind it on the back when the top of the head is taken (mouth and eyes sit there); never under the chin */; if (k === 'sail') return ['back']; if (k === 'spinneret') return ['tail', 'belly'];
+  if (k === 'crest') return ['head', 'back'] /* round 157: on top of the head, or behind it on the back when the top of the head is taken (mouth and eyes sit there); never under the chin */; if (k === 'sail') return ['back']; /* round 162 */ if (k === 'melon') return ['head']; if (k === 'skirt') return ['belly']; if (k === 'coil') return ['back', 'belly']; if (k === 'spinneret') return ['tail', 'belly'];
   if (P.belly) return ['belly', 'head'];
   switch (P.group) { case 'Senses': return ['head', 'back', 'belly']; case 'Weapons': return ['head', 'back', 'tail', 'belly']; case 'Defense': return ['back', 'belly', 'head', 'tail']; case 'Movement': return ['back', 'belly', 'tail']; default: return ['back', 'belly', 'head', 'tail']; }
 }

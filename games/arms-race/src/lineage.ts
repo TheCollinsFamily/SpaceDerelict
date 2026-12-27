@@ -15,7 +15,7 @@ export interface Goal { key: GoalKey; name: string; need: string; pay: number }
 /** What the line is for. Met at its end, it pays fossils. */
 export const GOALS: Goal[] = [
   { key: 'far', name: 'Outlive the Cambrian', need: 'Reach the eighth sea, the Ordovician, with any animal of the line.', pay: 30 },
-  { key: 'kin', name: 'A long family', need: 'Twelve forebears or more, cells and animals together, before the line ends.', pay: 20 },
+  { key: 'kin', name: 'A long family', need: 'Eight generations of animals before the line ends. A cell dividing is not a generation: it copies itself.', pay: 20 },
   { key: 'hunt', name: 'A line of hunters', need: 'Kill 40 animals across the line\u2019s seas.', pay: 25 },
 ];
 export const GOAL = Object.fromEntries(GOALS.map((g) => [g.key, g])) as Record<GoalKey, Goal>;
@@ -35,6 +35,10 @@ export interface Forebear { stage: 'cell' | 'sea'; at: string; end: string; died
 export interface Trait { key: string; name: string; from: string; gives: string; kind: 'plan' | 'part' | 'gift' }
 export interface CellSum { form: CellForm; strain: string; water: string; cells: number; has: string[]; guests: string[] }
 export interface Lineage { goal: GoalKey; hard: HardKey; fore: Forebear[]; traits: Trait[]; cell?: CellSum; ended?: string }
+/** Round 162: the generations that count for the goal: the animals of the line, each one a parent and its young; never a cell's divisions. */
+export const KIN_GENS = 8;
+export const seaGens = (L: Lineage) => L.fore.filter((f) => f.stage === 'sea').length;
+export const cellDivs = (L: Lineage) => L.fore.filter((f) => f.stage === 'cell').length;
 export const newLine = (goal: GoalKey, hard: HardKey): Lineage => ({ goal, hard, fore: [], traits: [] });
 
 /** The cell's shape, as the animal's body: names for round 158's CARRY. */
@@ -61,7 +65,7 @@ export function legacyStats<S extends { food: number; hp: number; sight: number;
 }
 /** Did the line meet its goal? */
 export function goalMet(L: Lineage, at: { tier: number; won: boolean; kills: number }) {
-  return L.goal === 'far' ? at.won || at.tier >= 7 : L.goal === 'kin' ? L.fore.length >= 12 : at.kills >= 40;
+  return L.goal === 'far' ? at.won || at.tier >= 7 : L.goal === 'kin' ? seaGens(L) >= KIN_GENS : at.kills >= 40;
 }
 /** One forebear as a line of the family record. */
 export const foreLine = (f: Forebear) => `${f.end}, ${f.at}`;

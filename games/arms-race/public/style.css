@@ -942,3 +942,11 @@ ol.family i { grid-row: 1 / span 2; font-style: normal; color: #a99d82; font-siz
 #legacy161 { position: absolute; top: 12px; right: 12px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; pointer-events: none; } #legacy161 small { color: #ffd84a; font-size: .8rem; font-weight: 600; text-shadow: 0 1px 3px #000; } #legacy161 b { font-size: .85rem; color: #fff3cf; background: rgba(5,14,18,.84); border-right: 4px solid #7fd8d0; padding: 2px 9px; border-radius: 6px 0 0 6px; } #legacy161 b.t-plan { border-color: #ffd84a; } #legacy161 b.t-gift { border-color: #ff8cc4; }
 /* a line can hand on ten traits or more: smaller pictures, and the way on always in view */ .bpair canvas { max-height: 190px; } .bpair figure.yourcell canvas { max-width: 190px; } .barrow { font-size: 2.4em; } .btraits li { padding: .25em .55em; } .btraits span { font-size: .8em; line-height: 1.25; } #bridge nav { position: sticky; bottom: -1em; background: rgba(5,14,18,.95); padding: .5em 0 .6em; margin-bottom: -1em; }
 /* == round 161: end == */
+/* == round 162: families (src/families.ts): a way to play, at a price == */
+.fam162{margin:2px 0 8px}.fam162 h4{margin:4px 0 3px;font-size:.92rem;color:#ffd84a}
+.fam162 .fam{font-size:.84rem;margin:3px 0;line-height:1.28;padding:4px 7px;border-radius:6px;background:rgba(10,24,30,.55);border-left:3px solid rgba(255,216,74,.35);opacity:.8}
+.fam162 .fam.on{opacity:1;border-left-color:#ffd84a;background:rgba(40,34,10,.6)}.fam162 .fam.on b{color:#ffe27a}
+.price{display:inline-block;font-style:normal;font-weight:600;font-size:.78rem;padding:0 6px;border-radius:9px;margin-left:2px;white-space:nowrap}
+.price.weight{background:#4a3a28;color:#ffd9a8}.price.breath{background:#1f3c55;color:#a8dcff}.price.seen{background:#4a2240;color:#ffb3e6}
+.fam162l{display:block}
+/* == round 162: end == */

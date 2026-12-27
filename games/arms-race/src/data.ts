@@ -17,7 +17,7 @@ export const BODIES = more.bodies as Record<string, Rig>;
 export const PART_RATIO = more.parts as Record<string, number>;
 
 // ── Parts ────────────────────────────────────────────────────────────────────
-export type PartKey = 'lure' | 'shovel' | 'web' | 'pore' | 'hooks' | 'rasp' | 'gnath' | 'probo' | 'comb' | 'mandible' | 'grasp' | 'cone' | 'tentacle' | 'shears' | 'pincer'
+export type PartKey = 'coil' | 'skirt' | 'melon' /* round 162 */ | 'lure' | 'shovel' | 'web' | 'pore' | 'hooks' | 'rasp' | 'gnath' | 'probo' | 'comb' | 'mandible' | 'grasp' | 'cone' | 'tentacle' | 'shears' | 'pincer'
   | 'spot' | 'hairs' | 'feeler' | 'eye' | 'lens' | 'stalk' | 'lateral' | 'glow'
   | 'cilia' | 'flagellum' | 'bristle' | 'leg' | 'ribbon' | 'flaps' | 'tail' | 'siphon' | 'paddle' | 'chamber'
   | 'slime' | 'spine' | 'plate' | 'pigment' | 'venom' | 'shock' | 'enroll' | 'helmet' | 'ink'
@@ -27,7 +27,7 @@ export type PartKey = 'lure' | 'shovel' | 'web' | 'pore' | 'hooks' | 'rasp' | 'g
 export type Group = 'Mouths' | 'Weapons' | 'Senses' | 'Movement' | 'Defense' | 'Organs';
 export const GROUPS: Group[] = ['Mouths', 'Weapons', 'Senses', 'Movement', 'Defense', 'Organs'];
 /** bite: damage, seconds between bites and reach of a mouth that can bite. where: what the player is told about placing it. */
-export interface Part { key: PartKey; name: string; group: Group; cost: number; does: string; where: string; science: string; plant?: boolean; meat?: boolean; bite?: [number, number, number]; belly?: boolean; sides?: boolean; maybe?: boolean; /** Earned only by beating this terror. */ trophy?: 'pass' | 'maw' | 'arms' | 'stare' | 'chase' }
+export interface Part { key: PartKey; name: string; group: Group; cost: number; does: string; where: string; science: string; plant?: boolean; meat?: boolean; bite?: [number, number, number]; belly?: boolean; sides?: boolean; maybe?: boolean; /** Earned only by beating this terror. */ trophy?: 'pass' | 'maw' | 'arms' | 'stare' | 'chase'; /** Round 162: grows only on this body frame (Genome.shape: worm = sea serpent, leaf = shield crawler, fish = torpedo). */ frame?: string }
 const p = (key: PartKey, group: Group, name: string, cost: number, does: string, where: string, science: string, o: Partial<Part> = {}): Part => ({ key, group, name, cost, does, where, science, ...o });
 export const PARTS: Part[] = [
   /* round 156: three speculative parts, drawn in code (draw.ts), each seen doing its job in play (war.ts) */
@@ -95,6 +95,10 @@ export const PARTS: Part[] = [
   p('chamber', 'Movement', 'Chambered shell', 35, 'Gas in sealed rooms holds you up. Breath comes back faster, and heavy parts weigh half.', 'Works anywhere.', 'Pump the water out of a closed room and the shell floats. Plectronoceras had the first on record, barely two centimetres tall.'),
 
   /* round 143 (the 17:31 directions: "flesh out parts that you can have organs and choices around ... speculative biology is fine"): three parts whose move is seen in play (organs.ts) */
+  /* round 162 (the stand-in: "speculative organs that only certain body plans can grow"): one for each body plan's frame (families.ts) */
+  p('coil', 'Weapons', 'Constrictor coils', 30, 'Rings of muscle down a long body: an animal smaller than you that you bite is wrapped and held for a second, stunned.', 'Only a long thin body (a sea serpent) grows them. On the back or belly.', 'Speculative: no Cambrian worm is known to constrict. Snakes and some eels coil round their prey; it takes a long body.', { maybe: true, frame: 'worm' }),
+  p('skirt', 'Defense', 'Suction skirt', 25, 'A soft rim round the belly that clamps to the sea floor: near the floor, half the bites on you fail.', 'Only a flat crawler grows it. Under the belly.', 'Speculative: limpets and chitons clamp down like this, and some Cambrian crawlers were flat enough to; no skirt has been found.', { maybe: true, belly: true, frame: 'leaf' }),
+  p('melon', 'Senses', 'Echo melon', 25, 'A fatty lens in the snout that throws clicks ahead: you see a quarter farther and feel buried hunters.', 'Only a tall swimmer (a torpedo) grows it. On the head.', 'Speculative: dolphins aim their clicks through a fatty melon; no Cambrian animal is known to have heard an echo.', { maybe: true, frame: 'fish' }),
   p('lure', 'Defense', 'Decoy lure', 25, 'A glowing bulb with false eyes on a stalk. The first bite that lands on your back half tears off the lure instead: it wriggles away and the hunter chases it (a giant only stops short for a moment). It grows back in 20 seconds.', 'Best near the tail.', 'Speculative: no Cambrian fossil shows a lure. Lizards drop a wriggling tail, many fish wear a false eye near the tail, and anglerfish fish with a bulb on a stalk.', { maybe: true }),
   p('shovel', 'Movement', 'Digging scoop', 20, 'By the sea floor, slow to a stop and you dig in: half buried, hunters lose you and you slowly mend. Swim off and you burst out of the sand.', 'Works only by the floor.', 'The Cambrian began with digging: the burrow Treptichnus pedum marks its start. Whatever made it left no body behind.'),
   p('web', 'Weapons', 'Net gland', 30, 'Every six seconds it throws a sticky net at the nearest animal ahead: caught, it crawls for three seconds. Prey to catch, or a hunter to get away from.', 'Aims where your head points.', 'Velvet worms shoot glue from two glands beside the mouth to snare their prey. Their Cambrian relatives, the lobopodians, may have had it too: a guess.', { maybe: true }),
@@ -185,7 +189,7 @@ export const BEASTS: Beast[] = [
   b('houcaris', 'Houcaris', 60, 518, CJ, 'swim', 'H', BLUE, ['grasp', 'flaps'], 'A large radiodont known mostly from its arms, spined for holding what struggles.'),
   b('omnidens', 'Omnidens', 150, 518, CJ, 'crawl', 'H', BLUE, ['cone', 'spine', 'leg'], '"All teeth." Known from a mouth as wide as a saucer. If the rest matched, it was the largest animal of the Cambrian.'),
   b('luolishania', 'Luolishania', 1.8, 518, CJ, 'crawl', 'S', BLUE, ['comb', 'spine', 'leg'], 'Stood on its back legs and sieved the current with the feathered front ones.'),
-  b('halkieria', 'Halkieria', 6, 518, SP, 'crawl', 'AS', BLUE, ['plate', 'slime'], 'A slug in chain mail: about two thousand sclerites, with a clam-like shell at each end.'),
+  b('halkieria', 'Halkieria', 6, 518, SP, 'crawl', 'AS', BLUE, ['plate', 'slime', 'skirt' /* round 162 */], 'A slug in chain mail: about two thousand sclerites, with a clam-like shell at each end.'),
   b('kerygmachela', 'Kerygmachela', 17, 518, SP, 'swim', 'H', BLUE, ['grasp', 'flaps', 'gill'], 'Part velvet worm, part Anomalocaris. Its preserved brain is a single lobe.'),
   b('pambdelurion', 'Pambdelurion', 50, 518, SP, 'swim', 'H', BLUE, ['cone', 'flaps', 'leg'], 'Half a metre of flaps and bristled arms over a ring mouth. The gentle end of the giant lobopodians.'),
   b('tamisiocaris', 'Tamisiocaris', 70, 518, SP, 'swim', '', BLUE, ['comb', 'flaps', 'sail'], 'A whale before whales: a giant descended from hunters that went over to eating plankton.'),
@@ -206,7 +210,7 @@ export const BEASTS: Beast[] = [
   b('wiwaxia', 'Wiwaxia', 4, 508, BS, 'crawl', 'AS', BLUE, ['rasp', 'spine', 'plate', 'pigment'], 'A scaled slug with two rows of blades. Many blades are broken, so something tried.'),
   b('pikaia', 'Pikaia', 5, 508, BS, 'swim', '', RED, ['tail', 'ribbon', 'shock'], 'The old poster child for our ancestry. It had the muscle blocks, and the electric organ only in this game.'),
   b('marrella', 'Marrella', 2, 508, BS, 'swim', 'S', BLUE, ['feeler', 'spine', 'gill', 'pigment', 'limb'], 'The most common arthropod in the Burgess Shale. Ridges on its horns split light: it shimmered.'),
-  b('ottoia', 'Ottoia', 9, 508, BS, 'crawl', 'H', VIOLET, ['hooks', 'probo', 'shovel'], 'A priapulid. Its gut holds its neighbours, and sometimes its own kind.'),
+  b('ottoia', 'Ottoia', 9, 508, BS, 'crawl', 'H', VIOLET, ['hooks', 'probo', 'shovel', 'coil' /* round 162 */], 'A priapulid. Its gut holds its neighbours, and sometimes its own kind.'),
   b('sidneyia', 'Sidneyia', 13, 508, BS, 'crawl', 'HA', BLUE, ['gnath', 'plate', 'gill'], 'Crushed trilobites and shells between spiked legs. Named for the discoverer\'s teenage son, who found the first one.'),
   b('peytoia', 'Peytoia', 30, 508, BS, 'swim', 'H', BLUE, ['cone', 'flaps'], 'The "jellyfish" that turned out to be a predator\'s mouth.'),
   b('hurdia', 'Hurdia', 25, 508, BS, 'swim', 'HA', BLUE, ['cone', 'gill', 'helmet'], 'A radiodont with a long hollow helmet jutting from its head. Nobody is sure what the helmet was for.'),
@@ -224,7 +228,7 @@ export const BEASTS: Beast[] = [
   b('cambroraster', 'Cambroraster', 30, 506, MC, 'swim', 'HA', BLUE, ['comb', 'helmet', 'cone'], 'Nicknamed for a starship in a film about star wars. Its arms are rakes.'),
   b('tokummia', 'Tokummia', 10, 506, MC, 'crawl', 'HA', BLUE, ['mandible', 'pincer', 'plate'], 'Can-opener pincers and true mandibles: the line that leads to insects and crabs.'),
   b('balhuticaris', 'Balhuticaris', 24, 506, MC, 'swim', 'A', BLUE, ['flaps', 'gill', 'eye'], 'Over a hundred body segments and some two hundred legs. It swam on its back.'),
-  b('metaspriggina', 'Metaspriggina', 6, 506, MC, 'swim', '', RED, ['lens', 'tail', 'lateral'], 'An early fish whose first gill bar is thicker than the rest. Give it a hundred million years and it is a jaw.'),
+  b('metaspriggina', 'Metaspriggina', 6, 506, MC, 'swim', '', RED, ['lens', 'tail', 'lateral', 'melon' /* round 162 */], 'An early fish whose first gill bar is thicker than the rest. Give it a hundred million years and it is a jaw.'),
   b('yawunik', 'Yawunik', 13, 506, MC, 'swim', 'HA', BLUE, ['grasp', 'feeler'], 'Its front claws carried teeth and whips at once, for catching and for feeling.'),
   b('stanleycaris', 'Stanleycaris', 8, 506, 'Stanley Glacier, Canada', 'swim', 'H', BLUE, ['eye', 'grasp', 'flaps'], 'A radiodont with a third, large eye in the middle of its face.'),
   b('kootenayscolex', 'Kootenayscolex', 2.5, 506, MC, 'crawl', '', RED, ['bristle', 'feeler', 'spot', 'spinneret'], 'A bristle worm, kin to the earthworm, with a pair of feelers on its head.'),

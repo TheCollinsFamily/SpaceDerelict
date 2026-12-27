@@ -419,6 +419,11 @@
   "from": "src",
   "spoken": ", about your size"
  },
+ ", after a cell line of *": {
+  "say": ", after a cell line of *",
+  "from": "pattern",
+  "spoken": "And before them came a line of cells."
+ },
  ", and no farther": {
   "say": ", and no farther",
   "from": "src",
@@ -448,6 +453,11 @@
   "say": ", smaller than you",
   "from": "src",
   "spoken": ", smaller than you"
+ },
+ ", the cell line: *": {
+  "say": ", The cell line: *",
+  "from": "pattern",
+  "spoken": ""
  },
  ", the first new part is free": {
   "say": ", the first new part is free",
@@ -10429,10 +10439,10 @@
   "from": "src",
   "spoken": "Your DNA is wrapped in a double membrane with pores in it, through which messages go out to the rest of the cell."
  },
- "your family line * forebears, cell and animal": {
-  "say": "Your family line * forebears, cell and animal",
+ "your family line * of * generations of animals*": {
+  "say": "Your family line * of * generations of animals*",
   "from": "pattern",
-  "spoken": "This is your family line, the cells and animals that came before you."
+  "spoken": "Your family line, generations of animals."
  },
  "your family line": {
   "say": "Your family line",
