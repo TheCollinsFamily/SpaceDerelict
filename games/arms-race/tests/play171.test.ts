@@ -20,12 +20,12 @@ test('a sea shot eases in and out on the game clock: zoom, framing and letterbox
 
 test('the four turning points: a giant comes, a giant falls, a new sea, the colony', () => {
   const come = main.slice(main.indexOf("case 'bout': if (e.on === 'come')"), main.indexOf("else if (e.on === 'won')"));
-  assert.match(come, /scene\.film\('giant', 5, 0\.78, \{ x: e\.x, y: e\.y, mix: 0\.45, bars: 0\.1 \}\)/, 'pull back to take in the giant');
+  assert.match(come, /scene\.film\('giant', 5, 0\.6, \{ x: e\.x, y: e\.y, mix: 0\.5, bars: 0\.11 \}\)/ /* round 172: a bigger move */, 'pull back to take in the giant');
   const won = main.slice(main.indexOf("else if (e.on === 'won')"), main.indexOf("else if (loud) { banner('It gives up'"));
-  assert.match(won, /slowT = 1\.5; scene\.film\('fall', 3\.2, 1\.35/, 'slow motion and a push-in on the last hit');
+  assert.match(won, /slowT = 1\.5; scene\.film\('fall', 3\.6, 1\.75/, 'slow motion and a push-in on the last hit');
   assert.ok(main.includes("boutWait && scene.shot?.k !== 'fall'"), "the reward waits for the fall's shot");
   const era = main.slice(main.indexOf('function era(_t: number)'), main.indexOf('function showEra()'));
-  assert.ok(era.includes('heldT = SEA_HOLD; eraOwed = true;') && era.includes("scene.film('sea', SEA_HOLD + 1.6, 0.6, { bars: 0.12 })"), 'a held wide shot');
+  assert.ok(era.includes('heldT = SEA_HOLD; eraOwed = true;') && era.includes("scene.film('sea', SEA_HOLD + 0.5, 0.5, { bars: 0.11 })"), 'a held wide shot');
   assert.ok(era.includes('sim.tier > 0 && !bot && !stepBot'), 'not over the first sea (it has its film) or a bot');
   assert.match(main, /if \(live && heldT > 0\) \{ heldT -= dt \* speed; acc = 0;[^}]*if \(heldT <= 0 && eraOwed\) showEra\(\); \}/, 'the sea waits, then the title');
   assert.match(dd, /if \(B\.k === 'colony' \|\| B\.k === 'sex'\) \{ const b = H \* 0\.1 \* io;/, 'colony and joining letterboxed');

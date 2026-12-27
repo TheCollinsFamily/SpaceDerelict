@@ -1030,3 +1030,7 @@ body.cb { --meat: #e69f00; --plant: #56b4e9; --rust: #d55e00; } body.cb .fam165 
 .pair-line { margin-bottom: .25em; }
 .pair-line b { font-size: .8em; text-transform: uppercase; letter-spacing: .06em; margin-right: .4em; }
 .pair-line.lost { background: #57291f88; color: #ffab90; }
+/* round 172 (the stand-in: "give the four turning points a real cinematic mode, where the game's interface steps out of the way ... the shot is the animal and the water, plus one line of text"): through a shot of the sea (main.ts toggles body.cine) the panels, the hints, the cards at the side and the banner's second line fade, and come back as the shot ends */
+/* everything in #hud but the banner's first line and the sea's title (the one line of text a shot keeps) */
+#hud > :not(#banner):not(#era), #banner span { transition: opacity .45s, background-color .25s; }
+body.cine #hud > :not(#banner):not(#era), body.cine #banner span { opacity: 0 !important; pointer-events: none; }
