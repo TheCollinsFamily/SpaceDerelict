@@ -2209,6 +2209,11 @@
   "from": "src",
   "spoken": "Bring down the giant Stentor"
  },
+ "build an organelle that works with a part you wear": {
+  "say": "Build an organelle that works with a part you wear.",
+  "from": "src",
+  "spoken": "Build an organelle that works with a part you wear."
+ },
  "build next: *, * to go": {
   "say": "build next: *, * to go",
   "from": "pattern",
@@ -3738,6 +3743,11 @@
   "say": "Gas vesicles becomes chambered shell, on your first animal.",
   "from": "walk",
   "spoken": "Gas vesicles becomes chambered shell, on your first animal."
+ },
+ "gas vesicles float you up into the light: your chloroplasts feed you twice as fast": {
+  "say": "Gas vesicles float you up into the light: your chloroplasts feed you twice as fast.",
+  "from": "walk",
+  "spoken": "Gas vesicles float you up into the light: your chloroplasts feed you twice as fast."
  },
  "gas vesicles": {
   "say": "Gas vesicles",
@@ -6324,6 +6334,11 @@
   "from": "src",
   "spoken": "Pour fatty acids into water and they make bubbles on their own: hollow balls, with a skin two molecules thick."
  },
+ "powerhouse": {
+  "say": "Powerhouse!",
+  "from": "walk",
+  "spoken": "Powerhouse!"
+ },
  "prefers-reduced-motion: reduce": {
   "say": "(prefers-reduced-motion: reduce)",
   "from": "src",
@@ -6608,6 +6623,16 @@
   "say": "Run them down.",
   "from": "src",
   "spoken": "Run them down."
+ },
+ "run under way": {
+  "say": "run under way",
+  "from": "src",
+  "spoken": "run under way"
+ },
+ "runs finished": {
+  "say": "runs finished",
+  "from": "src",
+  "spoken": "runs finished"
  },
  "scavengers are coming for it, and something may follow them": {
   "say": "Scavengers are coming for it, and something may follow them.",
@@ -7199,6 +7224,11 @@
   "from": "src",
   "spoken": "sun cells"
  },
+ "sun engine": {
+  "say": "Sun engine!",
+  "from": "walk",
+  "spoken": "Sun engine!"
+ },
  "sun-proof cell, in shallow water, #:#": {
   "say": "Sun-proof cell, in Shallow water, 1:59.",
   "from": "walk#",
@@ -7338,6 +7368,11 @@
   "say": "Swim up.",
   "from": "src",
   "spoken": "Swim up."
+ },
+ "synergies: what you build inside, with what you wear * of *": {
+  "say": "Synergies: what you build inside, with what you wear * of *",
+  "from": "pattern",
+  "spoken": "What you build inside can work together with what you wear."
  },
  "take a part off it first, or keep your daughter: each cell more makes room": {
   "say": "Take a part off it first, or keep your daughter: each cell more makes room.",
@@ -8919,6 +8954,11 @@
   "from": "src",
   "spoken": "Two giants, and you are still here"
  },
+ "two mitochondria feed the whip: your breath comes back a third faster": {
+  "say": "Two mitochondria feed the whip: your breath comes back a third faster.",
+  "from": "walk",
+  "spoken": "Two mitochondria feed the whip: your breath comes back a third faster."
+ },
  "two of them: faster, and your breath comes back sooner": {
   "say": "Two of them: faster, and your breath comes back sooner.",
   "from": "src",
@@ -9483,6 +9523,11 @@
   "say": "Wächtershäuser, a patent lawyer and chemist, proposed that life began as a film of chemistry on its surface, fed by that energy.",
   "from": "src",
   "spoken": "Wächtershäuser, a patent lawyer and chemist, proposed that life began as a film of chemistry on its surface, fed by that energy."
+ },
+ "yes: continue": {
+  "say": "yes: Continue",
+  "from": "src",
+  "spoken": "yes: Continue"
  },
  "you aimed for **": {
   "say": "You aimed for **.",

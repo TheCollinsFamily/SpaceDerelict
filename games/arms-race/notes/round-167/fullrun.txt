@@ -1,0 +1,1 @@
+npm test in games/arms-race at the end of round 167 (Dec 27 2026): tests 370, pass 370, fail 0.
