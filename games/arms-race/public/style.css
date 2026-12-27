@@ -781,3 +781,6 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #fork:has(.rmap) #f-route { margin-top: 14px; } #fork .rmap.g-s { height: 210px; } #mapview .rmap.g-s { height: 260px; }
 /* the stop panel keeps one height, or pointing at a stop moved the whole (centred) map screen, its Back button too */
 #mv-info { height: 8.6em; min-height: 0; overflow: auto; box-sizing: border-box; }
+
+/* round 153: the stop the map's panel shows */
+.rn.sel .rface { outline: 3px solid #fff3c8; outline-offset: 3px; } .rn[data-n] { cursor: pointer; }

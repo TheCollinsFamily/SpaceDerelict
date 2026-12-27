@@ -980,6 +980,12 @@ export class Sim {
    *  rising under you while you swim for it. Reaching the light is the end of the Cambrian (the shore screen). */
   dusk: { t: number; spawn: number; floor: number; giant: boolean; open: boolean; from?: number; /** round 150: seconds until the last giant comes back after it killed you */ back?: number; /** round 150: the last giant escaped or beaten */ past?: boolean } | null = null;
   /** Round 150, FOR TESTING ONLY (armsrace.finale, tests): walk a run's line to the last Cambrian sea as a player would at each sea (a moult part, a drafted mutation, the first way on), then stand grown there, so the dying sea begins at once. */
+  /** Round 153, FOR TESTING ONLY: on to this sea, the first way each time, with no moult or mutation on the way (so a test's body is the one
+   *  it gave), and a quiet start there. */
+  toSea(t: number) {
+    while (this.tier < t) { if (this.run) this.run.draft = null; this.evolve(); const T = SITES[this.tier + 1][0]; this.go({ site: 0, giant: T.giants[0] }); if (this.run) { this.run.draft = null; this.run.arrive = undefined; } }
+    this.fork = null; this.shed = null; this.mate = null; this.npcs = []; this.food = []; this.populate(true); this.populateFood(true); this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; this.quiet = 999; this.nextEvent = 999; this.terrorIn = 999; this.evs = [];
+  }
   toLastSea() {
     while (this.tier < SHORE) {
       if (this.run) { this.shed = shedFor(this, random); this.takeShed(this.shed[0] ?? null); }

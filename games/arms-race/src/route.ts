@@ -23,7 +23,7 @@ export const KIND_LOOK: Record<NodeKind, { color: string; glyph: string }> = {
 export const KINDS: NodeKind[] = ['way', 'danger', 'calm', 'strange', 'rival', 'bought'];
 
 /** What a game puts at a column: the places or seas that can stand there (bought: opened in the Fossil record, drawn as a bought stop). */
-export interface Spot { key: string; bought?: boolean }
+export interface Spot { key: string; bought?: boolean; /** round 153: what the player reads it as (a sea's name): no two stops of a run share one. Default: the key. */ name?: string }
 export interface RouteOpts { lanes?: number; fill: (col: number) => Spot[]; events: string[] }
 
 /** How often each kind is dealt (a bought stop comes from the game's own places, not from this). */
@@ -39,12 +39,16 @@ function deal1(cols: number, r: () => number, o: RouteOpts): Route {
   const L = o.lanes ?? 3, nodes: RNode[] = [], byCol: RNode[][] = [], pick = <T,>(l: T[]) => l[Math.floor(r() * l.length)];
   const deal = (bar: NodeKind[]) => { const w = WEIGHT.filter(([k]) => !bar.includes(k)), sum = w.reduce((a, [, n]) => a + n, 0); let x = r() * sum; for (const [k, n] of w) if ((x -= n) < 0) return k; return w[0][0]; };
   const events = [...o.events].sort(() => r() - 0.5);
+  /* round 153 (the stand-in: "Seas repeat in one run: Emu Bay, The Phosphate Shallows and The First Reefs each appear twice"): one stop for
+   * each name a run, so a column has as many stops as it has names not yet used (fewer lanes where the age has fewer seas) */
+  const used = new Set<string>(), nm = (x: Spot) => x.name ?? x.key;
   for (let c = 0; c < cols; c++) {
-    const n = c === 0 || r() < 0.6 ? L : L - 1, lanes = n === L ? [...Array(L).keys()] : pick([[0, 1], [1, 2], [0, 2]].map((x) => x.filter((y) => y < L)));
-    const spots = [...o.fill(c)].sort(() => r() - 0.5), bought = spots.filter((s) => s.bought), plain = spots.filter((s) => !s.bought), col: RNode[] = [];
+    const all = [...o.fill(c)].sort(() => r() - 0.5), seen = new Set<string>(), uniq = all.filter((x) => !used.has(nm(x)) && !seen.has(nm(x)) && !!seen.add(nm(x))), spots = uniq.length ? uniq : all.slice(0, 1);
+    const want = c === 0 || r() < 0.6 ? L : L - 1, n = Math.max(1, Math.min(want, spots.length)), lanes = n >= L ? [...Array(L).keys()] : n === 1 ? [Math.floor(L / 2)] : pick([[0, 1], [1, 2]].map((x) => x.filter((y) => y < L))) /* round 153: two stops sit side by side, so the column before and after can reach both (top and bottom made two tracks that never met) */;
+    const bought = spots.filter((s) => s.bought), plain = spots.filter((s) => !s.bought), col: RNode[] = [];
     const withBought = bought.length > 0 && r() < 0.75, bLane = withBought ? pick(lanes) : -1;
     for (const lane of lanes) {
-      const b = lane === bLane, s = b ? bought.shift()! : plain.shift() ?? pick(spots), bar: NodeKind[] = [];
+      const b = lane === bLane, s = b ? bought.shift()! : plain.shift() ?? bought.shift() ?? pick(spots), bar: NodeKind[] = []; used.add(nm(s));
       if (c === 0) bar.push('rival', 'calm'); if (col.some((x) => x.kind === 'strange')) bar.push('strange'); if (col.some((x) => x.kind === 'calm')) bar.push('calm'); if (col.some((x) => x.kind === 'rival')) bar.push('rival');
       const node: RNode = { id: nodes.length, col: c, lane, kind: b ? 'bought' : deal(bar), key: s.key, next: [] }; nodes.push(node); col.push(node);
     }

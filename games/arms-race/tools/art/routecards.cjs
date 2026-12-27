@@ -31,6 +31,9 @@ const CARDS = {
   ev_fluke: [SEA, 'A strange Cambrian sea creature with a tiny parasitic worm-like fluke riding on its head, glowing faintly, whispering to it; eerie and uncanny.'],
   ev_husk: [SEA, 'A huge empty moulted exoskeleton of a giant Cambrian predator lying hollow on the sea floor, a small animal peering inside it.'],
   ev_mat: [SEA, 'A glowing, pulsing mat of ancient bacteria on the Cambrian sea floor in strange colours, tempting and toxic, a small grazing animal beside it.'],
+  /* round 153: two more events */
+  ev_spiro: [CELL, 'A round single-celled protist with corkscrew-shaped spiral bacteria stuck along its edge, lashing like oars and driving it through the water.'],
+  ev_polyps: [SEA, 'A small armoured Cambrian arthropod on the sea floor with a cluster of tiny pale stinging polyps, like little sea anemones, growing on its back.'],
   ev_twin: [SEA, 'A translucent egg of a Cambrian sea creature on the sea floor whose embryo has split into two tiny twins curled side by side inside it.'],
 };
 const arg = (k) => process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : '';

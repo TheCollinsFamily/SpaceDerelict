@@ -652,7 +652,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     if (s.mate) { const m = s.mate, p = m.spine[6]; const g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 160); g.addColorStop(0, 'rgba(255,190,120,.4)'); g.addColorStop(1, 'rgba(255,190,120,0)'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, 160, 0, 7); c.fill(); this.kin(m, s.tier, s.look); }
     if (s.terror) near({ c, z, now: this.now, L, R, U, D, tier: s.tier }, s.terror);
     for (const b of s.brood) this.kin(b, s.tier, s.look);
-    /* Round 37 (the critic: several copies of you and no way to tell which one you steer): a gold halo and a marker over the one you steer, whenever a mate or a brood is near. */ if (s.deadT <= 0 && (s.mate || s.brood.some((b) => b.alive))) this.you(me);
+    /* Round 37 (the critic: several copies of you and no way to tell which one you steer): a gold halo and a marker over the one you steer, whenever a mate or a brood is near. */ if (s.deadT <= 0 && this.words /* round 153: not under a menu, where it showed as a stray triangle on the route map */ && (s.mate || s.brood.some((b) => b.alive))) this.you(me);
     /* round 78a: weapons, rings, clouds and sparks first, then your animal on top of them, then the words */ this.war(s, dt); this.particles(dt, L, R, U, D, 'under'); drawOrgans(c, s, this.now); drawLurk(c, s, s.lurkers, this.now) /* round 141: the carried-in organs' moves */;
     if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork && this.words) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; drawBuried(c, s); if (me.shockT > 0) this.arcs(me); }
     if (this.words) this.particles(dt, L, R, U, D, 'over');

@@ -5629,16 +5629,6 @@
   "from": "pattern",
   "spoken": ""
  },
- "point at a stop to see it": {
-  "say": "Point at a stop to see it.",
-  "from": "src",
-  "spoken": "Point at a stop to see it."
- },
- "point at a stop": {
-  "say": "Point at a stop.",
-  "from": "src",
-  "spoken": "Point at a stop."
- },
  "poison darts": {
   "say": "poison darts",
   "from": "src",
@@ -6673,6 +6663,11 @@
   "say": "Tap an organelle to grow it.",
   "from": "src",
   "spoken": "Tap an organelle to grow it."
+ },
+ "tap or point at a stop to see it": {
+  "say": "Tap or point at a stop to see it.",
+  "from": "src",
+  "spoken": "Tap or point at a stop to see it."
  },
  "tap the right one": {
   "say": "Tap the right one.",

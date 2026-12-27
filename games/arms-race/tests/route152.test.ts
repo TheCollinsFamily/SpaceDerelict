@@ -19,7 +19,8 @@ const seaRun = (bought = false) => { const s = new Sim(newGenome('arrow'), 'norm
 
 /** Checks one map: two or three stops a column, every stop reachable from the start and leading on to the end, no two paths crossing. */
 function sound(R: Route, what: string) {
-  for (let c = 0; c < R.cols; c++) { const col = R.nodes.filter((n) => n.col === c); assert.ok(col.length >= 2 && col.length <= 3, `${what}: column ${c} has ${col.length}`); }
+  for (let c = 0; c < R.cols; c++) { const col = R.nodes.filter((n) => n.col === c); assert.ok(col.length >= 1 && col.length <= 3, `${what}: column ${c} has ${col.length}`); }
+  assert.ok(R.nodes.filter((n) => n.next.length > 1).length >= 2, `${what}: choices to make`);
   assert.equal(reach(R).size, R.nodes.length, `${what}: every stop can be reached`);
   for (const n of R.nodes) if (n.col < R.cols - 1) { assert.ok(n.next.length >= 1, `${what}: ${n.id} leads on`); for (const t of n.next) assert.equal(R.nodes[t].col, n.col + 1); }
   for (const a of R.nodes) for (const b of R.nodes) if (a.col === b.col && a.lane < b.lane) for (const x of a.next) for (const y of b.next) assert.ok(R.nodes[x].lane <= R.nodes[y].lane, `${what}: paths cross from ${a.id} and ${b.id}`);
@@ -41,7 +42,8 @@ test('every map is sound: each stop reached, each leading on, no crossing paths,
   console.log('stops of each kind over 300 maps:', JSON.stringify(kinds), '; cell maps with a bought place', crossBought, 'of 75');
   for (const k of KINDS) assert.ok(kinds[k] > 30, `${k} is dealt`); assert.ok(crossBought >= 40);
   for (const g of ['c', 's']) for (const k of KINDS) assert.ok(fs.existsSync(`public/art/rt_${g}_${k}.webp`), `rt_${g}_${k} painted`);
-  for (const e of [...Object.values(CELL_EVENTS), ...Object.values(SEA_EVENTS)]) { assert.ok(fs.existsSync(`public/art/${e.art}.webp`), `${e.art} painted`); assert.ok(e.picks.length >= 2 && e.picks.some((p) => p.cost), `${e.key}: a choice with a price`); assert.ok(e.science, `${e.key}: its real biology`); }
+  for (const e of Object.values(CELL_EVENTS)) { assert.ok(fs.existsSync(`public/art/${e.art}.webp`), `${e.art} painted`); const p = e.picks(cellRun()); assert.ok(p.length >= 2 && p.every((q) => q.cost), `${e.key}: a choice with a price`); assert.ok(e.science, `${e.key}: its real biology`); }
+  for (const e of Object.values(SEA_EVENTS)) { assert.ok(fs.existsSync(`public/art/${e.art}.webp`), `${e.art} painted`); const p = e.picks(seaRun()); assert.ok(p.length >= 2 && p.every((q) => q.cost), `${e.key}: a choice with a price`); assert.ok(e.science, `${e.key}: its real biology`); }
 });
 
 test('a seeded run makes the same map', () => {
@@ -60,11 +62,7 @@ test('the cell walks its map: ways on come from the map, and each kind of stop d
   /* rival: the Stentor rises early and angry; divide through it and the prize is paid */
   const R = cellRun(); R.map!.nodes[0].kind = 'rival'; R.divide(); R.goNode(0); assert.ok(R.elite); R.draft = null; R.fit = false; R.wild.offer = null; R.arrive = null; R.me.got = R.need * 0.5; R.calm = 0; R.giant = null; for (let i = 0; i < 30 && !R.risers.length; i++) R.step(1 / 30, { x: 0, y: 0, dash: false } as never); assert.ok(R.risers[0]?.boss && R.risers[0].angry, 'the boss rises, angry');
   R.risers = []; R.divide(); assert.equal(R.bonusMicro, 8); assert.ok(R.rareCard);
-  /* the events: each pick changes the run as it says */
-  const V = cellRun(); const m0 = V.me.max, n0 = Object.keys(V.ulv).length; CELL_EVENTS.virus.picks[0].do(V); assert.equal(V.me.max, m0 - 1); assert.ok(Object.keys(V.ulv).length > n0 || V.unlocked.length > 0, 'a gene written in');
-  const G = cellRun(); const need = G.need, cards = G.cards; CELL_EVENTS.drift.picks[0].do(G); assert.equal(G.cards, cards + 1); assert.ok(G.need > need * 1.15);
-  const L = cellRun(); const sp = L.speed; CELL_EVENTS.lodger.picks[0].do(L); assert.ok(L.speed < sp, 'slower with the lodger'); assert.ok(L.unlocked.includes('symb'));
-  const Y = cellRun(); const cp = Y.copies; Y.me.got = 10; CELL_EVENTS.cyst.picks[1].do(Y); assert.equal(Y.copies, cp + 1); assert.equal(Y.me.got, 5);
+  /* the events: round 153 (tests/strange153.test.ts) */
   assert.ok(INVENT[1].some((i) => i.key === 'symb'));
 });
 
@@ -83,10 +81,7 @@ test('the Cambrian walks its map: forks are the map\u2019s stops, a danger stop 
   /* the rival stop is the old one; the calm one gives an egg back */
   const R = seaRun(); const n = choices(R.run!.map!)[1]; n.kind = 'calm'; n.sub = 'refuge'; R.offer(); R.go(R.fork!.find((w) => w.node === n.id)!); assert.equal(R.cond, 'refuge'); const eggs = R.run!.eggs; seaArrive(R, n, 'x')!.picks[0].do(R); assert.equal(R.run!.eggs, eggs + 1);
   for (const x of seaRun().run!.map!.nodes.filter((q) => q.kind === 'rival')) assert.equal(x.sub, 'old');
-  /* events: health and DNA move as the card says, and stay with the run */
-  const F = seaRun(); const hp = F.stat(F.me.g).hp; SEA_EVENTS.husk.picks[0].do(F); assert.ok(F.stat(F.me.g).hp > hp, 'plates: more health'); assert.ok(F.run!.evK!.sp < 1);
-  const T = seaRun(); T.dna = 50; const e0 = T.run!.eggs; assert.ok(SEA_EVENTS.twin.picks[0].can!(T)); SEA_EVENTS.twin.picks[0].do(T); assert.equal(T.run!.eggs, e0 + 1); assert.equal(T.dna, 10); T.dna = 10; assert.ok(!SEA_EVENTS.twin.picks[0].can!(T), 'not without the DNA');
-  const M = seaRun(); M.dna = 0; SEA_EVENTS.mat.picks[0].do(M); assert.equal(M.dna, 80);
+  /* events: round 153 (tests/strange153.test.ts) */
   /* walked to the end, the map hands the last sea back to the old way */
   const W = seaRun(); for (let t = 0; t < 6; t++) { W.offer(); if (W.fork) W.go(W.fork[t % W.fork.length]); } assert.ok(done(W.run!.map!)); assert.equal(W.tier, 6); W.offer(); assert.ok(!W.fork || W.fork.every((w) => w.node === undefined), 'the last sea is not on the map');
 });

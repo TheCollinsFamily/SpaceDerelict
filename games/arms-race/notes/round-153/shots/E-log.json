@@ -1,0 +1,255 @@
+{
+ "ev": [
+  {
+   "g": "c",
+   "key": "virus",
+   "picks": [
+    {
+     "label": "Let it write itself in",
+     "gain": "A water pump grows on you now: a gene you did not have.",
+     "cost": "One less health, for the rest of the run.",
+     "can": true
+    },
+    {
+     "label": "Wall it out",
+     "gain": "A cell wall grows round you now: two more health.",
+     "cost": "You swim a tenth slower.",
+     "can": true
+    }
+   ],
+   "after": [
+    "deep",
+    "deep"
+   ],
+   "before": ""
+  },
+  {
+   "g": "c",
+   "key": "drift",
+   "picks": [
+    {
+     "label": "Take the genes in",
+     "gain": "A cold light grows on you now.",
+     "cost": "They write over your Darts: lost for good.",
+     "can": true
+    },
+    {
+     "label": "Swell with the water",
+     "gain": "You grow a third bigger, and a contractile vacuole grows to pump the water out: one more health, for the rest of the run.",
+     "cost": "A bigger cell swims a tenth slower, and is easier to hit.",
+     "can": true
+    }
+   ],
+   "after": [
+    "deep",
+    "deep"
+   ],
+   "before": ""
+  },
+  {
+   "g": "c",
+   "key": "lodger",
+   "picks": [
+    {
+     "label": "Keep it",
+     "gain": "Green lodgers grow in you now: they feed you in the light.",
+     "cost": "You swim 8% slower, for the rest of the run.",
+     "can": true
+    },
+    {
+     "label": "Digest it, keep its membrane",
+     "gain": "Its folded membrane becomes more of your ER: stings and poisons hurt you less.",
+     "cost": "The digesting takes a third of your food toward dividing.",
+     "can": true
+    }
+   ],
+   "after": [
+    "deep",
+    "deep"
+   ],
+   "before": ""
+  },
+  {
+   "g": "c",
+   "key": "cyst",
+   "picks": [
+    {
+     "label": "Wake it and stay together",
+     "gain": "It joins you: one more cell in your colony, two more health, room for two more parts.",
+     "cost": "Two to feed: every division needs a quarter more food.",
+     "can": true
+    },
+    {
+     "label": "Crack it and eat it",
+     "gain": "Healed whole, and a quarter of a division’s food.",
+     "cost": "The noise brings the giant overhead, now.",
+     "can": true
+    }
+   ],
+   "after": [
+    "deep",
+    "deep"
+   ],
+   "before": ""
+  },
+  {
+   "g": "c",
+   "key": "spiro",
+   "picks": [
+    {
+     "label": "Let it drive you",
+     "gain": "A spirochete wriggles at your edge: you swim and turn faster.",
+     "cost": "It does your a whip’s work, and the a whip withers: lost for good.",
+     "can": true
+    },
+    {
+     "label": "Eat it, keep its motor",
+     "gain": "Its spinning parts become more of your centrioles: you turn faster, and whips grow from them.",
+     "cost": "It lashes as it dies: you lose two health now.",
+     "can": true
+    }
+   ],
+   "after": [
+    "deep",
+    "deep"
+   ],
+   "before": ""
+  },
+  {
+   "g": "s",
+   "key": "fluke",
+   "picks": [
+    {
+     "label": "Carry it",
+     "gain": "It roots in and grows a Sucker mouth of its own on you.",
+     "cost": "It drinks from you too: a tenth less health, for the rest of the run.",
+     "can": true
+    },
+    {
+     "label": "Scrape it off on rock",
+     "gain": "Healed whole: it was eating you.",
+     "cost": "The rock takes your Compound eye with it.",
+     "can": true
+    }
+   ],
+   "after": [
+    "hooks flagellum spot- hooks+ eye+ flaps+ spine+ leech+ len 1.00",
+    "hooks flagellum spot- hooks+ flaps+ spine+ len 1.00"
+   ],
+   "before": "hooks flagellum spot- hooks+ eye+ flaps+ spine+ len 1.00"
+  },
+  {
+   "g": "s",
+   "key": "husk",
+   "picks": [
+    {
+     "label": "Wear its plates",
+     "gain": "A Sclerite plate from the husk, on you now.",
+     "cost": "You swim 8% slower, for the rest of the run.",
+     "can": true
+    },
+    {
+     "label": "Eat the soft lining and grow",
+     "gain": "You grow an eighth longer: more health and a bigger bite.",
+     "cost": "It is half rotten: you lose a third of your health now, and a longer body turns slower.",
+     "can": true
+    }
+   ],
+   "after": [
+    "hooks flagellum spot- hooks+ eye+ flaps+ spine+ plate+ len 1.00",
+    "hooks flagellum spot- hooks+ eye+ flaps+ spine+ len 1.12"
+   ],
+   "before": "hooks flagellum spot- hooks+ eye+ flaps+ spine+ len 1.00"
+  },
+  {
+   "g": "s",
+   "key": "mat",
+   "picks": [
+    {
+     "label": "Graze it, and change how you eat",
+     "gain": "Your mouth becomes a Radula: it strips mats twice as fast and grazes algae.",
+     "cost": "You lose your Grasping hooks: no more biting meat.",
+     "can": true
+    },
+    {
+     "label": "Take its light into you",
+     "gain": "Its bacteria move into a Lantern organ on you: you see in the dark, and it draws small prey.",
+     "cost": "The light shows you to hunters too: a tenth less health, for the rest of the run.",
+     "can": true
+    }
+   ],
+   "after": [
+    "flagellum spot- eye+ flaps+ spine+ rasp+ len 1.00",
+    "hooks flagellum spot- hooks+ eye+ flaps+ spine+ glow+ len 1.00"
+   ],
+   "before": "hooks flagellum spot- hooks+ eye+ flaps+ spine+ len 1.00"
+  },
+  {
+   "g": "s",
+   "key": "twin",
+   "picks": [
+    {
+     "label": "Let both hatch",
+     "gain": "One more egg: a life in hand.",
+     "cost": "Both hatch small: your line is a tenth smaller from now on, with less health.",
+     "can": true
+    },
+    {
+     "label": "Let them grow as one",
+     "gain": "The twin’s half grows into you: a second Eyespot, on your other side.",
+     "cost": "Two bodies’ weight: you swim a tenth slower, for the rest of the run.",
+     "can": true
+    }
+   ],
+   "after": [
+    "hooks flagellum spot- hooks+ eye+ flaps+ spine+ len 0.90",
+    "hooks flagellum spot- hooks+ eye+ flaps+ spine+ spot+ len 1.00"
+   ],
+   "before": "hooks flagellum spot- hooks+ eye+ flaps+ spine+ len 1.00"
+  },
+  {
+   "g": "s",
+   "key": "polyps",
+   "picks": [
+    {
+     "label": "Let them grow",
+     "gain": "Guard polyps grow on you: they sting what grabs you.",
+     "cost": "They take a share of every meal: a tenth less DNA from each.",
+     "can": true
+    },
+    {
+     "label": "Roll them off in the sand",
+     "gain": "40 DNA: you eat the ones you crush.",
+     "cost": "The sand grinds off your Compound eye too.",
+     "can": true
+    }
+   ],
+   "after": [
+    "hooks flagellum spot- hooks+ eye+ flaps+ spine+ guard+ len 1.00",
+    "hooks flagellum spot- hooks+ flaps+ spine+ len 1.00"
+   ],
+   "before": "hooks flagellum spot- hooks+ eye+ flaps+ spine+ len 1.00"
+  }
+ ],
+ "errs": [],
+ "names": [
+  "The Quiet Garden",
+  "The Substrate War",
+  "The Phosphate Shallows",
+  "Chengjiang",
+  "Qingjiang",
+  "Sirius Passet",
+  "The First Reefs",
+  "Emu Bay",
+  "Xiaoshiba",
+  "Guanshan",
+  "The Spence Shale",
+  "The Burgess Shale",
+  "Kaili",
+  "The House Range",
+  "Marble Canyon",
+  "Linyi",
+  "The last sea"
+ ],
+ "info": "A way onThe sea in its own weather.Linyi 504 million years agoWarm, pale shallows over cushions of living stone, on the far side of the world from the Burgess S"
+}
