@@ -21,6 +21,7 @@ export interface Change { short: string; why: string; part?: string; /** Round 3
 export interface SeaMark { tier: number; sea: string; changes: Change[]; lines: string[] }
 import { ageOf, PART_AGE } from './ages';
 import { choices as mapChoices, take as mapTake } from './route';
+import { legacyStats } from './lineage';
 import { COND, CondKey, CONDS, DEAL, FeatKey, From, ladderRun, MUT, MutKey, PACE, PAIRS, PairKey, pairOf, Relict, Run } from './run';
 export type { Placed };
 
@@ -131,7 +132,7 @@ export function spotFor(g: Genome, tier: number, k: PartKey, size: number, s: nu
   return best < 0 ? null : { s: centre(n, best, size), side };
 }
 /** Where a part from the cell goes on the first animal: along the body (0 tail, 1 head), and which side (round 33). */
-const CELL_SPOT: Record<string, [number, -1 | 0 | 1]> = { venom: [0.5, -1], eye: [0.86, -1], cilia: [0.3, 1], flagellum: [0.1, -1], grasp: [1, 0], gut: [0.6, 1], gill: [0.55, 1], plate: [0.45, -1], feeler: [0.9, -1], spray: [0.1, 1], hairs: [0.7, -1], /* round 140: the wild organelles' organs (WILD_TO in wild.ts): with no spot here they all came back as DNA */ glow: [0.75, -1], slime: [0.35, 1], tentacle: [0.95, 1], muscle: [0.5, 0] };
+const CELL_SPOT: Record<string, [number, -1 | 0 | 1]> = { venom: [0.5, -1], eye: [0.86, -1], cilia: [0.3, 1], flagellum: [0.1, -1], grasp: [1, 0], gut: [0.6, 1], gill: [0.55, 1], plate: [0.45, -1], feeler: [0.9, -1], spray: [0.1, 1], hairs: [0.7, -1], /* round 140: the wild organelles' organs (WILD_TO in wild.ts): with no spot here they all came back as DNA */ glow: [0.75, -1], slime: [0.35, 1], tentacle: [0.95, 1], muscle: [0.5, 0], /* round 161 */ quills: [0.4, -1], chamber: [0.3, -1], lure: [0.98, -1], siphon: [0.15, 1] };
 export function addPart(g: Genome, tier: number, k: PartKey, size: number, s: number, side: -1 | 0 | 1) { const q = spotFor(g, tier, k, size, s, side); if (!q) return false; g.parts.push({ k, size, rot: 0, ...q }); if (!q.side && size > 1) settle(g, tier); return true; }
 
 /**
@@ -327,7 +328,7 @@ export class Sim {
   get hidden() { return this.t.still > 1.2; }
   /** What a body of this line can do: its parts, and what the line has become. */
   stat(g: Genome): Stats {
-    const s0 = this.stat0(g), s = this.run?.frost ? { ...s0, hp: s0.hp * 1.15 } : s0, i = this.inner, mito = i.filter((x) => x === 'mito').length; if (!i?.length) return s;
+    const s0 = this.stat0(g), s = legacyStats(this.run?.frost ? { ...s0, hp: s0.hp * 1.15 } : s0, this.run?.legacy) /* round 161 */, i = this.inner, mito = i.filter((x) => x === 'mito').length; if (!i?.length) return s;
     return { ...s, speed: s.speed * (1 + 0.04 * mito) * (i.includes('spiro') ? 1.05 : 1), breathBack: s.breathBack * (1 + 0.1 * mito), turn: s.turn * (i.includes('spiro') ? 1.15 : 1), heal: s.heal * (i.includes('chloro') ? 1.3 : 1), food: s.food * (i.includes('chloro') ? 1.1 : 1) };
   }
   private stat0(g: Genome): Stats {
@@ -716,7 +717,7 @@ export class Sim {
   scatter(c: Body) { for (let i = 0; i < 4; i++) { const p = c.spine[2 + i * 3]; this.addFood('meat', p.x, p.y, { r: 13, life: 30, vx: rnd(-25, 25), vy: rnd(-25, 25) }); } }
   /** Who killed you last (rebirth: it is eating). */ killedBy = '';
   die(by: string) {
-    const lost = this.atRisk(); this.dna -= lost; this.deaths++; this.killedBy = by;
+    const lost = this.atRisk(); this.dna -= lost; this.deaths++; this.killedBy = by; /* round 161: a forebear of the campaign's line */ this.run?.line161?.fore.push({ stage: 'sea', at: this.T.title, end: `Killed by ${by}`, died: true, t: this.time });
     this.scatter(this.me); const r = this.run; if (r) { this.count('deaths', 1, 5); this.t.stack = 0; const two = this.m('split') && r.n.split !== this.tier + 1 && this.brood.some((k) => k.alive); if (two) { r.n.split = this.tier + 1; if (this.pair('ever')) for (let i = 0; i < 3; i++) this.brood.push(this.young(i)); this.evs.push({ k: 'note', x: this.me.x, y: this.me.y - 40, t: 'it split in two' }); } else if (r.eggs <= 0) { r.over = 'lost'; r.by = by; this.mate = null; this.deadT = 9; this.feat('extinct'); this.evs.push({ k: 'die', by, lost, swap: false }, { k: 'extinct', by }); return; } else { r.eggs--; this.evs.push({ k: 'egg', n: -1 }); } }
     const swap = this.brood.some((k) => k.alive);
     this.deadT = swap ? 1.6 : 2.8; this.mate = null; this.evs.push({ k: 'die', by, lost, swap });
@@ -1134,7 +1135,7 @@ export class Sim {
   }
   /** Leave the editor: the new body hatches with its brood, and the DNA eaten so far is safe. */
   hatch(g: Genome) {
-    this.dna -= genomeCost(g) - genomeCost(this.me.g); this.banked = this.dna; this.gen++; this.called = true;
+    this.dna -= genomeCost(g) - genomeCost(this.me.g); this.banked = this.dna; this.gen++; this.called = true; /* round 161 */ this.run?.line161?.fore.push({ stage: 'sea', at: this.T.title, end: 'Bred, and its young took over', died: false, t: this.time });
     const m = this.me; g = oval(g, this.tier); this.me = this.body(cloneGenome(g), m.x, m.y, this.size()); this.me.hurt = 2.5; this.mate = null;
     const young = this.clutch().n; const rivals = this.m('cannibal'); this.kin = rivals ? 0 : young; this.brood = rivals ? [] : Array.from({ length: max(0, young) }, (_, i) => this.young(i)); if (rivals) this.rivals(max(2, young));
     this.showAnswer();

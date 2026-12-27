@@ -888,9 +888,57 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
   #deep-ui.mappick .place .pp { grid-row: 1 / span 6; max-width: 58px; width: 58px; } #deep-ui.mappick .place > * { grid-column: 2; } #deep-ui.mappick .place .pp { grid-column: 1; }
   #deep-ui.mappick .place b { font-size: 1rem; } #deep-ui.mappick .place em.rkind { justify-content: flex-start; } #deep-ui.mappick .place > span { display: none; }
   #deep-ui.mappick .place em { font-size: .76rem; line-height: 1.25; } #deep-ui.mappick .place .offer { font-size: .76rem; line-height: 1.25; margin: 0; }
-  #deep-ui.mappick .place em, #deep-ui.mappick .place .offer { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   #deep-ui.mappick .rlegend { font-size: .7rem; gap: 2px 10px; margin-top: 4px; } #deep-ui.mappick .rlegend small { display: none; }
   /* the Cambrian's fork: the what-happened box keeps only its headline */
   #f-chose .why .rule, #f-chose .why > small { display: none; }
 }
 /* == round 160 map: end == */
+
+/* == round 161: begin == */
+/* Round 161 (the stand-in: "the bottom cards cut their text off with '...', the map's stop names are faint grey, and the 'YOU' tag is pale yellow on
+   a pale ring. Make all three readable at 1024x768"): every name on a dark plate in near-white; the stops out of reach fade less; You is a dark tag
+   with a gold rim on a white ring; the cards keep all their words, a little smaller. */
+.rn small { color: #f6efdb; font-weight: 600; background: rgba(4,14,18,.8); border-radius: 5px; padding: 0 4px; }
+.rn.gone { opacity: .42; } .rn.gone small { color: #cbbfa4; font-weight: 400; }
+.rn .rhere { background: #0b1a20; color: #ffd84a; border: 2px solid #ffd84a; top: -17px; font-size: .66rem; padding: 0 7px; box-shadow: 0 2px 6px rgba(0,0,0,.8); }
+.rn.here .rface { border-color: #fff; box-shadow: 0 0 0 3px #071014, 0 0 0 6px #ffd84a, 0 0 22px rgba(255,210,80,.8); } .rn.here small { color: #ffd84a; }
+@media (max-height: 820px) {
+  #deep-ui.mappick .place em, #deep-ui.mappick .place .offer { font-size: .7rem; line-height: 1.2; }
+  #deep-ui.mappick .place { padding: 5px 7px 6px; }
+}
+/* the campaign's first screen */
+#camp { background: #071318 url(art/bg_nest.webp) center / cover; align-items: center; justify-content: center; }
+#camp .campbox { width: min(60em, 94vw); background: rgba(5,14,18,.84); padding: 1.2em 1.6em; border-radius: 12px; max-height: 100vh; overflow: auto; }
+#camp h2 { margin: 0; } #camp h2 small { display: block; font-size: .5em; color: #cfc4a8; font-weight: 400; } #camp h3 { margin: .8em 0 .4em; } #camp h3 small { font-weight: 400; color: #a99d82; font-size: .75em; }
+#camp .lead { margin: .4em 0 0; color: #e8dcc0; }
+.cgoals, .chards { display: grid; grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); gap: .5em; }
+.cgoals button, .chards button { display: flex; flex-direction: column; gap: .25em; text-align: left; padding: .6em .8em; background: rgba(20,36,40,.9); border: 2px solid #33484c; border-radius: 9px; color: #e8dcc0; cursor: pointer; }
+.cgoals button.on, .chards button.on { border-color: #ffd84a; background: rgba(48,52,30,.95); } .cgoals b, .chards b { font-size: 1.05em; color: #fff3cf; }
+.cgoals span, .chards span { font-size: .85em; } .cgoals em, .chards em { font-style: normal; font-size: .78em; color: #ffd36e; }
+#camp nav { display: flex; justify-content: flex-end; gap: .6em; margin-top: 1em; }
+/* between the stages */
+#bridge { background: #06141a url(art/bg_nest.webp) center / cover; align-items: center; justify-content: center; }
+#bridge .bridgebox { width: min(66em, 96vw); background: rgba(5,14,18,.86); padding: .8em 1.4em 1em; border-radius: 12px; max-height: 100vh; overflow: auto; }
+#bridge h2 { margin: 0 0 .2em; text-align: center; } #bridge h3 { margin: .3em 0; }
+.bpair { display: grid; grid-template-columns: 1fr auto 1.4fr; align-items: center; gap: .4em; }
+.bpair figure { margin: 0; text-align: center; } .bpair canvas { width: 100%; max-height: 250px; object-fit: contain; } .bpair figure.yourcell canvas { max-width: 250px; }
+.bpair figcaption b { color: #fff3cf; font-size: 1.1em; } .bpair figcaption small { color: #cfc4a8; }
+.barrow { font-size: 3em; color: #ffd84a; }
+.btraits { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: .35em .6em; }
+.btraits li { display: flex; flex-direction: column; padding: .35em .6em; border-left: 4px solid #7fd8d0; background: rgba(20,36,40,.8); border-radius: 0 7px 7px 0; }
+.btraits li.t-plan { border-color: #ffd84a; } .btraits li.t-gift { border-color: #ff8cc4; }
+.btraits b { color: #fff3cf; } .btraits small { color: #a9c9c4; font-size: .78em; } .btraits span { font-size: .85em; color: #e8dcc0; }
+.bgoal { margin: .5em 0 0; font-size: .9em; color: #e8dcc0; } .bgoal b { color: #ffd36e; }
+#bridge nav { display: flex; justify-content: center; margin-top: .6em; }
+/* the family line, on the end screen and when a campaign's cell line ends */
+#g-family h3 span { font-weight: 400; color: #a99d82; font-size: .75em; margin-left: .6em; }
+.fgoal, .fcell { margin: .2em 0; color: #e8dcc0; } .fgoal b, .fcell b { color: #ffd36e; } .fgoal.met { color: #b8f0a0; }
+ol.family { list-style: none; padding: 0; margin: .4em 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5em, 1fr)); gap: .3em; }
+ol.family li { display: grid; grid-template-columns: 1.8em 1fr; column-gap: .3em; padding: .25em .5em; background: rgba(30,26,20,.75); border-radius: 6px; border-left: 3px solid #7fd8d0; }
+ol.family li.sea { border-left-color: #ffd36e; } ol.family li.died { border-left-color: #e0705a; } ol.family li.now { border-left-color: #b8f0a0; }
+ol.family i { grid-row: 1 / span 2; font-style: normal; color: #a99d82; font-size: .8em; } ol.family b { font-size: .85em; color: #f6efdb; } ol.family small { font-size: .72em; color: #cfc4a8; }
+#deep-ui ol.family { width: 100%; max-width: 960px; text-align: left; }
+#cellstart .cscamp { display: block; font-size: .5em; font-weight: 400; font-family: system-ui, sans-serif; margin: .35em 0 0; padding: .25em .7em; background: rgba(48,52,30,.9); border-left: 4px solid #ffd84a; border-radius: 0 6px 6px 0; color: #e8dcc0; } #cellstart .cscamp b { color: #ffd84a; }
+#legacy161 { position: absolute; top: 12px; right: 12px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; pointer-events: none; } #legacy161 small { color: #ffd84a; font-size: .8rem; font-weight: 600; text-shadow: 0 1px 3px #000; } #legacy161 b { font-size: .85rem; color: #fff3cf; background: rgba(5,14,18,.84); border-right: 4px solid #7fd8d0; padding: 2px 9px; border-radius: 6px 0 0 6px; } #legacy161 b.t-plan { border-color: #ffd84a; } #legacy161 b.t-gift { border-color: #ff8cc4; }
+/* a line can hand on ten traits or more: smaller pictures, and the way on always in view */ .bpair canvas { max-height: 190px; } .bpair figure.yourcell canvas { max-width: 190px; } .barrow { font-size: 2.4em; } .btraits li { padding: .25em .55em; } .btraits span { font-size: .8em; line-height: 1.25; } #bridge nav { position: sticky; bottom: -1em; background: rgba(5,14,18,.95); padding: .5em 0 .6em; margin-bottom: -1em; }
+/* == round 161: end == */

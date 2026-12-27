@@ -114,7 +114,7 @@ export const CELL_EVENTS: Record<string, EvDef<Deep>> = {
     science: 'Some bacteria live inside amoebae and other protists, safe from the world, multiplying until they burst their host. Legionella, the cause of Legionnaires\u2019 disease, lives this way in amoebae.',
     picks: () => [
       { label: 'Burst it out through your skin', gain: 'The parasite is gone: the health it took comes back.', cost: 'It tears you open on the way out: you are a tenth smaller.', do: (x) => { x.lifeK += 1; x.me.max += 1; x.me.hp += 1; x.me.r *= 0.9; } },
-      { label: 'Wall it in and farm it', gain: 'Walled in a vacuole it makes food for you: every division needs a tenth less food, and lysosomes grow to keep it.', cost: 'It keeps the health it took.', do: (x) => { x.needK *= 0.9; x.org.lyso = Math.min(3, (x.org.lyso ?? 0) + 1); } },
+      { label: 'Wall it in and farm it', gain: 'Walled in a vacuole it makes food for you: every division needs a tenth less food, and lysosomes grow to keep it.', cost: 'It keeps the health it took.', do: (x) => { x.needK *= 0.9; x.org.lyso = Math.min(3, (x.org.lyso ?? 0) + 1); x.farmed = true /* round 161: the campaign hands it on (Gut lodgers) */; } },
     ] },
   broth: { key: 'broth', name: 'A burst giant', art: 'ev_broth', line: 'Something far bigger than you has burst here. Its insides hang in the water in a cloud, and the bacteria are already coming for it.',
     science: 'When a cell dies and bursts, bacteria bloom on it within minutes. Some protists live by following such clouds, and some giant amoebae swallow a whole dead cell at a time.',

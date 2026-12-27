@@ -59,10 +59,20 @@
   "from": "pattern",
   "spoken": "As you enter the Cambrian, it becomes something new on your first animal."
  },
+ "* * met: * fossils": {
+  "say": "* * Met: * fossils",
+  "from": "pattern",
+  "spoken": ""
+ },
  "* * million years ago * of *": {
   "say": "* * million years ago * of *",
   "from": "pattern",
   "spoken": ""
+ },
+ "* * of your cell burst, and the line went on": {
+  "say": "* * of your cell burst, and the line went on",
+  "from": "pattern",
+  "spoken": "Some of your cells burst, and the line went on."
  },
  "* *, * still swimming": {
   "say": "* *, * still swimming.",
@@ -289,6 +299,11 @@
   "from": "pattern",
   "spoken": "Set up the run."
  },
+ "* still swimming": {
+  "say": "* Still swimming",
+  "from": "pattern",
+  "spoken": "Still swimming."
+ },
  "* taken back": {
   "say": "* taken back.",
   "from": "pattern",
@@ -391,6 +406,11 @@
  },
  ", * times your length": {
   "say": ", * times your length",
+  "from": "pattern",
+  "spoken": ""
+ },
+ ", a colony of *": {
+  "say": ", a colony of *",
   "from": "pattern",
   "spoken": ""
  },
@@ -878,6 +898,11 @@
   "say": "A line you lost is still alive in these waters.",
   "from": "src",
   "spoken": "A line you lost is still alive in these waters."
+ },
+ "a little faster, and your breath comes back sooner": {
+  "say": "A little faster, and your breath comes back sooner.",
+  "from": "src",
+  "spoken": "A little faster, and your breath comes back sooner."
  },
  "a little slower": {
   "say": "A little slower.",
@@ -1949,6 +1974,11 @@
   "from": "src",
   "spoken": "Begin on a grain of clay."
  },
+ "begin the line again": {
+  "say": "Begin the line again",
+  "from": "src",
+  "spoken": "Begin the line again"
+ },
  "below you": {
   "say": "below you",
   "from": "src",
@@ -2103,6 +2133,11 @@
   "say": "Burst by * at *:*.",
   "from": "pattern",
   "spoken": "Your cell was burst."
+ },
+ "burst by *": {
+  "say": "Burst by *",
+  "from": "pattern",
+  "spoken": "Your cell burst."
  },
  "burst once and the run is over": {
   "say": "Burst once and the run is over.",
@@ -4099,6 +4134,11 @@
   "from": "src",
   "spoken": "It beats and pushes the cell along fast, like a tail."
  },
+ "it began as a cell: *, in **": {
+  "say": "It began as a cell: *, in **.",
+  "from": "pattern",
+  "spoken": "It began as a cell."
+ },
  "it bites with its glowing front, and from behind it is soft": {
   "say": "It bites with its glowing front, and from behind it is soft.",
   "from": "src",
@@ -4198,6 +4238,11 @@
   "say": "it grows on your next child",
   "from": "src",
   "spoken": "it grows on your next child"
+ },
+ "it handed on *": {
+  "say": "It handed on *.",
+  "from": "pattern",
+  "spoken": "It handed something on."
  },
  "it has chosen you": {
   "say": "It has chosen you.",
@@ -4974,6 +5019,11 @@
   "from": "src",
   "spoken": "Membranes for the heat"
  },
+ "met, * fossils": {
+  "say": "met, * fossils",
+  "from": "pattern",
+  "spoken": ""
+ },
  "metabolism first": {
   "say": "Metabolism first",
   "from": "src",
@@ -5443,6 +5493,11 @@
   "say": "Not met yet",
   "from": "src",
   "spoken": "Not met yet"
+ },
+ "not met": {
+  "say": "not met.",
+  "from": "src",
+  "spoken": "not met."
  },
  "not one burst": {
   "say": "Not one burst",
@@ -6553,6 +6608,11 @@
   "say": "Something here has real eyes: find it, eat it, take them.",
   "from": "src",
   "spoken": "Something here has real eyes: find it, eat it, take them."
+ },
+ "something in the water": {
+  "say": "something in the water",
+  "from": "src",
+  "spoken": "something in the water"
  },
  "something in this egg is different": {
   "say": "Something in this egg is different",
@@ -7919,6 +7979,11 @@
   "from": "src",
   "spoken": "The Stentor is gone for good."
  },
+ "the stentor's crown": {
+  "say": "The Stentor’s crown",
+  "from": "src",
+  "spoken": "The Stentor’s crown"
+ },
  "the stentor's water": {
   "say": "The Stentor’s water",
   "from": "src",
@@ -8023,6 +8088,11 @@
   "say": "The water went brown, and in it were amino acids.",
   "from": "src",
   "spoken": "The water went brown, and in it were amino acids."
+ },
+ "the water": {
+  "say": "the water",
+  "from": "src",
+  "spoken": "the water"
  },
  "the way it went: **": {
   "say": "The way it went: **.",
@@ -8779,6 +8849,11 @@
   "from": "pattern",
   "spoken": "Here is what yours can open. Each row opens left to right: a card opens once the one before it is yours."
  },
+ "what your cell handed on": {
+  "say": "What your cell handed on",
+  "from": "src",
+  "spoken": "What your cell handed on"
+ },
  "what your first animal grows into when its body becomes yours": {
   "say": "what your first animal grows into when its body becomes yours",
   "from": "src",
@@ -8848,6 +8923,11 @@
   "say": "When the thing under the sand sinks back, bite its lip, three times.",
   "from": "src",
   "spoken": "When the thing under the sand sinks back, bite its lip, three times."
+ },
+ "when this cell's run is done, its line goes on into the cambrian": {
+  "say": "When this cell's run is done, its line goes on into the Cambrian.",
+  "from": "src",
+  "spoken": "When this cell's run is done, its line goes on into the Cambrian."
  },
  "when you swallow food, it goes into a bag inside you, a food vacuole": {
   "say": "When you swallow food, it goes into a bag inside you, a food vacuole.",
@@ -9529,6 +9609,11 @@
   "from": "pattern",
   "spoken": "You bring parts with you from the ages before."
  },
+ "you brought down the giant stentor": {
+  "say": "You brought down the giant Stentor",
+  "from": "src",
+  "spoken": "You brought down the giant Stentor"
+ },
  "you brought down the stentor, and wear its crown": {
   "say": "You brought down the Stentor, and wear its crown.",
   "from": "src",
@@ -10069,6 +10154,11 @@
   "from": "src",
   "spoken": "You heal faster still."
  },
+ "you heal faster, and food goes further": {
+  "say": "You heal faster, and food goes further.",
+  "from": "src",
+  "spoken": "You heal faster, and food goes further."
+ },
  "you heal faster": {
   "say": "You heal faster.",
   "from": "src",
@@ -10214,6 +10304,11 @@
   "from": "src",
   "spoken": ""
  },
+ "you turn faster, and swim a little faster": {
+  "say": "You turn faster, and swim a little faster.",
+  "from": "src",
+  "spoken": "You turn faster, and swim a little faster."
+ },
  "you turn faster": {
   "say": "You turn faster.",
   "from": "src",
@@ -10274,6 +10369,11 @@
   "from": "src",
   "spoken": "Your body"
  },
+ "your cell comes up into the cambrian": {
+  "say": "Your cell comes up into the Cambrian",
+  "from": "src",
+  "spoken": "Your cell comes up into the Cambrian"
+ },
  "your cell's road into the cambrian": {
   "say": "Your cell's road into the Cambrian",
   "from": "src",
@@ -10329,6 +10429,16 @@
   "from": "src",
   "spoken": "Your DNA is wrapped in a double membrane with pores in it, through which messages go out to the rest of the cell."
  },
+ "your family line * forebears, cell and animal": {
+  "say": "Your family line * forebears, cell and animal",
+  "from": "pattern",
+  "spoken": "This is your family line, the cells and animals that came before you."
+ },
+ "your family line": {
+  "say": "Your family line",
+  "from": "src",
+  "spoken": "Your family line"
+ },
  "your family, sea by sea": {
   "say": "Your family, sea by sea.",
   "from": "src",
@@ -10338,6 +10448,11 @@
   "say": "Your first animal starts bigger, and in the first two seas with hunters they smell the Stentor on you and run from you at first.",
   "from": "src",
   "spoken": "Your first animal starts bigger, and in the first two seas with hunters they smell the Stentor on you and run from you at first."
+ },
+ "your first animal, in *": {
+  "say": "Your first animal, in *",
+  "from": "pattern",
+  "spoken": "Your first animal."
  },
  "your first division needs a fifth more food": {
   "say": "Your first division needs a fifth more food.",
@@ -10358,6 +10473,11 @@
   "say": "Your line *, so this sea left it as it was.",
   "from": "pattern",
   "spoken": "This sea left your line just as it was."
+ },
+ "your line comes up into the cambrian": {
+  "say": "Your line comes up into the Cambrian",
+  "from": "src",
+  "spoken": "Your line comes up into the Cambrian"
  },
  "your line goes on to the cambrian": {
   "say": "Your line goes on to the Cambrian.",
