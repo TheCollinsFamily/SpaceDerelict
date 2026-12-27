@@ -339,6 +339,11 @@
   "from": "pattern",
   "spoken": "You have some to spend in the Fossil record."
  },
+ "* turns away": {
+  "say": "* turns away.",
+  "from": "pattern",
+  "spoken": "It turns away."
+ },
  "* unspent dna lost": {
   "say": "* unspent DNA lost.",
   "from": "pattern",
@@ -374,6 +379,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "*, giant of *: stay alive * s or kill it": {
+  "say": "*, giant of *: stay alive * s or kill it",
+  "from": "pattern",
+  "spoken": "Here is a giant. Stay alive long enough, or kill it."
+ },
  "*, in any games together": {
   "say": "*, in any games together.",
   "from": "pattern",
@@ -394,10 +404,20 @@
   "from": "pattern",
   "spoken": "That's not food for you."
  },
+ "*: the giant of *": {
+  "say": "*: the giant of *",
+  "from": "pattern",
+  "spoken": "This one is a giant."
+ },
  "*call a mate (*) to put it on": {
   "say": "*Call a mate (*) to put it on.",
   "from": "pattern",
   "spoken": "Call a mate to put it on."
+ },
+ "*kill it and choose a reward, or stay alive * seconds and it gives up": {
+  "say": "*Kill it and choose a reward, or stay alive * seconds and it gives up.",
+  "from": "pattern",
+  "spoken": "Kill it and choose a reward, or stay alive long enough and it gives up."
  },
  "*px georgia, serif": {
   "say": "*px Georgia, serif",
@@ -3924,6 +3944,11 @@
   "from": "src",
   "spoken": "Grow a wall."
  },
+ "grow an organ that works with a part you wear": {
+  "say": "Grow an organ that works with a part you wear.",
+  "from": "src",
+  "spoken": "Grow an organ that works with a part you wear."
+ },
  "grow it": {
   "say": "Grow it",
   "from": "src",
@@ -4424,6 +4449,11 @@
   "from": "src",
   "spoken": "It feeds you only once it is digested."
  },
+ "it gives up": {
+  "say": "It gives up",
+  "from": "src",
+  "spoken": "It gives up"
+ },
  "it glows and draws back before it strikes": {
   "say": "It glows and draws back before it strikes.",
   "from": "src",
@@ -4723,6 +4753,11 @@
   "say": "It will become the first mitochondrion, and you a true cell: that is the next stage.",
   "from": "src",
   "spoken": "It will become the first mitochondrion, and you a true cell: that is the next stage."
+ },
+ "it will not let you leave": {
+  "say": "It will not let you leave.",
+  "from": "src",
+  "spoken": "It will not let you leave."
  },
  "it would starve": {
   "say": "It would starve.",
@@ -7369,6 +7404,11 @@
   "from": "src",
   "spoken": "Swim up."
  },
+ "synergies: the animals' organs, with what they wear * of *": {
+  "say": "Synergies: the animals’ organs, with what they wear * of *",
+  "from": "pattern",
+  "spoken": ""
+ },
  "synergies: what you build inside, with what you wear * of *": {
   "say": "Synergies: what you build inside, with what you wear * of *",
   "from": "pattern",
@@ -8458,6 +8498,11 @@
   "say": "The way it went: **.",
   "from": "pattern",
   "spoken": "And that's the way it went."
+ },
+ "the way on is open, and you take nothing from it": {
+  "say": "The way on is open, and you take nothing from it.",
+  "from": "src",
+  "spoken": "The way on is open, and you take nothing from it."
  },
  "the way up is open": {
   "say": "The way up is open.",
