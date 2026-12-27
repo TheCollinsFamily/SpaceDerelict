@@ -39,7 +39,7 @@ test('a grown middle sea brings its giant and does not let you go until it is de
 });
 
 test('lived through for BOUT.hold seconds, the giant gives up and the way on opens with nothing taken', () => {
-  const s = sea(3); s.shedAt = s.tier; s.growth = s.need; s.checkGrow(); assert.ok(s.bout); s.bout!.t = BOUT.hold - 0.01; s.boutStep(0.05);
+  const s = sea(3); s.shedAt = s.tier; s.growth = s.need; s.checkGrow(); assert.ok(s.bout); { const n = s.npcs.find((q) => q.id === s.bout!.id)!; s.me.x = n.x + 300; s.me.y = n.y; /* round 169: the clock runs only near it */ } s.bout!.t = BOUT.hold - 0.01; s.boutStep(0.05);
   assert.equal(s.bout!.end, 'fled'); assert.ok(s.evs.some((e) => e.k === 'bout' && e.on === 'fled')); s.time += BOUT.after + 0.1; s.boutStep(1 / 60); assert.ok(s.fork || s.tier === 4);
 });
 

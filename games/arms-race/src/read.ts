@@ -33,7 +33,7 @@ export function readAloud(text: string, end?: () => void) {
   const t = text.replace(/[·•]/g, ',').replace(/\s+/g, ' ').trim(); if (!t) { end?.(); return; }
   const now = performance.now(); if (t === last && now - lastAt < 8000 && !end) return; last = t; lastAt = now;
   readLog.push(t); if (readLog.length > 50) readLog.shift();
-  sayRead(clipsFor(t), end);
+  sayRead(clipsFor(t), end, t);
 }
 /** Stops a reading now (an origin, a sea or an animal being told is left alone). */
 export function hushRead() { last = ''; if (/^read_/.test(narr.playing)) hushVoice(); }

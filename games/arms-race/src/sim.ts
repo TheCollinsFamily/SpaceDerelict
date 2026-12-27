@@ -30,7 +30,9 @@ export type { Placed };
 export const SPILL = 3, RICH = 6, TEARS = 3;
 /** Round 126 (the round 126 cold critic: the giant was spent "well apart from me" and its window closed before it got there): the first-sea giant stays spent this much longer, so you can reach it from where you see it tire. A full sea holds for it only the first MISS seconds of it (giantTick), or round 124's worst wait went 11.9 to 18.0 s. */
 export const FIRST_SPENT = 1.6;
-/** Round 168: the end-of-sea giant gives up after this many seconds of you alive near it. */ export const BOUT = { hold: 40, after: 3 };
+/** Round 168: the end-of-sea giant gives up after this many seconds of you alive near it. */ /** Round 169: a fight giant's health beside its health in the open sea, from 25 bot runs that stayed near it: these died in a median 8 to 15 s (Cameroceras and Endoceras 8, Pambdelurion 9, Redlichia rex 10, Amplectobelua 15). */
+export const BOUT_HP: Record<string, number> = { cameroceras: 1.6 /* at 2.2 killed 0 times in 4 */, endoceras: 1.6, pambdelurion: 1.5 /* at 2, killed 3 times in 7 */, redlichia: 1.1 /* at 2 killed 2 times in 8, at 1.4 none in 7 */, kerygmachela: 0.8 /* the fourth sea's wall: at 1, killed 1 time in 5 */, amplectobelua: 1.5, pentecopterus: 1.6 /* 12 s */ };
+export const BOUT = { hold: 40, after: 3, /** round 169: the clock runs only while you are this near it (its doc always said "alive near it"; 25 bot runs found Redlichia rex and Paradoxides, floor crawlers, outlasted from 2,200 away with all their health) */ near: 900 };
 export const VIEW_H = 900, TOP = -1500, FLOOR = 1500, RANGE = 1900;
 const { PI, sin, cos, hypot, abs, min, max, atan2, floor, pow, sign } = Math;
 /** T110 (round 111): read Math.random at each call, not a copy taken at load, so a seed set later (tests, tools/tick86.cjs) reaches the sim */
@@ -958,7 +960,7 @@ export class Sim {
    *  reward you pick from"): a grown sea of a run between the first and the last does not let you go until its giant has had its fight with you.
    *  Kill it and you choose a reward (main.ts boutCard); or last BOUT.hold seconds alive near it and it gives up, and you go on with nothing.
    *  The first sea has its own wait for its giant (round 122) and the last its dying water and last giant (round 149). */
-  bout: { id: number; t: number; name: string; tier: number; end?: 'won' | 'fled'; /** its reward chosen (routeev.ts boutCard) */ paid?: boolean; /** sea time it ended: the way opens BOUT.after s later, so what happened can be read */ at?: number } | null = null; boutDone = -1;
+  bout: { id: number; t: number; name: string; tier: number; /** round 169: you are too far from it for its clock to run */ far?: boolean; end?: 'won' | 'fled'; /** its reward chosen (routeev.ts boutCard) */ paid?: boolean; /** sea time it ended: the way opens BOUT.after s later, so what happened can be read */ at?: number } | null = null; boutDone = -1;
   boutOn() { return !!this.bout && !this.bout.end; }
   firstCatch = false; bait: Npc | null = null; /** Round 163: how long the bastion's shell still flashes after it cut a bite, and how many small animals the angler's bulb draws now (draw.ts famFx). */ famHit = 0; lured = 0;
   event(kind?: Happening, near = false) {
@@ -994,13 +996,14 @@ export class Sim {
   boutStart() {
     const me = this.me; let n = this.npcs.filter((q) => q.apex && q.hp > 0).sort((a, b) => (a.b.id === this.giant ? -1 : 0) - (b.b.id === this.giant ? -1 : 0) || hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0];
     if (!n) { const side = random() < 0.5 ? -1 : 1; n = this.spawn(this.giant || this.T.giants[0], me.x + side * 950, clamp(me.y, TOP + 300, FLOOR - 300), true); }
+    /* round 169 (25 bot runs: past the seventh sea a giant's health flattens while you keep growing, so the fight giants of Fezouata and the Drowned Crater died in a median 16 and 13 s, Endoceras in 6): a fight giant there is tougher */ { const k = (this.tier > 7 ? 1.1 + 0.55 * (this.tier - 7) : 1) * (BOUT_HP[n.b.id] ?? 1); n.max *= k; n.hp = n.max; }
     n.peace = 0; n.seen = max(n.seen, 3); this.bout = { id: n.id, t: 0, name: n.b.name, tier: this.tier }; this.evs.push({ k: 'bout', on: 'come', name: n.b.name, x: n.x, y: n.y });
   }
   boutStep(dt: number) {
     const B = this.bout; if (B?.end === 'won' && !B.paid) return; if (B?.end && this.time - (B.at ?? 0) < BOUT.after) return; if (B?.end) { /* over (and its card answered: the sea steps only in play): the way on opens */ if (this.boutDone === this.tier && !this.fork && !this.shed && this.growth >= this.need && this.deadT <= 0) this.checkGrow(); return; } if (!B) return; const n = this.npcs.find((q) => q.id === B.id);
     if (!n || n.hp <= 0) { B.end = 'won'; B.at = this.time; this.boutDone = this.tier; this.evs.push({ k: 'bout', on: 'won', name: B.name, x: n?.x ?? this.me.x, y: n?.y ?? this.me.y }); return; }
     if (this.deadT > 0) return; n.peace = 0; n.seen = max(n.seen, 1);
-    if ((B.t += dt) >= BOUT.hold) { B.end = 'fled'; B.at = this.time; this.boutDone = this.tier; n.peace = 9999; n.state = 'calm'; n.move = ''; n.tx = n.x + (n.x - this.me.x) * 4; n.ty = n.y; n.t = 30; this.evs.push({ k: 'bout', on: 'fled', name: B.name, x: n.x, y: n.y }); }
+    B.far = hypot(n.x - this.me.x, n.y - this.me.y) > BOUT.near; if (!B.far) B.t += dt; if (B.t >= BOUT.hold) { B.end = 'fled'; B.at = this.time; this.boutDone = this.tier; n.peace = 9999; n.state = 'calm'; n.move = ''; n.tx = n.x + (n.x - this.me.x) * 4; n.ty = n.y; n.t = 30; this.evs.push({ k: 'bout', on: 'fled', name: B.name, x: n.x, y: n.y }); }
   }
   /** Round 149 (the stand-in: "a draft of body parts at each moult or growth step with art cards like the cell's ... limbs, eyes, armour and
    *  mouths that change both the look and the play"): halfway through each sea of a run the animal moults, and the new skin grows one of two or
@@ -1360,7 +1363,9 @@ export class Bot {
   /** A shopper with its own taste: buys in a shuffled order (tests/builds.ts), to tell the game's favourites from the bot's habits. */
   wild = false;
   constructor(readonly care = 1) {}
-  input(s: Sim): Input {
+  input(s: Sim): Input { const B = s.boutOn() ? s.npcs.find((n) => n.id === s.bout!.id) : undefined, me0 = s.me; if (B && s.deadT <= 0) { const x = B.x - me0.x, y = B.y - me0.y, q = hypot(x, y) || 1; if (q > BOUT.near * 0.8) return { dx: x / q, dy: y / q, dash: false, shock: false } /* round 169: in a giant's fight the clock runs only near it, so the bot goes back to it */; }
+    return this.input0(s); }
+  input0(s: Sim): Input {
     const me = s.me; let fx = 0, fy = 0; if (s.terror && (this.care >= 1 || s.terror.heed > 0.45)) { const q = sense(s); if (q) return q; }
     const hunters = s.npcs.filter((n) => n.b.hunts && n.state !== 'tired' && n.stun <= 0 && !s.harmless(n) && hypot(n.x - me.x, n.y - me.y) < min(me.st.sight, 330 * this.care + n.len * 0.4));
     let dash = false, shock = false;
