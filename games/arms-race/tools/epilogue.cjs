@@ -62,7 +62,8 @@ const answer = () => { const A = window.armsrace, vis = (u) => u && !u.hidden &&
   log('died to ' + by); const takes = await p.evaluate(() => window.armsrace.reel.takes); takes.forEach((q, i) => log(`take ${i}: ${q.k} ${q.ma} Ma · ${q.place} (${q.kb} KB) "${q.say}"`));
   for (let i = 0; i < takes.length; i++) { const src = await p.evaluate((n) => window.armsrace.reelSrc(n), i); if (src) fs.writeFileSync(path.join(O, `${TAG}-take-${i}${sfx}.jpg`), Buffer.from(src.split(',')[1], 'base64')); }
   // 5. The epilogue, as it plays: a frame each second and 15 s of it as a clip.
-  for (let i = 0; i < 150 && !(await p.evaluate(() => !!document.getElementById('reel'))); i++) { await tick(); await p.waitForTimeout(100); } /* a screen left up (a giant's card) holds the sea, and the line's end with it: answered */
+  for (let i = 0; i < 300 && !(await p.evaluate(() => !!document.getElementById('reel'))); i++) { await tick(); await p.waitForTimeout(100);
+    /* a death that did not end the line (a split, or one already dying) is dealt again until it does */ if (i % 50 === 49) await p.evaluate((who) => { const s = window.armsrace.sim; if (s.run && !s.run.over && s.deadT <= 0) { s.run.eggs = 0; for (const k of s.brood) k.alive = false; s.die(who); } }, by); } /* a screen left up (a giant's card) holds the sea, and the line's end with it: answered */
   const r0 = Date.now(), dir = path.join(O, 'frames' + sfx), at = []; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir); let sec = 0, end = null;
   while (Date.now() - r0 < 70e3) { const now = Date.now(); if (!(await p.evaluate(() => !!document.getElementById('reel')))) { end = { after: (now - r0) / 1000, mode: await p.evaluate(() => window.armsrace.mode) }; break; }
     const f = path.join(dir, `f${String(at.length).padStart(4, '0')}.jpg`).replace(/\\/g, '/'); await p.screenshot({ path: f, type: 'jpeg', quality: 80 }); at.push([f, now]);

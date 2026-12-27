@@ -58,3 +58,10 @@ test('the wide shot of a new sea is solid scenery: the old sea no longer dissolv
   assert.ok(draw.includes("this.fade = this.shot?.k === 'sea' ? 0"), 'a cut to the new sea');
   assert.ok(draw.includes('this.middle(T.bg, T.tint, 1 - this.fade, W, H)'), 'so the middle distance is drawn whole');
 });
+
+test('a giant whose arrival was dropped for room is not told as "another"', async () => {
+  const { keep, reel, reelClear, TOLD } = await import('../src/reel');
+  reelClear(); keep('colony', cv, 1800, 'c'); keep('first', cv, 545, 'f'); keep('sea', cv, 535, 's1'); keep('giant', cv, 535, 'g1'); keep('sea', cv, 518, 's2'); keep('giant', cv, 518, 'g2'); keep('sea', cv, 516, 's3'); keep('fall', cv, 516, 'g2');
+  assert.ok(!reel.some((t) => t.place === 'g1'), 'the first arrival made room'); assert.equal(reel.find((t) => t.k === 'giant')!.say, TOLD.giant[0]);
+  assert.deepEqual(reel.filter((t) => t.k === 'sea').map((t) => t.say), TOLD.sea.slice(0, 3)); reelClear();
+});

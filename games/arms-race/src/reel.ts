@@ -33,7 +33,7 @@ export function reelClear() { reel.length = 0; }
 export function keep(k: Take['k'], cv: HTMLCanvasElement, ma: number, place: string) {
   if (k !== 'colony' && reel.some((t) => t.k === 'end')) return; if ((k === 'colony' || k === 'first' || k === 'end') && reel.some((t) => t.k === k)) return;
   if (!cv.width || !cv.height) return;
-  const n = reel.filter((t) => t.k === k).length, pool = k === 'first' && !reel.some((t) => t.k === 'colony') ? TOLD.firstAlone : TOLD[k];
+  const pool = k === 'first' && !reel.some((t) => t.k === 'colony') ? TOLD.firstAlone : TOLD[k], n = reel.filter((t) => t.k === k).length;
   const o = document.createElement('canvas'); o.width = TW; o.height = TH; let src = '', pic: CanvasImageSource = o;
   try { const x = o.getContext('2d')!, r = Math.min(cv.width / TW, cv.height / TH), w = TW * r, h = TH * r; x.drawImage(cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h, 0, 0, TW, TH); } catch { return; }
   try { src = o.toDataURL('image/jpeg', 0.78); if (typeof Image !== 'undefined') { const i = new Image(); i.src = src; pic = i; } } catch { src = ''; }
@@ -41,6 +41,8 @@ export function keep(k: Take['k'], cv: HTMLCanvasElement, ma: number, place: str
   if (k === 'colony') reel.unshift(t); else reel.push(t);
   /* at most MAX: the line's last frame always has a place; the giants' arrivals go first (their falls tell more), then the middle seas */
   while (reel.length > (reel.some((q) => q.k === 'end') ? MAX : MAX - 1)) { let i = reel.findIndex((q) => q.k === 'giant'); if (i < 0) i = reel.findIndex((q, j) => q.k === 'sea' && j < reel.length - 2); if (i < 0) i = 1; reel.splice(i, 1); }
+  /* told in the order they will be seen: a dropped giant's arrival does not leave the next one "another" (the line's end keeps the words it was given) */
+  const seen: Record<string, number> = {}; for (const q of reel) { if (q.k === 'end') continue; const m = seen[q.k] = (seen[q.k] ?? -1) + 1, P = q.k === 'first' && reel[0].k !== 'colony' ? TOLD.firstAlone : TOLD[q.k]; q.say = P[Math.min(m, P.length - 1)]; }
 }
 
 export type Card = { name: string; span: string; lasted: string; became: string; fate: string; won: boolean };
@@ -65,7 +67,7 @@ export function playReel(card: Card, done: () => void) {
     if (i < 0) next(now); const t = (now - t0) / 1000; playing.t = t;
     const dwell = i < reel.length ? Math.min(LONGEST, Math.max(PER, said ? (saidAt - t0) / 1000 + 0.5 : LONGEST)) : CARD;
     if (t >= dwell) { if (i >= reel.length) { finish(false); return; } next(now); }
-    const T = (now - t0) / 1000, bar = H * 0.11, u = H / 900; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    const T = (now - t0) / 1000, bar = H * 0.11, u = Math.max(H / 900, W / 1500) /* a phone's short, wide screen: sized by its width too */; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
     const shotAt = (j: number, tt: number, a: number) => { const im = imgs[j]; if (im instanceof HTMLImageElement && (!im.complete || !im.naturalWidth)) return; const ph = H - bar * 2, s = Math.max(W / TW, ph / TH) * (1 + 0.09 * Math.min(1, tt / LONGEST)), w = TW * s, h = TH * s, dx = (j % 2 ? -1 : 1) * W * 0.02 * Math.min(1, tt / LONGEST);
       x.save(); x.beginPath(); x.rect(0, bar, W, ph); x.clip(); x.globalAlpha = a; x.drawImage(im, (W - w) / 2 + dx, bar + (ph - h) / 2, w, h); x.restore(); };
     if (i < reel.length) {
