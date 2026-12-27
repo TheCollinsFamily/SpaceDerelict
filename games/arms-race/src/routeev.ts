@@ -11,11 +11,11 @@ import { type Sim, type Genome, live, oval, cloneGenome, clearFor, shedFit } fro
 import { makeRoute, here as mapHere, reach, type NodeKind, type RNode, type Route } from './route';
 import { PLACES, PLACE_START, type PlaceKey } from './places';
 import { COND, CONDS } from './run';
-import { SHORE, SITES, PART, type PartKey } from './data';
+import { SHORE, SITES, PART, BEAST, type PartKey } from './data';
 import { FOSSIL_BOONS } from './fossils';
 
 export interface Pick<T> { label: string; gain: string; cost: string; can?: (g: T) => boolean; do: (g: T) => void }
-export interface Arrival<T> { key: string; kind: NodeKind; name: string; line: string; science?: string; art: string; picks: Pick<T>[] }
+export interface Arrival<T> { /** round 168: a header in place of the kind's own */ head?: string; key: string; kind: NodeKind; name: string; line: string; science?: string; art: string; picks: Pick<T>[] }
 const none = () => {};
 
 /** Round 160 (the stand-in: "some event picks should leave something that shows on the map later ... a parasite you carried becomes a later stop,
@@ -259,6 +259,29 @@ export const SEA_EVENTS: Record<string, EvDef<Sim>> = {
       { label: 'Ride it up and away', gain: 'It throws you along: 10% faster, for the rest of the run.', cost: 'The cold shock takes a third of your health now, and you come out of it smaller.', do: (x) => { evK(x).sp *= 1.1; resize(x, 0.94); hurt(x, 0.33); restat(x); } },
       ...(gill ? [{ label: 'Gills: breathe the cold deep', gain: more ? 'Your gills drink the rich cold and a second gill grows: healed whole, and a tenth more health for the rest of the run.' : 'Your gills drink the rich cold: healed whole, a tenth more health for the rest of the run, and you grow on it.', cost: 'They grow big to do it: you swim 5% slower, for the rest of the run.', do: (x: Sim) => { if (more) graft(x, 'gill'); else resize(x, 1.05); evK(x).hp *= 1.1; evK(x).sp *= 0.95; restat(x); x.me.hp = x.me.st.hp; } }] : []),
     ]; } },
+  /* Round 168 (the stand-in: "Add 2-3 events in the seas that offer trade-offs, such as a carcass, a toxic bloom, or a burrow with an egg"; the
+   * carcass and another animal's eggs were there already): a red tide, a burrow with an egg in it, a warm seep. */
+  redtide: { key: 'redtide', name: 'A red tide', art: 'ev_redtide', line: 'The water ahead has turned the colour of rust. Small animals lie dead in it by the thousand, and the bloom that killed them is still in the water.',
+    science: 'Some algae poison the water when they bloom: red tides still kill fish, birds and whales. The dead feed the scavengers for weeks.',
+    picks: (s) => { const slime = worn(s).includes('slime'); return [
+      { label: 'Feed through it', gain: '90 DNA, now: the dead are everywhere.', cost: 'The poison gets in: you lose 40% of your health now, and a twentieth of it for the rest of the run.', do: (x) => { x.dna += 90; hurt(x, 0.4); evK(x).hp *= 0.95; restat(x); } },
+      { label: 'Wait for it to clear', gain: 'Healed whole while you wait at its edge.', cost: 'The others eat first: 30 DNA of feeding lost.', do: (x) => { x.me.hp = x.me.st.hp; x.dna = Math.max(0, x.dna - 30); } },
+      ...(slime ? [{ label: 'Slime: coat yourself and go in', gain: '70 DNA, now, and the poison slides off you.', cost: 'The slime is spent on it: you lose 10% of your health now.', do: (x: Sim) => { x.dna += 70; hurt(x, 0.1); } }] : []),
+    ]; } },
+  burrow: { key: 'burrow', name: 'An egg in a burrow', art: 'ev_burrow', line: 'A burrow opens in the mud, and just inside it lies a single big egg. Whatever dug the burrow is deeper in, and it is not asleep.',
+    science: 'Many Cambrian animals lived in burrows, and their tunnels are the commonest fossils of the age. Some living mantis shrimps guard a single clutch in their burrow for months.',
+    picks: (s) => { const dig = worn(s).includes('shovel'), k = firstFit(s, ['hooks', 'gnath', 'mandible']); return [
+      { label: 'Snatch the egg', gain: 'One more egg: a life in hand.', cost: 'The owner strikes out of the dark: you lose 30% of your health.', do: (x) => { x.run!.eggs++; hurt(x, 0.3); } },
+      { label: 'Wait at the mouth and take the owner', gain: k ? `80 DNA, and you take its ${pName(k)} for your own.` : '80 DNA, and you grow on it.', cost: 'It fights in its own tunnel: you lose half your health.', do: (x) => { x.dna += 80; if (k) graft(x, k); else resize(x, 1.06); hurt(x, 0.5); } },
+      ...(dig ? [{ label: 'Digging scoop: dig in from the side', gain: 'One more egg, and it never wakes.', cost: 'The digging takes time: 25 DNA of feeding lost.', do: (x: Sim) => { x.run!.eggs++; x.dna = Math.max(0, x.dna - 25); } }] : []),
+    ]; } },
+  vent: { key: 'vent', name: 'A warm seep', art: 'ev_vent', line: 'Warm water seeps up through the floor here, and orange mats of bacteria grow thick around it. Everything near it grows fast.',
+    science: 'Seeps and vents feed life with chemicals, not sunlight. Warm water speeds up growth, but holds less oxygen, so animals there run short of breath.',
+    picks: (s) => { const gill = worn(s).includes('gill'); return [
+      { label: 'Grow in the warmth', gain: 'You come out bigger, with a tenth more health for the rest of the run.', cost: 'The warm water holds little air: you swim 6% slower, for the rest of the run.', do: (x) => { resize(x, 1.08); evK(x).hp *= 1.1; evK(x).sp *= 0.94; restat(x); } },
+      { label: 'Graze its mats', gain: '60 DNA, now.', cost: 'The hot water scalds: you lose a quarter of your health now.', do: (x) => { x.dna += 60; hurt(x, 0.25); } },
+      ...(gill ? [{ label: 'Gills: breathe its rich water', gain: 'Healed whole, and 30 DNA.', cost: 'Your gills swell in the heat: you swim 3% slower, for the rest of the run.', do: (x: Sim) => { x.me.hp = x.me.st.hp; x.dna += 30; evK(x).sp *= 0.97; restat(x); } }] : []),
+    ]; } },
   clutch: { key: 'clutch', name: 'Another animal\u2019s eggs', art: 'ev_clutch', line: 'A clutch of eggs is stuck to the rock, not yours. Their mother is nowhere to be seen.',
     science: 'Some fish lay their eggs in other fishes\u2019 nests, and the cuckoo catfish has its young eat the hosts\u2019 eggs. Brood parasites are found in birds, fish and insects.',
     picks: (s) => { const lure = worn(s).includes('lure'), fast = torpedoOf(s), pouch = canGraft(s, 'pouch') && !worn(s).includes('pouch'); return [
@@ -268,6 +291,16 @@ export const SEA_EVENTS: Record<string, EvDef<Sim>> = {
         : fast ? [{ label: 'Torpedo: snatch them and run', gain: '40 DNA, and you are gone before she comes: you grow on them.', cost: 'You burn hard: 10% less health now.', do: (x: Sim) => { x.dna += 40; resize(x, 1.04); hurt(x, 0.1); } }] : []),
     ]; } },
 };
+/** Round 168: the reward for killing a sea's giant at the end of its sea (Sim.bout): one of three, each a different way to grow on it. */
+const paid = (x: Sim) => { if (x.bout) x.bout.paid = true; };
+export function boutCard(s: Sim, id: string, title: string): Arrival<Sim> {
+  const B = BEAST[id], name = B?.name ?? 'The giant', k = firstFit(s, (B?.parts ?? []) as PartKey[]);
+  return { head: 'The giant is beaten', key: 'bout', kind: 'rival', name: `${name} is dead`, art: `a_${id}`, line: `The giant of ${title} lies dead, and the way on is open. What do you take from it?`, picks: [
+    { label: 'Its weapon', gain: k ? `Its ${pName(k)}, grown on you now.` : '90 DNA: none of its parts fits you, so you take its worth.', cost: '', do: (x) => { if (k) graft(x, k); else x.dna += 90; paid(x); } },
+    { label: 'Its strength', gain: 'Choose one of three of the giants\u2019 own mutations.', cost: '', do: (x) => { x.run!.owed.push('giant'); x.dealT = 0.4; paid(x); } },
+    { label: 'Its flesh', gain: 'Healed whole, and a tenth more health for the rest of the run.', cost: '', do: (x) => { evK(x).hp *= 1.1; restat(x); x.me.hp = x.me.st.hp; paid(x); } },
+  ] };
+}
 export const SEA_EVENT_KEYS = Object.keys(SEA_EVENTS).filter((k) => !FOLLOW.has(k));
 /** The card on arriving at a Cambrian stop. title: the sea's name. */
 export function seaArrive(s: Sim, n: RNode, title: string): Arrival<Sim> | null {

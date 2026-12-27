@@ -22,7 +22,7 @@ export interface SeaMark { tier: number; sea: string; changes: Change[]; lines: 
 import { ageOf, PART_AGE } from './ages';
 import { choices as mapChoices, take as mapTake } from './route';
 import { legacyStats } from './lineage';
-import { FAM, FAMILIES, FAMILY, famTick, PRICE_NAME, seaFams } from './families';
+import { FAM, FAMILIES, FAMILY, famTick, PRICE_NAME, SEA_SYN_K, seaFams, seaSyns } from './families';
 import { COND, CondKey, CONDS, DEAL, FeatKey, From, ladderRun, MUT, MutKey, PACE, PAIRS, PairKey, pairOf, Relict, Run } from './run';
 export type { Placed };
 
@@ -30,6 +30,7 @@ export type { Placed };
 export const SPILL = 3, RICH = 6, TEARS = 3;
 /** Round 126 (the round 126 cold critic: the giant was spent "well apart from me" and its window closed before it got there): the first-sea giant stays spent this much longer, so you can reach it from where you see it tire. A full sea holds for it only the first MISS seconds of it (giantTick), or round 124's worst wait went 11.9 to 18.0 s. */
 export const FIRST_SPENT = 1.6;
+/** Round 168: the end-of-sea giant gives up after this many seconds of you alive near it. */ export const BOUT = { hold: 40, after: 3 };
 export const VIEW_H = 900, TOP = -1500, FLOOR = 1500, RANGE = 1900;
 const { PI, sin, cos, hypot, abs, min, max, atan2, floor, pow, sign } = Math;
 /** T110 (round 111): read Math.random at each call, not a copy taken at load, so a seed set later (tests, tools/tick86.cjs) reaches the sim */
@@ -142,7 +143,7 @@ export function addPart(g: Genome, tier: number, k: PartKey, size: number, s: nu
  * To something big it is thin: hairs do nothing and a fin throws it backward. (Low and high Reynolds number.)
  */
 const SYRUP = [1, 0.92, 0.74, 0.56, 0.44, 0.36, 0.3, 0.26], THIN = [0.4, 0.5, 0.72, 0.86, 0.95, 1, 1, 1];
-export interface Stats { /** round 162: constrictor coils, suction skirt, the families worn (families.ts), a dash's breath */ coil?: number; skirt?: number; fams?: Set<string>; puff?: number; speed: number; floor: number; turn: number; sight: number; smell: number; hp: number; heal: number; breathBack: number; gills: number; dash: number; bite: number; reach: number; food: number; plant: boolean; meat: boolean; hunts: boolean; spines: number; plates: number; slip: number; flinch: number; hide: number; shock: number; venom: number; drag: number; girth: number; kits: Set<KitKey>; stalk: boolean; feel: number; glow: number; enroll: number; helmet: number; ink: number; pouch: boolean; /** Weapons: how hard, and how often, as shares of the usual. */ arms: number; rate: number; /** What each wound already in an animal adds to the next blow, and how far blood is smelled. */ trail: number; scent: number; panic: number; valve: number; /** Eats plants and nothing else. */ graze: boolean; /** How much the body itself hurts what bites it. */ prick: number; /** What a mouth for everything costs: the share lost of every mouthful. */ split: number; /** Seconds between bites, as a share of the usual. */ snap: number }
+export interface Stats { /** round 168: the synergies formed (families.ts SEA_SYNERGIES) */ syns?: Set<string>; /** round 162: constrictor coils, suction skirt, the families worn (families.ts), a dash's breath */ coil?: number; skirt?: number; fams?: Set<string>; puff?: number; speed: number; floor: number; turn: number; sight: number; smell: number; hp: number; heal: number; breathBack: number; gills: number; dash: number; bite: number; reach: number; food: number; plant: boolean; meat: boolean; hunts: boolean; spines: number; plates: number; slip: number; flinch: number; hide: number; shock: number; venom: number; drag: number; girth: number; kits: Set<KitKey>; stalk: boolean; feel: number; glow: number; enroll: number; helmet: number; ink: number; pouch: boolean; /** Weapons: how hard, and how often, as shares of the usual. */ arms: number; rate: number; /** What each wound already in an animal adds to the next blow, and how far blood is smelled. */ trail: number; scent: number; panic: number; valve: number; /** Eats plants and nothing else. */ graze: boolean; /** How much the body itself hurts what bites it. */ prick: number; /** What a mouth for everything costs: the share lost of every mouthful. */ split: number; /** Seconds between bites, as a share of the usual. */ snap: number }
 export function stats(g: Genome, tier: number): Stats {
   const parts = live(g), kits = kitsOf(parts), pw = (k: PartKey, f: (p: Placed) => number = () => 1) => parts.reduce((a, p) => p.k === k ? a + powerOf(p) * f(p) * (p.on && PART[k].group === 'Senses' ? limbOf(p.on).sense /* Dec 25 2026: a sense held up on a limb reaches farther; on an eye stalk, twice as far */ : 1) : a, 0);
   const syrup = SYRUP[tier] ?? 0.26, thin = THIN[tier] ?? 1, rear = (p: Placed) => p.s < 0.34 ? 1 : 0.35, front = (p: Placed) => p.s > 0.5 ? 1 : 0.5;
@@ -172,7 +173,9 @@ export function stats(g: Genome, tier: number): Stats {
   /* round 162: the organs of one frame, and the families with their price (families.ts) */ if (pw('coil')) out.coil = pw('coil'); if (pw('skirt')) out.skirt = pw('skirt'); if (pw('melon')) { out.sight *= 1.25; out.feel = max(out.feel ?? 0, 600); } const fams = seaFams(parts.map((p) => p.k), g.shape); if (fams.size) out.fams = fams;
   if (fams.has('angler')) out.hide *= FAM.angler.seen; if (fams.has('bastion')) { out.speed *= FAM.bastion.slow; out.turn *= FAM.bastion.slow; } if (fams.has('bellows')) { out.dash *= FAM.bellows.dash; out.puff = FAM.bellows.puff; } if (fams.has('strangler')) out.speed *= FAM.strangler.slow;
   if (fams.has('limpet')) { out.speed *= FAM.limpet.slow; out.turn *= FAM.limpet.slow; } if (fams.has('sonar')) { out.sight *= FAM.sonar.sight; out.feel = max(out.feel ?? 0, FAM.sonar.feel); out.hide *= FAM.sonar.seen; }
-  const sl = min(2, pw('sail')); if (sl) { out.speed *= 1 + 0.07 * sl; out.turn *= 1 - 0.1 * sl; } return out;
+  const sl = min(2, pw('sail')); if (sl) { out.speed *= 1 + 0.07 * sl; out.turn *= 1 - 0.1 * sl; }
+  /* round 168: an organ inside with a part outside (families.ts SEA_SYNERGIES) */ const sy = g.first ? new Set<string>() : seaSyns(parts.map((p) => p.k)); if (sy.size) { out.syns = sy; if (sy.has('ambush')) out.bite *= SEA_SYN_K.ambush; if (sy.has('breather')) out.breathBack *= SEA_SYN_K.breather; if (sy.has('filtergut')) out.food *= SEA_SYN_K.filtergut; if (sy.has('fortress')) { out.hp += SEA_SYN_K.fortress; out.heal = min(0.6, out.heal + SEA_SYN_K.fortressHeal); } if (sy.has('panicjet')) out.dash *= SEA_SYN_K.panicjet; }
+  return out;
 }
 /** Damage a second of every mouth, for the editor. */
 export const biteRate = (g: Genome, tier: number, st = stats(g, tier)) => live(g).reduce((a, p) => { const b = biteOf(p); return b ? a + b[0] * POWER[p.size] / 1.8 / b[1] : a; }, 0) * st.bite / st.snap;
@@ -235,7 +238,7 @@ export interface Food { id: number; kind: 'algae' | 'plankton' | 'mat' | 'meat' 
 export interface Cloud { x: number; y: number; r: number; t: number; ink?: boolean }
 export type Ev =
   | { k: 'runs'; b: Beast; was: boolean } | { k: 'firstcatch'; x: number; y: number; pieces: number } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number; row: number; /** round 71: what the bite added to "Eaten in this sea", the number the screen floats */ grew?: number; /** round 127: the animal the meat came from, and bad algae */ beast?: string; bad?: boolean } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other' | 'arm' | 'hold'; clink?: boolean; blood: string; /** round 155: your mouth that bit, and which way */ mouth?: PartKey; a?: number }
-  | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey; from?: string } | { k: 'log'; b: Beast; gift?: PartKey; /** round 127: where it was killed, and the DNA its first kill paid */ x?: number; y?: number; dna?: number }
+  | { k: 'syn'; key: string; x: number; y: number } | { k: 'bout'; on: 'come' | 'won' | 'fled'; name: string; x: number; y: number } | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey; from?: string } | { k: 'log'; b: Beast; gift?: PartKey; /** round 127: where it was killed, and the DNA its first kill paid */ x?: number; y?: number; dna?: number }
   | { k: 'hurt'; x: number; y: number; n: number; by: string; /** round 127: the animal that did it */ b?: string; g?: Genome; sib?: boolean } | { k: 'block'; x: number; y: number; why: string; /** round 155: where the bite landed, and whether hard parts took it */ at?: { x: number; y: number }; hard?: boolean } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
   | { k: 'grow'; tier: number } | { k: 'crown'; left: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening; x?: number; y?: number; name?: string } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
   | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'answered'; key: AnswerKey; at: { x: number; y: number }[] } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'lurk'; what: LurkK; on: 'warn' | 'hit' | 'miss' | 'free' | 'bitten'; x: number; y: number } | { k: 'burst'; x: number; y: number }
@@ -550,6 +553,7 @@ export class Sim {
     if (this.zoomLeft < 1) this.rescale(dt);
     const me = this.me; this.use = new Set(inp.use ?? []); this.aim = hypot(inp.dx, inp.dy) > 0.1 ? atan2(inp.dy, inp.dx) : null;
     if (!this.fork) organTick(this, this.organs, dt, new Set(live(me.g).map((p) => p.k)));
+    /* round 168: a synergy told the first time it forms in a run */ if (this.me.st.syns && this.deadT <= 0) for (const k of this.me.st.syns) if (!this.synSeen.has(k)) { this.synSeen.add(k); this.evs.push({ k: 'syn', key: k, x: this.me.x, y: this.me.y }); }
     /* round 162: the angler draws small animals in */ this.lured = famTick(this, dt); this.famHit = max(0, this.famHit - dt);
     /* round 142: the floor's hunters, from the second sea on (the first is the garden nothing has hunted), not in the Ice, and only where the floor is living water */ if (!this.fork && this.tier >= 1 && !this.ice && !this.terror && this.anoxia >= FLOOR - 40) /* round 143: never during a terror's fight */ lurkTick(this, this.lurkers, dt, FLOOR); else this.lurkers.length = 0;
     if (this.deadT > 0) { if (this.run?.over !== 'lost') this.deadT -= dt; if (this.deadT <= 0) this.rebirth(); }
@@ -806,7 +810,7 @@ export class Sim {
         // Round 118 (round 118's critic: "for 50 s the first sea has no threat at all"; the bot found the giant never within 600 of it in half its runs):
         // in the first sea a giant that cannot see you leaves small prey and drifts your way, slowly, until it can.
         // Round 122 (round 122's cold critic: "the giant can be skipped by accident ... either bring it to me or make leaving depend on it"): from 70% eaten, until it has gone for you once, it comes at full speed.
-        else if (n.apex && this.tier === 0 && alive && n.peace <= 0 && d > sight * 0.9) { n.prey = undefined; tx = me.x - dx / d * 300; ty = me.y - dy / d * 300; sp = base * (this.waitsForGiant() ? 1.6 /* round 124: a full sea waits on it: faster than a worm that swims away (seed 4 fled for 7 s at 1.15) */ : !this.giantMet && this.growth >= this.need * 0.7 ? 1.15 : 0.7); }
+        else if (n.apex && (this.tier === 0 || this.bout?.id === n.id) && alive && n.peace <= 0 && d > sight * 0.9) { n.prey = undefined; tx = me.x - dx / d * 300; ty = me.y - dy / d * 300; sp = base * (this.waitsForGiant() || this.bout?.id === n.id ? 1.6 /* round 124: a full sea waits on it: faster than a worm that swims away (seed 4 fled for 7 s at 1.15) */ : !this.giantMet && this.growth >= this.need * 0.7 ? 1.15 : 0.7); }
         else if (!n.prey || n.prey.hp <= 0 || hypot(n.prey.x - n.x, n.prey.y - n.y) > 700) n.prey = random() < dt * 0.35 ? this.npcs.find((o) => o !== n && !o.b.hunts && o.b.life !== 'fixed' && !o.hard && o.len < n.len * 0.8 && hypot(o.x - n.x, o.y - n.y) < 520) : undefined;
         if (to) { /* at the carcass */ } else if (n.prey) { tx = n.prey.x; ty = n.prey.y; sp = base * 1.05; n.prey.state = 'flee'; n.prey.t = 1; n.prey.from = { x: n.x, y: n.y }; n.prey.tx = n.prey.x * 2 - n.x; n.prey.ty = n.prey.y * 2 - n.y; if (this.touch(n.prey, n.x + cos(n.a) * n.len * 0.45, n.y + sin(n.a) * n.len * 0.45, n.len * 0.13) && n.bite <= 0) { n.bite = 0.8; this.evs.push({ k: 'bite', x: n.prey.x, y: n.prey.y, n: 1, by: 'other', blood: n.prey.b.blood }); this.harm(n.prey, 2.5, false, n.a); n.peace = 3; } }
         else if (n.t <= 0) this.wander(n);
@@ -949,6 +953,13 @@ export class Sim {
   /** Round 112 (R110d, the round 110 critic: "16 s of an animal hanging in mid-water with no threat and no movement"): once, early in the first sea, a shoal crosses close by; the first happening used to wait 45 s */
   firstShoal = false;
   /** Round 113: the first of the first shoal a biter catches is a feast (a ring of extra meat), once; until then the one nearest a biter's mouth is held like the hungry marker's (bait) */
+  /** Round 168: the synergies already told in this run. */ synSeen = new Set<string>();
+  /** Round 168 (the stand-in: "Each sea ends in a fight: put a named apex predator at the end of each sea, with its own attack pattern and a
+   *  reward you pick from"): a grown sea of a run between the first and the last does not let you go until its giant has had its fight with you.
+   *  Kill it and you choose a reward (main.ts boutCard); or last BOUT.hold seconds alive near it and it gives up, and you go on with nothing.
+   *  The first sea has its own wait for its giant (round 122) and the last its dying water and last giant (round 149). */
+  bout: { id: number; t: number; name: string; tier: number; end?: 'won' | 'fled'; /** its reward chosen (routeev.ts boutCard) */ paid?: boolean; /** sea time it ended: the way opens BOUT.after s later, so what happened can be read */ at?: number } | null = null; boutDone = -1;
+  boutOn() { return !!this.bout && !this.bout.end; }
   firstCatch = false; bait: Npc | null = null; /** Round 163: how long the bastion's shell still flashes after it cut a bite, and how many small animals the angler's bulb draws now (draw.ts famFx). */ famHit = 0; lured = 0;
   event(kind?: Happening, near = false) {
     const t = this.T, me = this.me, k = kind ?? pick(t.water.slides ? ['carcass', 'slide', 'bloom', 'school', 'moult'] as const : ['carcass', 'carcass', 'bloom', 'school', 'moult'] as const);
@@ -978,7 +989,18 @@ export class Sim {
     if (this.tier === LAST && this.run && !this.done) { if (!this.ice) this.freeze(); return; }
     /* round 149: a run's last Cambrian sea, grown, does not just let you go: it dies round you first (Sim.dusk) */ if (this.tier === SHORE && this.run && !this.done && !this.ashore) { if (!this.dusk) { this.dusk = { t: 0, spawn: 4, floor: this.anoxia, giant: false, open: false }; this.evs.push({ k: 'dusk', on: 'come' }); } return; }
     if (this.tier === SHORE || this.tier === LAST) { if (!this.done && !this.shore && !this.ashore) { this.shore = true; this.evs.push({ k: 'shore' }); } }
-    else if (!this.fork) { if (this.run) this.left(); this.offer(); }
+    else if (!this.fork) { if (this.run && this.tier > 0 && this.boutDone !== this.tier && !this.done) { if (!this.bout) this.boutStart(); return; } if (this.run) this.left(); this.offer(); }
+  }
+  boutStart() {
+    const me = this.me; let n = this.npcs.filter((q) => q.apex && q.hp > 0).sort((a, b) => (a.b.id === this.giant ? -1 : 0) - (b.b.id === this.giant ? -1 : 0) || hypot(a.x - me.x, a.y - me.y) - hypot(b.x - me.x, b.y - me.y))[0];
+    if (!n) { const side = random() < 0.5 ? -1 : 1; n = this.spawn(this.giant || this.T.giants[0], me.x + side * 950, clamp(me.y, TOP + 300, FLOOR - 300), true); }
+    n.peace = 0; n.seen = max(n.seen, 3); this.bout = { id: n.id, t: 0, name: n.b.name, tier: this.tier }; this.evs.push({ k: 'bout', on: 'come', name: n.b.name, x: n.x, y: n.y });
+  }
+  boutStep(dt: number) {
+    const B = this.bout; if (B?.end === 'won' && !B.paid) return; if (B?.end && this.time - (B.at ?? 0) < BOUT.after) return; if (B?.end) { /* over (and its card answered: the sea steps only in play): the way on opens */ if (this.boutDone === this.tier && !this.fork && !this.shed && this.growth >= this.need && this.deadT <= 0) this.checkGrow(); return; } if (!B) return; const n = this.npcs.find((q) => q.id === B.id);
+    if (!n || n.hp <= 0) { B.end = 'won'; B.at = this.time; this.boutDone = this.tier; this.evs.push({ k: 'bout', on: 'won', name: B.name, x: n?.x ?? this.me.x, y: n?.y ?? this.me.y }); return; }
+    if (this.deadT > 0) return; n.peace = 0; n.seen = max(n.seen, 1);
+    if ((B.t += dt) >= BOUT.hold) { B.end = 'fled'; B.at = this.time; this.boutDone = this.tier; n.peace = 9999; n.state = 'calm'; n.move = ''; n.tx = n.x + (n.x - this.me.x) * 4; n.ty = n.y; n.t = 30; this.evs.push({ k: 'bout', on: 'fled', name: B.name, x: n.x, y: n.y }); }
   }
   /** Round 149 (the stand-in: "a draft of body parts at each moult or growth step with art cards like the cell's ... limbs, eyes, armour and
    *  mouths that change both the look and the play"): halfway through each sea of a run the animal moults, and the new skin grows one of two or
@@ -1055,7 +1077,7 @@ export class Sim {
   onward() { if (!this.ashore) return; this.ashore = false; this.offer(); }
   /** On into the next sea. What answered the player mostly stays behind with the animals that grew it. */
   go(w: Way) {
-    this.me.scars = undefined; this.fork = null; this.dusk = null /* round 149 */; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run?.map && w.node !== undefined) { const n = mapTake(this.run.map, w.node); if (n.kind !== 'way') this.run.arrive = n.id; if (n.kind === 'danger') this.run.rareShed = true; } if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
+    this.me.scars = undefined; this.fork = null; this.dusk = null /* round 149 */; this.bout = null /* round 168 */; this.tier++; this.terror = null; this.terrorIn = 12 + random() * 22; this.tell('sea', this.tier + 1); this.ire = this.rush = this.dread = 0; this.scents = []; this.mines = []; this.shots = []; this.sites[this.tier] = w.site; this.giant = w.giant; if (this.run?.map && w.node !== undefined) { const n = mapTake(this.run.map, w.node); if (n.kind !== 'way') this.run.arrive = n.id; if (n.kind === 'danger') this.run.rareShed = true; } if (this.run) { this.run.conds[this.tier] = w.cond ?? 'calm'; Object.assign(this.t, { sea: 0, wounded: false, spark: 0 }); if (this.m('cuckoo')) this.lay1(); } for (const k of Object.keys(this.answers) as AnswerKey[]) { this.answers[k] = max(0, this.has(k) - 1); if (!this.answers[k]) delete this.answers[k]; }
     this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier }); this.wearCrown(); 
   }
   /** A generation has passed for the sea as well: the strongest habit since the last one is answered, and an answer nobody needs any more fades. */
@@ -1199,10 +1221,11 @@ export class Sim {
     const tired = this.npcs.some((n) => n.apex && n.hp > 0 && n.state === 'tired'); if (!tired) this.giantTiredT = -1; else if (this.giantTiredT < 0) this.giantTiredT = this.time;
     if (!this.giantMet && this.giantSpent && !(tired && this.time - this.giantTiredT < MISS && this.npcs.some((n) => n.apex && n.hp > 0 && n.state === 'tired' && hypot(n.x - me.x, n.y - me.y) < 700))) this.giantMet = true; // round 126: the hold is the first MISS (4) s of a window, as before FIRST_SPENT // within reach only: far off, there is no bite to wait for
     /* round 124: a worm that swims away kept the full sea waiting 27 s (seeded bot: 24.9). While it waits and the giant is far, every 4 s (at once past 2,000) it comes round in the dark: 850 ahead of where you swim, to one side, beyond what you can see */
-    if (this.waitsForGiant()) { const g = this.npcs.find((n) => n.apex && n.hp > 0 && n.state !== 'lunge' && !n.move), d = g ? hypot(g.x - me.x, g.y - me.y) : 0; if (g && d > 1100 && (this.time - this.giantRound > 4 || d > 2000 /* before the sea lets it go, past 2,565 */)) { this.giantRound = this.time; const f = hypot(me.vx, me.vy) > 20 ? atan2(me.vy, me.vx) : random() * 6.28, lo = max(TOP, this.lid) + 150, hi = min(FLOOR - 160, this.anoxia - 120), at = (s: number) => ({ x: me.x + cos(f + s * 0.9) * 850, y: clamp(me.y + sin(f + s * 0.9) * 850, lo, hi) }), s1 = random() < 0.5 ? -1 : 1, p1 = at(s1), p2 = at(-s1), p = abs(hypot(p1.x - me.x, p1.y - me.y) - 850) <= abs(hypot(p2.x - me.x, p2.y - me.y) - 850) ? p1 : p2, dx = p.x - g.x, dy = p.y - g.y; g.x += dx; g.y += dy; g.mx += dx; g.my += dy; g.tx = g.x; g.ty = g.y; for (const v of g.spine) { v.x += dx; v.y += dy; } g.vx = g.vy = 0; g.state = 'calm'; g.prey = undefined; } }
+    if (this.waitsForGiant() || this.boutOn()) { const g = this.npcs.find((n) => n.apex && n.hp > 0 && n.state !== 'lunge' && !n.move && (!this.boutOn() || n.id === this.bout!.id)), d = g ? hypot(g.x - me.x, g.y - me.y) : 0; if (g && d > 1100 && (this.time - this.giantRound > 4 || d > 2000 /* before the sea lets it go, past 2,565 */)) { this.giantRound = this.time; const f = hypot(me.vx, me.vy) > 20 ? atan2(me.vy, me.vx) : random() * 6.28, lo = max(TOP, this.lid) + 150, hi = min(FLOOR - 160, this.anoxia - 120), at = (s: number) => ({ x: me.x + cos(f + s * 0.9) * 850, y: clamp(me.y + sin(f + s * 0.9) * 850, lo, hi) }), s1 = random() < 0.5 ? -1 : 1, p1 = at(s1), p2 = at(-s1), p = abs(hypot(p1.x - me.x, p1.y - me.y) - 850) <= abs(hypot(p2.x - me.x, p2.y - me.y) - 850) ? p1 : p2, dx = p.x - g.x, dy = p.y - g.y; g.x += dx; g.y += dy; g.mx += dx; g.my += dy; g.tx = g.x; g.ty = g.y; for (const v of g.spine) { v.x += dx; v.y += dy; } g.vx = g.vy = 0; g.state = 'calm'; g.prey = undefined; } }
     if (this.giantWait >= 0 && !this.fork && this.growth >= this.need) this.checkGrow(); }
   /** What goes on by itself from moment to moment. */
   stepRun(dt: number) {
+    this.boutStep(dt);
     const t = this.t, me = this.me, slow = hypot(me.vx, me.vy) < (this.pair('nothing') ? 75 : 28); t.sea += dt; t.toxin = max(0, t.toxin - dt); t.meal = max(0, t.meal - dt); t.calm += dt; t.spark = max(0, t.spark - dt); t.rage = max(0, t.rage - dt); if (t.stack && (t.lust -= dt) <= 0) t.stack = 0;
     t.bud = max(0, t.bud - dt); t.alarm = max(0, t.alarm - dt); if (t.loan > 0 && (t.loan -= dt) <= 0) this.unloan(); bondFx(this, 'tick', { x: me.x, y: me.y, dt });
     t.adren = max(0, t.adren - dt); t.molt = max(0, t.molt - dt); if (this.m('nurse') && this.brood.length < this.kin && (t.nurse += dt) > (this.pair('nursery') ? 15 : 40)) { t.nurse = 0; this.brood.push(this.young(this.brood.length)); }
@@ -1229,7 +1252,7 @@ export class Sim {
     const r = this.run!, t = this.t, me = this.me; this.count('killer', 1, 60); if (n.b.hunts && me.hp < 2 && this.deadT <= 0) this.feat('brink');
     if (this.m('blood') && n.b.life !== 'fixed') { t.stack = min(6, t.stack + 1); t.lust = this.pair('engine') ? 30 : 15; } if (this.m('wind')) me.breath = 1; bondFx(this, 'kill', { n, x: n.x, y: n.y }); if (this.m('klepto') && n.b.life !== 'fixed') this.lend(n);
     if (this.m('larvae') && n.len > 55 && n.b.life !== 'fixed' && this.deadT <= 0 && this.brood.length < 8 && random() < 0.5) { const b = this.young(0); b.x = n.x; b.y = n.y; b.spine.forEach((p, i) => { p.x = n.x - i * 4; p.y = n.y; }); this.brood.push(b); this.evs.push({ k: 'note', x: n.x, y: n.y - 30, t: 'one of yours' }); }
-    if (n.apex) { this.feat('giant'); this.count('giants', 1, 3); r.owed.push('giant'); if (this.cond === 'old') { r.owed.push('giant'); this.feat('oldone'); } if (this.m('trophy')) { r.n.trophy = (r.n.trophy ?? 0) + 1; me.st = this.stat(me.g); me.hp = min(me.st.hp, me.hp + 2); } this.dealT = 1.6; }
+    if (n.apex) { this.feat('giant'); this.count('giants', 1, 3); if (this.bout?.id !== n.id) r.owed.push('giant') /* round 168: the end-of-sea giant's draft is one of its reward's picks */; if (this.cond === 'old') { r.owed.push('giant'); this.feat('oldone'); } if (this.m('trophy')) { r.n.trophy = (r.n.trophy ?? 0) + 1; me.st = this.stat(me.g); me.hp = min(me.st.hp, me.hp + 2); } this.dealT = 1.6; }
   }
   /** One organ of what you killed, on loan. It sits where there is room or none, and goes before the next generation. */
   lend(n: Npc) {

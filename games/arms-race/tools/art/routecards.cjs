@@ -49,6 +49,10 @@ const CARDS = {
   ev_carcass: [SEA, 'The whole dead body of a giant Cambrian predator lying on the sea floor, untouched, a small animal and a few scavengers approaching it warily.'],
   ev_crevice: [SEA, 'A small Cambrian animal caught by a giant predator\'s spiny grasping limb and pinned against a rock with a narrow crack in it, struggling to escape.'],
   ev_upwell: [SEA, 'Cold dark water welling up from a deep trench in the Cambrian sea, a column thick with drifting plankton and food, a small animal at its edge, blue cold light.'],
+  /* round 168: three more trade-offs at sea (the stand-in: "a carcass, a toxic bloom, or a burrow with an egg") */
+  ev_redtide: [SEA, 'A toxic algal bloom turning the Cambrian sea a murky rust red, dead small animals drifting in the red water, thick with food, a small animal at its edge hesitating.'],
+  ev_burrow: [SEA, 'A round burrow hole in the Cambrian sea floor mud, one large pale glowing egg resting just inside it, the shadow of the burrow owner deeper in the dark tunnel.'],
+  ev_vent: [SEA, 'A hot spring seeping up through the Cambrian sea floor, shimmering warm water and orange bacterial mats around it, a small animal feeding in the warmth.'],
   ev_clutch: [SEA, 'A clutch of translucent round eggs of another Cambrian animal stuck to a rock, tiny embryos visible inside, a small animal looking at them, no parent in sight.'],
 };
 const arg = (k) => process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : '';

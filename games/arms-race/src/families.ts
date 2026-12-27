@@ -57,6 +57,20 @@ export const SYNERGIES: Synergy[] = [
   { key: 'ironwall', name: 'Iron wall', org: ['perox', 1], part: ['shell'], does: 'Peroxisomes harden the wall from inside: bites do a fifth less.', look: 'A bright sheen runs round your wall.' },
 ];
 export const SYN_K = { powerhouse: 1.35, sunengine: 2, digestcup: 0.12, ironwall: 0.8 };
+/** Round 168 (the stand-in: "give the Cambrian the same depth as the cell ... 4-5 named part combos ... Each is announced when it forms, changes
+ *  how the animal looks in play, and is listed in the Codex"): the Cambrian's synergies, like the cell's, are an organ inside (the Organs group:
+ *  muscle, gill, gut, heart, panic gland) meeting a part outside. A family is two outer parts and has a price; a synergy has none, but the organ
+ *  inside takes a place on the body that a weapon or a fin could have had. */
+export interface SeaSynergy { key: string; name: string; org: string; part: string[]; does: string; look: string }
+export const SEA_SYNERGIES: SeaSynergy[] = [
+  { key: 'ambush', name: 'Ambush engine', org: 'muscle', part: ['mandible', 'shears', 'pincer', 'maw', 'gnath', 'smash', 'popper'], does: 'Striking muscle behind real jaws: every bite a quarter harder.', look: 'A red glow pulses at your jaws.' },
+  { key: 'breather', name: 'Deep breather', org: 'gill', part: ['tail', 'flaps', 'ribbon', 'paddle', 'fluke', 'sail'], does: 'Gills fed by the water your fins push past them: breath comes back half again as fast.', look: 'A stream of bubbles runs back from your gills.' },
+  { key: 'filtergut', name: 'Filter gut', org: 'gut', part: ['comb', 'sieve', 'pore', 'cone'], does: 'A branched gut behind a straining mouth: every mouthful feeds you a third more.', look: 'Green specks are drawn into your mouth.' },
+  { key: 'fortress', name: 'Living fortress', org: 'heart', part: ['plate', 'helmet', 'valve', 'enroll'], does: 'A strong heart under armour: three more health, and you mend while you swim.', look: 'Your armour glows red with each heartbeat.' },
+  { key: 'panicjet', name: 'Panic jet', org: 'adrenal', part: ['siphon', 'flagellum'], does: 'A panic gland wired to a jet: every dash goes a third farther.', look: 'A blue streak trails each dash.' },
+];
+export const SEA_SYN_K = { ambush: 1.25, breather: 1.5, filtergut: 1.33, fortress: 3, fortressHeal: 0.08, panicjet: 1.33 };
+export const seaSyns = (keys: Iterable<string>): Set<string> => { const h = new Set(keys); return new Set(SEA_SYNERGIES.filter((y) => h.has(y.org) && y.part.some((k) => h.has(k))).map((y) => y.key)); };
 export const FAMILY = Object.fromEntries(FAMILIES.map((f) => [f.key, f])) as Record<string, Family>;
 
 /** The families a Cambrian body forms now: every need met by a part it wears, on its own frame where the family asks for one. */
