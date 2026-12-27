@@ -955,7 +955,7 @@ export class Sim {
   // ── Growing, mating, the next generation ──────────────────────────────────
   checkGrow() { if (this.terror) return;
     if (this.zoomLeft < 1) return; this.me.len = this.size() * this.me.g.len;
-    /* round 149: halfway through a sea, the moult and its choice of a part (Sim.shed) */ if (this.run && this.shedAt !== this.tier && !this.shed && !this.fork && !this.ice && !this.mate && this.deadT <= 0 && this.growth >= this.need * SHED_AT) { this.shedAt = this.tier; const o = shedFor(this, random); if (o.length) { this.shed = o; this.evs.push({ k: 'shed' }); } }
+    /* round 149: halfway through a sea, the moult and its choice of a part (Sim.shed) */ if (this.run && this.shedAt !== this.tier && !this.shed && !this.fork && !this.ice && !this.mate && this.deadT <= 0 && this.growth >= this.need * (this.run.level >= 2 ? SHED_LATE : SHED_AT) /* round 151: from Hard 1 the moult comes later */) { this.shedAt = this.tier; const o = shedFor(this, random); if (o.length) { this.shed = o; this.evs.push({ k: 'shed' }); } }
     if (this.growth < this.need) return;
     /* round 122: the first sea is not left before its giant has gone for you once; it waits up to 25 s for that (the giant comes at full speed by then) */
     if (this.tier === 0 && !this.giantMet && this.deadT <= 0 && this.npcs.some((n) => n.apex && n.hp > 0)) { if (this.giantWait < 0) this.giantWait = this.time; if (this.time - this.giantWait < 25) return; }
@@ -968,7 +968,7 @@ export class Sim {
    *  mouths that change both the look and the play"): halfway through each sea of a run the animal moults, and the new skin grows one of two or
    *  three parts (shedFor), chosen by the player: it is found for good, and grows on the body now, free (its DNA is not asked at the next mating,
    *  since the body already wears it). */
-  shed: PartKey[] | null = null; shedAt = -1; sheds: PartKey[] = [];
+  shed: PartKey[] | null = null; shedAt = -1; sheds: PartKey[] = []; /** Round 151: what the Fossil record has not opened yet (main.ts fills them for a counted run; empty, everything is open) and how many cards a moult deals. */ shutParts = new Set<PartKey>(); shutSeas = new Set<string>(); moultCards = 3;
   takeShed(k: PartKey | null): boolean {
     const o = this.shed; this.shed = null; if (!k || !o?.includes(k)) return false; this.parts.add(k); this.sheds.push(k); const g = shedFit(this.me.g, this.tier, k); if (!g) return false;
     this.me.g = g; this.refresh(); this.me.hp = min(this.me.st.hp, this.me.hp + 1); return true;
@@ -994,14 +994,14 @@ export class Sim {
     if (!D.open) { const hi = max(TOP + 700, min(FLOOR - min(DUSK.rise, 250 + 22 * D.t), under)); D.floor += (hi - D.floor) * min(1, dt * (hi < D.floor ? 3 : 0.25));
       if ((D.spawn -= dt) <= 0) { D.spawn = max(DUSK.most, DUSK.every - D.t * 0.05); this.starving(); }
       if (!D.giant && D.t > DUSK.giant) { D.giant = true; if (!this.terror) startTerror(this, 'chase') /* the enormous hunter: it comes for you across the screen */; this.evs.push({ k: 'dusk', on: 'giant' }); }
-      /* round 150: a death sends a giant away; the last one comes back 6 s after you hatch again, and only escaping or beating it counts */ if (D.giant && !D.past && !this.terror) { if (this.deadT > 0) D.back = 6; else if (D.back !== undefined) { if ((D.back -= dt) <= 0) { D.back = undefined; startTerror(this, 'chase'); this.evs.push({ k: 'dusk', on: 'giant' }); } } else D.past = true; }
+      /* round 150: a death sends a giant away; the last one comes back 6 s after you hatch again, and only escaping or beating it counts */ if (D.giant && !D.past && !this.terror) { if (this.deadT > 0) D.back = 6; else if (D.back !== undefined) { if ((D.back -= dt) <= 0) { D.back = undefined; startTerror(this, 'chase') /* round 151: no second "found you" banner when it comes back */; } } else D.past = true; }
       if (D.past && !this.terror && D.t > DUSK.open) { D.open = true; D.from = me.y; this.shore = true; this.evs.push({ k: 'dusk', on: 'open' }); } }
     else D.floor = max(TOP + 700, min(D.floor - dt * DUSK.chase, me.y + near));
   }
   /** The ways on. Not the giant just left behind, and not the same one twice, or the choice is not a choice. */
   offer() {
     this.evolve();
-    const opts: Way[] = []; SITES[this.tier + 1].forEach((t, site) => { const near = t.giants.filter((g) => g !== this.giant && !opts.some((o) => o.giant === g)), far = t.giants.filter((g) => !opts.some((o) => o.giant === g)); opts.push({ site, giant: pick(near.length ? near : far.length ? far : t.giants) }); });
+    const opts: Way[] = []; SITES[this.tier + 1].forEach((t, site) => { if (this.shutSeas.has(t.title)) return /* round 151: a sea not yet bought in the Fossil record */; const near = t.giants.filter((g) => g !== this.giant && !opts.some((o) => o.giant === g)), far = t.giants.filter((g) => !opts.some((o) => o.giant === g)); opts.push({ site, giant: pick(near.length ? near : far.length ? far : t.giants) }); });
     if (this.run) this.weather(opts);
     if (opts.length > 1) { this.fork = opts; if (this.run) { this.run.owed.push(this.cond === 'two' ? 'rare' : 'sea'); this.deal(); } this.evs.push({ k: 'fork' }); } else this.go(opts[0]);
   }
@@ -1253,7 +1253,7 @@ export class Sim {
   /** Every way on has its own weather. With one place to go there are still two years to choose from. */
   weather(opts: Way[]) {
     /* Padded to three only with a place and ruler not already offered (round 29: the same sea and ruler twice, only the weather apart, read as a mistake). */
-    for (let i = 0; opts.length < 3 && i < 2; i++) { const free = SITES[this.tier + 1].flatMap((t, site) => t.giants.filter((x) => !opts.some((o) => o.giant === x && o.site === site)).map((giant) => ({ site, giant }))).filter((w) => !opts.some((o) => o.giant === w.giant)); if (!free.length) break; opts.push(pick(free)); }
+    for (let i = 0; opts.length < 3 && i < 2; i++) { const free = SITES[this.tier + 1].flatMap((t, site) => t.giants.filter((x) => !opts.some((o) => o.giant === x && o.site === site)).map((giant) => ({ site, giant }))).filter((w) => !opts.some((o) => o.giant === w.giant) && !this.shutSeas.has(SITES[this.tier + 1][w.site].title) /* round 151 */); if (!free.length) break; opts.push(pick(free)); }
     const hard = this.run!.level >= 4, bag = CONDS.filter((c) => !(hard && c.easy)).map((c) => c.key); for (const o of opts) { const want = random() < 0.4, kind = bag.filter((k) => !!COND[k].easy === want); o.cond = pick(kind.length ? kind : bag); bag.splice(bag.indexOf(o.cond), 1); }
   }
   /** Can this line have that mutation? */
@@ -1378,7 +1378,7 @@ export function upgrade(s: Save): Save {
 export const works = (k: PartKey, tier: number) => k === 'cilia' || k === 'flagellum' ? SYRUP[tier] ?? 0.26 : k === 'tail' || k === 'flaps' ? THIN[tier] ?? 1 : k === 'paddle' ? (THIN[tier] ?? 1) ** 2 : k === 'ribbon' ? Math.max(0.7, THIN[tier] ?? 1) : 1;
 
 /** Round 149: the moult's choice comes halfway through a sea. */
-export const SHED_AT = 0.5;
+export const SHED_AT = 0.5; /** Round 151: the moult from Hard 1 on (LADDER's twist). */ export const SHED_LATE = 0.75;
 const SHED_GROUPS = ['Mouths', 'Weapons', 'Senses', 'Movement', 'Defense'];
 /** The body with part k grown on it (a first-generation painting becomes its built body first), or null when there is no room. */
 export function shedFit(g0: Genome, tier: number, k: PartKey): Genome | null {
@@ -1391,10 +1391,10 @@ export function shedFit(g0: Genome, tier: number, k: PartKey): Genome | null {
  *  taking one shuts the other. */
 export function shedFor(s: Sim, r: () => number): PartKey[] {
   const g = s.me.g, worn = new Set(live(g).map((p) => p.k));
-  const ok = PARTS.filter((p) => SHED_GROUPS.includes(p.group) && !p.trophy && !s.closed(p.key) && !worn.has(p.key) && !rivalsOn(g, p.key).length && shedFit(g, s.tier, p.key)).map((p) => p.key);
+  const ok = PARTS.filter((p) => SHED_GROUPS.includes(p.group) && !p.trophy && !s.shutParts.has(p.key) && !s.closed(p.key) && !worn.has(p.key) && !rivalsOn(g, p.key).length && shedFit(g, s.tier, p.key)).map((p) => p.key);
   const score = (k: PartKey) => r() + (s.parts.has(k) ? 0 : 0.6);
   const groups = SHED_GROUPS.slice().sort(() => r() - 0.5), out: PartKey[] = [];
-  for (const gr of groups) { if (out.length >= 3) break; const c = ok.filter((k) => PART[k].group === gr && !out.includes(k)).sort((a, b) => score(b) - score(a))[0]; if (c) out.push(c); }
+  for (const gr of groups) { if (out.length >= s.moultCards) break; const c = ok.filter((k) => PART[k].group === gr && !out.includes(k)).sort((a, b) => score(b) - score(a))[0]; if (c) out.push(c); }
   if (out.length >= 2 && r() < 0.4) { const pair = RIVALS.find(([a, b]) => ok.includes(a) && ok.includes(b) && !out.includes(a) && !out.includes(b)); if (pair) out.splice(0, 2, pair[0], pair[1]); }
   return out;
 }

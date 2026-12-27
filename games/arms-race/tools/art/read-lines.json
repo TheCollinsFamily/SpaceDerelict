@@ -689,6 +689,11 @@
   "from": "src",
   "spoken": "A hard wall outside your skin: bites on you do half, but it is heavy and you cannot stretch round big prey."
  },
+ "a harder rung is open: *": {
+  "say": "A harder rung is open: *.",
+  "from": "pattern",
+  "spoken": "A harder rung is open."
+ },
  "a hunter comes": {
   "say": "A hunter comes.",
   "from": "src",
@@ -893,11 +898,6 @@
   "say": "A parasite strand is stuck to you, eating your letters.",
   "from": "src",
   "spoken": "A parasite strand is stuck to you, eating your letters."
- },
- "a part in your editor from the first sea, before any animal has given it": {
-  "say": "A part in your editor from the first sea, before any animal has given it.",
-  "from": "src",
-  "spoken": "A part in your editor from the first sea, before any animal has given it."
  },
  "a part you have not found": {
   "say": "A part you have not found",
@@ -1323,11 +1323,6 @@
   "say": "after a mate, you keep the other *",
   "from": "pattern",
   "spoken": "After a mate, you keep the other one."
- },
- "after each division the cell chooses where to go on": {
-  "say": "After each division the cell chooses where to go on.",
-  "from": "src",
-  "spoken": "After each division the cell chooses where to go on."
  },
  "again and again in these years the deep water went bad and the trilobites died back": {
   "say": "Again and again in these years the deep water went bad and the trilobites died back.",
@@ -2844,11 +2839,6 @@
   "from": "src",
   "spoken": "Every plant and seaweed descends from that meal."
  },
- "every run": {
-  "say": "Every run",
-  "from": "src",
-  "spoken": "Every run"
- },
  "every whip and every cilium grows from one, and the cell turns more nimbly": {
   "say": "Every whip and every cilium grows from one, and the cell turns more nimbly.",
   "from": "src",
@@ -3203,11 +3193,6 @@
   "say": "Found by this line",
   "from": "src",
   "spoken": "Found by this line"
- },
- "four places are open from the start": {
-  "say": "Four places are open from the start.",
-  "from": "src",
-  "spoken": "Four places are open from the start."
  },
  "fresh water floods into a cell": {
   "say": "Fresh water floods into a cell.",
@@ -4424,11 +4409,6 @@
   "from": "walk",
   "spoken": "Kimberella."
  },
- "known from birth": {
-  "say": "Known from birth",
-  "from": "src",
-  "spoken": "Known from birth"
- },
  "kootenayscolex": {
   "say": "Kootenayscolex.",
   "from": "walk",
@@ -4778,6 +4758,16 @@
   "say": "More threads, docked closer",
   "from": "src",
   "spoken": "More threads, docked closer"
+ },
+ "more:div": {
+  "say": "more:div",
+  "from": "src",
+  "spoken": "more:div"
+ },
+ "more:moult": {
+  "say": "more:moult",
+  "from": "src",
+  "spoken": "more:moult"
  },
  "most animals never leave one": {
   "say": "Most animals never leave one.",
@@ -5564,11 +5554,6 @@
   "from": "walk",
   "spoken": "Pikaia."
  },
- "places to drift to": {
-  "say": "Places to drift to",
-  "from": "src",
-  "spoken": "Places to drift to"
- },
  "plain cell, in shallow water, #:#": {
   "say": "Plain cell, in Shallow water, 2:39.",
   "from": "walk#",
@@ -5973,6 +5958,11 @@
   "say": "She drifts off into the dark.",
   "from": "src",
   "spoken": "She drifts off into the dark."
+ },
+ "shgroup shtree": {
+  "say": "shgroup shtree",
+  "from": "src",
+  "spoken": "shgroup shtree"
  },
  "shook off a parasite": {
   "say": "Shook off a parasite",
@@ -8149,16 +8139,6 @@
   "from": "src",
   "spoken": "What does the big hunter eat?"
  },
- "what every cambrian run starts with, for good": {
-  "say": "What every Cambrian run starts with, for good.",
-  "from": "src",
-  "spoken": "What every Cambrian run starts with, for good."
- },
- "what every cell run starts with, for good": {
-  "say": "What every cell run starts with, for good.",
-  "from": "src",
-  "spoken": "What every cell run starts with, for good."
- },
  "what giants leave is rarer than most": {
   "say": "What giants leave is rarer than most.",
   "from": "src",
@@ -8223,6 +8203,11 @@
   "say": "What you eat gives you its genes.",
   "from": "src",
   "spoken": "What you eat gives you its genes."
+ },
+ "what your * open each row opens left to right: a card opens once the one before it is yours": {
+  "say": "What your * open Each row opens left to right: a card opens once the one before it is yours.",
+  "from": "pattern",
+  "spoken": "Here is what yours can open. Each row opens left to right: a card opens once the one before it is yours."
  },
  "what your line has become": {
   "say": "What your line has become",

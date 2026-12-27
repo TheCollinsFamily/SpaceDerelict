@@ -25,7 +25,7 @@ import { seedRun, unseed, runSeed, clean as cleanSeed } from './seed';
 import { CELL_TO, FOUND_LINE, COLONY, COLONY_GOAL, Deep, DeepEv, DeepPart, GENE_SCIENCE, Guest, GUEST, INVENT, Kind, LONE, ORG, ORGS, type Org, type OrgDef, ROADS, ROAD_GIFT, onRoad, type RoadKey, partDoes, partName as cellPart, pilot as deepPilot, PURPLES, rivals, SOURCE, whyShort } from './deep';
 import { CELL_ART, DeepView, rewind, SPLIT, orgIcon, popFx } from './deepdraw';
 import { PLACES, PLACE_START, WAYS, type PlaceKey } from './places';
-import { newPurse, earn, spend, owns, fossilsFor, microFor, knownParts, openPlaces, FOSSIL_BOONS, MICRO_BOONS, ANIMAL_COST, STRAIN_COST } from './fossils';
+import { newPurse, earn, spend, owns, fossilsFor, microFor, knownParts, openPlaces, FOSSIL_BOONS, MICRO_BOONS, ANIMAL_COST, STRAIN_COST, FOSSIL_BRANCHES, MICRO_BRANCHES, ready as boonReady, shutPool, shutSeas, type Boon, type Branch } from './fossils';
 import { cellPurse, STRAINS, STRAIN, WATERS, newCellMeta, isOpen, progress, countDeed, nextStrain, startRun, endRun, mmss, AIMS, wildOpen, wildProgress, openWilds, type CellDeedKey, type StrainKey } from './cellrun';
 import { WILDS, WILD, WILD_TO, choose as wildChoose, draft as wildDraft, type WildKey } from './wild';
 import { RULE, hueName, seenHue } from './select';
@@ -835,6 +835,7 @@ const KEYS: Record<Slot, () => string> = { l: () => pad.on ? 'A' : 'Left click',
 function belt() {
   const on = binds(sim.me.g), ks = (Object.keys(on) as PartKey[]).sort((a, b) => 'lrqxa'.indexOf(on[a]![0]) - 'lrqxa'.indexOf(on[b]![0])), k = ks.map((p) => p + on[p] + (live(sim.me.g).find((q) => q.k === p)?.f ?? 0)).join() + pad.on + label(keys.use1) + label(keys.use2), box = $('h-arms');
   if (k !== armKey) { armKey = k; box.innerHTML = ''; for (const p of ks) { const d = document.createElement('div'), c = document.createElement('canvas'); d.className = 'arm'; c.width = c.height = 96; const x = c.getContext('2d')!; x.translate(48, 48); icon(x, p, 78, 0, live(sim.me.g).find((q) => q.k === p)?.f ?? 0); d.append(c); d.insertAdjacentHTML('beforeend', `<i></i><span>${KEYS[on[p]!]()}</span>`); d.title = partName(p); box.append(d); } }
+  /* round 151 (the stand-in on round 150: the "Left click" and "Automatic" labels overlap their buttons): at tablet width the row ran under the "Eaten in this sea" box; then it stands above that box instead */ const em = parseFloat(getComputedStyle(box).fontSize) || 16, pr = $('h-prog').getBoundingClientRect(); document.body.classList.toggle('armsup', ks.length > 0 && pr.width > 0 && (19.2 + ks.length * 4.7) * em > pr.left - 6) /* its natural place: from 19.2em, 4.3em a button and .4em between */;
   ks.forEach((p, i) => { const d = box.children[i] as HTMLElement, r = ready(sim, p); d.style.setProperty('--r', String(r)); d.classList.toggle('ready', r >= 1); });
   const g = sim.me.st.graze; $('h-ire').hidden = !g; if (g) { const full = sim.ire >= 1, run = sim.rush > 0; $('h-ire').classList.toggle('full', full || run); $('h-ire-t').textContent = run ? 'Stampede!' : full ? 'Stampede ready: dash' : 'Stampede: graze to fill it'; $('h-ire').querySelector<HTMLElement>('.bar i')!.style.width = (run ? sim.rush / (sim.m('herd') ? 9 : 4.5) : sim.ire) * 100 + '%'; }
 }
@@ -1194,10 +1195,11 @@ function ending(final: boolean) {
   const d = sim.plant + sim.meat < 1 ? ({ meat: 'hunter', plant: 'grazer', both: 'omnivore' } as const)[START[plan]?.diet ?? 'both'] : sim.diet(), P = PLAN[sim.me.g.plan], years = TIERS[0].ma - sim.T.ma, N = final ? TIERS.length : SHORE + 1; $('e-head').textContent = final ? 'The ice and the shore' : 'The shore';
   $('e-text').innerHTML = final ? `<p>The ice at the south pole drank the sea. The water fell by something like 50 to 100 meters, the warm shelves dried out, and in about a million years some 85 of every hundred species of sea animal were gone. It was the first of the five great dyings, and by species the second worst.</p><p>${{ hunter: 'Yours lived by killing. The largest hunters went first. A line like yours gets through by being able to eat whatever is left.', grazer: 'Yours lived by grazing. The plankton failed, then came back, and the ones who had stayed small and patient were there to meet it.', omnivore: 'Yours ate whatever was there. When nine tenths of the menu disappears, that is the best plan anyone has had.' }[d]}</p><p>${P.fate}</p><p>And on the rocks above the tide there is a thin green crust. The first plants are out already. In about 70 million years something with a backbone will follow them up and look around.</p>`
     : `<p>Some time near the end of the Cambrian, an animal hauled itself out on a tidal flat and walked across the wet sand. The footprints are still there, in Wisconsin and Quebec. They are the oldest we have. The animal turned round and went back.</p><p>${{ hunter: 'You got here by killing. Everything your size that had shells, spines or speed lived, because of things like you. Eyes got better on both sides.', grazer: 'You got here without hunting. You outlasted the hunters by being too hard, too quick or too many to finish.', omnivore: 'You got here by eating whatever was there. That is not elegant, and it is how most lines survive a mass dying.' }[d]}</p><p>Again and again in these years the deep water went bad and the trilobites died back. Then the sea cooled, and cleared, and filled with plankton as it had never been filled before. What comes next has longer arms.</p>`;
-  /* round 149 (the stand-in: the Cambrian a game of its own, its win screen with "the run's summary ... microfossils earned"): the shore pays the run's fossils for the Cambrian, once; the line's end pays only the rest */ const r = sim.run; if (r && !final && !r.shore) { r.shore = earn(purse(), fossilsFor({ tier: SHORE, won: true, fresh: Object.keys(sim.log).filter((k) => !bookAt.has(k)).length })); write(); }
+  /* round 149 (the stand-in: the Cambrian a game of its own, its win screen with "the run's summary ... microfossils earned"): the shore pays the run's fossils for the Cambrian, once; the line's end pays only the rest */ const r = sim.run; let harder = ''; if (r && !final && !r.shore) { r.shore = earn(purse(), fossilsFor({ tier: SHORE, won: true, fresh: Object.keys(sim.log).filter((k) => !bookAt.has(k)).length })); /* round 151 (the stand-in: "after a win, a harder rung unlocks, each one adding a named twist"): the shore opens the next rung */ if (r.level >= meta.top && meta.top < LADDER.length - 1) { meta.top = r.level + 1; step = meta.top; harder = `<p class="rung"><b>A harder rung is open: ${LADDER[meta.top].name}.</b> ${LADDER[meta.top].rule}</p>`; } keepMeta(); write(); }
   $('e-nums').innerHTML = [...(r?.shore && !final ? [[String(r.shore), 'fossils earned']] : []), [String(sim.gen), 'generations'], [years + ' million', 'years'], [String(sim.kills), 'animals killed'], [String(Object.keys(sim.log).length), 'species taken'], [String(sim.deaths), 'deaths'], [Math.round(sim.time / 60) + ' min', 'swimming']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
   $('e-chose').innerHTML = lineStrip($<HTMLCanvasElement>('e-line'), N);
   /* round 149: what the line chose on the way: the parts its moults grew and its mutations */ if (r && !final) $('e-text').insertAdjacentHTML('afterbegin', `<p class="chosen"><b>Grown at the moults:</b> ${sim.sheds.length ? sim.sheds.map((k) => PART[k].name).join(', ') : 'nothing'}. <b>Mutations:</b> ${r.muts.length ? r.muts.map((k) => MUT[k].name).join(', ') : 'none'}.</p>`);
+  if (harder) $('e-text').insertAdjacentHTML('afterbegin', harder);
   $('e-on').textContent = final ? 'Keep swimming' : 'On into the Ordovician'; $('e-on').onclick = () => { if (final) { show('play'); scene.snap(sim); } else if (sim.run && localStorage.getItem('arms-race.ordovician')) { sim.onward(); scene.snap(sim); if (mode === 'end') show('play'); } else film('ordovician', () => { localStorage.setItem('arms-race.ordovician', '1'); sim.onward(); show('play'); scene.snap(sim); }); };
   au.sfx.grow(); show('end');
 }
@@ -1339,7 +1341,7 @@ $('cs-go').onclick = () => { if (!isOpen(cm(), csSel)) return; cellSeed = cleanS
 function cellSetup(d: Deep) {
   seedRun(cellSeed); const m = cm(), P = cellPurse(m); m.last = csSel; m.level = csWater; m.aim = csAim; keepMeta();
   d.lifeK = owns(P, 'life') ? 1 : 0; startRun(d, csSel, csWater, csAim); d.hurtK = CELL_DIFF[cs.diff].k; d.diffName = cs.diff;
-  d.branches = true; d.placesOpen = openPlaces(P, PLACE_START); d.ways = WAYS + (owns(P, 'look') ? 1 : 0);
+  d.branches = true; d.placesOpen = openPlaces(P, PLACE_START); d.ways = WAYS + (owns(P, 'look') ? 1 : 0); /* round 151 */ d.shut = shutPool(P, MICRO_BOONS) as Set<DeepPart>; d.cards = owns(P, 'more:div') ? 4 : 3;
 }
 
 /** Round 144: after a division, where the cell drifts next (src/places.ts): who lives there, which genes come, how dangerous it is. */
@@ -1356,9 +1358,9 @@ function placeScreen(d: Deep) {
 /** Round 144: the Cambrian's purse, what a run left, and what it buys on every new run. */
 const purse = () => (meta.purse ??= newPurse());
 let fossilsGot = 0, bookAt = new Set<string>();
-function boons() { const P = purse(), r = sim.run; for (const p of knownParts(P)) sim.parts.add(p); if (!r) return; if (owns(P, 'egg')) r.eggs++; if (owns(P, 'dna')) sim.dna += 30; }
+function boons() { const P = purse(), r = sim.run; for (const p of knownParts(P)) sim.parts.add(p); if (!r) return; /* round 151 */ sim.shutParts = shutPool(P, FOSSIL_BOONS) as Set<PartKey>; sim.shutSeas = shutSeas(P); sim.moultCards = owns(P, 'more:moult') ? 4 : 3; if (owns(P, 'egg')) r.eggs++; if (owns(P, 'dna')) sim.dna += 30; }
 function fossilLine() {
-  const P = purse(), next = [...FOSSIL_BOONS.filter((b) => !owns(P, b.key)).map((b) => ({ name: b.name, cost: b.cost })), ...STARTS.filter((s) => shut(s.id)).map((s) => ({ name: 'Wake ' + s.name, cost: ANIMAL_COST }))].sort((a, b) => a.cost - b.cost)[0];
+  const P = purse(), next = [...FOSSIL_BOONS.filter((b) => !owns(P, b.key) && boonReady(P, b)).map((b) => ({ name: b.name, cost: b.cost })), ...STARTS.filter((s) => shut(s.id)).map((s) => ({ name: 'Wake ' + s.name, cost: ANIMAL_COST }))].sort((a, b) => a.cost - b.cost)[0];
   return `<div class="mline fos"><small>Left in the rock</small><br><b>${fossilsGot} fossils</b><p>${P.have} to spend in the Fossil record.${next ? ` ${next.name}: ${next.cost}${P.have >= next.cost ? ', and you can buy it now' : ''}.` : ''}</p></div>`;
 }
 
@@ -1376,21 +1378,24 @@ function shopDraw() {
     o.pic(c.querySelector('.shpic')!); c.querySelector('button')?.addEventListener('click', () => { au.sfx.grow(); o.buy(); keepMeta(); shopDraw(); }); into.append(c); };
   const img = (src: string) => (el: HTMLElement) => { el.innerHTML = `<img src="art/${src}.webp" alt="">`; };
   const glyph = (t: string) => (el: HTMLElement) => { el.innerHTML = `<span class="glyph">${t}</span>`; };
+  /* Round 151 (the stand-in: "fossils are spent on a visible unlock tree for each game ... each unlock has a painted card like the moult cards.
+     Model it on the best of the genre: the Hades mirror, or Dead Cells' blueprints"): one row a branch, its boons left to right, each opening the
+     next; a boon shows its painting, what it does, and Yours, its price, or what must come first. */
+  const short = (b?: Boon) => { const t = (b?.name ?? '').replace(/^Known from birth: /, '').replace(/^A new (sea|place): /, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const tree = (boons: Boon[], branches: Branch[]) => { const g = document.createElement('div'); g.className = 'shgroup shtree'; g.innerHTML = `<h3>What your ${cell ? 'microfossils' : 'fossils'} open<span>Each row opens left to right: a card opens once the one before it is yours.</span></h3>`; list.append(g);
+    for (const br of branches) { const row = document.createElement('div'); row.className = 'shrow'; row.innerHTML = `<div class="lab"><b>${br.name}</b><span>${br.line}</span></div>`; g.append(row);
+      boons.filter((b) => b.branch === br.key).forEach((b, i) => { if (i) row.insertAdjacentHTML('beforeend', '<i class="link"></i>'); const got = owns(P, b.key), open = boonReady(P, b), before = boons.find((x) => x.key === b.needs), n = document.createElement('div');
+        n.className = 'node' + (got ? ' got' : open ? (P.have >= b.cost ? ' can' : '') : ' shut'); n.dataset.k = b.key; const src = b.art ?? (b.kind === 'place' ? PLACES[b.what as PlaceKey].art : '');
+        n.innerHTML = `<div class="art">${src ? `<img src="art/${src}.webp" alt="">` : ''}</div><b>${short(b)}</b><p>${b.does}</p>${got ? '<span class="owned">Yours</span>' : open ? `<button${P.have < b.cost ? ' disabled' : ''}>${b.cost} ${cell ? 'microfossils' : 'fossils'}</button>` : `<span class="after">After ${short(before)}</span>`}`;
+        n.querySelector('button')?.addEventListener('click', () => { if (!spend(P, b.key, b.cost)) return; au.sfx.grow(); keepMeta(); shopDraw(); }); row.append(n); }); } };
   if (cell) {
+    tree(MICRO_BOONS, MICRO_BRANCHES);
     const m = cm(), a = group('Cells to start as', 'Each opens for good by its deed in the cell stage, or now, for microfossils.');
     for (const s of STRAINS) { if (s.key === 'plain') continue; const price = STRAIN_COST[s.key] ?? 30; card(a, { key: s.key, name: s.name, does: `${s.gift}${s.cost ? ' ' + s.cost : ''}`, cost: price, got: isOpen(m, s.key), deed: s.deed ? `${s.deed.text} (${progress(m, s)} of ${s.deed.n})` : '', pic: (el) => { el.innerHTML = '<canvas width="160" height="160"></canvas>'; const k = el.querySelector('canvas')!; csDeep ??= new Deep(1); drawStrain(k.getContext('2d')!, new DeepView(k, k.getContext('2d')!), s.key, 80, 80, 52, false, false, 0); }, buy: () => { if (spend(P, 'strain:' + s.key, price)) m.open.push(s.key); } }); }
-    const b = group('Places to drift to', 'After each division the cell chooses where to go on. Four places are open from the start.');
-    for (const k of PLACE_START) card(b, { key: k, name: PLACES[k].name, does: `${PLACES[k].risk} ${PLACES[k].prize}`, cost: 0, got: true, pic: img(PLACES[k].art), buy: () => {} });
-    for (const x of MICRO_BOONS.filter((q) => q.kind === 'place')) card(b, { key: x.key, name: PLACES[x.what as PlaceKey].name, does: x.does, cost: x.cost, got: owns(P, x.key), pic: img(PLACES[x.what as PlaceKey].art), buy: () => spend(P, x.key, x.cost) });
-    const c = group('Every run', 'What every cell run starts with, for good.');
-    for (const x of MICRO_BOONS.filter((q) => q.kind !== 'place')) card(c, { key: x.key, name: x.name, does: x.does, cost: x.cost, got: owns(P, x.key), pic: glyph(x.kind === 'life' ? '+1' : '3'), buy: () => spend(P, x.key, x.cost) });
   } else {
+    tree(FOSSIL_BOONS, FOSSIL_BRANCHES);
     const a = group('Animals to begin as', 'Each wakes for good by its deed in a run, or now, for fossils.');
     for (const s of STARTS.filter((q) => q.locked)) card(a, { key: s.id, name: s.name, does: s.line, cost: ANIMAL_COST, got: !shut(s.id), deed: DEEDS[s.id] ? `${DEEDS[s.id].text} (${Math.min(done(DEEDS[s.id]), DEEDS[s.id].n)} of ${DEEDS[s.id].n})` : '', pic: (el) => { el.innerHTML = '<canvas width="200" height="120"></canvas>'; const k = el.querySelector('canvas')!, b = BEAST[s.beast]; preload(['a_' + b.id]).then(() => { const x = k.getContext('2d')!; if (shut(s.id)) x.filter = 'grayscale(.85) brightness(.6)'; drawBeast(x, b.id, 100, 60, Math.min(180, 90 / RATIO[b.id]), 0); }); }, buy: () => { if (spend(P, 'start:' + s.id, ANIMAL_COST)) meta.starts!.push(s.id); } });
-    const b = group('Known from birth', 'A part in your editor from the first sea, before any animal has given it.');
-    for (const x of FOSSIL_BOONS.filter((q) => q.kind === 'part')) card(b, { key: x.key, name: x.name.replace(/^Known from birth: /, ''), does: x.does, cost: x.cost, got: owns(P, x.key), pic: (el) => { el.append(pics(110, x.what as PartKey)); }, buy: () => spend(P, x.key, x.cost) });
-    const c = group('Every run', 'What every Cambrian run starts with, for good.');
-    for (const x of FOSSIL_BOONS.filter((q) => q.kind !== 'part')) card(c, { key: x.key, name: x.name, does: x.does, cost: x.cost, got: owns(P, x.key), pic: glyph(x.kind === 'egg' ? '+1' : '30'), buy: () => spend(P, x.key, x.cost) });
   }
 }
 document.querySelectorAll<HTMLButtonElement>('#sh-tabs button').forEach((b) => (b.onclick = () => { shopTab = b.dataset.t as 'camb' | 'cell'; au.sfx.ui(); shopDraw(); }));

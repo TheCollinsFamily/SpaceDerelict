@@ -256,9 +256,9 @@ export const EITHER: DeepPart[][] = [['whip', 'cilia'], ['shell', 'pseudo'], ['d
 /** Round 147: three parts to choose from at a division: when it can, two rivals of one either/or group (so the choice costs something), and
  *  one more; at most one of them a better level of a part already taken. */
 export function draftFor(d: Deep, r: () => number): DeepPart[] | null {
-  const keys = INVENT[1].map((i) => i.key).filter((k) => (d.ulv[k] ?? 0) < 3), fresh = keys.filter((k) => !d.ulv[k]), up = keys.filter((k) => d.ulv[k]), take = <T,>(l: T[]) => l.splice(floor(r() * l.length), 1)[0], out: DeepPart[] = [];
+  const keys = INVENT[1].map((i) => i.key).filter((k) => (d.ulv[k] ?? 0) < 3 && !d.shut.has(k) /* round 151: not yet opened in the Fossil record */), fresh = keys.filter((k) => !d.ulv[k]), up = keys.filter((k) => d.ulv[k]), take = <T,>(l: T[]) => l.splice(floor(r() * l.length), 1)[0], out: DeepPart[] = [];
   const groups = EITHER.map((g) => g.filter((k) => fresh.includes(k))).filter((g) => g.length >= 2); if (groups.length) { const g = [...groups[floor(r() * groups.length)]]; out.push(take(g), take(g)); }
-  const rest = [...fresh.filter((k) => !out.includes(k))]; if (up.length && out.length < 3) out.push(take([...up])); while (out.length < 3 && rest.length) out.push(take(rest));
+  const rest = [...fresh.filter((k) => !out.includes(k))]; if (up.length && out.length < d.cards) out.push(take([...up])); while (out.length < d.cards && rest.length) out.push(take(rest));
   return out.length >= 2 ? out : null;
 }
 export const rivals = (k: DeepPart): DeepPart[] => EITHER.find((g) => g.includes(k))?.filter((x) => x !== k) ?? [];
@@ -880,7 +880,7 @@ export class Deep {
   }
   /** Round 147 (the stand-in: "a choice at every division ... two or three parts with real trade-offs ... so builds differ from run to run"):
    *  the parts offered at this division (a new part or a better one); one is taken. */
-  draft: DeepPart[] | null = null;
+  draft: DeepPart[] | null = null; /** Round 151: parts the Fossil record has not opened yet (main.ts fills it for a run from the start screen; empty, all are open), and how many cards a division deals. */ shut = new Set<DeepPart>(); cards = 3;
   draftPick(k: DeepPart) { if (!this.draft?.includes(k)) return; this.unlock(k, (this.ulv[k] ?? 0) + 1); this.draft = null; }
   autoFit() { /* round 138: the pilot and the tests keep the first wild organelle offered; players choose on wildScreen, and the children's pages are never offered one */ if (this.wild.offer) wildChoose(this, this.wild.offer[0]); if (this.draft) this.draftPick(this.draft[this.autoPlace % this.draft.length]); if (this.placeOffer) this.goPlace(this.placeOffer[this.autoPlace % this.placeOffer.length]); this.autoBuild(); const want = [...INVENT[1].map((i) => i.key).filter((k) => this.has.has(k)), ...this.unlocked.filter((k) => !this.has.has(k))], colony = this.cells < 5 /* round 58: a colony is the way to the first sex: always stay together */; this.apply(want, colony); }
   /** Round 143: the cell stage's difficulty, from its start screen: what every harm is multiplied by (Easy 0.6, Normal 1, Hard 1.4). */

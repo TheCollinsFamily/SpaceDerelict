@@ -172,11 +172,11 @@ export const CONDS: Cond[] = [
 export const COND = Object.fromEntries(CONDS.map((x) => [x.key, x])) as Record<CondKey, Cond>;
 
 // ── The ladder ───────────────────────────────────────────────────────────────
-/** Each step adds its rule to all those below it. Outliving the Ordovician on one opens the next. 0 is the gentle one, 1 the ordinary one. */
+/** Each step adds its rule to all those below it. Reaching the shore at the end of the Cambrian on one opens the next (round 151: the Cambrian is a game of its own; before, only outliving the Ordovician did). 0 is the gentle one, 1 the ordinary one. */
 export const LADDER: { name: string; rule: string }[] = [
   { name: 'Gentle', rule: 'Half damage, slower hunters, and five eggs. An egg is a life.' },
   { name: 'Fair', rule: 'Three eggs, and a sea that means it. An egg is a life.' },
-  { name: 'Hard 1', rule: 'Hunters are faster, and strike with less warning.' },
+  { name: 'Hard 1', rule: 'Hunters are faster, and strike with less warning. Your skin splits later in each sea: the moult comes three quarters of the way, not halfway.' },
   { name: 'Hard 2', rule: 'The sea has already answered you: hunters aim better, from the first sea to the last. Stings, spines, toxic algae and bad water hurt a fifth more.' },
   { name: 'Hard 3', rule: 'Dying costs all the DNA you have not passed on. No quiet seas on offer, bites go 15% deeper, and stings, spines, toxic algae and bad water hurt nearly half again as much as on Fair.' },
   { name: 'Hard 4', rule: 'Bites go 30% deeper than on Fair, giants hit harder, and the warning before a strike is shorter.' },

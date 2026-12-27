@@ -1,0 +1,120 @@
+{
+ "tag": "FAIR3",
+ "code": "FAIR3",
+ "level": 1,
+ "mode": "pilot",
+ "shots": [
+  {
+   "k": "0s",
+   "f": "FAIR3-01-0s.jpg",
+   "at": 0.8,
+   "below": 1240,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "20s",
+   "f": "FAIR3-02-20s.jpg",
+   "at": 20,
+   "below": 275,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "giant-in-view",
+   "f": "FAIR3-03-giant-in-view.jpg",
+   "at": 30.3,
+   "below": 215,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "45s",
+   "f": "FAIR3-04-45s.jpg",
+   "at": 45.1,
+   "below": -98,
+   "halfV": 346,
+   "eggs": 3
+  },
+  {
+   "k": "first-death",
+   "f": "FAIR3-05-first-death.jpg",
+   "at": 45.4,
+   "below": -39,
+   "halfV": 346,
+   "eggs": 2
+  },
+  {
+   "k": "60s",
+   "f": "FAIR3-06-60s.jpg",
+   "at": 59.6,
+   "below": 111,
+   "halfV": 346,
+   "eggs": 2
+  },
+  {
+   "k": "open",
+   "f": "FAIR3-07-open.jpg",
+   "at": 60.1,
+   "below": 179,
+   "halfV": 346,
+   "eggs": 2
+  },
+  {
+   "k": "end",
+   "f": "FAIR3-08-end.jpg"
+  },
+  {
+   "k": "end-bottom",
+   "f": "FAIR3-09-end-bottom.jpg"
+  },
+  {
+   "k": "fossil",
+   "f": "FAIR3-10-fossil.jpg"
+  }
+ ],
+ "start": {
+  "tier": 7,
+  "level": 1,
+  "eggs": null,
+  "parts": [
+   "shovel",
+   "plate",
+   "enroll",
+   "flaps",
+   "lash",
+   "feeler",
+   "hairs"
+  ],
+  "muts": [
+   "carrion",
+   "snap",
+   "slow",
+   "drink",
+   "scar",
+   "jaw",
+   "cannibal"
+  ]
+ },
+ "last": {
+  "t": 66.04999999999754,
+  "giant": true,
+  "open": true,
+  "terror": false,
+  "tdist": 1000000000,
+  "below": 573,
+  "halfV": 346,
+  "deaths": 1,
+  "eggs": 2
+ },
+ "end": {
+  "mode": "end",
+  "over": "",
+  "eggs": 2,
+  "duskT": 66,
+  "deaths": 1
+ },
+ "endText": "The shore\n\nYour family, sea by sea. Gold is what helped your babies live in each sea. Nobody picked it, not even you: babies are born different, and the ones that suited each sea lived and had babies, 4 times over.\n\n47\nfossils earned\n1\ngenerations\n55 million\nyears\n13\nanimals killed\n2\nspecies taken\n1\ndeaths\n1 min\nswimming\n\nA harder rung is open: Hard 1. Hunters are faster, and strike with less warning. Your skin splits later in each sea: the moult comes three quarters of the way, not halfway.\n\nGrown at the moults: Digging scoop, Sclerite plate, Hinged armor, Swimming flaps, Stinging lash, Antenna, Touch bristles. Mutations: Corpse finder, Trap jaw, Slow blood, Blood drinker, Scar tissue, All mouth, Cannibal clutch.\n\nSome time near the end of the Cambrian, an animal hauled itself out on a tidal flat and walked across the wet sand. The footprints are still there, in Wisconsin and Quebec. They are the oldest we have. The animal turned round and went back.\n\nYou got here by killing. Everything your size that had shells, spines or speed lived, because of things like you. Eyes got better on both sides.\n\nAgain and again in these years the deep water went bad and the trilobites died back. Then the sea cooled, and cleared, and filled with plankton as it had never been filled before. What comes next has longer arms.\n\nNew lineage\nFossil record\nOn into the Ordovician",
+ "realSeconds": 76,
+ "errors": []
+}

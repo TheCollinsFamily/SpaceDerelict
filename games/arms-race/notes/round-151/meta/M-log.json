@@ -1,0 +1,250 @@
+{
+ "shots": [
+  {
+   "k": "shop-camb-before",
+   "f": "M-01-shop-camb-before.jpg"
+  },
+  {
+   "k": "shop-camb-before-2",
+   "f": "M-02-shop-camb-before-2.jpg"
+  },
+  {
+   "k": "shop-camb-after",
+   "f": "M-03-shop-camb-after.jpg"
+  },
+  {
+   "k": "shop-camb-after-2",
+   "f": "M-04-shop-camb-after-2.jpg"
+  },
+  {
+   "k": "shop-cell-before",
+   "f": "M-05-shop-cell-before.jpg"
+  },
+  {
+   "k": "shop-cell-before-2",
+   "f": "M-06-shop-cell-before-2.jpg"
+  },
+  {
+   "k": "shop-cell-after",
+   "f": "M-07-shop-cell-after.jpg"
+  },
+  {
+   "k": "shop-cell-after-2",
+   "f": "M-08-shop-cell-after-2.jpg"
+  },
+  {
+   "k": "start-camb",
+   "f": "M-09-start-camb.jpg"
+  },
+  {
+   "k": "camb-mutation",
+   "f": "M-10-camb-mutation.jpg",
+   "offered": [
+    "Feeding current",
+    "Cannibal clutch",
+    "All mouth",
+    "Bloodlust"
+   ]
+  },
+  {
+   "k": "camb-sea",
+   "f": "M-11-camb-sea.jpg",
+   "m": "play",
+   "tier": 0,
+   "title": "The Quiet Garden",
+   "start": "arrow",
+   "level": 2
+  },
+  {
+   "k": "camb-moult",
+   "f": "M-12-camb-moult.jpg",
+   "offered": [
+    {
+     "name": "Stinging cells",
+     "gain": "+ A bite on you poisons the biter.",
+     "cost": "− It fills the last place on your body."
+    },
+    {
+     "name": "Digging scoop",
+     "gain": "+ By the sea floor, slow to a stop and you dig in: half buried, hunters lose you and you slowly mend.",
+     "cost": "− It fills the last place on your body."
+    },
+    {
+     "name": "Radula",
+     "gain": "+ Grazes algae, and strips microbial mat twice as fast as any other mouth.",
+     "cost": "− It fills the last place on your body."
+    },
+    {
+     "name": "Pigment cells",
+     "gain": "+ Hunters have to come closer before they notice you.",
+     "cost": "− Never with lantern organ."
+    }
+   ]
+  },
+  {
+   "k": "camb-fork",
+   "f": "M-13-camb-fork.jpg",
+   "offered": [
+    "The Substrate War",
+    "The Phosphate Shallows"
+   ]
+  },
+  {
+   "k": "start-cell",
+   "f": "M-14-start-cell.jpg"
+  },
+  {
+   "k": "cell-play",
+   "f": "M-15-cell-play.jpg",
+   "strain": "crowned",
+   "water": 1
+  },
+  {
+   "k": "cell-division",
+   "f": "M-16-cell-division.jpg",
+   "offered": [
+    {
+     "k": "shell",
+     "name": "A cell wall"
+    },
+    {
+     "k": "pseudo",
+     "name": "False feet"
+    },
+    {
+     "k": "eyespot",
+     "name": "A light sensor beside the spot"
+    },
+    {
+     "k": "mouth",
+     "name": "A mouth"
+    }
+   ]
+  },
+  {
+   "k": "cell-where",
+   "f": "M-17-cell-where.jpg",
+   "ways": [
+    {
+     "k": "sun",
+     "name": "Sunlit shallows"
+    },
+    {
+     "k": "clear",
+     "name": "Open water"
+    },
+    {
+     "k": "crowd",
+     "name": "A crowded bloom"
+    }
+   ]
+  },
+  {
+   "k": "cell-place",
+   "f": "M-18-cell-place.jpg"
+  }
+ ],
+ "bought": {
+  "camb": [
+   "know:plate",
+   "pool:lights",
+   "pool:grip",
+   "pool:odd",
+   "more:moult",
+   "sea:Guanshan",
+   "dna"
+  ],
+  "animal": "Capinatator",
+  "cell": [
+   "cpool:feed",
+   "cpool:odd",
+   "more:div",
+   "look"
+  ],
+  "strain": "Crowned cell"
+ },
+ "woke": [
+  "capinatator"
+ ],
+ "fossilsLeft": 55,
+ "strainKey": [
+  "crowned"
+ ],
+ "microLeft": 50,
+ "rung": "Hard 1",
+ "camb": {
+  "sheds": [
+   [
+    {
+     "name": "Stinging cells",
+     "gain": "+ A bite on you poisons the biter.",
+     "cost": "− It fills the last place on your body."
+    },
+    {
+     "name": "Digging scoop",
+     "gain": "+ By the sea floor, slow to a stop and you dig in: half buried, hunters lose you and you slowly mend.",
+     "cost": "− It fills the last place on your body."
+    },
+    {
+     "name": "Radula",
+     "gain": "+ Grazes algae, and strips microbial mat twice as fast as any other mouth.",
+     "cost": "− It fills the last place on your body."
+    },
+    {
+     "name": "Pigment cells",
+     "gain": "+ Hunters have to come closer before they notice you.",
+     "cost": "− Never with lantern organ."
+    }
+   ]
+  ],
+  "drafts": [
+   [
+    "Feeding current",
+    "Cannibal clutch",
+    "All mouth",
+    "Bloodlust"
+   ],
+   [
+    "Hot blood",
+    "Trap jaw",
+    "Resting eggs",
+    "Decorator"
+   ]
+  ],
+  "first": {
+   "m": "play",
+   "tier": 0,
+   "title": "The Quiet Garden",
+   "start": "arrow",
+   "level": 2
+  },
+  "secs": 110
+ },
+ "cellTop": 2,
+ "cswBefore": "Shallow water / more disabled: false",
+ "cellStart": "Busy water",
+ "cell": {
+  "cards": [
+   [
+    {
+     "k": "shell",
+     "name": "A cell wall"
+    },
+    {
+     "k": "pseudo",
+     "name": "False feet"
+    },
+    {
+     "k": "eyespot",
+     "name": "A light sensor beside the spot"
+    },
+    {
+     "k": "mouth",
+     "name": "A mouth"
+    }
+   ]
+  ],
+  "secs": 46
+ },
+ "errors": []
+}
