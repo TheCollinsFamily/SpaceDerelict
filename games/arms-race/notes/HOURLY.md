@@ -595,3 +595,10 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - "Your body" (`#bodyview`, `bodyView()` in `main.ts`): from pause (both games), the moult screen and the cell's draft and division cards. The creature large, every part numbered where it sits, in its kind's colour, with what it does; lost parts are crossed out.
 - The gold ring behind the map: effects (the pick's gold ring) froze mid-animation under any menu, because time stops there. No effects are drawn under menus now.
 - Test-only: `armsrace.strange(..., {hold, calm})`, `strangeOpen()`, `meAt()`, `bodyView()`; `Sim.toSea` settles the size at once. Tests: `tests/legible154.test.ts`. Proof against the round 153 build: `notes/round-154/index.html`.
+
+## Round 155: parts you see working; a nearer camera
+- Parts act on screen (`draw.ts` `Scene.acts`/`acting`, events from `sim.ts`/`war.ts`): hooks (and other gripping mouths, `GRAB` in `main.ts`) close on a bite and tear a shred; guard polyps flash, their sting jumps to the hunter and leaves welts (`Npc.stung`); the sucker holds with a tube (`Npc.sucked`); plates, a helmet or quills throw sparks when they turn a bite (`block` event `at`/`hard`); eyes open a cone ahead in the dark (`Scene.cone`); the lantern's pool is brighter in murky seas.
+- Cell (`deep.ts` events `wallhit`, `lodgerpay`; `deepdraw.ts`): the wall dents and a ripple runs along it; green lodgers swell and flash as they pay out; centrioles spin with the cell's turning.
+- Camera: nearer by a quarter from the third sea; Settings > Camera (Auto, Far, Normal, Close; `set.cam`, `Scene.camSet`).
+- The body screen draws the first-sea animal as its painting, as play does.
+- Tests: `tests/acts155.test.ts`. Proof (spot check against a5b04305, and a 10 s clip): `notes/round-155/index.html`.
