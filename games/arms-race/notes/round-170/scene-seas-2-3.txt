@@ -1,0 +1,17 @@
+scene: seaAt(1,0) {"tier":1,"level":0,"title":"The Substrate War"}
+00:00 [sea 2       ] The Substrate War, 535 million years ago. Worms have started to burrow, and they are tearing up the old carpets of slime. The ground itself is being eaten, and the quiet animals that lived on it are disappearing.
+00:20 [sea 2       ] Skara. A crustacean as small as a grain of sand, kept in three dimensions down to its hairs.
+01:13 [sea 2       ] The mats are nearly gone. Worms everywhere.
+          ---- SILENCE 82 s ----
+02:41 [sea 2       ] More than half grown. Soon this sea will be too small for it.
+03:05 [sea 2       ] Timorebestia, the terror beast. A swimming arrow worm as long as your forearm, with swimming arthropods still in its gut.
+03:46 [sea 2 fight ] The giant gives up, and turns away into the dark. You are still alive, and that is enough.
+03:56 [sea 3       ] Chengjiang, in southern China, 518 million years ago. Animals now have eyes, shells, armour and grasping claws, and here swim some of the first fish. Everyone is armed now.
+04:14 [sea 3       ] Haplophrentis, a hyolith. An ice cream cone with a lid, and two curved stilts to hold it off the mud. It took about 175 years to work out what it was related to.
+05:14 [sea 3       ] Crowded, rich and well armed: one hunter more than usual.
+06:05 [sea 3       ] Something is watching from the dark. In this sea, everything is somebody's meal.
+07:09 [sea 3       ] Yunnanozoon. It has been called a worm, a chordate and an early backboned animal. Scientists still argue, mostly about its gill bars.
+08:06 [sea 3       ] For now, it feeds. Every mouthful is a little more of the animal it will become.
+
+12 lines (4 of them animals), 2.2 min of narration over 8.3 min; cut 0, dropped 0, repeats 0, silences over 60 s 1
+deaths 0; level 0; 0 page errors; 12.0 real min; wrote C:/Users/Merry/AppData/Local/Temp/claude/s/196298194547/scratchpad/sc-sea23.json

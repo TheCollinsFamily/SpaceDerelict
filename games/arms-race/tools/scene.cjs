@@ -40,7 +40,7 @@ const CHROME = 'C:/Users/Merry/AppData/Local/ms-playwright/chromium-1243/chrome-
       await p.evaluate(() => { const A = window.armsrace, now = performance.now(); if (A.mode !== 'play' || !A.sim) { A._rt = null; return; } const g = A.sim.time; if (A._rt) { const real = (now - A._rt.at) / 1000, game = g - A._rt.g; if (real > 2 && game > 0) { A._sp = Math.max(1, Math.min(4, (A._sp ?? 1) * real / game)); A.speed(A._sp); } } A._rt = { at: now, g }; }).catch(() => {});
       const x = await p.evaluate(() => { const a = window.armsrace, s = a.sim, dd = a.deep; return { pn: Math.round(performance.now()), mode: a.mode, deep: dd ? { t: Math.round(dd.time), div: dd.div } : null, sp: a._sp, sea: s ? { tier: s.tier, level: s.run?.level, t: Math.round(s.time), g: Math.round(s.growth), need: s.need, deaths: s.deaths, over: s.run?.over ?? '', bout: s.bout ? s.bout.end ?? 'on' : null } : null }; }).catch(() => null);
       if (x) samples.push(x); await save();
-      if (x?.sea && start.tier >= 0 && (x.sea.tier >= start.tier + SEAS || x.sea.tier < start.tier || x.sea.over)) break;
+      if (x?.sea && x.sea.level !== undefined && x.mode !== 'deep' && start.tier >= 0 && (x.sea.tier >= start.tier + SEAS || x.sea.tier < start.tier || x.sea.over)) break;
       if (x && ['shore', 'won', 'end', 'grave'].includes(x.mode)) break; }
     await p.waitForTimeout(700); }
   const o = await save(); await b.close();

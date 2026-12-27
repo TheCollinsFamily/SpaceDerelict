@@ -14,7 +14,7 @@ function film(o) {
     if (e.k === 'start') { const end = log.slice(i + 1).find((x) => (x.k === 'end' || x.k === 'cut') && x.name === e.name); const len = end ? (end.at - e.at) / 1000 : 0; said++; talk += len; if (/^beast_/.test(e.name)) f.beasts++;
       if (lastEnd !== null && e.at - lastEnd > 60000) { out.push(`          ---- SILENCE ${Math.round((e.at - lastEnd) / 1000)} s ----`); f.gap++; }
       const t = text(e), rep = seen.has(t) ? ` REPEAT (first at ${seen.get(t)})` : ''; if (rep) f.repeat++; else seen.set(t, mm(e.at));
-      out.push(`${mm(e.at)} [${where(e.at).padEnd(12)}] ${t}${end?.k === 'cut' ? `  <<CUT after ${len.toFixed(1)} s>>` : ''}${rep}`); if (end?.k === 'cut') f.cut++; lastEnd = end ? end.at : e.at; }
+      const gave = log.slice(i + 1, log.indexOf(end) + 1 || undefined).some((x) => x.k === 'yield' && x.name === e.name); out.push(`${mm(e.at)} [${where(e.at).padEnd(12)}] ${t}${end?.k === 'cut' ? `  <<CUT after ${len.toFixed(1)} s>>` : ''}${gave ? `  <<gave way at a sentence's end after ${len.toFixed(1)} s, to a story line>>` : ''}${rep}`); if (end?.k === 'cut') f.cut++; lastEnd = end ? end.at : e.at; }
     if (e.k === 'drop') { out.push(`${mm(e.at)} [${where(e.at).padEnd(12)}]   (DROPPED, never said: ${String(text(e)).slice(0, 110)})`); f.drop++; }
     if (e.k === 'death') out.push(`${mm(e.at)} [${where(e.at).padEnd(12)}]   (death ${e.n}: ${e.by})`); }
   const span = log.length ? (log.at(-1).at - t0) / 60000 : 0;

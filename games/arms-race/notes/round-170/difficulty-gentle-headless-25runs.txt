@@ -1,0 +1,66 @@
+
+cell: 5 runs, won 5, mean 3.3 min, deaths 0.0, ended: joined, joined, joined, joined, joined
+  joined 2.8 min, deaths 0, divisions at 41s 53s 26s 35s
+  joined 3.7 min, deaths 0, divisions at 106s 35s 36s 35s
+  joined 2.9 min, deaths 0, divisions at 40s 46s 32s 30s
+  joined 3.4 min, deaths 0, divisions at 63s 47s 39s 44s
+  joined 3.5 min, deaths 0, divisions at 56s 59s 37s 25s 17s
+
+sea: 5 runs, won 5, mean 32.7 min, deaths 0.0, ended: won, won, won, won, won
+
+bastion: 5 runs, won 5, mean 20.8 min, deaths 0.0, ended: won, won, won, won, won
+
+angler: 5 runs, won 5, mean 19.7 min, deaths 0.0, ended: won, won, won, won, won
+
+inherit: 5 runs, won 5, mean 18.1 min, deaths 0.0, ended: won, won, won, won, won
+
+sea | reached | grow s (median) | deaths/run | giant fights | killed | held out 40 s | fight s (median) | deaths in fight
+0 The Quiet Garden       | 20 | 30 | 0.00 | 0 | 0 | 0 | NaN | 0.00
+1 The Substrate War      | 20 | 45 | 0.00 | 20 | 14 | 6 | 33 | 0.00
+2 Chengjiang             | 20 | 60 | 0.00 | 20 | 18 | 2 | 22 | 0.00
+3 Sirius Passet          | 20 | 65 | 0.00 | 20 | 14 | 6 | 31 | 0.00
+4 Emu Bay                | 20 | 83 | 0.00 | 20 | 16 | 4 | 32 | 0.00
+5 The Burgess Shale      | 20 | 102 | 0.00 | 20 | 11 | 9 | 42 | 0.00
+6 Marble Canyon          | 20 | 106 | 0.00 | 20 | 14 | 6 | 25 | 0.00
+7 The Last Cambrian Sea  | 20 | 131 | 0.00 | 0 | 0 | 0 | NaN | 0.00
+8 Fezouata               | 20 | 101 | 0.00 | 20 | 7 | 13 | 41 | 0.00
+9 The Drowned Crater     | 20 | 77 | 0.00 | 20 | 11 | 9 | 35 | 0.00
+10 The Ice                | 20 | 61 | 0.00 | 0 | 0 | 0 | NaN | 0.00
+
+giant | fights | killed | held out | fight s (median) | health left when it gave up | mean distance in fights it outlasted
+Amplectobelua    | 12 | 9 | 3 | 28 | 0.36 0.42 0.54 | 658 653 652
+Anomalocaris daleyae | 4 | 4 | 0 | 25 | - | -
+Anomalocaris     | 14 | 8 | 6 | 42 | 0.69 0.16 0.28 0.21 0.43 0.64 | 545 644 556 606 613 559
+Cameroceras      | 12 | 4 | 8 | 41 | 0.64 0.09 0.85 0.69 0.43 0.73 0.83 0.28 | 527 577 548 573 505 506 575 666
+Capinatator      | 7 | 5 | 2 | 33 | 0.71 0.1 | 607 529
+Cordaticaris     | 4 | 3 | 1 | 25 | 0.62 | 568
+Endoceras        | 4 | 0 | 4 | 45 | 0.51 0.53 0.62 0.76 | 531 638 619 652
+Falciscaris      | 6 | 4 | 2 | 30 | 0.02 0.39 | 665 592
+Guanshancaris    | 7 | 6 | 1 | 34 | 0.04 | 563
+Houcaris         | 15 | 14 | 1 | 20 | 0.14 | 465
+Hurdia           | 8 | 5 | 3 | 30 | 0.29 0.22 0.17 | 746 618 562
+Iowagnathus      | 6 | 2 | 4 | 41 | 0.28 0.73 0.29 0.07 | 561 573 522 500
+Kerygmachela     | 5 | 3 | 2 | 33 | 0.6 0.55 | 648 494
+Megalograptus    | 9 | 7 | 2 | 21 | 0.29 0.44 | 522 537
+Pambdelurion     | 6 | 5 | 1 | 24 | 0.27 | 671
+Paradoxides      | 2 | 2 | 0 | 39 | - | -
+Pentecopterus    | 3 | 1 | 2 | 40 | 0.64 0.17 | 553 471
+Peytoia          | 8 | 4 | 4 | 41 | 0.8 0.68 0.38 0.47 | 681 690 593 610
+Redlichia rex    | 11 | 7 | 4 | 39 | 0.5 0.39 0.13 0.69 | 573 761 595 507
+Timorebestia     | 13 | 9 | 4 | 32 | 0.97 0.13 0.12 0.06 | 547 533 693 736
+Titanokorys      | 4 | 3 | 1 | 30 | 0.41 | 675
+
+sea | what dealt the killing blow (count)
+0 The Quiet Garden       | 
+1 The Substrate War      | 
+2 Chengjiang             | 
+3 Sirius Passet          | 
+4 Emu Bay                | 
+5 The Burgess Shale      | 
+6 Marble Canyon          | 
+7 The Last Cambrian Sea  | 
+8 Fezouata               | 
+9 The Drowned Crater     | 
+10 The Ice                | 
+
+305 s

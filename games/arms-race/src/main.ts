@@ -823,7 +823,7 @@ const QUIET_SEA = 42 /* round 170: was 55, and with the line's own length the qu
 ];
 let quietT = 0, quietTier = -1, quietN = 0, seaPlayT = 0; /** what was said in quiet water, and in which sea: a line comes back three seas later at the soonest */ const asideSaid = new Map<string, number>();
 function quietSea(dt: number) {
-  if (mode !== 'play' || bot || stepBot || !sim.run) { quietT = 0; return; } if (sim.tier !== quietTier) { quietTier = sim.tier; quietN = 0; quietT = 0; }
+  if (bot || stepBot || !sim.run) { quietT = 0; return; } if (mode !== 'play') return; /* round 170 (a scene replayed: 82 s of silence round a moult): a screen over the sea pauses the quiet, it does not start it again */ if (sim.tier !== quietTier) { quietTier = sim.tier; quietN = 0; quietT = 0; }
   if (au.talking() || sim.boutOn() || sim.terror || sim.deadT > 0 /* not fighting(): a hunter hunting near is most of a sea's play, and the first heard run got no line at all */) { quietT = 0; return; } if ((quietT += dt) < QUIET_SEA || quietN >= 3) return; quietT = 0; const free = (l: string) => !asideSaid.has(l) || sim.tier - asideSaid.get(l)! >= 3;
   const tw = sim.T.twist && !asideSaid.has(sim.T.twist) ? sim.T.twist : ASIDES.find((x) => free(x.line) && x.when())?.line; if (!tw) return; asideSaid.set(tw, sim.tier); quietN++; readAloud(tw);
 }
@@ -1619,8 +1619,10 @@ function bridgeScreen(d: Deep, traits: Trait[], onward: () => void) {
     if (way === 'organ') { graft(sim, organ); sim.dna = Math.max(0, sim.dna - 20); sim.me.hp = sim.me.st.hp; }
     else if (r && way === 'hard') r.heat = [...new Set([...(r.heat ?? []), 'swift', 'deep'])];
     else if (r && way === 'calm') { r.eggs++; r.heat = [...new Set([...(r.heat ?? []), 'lean'])]; }
-    if (sim.run?.line161) (sim.run.line161 as { fork165?: string }).fork165 = way; write(); onward(); };
-  show('bridge'); yourCellPic($('bridge'), d, true); readAloud(`${$('b-head').textContent}. ${traits.map((t) => t.name).join('. ')}.`, undefined, false, true /* round 170: the step into a new age is never dropped */);
+    if (sim.run?.line161) (sim.run.line161 as { fork165?: string }).fork165 = way; write(); holdFor(onward); };
+  /* round 170 (the stand-in: "Hold the screen for a beat of silence, or slow the scene, until the line is said"; the campaign replayed: the film that opens the first sea took the line's place): going on waits for the line, 20 s at most */
+  let said = false, held: (() => void) | null = null; const holdFor = (f: () => void) => { if (said || au.muted() || au.vol.voice <= 0) { f(); return; } held = f; go.disabled = true; go.textContent = 'Listening\u2026'; setTimeout(() => { if (held) { const h = held; held = null; h(); } }, 20000); };
+  show('bridge'); yourCellPic($('bridge'), d, true); readAloud(`${$('b-head').textContent}. ${traits.map((t) => t.name).join('. ')}.`, () => { said = true; if (held) { const h = held; held = null; setTimeout(h, 600) /* a beat of quiet before the film */; } }, false, true /* round 170: the step into a new age is never dropped */);
 }
 const BURST_WORD = (e: string) => e.startsWith('burst:') ? `Burst by ${BURST_BY[e.slice(6)] ?? 'something in the water'}` : e;
 /** The forebears of a line, oldest first: a cell's divisions and bursts, then each animal and how it ended. */

@@ -58,8 +58,8 @@ test('the first sea\'s line is never said over the cell, and the finale\'s first
 });
 
 test('a giant\'s fight is narrated as a fight: its own line as it comes, the species cards wait, and a line as it ends', () => {
-  const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /if \(loud && gid\) au\.say\('beast_' \+ gid, 0\)/); assert.match(m, /const fighting = \(\) => [^;]*sim\.boutOn\(\)/);
-  assert.ok(m.includes("readAloud('The giant of this sea is dead. For a while, nothing here hunts you.')")); assert.ok(m.includes("readAloud('The giant gives up, and turns away into the dark. You are still alive, and that is enough.')"));
+  const m = fs.readFileSync('src/main.ts', 'utf8'); assert.match(m, /if \(loud && gid && !giantSaid\.has\(gid\)\) \{ giantSaid\.add\(gid\); au\.say\('beast_' \+ gid, 0\)/) /* round 170: once a run */; assert.match(m, /const fighting = \(\) => [^;]*sim\.boutOn\(\)/);
+  /* round 170: the end lines vary (BOUT_WON, BOUT_FLED) */ assert.ok(m.includes("'The giant of this sea is dead. For a while, nothing here hunts you.'") && m.includes('readAloud(boutLine(BOUT_WON))')); assert.ok(m.includes("'The giant gives up, and turns away into the dark. You are still alive, and that is enough.'") && m.includes('readAloud(boutLine(BOUT_FLED))'));
 });
 
 test('quiet water in a sea is filled: the sea\'s twist, then a line for the moment, each with a narrator file', async () => {

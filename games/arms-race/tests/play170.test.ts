@@ -12,7 +12,7 @@ test('a story line waits up to 30 s and goes before a waiting animal line; the s
   assert.match(audio, /export const KEEP_WAIT = 30000/);
   assert.match(audio, /function afterRead\(\) \{ if \(waitRead\?\.keep && performance\.now\(\) - waitRead\.at < KEEP_WAIT\)/, 'after a reading');
   assert.match(audio, /level\(\); if \(waitRead\?\.keep && performance\.now\(\) - waitRead\.at < KEEP_WAIT\)/, 'after an animal line');
-  assert.match(main, /readAloud\(`\$\{\$\('b-head'\)\.textContent\}\. \$\{traits[^`]*`, undefined, false, true/);
+  assert.match(main, /readAloud\(`\$\{\$\('b-head'\)\.textContent\}\. \$\{traits[^`]*`, \(\) => \{ said = true;[^;]*;[^;]*;[^;]*; \} \}, false, true/);
   assert.match(main, /A colony of \$\{e\.cells\}! Your line is ready[^;]*must: true/); assert.ok(dd.includes('readAloud(s, undefined, false, !!o.must)'), 'a must line is kept');
 });
 
@@ -56,4 +56,14 @@ test('a giant met again is not introduced twice, and a fight ends a different wa
   assert.ok(main.includes('readAloud(boutLine(BOUT_WON))') && main.includes('readAloud(boutLine(BOUT_FLED))') && main.includes('giantSaid.clear(); boutN = 0;'));
   const won = /const BOUT_WON = (\[[^\]]+\])/.exec(main)!, fled = /const BOUT_FLED = (\[[^\]]+\])/.exec(main)!;
   for (const a of [won, fled]) { const l = JSON.parse(a[1].replace(/'/g, '"')) as string[]; assert.equal(new Set(l).size, 3); }
+});
+
+test('a screen over the sea (a moult, a card) pauses the quiet water count; it does not start it again', () => {
+  assert.ok(main.includes("if (bot || stepBot || !sim.run) { quietT = 0; return; } if (mode !== 'play') return;"));
+});
+
+test('a story line does not wait out a long card: the narrator ends his sentence, then says it; the bridge holds the film until its line is said', () => {
+  assert.ok(audio.includes("if (i >= names.length || (!keep && waitRead?.keep)) { if (i < names.length) nlog('yield', names[0], readText);"));
+  assert.ok(main.includes('write(); holdFor(onward); };') && main.includes("go.textContent = 'Listening\\u2026'; setTimeout(() => { if (held) { const h = held; held = null; h(); } }, 20000);"));
+  assert.match(main, /readAloud\(`\$\{\$\('b-head'\)\.textContent\}\. \$\{traits\.map\(\(t\) => t\.name\)\.join\('\. '\)\}\.`, \(\) => \{ said = true;/);
 });

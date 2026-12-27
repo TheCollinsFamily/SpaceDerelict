@@ -1,0 +1,13 @@
+00:00 [sea 3       ] The Quiet Garden. Soft, quilted animals lie on a carpet of slime on the sea floor. Almost nothing here has ever been hunted. You are about to change that.
+00:18 [sea 3       ] Myllokunmingia, the other contender for the oldest fish. No jaws, no bones and no teeth, but a fish all the same.
+01:27 [sea 3       ] Crowded, rich and well armed: one hunter more than usual.
+02:23 [sea 3       ] Yunnanozoon. It has been called a worm, a chordate and an early backboned animal. Scientists still argue, mostly about its gill bars.
+          ---- SILENCE 64 s ----
+03:40 [sea 3       ] Something is watching from the dark. In this sea, everything is somebody's meal.
+          ---- SILENCE 64 s ----
+04:52 [sea 3       ] More than half grown. Soon this sea will be too small for it.
+05:08 [sea 3 fight ] Amplectobelua, the embracing beast. One spine on each arm is so long that the arm closes on it like pliers.
+05:53 [sea 3 fight ] The giant gives up, and turns away into the dark. You are still alive, and that is enough.
+06:05 [sea 4       ] Sirius Passet, in the far north of Greenland. A cold slope at the edge of deep water with almost no oxygen. Eyes count for less here, and the hunters have learned to work in the dark.
+
+9 lines (3 of them animals), 1.4 min of narration over 6.1 min; cut 0, dropped 0, repeats 0, silences over 60 s 2

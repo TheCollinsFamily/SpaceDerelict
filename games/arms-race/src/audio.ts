@@ -91,8 +91,8 @@ export const sfx = {
 /** One voice at a time: a new line stops the old one, and the music steps back while it speaks. Lines are public/voice/<kind>_<key>.webm
  *  (origin_, sea_, beast_, plan_), made by tools/art/voice.cjs. `narr.asked` lists every line the game asked for, muted or not, so a
  *  headless check (always ?mute) can see which line was asked for without anything being heard. */
-export const narr = { asked: [] as string[], playing: '', /** Round 169 (the stand-in: "for one full run ... write out every narrator line in order with its time, and flag lines that cut each other off"): what the narrator did, in order: a line asked for, started, left waiting, dropped (a newer one took its place while it waited), cut (stopped mid-way), ended. at: performance.now() in ms. */ log: [] as { at: number; k: 'start' | 'wait' | 'drop' | 'cut' | 'end'; name: string; text?: string }[] };
-const nlog = (k: 'start' | 'wait' | 'drop' | 'cut' | 'end', name: string, text?: string) => { narr.log.push({ at: Math.round(performance.now()), k, name, text }); if (narr.log.length > 4000) narr.log.shift(); };
+export const narr = { asked: [] as string[], playing: '', /** Round 169 (the stand-in: "for one full run ... write out every narrator line in order with its time, and flag lines that cut each other off"): what the narrator did, in order: a line asked for, started, left waiting, dropped (a newer one took its place while it waited), cut (stopped mid-way), ended. at: performance.now() in ms. */ log: [] as { at: number; k: 'start' | 'wait' | 'drop' | 'cut' | 'end' | 'yield'; name: string; text?: string }[] };
+const nlog = (k: 'start' | 'wait' | 'drop' | 'cut' | 'end' | 'yield', name: string, text?: string) => { narr.log.push({ at: Math.round(performance.now()), k, name, text }); if (narr.log.length > 4000) narr.log.shift(); };
 let readText = '';
 let voiceEl: HTMLAudioElement | null = null, next = ''; const said = new Map<string, number>();
 export const talking = () => (!!voiceEl && !voiceEl.paused && !voiceEl.ended) || between;
@@ -122,7 +122,7 @@ export function sayRead(names: string[], end?: () => void, text = '', keep = fal
   const one = () => {
     if (my !== chain) { end?.(); return; } if (i >= names.length) { end?.(); return; }
     const name = names[i++], el = new Audio(`voice/${name}.webm`); el.volume = Math.min(1, vol.voice); voiceEl = el; narr.playing = name;
-    const done = () => { if (voiceEl !== el) { end?.(); return; } voiceEl = null; narr.playing = ''; if (i >= names.length) { nlog('end', names[0], readText); level(); end?.(); afterRead(); return; } between = true; setTimeout(() => { between = false; one(); }, 90); };
+    const done = () => { if (voiceEl !== el) { end?.(); return; } voiceEl = null; narr.playing = ''; if (i >= names.length || (!keep && waitRead?.keep)) { if (i < names.length) nlog('yield', names[0], readText); nlog('end', names[0], readText); level(); end?.(); afterRead(); return; } /* round 170 (the campaign replayed: "Your line comes up into the Cambrian" waited behind the cell's long end card and was lost to the film): a story line does not wait for a card to be read to its end: the narrator finishes his sentence, then says it */ between = true; setTimeout(() => { between = false; one(); }, 90); };
     el.onended = el.onerror = done; el.play().then(level, done);
   };
   one();
