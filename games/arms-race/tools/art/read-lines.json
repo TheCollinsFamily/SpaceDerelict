@@ -164,6 +164,11 @@
   "from": "pattern",
   "spoken": "It grows on you."
  },
+ "* holds fewer genes on the * than you wear there: take one off on the parts tab first": {
+  "say": "* holds fewer genes on the * than you wear there: take one off on the Parts tab first.",
+  "from": "pattern",
+  "spoken": "This one holds fewer genes there than you're wearing. Take one off on the Parts tab first."
+ },
  "* hunted you one sea ago": {
   "say": "* hunted you one sea ago.",
   "from": "pattern",
@@ -943,6 +948,11 @@
   "say": "A NEW PART",
   "from": "src",
   "spoken": "A NEW PART"
+ },
+ "a new shape costs *": {
+  "say": "A new shape costs *.",
+  "from": "pattern",
+  "spoken": "A new shape comes at a cost."
  },
  "a pack of coleps, each in a barrel of hard plates": {
   "say": "A pack of Coleps, each in a barrel of hard plates.",
@@ -8279,6 +8289,11 @@
   "from": "src",
   "spoken": "Too hard to bite, they nibble at the cell together, like a pack."
  },
+ "too much on the *": {
+  "say": "Too much on the *",
+  "from": "pattern",
+  "spoken": "There's too much on that part."
+ },
  "torn free": {
   "say": "Torn free.",
   "from": "src",
@@ -10063,6 +10078,11 @@
   "say": "Your * is full.",
   "from": "pattern",
   "spoken": "It's full."
+ },
+ "your * now hold* fewer parts than you wear there: take one off": {
+  "say": "Your * now hold* fewer parts than you wear there: take one off.",
+  "from": "pattern",
+  "spoken": "That part of you now holds fewer parts than you're wearing there. Take one off."
  },
  "your animal in *: * kinds of part": {
   "say": "Your animal in *: * kinds of part.",

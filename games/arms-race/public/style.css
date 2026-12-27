@@ -808,3 +808,8 @@ body.waiting #h-prog .bar i { background: #ff6a4a; animation: waitglow 1.2s ease
 #shed .bp p { margin: .1em 0 0; font-size: .8rem; line-height: 1.2; } #shed .bp .gift { color: #a8f0c0; } #shed .bp .price { color: #f0a8a0; } #shed .bp .dna { float: right; color: #9fe3ff; font-weight: 700; }
 #shed .bp.on { border-color: #ffd27a; background: rgba(60,48,18,.78); } #shed .bp.placed { border-color: #8af0a8; } #shed .bp.placed h3::after { content: ' ✓'; color: #8af0a8; }
 #sh-slots { margin-top: .6em; } #sh-dna { margin-right: auto; align-self: center; color: #9fe3ff; font-weight: 600; } #shed .foot { align-items: center; }
+
+/* round 157: the moult's two lists, new parts and body changes */
+#sh-view { display: flex; gap: 4px; margin-bottom: .45em; } #sh-view button { flex: 1; padding: .35em .4em; font-size: .9rem; } #shed #sh-picks[hidden] { display: none; }
+#sh-view button.on { background: #e9d9b0; color: #14282c; } #shed #sh-moves { display: flex; flex-direction: column; gap: .45em; } #shed #sh-moves[hidden] { display: none; }
+#shed .bp p.gift { color: #cfe8dc; }

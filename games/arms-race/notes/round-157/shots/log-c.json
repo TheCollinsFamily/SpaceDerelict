@@ -1,0 +1,151 @@
+{
+ "s": [],
+ "c": [
+  {
+   "id": "n1",
+   "name": "Rod sprinter",
+   "divs": [
+    {
+     "say": "Front 0/3Rear 0/2Skin 0/2Inside 0/1A whip One long beating flagellum: the fastest a cell can go, but it turns in wide arcs. A whip or cilia, not both.In the animal: whip tail. Genes from Euglenas.",
+     "room": "1/2"
+    },
+    {
+     "say": "Front 0/3Rear 1/2Skin 0/2Inside 0/1A squirt vacuole A bag at your back that fills with water and squirts it out: your dash is a jet that goes half again as far. But each squirt costs more breath.",
+     "room": "2/2"
+    },
+    {
+     "say": "No room. Take a part off, or keep your daughter for two more.",
+     "room": "2/2"
+    }
+   ],
+   "has": [
+    "whip",
+    "jet"
+   ],
+   "form": "rod",
+   "z": 1.5
+  },
+  {
+   "id": "n2",
+   "name": "Star fortress",
+   "divs": [
+    {
+     "say": "Front 0/2Rear 0/1Skin 0/4Inside 0/1A cell wall A hard wall outside your skin: bites on you do half, but it is heavy and you cannot stretch round big prey. A wall or false feet, not both.In the animal: sclerite plate. Genes from Forams.",
+     "room": "1/2"
+    },
+    {
+     "say": "Front 0/2Rear 0/1Skin 1/4Inside 0/1A charged skin Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its bite still lands. Then it charges again. Spring threads, darts or a charged skin: one of the three.",
+     "room": "2/2"
+    },
+    {
+     "say": "Front 0/2Rear 0/1Skin 2/4Inside 0/1Darts You fire poison threads at what is ahead. Darts or spring threads, not both.In the animal: stinging cells. Genes from Didinia.",
+     "room": "2/2"
+    }
+   ],
+   "has": [
+    "shell",
+    "darts"
+   ],
+   "form": "star",
+   "z": 1.5
+  },
+  {
+   "id": "n3",
+   "name": "Long-tailed lurer",
+   "divs": [
+    {
+     "say": "Front 0/2Rear 0/2Skin 0/2Inside 0/2A sweet lure You leak sugar from your front: bacteria and scraps drift to you from far off. But the hunters smell it too and find you from farther away.",
+     "room": "1/2"
+    },
+    {
+     "say": "Front 1/2Rear 0/2Skin 0/2Inside 0/2Sticky rays Long stiff rays all round you: food that touches one sticks and is drawn in, and a hunter that swims into them is slowed in the glue. They drag: you swim a little slower. A mouth, sticky rays or a feeding veil: one of the three.",
+     "room": "2/2"
+    },
+    {
+     "say": "No room. Take a part off, or keep your daughter for two more.",
+     "room": "2/2"
+    }
+   ],
+   "has": [
+    "rays",
+    "lure"
+   ],
+   "form": "tail",
+   "z": 1.5
+  },
+  {
+   "id": "o1",
+   "name": "Charged wall (round 156)",
+   "divs": [
+    {
+     "say": "Front 0/2Rear 0/1Skin 0/2Inside 0/2A cell wall A hard wall outside your skin: bites on you do half, but it is heavy and you cannot stretch round big prey. A wall or false feet, not both.In the animal: sclerite plate. Genes from Forams.",
+     "room": "1/2"
+    },
+    {
+     "say": "Front 0/2Rear 0/1Skin 1/2Inside 0/2A charged skin Your skin holds a charge, and a bite lets it go: the biter is stunned for a moment, though its bite still lands. Then it charges again. Spring threads, darts or a charged skin: one of the three.",
+     "room": "2/2"
+    },
+    {
+     "say": "No room. Take a part off, or keep your daughter for two more.",
+     "room": "2/2"
+    }
+   ],
+   "has": [
+    "shell",
+    "zap"
+   ],
+   "form": "round",
+   "z": 1.5
+  },
+  {
+   "id": "o2",
+   "name": "Jet stroke (round 156)",
+   "divs": [
+    {
+     "say": "Front 0/2Rear 0/1Skin 0/2Inside 0/2A whip One long beating flagellum: the fastest a cell can go, but it turns in wide arcs. A whip or cilia, not both.In the animal: whip tail. Genes from Euglenas.",
+     "room": "1/2"
+    },
+    {
+     "say": "Your rear is full. Take a part off it first, or keep your daughter: each cell more makes room.",
+     "room": "1/2"
+    },
+    {
+     "say": "Front 0/2Rear 1/1Skin 0/2Inside 0/2Darts You fire poison threads at what is ahead. Darts or spring threads, not both.In the animal: stinging cells. Genes from Didinia.",
+     "room": "2/2"
+    }
+   ],
+   "has": [
+    "whip",
+    "darts"
+   ],
+   "form": "round",
+   "z": 1.5
+  },
+  {
+   "id": "o3",
+   "name": "Sweet trap (round 156)",
+   "divs": [
+    {
+     "say": "Front 0/2Rear 0/1Skin 0/2Inside 0/2A sweet lure You leak sugar from your front: bacteria and scraps drift to you from far off. But the hunters smell it too and find you from farther away.",
+     "room": "1/2"
+    },
+    {
+     "say": "Front 1/2Rear 0/1Skin 0/2Inside 0/2An eyespot You sense big hunters coming from off screen, and which way they are. An eyespot or taste, not both.In the animal: compound eye. Genes from Euglenas.",
+     "room": "2/2"
+    },
+    {
+     "say": "Your front is full. Take a part off it first, or keep your daughter: each cell more makes room.",
+     "room": "2/2"
+    }
+   ],
+   "has": [
+    "eyespot",
+    "lure"
+   ],
+   "form": "round",
+   "z": 1.5
+  }
+ ],
+ "errs": [],
+ "says": []
+}

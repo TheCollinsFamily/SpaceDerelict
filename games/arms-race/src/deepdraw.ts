@@ -10,6 +10,7 @@ export const CELL_ART = ['cl_me', 'cl_nucleus', 'cl_prey', 'cl_alga', 'cl_foram'
 type C2 = CanvasRenderingContext2D;
 import { readAloud } from './read';
 import { talking } from './audio';
+import { formK, type CellForm } from './slots';
 const { cos, sin, PI, min, max, hypot, random, floor, abs } = Math, TAU = PI * 2;
 /** Round 47: a walled cell's outline, a rounded box (superellipse, n 3.2), scaled so its flat sides sit at BOX0 of the radius and its area is about the round cell's. */
 const BOX0 = 0.93, boxK = (a: number) => BOX0 / (abs(cos(a)) ** 3.2 + abs(sin(a)) ** 3.2) ** (1 / 3.2);
@@ -79,7 +80,8 @@ export class DeepView {
   /** Round 155 (the stand-in: parts read by what they do): ripples running along the wall from a bite it took (angle on the cell, age); the green
    *  lodgers' pulse when they pay out; the centrioles' spin, which the cell's turning drives, and how hard it is turning. */
   /** Round 156: a jet's plume and a charged skin's discharge, in the water. */ jets: { x: number; y: number; a: number; t: number }[] = []; zaps: { x: number; y: number; tx: number; ty: number; t: number }[] = [];
-  rip: { a: number; t: number }[] = []; lp = 0; cspin = 0; cturn = 0; lastA = NaN;
+  /** Round 157, FOR TESTING ONLY: a fixed camera scale (0: the game's own). */ testZ = 0;
+  rip: { a: number; t: number }[] = []; lp = 0; /** Round 157: the shape of the cell being drawn. */ form: CellForm = 'round'; cspin = 0; cturn = 0; lastA = NaN;
   brth = 0; idle = 1; loomT = 0; loomA = 0; /** Round 47: seconds since your nucleus copied itself (-1: one nucleus); seconds of the fade from the boot water. */ cpT = -1; bootT = 0;
   /** Round 40 (Collins: "an effect on eating as a cell like a tiny indent then it takes it in more like a macrophage would"): what is being
    *  engulfed, in your own frame (a: its angle off your heading; T: seconds it takes, longer for bigger food), and the food vacuoles inside. */
@@ -219,7 +221,7 @@ export class DeepView {
     const u = document.createElement('canvas'); u.width = u.height = S; const y = u.getContext('2d')!; y.filter = 'blur(3px)'; y.drawImage(v, 0, 0); this.caus = this.c.createPattern(u, 'repeat'); return this.caus; }
   /** The membrane's distance from your middle at local angle a: squashed along the swim, the soft body's springs, and a slow wobble. */
   rad(a: number, r: number, t: number, wob: number) {
-    const s = this.still ? 1 : this.sb.s, base = r * (this.still ? 1 : 1 + this.brth + 0.022 * this.idle * sin(a * 2 + this.vt * 1.3)) / Math.sqrt((cos(a) / s) ** 2 + (sin(a) * s) ** 2); let o = 0;
+    const s = this.still ? 1 : this.sb.s, base = r * formK(this.form, a) /* round 157: the cell's shape */ * (this.still ? 1 : 1 + this.brth + 0.022 * this.idle * sin(a * 2 + this.vt * 1.3)) / Math.sqrt((cos(a) / s) ** 2 + (sin(a) * s) ** 2); let o = 0;
     if (!this.still) { const f = (((a / TAU) % 1) + 1) % 1 * NS, i = floor(f), u = f - i; o = this.sb.off[i % NS] * (1 - u) + this.sb.off[(i + 1) % NS] * u; }
     return max(r * 0.35, base * (this.boxy ? boxK(a) : 1) + o + r * (wob * sin(a * 3 + t * 2.1) + wob * 0.6 * sin(a * 5 - t * 1.5) + 0.03 * sin(a * 7 + t * 2.9)) + (this.lobes ? r * 0.17 * max(0, sin(a * 3 - t * 0.55)) ** 2 : 0) /* round 45: false feet pour out in three slow lobes */);
   }
@@ -597,7 +599,7 @@ export class DeepView {
     if (!(this.lr > 0) || me.r < this.lr - 4) this.lr = me.r; if (me.r - this.lr > 0.45 && dt > 0) { this.lr = me.r; for (let i = 0; i < NS; i++) this.sb.vel[i] += me.r * (2.2 + 1.6 * sin(i / NS * TAU * 4 + t * 5)); }
     const play = H * PLAY_Z / (max(12, this.zr) ** 0.6 * base ** 0.4), close = H * 0.2 / me.r, k = this.intro > 0 ? (this.intro0 = max(this.intro0, this.intro), this.intro -= dt, max(0, this.intro) / this.intro0) : (this.intro0 = 0), e = k * k * (3 - 2 * k); this.z = play + (close - play) * max(e, st === 0 && d.ending > 0 ? (() => { const q = min(1, d.ending / 1.6); return q * q * (3 - 2 * q) * 0.8; })() : 0); if (k > 0) { this.cam.x = me.x; this.cam.y = me.y; } if (st === 1) { const zw = d.zoom; this.zf += (zw - this.zf) * min(1, dt * (zw < this.zf ? 0.8 : 3)); this.z *= this.zf; }
     const ahead = 0.16 * (1 - e), lx = cl(me.vx * ahead, -50, 50), ly = cl(me.vy * ahead, -30, 30); this.cam.x += (me.x + lx - this.cam.x) * min(1, dt * 4.5); this.cam.y += (me.y + ly - this.cam.y) * min(1, dt * 4.5); this.shake = max(0, this.shake - dt * 30);
-    this.punch = max(0, this.punch - dt * 2.5); this.z *= (1 + 0.06 * sm(this.punch)) * (1 - 0.2 * this.dread); /* round 59: a big moment pushes the camera in */ if (this.beat) this.z = this.beatZ(this.z, H, me.r);
+    this.punch = max(0, this.punch - dt * 2.5); this.z *= (1 + 0.06 * sm(this.punch)) * (1 - 0.2 * this.dread); /* round 59: a big moment pushes the camera in */ if (this.beat) this.z = this.beatZ(this.z, H, me.r); /* round 157, FOR TESTING ONLY: one camera scale for a proof's shots of several cells */ if (this.testZ) this.z = this.testZ;
     /* Round 41: on your last life point the cell beats like a heart (a double beat about once a second): it swells and flushes, the edge of
      * the screen darkens red with it, and your cytoplasm drips from the wound. */
     const lowNow = me.hp > 0 && me.hp <= 1.01 && me.max > 1 && !this.still; this.low = lowNow ? this.low + dt : 0; this.dire = max(0, this.dire - dt * 1.6);
@@ -1029,6 +1031,7 @@ export class DeepView {
     { const g = c.createRadialGradient(0, 0, 0, 0, 0, w * 0.6); g.addColorStop(0, 'rgba(255,60,80,.2)'); g.addColorStop(1, 'rgba(255,60,80,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, w * 0.6, w * 0.3, 0, 0, TAU); c.fill(); }
     for (let k = 0; k < n; k++) { const y = sin(k * 0.8 - t * 9) * r * 0.45; c.drawImage(i, k * sw, 0, sw + 1, i.naturalHeight, -w / 2 + k * w / n, -hh / 2 + y, w / n + 0.5, hh); } return true; }
   cell(d: Deep) {
+    this.form = d.form; /* round 157 */
     const c = this.c, me = d.me, h = d.has, t = d.time; if (this.rcap > 0 && (me.r <= this.rcap || this.still)) this.rcap = 0; const r = this.rcap > 0 ? this.rcap : me.r; if (!this.still) this.waterActs(d, r); c.save(); c.translate(me.x, me.y);
     /* Round 42: the gulp of each swallow, and a warm glow while you eat a hunter's spill (Collins: "a big pile of food I can feel myself grow from"). */
     if (!this.still) { if (this.bigP > 0) { /* round 55: "I'm the big one now": you puff up and settle, and a gold ring rolls out from you */ this.bigP = max(0, this.bigP - this.dt0); const k = 1 - this.bigP / 1.6, s = 1 + 0.42 * sin(PI * min(1, k * 2.2)) * (1 - k * 0.6); c.save(); c.strokeStyle = `rgba(255,214,120,${0.85 * (1 - k)})`; c.lineWidth = this.lk * (6 * (1 - k) + 1); c.beginPath(); c.arc(0, 0, r * (1.25 + 2.2 * k), 0, TAU); c.stroke(); c.restore(); c.scale(s, s); } if (this.sw) c.scale(1 + this.sw, 1 + this.sw); if (this.fed > 0.01) { const f = min(1, this.fed), g = c.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 1.9); g.addColorStop(0, `rgba(255,200,110,${0.3 * f})`); g.addColorStop(1, 'rgba(255,190,100,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 1.9, 0, TAU); c.fill(); } }
@@ -1439,8 +1442,8 @@ export class DeepView {
     c.fillStyle = '#e8dcc0'; c.font = `${13 * u}px Georgia, serif`; lines.forEach((l, i) => c.fillText(l, x + tx0, y + 76 * u + i * 17 * u)); c.fillStyle = '#9ff0ff'; c.fillText('Fit it on your cell when you next divide.', x + tx0, y + 76 * u + lines.length * 17 * u + 4 * u); c.restore();
   }
   /** A cell drawn with only these parts, at (x, y) on the screen with radius R: the pop's picture and the fitting screen's. */
-  mini(d: Deep, has: Set<DeepPart>, lvs: Partial<Record<DeepPart, number>>, x: number, y: number, R: number, cells = 1, org?: { org: Partial<Record<Org, number>>; guests: Deep['guests'] }) {
-    const f = Object.create(d) as Deep; f.has = has; f.lvs = lvs; f.cells = cells; f.stage = 1; if (org) { f.org = org.org; f.guests = org.guests; } else if (cells === 1 && has.size <= 1) { /* a part's own picture: the bare cell, no organelles over it */ f.org = {}; f.guests = []; } const k = min(1.8, R / 22); f.me = { ...d.me, x: 0, y: 0, a: -PI / 2, r: R / k, wrap: 0, hurt: 0, cool: 0 }; Object.defineProperty(f, 'ending', { value: 0 }); const sp = this.split, was = this.still; this.split = 0; this.still = true; const c = this.c; c.save(); c.translate(x, y); c.scale(k, k); this.cell(f); c.restore(); this.split = sp; this.still = was;
+  mini(d: Deep, has: Set<DeepPart>, lvs: Partial<Record<DeepPart, number>>, x: number, y: number, R: number, cells = 1, org?: { org: Partial<Record<Org, number>>; guests: Deep['guests'] }, form?: CellForm) {
+    const f = Object.create(d) as Deep; f.has = has; f.lvs = lvs; f.cells = cells; f.stage = 1; if (form) f.form = form; if (org) { f.org = org.org; f.guests = org.guests; } else if (cells === 1 && has.size <= 1) { /* a part's own picture: the bare cell, no organelles over it */ f.org = {}; f.guests = []; } const k = min(1.8, R / 22); f.me = { ...d.me, x: 0, y: 0, a: -PI / 2, r: R / k, wrap: 0, hurt: 0, cool: 0 }; Object.defineProperty(f, 'ending', { value: 0 }); const sp = this.split, was = this.still; this.split = 0; this.still = true; const c = this.c; c.save(); c.translate(x, y); c.scale(k, k); this.cell(f); c.restore(); this.split = sp; this.still = was;
   }
   /** Round 59 (the owner's reviewer: "these should be big beats, not a line of text"): the cell stage's three payoffs and its colony moment,
    *  each a few seconds the world all but stops for (main.ts steps it at a tenth of its speed, and a tap or a key ends it early):

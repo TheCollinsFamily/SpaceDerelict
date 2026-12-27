@@ -1,0 +1,892 @@
+{
+ "s": [
+  {
+   "id": "n1",
+   "name": "Sea serpent",
+   "moults": [
+    {
+     "put": [
+      {
+       "k": "lateral",
+       "slot": "flanks",
+       "fresh": true
+      }
+     ],
+     "moves": [
+      "thin"
+     ],
+     "cost": 20,
+     "slots": {
+      "head": 2,
+      "back": 0,
+      "belly": 2,
+      "flanks": 1,
+      "tail": 1
+     },
+     "cap": {
+      "head": 2,
+      "back": 4,
+      "belly": 3,
+      "flanks": 3,
+      "tail": 2
+     },
+     "say": "Long and thin. A worm's body: turns tighter, one less health. More flanks, less head. Places: −1 head, −1 back, +1 flanks.-1% speed · +5% turning · -2 health"
+    },
+    {
+     "put": [
+      {
+       "k": "gill",
+       "slot": "flanks",
+       "fresh": true
+      },
+      {
+       "k": "spinneret",
+       "slot": "tail",
+       "fresh": true
+      }
+     ],
+     "moves": [
+      "more"
+     ],
+     "cost": 44,
+     "slots": {
+      "head": 2,
+      "back": 0,
+      "belly": 2,
+      "flanks": 2,
+      "tail": 2
+     },
+     "cap": {
+      "head": 2,
+      "back": 4,
+      "belly": 3,
+      "flanks": 4,
+      "tail": 2
+     },
+     "say": "Two more segments. Longer, with more room along the flanks and back, and a little more health. A little heavier to turn. Places: +1 flanks.-1% speed · -6% turning · +2 health"
+    },
+    {
+     "put": [
+      {
+       "k": "eye",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "moves": [
+      "more"
+     ],
+     "cost": 20,
+     "slots": {
+      "head": 2,
+      "back": 1,
+      "belly": 2,
+      "flanks": 2,
+      "tail": 2
+     },
+     "cap": {
+      "head": 2,
+      "back": 5,
+      "belly": 4,
+      "flanks": 5,
+      "tail": 2
+     },
+     "say": "Two more segments. Longer, with more room along the flanks and back, and a little more health. A little heavier to turn. Places: +1 back, +1 belly, +1 flanks.-2% speed · -7% turning · +27% sight · +1 health"
+    }
+   ],
+   "after": {
+    "parts": [
+     {
+      "k": "hooks",
+      "s": 1,
+      "side": 0
+     },
+     {
+      "k": "flagellum",
+      "s": 0,
+      "side": 0
+     },
+     {
+      "k": "spot",
+      "s": 0.7459999999999999,
+      "side": -1
+     },
+     {
+      "k": "hooks",
+      "s": 0.5,
+      "side": 1
+     },
+     {
+      "k": "leech",
+      "s": 0.6366666666666666,
+      "side": 1
+     },
+     {
+      "k": "lateral",
+      "s": 0.3633333333333333,
+      "side": 1
+     },
+     {
+      "k": "gill",
+      "s": 0.295,
+      "side": 1
+     },
+     {
+      "k": "spinneret",
+      "s": 0.09,
+      "side": -1
+     },
+     {
+      "k": "eye",
+      "s": 0.5,
+      "side": -1
+     }
+    ],
+    "kits": [
+     "drink",
+     "snare"
+    ],
+    "dna": 480
+   },
+   "body": {
+    "shape": "worm",
+    "segs": 4,
+    "len": 1.3900000000000001
+   },
+   "z": 1.3864810988177731,
+   "lenPx": 138
+  },
+  {
+   "id": "n2",
+   "name": "Shield crawler",
+   "moults": [
+    {
+     "put": [],
+     "moves": [
+      "flat"
+     ],
+     "cost": 0,
+     "slots": {
+      "head": 2,
+      "back": 0,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     },
+     "cap": {
+      "head": 3,
+      "back": 3,
+      "belly": 5,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Flat crawler. Flat as a mat, on a row of walking legs: breath comes back faster and dashes harder, but easier to see. More belly, less back. Places: −2 back, +2 belly.-4% speed · -2% turning"
+    },
+    {
+     "put": [
+      {
+       "k": "quills",
+       "slot": "head",
+       "fresh": true
+      }
+     ],
+     "moves": [
+      "shield"
+     ],
+     "cost": 25,
+     "slots": {
+      "head": 3,
+      "back": 0,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     },
+     "cap": {
+      "head": 4,
+      "back": 3,
+      "belly": 5,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Head shield. One hard shield over the head: stops six of ten bites there, turns wider. More room on the head. Places: +1 head.-7% turning · +2 health"
+    },
+    {
+     "put": [
+      {
+       "k": "plate",
+       "slot": "back",
+       "fresh": true
+      },
+      {
+       "k": "spine",
+       "slot": "head",
+       "fresh": true
+      }
+     ],
+     "moves": [],
+     "cost": 15,
+     "slots": {
+      "head": 4,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     },
+     "cap": {
+      "head": 4,
+      "back": 3,
+      "belly": 5,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Spine grows on your head. Small ones cannot pierce a shell. The lit places are where else it can go.-3% speed"
+    }
+   ],
+   "after": {
+    "parts": [
+     {
+      "k": "hooks",
+      "s": 1,
+      "side": 0
+     },
+     {
+      "k": "flagellum",
+      "s": 0,
+      "side": 0
+     },
+     {
+      "k": "spot",
+      "s": 0.7459999999999999,
+      "side": -1
+     },
+     {
+      "k": "grasp",
+      "s": 0.5,
+      "side": 1
+     },
+     {
+      "k": "plate",
+      "s": 0.6366666666666666,
+      "side": 1
+     },
+     {
+      "k": "quills",
+      "s": 0.9099999999999999,
+      "side": 1
+     },
+     {
+      "k": "plate",
+      "s": 0.5,
+      "side": -1
+     },
+     {
+      "k": "spine",
+      "s": 0.7733333333333332,
+      "side": 1
+     }
+    ],
+    "kits": [],
+    "dna": 500
+   },
+   "body": {
+    "shape": "leaf",
+    "shell": "shield",
+    "sides": "leg",
+    "len": 1
+   },
+   "z": 1.3865987297444613,
+   "lenPx": 135
+  },
+  {
+   "id": "n3",
+   "name": "Sail torpedo",
+   "moults": [
+    {
+     "put": [
+      {
+       "k": "sail",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "moves": [
+      "tall"
+     ],
+     "cost": 25,
+     "slots": {
+      "head": 2,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     },
+     "cap": {
+      "head": 3,
+      "back": 6,
+      "belly": 2,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Tall swimmer. A torpedo with swimming lobes down each side: much faster, but turns wider. More back, less belly. Places: +1 back, −1 belly.+14% speed · -18% turning"
+    },
+    {
+     "put": [
+      {
+       "k": "glow",
+       "slot": "head",
+       "fresh": true
+      }
+     ],
+     "moves": [
+      "shield"
+     ],
+     "cost": 30,
+     "slots": {
+      "head": 3,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     },
+     "cap": {
+      "head": 4,
+      "back": 6,
+      "belly": 2,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Head shield. One hard shield over the head: stops six of ten bites there, turns wider. More room on the head. Places: +1 head.-8% turning · +33% sight · +2 health"
+    },
+    {
+     "put": [
+      {
+       "k": "hooks",
+       "slot": "head",
+       "fresh": true
+      }
+     ],
+     "moves": [
+      "more"
+     ],
+     "cost": 15,
+     "slots": {
+      "head": 4,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     },
+     "cap": {
+      "head": 4,
+      "back": 6,
+      "belly": 2,
+      "flanks": 3,
+      "tail": 2
+     },
+     "say": "Two more segments. Longer, with more room along the flanks and back, and a little more health. A little heavier to turn. Places: +1 flanks.-2% speed · -6% turning · +1 health"
+    }
+   ],
+   "after": {
+    "parts": [
+     {
+      "k": "hooks",
+      "s": 1,
+      "side": 0
+     },
+     {
+      "k": "flagellum",
+      "s": 0,
+      "side": 0
+     },
+     {
+      "k": "spot",
+      "s": 0.7459999999999999,
+      "side": -1
+     },
+     {
+      "k": "mandible",
+      "s": 0.5,
+      "side": 1
+     },
+     {
+      "k": "eye",
+      "s": 0.6366666666666666,
+      "side": 1
+     },
+     {
+      "k": "sail",
+      "s": 0.5,
+      "side": -1
+     },
+     {
+      "k": "glow",
+      "s": 0.9099999999999999,
+      "side": 1
+     },
+     {
+      "k": "hooks",
+      "s": 0.8074999999999999,
+      "side": -1
+     }
+    ],
+    "kits": [
+     "beacon"
+    ],
+    "dna": 485
+   },
+   "body": {
+    "shape": "fish",
+    "segs": 2,
+    "shell": "shield",
+    "sides": "lobe",
+    "len": 1.12
+   },
+   "z": 1.386479545914887,
+   "lenPx": 138
+  },
+  {
+   "id": "o1",
+   "name": "Lantern hunter (round 156)",
+   "moults": [
+    {
+     "put": [
+      {
+       "k": "glow",
+       "slot": "head",
+       "fresh": true
+      },
+      {
+       "k": "sail",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "moves": [],
+     "cost": 25,
+     "slots": {
+      "head": 3,
+      "back": 1,
+      "belly": 3,
+      "flanks": 0,
+      "tail": 1
+     },
+     "cap": {
+      "head": 3,
+      "back": 5,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Dorsal sail grows on your back. You turn 9% slower. The lit places are where else it can go.+6% speed · -9% turning · +33% sight"
+    },
+    {
+     "put": [
+      {
+       "k": "lateral",
+       "slot": "flanks",
+       "fresh": true
+      }
+     ],
+     "moves": [],
+     "cost": 0,
+     "slots": {
+      "head": 3,
+      "back": 1,
+      "belly": 3,
+      "flanks": 1,
+      "tail": 1
+     },
+     "cap": {
+      "head": 3,
+      "back": 5,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Pressure line grows on your flanks. Never with touch bristles. The lit places are where else it can go.No change in speed, turning, sight, bite or health."
+    },
+    {
+     "put": [
+      {
+       "k": "gill",
+       "slot": "flanks",
+       "fresh": true
+      },
+      {
+       "k": "quills",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "moves": [],
+     "cost": 20,
+     "slots": {
+      "head": 3,
+      "back": 2,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 1
+     },
+     "cap": {
+      "head": 3,
+      "back": 5,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Quills grows on your back. Fills a place on your body: 4 left after it. The lit places are where else it can go.No change in speed, turning, sight, bite or health."
+    }
+   ],
+   "after": {
+    "parts": [
+     {
+      "k": "hooks",
+      "s": 1,
+      "side": 0
+     },
+     {
+      "k": "flagellum",
+      "s": 0,
+      "side": 0
+     },
+     {
+      "k": "spot",
+      "s": 0.7459999999999999,
+      "side": -1
+     },
+     {
+      "k": "hooks",
+      "s": 0.5,
+      "side": 1
+     },
+     {
+      "k": "leech",
+      "s": 0.6366666666666666,
+      "side": 1
+     },
+     {
+      "k": "eye",
+      "s": 0.3633333333333333,
+      "side": 1
+     },
+     {
+      "k": "glow",
+      "s": 0.9099999999999999,
+      "side": 1
+     },
+     {
+      "k": "sail",
+      "s": 0.5,
+      "side": -1
+     },
+     {
+      "k": "lateral",
+      "s": 0.22666666666666666,
+      "side": 1
+     },
+     {
+      "k": "gill",
+      "s": 0.3633333333333333,
+      "side": -1
+     },
+     {
+      "k": "quills",
+      "s": 0.6366666666666666,
+      "side": -1
+     }
+    ],
+    "kits": [
+     "beacon",
+     "drink"
+    ],
+    "dna": 480
+   },
+   "body": {
+    "sides": "lobe",
+    "len": 1
+   },
+   "z": 1.38530500938394,
+   "lenPx": 139
+  },
+  {
+   "id": "o2",
+   "name": "Silk sailer (round 156)",
+   "moults": [
+    {
+     "put": [
+      {
+       "k": "sail",
+       "slot": "back",
+       "fresh": true
+      },
+      {
+       "k": "spinneret",
+       "slot": "tail",
+       "fresh": true
+      }
+     ],
+     "moves": [],
+     "cost": 25,
+     "slots": {
+      "head": 2,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 2
+     },
+     "cap": {
+      "head": 3,
+      "back": 5,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Silk gland grows on your tail. Fills a place on your body: 8 left after it. The lit places are where else it can go.+6% speed · -9% turning"
+    },
+    {
+     "put": [
+      {
+       "k": "mandible",
+       "slot": "head",
+       "fresh": true
+      }
+     ],
+     "moves": [],
+     "cost": 0,
+     "slots": {
+      "head": 3,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 2
+     },
+     "cap": {
+      "head": 3,
+      "back": 5,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Mandibles grows on your head. Fills a place on your body: 6 left after it. The lit places are where else it can go.No change in speed, turning, sight, bite or health."
+    },
+    {
+     "put": [],
+     "moves": [],
+     "cost": 0,
+     "slots": {
+      "head": 3,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 2
+     },
+     "cap": {
+      "head": 3,
+      "back": 5,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Grasping hooks: Your head is full: take a part off it first, or change the body to make room.No change in speed, turning, sight, bite or health.",
+     "blocked": "Grow it"
+    }
+   ],
+   "after": {
+    "parts": [
+     {
+      "k": "hooks",
+      "s": 1,
+      "side": 0
+     },
+     {
+      "k": "flagellum",
+      "s": 0,
+      "side": 0
+     },
+     {
+      "k": "spot",
+      "s": 0.7459999999999999,
+      "side": -1
+     },
+     {
+      "k": "grasp",
+      "s": 0.5,
+      "side": 1
+     },
+     {
+      "k": "spot",
+      "s": 0.6366666666666666,
+      "side": 1
+     },
+     {
+      "k": "sail",
+      "s": 0.5,
+      "side": -1
+     },
+     {
+      "k": "spinneret",
+      "s": 0.09,
+      "side": -1
+     },
+     {
+      "k": "mandible",
+      "s": 0.9099999999999999,
+      "side": 1
+     }
+    ],
+    "kits": [
+     "snare"
+    ],
+    "dna": 500
+   },
+   "body": {
+    "sides": "lobe",
+    "len": 1
+   },
+   "z": 1.3858311706586286,
+   "lenPx": 138
+  },
+  {
+   "id": "o3",
+   "name": "Crowned fortress (round 156)",
+   "moults": [
+    {
+     "put": [
+      {
+       "k": "quills",
+       "slot": "head",
+       "fresh": true
+      }
+     ],
+     "moves": [],
+     "cost": 0,
+     "slots": {
+      "head": 3,
+      "back": 0,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     },
+     "cap": {
+      "head": 3,
+      "back": 5,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Quills grows on your head. Fills a place on your body: 8 left after it. The lit places are where else it can go.No change in speed, turning, sight, bite or health."
+    },
+    {
+     "put": [
+      {
+       "k": "helmet",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "moves": [],
+     "cost": 0,
+     "slots": {
+      "head": 3,
+      "back": 1,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     },
+     "cap": {
+      "head": 3,
+      "back": 5,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Head shield grows on your back. Fills a place on your body: 7 left after it. The lit places are where else it can go.-2% speed"
+    },
+    {
+     "put": [
+      {
+       "k": "spine",
+       "slot": "back",
+       "fresh": true
+      }
+     ],
+     "moves": [],
+     "cost": 0,
+     "slots": {
+      "head": 3,
+      "back": 2,
+      "belly": 2,
+      "flanks": 0,
+      "tail": 1
+     },
+     "cap": {
+      "head": 3,
+      "back": 5,
+      "belly": 3,
+      "flanks": 2,
+      "tail": 2
+     },
+     "say": "Spine grows on your back. Small ones cannot pierce a shell. The lit places are where else it can go.-1% speed"
+    }
+   ],
+   "after": {
+    "parts": [
+     {
+      "k": "hooks",
+      "s": 1,
+      "side": 0
+     },
+     {
+      "k": "flagellum",
+      "s": 0,
+      "side": 0
+     },
+     {
+      "k": "spot",
+      "s": 0.7459999999999999,
+      "side": -1
+     },
+     {
+      "k": "guard",
+      "s": 0.5,
+      "side": 1
+     },
+     {
+      "k": "plate",
+      "s": 0.6366666666666666,
+      "side": 1
+     },
+     {
+      "k": "quills",
+      "s": 0.9099999999999999,
+      "side": 1
+     },
+     {
+      "k": "helmet",
+      "s": 0.5,
+      "side": -1
+     },
+     {
+      "k": "spine",
+      "s": 0.6366666666666666,
+      "side": -1
+     }
+    ],
+    "kits": [
+     "lance"
+    ],
+    "dna": 500
+   },
+   "body": {
+    "sides": "lobe",
+    "len": 1
+   },
+   "z": 1.3852040331816893,
+   "lenPx": 138
+  }
+ ],
+ "c": [],
+ "errs": [],
+ "says": [],
+ "crestSay": "Threat crest: Your head is full: take a part off it first, or change the body to make room.No change in speed, turning, sight, bite or health."
+}

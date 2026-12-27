@@ -20,6 +20,7 @@ export const SHAPES: Shape[] = [
   shape('belly', 'Deep belly', 'Food is worth more, but it is slower.', 'Some Cambrian arthropods died with a gut packed full of shells.', { food: 0.08, speed: -0.06 }, through(0.5, 0.62, 0.78, 0.86, 0.86, 0.86, 0.84), through(0.45, 0.7, 1.3, 1.72, 1.6, 1.15, 0.85)),
   shape('beads', 'Beaded', 'Turns tighter, but slower.', 'Opabinia was a row of fifteen segments, each with its own flap.', { turn: 0.12, speed: -0.05 }, beads),
   shape('waist', 'Narrow waist', 'Dashes harder, with one less health.', 'Waptia kept its organs in front and an almost bare tail behind, to flick.', { dash: 0.1, hp: -1 }, through(0.95, 0.85, 0.5, 0.42, 0.8, 1.35, 1.1), through(0.95, 0.82, 0.48, 0.4, 0.75, 1.25, 1.05)),
+  /* round 157 (the stand-in: "a head shield or a long snout") */ shape('snout', 'Long snout', 'You see and bite a little farther, but turn wider.', 'Speculative, with a real model: Opabinia carried a long hose of a snout tipped with a claw, and many later fish lead with a long bony rostrum.', { sight: 0.12, bite: 0.06, turn: -0.07 }, through(0.4, 0.62, 0.86, 1, 0.82, 0.46, 0.22)),
   shape('leaf', 'Leaf', 'Breath comes back faster, but it is easier to see.', 'Dickinsonia was flat as a bath mat and may have breathed and fed through its skin.', { breathBack: 0.14, hide: 0.1 }, through(0.5, 1.1, 1.56, 1.7, 1.56, 1.1, 0.6)),
 ];
 export const SHAPE: Record<string, Shape> = Object.fromEntries(SHAPES.map((x) => [x.key, x]));

@@ -613,3 +613,11 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - The three new genes' division cards: lines in `src/partcards.ts`, paintings `public/art/pc_jet|zap|lure.webp` (free, ChatGPT route, `tools/art/partcards.cjs --only`).
 - Tests: `tests/slots156.test.ts` (10). The one full run: 312 of 313; the failure was those three cards missing (`finale148`), now made, and `finale148` passes alone (3 of 3).
 - Proof: `notes/round-156/index.html`.
+
+## Round 157: the moult changes the body; the cell's shape
+- The moult's build screen has a second list, "Change the body" (`BODY_MOVES` in `src/slots.ts`): two more or two fewer segments, long and thin, short and wide, flat crawler, tall swimmer, head shield, long snout (a new outline in `shapes.ts`), high back, spined back. Each is made of the existing body systems (shape, segs, shell, sides), so its trade-off is the one `stats()` already gives; three a moult (`bodyOffer`), one thing a moult free, each more at its DNA.
+- The places follow the body (`seaCap(tier, g)`, `bodyRoom`). A change that leaves a place over-full blocks Grow and says which.
+- The cell's shape (`CELL_FORMS`, `Deep.form`): round, rod, star, flat, long-tailed, drawn by bending the membrane and its painting (`formK` in `deepdraw.ts rad`), with speed, turning, bite and dash in `deep.ts`, and its own places (`cellCap(cells, form)`). Chosen on the division screen's new Shape tab, two building stuff to change.
+- Slot labels stand off the body on leader lines (`Zone.lx/ly`). A crest or sail only stands on top (`TOP`): an underside crest is refused, with why.
+- Test-only: `armsrace.moult({body})`, `build().body`, `DeepView.testZ` (one camera scale for a proof). Tests: `tests/body157.test.ts`. Proof: `notes/round-157/index.html`.
+- Full suite, three runs, each 317 of 318: `slots156` (crest now also allowed on the back, behind the head; fixed), `cambrian141` (a random test's wrong bound; fixed), `place145` (a raft with fewer than two suctorians near it; random, passes 5 of 5 alone, cause not found yet, open).

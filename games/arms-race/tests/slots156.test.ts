@@ -21,10 +21,10 @@ const still = { dx: 0, dy: 0, dash: false } as never;
 
 test('every part has a place to go, the new ones where they belong, and a placed part is in the place it was put', () => {
   for (const p of PARTS) assert.ok(seaSlotsFor(p.key).length > 0, p.key);
-  assert.deepEqual(seaSlotsFor('crest'), ['head']); assert.deepEqual(seaSlotsFor('sail'), ['back']); assert.ok(seaSlotsFor('spinneret').includes('tail'));
+  assert.deepEqual(seaSlotsFor('crest'), ['head', 'back']) /* round 157: or behind the head */; assert.deepEqual(seaSlotsFor('sail'), ['back']); assert.ok(seaSlotsFor('spinneret').includes('tail'));
   for (const p of PARTS.filter((q) => q.group === 'Mouths')) assert.deepEqual(seaSlotsFor(p.key), ['head'], p.key);
   const s = sea(), g = s.me.g;
-  for (const [k, slot] of [['sail', 'back'], ['crest', 'head'], ['spinneret', 'tail'], ['gill', 'flanks'], ['leg', 'belly']] as const) { const r = seaPlace(g, s.tier, k, slot, addPart, cloneGenome); assert.ok('g' in r, `${k} on the ${slot}: ${'why' in r ? r.why : ''}`); const q = r.g.parts[r.g.parts.length - 1]; assert.equal(q.k, k); assert.equal(seaSlotOf(q), slot, k); }
+  for (const [k, slot] of [['sail', 'back'], ['crest', 'back'], ['spinneret', 'tail'], ['gill', 'flanks'], ['leg', 'belly']] as const) { const r = seaPlace(g, s.tier, k, slot, addPart, cloneGenome); assert.ok('g' in r, `${k} on the ${slot}: ${'why' in r ? r.why : ''}`); const q = r.g.parts[r.g.parts.length - 1]; assert.equal(q.k, k); assert.equal(seaSlotOf(q), slot, k); }
   const no = seaPlace(g, s.tier, 'sail', 'belly', addPart, cloneGenome); assert.ok('why' in no && /cannot go/.test(no.why), 'a sail is refused on the belly');
 });
 

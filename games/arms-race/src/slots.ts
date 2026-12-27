@@ -26,8 +26,46 @@ export const SEA_SLOTS: SlotDef<SeaSlot>[] = [
 ];
 /** Parts that sit on the flanks wherever they are along the middle of the body: what is inside, and what lines the side. */
 export const FLANK = new Set<PartKey>(['gut', 'heart', 'muscle', 'adrenal', 'gill', 'lateral', 'pigment']);
-/** How many parts each place holds; the back and the flanks grow in the later seas. */
-export const seaCap = (tier: number): Record<SeaSlot, number> => ({ head: 3, back: 3 + (tier >= 2 ? 1 : 0), belly: 3, flanks: 2 + (tier >= 3 ? 1 : 0), tail: 2 });
+/** How many parts each place holds: the back and the flanks grow in the later seas, and (round 157) the body decides the rest: segments
+ *  make more flanks and back, a shield or a snout more head, legs more belly, a sail-fin swimmer more back (bodyRoom). */
+export const seaCap = (tier: number, g?: Pick<Genome, 'segs' | 'shape' | 'shell' | 'sides'>): Record<SeaSlot, number> => { const r: Record<SeaSlot, number> = { head: 3, back: 3 + (tier >= 2 ? 1 : 0), belly: 3, flanks: 2 + (tier >= 3 ? 1 : 0), tail: 2 }; if (g) { const b = bodyRoom(g); for (const k of Object.keys(b) as SeaSlot[]) r[k] = Math.max(1, r[k] + (b[k] ?? 0)); } return r; };
+/** What the body's build adds to each place (or takes away). */
+export function bodyRoom(g: Pick<Genome, 'segs' | 'shape' | 'shell' | 'sides'>): Partial<Record<SeaSlot, number>> {
+  const r: Partial<Record<SeaSlot, number>> = {}, add = (k: SeaSlot, n: number) => { r[k] = (r[k] ?? 0) + n; }, segs = g.segs ?? 0;
+  if (segs >= 2) { add('flanks', Math.floor(segs / 2)); add('back', Math.floor(segs / 4)); add('belly', Math.floor(segs / 4)); }
+  switch (g.shape) { case 'worm': add('flanks', 1); add('head', -1); break; case 'belly': add('belly', 1); add('flanks', 1); add('tail', -1); break; case 'leaf': add('belly', 1); add('back', -1); break; case 'fish': add('back', 1); add('belly', -1); break; case 'dome': add('back', 1); break; case 'head': add('head', 1); break; case 'snout': add('head', 1); add('flanks', -1); break; case 'waist': add('tail', 1); add('flanks', -1); break; }
+  if (g.shell === 'shield' || g.shell === 'hood') add('head', 1); if (g.shell === 'dome' || g.shell === 'fold') add('back', -1);
+  if (g.sides === 'leg') add('belly', 1); if (g.sides === 'lobe') add('back', 1); if (g.sides === 'spike') add('back', 1);
+  return r;
+}
+/**
+ * Round 157 (the stand-in: "let the moult change the body itself, not only what is bolted onto it ... more or fewer segments, long and thin
+ * or short and wide, a flat crawler or a tall swimmer, a head shield or a long snout. Each change has a real trade-off in play, and the number
+ * of slots follows the body"). Each is made of the body systems play already has (shapes.ts outlines, segments, bodies.ts shells and sides),
+ * so its trade-off is the one those carry in stats(); `axis` says what it replaces, so two changes of one kind do not stack.
+ */
+export interface BodyMove { key: string; name: string; does: string; axis: 'shape' | 'segs' | 'shell' | 'sides' | 'frame'; cost: number; tier: number; ok?: (g: Genome) => boolean; apply: (g: Genome) => void }
+const setShape = (k: string) => (g: Genome) => { g.shape = k; };
+export const BODY_MOVES: BodyMove[] = [
+  { key: 'more', name: 'Two more segments', does: 'Longer, with more room along the flanks and back, and a little more health. A little heavier to turn.', axis: 'segs', cost: 24, tier: 0, apply: (g) => { g.segs = (g.segs ?? 0) + 2; g.len += 0.12; } },
+  { key: 'fewer', name: 'Two fewer segments', does: 'Shorter and quicker to turn, with less room along the flanks.', axis: 'segs', cost: 12, tier: 0, ok: (g) => (g.segs ?? 0) >= 2, apply: (g) => { g.segs = (g.segs ?? 0) - 2; g.len = Math.max(0.8, g.len - 0.12); } },
+  { key: 'thin', name: 'Long and thin', does: 'A worm\'s body: turns tighter, one less health. More flanks, less head.', axis: 'frame', cost: 20, tier: 0, apply: (g) => { g.shape = 'worm'; g.len += 0.15; g.girth = g.girth.map((x) => x * 0.85); } },
+  { key: 'wide', name: 'Short and wide', does: 'A deep belly: food is worth more, but slower. More belly and flanks, less tail.', axis: 'frame', cost: 20, tier: 0, apply: (g) => { g.shape = 'belly'; g.len = Math.max(0.8, g.len - 0.1); g.girth = g.girth.map((x) => x * 1.15); } },
+  { key: 'flat', name: 'Flat crawler', does: 'Flat as a mat, on a row of walking legs: breath comes back faster and dashes harder, but easier to see. More belly, less back.', axis: 'frame', cost: 34, tier: 1, apply: (g) => { g.shape = 'leaf'; g.sides = 'leg'; } },
+  { key: 'tall', name: 'Tall swimmer', does: 'A torpedo with swimming lobes down each side: much faster, but turns wider. More back, less belly.', axis: 'frame', cost: 34, tier: 1, apply: (g) => { g.shape = 'fish'; g.sides = 'lobe'; } },
+  { key: 'shield', name: 'Head shield', does: 'One hard shield over the head: stops six of ten bites there, turns wider. More room on the head.', axis: 'shell', cost: 30, tier: 1, apply: (g) => { g.shell = 'shield'; } },
+  { key: 'snout', name: 'Long snout', does: 'A long tapering snout: sees and bites a little farther, turns wider. More room on the head, less on the flanks.', axis: 'shape', cost: 22, tier: 0, apply: setShape('snout') },
+  { key: 'dome', name: 'High back', does: 'A tall domed back over a flat foot: two more health, slower. More room on the back.', axis: 'shape', cost: 20, tier: 0, apply: setShape('dome') },
+  { key: 'spines', name: 'Spined back', does: 'Two rows of long spines down the back: they hurt what bites you. More room on the back.', axis: 'sides', cost: 28, tier: 2, apply: (g) => { g.sides = 'spike'; } },
+];
+export const BODY_MOVE: Record<string, BodyMove> = Object.fromEntries(BODY_MOVES.map((m) => [m.key, m]));
+/** A frame sets the shape and maybe the sides: it clears both first, and a shape or sides move clears what it replaces. */
+export function applyMoves(g: Genome, keys: string[]) { for (const k of keys) { const m = BODY_MOVE[k]; if (!m) continue; if (m.axis === 'frame' || m.axis === 'shape') delete g.shape; if (m.axis === 'frame' || m.axis === 'sides') delete g.sides; m.apply(g); } return g; }
+/** The body changes a moult offers: three the body does not have yet, open in this sea. */
+export function bodyOffer(g: Genome, tier: number, r: () => number, n = 3): string[] {
+  const have = (m: BodyMove) => m.key === 'shield' ? g.shell === 'shield' : m.key === 'spines' ? g.sides === 'spike' : m.key === 'flat' ? g.shape === 'leaf' : m.key === 'tall' ? g.shape === 'fish' : m.key === 'thin' ? g.shape === 'worm' : m.key === 'wide' ? g.shape === 'belly' : m.key === 'snout' || m.key === 'dome' ? g.shape === m.key : false;
+  const pool = BODY_MOVES.filter((m) => m.tier <= tier && !have(m) && (!m.ok || m.ok(g))).map((m) => m.key), out: string[] = []; while (pool.length && out.length < n) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]); return out;
+}
 const END = (k: PartKey) => k === 'tail' || k === 'flagellum';
 /** Where a placed part is. Along the body s runs 0 (tail) to 1 (snout); side -1 is the back, +1 the belly. */
 export function seaSlotOf(q: Pick<Placed, 'k' | 's' | 'side'>): SeaSlot {
@@ -37,7 +75,7 @@ export function seaSlotOf(q: Pick<Placed, 'k' | 's' | 'side'>): SeaSlot {
 /** The places a part can be put. */
 export function seaSlotsFor(k: PartKey): SeaSlot[] {
   const P = PART[k]; if (P.group === 'Mouths') return ['head']; if (END(k)) return ['tail']; if (FLANK.has(k)) return ['flanks'];
-  if (k === 'crest') return ['head']; if (k === 'sail') return ['back']; if (k === 'spinneret') return ['tail', 'belly'];
+  if (k === 'crest') return ['head', 'back'] /* round 157: on top of the head, or behind it on the back when the top of the head is taken (mouth and eyes sit there); never under the chin */; if (k === 'sail') return ['back']; if (k === 'spinneret') return ['tail', 'belly'];
   if (P.belly) return ['belly', 'head'];
   switch (P.group) { case 'Senses': return ['head', 'back', 'belly']; case 'Weapons': return ['head', 'back', 'tail', 'belly']; case 'Defense': return ['back', 'belly', 'head', 'tail']; case 'Movement': return ['back', 'belly', 'tail']; default: return ['back', 'belly', 'head', 'tail']; }
 }
@@ -49,6 +87,8 @@ const SPOTS: Record<SeaSlot, [number, -1 | 0 | 1][]> = {
   belly: [[0.5, 1], [0.38, 1], [0.62, 1], [0.3, 1], [0.68, 1]],
   flanks: [[0.48, 1], [0.48, -1], [0.36, 1], [0.36, -1], [0.6, 1], [0.6, -1]],
 };
+/** Parts that stand on top of the body: on the head they go on top or not at all (round 157: a crest under the chin was a bug). */
+export const TOP = new Set<PartKey>(['crest', 'sail']);
 export const seaCount = (g: Genome) => { const n: Record<SeaSlot, number> = { head: 0, back: 0, belly: 0, flanks: 0, tail: 0 }; for (const q of g.parts) if (!q.loan) n[seaSlotOf(q)]++; return n; };
 /**
  * Puts a part in a place, if it fits there: a free spot in that place, room on the body, and the place not full. `add` is sim.ts addPart
@@ -56,10 +96,10 @@ export const seaCount = (g: Genome) => { const n: Record<SeaSlot, number> = { he
  */
 export function seaPlace(g: Genome, tier: number, k: PartKey, slot: SeaSlot, add: (g: Genome, tier: number, k: PartKey, size: number, s: number, side: -1 | 0 | 1) => boolean, clone: (g: Genome) => Genome): { g: Genome } | { why: string } {
   if (!seaSlotsFor(k).includes(slot)) return { why: `${PART[k].name} cannot go on the ${slot}.` };
-  if (seaCount(g)[slot] >= seaCap(tier)[slot]) return { why: `Your ${slot} is full: take a part off it first.` };
-  const tries = END(k) ? [[0, 0] as [number, 0]] : PART[k].group === 'Mouths' ? [[1, 0] as [number, 0], ...SPOTS.head] : SPOTS[slot];
+  if (seaCount(g)[slot] >= seaCap(tier, g)[slot]) return { why: `Your ${slot} is full: take a part off it first, or change the body to make room.` };
+  const tries = (END(k) ? [[0, 0] as [number, 0]] : PART[k].group === 'Mouths' ? [[1, 0] as [number, 0], ...SPOTS.head] : SPOTS[slot]).filter(([, side]) => !TOP.has(k) || side === -1);
   for (const [s, side] of tries) { const t = clone(g); if (!add(t, tier, k, 1, s, side)) continue; const q = t.parts[t.parts.length - 1]; if (q.k === k && seaSlotOf(q) === slot) return { g: t }; }
-  return { why: `No room on the ${slot}: the body is full there.` };
+  return { why: TOP.has(k) ? `${PART[k].name} stands on top of the ${slot}, and the top of your ${slot} is taken: take a part off it there first.` : `No room on the ${slot}: the body is full there.` };
 }
 /** The best place for a part: the first of its places that it fits in. */
 export function seaBest(g: Genome, tier: number, k: PartKey, add: Parameters<typeof seaPlace>[4], clone: (g: Genome) => Genome) {
@@ -87,10 +127,30 @@ export const CELL_SLOT: Record<DeepPart, CellSlot> = {
   vacuole: 'inside', gas: 'inside', symb: 'inside', heat: 'inside', pump: 'inside', dna: 'inside', copy: 'inside', colony: 'inside',
 };
 /** How many genes each place holds: one more in each for every cell of the colony past the first, up to two more. */
-export const cellCap = (cells: number): Record<CellSlot, number> => { const m = Math.min(2, Math.max(0, cells - 1)); return { front: 2 + m, rear: 1 + m, skin: 2 + m, inside: 2 + m }; };
+export const cellCap = (cells: number, form: CellForm = 'round'): Record<CellSlot, number> => { const m = Math.min(2, Math.max(0, cells - 1)), f = CELL_FORM[form].room, r = { front: 2 + m, rear: 1 + m, skin: 2 + m, inside: 2 + m }; for (const k of Object.keys(f) as CellSlot[]) r[k] = Math.max(1, r[k] + (f[k] ?? 0)); return r; };
+/**
+ * Round 157 (the stand-in: "The cell gets the same kind of change, with shape choices like rod, star, flat or long-tailed, and its slot limits
+ * follow the shape"). The shape is drawn (deepdraw.ts formK bends the membrane, and the painting with it), changes how the cell swims and is
+ * bitten (deep.ts), and changes how many genes each place holds.
+ */
+export type CellForm = 'round' | 'rod' | 'star' | 'flat' | 'tail';
+export interface FormDef { key: CellForm; name: string; does: string; science: string; room: Partial<Record<CellSlot, number>>; speed: number; turn: number; bite: number; dash: number }
+export const CELL_FORMS: FormDef[] = [
+  { key: 'round', name: 'Round', does: 'Nothing gained, nothing lost.', science: 'A sphere holds the most inside for the least skin: most free cells start round.', room: {}, speed: 1, turn: 1, bite: 1, dash: 1 },
+  { key: 'rod', name: 'Rod', does: 'Long and narrow: a tenth faster, slower to turn. One more place at the front and the rear, one less inside.', science: 'Most bacteria that swim are rods: a long body slips through water with less drag for its size.', room: { front: 1, rear: 1, inside: -1 }, speed: 1.12, turn: 0.82, bite: 1, dash: 1 },
+  { key: 'star', name: 'Star', does: 'Five stiff arms: bites do a fifth less, but slower. Two more places on the skin, one less inside.', science: 'Radiolarians and some diatoms grow into stars and spiked wheels: hard to swallow, hard to hold.', room: { skin: 2, inside: -1 }, speed: 0.88, turn: 1, bite: 0.8, dash: 1 },
+  { key: 'flat', name: 'Flat', does: 'A wide thin disc: turns tighter, but slower. One more place on the skin and inside, one less at the rear.', science: 'Flat cells spread on a surface the way an amoeba does on glass, all skin and a thin inside.', room: { skin: 1, inside: 1, rear: -1 }, speed: 0.9, turn: 1.18, bite: 1, dash: 1 },
+  { key: 'tail', name: 'Long-tailed', does: 'A drawn-out tail behind: dashes a fifth farther, turns wider. One more place at the rear.', science: 'Speculative: some sperm cells and a few protists drag a long tapering tail of the body itself behind them.', room: { rear: 1 }, speed: 1.04, turn: 0.9, bite: 1, dash: 1.2 },
+];
+export const CELL_FORM: Record<CellForm, FormDef> = Object.fromEntries(CELL_FORMS.map((f) => [f.key, f])) as Record<CellForm, FormDef>;
+/** The membrane's radius at local angle a (0 the front), as a share of round. */
+export function formK(form: CellForm | undefined, a: number): number {
+  switch (form) { case 'rod': return 1 / Math.sqrt((Math.cos(a) / 1.42) ** 2 + (Math.sin(a) / 0.76) ** 2); case 'flat': return 1 / Math.sqrt((Math.cos(a) / 0.82) ** 2 + (Math.sin(a) / 1.3) ** 2) * (1 + 0.04 * Math.cos(a * 9));
+    case 'star': return 0.8 + 0.55 * Math.max(0, Math.cos(a * 5)) ** 3; case 'tail': return 0.96 + 1.25 * Math.max(0, -Math.cos(a)) ** 10; default: return 1; }
+}
 export const cellCount = (ks: Iterable<DeepPart>) => { const n: Record<CellSlot, number> = { front: 0, rear: 0, skin: 0, inside: 0 }; for (const k of ks) n[CELL_SLOT[k]]++; return n; };
 /** Keeps the genes that fit their places, first come first kept: the slots hold for the player, the bots and the tests alike. */
-export function cellFit(ks: DeepPart[], cells: number): DeepPart[] { const cap = cellCap(cells), n = cellCount([]), out: DeepPart[] = []; for (const k of ks) { const s = CELL_SLOT[k]; if (n[s] < cap[s]) { n[s]++; out.push(k); } } return out; }
+export function cellFit(ks: DeepPart[], cells: number, form: CellForm = 'round'): DeepPart[] { const cap = cellCap(cells, form), n = cellCount([]), out: DeepPart[] = []; for (const k of ks) { const s = CELL_SLOT[k]; if (n[s] < cap[s]) { n[s]++; out.push(k); } } return out; }
 /** The cell's pairs (deep.ts CELL_KITS hold them and their rules). */
 export interface CellKit { key: string; name: string; need: DeepPart[][]; does: string }
 export function cellKits(list: CellKit[], has: Set<DeepPart>, name: (k: DeepPart) => string): Kit[] {
@@ -112,13 +172,15 @@ export const kitLine = (ks: Kit[]) => ks.length ? `<span class="sl-kline">${ks.s
 /** The pairs: lit when both halves are worn, with what the missing half is when only one is. */
 export const kitList = (ks: Kit[]) => ks.length ? `<div class="sl-kits"><h4>Pairs that work together</h4>${ks.slice(0, 5).map((k) => `<div class="sl-kit${k.on ? ' on' : ''}"><b>${k.on ? '★ ' : ''}${k.name}</b> <span>${k.on ? k.does : `Needs ${k.need.join(' + ')}. ${k.does}`}</span></div>`).join('')}</div>` : '<div class="sl-kits"><h4>Pairs that work together</h4><div class="sl-kit"><span>Some parts work better together: a lantern and an eye, hooks and a sucker.</span></div></div>';
 /** Rings on the large picture, one per place: lit where the part in hand can go, bright where the pointer is. */
-export interface Zone<K extends string> { key: K; x: number; y: number; r: number }
+export interface Zone<K extends string> { key: K; x: number; y: number; r: number; /** Round 157: where its label stands, off the body, with a leader line to the ring. */ lx?: number; ly?: number }
 export function drawZones<K extends string>(x: CanvasRenderingContext2D, defs: SlotDef<K>[], zones: Zone<K>[], lit: Set<K>, hot: K | null, n: Record<K, number>, cap: Record<K, number>, t: number) {
   x.save(); x.font = 'bold 17px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   for (const z of zones) { const d = defs.find((q) => q.key === z.key)!, on = lit.has(z.key), h = hot === z.key;
     x.globalAlpha = on ? 0.95 : 0.4; x.strokeStyle = d.col; x.lineWidth = h ? 5 : on ? 3.5 : 2; x.setLineDash(h ? [] : [9, 7]); x.lineDashOffset = on ? -t * 30 : 0; x.beginPath(); x.arc(z.x, z.y, z.r * (h ? 1.06 : 1), 0, 7); x.stroke();
     if (on) { x.fillStyle = d.col; x.globalAlpha = h ? 0.2 : 0.09; x.fill(); }
-    x.setLineDash([]); x.globalAlpha = on ? 1 : 0.7; const ly = z.y - z.r - 14, lbl = `${d.name} ${n[z.key]}/${cap[z.key]}`, w = x.measureText(lbl).width + 16; x.fillStyle = 'rgba(6,14,18,.82)'; x.beginPath(); x.roundRect(z.x - w / 2, ly - 13, w, 26, 13); x.fill(); x.fillStyle = d.col; x.fillText(lbl, z.x, ly + 1); }
+    x.setLineDash([]); x.globalAlpha = on ? 1 : 0.7; const lx = z.lx ?? z.x, ly = z.ly ?? z.y - z.r - 14, lbl = `${d.name} ${n[z.key]}/${cap[z.key]}`, w = x.measureText(lbl).width + 16;
+    if (z.lx !== undefined) { const a = Math.atan2(ly - z.y, lx - z.x); x.strokeStyle = d.col; x.lineWidth = 1.5; x.beginPath(); x.moveTo(z.x + Math.cos(a) * z.r, z.y + Math.sin(a) * z.r); x.lineTo(lx, ly); x.stroke(); }
+    x.fillStyle = 'rgba(6,14,18,.85)'; x.beginPath(); x.roundRect(lx - w / 2, ly - 13, w, 26, 13); x.fill(); x.fillStyle = d.col; x.fillText(lbl, lx, ly + 1); }
   x.restore();
 }
 export const zoneAt = <K extends string>(zones: Zone<K>[], X: number, Y: number, only?: Set<K>) => { let best: K | null = null, bd = 1e9; for (const z of zones) { if (only && !only.has(z.key)) continue; const q = Math.hypot(z.x - X, z.y - Y) / z.r; if (q < 1.15 && q < bd) { bd = q; best = z.key; } } return best; };
