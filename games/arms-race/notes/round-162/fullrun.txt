@@ -1,0 +1,9 @@
+npm test, Dec 27 2026, after the round 162 changes (the first full run failed 1 of 346: tests/outline72's stats snapshot saw the new keys coil/skirt/puff on every body; they are now set only when worn):
+# tests 346
+# suites 0
+# pass 346
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60612.244

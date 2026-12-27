@@ -43,15 +43,15 @@ test('three speculative organs, one for each body plan\'s frame, grow only on th
 test('a Cambrian family changes the numbers it says, and takes its price', () => {
   const pair = (moves: string[], ks: PartKey[]) => { const g = body(moves); for (const k of ks) assert.ok(put(g, k), k); return g; };
   // angler: seen from farther
-  const a0 = stats(pair([], ['lure']), T), a1 = stats(pair([], ['lure', 'glow']), T); assert.ok(a1.fams!.has('angler') && !a0.fams!.has('angler'));
+  const a0 = stats(pair([], ['lure']), T), a1 = stats(pair([], ['lure', 'glow']), T); assert.ok(a1.fams?.has("angler") && !a0.fams?.has("angler"));
   assert.ok(a1.hide > a0.hide * 1.2, 'the angler is seen from farther');
   // bastion: slower and turns slower
-  const b0 = stats(pair([], ['plate']), T), b1 = stats(pair([], ['plate', 'spine']), T); assert.ok(b1.fams!.has('bastion'));
+  const b0 = stats(pair([], ['plate']), T), b1 = stats(pair([], ['plate', 'spine']), T); assert.ok(b1.fams?.has('bastion'));
   assert.ok(b1.speed < b0.speed * 0.9 && b1.turn < b0.turn * 0.92, 'the bastion is heavy');
   // bellows: a longer dash, more breath
-  const j1 = stats(pair([], ['siphon', 'chamber']), T); assert.ok(j1.fams!.has('bellows') && j1.puff! > 1.3);
+  const j1 = stats(pair([], ['siphon', 'chamber']), T); assert.ok(j1.fams?.has('bellows') && j1.puff! > 1.3);
   // a frame family only on its frame
-  assert.ok(stats(pair(['tall'], ['melon', 'feeler']), T).fams!.has('sonar'));
+  assert.ok(stats(pair(['tall'], ['melon', 'feeler']), T).fams?.has('sonar'));
   assert.ok(!seaFams(['melon', 'feeler'], undefined).has('sonar') && seaFams(['melon', 'feeler'], 'fish').has('sonar'));
   // the part screen: begun families with what they lack, the body included
   const rows = famRows('sea', new Set(['coil']), undefined, (k) => k, (b) => 'body:' + b); const st = rows.find((r) => r.key === 'strangler')!;
