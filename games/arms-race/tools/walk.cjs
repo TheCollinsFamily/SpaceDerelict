@@ -159,9 +159,42 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
   await p.click('.plan[data-p=arrow]'); await p.click('#s-go'); await p.waitForFunction(() => armsrace.mode === 'play'); await p.waitForTimeout(1500); await shot('03-era');
   // Swim by hand: the mouse leads, a click dashes.
   const a = await state(); await p.mouse.move(1300, 350); await p.waitForTimeout(1500); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(1500); const z = await state(); console.log('swam', a.x, a.y, '->', z.x, z.y); if (Math.hypot(z.x - a.x, z.y - a.y) < 100) bad.push('the mouse does not steer');
-  await p.mouse.move(500, 500); await p.waitForTimeout(2500); if ((await state()).mode === 'card') await p.keyboard.press('Space'); await shot('04-garden');
-  // A first kill stops the sea and tells you what it was.
-  await p.evaluate(() => { const s = armsrace.sim, n = s.npcs.filter((n) => !s.log[n.b.id])[0]; n.x = s.me.x + 60; n.y = s.me.y; s.harm(n, 99, true, 0); }); await p.waitForFunction(() => armsrace.mode === 'card', null, { timeout: 6000 }); await p.waitForTimeout(900); await shot('04b-first-kill');
+  await p.mouse.move(500, 500); await p.waitForTimeout(2500);
+  const dismissDiscovery = async () => {
+    await p.waitForTimeout(400); // Cards ignore input for the first 350 ms.
+    await p.keyboard.press('Space');
+  };
+  if ((await state()).mode === 'card') await dismissDiscovery();
+  await shot('04-garden');
+  // Only a live, ordinary animal new to both this line and the book guarantees a discovery.
+  const prey = await p.evaluate(() => {
+    const s = armsrace.sim;
+    const n = s.npcs.find(n => n.hp > 0 && !n.apex && !n.sib && !n.g && !s.log[n.b.id] && !armsrace.book[n.b.id]);
+    if (!n || !armsrace.set.cards) throw Error('Garden needs an undiscovered animal and enabled cards');
+    n.x = s.me.x + 60; n.y = s.me.y;
+    s.harm(n, n.hp, true, 0);
+    if (!s.evs.some(e => e.k === 'log' && e.b.id === n.b.id)) throw Error('No first kill event for ' + n.b.name);
+    return n.b.name;
+  });
+  // The bite holds cards for 1.8 game seconds (at most 50 ms per frame), plus any
+  // trophy or fight. Earlier discoveries from the swim must leave the queue first.
+  const deadline = Date.now() + 30000;
+  try {
+    for (;;) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw Error('Discovery queue did not drain');
+      await p.waitForFunction(() => armsrace.mode === 'card', null, { timeout: remaining });
+      const name = await p.textContent('#c-text h2');
+      if (name === prey) break;
+      console.log('earlier discovery', name);
+      await dismissDiscovery();
+    }
+  } catch (e) {
+    const status = await p.evaluate(() => ({ mode: armsrace.mode, moment: armsrace.momentNow, terror: !!armsrace.sim.terror, time: armsrace.sim.time }));
+    throw Error('Waiting for ' + prey + ' ' + JSON.stringify(status) + ': ' + e.message);
+  }
+  console.log('Garden first kill', prey);
+  await p.waitForTimeout(900); await shot('04b-first-kill');
   // The swim can queue several discoveries. Use the card's own control to clear them before calling.
   await p.evaluate(() => document.querySelector('#c-stop').click());
   await p.keyboard.press('Space'); await p.waitForFunction(() => armsrace.mode === 'play', null, { timeout: 3000 });
