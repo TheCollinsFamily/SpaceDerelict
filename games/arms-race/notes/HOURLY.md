@@ -588,3 +588,10 @@ His alone: the Steam fee, anything published to Steam, and the name.
 - After a pick, the Cambrian raises a banner naming the change, with a gold ring; the cell's narrator says it.
 - Map: the stray triangle was the "you" marker drawn under menus (now play only). No sea name repeats in a run (`Spot.name`); two-stop columns use neighbouring lanes. The pause map's panel defaults to the nearest stop, and a tap selects one.
 - Test-only: `armsrace.strange(game, key, {parts, tier, zoom})` and `Sim.toSea(n)`. Tests: `tests/strange153.test.ts`. Proof: `notes/round-153/index.html`.
+
+## Round 154: parts you can read; Your body; the gold ring
+- Your own animal is drawn to be read (`draw.ts` `Pose.legible`): every part bigger by its own factor (`LEGIBLE`), its painting barely dyed to the body, a ring in its kind's colour (`KIND_COL`; fins and tails get none), and weapons, armour and senses drawn over the skin. Other animals are unchanged.
+- A part an event takes leaves a stump (`Genome.lost`, drawn by `drawBody`) or, on the cell, a scar where it stood (`Deep.scars`, `SCAR_AT`). Centrioles are bigger and glow.
+- "Your body" (`#bodyview`, `bodyView()` in `main.ts`): from pause (both games), the moult screen and the cell's draft and division cards. The creature large, every part numbered where it sits, in its kind's colour, with what it does; lost parts are crossed out.
+- The gold ring behind the map: effects (the pick's gold ring) froze mid-animation under any menu, because time stops there. No effects are drawn under menus now.
+- Test-only: `armsrace.strange(..., {hold, calm})`, `strangeOpen()`, `meAt()`, `bodyView()`; `Sim.toSea` settles the size at once. Tests: `tests/legible154.test.ts`. Proof against the round 153 build: `notes/round-154/index.html`.

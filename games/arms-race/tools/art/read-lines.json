@@ -109,6 +109,11 @@
   "from": "pattern",
   "spoken": "Cells together become more of the body, with more room for parts."
  },
+ "* cells together": {
+  "say": "* cells together",
+  "from": "pattern",
+  "spoken": "Cells, living together."
+ },
  "* costs * dna": {
   "say": "* costs * DNA.",
   "from": "pattern",
@@ -2549,6 +2554,11 @@
   "from": "src",
   "spoken": "Each half is a new cell."
  },
+ "each is ringed in its kind's colour, in play too": {
+  "say": "Each is ringed in its kind's colour, in play too.",
+  "from": "src",
+  "spoken": "Each is ringed in its kind's colour, in play too."
+ },
  "each meal counts more": {
   "say": "Each meal counts more",
   "from": "src",
@@ -4779,6 +4789,11 @@
   "from": "src",
   "spoken": "More genes kept ready means room for more parts."
  },
+ "more health, and room for more parts: each cell carries two": {
+  "say": "More health, and room for more parts: each cell carries two.",
+  "from": "src",
+  "spoken": "More health, and room for more parts: each cell carries two."
+ },
  "more hunters about, and their bites hurt half again as much": {
   "say": "More hunters about, and their bites hurt half again as much.",
   "from": "src",
@@ -5288,6 +5303,11 @@
   "say": "Nucleus",
   "from": "src",
   "spoken": "Nucleus"
+ },
+ "numbers round the edge show where each part stands": {
+  "say": "Numbers round the edge show where each part stands.",
+  "from": "src",
+  "spoken": "Numbers round the edge show where each part stands."
  },
  "olenoides": {
   "say": "Olenoides.",
@@ -6644,6 +6664,16 @@
   "from": "src",
   "spoken": "Take something off first."
  },
+ "taken by an event: a scar where it stood, and it is not offered again this run": {
+  "say": "Taken by an event: a scar where it stood, and it is not offered again this run.",
+  "from": "src",
+  "spoken": "Taken by an event: a scar where it stood, and it is not offered again this run."
+ },
+ "taken by an event: a stump where it stood": {
+  "say": "Taken by an event: a stump where it stood.",
+  "from": "src",
+  "spoken": "Taken by an event: a stump where it stood."
+ },
  "takes off your *": {
   "say": "Takes off your *",
   "from": "pattern",
@@ -7863,6 +7893,11 @@
   "say": "this one",
   "from": "src",
   "spoken": "this one"
+ },
+ "this sea": {
+  "say": "this sea",
+  "from": "src",
+  "spoken": "this sea"
  },
  "thousands more: you mend faster": {
   "say": "Thousands more: you mend faster.",
@@ -9719,6 +9754,11 @@
   "from": "src",
   "spoken": "You turn faster."
  },
+ "your animal in *: * kinds of part": {
+  "say": "Your animal in *: * kinds of part.",
+  "from": "pattern",
+  "spoken": ""
+ },
  "your babies are born different": {
   "say": "Your babies are born different",
   "from": "src",
@@ -9749,6 +9789,11 @@
   "from": "src",
   "spoken": "Your body has become"
  },
+ "your body": {
+  "say": "Your body",
+  "from": "src",
+  "spoken": "Your body"
+ },
  "your cell's road into the cambrian": {
   "say": "Your cell's road into the Cambrian",
   "from": "src",
@@ -9758,6 +9803,11 @@
   "say": "Your cell’s way from the mat to where its kind gather.",
   "from": "src",
   "spoken": "Your cell’s way from the mat to where its kind gather."
+ },
+ "your cell: * part* worn, room for *": {
+  "say": "Your cell: * part* worn, room for *.",
+  "from": "pattern",
+  "spoken": ""
  },
  "your cells burn food in a wheel of reactions, the citric acid cycle": {
   "say": "Your cells burn food in a wheel of reactions, the citric acid cycle.",

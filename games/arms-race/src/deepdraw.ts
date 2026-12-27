@@ -69,6 +69,8 @@ export const SPLIT = 2.2;
 /** Round 40: points round the soft membrane, and small helpers for it. */
 const NS = 40, sm = (x: number) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }, gs = (x: number, w: number) => Math.exp(-(x * x) / (2 * w * w)), cl = (v: number, a: number, b: number) => v < a ? a : v > b ? b : v;
 const adiff = (a: number, b: number) => { let d = a - b; while (d > PI) d -= TAU; while (d < -PI) d += TAU; return d; };
+/** Round 154: where on the cell a lost part stood, as an angle from the front (where a scar is drawn). */
+export const SCAR_AT: Partial<Record<DeepPart, number>> = { whip: Math.PI, cilia: Math.PI * 0.75, eyespot: -0.45, taste: 0.45, darts: 0.9, tricho: -0.9, pseudo: 1.3, mouth: 0, rays: 2.2, veil: 0.2, shell: -2.2, symb: 2.6, glow: -1.6, gas: 1.8, heat: -2.6, pili: -1.2, toxin: 1.1, vacuole: -2, sense: 0.6, pump: 2.9, motor: 3.1 };
 export class DeepView {
   /** Round 40 (Collins: "the whole stage needs better graphics and liquid / blob effects"): your membrane is a soft body, NS points round
    *  you on springs; s is the squash along the swim, la the last heading, (sx, sy) how far the inside has sloshed. */
@@ -1128,6 +1130,12 @@ export class DeepView {
     if (this.low > 0) { const ph = this.low % 1.05, bt = gs(ph - 0.08, 0.05) + 0.7 * gs(ph - 0.3, 0.06); c.fillStyle = `rgba(255,70,70,${0.08 + 0.2 * bt})`; this.memb(r, t, wob, 1); c.fill(); c.strokeStyle = `rgba(255,120,110,${0.25 + 0.5 * bt})`; c.lineWidth = this.lk * 2; this.memb(r, t, wob, 1); c.stroke(); }
     this.lobes = false;
     c.restore();
+    /* round 154 (the stand-in: "Losing a part should leave a visible scar or stump"): where an event took a part, a dark knot in the membrane with a
+     * pale rim and a torn stub, at the place the part stood (a whip at the back, an eyespot at the front) */
+    if (d.scars.length && !this.still) { const R = this.rcap > 0 ? this.rcap : me.r; c.save(); c.translate(me.x, me.y); c.rotate(me.a); for (const k of d.scars.slice(-4)) { const a = SCAR_AT[k] ?? ((k.charCodeAt(0) * 37) % 628) / 100, x = cos(a) * R * 0.97, y = sin(a) * R * 0.97;
+      c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(90,20,24,.92)'; c.strokeStyle = 'rgba(255,190,180,.95)'; c.lineWidth = R * 0.05; c.beginPath(); c.ellipse(0, 0, R * 0.1, R * 0.16, 0, 0, TAU); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(120,40,40,.95)'; c.lineWidth = R * 0.07; c.lineCap = 'round'; c.beginPath(); c.moveTo(R * 0.04, 0); c.lineTo(R * 0.3, R * 0.04); c.stroke(); c.lineWidth = R * 0.03; c.strokeStyle = 'rgba(255,200,190,.8)'; c.beginPath(); for (const j of [-1, 0, 1]) { c.moveTo(-R * 0.08, j * R * 0.07); c.lineTo(R * 0.08, j * R * 0.07 + R * 0.02); } c.stroke(); c.restore(); }
+      c.restore(); }
   }
   /** Round 41 (Collins: the shell was "a separate circle off-centre from the body ... a misplaced sticker"): a foram's chambered test built ON
    *  your membrane. Its chambers follow your soft outline round your back and sides, shingled one over the next, open at the front where you
@@ -1567,7 +1575,7 @@ export class DeepView {
     /* peroxisomes: round, pale yellow-green, a dark square crystal in each */ const px = L('perox'); if (px) { const at = [[-0.66, -0.05], [0.66, 0.02], [-0.18, -0.74]]; for (let i = 0; i < px; i++) { const [x, y] = at[i]; c.fillStyle = 'rgba(216,240,122,.6)'; c.strokeStyle = 'rgba(236,255,170,.9)'; c.lineWidth = lw * 1.1; c.beginPath(); c.arc(x * r, y * r, r * 0.06, 0, TAU); c.fill(); c.stroke(); c.fillStyle = 'rgba(70,90,20,.85)'; c.save(); c.translate(x * r, y * r); c.rotate(0.6); c.fillRect(-r * 0.022, -r * 0.022, r * 0.044, r * 0.044); c.restore(); } this.spot('perox', at[0][0] * r, at[0][1] * r, r * 0.08); }
     /* centrioles: two little barrels at right angles beside the nucleus; at 2, basal bodies all along the skin (where cilia stand); at 3, a star of microtubules through the cell */ const ce = L('centri'); if (ce) { const cx = nX + r * 0.02, cy = nY - r * 0.5; if (ce > 2) { c.strokeStyle = 'rgba(143,227,255,.28)'; c.lineWidth = lw * 0.9; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; c.moveTo(cx, cy); c.lineTo(cx + cos(a) * r * 0.75, cy + sin(a) * r * 0.75); } c.stroke(); }
       if (ce > 1) { c.fillStyle = 'rgba(143,227,255,.85)'; for (let i = 0; i < 44; i++) { const a = i / 44 * TAU, q = this.rad(a, r, t, 0.02) * 0.9; c.fillRect(cos(a) * q - r * 0.01, sin(a) * q - r * 0.01, r * 0.02, r * 0.02); } }
-      c.save(); c.translate(cx, cy); c.fillStyle = 'rgba(143,227,255,.9)'; c.strokeStyle = 'rgba(220,250,255,.95)'; c.lineWidth = lw; c.beginPath(); c.roundRect(-r * 0.06, -r * 0.02, r * 0.09, r * 0.04, r * 0.01); c.fill(); c.stroke(); c.beginPath(); c.roundRect(-r * 0.02, -r * 0.06, r * 0.04, r * 0.09, r * 0.01); c.fill(); c.stroke(); this.spot('centri', 0, 0, r * 0.08); c.restore(); }
+      c.save(); c.translate(cx, cy); /* round 154 (the stand-in: parts "easy to read" at play zoom): the pair twice the size, with a dark edge and a glow, so they read across the screen */ c.scale(2.1, 2.1); c.shadowColor = 'rgba(143,227,255,.9)'; c.shadowBlur = 8; c.fillStyle = 'rgba(190,245,255,1)'; c.strokeStyle = 'rgba(20,80,110,.9)'; c.lineWidth = lw * 0.3; c.beginPath(); c.roundRect(-r * 0.06, -r * 0.02, r * 0.09, r * 0.04, r * 0.01); c.fill(); c.stroke(); c.beginPath(); c.roundRect(-r * 0.02, -r * 0.06, r * 0.04, r * 0.09, r * 0.01); c.fill(); c.stroke(); this.spot('centri', 0, 0, r * 0.08); c.restore(); }
   }
   /** Round 58: the nucleus at its level: pores round its edge at 2, a bigger nucleolus at 3; and its place, to point at. */
   nucLv(d: Deep, r: number, nX: number, nY: number) { if (d.stage !== 1) return; const c = this.c, L = d.olv('nucleus'), R = r * 0.35; c.save(); c.translate(nX, nY);

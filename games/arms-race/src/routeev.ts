@@ -36,7 +36,7 @@ const wornGene = (d: Deep): DeepPart | null => { const q = [...d.has].filter((k)
 /** Put a gene on the cell now (and keep it, so it can be fitted again): of an either/or pair, it takes the other's place. */
 export function wearGene(d: Deep, k: DeepPart) { for (const g of EITHER) if (g.includes(k)) for (const o of g) if (o !== k) d.has.delete(o); d.unlock(k, 1); d.has.add(k); d.lvs[k] = Math.max(d.lvs[k] ?? 0, d.ulv[k] ?? 1); }
 /** Take a gene off the cell, for good: it is not offered again this run. */
-export function loseGene(d: Deep, k: DeepPart) { d.has.delete(k); delete d.ulv[k]; delete d.lvs[k]; d.fresh = d.fresh.filter((x) => x !== k); }
+export function loseGene(d: Deep, k: DeepPart) { if (d.has.has(k)) d.scars.push(k); d.has.delete(k); delete d.ulv[k]; delete d.lvs[k]; d.fresh = d.fresh.filter((x) => x !== k); }
 const lifeDown = (d: Deep) => { d.lifeK -= 1; d.me.max = Math.max(2, d.me.max - 1); d.me.hp = Math.min(d.me.hp, d.me.max); };
 const cellCost = (d: Deep, k: DeepPart | null, what: string) => k ? `Your ${lower(gName(k))} ${what}, for good.` : 'One less health, for the rest of the run.';
 const cellPay = (d: Deep, k: DeepPart | null) => { if (k) loseGene(d, k); else lifeDown(d); };
@@ -112,7 +112,7 @@ const worn = (s: Sim) => live(s.me.g).filter((p) => !p.loan).map((p) => p.k);
 export function graft(s: Sim, k: PartKey): boolean { const g = shedFit(clearFor(body(s), k), s.tier, k); if (!g) return false; s.parts.add(k); s.me.g = g; restat(s); return true; }
 const canGraft = (s: Sim, k: PartKey) => !!shedFit(clearFor(body(s), k), s.tier, k);
 /** Take a part off the animal now. */
-export function cut(s: Sim, k: PartKey): boolean { const g = body(s), i = g.parts.findIndex((p) => p.k === k && !p.loan); if (i < 0) return false; g.parts.splice(i, 1); s.me.g = g; restat(s); return true; }
+export function cut(s: Sim, k: PartKey): boolean { const g = body(s), i = g.parts.findIndex((p) => p.k === k && !p.loan); if (i < 0) return false; const [q] = g.parts.splice(i, 1); (g.lost ??= []).push({ k, s: q.s, side: q.side }); s.me.g = g; restat(s); return true; }
 /** The first of these parts that fits, or null. */
 const firstFit = (s: Sim, ks: PartKey[]) => ks.find((k) => !worn(s).includes(k) && canGraft(s, k)) ?? null;
 /** A part the animal wears, of these groups (in order), for an event to take; never its only mouth. */

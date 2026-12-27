@@ -309,6 +309,7 @@ export class Deep {
   /** Round 138: the road aimed for at the start of a cell run (cellrun AIMS), or none. */ aim: RoadKey | null = null;
   /** Round 138: what last hurt you, and each burst with its time and cause (for the cell run's record and its playtests). */ hitBy = 'other'; bursts: { t: number; by: string }[] = [];
   /** Round 138: this run's wild organelle (src/wild.ts): offered at the first division, one per run. */ wild: WildState = newWild();
+  /** Round 154: the parts events took, for good (each leaves a scar where it stood: DeepView). */ scars: DeepPart[] = [];
   stage: Stage = 0; div = 0; has = new Set<DeepPart>(); guests: Guest[] = []; things: Thing[] = []; vents: Vent[] = []; evs: DeepEv[] = []; time = 0; dna = 0; deaths = 0; /** Round 44 (Collins: "give the 4-year-olds a quieter first minute"): while the stage clock is under this, no big hunter or big amoeba comes for you (they swim and feed). Set by the kids' tablet entry (src/kids.ts) for a child under six; 0 for everyone else. */ calm = 0;
   /** Round 45: how far the screen reaches from your cell, each way (world units). The drawing sets it every frame; without one it is the
    *  tablet's (a Tab A7 Lite at the stage's start). A big hunter or amoeba may only hurt you once it has been on it for SEEN s (Thing.vis). */

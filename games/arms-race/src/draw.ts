@@ -111,7 +111,7 @@ function skinPic(g: Genome): HTMLCanvasElement | null { const n = 'b_' + (SKIN[g
 // ── Your body ────────────────────────────────────────────────────────────────
 interface Pt { x: number; y: number; a: number }
 const M = 46;
-export interface Pose { scars?: Body['scars']; time?: number; spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; gulps?: { k: number; big: number }[]; amp?: number; dash?: number; hot?: number; charge?: number; /** How lately each weapon went off: 1 just now, 0 long ago. */ kick?: Partial<Record<PartKey, number>>; /** What it feels, and how many wounds it carries: src/life.ts. */ life?: Life; hurts?: number;
+export interface Pose { /** Round 154: drawn to be read (your own animal, the body screen): parts bigger, in their own colours, ringed in their kind's colour, weapons and senses over the skin. */ legible?: boolean; scars?: Body['scars']; time?: number; spine: V[]; len: number; roll: number; phase: number; bite: number; g: Genome; gulps?: { k: number; big: number }[]; amp?: number; dash?: number; hot?: number; charge?: number; /** How lately each weapon went off: 1 just now, 0 long ago. */ kick?: Partial<Record<PartKey, number>>; /** What it feels, and how many wounds it carries: src/life.ts. */ life?: Life; hurts?: number;
   /** Mutations that show. */
   look?: ReadonlySet<string> }
 export const straight = (g: Genome, x: number, y: number, len: number, phase = 0): Pose => ({ g, len: len * g.len, roll: 1, phase, bite: 0, spine: row(x, y, len * g.len, NODES) });
@@ -191,6 +191,11 @@ function shellOn(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: numbe
 const aimed = (q: Placed): Placed => { if (!q.side) return q; const fl = q.side > 0 && (NATIVE.has(q.k) || (PART[q.k].group === 'Mouths' && q.k !== 'gnath' && q.k !== 'rasp' && q.s <= 0.8)), r = (q.rot || 0) + (GUNS[q.k]?.way === 'front' ? PI / 2 : 0); return fl || r !== q.rot ? { ...q, rot: fl ? -r : r } : q; };
 /** Dec 25 2026: organs that lie inside the body, drawn as if seen through its wall. */
 const INSIDE = new Set<PartKey>(['gut', 'heart', 'muscle', 'adrenal']);
+/** Round 154 (the stand-in: "each graftable part needs its own clear shape, size and colour at normal play zoom"; Spore's parts read from across
+ *  the screen): how much bigger each part is drawn on a body drawn to be read, and the colour of the ring round each kind. */
+export const LEGIBLE: Partial<Record<PartKey, number>> = { spot: 4, eye: 2.3, lens: 2.1, lenses: 1.9, hooks: 2.1, leech: 4, guard: 4.4, venom: 2.8, plate: 1.9, helmet: 1.5, glow: 2.9, rasp: 2.3, spine: 2, quills: 1.9, feeler: 1.5, hairs: 2.2, nose: 2.6, lateral: 1.5, pore: 2.6, cone: 1.8, comb: 1.6, dart: 2.2, mine: 2.2, slime: 2, pigment: 1.8, ink: 2, mandible: 1.7, grasp: 1.5, probo: 1.5, ram: 1.7, club: 1.6, lash: 1.6, smash: 1.6, popper: 1.6, blade: 1.7, spray: 2.2, boom: 1.8, arc: 1.8, shock: 2, valve: 1.5, enroll: 1.4, stalk: 1.6, pincer: 1.5, shears: 1.7, tentacle: 1.3, maw: 1.4, gnath: 1.6, sieve: 1.3, web: 1.8, greatarm: 1.2 };
+export const KIND_COL: Record<string, string> = { Mouths: '#ff9a3c', Weapons: '#ff4d4d', Senses: '#ffe45c', Movement: '#56c8ff', Defense: '#9dff6a', Organs: '#ff86dc' };
+const OVER_SKIN = new Set(['Weapons', 'Defense', 'Senses']);
 const FRONT = new Set<PartKey>(['eye', 'lens', 'spot', 'plate', 'hooks', 'mandible', 'grasp', 'cone', 'probo', 'pore', 'rasp', 'comb', 'slime', 'venom', 'shock', 'pigment', 'gut', 'heart', 'tentacle', 'shears', 'pincer', 'lateral', 'glow', 'enroll', 'helmet', 'ink', 'valve', 'nose', 'muscle', 'adrenal', 'leech', 'quills', 'boom']);
 /** How much a mouthful on its way down swells the body at s (0 tail, 1 snout). */
 export const swell = (gulps: Pose['gulps'], s: number) => { let k = 1; if (gulps) for (const q of gulps) { const u = (s - (0.9 - 0.55 * q.k)) / 0.075; k += q.big * Math.exp(-u * u) * min(1, (1 - q.k) * 3); } return min(k, 1.42); };
@@ -204,7 +209,7 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   const put = (q: Placed, i: number) => {
     const a = on(L, q.s), e = edge(g, q.s, q.side) * W * wide;
     c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, e * q.side * (PART[q.k].group === 'Organs' && q.k !== 'gill' ? 0.3 : 0.9));
-    if (i === hover) { c.shadowColor = '#ffe9a8'; c.shadowBlur = 18; }
+    if (i === hover) { c.shadowColor = '#ffe9a8'; c.shadowBlur = 18; } else if (p.legible && !INSIDE.has(q.k) && PART[q.k].group !== 'Movement' /* fins and tails are big already; ringed, the whole body glowed */) { c.shadowColor = KIND_COL[PART[q.k].group] ?? '#fff'; c.shadowBlur = 9; /* round 154: a ring of its kind's colour round each part, so it reads against the body */ }
     if (PART[q.k].group === 'Mouths') { if (has('jaw')) c.scale(1.5, 1.5); if (has('reach')) c.scale(1.4, 1.05); }
     // Where it meets the skin it presses a soft shadow into it.
     if (q.side && FRONT.has(q.k) && PART[q.k].group !== 'Organs') { const u = W / g.len * SCALE[q.size] * 0.075, al = c.globalAlpha; c.globalAlpha = al * 0.5; c.drawImage(puff('#1a0a08'), -u, -u * 0.55 - q.side * u * 0.28, u * 2, u * 1.1); c.globalAlpha = al; }
@@ -215,7 +220,8 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
     drawPart(c, aimed(q), W / g.len, dye, p, a.a, roll, CURVED.has(q.k) ? rimOf(g, q, W, wide) : undefined); c.restore();
   };
   const img = skinPic(g), HH = r.h / r.w * W / g.len; if (g.sides) along(c, g, L, W, wide, roll, p.phase, true, img, HH);
-  g.parts.forEach((q, i) => { if (!FRONT.has(q.k)) put(q, i); });
+  const over = (q: Placed) => FRONT.has(q.k) || (!!p.legible && OVER_SKIN.has(PART[q.k].group)) /* round 154: on your own animal, weapons, armour and senses sit over the skin, not behind it */;
+  g.parts.forEach((q, i) => { if (!over(q)) put(q, i); });
   if (img) {
     const H = r.h / r.w * W / g.len, o: Cut = { sx: 0, sy: 0, sw: img.width, sh: img.height, x0: 0, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / (g.shape ? 1.3 : 2.5)), 40, 480), tall: (s) => (g.shell === 'cone' && s < 0.62 ? 0.72 : 1) * girthAt(g, s) * joinAt(s) * bodyAt(g, s) * wide * swell(p.gulps, s) * (1 - 0.1 * (p.life?.dash ?? 0)) * (g.cover === 'goo' ? 1 + 0.05 * sin(p.phase * 1.4 - s * 9) : 1), sides: drawnSides(g) }; if (has('ghost')) { c.save(); c.globalAlpha *= 0.34; } lay(c, img, L, o); if (has('ghost')) c.restore(); if (g.sides) along(c, g, L, W, wide, roll, p.phase, false, img, HH); marks(c, g, L, W, wide, roll, has, p.phase); darkBack(c, g, L, W * wide, roll); if (p.hurts) sores(c, g, L, W * wide, roll, p.hurts);
     if (p.hot) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= 0.6; lay(c, img, L, o); c.restore(); }
@@ -225,7 +231,16 @@ export function drawBody(c: C2, p: Pose, _tier: number, hover = -1) {
   scars(c, L, p.scars, p.time ?? 0, W, roll, q => edge(g, q.s, q.side) * W * wide);
   // Out of the mouth of a straight shell comes the front of the body.
   if (g.shell === 'cone' && img) { const H = r.h / r.w * W / g.len, f = 0.6; lay(c, img, L, { sx: img.width * f, sy: 0, sw: img.width * (1 - f), sh: img.height, x0: f, x1: 1, y0: -H / 2, h: H, roll: p.roll, n: clamp(Math.round(W / 3), 20, 200), tall: (s) => girthAt(g, s) * wide * swell(p.gulps, s) * joinAt(s) * bodyAt(g, s), sides: drawnSides(g) }); }
-  g.parts.forEach((q, i) => { if (FRONT.has(q.k)) put(q, i); });
+  g.parts.forEach((q, i) => { if (over(q)) put(q, i); });
+  /* round 154 (the stand-in: "Losing a part should leave a visible scar or stump"): where an event took a part, a torn stump on the skin */
+  for (const q of (g.lost ?? []).slice(-4)) { const a = on(L, q.s), e = edge(g, q.s, q.side || 1) * W * wide * (q.side ? q.side : 0), u = W / g.len * 0.045; c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, e * 0.9);
+    c.fillStyle = '#5a1418'; c.strokeStyle = '#ffc4b8'; c.lineWidth = u * 0.22; c.beginPath(); c.ellipse(0, 0, u * 1.1, u * 0.75, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#8c2a26'; c.beginPath(); c.ellipse(0, -u * 0.15 * (q.side || 1), u * 0.55, u * 0.35, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,214,200,.85)'; c.lineWidth = u * 0.14; c.beginPath(); for (const j of [-1, 0, 1]) { c.moveTo(j * u * 0.55, -u * 0.95); c.lineTo(j * u * 0.55 + u * 0.12, u * 0.95); } c.stroke(); c.restore(); }
+}
+/** Round 154: where each part of a posed body sits (as drawBody puts it), for the body screen's labels. */
+export function partSpots(p: Pose): { q: Placed; x: number; y: number }[] {
+  const g = p.g, L = line(p.spine, p.len, p.phase, p.amp ?? 0), W = p.len, roll = p.roll;
+  return g.parts.map((q) => { const a = on(L, q.s), t = edge(g, q.s, q.side) * W * q.side * (PART[q.k].group === 'Organs' && q.k !== 'gill' ? 0.3 : 0.9); return { q, x: a.x - sin(a.a) * roll * t, y: a.y + cos(a.a) * roll * t }; });
 }
 /** How many tints a body takes: the body it began with and each segment bought. */
 export const segTints = (g: Genome) => 1 + (g.segs ?? 0);
@@ -349,13 +364,13 @@ function formMarks(c: C2, m: Mark, x: number, y: number, w: number, h: number, p
   if (m.bands) { c.strokeStyle = m.bands; c.lineWidth = max(1, L * 0.022); for (let i = 1; i < 6; i++) { const [a0, b0] = at(i / 6, 0.3), [a1, b1] = at(i / 6, 0.75); c.beginPath(); c.moveTo(a0, b0); c.lineTo(a1, b1); c.stroke(); } }
   c.restore();
 }
-export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: number; bite: number; dash?: number; charge?: number; life?: Life; kick?: Partial<Record<PartKey, number>> }, along = 0, roll = 1, rim?: Rim) {
-  const u = W * SCALE[q.size], ph = p.phase, mouth = PART[q.k].group === 'Mouths', L = p.life, snap = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, /** Before the bite it opens: jaws the other way, tubes outward. */ bite = snap > 0.05 || !L ? snap : L.gape * (['cone', 'probo', 'tentacle'].includes(q.k) ? 0.7 : -0.9), open = L && snap <= 0.05 ? L.gape : 0, fear = L?.fear ?? 1, eye = L ? lean(L.look, along, roll, q.side) : 0;
+export function drawPart(c: C2, q: Placed, W: number, dye: Dye, p: { phase: number; bite: number; dash?: number; charge?: number; life?: Life; kick?: Partial<Record<PartKey, number>>; legible?: boolean }, along = 0, roll = 1, rim?: Rim) {
+  const u = W * SCALE[q.size] * (p.legible ? LEGIBLE[q.k] ?? 1 : 1), ph = p.phase, mouth = PART[q.k].group === 'Mouths', L = p.life, snap = p.bite > 0 ? sin(min(1, p.bite / 0.22) * PI) : 0, /** Before the bite it opens: jaws the other way, tubes outward. */ bite = snap > 0.05 || !L ? snap : L.gape * (['cone', 'probo', 'tentacle'].includes(q.k) ? 0.7 : -0.9), open = L && snap <= 0.05 ? L.gape : 0, fear = L?.fear ?? 1, eye = L ? lean(L.look, along, roll, q.side) : 0;
   const tint = dye.base, F = q.f ?? 0, own = `p_${q.k}_${F}`, form = F > 0 && PART_RATIO[own.slice(2)] && pic(own) ? own : '', /** Dec 25 2026: a form with no painting of its own: the plain one, tinted and marked (forms.ts Mark) */ mk = F > 0 && !form ? FORMS[q.k]?.[F - 1]?.mark : undefined;
   /** Draws a picture of the part; a form's own picture takes the place of the plain one, with the same area and the same root. */
   const im = (n: string, x: number, y: number, w: number, h: number, t = 0.55, col?: string) => {
     let rx = -x / w, ry = -y / h; if (form) { const R = PART_RATIO[form.slice(2)], k = clamp(Math.sqrt(h / w / R), 0.6, 1.75) * (GROW[form] ?? 1), nw = w * k, nh = nw * R; if (ROOT[form]) [rx, ry] = ROOT[form]; x = -rx * nw; y = -ry * nh; w = nw; h = nh; n = form; if (!t) t = 0.35; }
-    const tc = col ?? mk?.tint, i = t || tc ? dyed(n, tc ? { base: tc, trim: tc } : dye, t || 0.55, rx, ry) : pic(n); if (i) bend(i, x, y, w, h); if (mk) formMarks(c, mk, x, y, w, h, ph);
+    if (p.legible && !col) t = (t || 0.55) * 0.35 /* round 154: its own colours, not the body's */; const tc = col ?? mk?.tint, i = t || tc ? dyed(n, tc ? { base: tc, trim: tc } : dye, t || 0.55, rx, ry) : pic(n); if (i) bend(i, x, y, w, h); if (mk) formMarks(c, mk, x, y, w, h, ph);
   };
   /** A picture laid on the curve of the skin, strip by strip; a plain picture where there is no skin under it. */
   const bend = (i: HTMLCanvasElement | HTMLImageElement, x: number, y: number, w: number, h: number, wave?: (k: number) => number) => {
@@ -833,7 +848,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     let life = this.lives.get(b); if (this.sea && !b.g.first) { const f = feel(this.sea, b); life = life ? ease(life, f, this.dt) : f; this.lives.set(b, life); }
     // Mates that never left: each a small body grown into your flank.
     const own = this.sea?.me === b, mates = own ? this.sea!.run?.n.fused ?? 0 : 0; if (mates && !b.g.first) for (let i = 0; i < mates; i++) { const p = b.spine[5 + i], q = b.spine[6 + i], a = atan2(p.y - q.y, p.x - q.x), side = i % 2 ? -1 : 1, d = b.len * 0.1; this.c.save(); this.c.translate(p.x - sin(a) * d * side, p.y + cos(a) * d * side); this.c.rotate(a + side * 0.6 + 0.1 * sin(this.now * 1.4 + i)); drawBody(this.c, { ...straight({ ...b.g, parts: b.g.parts.filter((x) => PART[x.k].group === 'Mouths' || x.k === 'eye' || x.k === 'spot').slice(0, 2) }, 0, 0, b.len * 0.36, this.now * 4), roll: b.roll }, tier); this.c.restore(); }
-    drawBody(this.c, { look, kick: own ? this.kick : undefined, life, scars: b.scars, time: this.sea?.time, hurts: wounds(b), gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier);
+    drawBody(this.c, { legible: own, look, kick: own ? this.kick : undefined, life, scars: b.scars, time: this.sea?.time, hurts: wounds(b), gulps: b.gulps, spine: b.spine, len: b.len, roll: b.roll, phase: b.phase, bite: b.bite, g: b.g, dash: b.dashT, hot: b.hurt > 0.6 && b.hurt < 0.76 ? 0.9 : 0, charge: b.charge, amp: 0.028 + min(0.05, hypot(b.vx, b.vy) / 5200) }, tier);
     /* Dec 25 2026 (Collins: a grabbing claw that pulls you along): what a gripping limb holds is tied to its tip by a taut, bloodied strand */ const L = own ? b.latch : undefined; if (L && this.sea) { const F = this.sea.face(b, L.p), n = L.n.spine[L.j] ?? L.n, c = this.c, mx = (F.x + n.x) / 2, my = (F.y + n.y) / 2 + 3; c.save(); c.lineCap = 'round'; for (const [col, w] of [['rgba(20,6,6,.7)', 4.5], [L.n.b.blood, 2.2]] as [string, number][]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(F.x, F.y); c.quadraticCurveTo(mx, my, n.x, n.y); c.stroke(); } /* Dec 25 2026 (the hold could not be seen: the claw sits on the wound): a clamp drawn round the held spot, two dark jaws closing on a ring of the held one's blood, dark-rimmed so pale blood shows, and a flash as it bites in */ const ang = F.dir, R = 9 + 3 * L.p.size, sq = 1 - 0.12 * sin(this.now * 14); c.lineWidth = 5; c.strokeStyle = 'rgba(16,4,4,.85)'; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.stroke(); c.lineWidth = 2.4; c.strokeStyle = L.n.b.blood; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.stroke();
       c.lineWidth = 4.5; c.strokeStyle = '#f2e6c8'; for (const k of [-1, 1]) { c.beginPath(); c.arc(n.x, n.y, R + 5, ang + PI + k * 0.35 * sq, ang + PI + k * 1.25 * sq, k < 0); c.stroke(); } if (L.age < 0.3) { const k = L.age / 0.3; c.globalAlpha = 1 - k; c.lineWidth = 3; c.strokeStyle = '#fff6d8'; c.beginPath(); c.arc(n.x, n.y, R + 6 + 22 * k, 0, 7); c.stroke(); c.globalAlpha = 1; } c.restore(); }
   }
@@ -855,6 +870,8 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     if (which !== 'under') { if (bx) for (const f of this.fx) if (f.kind === 'text' && f.x > bx.l && f.x < bx.r && f.y > bx.t - (f.pic ? 60 : 12) && f.y < bx.b) f.y = bx.t - (f.pic ? 60 : 12); /* round 127: a word with a picture rides a pill higher */ this.apart(); /* round 128: then words that touch are pushed apart */ }
     const c = this.c; for (const f of this.fx) {
       if (which !== 'all' && (f.kind === 'text') !== (which === 'over')) continue;
+      /* round 154 (the stand-in: "the faint gold ring is still behind the middle of the map"): under a menu time stands still (dt 0), so a ring or a flash caught
+       * half grown stayed on screen for as long as the menu was open, round your animal. Under a menu, no effects. */ if (!this.words) continue;
       f.t += dt; const k = f.t / f.max; if (k >= 1 || k < 0) continue;
       if (f.kind === 'wave') { const r = 46 + f.r * (1 - (1 - k) ** 1.6); c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = f.color; for (const [w, a] of [[12, 0.16], [3.5, 0.75]] as const) { c.globalAlpha = a * (1 - k) * min(1, k * 6); c.lineWidth = w * (1 - k * 0.5); c.beginPath(); c.arc(f.x, f.y, r, f.a! - f.wide!, f.a! + f.wide!); c.stroke(); } c.restore(); continue; } f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.25, dt); if (f.kind !== 'bubble' && f.kind !== 'text') f.vy *= Math.pow(0.25, dt); if (f.x < L || f.x > R || f.y < U || f.y > D) continue;
       if (f.kind === 'blood') { c.globalAlpha = (f.color === '#cfd8c8' ? 0.26 : 0.42) * (1 - k) * min(1, 0.35 + k * 4); const r = f.r * (1 + k * 3.4) * 0.9; c.save(); c.translate(f.x, f.y); c.rotate(f.r * 5 + k); c.scale(1.35, 0.8); /* Dec 25 2026 (a held worm's pale blood vanished into the water): pale blood gets a dark rim under it, so it shows on any ground */ if (pale(f.color)) { const a = c.globalAlpha; c.globalAlpha = min(1, a * 1.6); c.drawImage(puff('#2a0c08'), -r * 1.5, -r * 1.5, r * 3, r * 3); c.globalAlpha = min(1, a * 1.5); } c.drawImage(puff(f.color), -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); c.restore(); }
