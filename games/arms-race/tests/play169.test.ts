@@ -67,5 +67,5 @@ test('quiet water in a sea is filled: the sea\'s twist, then a line for the mome
   const { READ_BANK } = await import('../src/readvoice'); const { clipFor, sentences } = await import('../src/readkey'); const { SITES } = await import('../src/data');
   const bank = { exact: new Set(READ_BANK.exact), silent: new Set(READ_BANK.silent), patterns: READ_BANK.patterns.map(([k, h]) => [new RegExp(k), h] as [RegExp, string]) };
   const lines = [...new Set(SITES.flat().map((T) => T.twist).filter(Boolean))], asides = [...m.matchAll(/line: '((?:[^'\\]|\\.)+)' \}/g)].map((x) => x[1].replace(/\\'/g, "'"));
-  assert.equal(asides.length, 4); const missing = [...lines, ...asides].flatMap((t) => sentences(t)).filter((x) => !clipFor(bank as never, x)); assert.deepEqual(missing, []);
+  assert.equal(asides.length, 8); const missing = [...lines, ...asides].flatMap((t) => sentences(t)).filter((x) => !clipFor(bank as never, x)); assert.deepEqual(missing, []);
 });

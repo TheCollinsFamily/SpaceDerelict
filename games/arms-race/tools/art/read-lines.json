@@ -1594,6 +1594,11 @@
   "from": "src",
   "spoken": "above you"
  },
+ "above, the water is still alive": {
+  "say": "Above, the water is still alive.",
+  "from": "src",
+  "spoken": "Above, the water is still alive."
+ },
  "add a body segment for * dna: one more ring of the body, with a socket on its back and one on its belly": {
   "say": "Add a body segment for * DNA: one more ring of the body, with a socket on its back and one on its belly",
   "from": "pattern",
@@ -2093,6 +2098,11 @@
   "say": "Begin the line again",
   "from": "src",
   "spoken": "Begin the line again"
+ },
+ "being seen is the new danger of this age": {
+  "say": "Being seen is the new danger of this age.",
+  "from": "src",
+  "spoken": "Being seen is the new danger of this age."
  },
  "below you": {
   "say": "below you",
@@ -3219,6 +3229,11 @@
   "from": "src",
   "spoken": "Even alone, the line is ready."
  },
+ "every animal here is an experiment": {
+  "say": "Every animal here is an experiment.",
+  "from": "src",
+  "spoken": "Every animal here is an experiment."
+ },
  "every animal that ever lived goes back to one cell": {
   "say": "Every animal that ever lived goes back to one cell.",
   "from": "src",
@@ -3333,6 +3348,11 @@
   "say": "Everything more, it must swallow, or build.",
   "from": "src",
   "spoken": "Everything more, it must swallow, or build."
+ },
+ "everything that is starving is coming this way": {
+  "say": "Everything that is starving is coming this way.",
+  "from": "src",
+  "spoken": "Everything that is starving is coming this way."
  },
  "everything you eat counts for more": {
   "say": "Everything you eat counts for more.",
@@ -4059,6 +4079,11 @@
   "from": "src",
   "spoken": "Hairs on the whip"
  },
+ "half a billion years from now, all that is left of this moment will be a stain in the rock": {
+  "say": "Half a billion years from now, all that is left of this moment will be a stain in the rock.",
+  "from": "src",
+  "spoken": "Half a billion years from now, all that is left of this moment will be a stain in the rock."
+ },
  "half damage, and dying costs nothing": {
   "say": "Half damage, and dying costs nothing.",
   "from": "src",
@@ -4203,6 +4228,11 @@
   "say": "Hundreds of basal bodies under your skin: room for cilia.",
   "from": "src",
   "spoken": "Hundreds of basal bodies under your skin: room for cilia."
+ },
+ "hunger makes an animal bold, and boldness gets animals eaten": {
+  "say": "Hunger makes an animal bold, and boldness gets animals eaten.",
+  "from": "src",
+  "spoken": "Hunger makes an animal bold, and boldness gets animals eaten."
  },
  "hunter cell, in shallow water, #:#": {
   "say": "Hunter cell, in Shallow water, 2:50.",
@@ -5513,6 +5543,11 @@
   "say": "Most of the prey wears a shell.",
   "from": "src",
   "spoken": "Most of the prey wears a shell."
+ },
+ "most of these body plans will vanish, and only a few will inherit the sea": {
+  "say": "Most of these body plans will vanish, and only a few will inherit the sea.",
+  "from": "src",
+  "spoken": "Most of these body plans will vanish, and only a few will inherit the sea."
  },
  "most parts come in three forms at the same price": {
   "say": "Most parts come in three forms at the same price.",
@@ -7814,6 +7849,11 @@
   "from": "src",
   "spoken": "The biggest hunter in this water is rising, right under the cell: a Stentor."
  },
+ "the biggest thing left in the dying sea has found it": {
+  "say": "The biggest thing left in the dying sea has found it.",
+  "from": "src",
+  "spoken": "The biggest thing left in the dying sea has found it."
+ },
  "the biggest thing left in the dying sea has found you": {
   "say": "The biggest thing left in the dying sea has found you.",
   "from": "src",
@@ -8043,6 +8083,11 @@
   "say": "The deep water has lost its oxygen and it is rising, and everything starving is coming for you.",
   "from": "src",
   "spoken": "The deep water has lost its oxygen and it is rising, and everything starving is coming for you."
+ },
+ "the deep water has lost its oxygen, and it is rising": {
+  "say": "The deep water has lost its oxygen, and it is rising.",
+  "from": "src",
+  "spoken": "The deep water has lost its oxygen, and it is rising."
  },
  "the dots in the body still fatten or thin it": {
   "say": "The dots in the body still fatten or thin it.",
@@ -8519,6 +8564,11 @@
   "from": "src",
   "spoken": "The sea is freezing from above and dying from below, and everything in it is starving."
  },
+ "the sea is freezing from above and dying from below": {
+  "say": "The sea is freezing from above and dying from below.",
+  "from": "src",
+  "spoken": "The sea is freezing from above and dying from below."
+ },
  "the sea is too small for what you have become": {
   "say": "The sea is too small for what you have become.",
   "from": "src",
@@ -8693,6 +8743,11 @@
   "say": "The water fell by something like 50 to 100 meters, the warm shelves dried out, and in about a million years some 85 of every hundred species of sea animal were gone.",
   "from": "src",
   "spoken": "The water fell by something like 50 to 100 meters, the warm shelves dried out, and in about a million years some 85 of every hundred species of sea animal were gone."
+ },
+ "the water is full of eyes now": {
+  "say": "The water is full of eyes now.",
+  "from": "src",
+  "spoken": "The water is full of eyes now."
  },
  "the water is thick with letters: half again as much food around you": {
   "say": "The water is thick with letters: half again as much food around you.",
