@@ -189,7 +189,7 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
   await p.keyboard.press('Tab'); await p.waitForTimeout(3000); await shot('30-book'); await p.locator('.spec:not(.unknown)').first().click(); await p.waitForTimeout(600); await shot('30b-book-entry'); for (let i = 0; i < 4 && (await state()).mode !== 'play'; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(250); } if ((await state()).mode !== 'play') bad.push('the book did not close'); /* round 77 (R70b): round 70's settings frame showed only the sea; the walk now waits for each screen: Escape until play (an open entry takes two), then Escape opens pause */ await p.keyboard.press('Escape'); if (!(await p.waitForSelector('#pause:not([hidden])', { timeout: 3000 }).catch(() => null))) bad.push('Escape in play does not open pause'); await p.waitForTimeout(300); await shot('31-pause'); await p.click('#p-set'); if (!(await p.waitForSelector('#set:not([hidden])', { timeout: 3000 }).catch(() => null))) bad.push('Settings does not open from pause'); await p.waitForTimeout(300); await shot('32-settings'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
   await p.evaluate(() => { const s = armsrace.sim; s.tier = 7; s.sites[7] = 0; { const D = s.dna; for (let t = 1; t < 11; t++) { s.tier = t; s.dna = 120 + 110 * t; s.hist.push({ tier: t, gen: t * 2, g: armsrace.design() }); } s.tier = 7; s.dna = D; } /* each step designed for its own sea (round 27: ten copies of one body made the line look like the same pill) */ armsrace.ending(false); }); await p.waitForTimeout(900); /* round 69: 40-cambrian-end is the played line's */ await p.evaluate(() => { armsrace.sim.ashore = true; }); await p.click('#e-on'); await p.waitForTimeout(2500); if ((await state()).mode !== 'film') bad.push('no film between the ages'); if (!(await p.evaluate(() => document.getElementById('film-v').currentTime > 0.5))) bad.push('the film does not run'); await shot('41-film'); await p.keyboard.press('Space'); await p.waitForFunction(() => armsrace.mode === 'fork', null, { timeout: 5000 }); await p.waitForTimeout(900); await shot('42-into-the-ordovician'); await p.evaluate(() => { const s = armsrace.sim; s.go(s.fork[0]); s.tier = 10; s.sites[10] = 0; armsrace.ending(true); }); await p.waitForTimeout(900); /* round 69: 43-end is the played line's */
   // A controller, faked: it swims, opens a menu, and its pointer clicks.
-  await p.evaluate(() => { armsrace.show('title'); const G = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }; window.fakepad = G; window.padPolls = 0; navigator.getGamepads = () => { window.padPolls++; return [G]; }; });
+  await p.evaluate(() => { const G = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }; window.fakepad = G; window.padPolls = 0; navigator.getGamepads = () => { window.padPolls++; return [G]; }; });
   // Keep each edge visible to the game even when parallel captures stall a frame.
   const tap = async (i) => {
     for (const pressed of [true, false]) {
@@ -197,7 +197,37 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
       await p.waitForFunction(n => padPolls > n, count, { timeout: 5000 });
     }
   };
-  await tap(1); for (let i = 0; i < 260; i++) { const go = await p.evaluate(() => { const r = document.querySelector('#t-new').getBoundingClientRect(), c = document.querySelector('#cursor').getBoundingClientRect(), x = r.left + r.width / 2 - c.left - 11, y = r.top + r.height / 2 - c.top - 11, d = Math.hypot(x, y); fakepad.axes[0] = d < 14 ? 0 : x / d * Math.min(1, 0.35 + d / 300); fakepad.axes[1] = d < 14 ? 0 : y / d * Math.min(1, 0.35 + d / 300); return d < 14; }); if (go) break; await p.waitForTimeout(20); } await tap(0); await p.waitForTimeout(500); if ((await state()).mode !== 'start') bad.push('the controller cannot press New lineage'); await shot('33-controller');
+  // Steer once per rendered frame. Match pad.ts's hit test, including nested
+  // labels, and park the stick before A so both edges land on the same button.
+  const padClick = async (selector, next) => {
+    await p.waitForSelector(selector, { timeout: 5000 });
+    await p.waitForFunction(sel => {
+      const target = document.querySelector(sel), r = target.getBoundingClientRect();
+      const c = document.querySelector('#cursor').getBoundingClientRect();
+      const x = c.left + c.width / 2, y = c.top + c.height / 2;
+      const dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
+      const d = Math.hypot(dx, dy);
+      const ready = d < 14 && document.elementFromPoint(x, y)?.closest('button') === target;
+      const speed = ready || !d ? 0 : Math.min(1, 0.4 + d / 220) / d;
+      fakepad.axes[0] = dx * speed;
+      fakepad.axes[1] = dy * speed;
+      return ready;
+    }, selector, { timeout: 15000 }).catch(async () => {
+      const detail = await p.evaluate(() => [armsrace.mode, document.querySelector('.padover')?.id]);
+      throw new Error('controller missed ' + selector + ' in ' + detail[0] + ', hovering ' + detail[1]);
+    });
+    await tap(0);
+    const mode = (await state()).mode;
+    if (mode !== next) throw new Error('controller pressed ' + selector + ': expected ' + next + ', got ' + mode);
+    console.log('controller pressed', selector, '->', mode);
+  };
+  await tap(1);
+  await padClick('#e-new', 'start'); // New lineage on the ending
+  await tap(1); // Back to the title
+  await padClick('#t-new', 'hub'); // The Cambrian
+  await padClick('#hub[data-g="s"] #hub-new', 'start'); // New run, even with a saved line
+  await p.waitForSelector('#start #s-go');
+  await shot('33-controller');
   await p.evaluate(() => armsrace.begin('arrow', 'easy')); await p.waitForTimeout(300); const g0 = await state(); const swimStart = await p.evaluate(() => { fakepad.axes[0] = 1; return armsrace.sim.time; }); await p.waitForFunction(t => armsrace.sim.time >= t + 1.2, swimStart, { timeout: 15000 }); await p.evaluate(() => { fakepad.axes[0] = 0; }); const g1 = await state(); if (g1.x - g0.x < 100) bad.push('the controller does not swim: ' + (g1.x - g0.x)); await tap(9); if ((await state()).mode !== 'pause') bad.push('Start does not pause'); await p.evaluate(() => { navigator.getGamepads = () => []; });
   })]);
   // How fast it draws, with nothing else running.
