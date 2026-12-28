@@ -56,6 +56,11 @@ export function huntWhy(me: Parameters<typeof readsAsHunt>[0], n: Parameters<typ
   const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y), facing = Math.cos(Math.atan2(h0.y - h1.y, h0.x - h1.x) - Math.atan2(a.y - h0.y, a.x - h0.x));
   return [d > 0.2 * (me.len + n.len) ? '' : `touching ${d.toFixed(0)}`, dy < 0.7 * dx ? '' : `above ${dy.toFixed(0)}/${dx.toFixed(0)}`, Math.hypot(dx, dy) < 1.6 * (me.len + n.len) ? '' : `far ${Math.hypot(dx, dy).toFixed(0)}`, facing > 0.5 ? '' : `facing ${facing.toFixed(2)}`].filter(Boolean).join(' ');
 }
+/** Round 179: the killer's head turned to your animal's middle (readsAsHunt's facing test alone, without its distance and level tests). */
+export function facesYou(me: { spine: { x: number; y: number }[] }, n: { spine: { x: number; y: number }[] }) {
+  const a = me.spine[Math.floor(me.spine.length / 2)], h0 = n.spine[0], h1 = n.spine[1] ?? h0;
+  return Math.cos(Math.atan2(h0.y - h1.y, h0.x - h1.x) - Math.atan2(a.y - h0.y, a.x - h0.x)) > 0.5;
+}
 /** Round 175, for a check only: also keep each moment as round 174 did, to put the two side by side (tools/epilogue.cjs --old). */
 export const reelOld = { on: false };
 const shrink = (cv: CanvasImageSource & { width: number; height: number }, r: [number, number, number, number]) => { const o = document.createElement('canvas'); o.width = OW; o.height = OH; o.getContext('2d')!.drawImage(cv, r[0], r[1], r[2], r[3], 0, 0, OW, OH); return o; };

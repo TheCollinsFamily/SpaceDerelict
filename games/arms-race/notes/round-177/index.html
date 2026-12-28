@@ -9,7 +9,123 @@ figure.wide, figure.wide img, figure.wide video { width: 860px; }
 figcaption { font-size: 13px; color: #b9b19c; margin-top: 4px; } b.tag { color: #ffd86a; font-weight: normal; } b.old { color: #9fb7c0; font-weight: normal; }
 p.note { color: #b9b19c; font-size: 14px; max-width: 1100px; } code { color: #d8cfb6; } ol { color: #b9b19c; font-size: 14px; max-width: 1100px; }
 table.t { border-collapse: collapse; font-size: 13px; color: #d8cfb6; margin: 8px 0 18px; } table.t td, table.t th { border: 1px solid #2a3a40; padding: 3px 7px; text-align: left; }
+figure.none div{width:100%;display:grid;place-items:center;background:#111;color:#888}
 </style></head><body>
+<!-- r179 -->
+<h1>Round 179: a cut in every sea, staged as a film crew would</h1>
+<p class="note">Asked by the RFab Station stand-in (not Collins's words): cutaways in every sea that read at a glance; prey a readable size, close ahead of the hunter; the death frame's killer facing your animal; quick proof. <b>6 of 6 seas cut away on the phone, 6 of 6 on desktop</b> (round 178: 4 and 2), each sea begun on round 178's seed, about 126 s for all twelve. Judged by AI readers only; muted.</p>
+<ul class="note">
+<li><b>Staged hunts</b> (<code>cutStage</code>, <code>src/main.ts</code>): a sea checked for a real chase it can frame from 20 s in; after 25 s more with none, it makes one. A hunter of the sea and a prey a third to four fifths its length, both out of sight, are set down past the edge of your view and past the hunter's sight of you, the prey just ahead of its head, both going away from you. The hunter is given the prey and left in peace with you for the cut, and the camera cuts to them. If none of the sea's hunters is about, one comes in. A pair that won't frame is put back where it was, and the next is tried (both sides, a few depths).</li>
+<li><b>The first sea</b> ("Nothing here hunts yet."): its only hunter is the giant, which comes straight for you the moment it arrives, so a real chase never came there. Now the giant is filmed on other prey as it comes in, out of sight, before it finds you: Protohertzina after a Kimberella, Spriggina or Dickinsonia, under "The giant has found other prey. For now, it is not you." A giant's pair may be pulled back for, as its arrival is. <b>In the quick proof your animal is grown to a fifth in this sea so its giant comes in</b>, as it does in play at 18%.</li>
+<li><b>Readable</b> (<code>cutNot</code>): the prey at least a quarter of the hunter's length and within 1.2 of its lengths ahead of its head; nothing half the hunter's size swimming in the frame, nothing over the two (by the breadth of its body); for real chases too.</li>
+<li><b>Proof</b> (<code>tools/cutaway.cjs --quick --seeds-from</code>): each sea on the earlier proof's seed (the first sea on its site too: the game picks it at random once the species book holds 9, so round 178's long runs had the White Sea and a fresh page the Quiet Garden). Frames at 0.3, 1.0 and 2.5 s; the middle one moved from 1.6 s, because a frame at a kill showed the hunter alone.</li>
+</ul>
+<h3>Phone (844x390), each new cut beside round 178's</h3>
+<p class="note"><b class="tag">Sea 1, The White Sea</b>, round 178's seed (CUT0-2). Staged: Protohertzina after Parvancorina (the prey 0.69 of the hunter's length, 0.28 of its lengths ahead of its head), 17.3 s into the sea; outcome: <b>caught</b>. Said: "The giant has found other prey. For now, it is not you." Both in shot, clear of the bars, 99% of the 72 steps measured; the hunter turned to its prey at least 0.98 (cosine) while the chase was on.</p>
+<div class="row">
+<figure class="none"><div style="aspect-ratio:844/390">none</div><figcaption><b class="old">Round 178</b>: no cutaway in three seeds of 300 s</figcaption></figure>
+<figure><img src="r179-cut-0-a-phone.jpg"><figcaption><b class="tag">Round 179</b>, 0.33 s in</figcaption></figure>
+<figure><img src="r179-cut-0-phone.jpg"><figcaption><b class="tag">Round 179</b>, 1 s in</figcaption></figure>
+<figure><img src="r179-cut-0-c-phone.jpg"><figcaption>Round 179, 2.56 s in</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 2, The Substrate War</b>, round 178's seed (CUT1). Staged: Amiskwia after Skara (the prey 0.31 of the hunter's length, 0.21 of its lengths ahead of its head), 5.9 s into the sea; outcome: <b>caught</b>. Said: "And it is over. In this sea, something is always eaten." Both in shot, clear of the bars, 100% of the 69 steps measured; the hunter turned to its prey at least 0.99 (cosine) while the chase was on.</p>
+<div class="row">
+<figure><img src="r178-cut-1-phone.jpg"><figcaption><b class="old">Round 178</b>: Amiskwia after Skara, 112.7 s into the sea</figcaption></figure>
+<figure><img src="r179-cut-1-a-phone.jpg"><figcaption><b class="tag">Round 179</b>, 0.33 s in</figcaption></figure>
+<figure><img src="r179-cut-1-phone.jpg"><figcaption><b class="tag">Round 179</b>, 1.03 s in</figcaption></figure>
+<figure><img src="r179-cut-1-c-phone.jpg"><figcaption>Round 179, 2.58 s in</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 3, Chengjiang</b>, round 178's seed (CUT2-2). Staged: Kylinxia after Yunnanozoon (the prey 0.76 of the hunter's length, 0.25 of its lengths ahead of its head), 6.8 s into the sea; outcome: <b>caught</b>. Said: "Something else is being hunted here today." Both in shot, clear of the bars, 100% of the 59 steps measured; the hunter turned to its prey at least 1 (cosine) while the chase was on.</p>
+<div class="row">
+<figure><img src="r178-cut-2-phone.jpg"><figcaption><b class="old">Round 178</b>: Haikoucaris after Jianfengia, 65.8 s into the sea</figcaption></figure>
+<figure><img src="r179-cut-2-a-phone.jpg"><figcaption><b class="tag">Round 179</b>, 0.32 s in</figcaption></figure>
+<figure><img src="r179-cut-2-phone.jpg"><figcaption><b class="tag">Round 179</b>, 1.03 s in</figcaption></figure>
+<figure><img src="r179-cut-2-c-phone.jpg"><figcaption>Round 179, 2.53 s in</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 4, Sirius Passet</b>, round 178's seed (CUT3-2). Staged: Kerygmachela after Nectocaris (the prey 0.34 of the hunter's length, 0.3 of its lengths ahead of its head), 7.4 s into the sea; outcome: <b>still on</b>. Said: "Out in the open water, a hunter has chosen its prey." Both in shot, clear of the bars, 98% of the 60 steps measured; the hunter turned to its prey at least 0.99 (cosine) while the chase was on.</p>
+<div class="row">
+<figure><img src="r178-cut-3-phone.jpg"><figcaption><b class="old">Round 178</b>: Kerygmachela after Isoxys, 134.3 s into the sea</figcaption></figure>
+<figure><img src="r179-cut-3-a-phone.jpg"><figcaption><b class="tag">Round 179</b>, 0.35 s in</figcaption></figure>
+<figure><img src="r179-cut-3-phone.jpg"><figcaption><b class="tag">Round 179</b>, 1.02 s in</figcaption></figure>
+<figure><img src="r179-cut-3-c-phone.jpg"><figcaption>Round 179, 2.55 s in</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 5, Emu Bay</b>, round 178's seed (CUT4-2). Staged: Redlichia rex after Isoxys (the prey 0.53 of the hunter's length, 0.27 of its lengths ahead of its head), 5.3 s into the sea; outcome: <b>escaped</b>. Said: "This time, the prey gets away." Both in shot, clear of the bars, 100% of the 59 steps measured; the hunter turned to its prey at least 0.08 (cosine) while the chase was on.</p>
+<div class="row">
+<figure class="none"><div style="aspect-ratio:844/390">none</div><figcaption><b class="old">Round 178</b>: no cutaway in three seeds of 300 s</figcaption></figure>
+<figure><img src="r179-cut-4-a-phone.jpg"><figcaption><b class="tag">Round 179</b>, 0.32 s in</figcaption></figure>
+<figure><img src="r179-cut-4-phone.jpg"><figcaption><b class="tag">Round 179</b>, 1.03 s in</figcaption></figure>
+<figure><img src="r179-cut-4-c-phone.jpg"><figcaption>Round 179, 2.52 s in</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 6, The Burgess Shale</b>, round 178's seed (CUT5). Staged: Hurdia after Pikaia (the prey 0.38 of the hunter's length, 0.25 of its lengths ahead of its head), 5.5 s into the sea; outcome: <b>still on</b>. Said: "Elsewhere in the same water, another hunt has begun." Both in shot, clear of the bars, 100% of the 58 steps measured; the hunter turned to its prey at least 1 (cosine) while the chase was on.</p>
+<div class="row">
+<figure><img src="r178-cut-5-phone.jpg"><figcaption><b class="old">Round 178</b>: Opabinia after Ctenorhabdotus, 89.8 s into the sea</figcaption></figure>
+<figure><img src="r179-cut-5-a-phone.jpg"><figcaption><b class="tag">Round 179</b>, 0.37 s in</figcaption></figure>
+<figure><img src="r179-cut-5-phone.jpg"><figcaption><b class="tag">Round 179</b>, 1.05 s in</figcaption></figure>
+<figure><img src="r179-cut-5-c-phone.jpg"><figcaption>Round 179, 2.55 s in</figcaption></figure>
+</div>
+
+<h3>Desktop (960x540)</h3>
+<p class="note"><b class="tag">Sea 1, The White Sea</b>, round 178's seed (CUT0-2). Staged: Protohertzina after Spriggina (the prey 0.71 of the hunter's length, 0.28 of its lengths ahead of its head), 6.6 s into the sea; outcome: <b>still on</b>. Said: "The giant has found other prey. For now, it is not you." Both in shot, clear of the bars, 100% of the 62 steps measured; the hunter turned to its prey at least 0.99 (cosine) while the chase was on.</p>
+<div class="row">
+<figure class="none"><div style="aspect-ratio:16/9">none</div><figcaption><b class="old">Round 178</b>: no cutaway in three seeds of 300 s</figcaption></figure>
+<figure><img src="r179-cut-0-a.jpg"><figcaption><b class="tag">Round 179</b>, 0.3 s in</figcaption></figure>
+<figure><img src="r179-cut-0.jpg"><figcaption><b class="tag">Round 179</b>, 1.02 s in</figcaption></figure>
+<figure><img src="r179-cut-0-c.jpg"><figcaption>Round 179, 2.52 s in</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 2, The Substrate War</b>, round 178's seed (CUT1). Staged: Amiskwia after Skara (the prey 0.33 of the hunter's length, 0.3 of its lengths ahead of its head), 5.6 s into the sea; outcome: <b>caught</b>. Said: "And it is over. In this sea, something is always eaten." Both in shot, clear of the bars, 99% of the 87 steps measured; the hunter turned to its prey at least 1 (cosine) while the chase was on.</p>
+<div class="row">
+<figure><img src="r178-cut-1.jpg"><figcaption><b class="old">Round 178</b>: Protohertzina after Skara, 203.7 s into the sea</figcaption></figure>
+<figure><img src="r179-cut-1-a.jpg"><figcaption><b class="tag">Round 179</b>, 0.32 s in</figcaption></figure>
+<figure><img src="r179-cut-1.jpg"><figcaption><b class="tag">Round 179</b>, 1.02 s in</figcaption></figure>
+<figure><img src="r179-cut-1-c.jpg"><figcaption>Round 179, 2.55 s in</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 3, Chengjiang</b>, round 178's seed (CUT2-2). Staged: Kylinxia after Myllokunmingia (the prey 0.39 of the hunter's length, 0.3 of its lengths ahead of its head), 5.5 s into the sea; outcome: <b>caught</b>. Said: "Something else is being hunted here today." Both in shot, clear of the bars, 95% of the 75 steps measured; the hunter turned to its prey at least 1 (cosine) while the chase was on.</p>
+<div class="row">
+<figure class="none"><div style="aspect-ratio:16/9">none</div><figcaption><b class="old">Round 178</b>: no cutaway in three seeds of 300 s</figcaption></figure>
+<figure><img src="r179-cut-2-a.jpg"><figcaption><b class="tag">Round 179</b>, 0.33 s in</figcaption></figure>
+<figure><img src="r179-cut-2.jpg"><figcaption><b class="tag">Round 179</b>, 1.02 s in</figcaption></figure>
+<figure><img src="r179-cut-2-c.jpg"><figcaption>Round 179, 2.55 s in</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 4, Sirius Passet</b>, round 178's seed (CUT3-1). Staged: Timorebestia after Isoxys (the prey 0.35 of the hunter's length, 0.3 of its lengths ahead of its head), 6.3 s into the sea; outcome: <b>caught</b>. Said: "Out in the open water, a hunter has chosen its prey." Both in shot, clear of the bars, 99% of the 80 steps measured; the hunter turned to its prey at least 1 (cosine) while the chase was on.</p>
+<div class="row">
+<figure><img src="r178-cut-3.jpg"><figcaption><b class="old">Round 178</b>: Kiisortoqia after Isoxys, 229.7 s into the sea</figcaption></figure>
+<figure><img src="r179-cut-3-a.jpg"><figcaption><b class="tag">Round 179</b>, 0.3 s in</figcaption></figure>
+<figure><img src="r179-cut-3.jpg"><figcaption><b class="tag">Round 179</b>, 1.02 s in</figcaption></figure>
+<figure><img src="r179-cut-3-c.jpg"><figcaption>Round 179, 2.55 s in</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 5, Emu Bay</b>, round 178's seed (CUT4-2). Staged: Wisangocaris after Eldonia (the prey 0.79 of the hunter's length, 0.3 of its lengths ahead of its head), 6.5 s into the sea; outcome: <b>escaped</b>. Said: "Not every hunt in this sea is about you." Both in shot, clear of the bars, 99% of the 72 steps measured; the hunter turned to its prey at least -0.66 (cosine) while the chase was on.</p>
+<div class="row">
+<figure class="none"><div style="aspect-ratio:16/9">none</div><figcaption><b class="old">Round 178</b>: no cutaway in three seeds of 300 s</figcaption></figure>
+<figure><img src="r179-cut-4-a.jpg"><figcaption><b class="tag">Round 179</b>, 0.33 s in</figcaption></figure>
+<figure><img src="r179-cut-4.jpg"><figcaption><b class="tag">Round 179</b>, 1.03 s in</figcaption></figure>
+<figure><img src="r179-cut-4-c.jpg"><figcaption>Round 179, 2.5 s in</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 6, The Burgess Shale</b>, round 178's seed (CUT5-2). Staged: Capinatator after Yohoia (the prey 0.34 of the hunter's length, 0.28 of its lengths ahead of its head), 8.1 s into the sea; outcome: <b>caught</b>. Said: "Elsewhere in the same water, another hunt has begun." Both in shot, clear of the bars, 100% of the 94 steps measured; the hunter turned to its prey at least 0.99 (cosine) while the chase was on.</p>
+<div class="row">
+<figure class="none"><div style="aspect-ratio:16/9">none</div><figcaption><b class="old">Round 178</b>: no cutaway in three seeds of 300 s</figcaption></figure>
+<figure><img src="r179-cut-5-a.jpg"><figcaption><b class="tag">Round 179</b>, 0.32 s in</figcaption></figure>
+<figure><img src="r179-cut-5.jpg"><figcaption><b class="tag">Round 179</b>, 1 s in</figcaption></figure>
+<figure><img src="r179-cut-5-c.jpg"><figcaption>Round 179, 2.55 s in</figcaption></figure>
+</div>
+
+<h2>The death frame: why round 178's passed, and what it is now</h2>
+<p class="note"><b>Why it passed:</b> it was not the "told" frame (the killer turned to your animal, at hunting distance, nothing over it), which is the rule. That one was 29 s old, and only a told frame up to 6 s old was used. So the game fell back to its "near" frame, which was kept of <i>any</i> hunter near with no test at all, whichever way it faced. <b>Now</b> (<code>watchAlive</code>, <code>take</code>, <code>src/main.ts</code>; <code>facesYou</code>, <code>src/reel.ts</code>): a near frame is kept only of a hunter turned to your animal, within twice their two lengths, with nothing over or crowding it. After that comes the killer's told frame up to 40 s back. After that, your animal alone, kept only when nothing half its size is over it (the first campaign this round ended on a frame with its killer lying across it), up to 20 s back. Another hunter's frame is never used.</p>
+<p class="note"><b>Shot:</b> the full campaign, once, on the phone (<code>tools/epilogue.cjs --death natural --phone</code>). Your animal was left weak and unpiloted. Twice this round no hunter found it in Sirius Passet's dark water, and those runs ended with no epilogue. So after a minute unfound, the tool now points the mouse at the nearest hunter, and the animal swims there as a player's would; nothing is placed. It died to Wisangocaris in The First Reefs. No frame of Wisangocaris turned to it had been kept, so the end is your animal alone, 1.1 s before. No hunter is in it. A seabed animal's tentacles fan out behind it, and an animal fixed to the floor does not count as over it.</p>
+<div class="row">
+<figure><img src="r178-take-7-end-phone.jpg"><figcaption><b class="old">Round 178, phone</b>: Timorebestia turned away from your animal (the "near" frame, kept with no test)</figcaption></figure>
+<figure><img src="r179-take-7-end-phone.jpg"><figcaption><b class="tag">Round 179, phone, the full campaign</b>: your animal alone, 1.1 s before Wisangocaris killed it</figcaption></figure>
+</div>
+
+
+<h2>Limits and gaps (round 179)</h2>
+<ul class="note">
+<li>Every cut in this proof was staged; the long round-178 runs showed real chases that pass the rules come seldom. In play the staged one comes 45 s into a quiet sea, or as the first sea's giant arrives.</li>
+<li>Staging moves animals that are out of sight; nothing is seen to jump, but the chase is the game's making.</li>
+<li>A kill or escape that lands after the 2.4 s line is said as a chase (the chase lines are openings, "another hunt has begun", so they still fit). An escaping hunter turns off (desktop Emu Bay: facing down to -0.66 in its last steps).</li>
+<li>The death frame's fallback, your animal alone, can still have animals fixed to the seabed round it (the campaign's frame).</li>
+<li>Full test suite: 445 of 445 (<a href="fullrun-179.txt">fullrun-179.txt</a>). <code>tests/terror.test.ts</code> still fails now and then; it did not this time. Muted; nothing heard.</li>
+</ul>
+<!-- /r179 -->
 <!-- r178 -->
 <h1>Round 178: the cutaway frames the hunt</h1>
 <p class="note">Asked by the RFab Station stand-in, on round 177: hunter and prey both fully in shot, well clear of the bars, the hunter facing its prey, held for the whole cut; no cut when the pair cannot be framed; an outcome; and the death frame's overlap. Judged by AI readers only; muted.</p>

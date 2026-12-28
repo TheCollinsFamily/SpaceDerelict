@@ -1,0 +1,382 @@
+{
+ "seed": "CUT",
+ "speed": 4,
+ "max": 40,
+ "out": [
+  {
+   "sea": 0,
+   "title": "The White Sea",
+   "seed": "CUT0-2",
+   "got": {
+    "staged": true,
+    "preyRatio": 0.71,
+    "gap": 0.28,
+    "hunter": "Protohertzina",
+    "prey": "Spriggina",
+    "at": 6.6,
+    "line": "The giant has found other prey. For now, it is not you.",
+    "out": "chase",
+    "preyDead": false,
+    "T": 4.2,
+    "shots": {
+     "a": {
+      "t": 0.3,
+      "inShot": true,
+      "box": [
+       127,
+       177,
+       835,
+       364
+      ]
+     },
+     "b": {
+      "t": 1.02,
+      "inShot": true,
+      "box": [
+       128,
+       170,
+       840,
+       370
+      ]
+     },
+     "c": {
+      "t": 2.52,
+      "inShot": true,
+      "box": [
+       120,
+       144,
+       851,
+       397
+      ]
+     }
+    },
+    "held": 62,
+    "inShot": 1,
+    "minFacing": 0.99
+   },
+   "log": {
+    "tier": 0,
+    "t": 6.3,
+    "hunter": "Protohertzina",
+    "prey": "Spriggina",
+    "giant": true,
+    "line": "The giant has found other prey. For now, it is not you.",
+    "staged": true,
+    "out": "chase"
+   }
+  },
+  {
+   "sea": 1,
+   "title": "The Substrate War",
+   "seed": "CUT1",
+   "got": {
+    "staged": true,
+    "preyRatio": 0.33,
+    "gap": 0.3,
+    "hunter": "Amiskwia",
+    "prey": "Skara",
+    "at": 5.6,
+    "line": "And it is over. In this sea, something is always eaten.",
+    "out": "kill",
+    "preyDead": true,
+    "T": 5.4,
+    "shots": {
+     "a": {
+      "t": 0.32,
+      "inShot": true,
+      "box": [
+       109,
+       149,
+       814,
+       389
+      ]
+     },
+     "b": {
+      "t": 1.02,
+      "inShot": true,
+      "box": [
+       98,
+       141,
+       816,
+       397
+      ]
+     },
+     "c": {
+      "t": 2.55,
+      "inShot": true,
+      "box": [
+       326,
+       118,
+       622,
+       428
+      ]
+     }
+    },
+    "held": 87,
+    "inShot": 0.99,
+    "minFacing": 1
+   },
+   "log": {
+    "tier": 1,
+    "t": 5.6,
+    "hunter": "Amiskwia",
+    "prey": "Skara",
+    "giant": false,
+    "line": "And it is over. In this sea, something is always eaten.",
+    "staged": true,
+    "out": "kill"
+   }
+  },
+  {
+   "sea": 2,
+   "title": "Chengjiang",
+   "seed": "CUT2-2",
+   "got": {
+    "staged": true,
+    "preyRatio": 0.39,
+    "gap": 0.3,
+    "hunter": "Kylinxia",
+    "prey": "Myllokunmingia",
+    "at": 5.5,
+    "line": "Something else is being hunted here today.",
+    "out": "kill",
+    "preyDead": true,
+    "T": 4.2,
+    "shots": {
+     "a": {
+      "t": 0.33,
+      "inShot": true,
+      "box": [
+       105,
+       141,
+       821,
+       404
+      ]
+     },
+     "b": {
+      "t": 1.02,
+      "inShot": true,
+      "box": [
+       90,
+       133,
+       828,
+       413
+      ]
+     },
+     "c": {
+      "t": 2.55,
+      "inShot": true,
+      "box": [
+       75,
+       126,
+       839,
+       421
+      ]
+     }
+    },
+    "held": 75,
+    "inShot": 0.95,
+    "minFacing": 1
+   },
+   "log": {
+    "tier": 2,
+    "t": 5.6,
+    "hunter": "Kylinxia",
+    "prey": "Myllokunmingia",
+    "giant": false,
+    "line": "Something else is being hunted here today.",
+    "staged": true,
+    "out": "chase"
+   }
+  },
+  {
+   "sea": 3,
+   "title": "Sirius Passet",
+   "seed": "CUT3-1",
+   "got": {
+    "staged": true,
+    "preyRatio": 0.35,
+    "gap": 0.3,
+    "hunter": "Timorebestia",
+    "prey": "Isoxys",
+    "at": 6.3,
+    "line": "Out in the open water, a hunter has chosen its prey.",
+    "out": "kill",
+    "preyDead": true,
+    "T": 4.2,
+    "shots": {
+     "a": {
+      "t": 0.3,
+      "inShot": true,
+      "box": [
+       139,
+       143,
+       846,
+       401
+      ]
+     },
+     "b": {
+      "t": 1.02,
+      "inShot": true,
+      "box": [
+       137,
+       137,
+       855,
+       407
+      ]
+     },
+     "c": {
+      "t": 2.55,
+      "inShot": true,
+      "box": [
+       128,
+       130,
+       867,
+       414
+      ]
+     }
+    },
+    "held": 80,
+    "inShot": 0.99,
+    "minFacing": 1
+   },
+   "log": {
+    "tier": 3,
+    "t": 6.3,
+    "hunter": "Timorebestia",
+    "prey": "Isoxys",
+    "giant": false,
+    "line": "Out in the open water, a hunter has chosen its prey.",
+    "staged": true,
+    "out": "chase"
+   }
+  },
+  {
+   "sea": 4,
+   "title": "Emu Bay",
+   "seed": "CUT4-2",
+   "got": {
+    "staged": true,
+    "preyRatio": 0.79,
+    "gap": 0.3,
+    "hunter": "Wisangocaris",
+    "prey": "Eldonia",
+    "at": 6.5,
+    "line": "Not every hunt in this sea is about you.",
+    "out": "escape",
+    "preyDead": false,
+    "T": 4.2,
+    "shots": {
+     "a": {
+      "t": 0.33,
+      "inShot": true,
+      "box": [
+       116,
+       145,
+       825,
+       399
+      ]
+     },
+     "b": {
+      "t": 1.03,
+      "inShot": true,
+      "box": [
+       135,
+       121,
+       802,
+       430
+      ]
+     },
+     "c": {
+      "t": 2.5,
+      "inShot": true,
+      "box": [
+       304,
+       111,
+       636,
+       433
+      ]
+     }
+    },
+    "held": 72,
+    "inShot": 0.99,
+    "minFacing": -0.66
+   },
+   "log": {
+    "tier": 4,
+    "t": 6.5,
+    "hunter": "Wisangocaris",
+    "prey": "Eldonia",
+    "giant": false,
+    "line": "Not every hunt in this sea is about you.",
+    "staged": true,
+    "out": "chase"
+   }
+  },
+  {
+   "sea": 5,
+   "title": "The Burgess Shale",
+   "seed": "CUT5-2",
+   "got": {
+    "staged": true,
+    "preyRatio": 0.34,
+    "gap": 0.28,
+    "hunter": "Capinatator",
+    "prey": "Yohoia",
+    "at": 8.1,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "out": "kill",
+    "preyDead": true,
+    "T": 5.4,
+    "shots": {
+     "a": {
+      "t": 0.32,
+      "inShot": true,
+      "box": [
+       148,
+       126,
+       854,
+       406
+      ]
+     },
+     "b": {
+      "t": 1,
+      "inShot": true,
+      "box": [
+       148,
+       126,
+       866,
+       408
+      ]
+     },
+     "c": {
+      "t": 2.55,
+      "inShot": true,
+      "box": [
+       139,
+       131,
+       859,
+       405
+      ]
+     }
+    },
+    "held": 94,
+    "inShot": 1,
+    "minFacing": 0.99
+   },
+   "log": {
+    "tier": 5,
+    "t": 8,
+    "hunter": "Capinatator",
+    "prey": "Yohoia",
+    "giant": false,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "staged": true,
+    "out": "chase"
+   }
+  }
+ ],
+ "errs": [],
+ "minutes": 1.1,
+ "note": "sea 5 reshot alone after the breadth fix"
+}

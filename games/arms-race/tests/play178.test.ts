@@ -7,7 +7,7 @@ import fs from 'node:fs';
 const main = fs.readFileSync('src/main.ts', 'utf8'), draw = fs.readFileSync('src/draw.ts', 'utf8'), tool = fs.readFileSync('tools/cutaway.cjs', 'utf8');
 
 test('a cut is chosen only when it can be framed: both on screen, the hunter facing and closing, not too spread', () => {
-  for (const s of ["if (!on(h) || !on(p)) return 'off-screen';", "if (cutFacing(h, p) < 0.5) return 'not-facing'; if (cutClosing(h, p) < 8) return 'not-closing';", "if (vw > sim.half * 2 * 0.7) return 'too-spread';", "return 'you-in-frame';", 'const k = cutClosing(h, p); if (k > c) { c = k; best = { h, p }; }']) assert.ok(main.includes(s), s);
+  for (const s of ["if (!staged && (!on(h) || !on(p))) return 'off-screen';", "if (cutFacing(h, p) < 0.5) return 'not-facing'; if (cutClosing(h, p) < 8) return 'not-closing';", "if (vw > sim.half * 2 * (staged ? (h.apex ? 1.7 : 1.1)", ": 0.7)) return 'too-spread';", "return 'you-in-frame';", 'const k = cutClosing(h, p); if (k > c) { c = k; best = { h, p }; }']) assert.ok(main.includes(s), s);
 });
 
 test('the shot is fitted to the pair, between the bars, on the screen\'s own shape, and tracked every frame', () => {
@@ -38,5 +38,5 @@ test('the death frame: nothing of size between your animal and its killer', () =
 });
 
 test('the proof tool measures the whole cut', () => {
-  assert.ok(tool.includes("samples.push({ t: +c.t.toFixed(2), in: c.inShot") && tool.includes('inShot: held.length ? +(inn / held.length).toFixed(2)') && tool.includes("TRIES = +arg('tries', 3)"));
+  assert.ok(tool.includes("samples.push({ t: +c.t.toFixed(2), in: c.inShot") && tool.includes('inShot: held.length ? +(inn / held.length).toFixed(2)') && tool.includes("TRIES = +arg('tries', QUICK ? 1 : 3)"));
 });

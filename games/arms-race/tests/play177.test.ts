@@ -20,7 +20,7 @@ test('a small killer reads at the bite: its head at your animal, turned to the m
 
 test('cutaways: rare, never in your fight, skippable, a narrator line, control handed back', () => {
   assert.ok(main.includes('const CUT_T = 4.2, CUT_FIRST = 20, CUT_GAP = 45,'), '4.2 s; not in a sea\'s first 20 s; 45 s apart');
-  assert.ok(main.includes('if (cutTiers.has(sim.tier) || sim.time - cutSeaAt < CUT_FIRST || sim.time - cutLast < CUT_GAP) return;'), 'once a sea');
+  assert.ok(main.includes('if (!forced && (cutTiers.has(sim.tier) || (sim.time - cutSeaAt < CUT_FIRST && !giantOnly) || sim.time - cutLast < CUT_GAP)) return;' /* round 179: a staged hunt, and a giant-only sea's giant */), 'once a sea');
   assert.ok(main.includes("if (sim.bout) cutSkip('giant-came'); else if (sim.me.hp < cut.hp0) cutSkip('you-hurt');"), 'round 178: hurt, or a giant, ends it');
   assert.ok(main.includes('sim.bout || sim.npcs.some((n) => n.b.hunts && n.hp > 0 && (((n.state === \'hunt\''), 'never in a bout or with a hunter on you');
   assert.ok(main.includes("if (cutHolds() && ['Space', 'Enter', keys.dash].includes(e.code))") && main.includes('if (cutHolds()) { cutSkip(); return; }'), 'a key, a click or a tap skips it');

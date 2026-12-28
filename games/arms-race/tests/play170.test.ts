@@ -48,7 +48,7 @@ test('tools/film.cjs reads a log into a transcript with drops, repeats, silences
     { k: 'start', name: 'read_a', at: at(70), text: 'One.' }, { k: 'end', name: 'read_a', at: at(72) },
   ], samples: [] };
   const r = film(o); assert.equal(r.flags.drop, 1); assert.equal(r.flags.repeat, 1); assert.equal(r.flags.gap, 1); assert.match(r.text, /death 1: Ottoia/);
-  assert.ok(fs.existsSync('tools/scene.cjs')); assert.match(main, /seaAt: \(tier = 2, level = 0, code = 'SCENE'\)/);
+  assert.ok(fs.existsSync('tools/scene.cjs')); assert.match(main, /seaAt: \(tier = 2, level = 0, code = 'SCENE', first = ''\)/);
 });
 
 test('a giant met again is not introduced twice, and a fight ends a different way each time in a run', () => {

@@ -22,8 +22,8 @@ test('the killer reads as the killer: side by side, apart, turned to your animal
 });
 
 test('the line\'s last frame: the killer and your animal as hunter and hunted, else that hunter near, else your animal\'s last living frame', () => {
-  assert.ok(main.includes('const a = killer(aliveTold) && fresh(aliveTold, 6) ? aliveTold : killer(alive) && fresh(alive, 4) ? alive : won ? null : last;'));
-  assert.ok(main.includes("if (!near.length) { drawClean(() => { aliveMe = { cv: copyCv(cv, aliveMe?.cv), foeName: '', t: sim.time }; }, aimMe(0.45)); return; }"), 'with no hunter near, your animal alone, so the last frame is never one taken after its body is gone');
+  assert.ok(main.includes('const a = killer(aliveTold) && fresh(aliveTold, 6) ? aliveTold : killer(alive) && fresh(alive, 4) ? alive : killer(aliveTold) && fresh(aliveTold, 40) ? aliveTold : won ? null : last;' /* round 179: an older told frame before your animal alone */));
+  assert.ok(main.includes("if (due(aliveMe, 1.5) && !overMe) drawClean(() => { aliveMe = { cv: copyCv(cv, aliveMe?.cv), foeName: '', t: sim.time }; }, aimMe(0.45));"), 'your animal alone every 1.5 s (round 179: whoever is near), so the last frame is never one taken after its body is gone');
   assert.ok(main.includes('alive = aliveTold = aliveMe = null;'), 'a new line, none of the last one\'s frames');
 });
 
