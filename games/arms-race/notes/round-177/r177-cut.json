@@ -1,0 +1,135 @@
+{
+ "seed": "CUT",
+ "speed": 4,
+ "max": 150,
+ "out": [
+  {
+   "sea": 0,
+   "title": "The Quiet Garden",
+   "got": {
+    "t": 2.132600000000003,
+    "T": 4.2,
+    "hunter": "Protohertzina",
+    "prey": "Saccorhytus",
+    "preyDead": false,
+    "line": "The giant has found other prey. For now, it is not you.",
+    "at": 41.8
+   },
+   "log": {
+    "tier": 0,
+    "t": 39.8,
+    "hunter": "Protohertzina",
+    "prey": "Saccorhytus",
+    "giant": true,
+    "line": "The giant has found other prey. For now, it is not you."
+   }
+  },
+  {
+   "sea": 1,
+   "title": "The Substrate War",
+   "got": {
+    "t": 2.1833000000000107,
+    "T": 4.2,
+    "hunter": "Amiskwia",
+    "prey": "Skara",
+    "preyDead": false,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "at": 24.1
+   },
+   "log": {
+    "tier": 1,
+    "t": 21.9,
+    "hunter": "Amiskwia",
+    "prey": "Skara",
+    "giant": false,
+    "line": "Elsewhere in the same water, another hunt has begun."
+   }
+  },
+  {
+   "sea": 2,
+   "title": "Chengjiang",
+   "got": {
+    "t": 2.116100000000036,
+    "T": 4.2,
+    "hunter": "Kylinxia",
+    "prey": "Luolishania",
+    "preyDead": true,
+    "line": "Something else is being hunted here today.",
+    "at": 47.3
+   },
+   "log": {
+    "tier": 2,
+    "t": 45.4,
+    "hunter": "Kylinxia",
+    "prey": "Luolishania",
+    "giant": false,
+    "line": "Something else is being hunted here today."
+   }
+  },
+  {
+   "sea": 3,
+   "title": "Sirius Passet",
+   "got": {
+    "t": 2.166099999999992,
+    "T": 4.2,
+    "hunter": "Timorebestia",
+    "prey": "Nectocaris",
+    "preyDead": false,
+    "line": "Out in the open water, a hunter has chosen its prey.",
+    "at": 38.6
+   },
+   "log": {
+    "tier": 3,
+    "t": 36.4,
+    "hunter": "Timorebestia",
+    "prey": "Nectocaris",
+    "giant": false,
+    "line": "Out in the open water, a hunter has chosen its prey."
+   }
+  },
+  {
+   "sea": 4,
+   "title": "Emu Bay",
+   "got": {
+    "t": 2.1325000000000007,
+    "T": 4.2,
+    "hunter": "Ottoia",
+    "prey": "Emucaris",
+    "preyDead": false,
+    "line": "Not every hunt in this sea is about you.",
+    "at": 59.7
+   },
+   "log": {
+    "tier": 4,
+    "t": 57.8,
+    "hunter": "Ottoia",
+    "prey": "Emucaris",
+    "giant": false,
+    "line": "Not every hunt in this sea is about you."
+   }
+  },
+  {
+   "sea": 5,
+   "title": "The Burgess Shale",
+   "got": {
+    "t": 2.10050000000003,
+    "T": 4.2,
+    "hunter": "Capinatator",
+    "prey": "Marrella",
+    "preyDead": false,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "at": 94.1
+   },
+   "log": {
+    "tier": 5,
+    "t": 92,
+    "hunter": "Capinatator",
+    "prey": "Marrella",
+    "giant": false,
+    "line": "Elsewhere in the same water, another hunt has begun."
+   }
+  }
+ ],
+ "errs": [],
+ "minutes": 4.2
+}

@@ -894,6 +894,11 @@
   "from": "pattern",
   "spoken": "A harder rung is open."
  },
+ "a hunter came for you": {
+  "say": "a hunter came for you",
+  "from": "src",
+  "spoken": "a hunter came for you"
+ },
  "a hunter comes": {
   "say": "A hunter comes.",
   "from": "src",
@@ -3199,6 +3204,11 @@
   "from": "src",
   "spoken": "Eats plants"
  },
+ "elsewhere in the same water, another hunt has begun": {
+  "say": "Elsewhere in the same water, another hunt has begun.",
+  "from": "src",
+  "spoken": "Elsewhere in the same water, another hunt has begun."
+ },
  "ended by *": {
   "say": "Ended by *",
   "from": "pattern",
@@ -3258,6 +3268,11 @@
   "say": "Euplotes fuses tufts of cilia into stiff cirri and walks on them over the bottom, like a tiny many-legged animal.",
   "from": "src",
   "spoken": "Euplotes fuses tufts of cilia into stiff cirri and walks on them over the bottom, like a tiny many-legged animal."
+ },
+ "even a giant must eat": {
+  "say": "Even a giant must eat.",
+  "from": "src",
+  "spoken": "Even a giant must eat."
  },
  "even alone, the line is ready": {
   "say": "Even alone, the line is ready.",
@@ -3774,6 +3789,11 @@
   "from": "src",
   "spoken": "For now, it feeds."
  },
+ "for now, it is not you": {
+  "say": "For now, it is not you.",
+  "from": "src",
+  "spoken": "For now, it is not you."
+ },
  "foram": {
   "say": "Foram",
   "from": "src",
@@ -4118,6 +4138,11 @@
   "say": "Günter Wächtershäuser, 1988",
   "from": "src",
   "spoken": "Günter Wächtershäuser, 1988"
+ },
+ "had one": {
+  "say": "had one",
+  "from": "src",
+  "spoken": "had one"
  },
  "haikouichthys": {
   "say": "Haikouichthys.",
@@ -5829,6 +5854,11 @@
   "from": "src",
   "spoken": "No change in speed, turning, sight, bite or health."
  },
+ "no chase in view": {
+  "say": "no chase in view",
+  "from": "src",
+  "spoken": "no chase in view"
+ },
  "no crown this time": {
   "say": "No crown this time.",
   "from": "src",
@@ -6038,6 +6068,11 @@
   "say": "Not enough DNA",
   "from": "src",
   "spoken": "Not enough DNA"
+ },
+ "not every hunt in this sea is about you": {
+  "say": "Not every hunt in this sea is about you.",
+  "from": "src",
+  "spoken": "Not every hunt in this sea is about you."
  },
  "not found yet": {
   "say": "Not found yet",
@@ -6488,6 +6523,11 @@
   "say": "Our ancestors lost it, or never had it: a soft cell can crawl, swallow other cells whole and change its shape, and an animal is built of cells like that.",
   "from": "src",
   "spoken": "Our ancestors lost it, or never had it: a soft cell can crawl, swallow other cells whole and change its shape, and an animal is built of cells like that."
+ },
+ "out in the open water, a hunter has chosen its prey": {
+  "say": "Out in the open water, a hunter has chosen its prey.",
+  "from": "src",
+  "spoken": "Out in the open water, a hunter has chosen its prey."
  },
  "out of its old skin it is soft and slow: for a few moments the most open it will ever be": {
   "say": "Out of its old skin it is soft and slow: for a few moments the most open it will ever be.",
@@ -7253,6 +7293,11 @@
   "say": "Something big is rising behind the cell: a *.",
   "from": "pattern",
   "spoken": "Something big is rising behind the cell."
+ },
+ "something else is being hunted here today": {
+  "say": "Something else is being hunted here today.",
+  "from": "src",
+  "spoken": "Something else is being hunted here today."
  },
  "something enormous is coming": {
   "say": "Something enormous is coming.",
@@ -8329,6 +8374,11 @@
   "from": "src",
   "spoken": "The giant gives up, and turns away into the dark."
  },
+ "the giant has found other prey": {
+  "say": "The giant has found other prey.",
+  "from": "src",
+  "spoken": "The giant has found other prey."
+ },
  "the giant is brought down": {
   "say": "The giant is brought down.",
   "from": "src",
@@ -9353,6 +9403,11 @@
   "say": "Today’s run",
   "from": "src",
   "spoken": "Today’s run"
+ },
+ "today, something else will feed it": {
+  "say": "Today, something else will feed it.",
+  "from": "src",
+  "spoken": "Today, something else will feed it."
  },
  "tokummia": {
   "say": "Tokummia.",

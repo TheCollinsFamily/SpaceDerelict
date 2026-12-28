@@ -139,3 +139,24 @@ export function playReel(card: Card, done: () => void) {
   };
   raf = requestAnimationFrame(draw);
 }
+
+/** Round 177 (the stand-in, of r176-take-7-end.jpg: "the killer is a 100 px arrow worm floating off to the lower right that reads as a
+ *  passer-by ... when the killer is much smaller than your animal, frame it on the killer's head against your animal's body, the way a nature
+ *  film cuts to the bite. If no such frame exists, use a two-shot where the killer is at least a third of your animal's length"). */
+export const SMALL_KILLER = 0.5;
+export const smallKiller = (me: { len: number }, n: { len: number }) => n.len < me.len * SMALL_KILLER;
+/** The bite reads: the killer's head is at your animal's body, turned to it. */
+export function readsAsBite(me: { len: number; spine: { x: number; y: number }[] }, n: { len: number; spine: { x: number; y: number }[] }) {
+  const h0 = n.spine[0], h1 = n.spine[1] ?? h0; let best = me.spine[0], d = 1e9;
+  for (const p of me.spine) { const e = Math.hypot(p.x - h0.x, p.y - h0.y); if (e < d) { d = e; best = p; } }
+  /* turned to the middle of your animal's body (to the nearest point of it the way is no way at all once the head is on it) */ const mid = me.spine[Math.floor(me.spine.length / 2)]; void best;
+  const facing = Math.cos(Math.atan2(h0.y - h1.y, h0.x - h1.x) - Math.atan2(mid.y - h0.y, mid.x - h0.x));
+  return d < me.len * 0.32 + n.len * 0.35 && facing > 0.4;
+}
+
+/** Round 177 (the stand-in: "make the live sea feel filmed ... briefly cut to it like a cutaway in a nature film ... with one narrator line in
+ *  the same register"): what the narrator says over a cutaway (main.ts), one line a cut, in turn. */
+export const CUT = {
+  chase: ['Not every hunt in this sea is about you.', 'Elsewhere in the same water, another hunt has begun.', 'Something else is being hunted here today.', 'Out in the open water, a hunter has chosen its prey.'],
+  giant: ['The giant has found other prey. For now, it is not you.', 'Even a giant must eat. Today, something else will feed it.'],
+} as const;

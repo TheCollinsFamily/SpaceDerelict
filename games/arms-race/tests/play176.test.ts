@@ -18,7 +18,7 @@ test('the killer reads as the killer: side by side, apart, turned to your animal
   assert.equal(readsAsHunt(me, body(30, 10, 140, 0)), false, 'on top of your animal');
   assert.equal(readsAsHunt(me, body(-50, 260, 140, Math.PI / 2)), false, 'below it, not beside it');
   assert.equal(readsAsHunt(me, body(900, 0, 140, 0)), false, 'too far off to share a frame');
-  assert.ok(main.includes("sim.npcs.find((o) => o !== n && o.hp > 0 && o.b.life !== 'fixed' && o.len >= me.len * 0.5 /* small prey drifting by does not hide it */ && over(o))") && main.includes('const told = near.find((n) => readsAsHunt(me, n) && !hides(n))'), 'and nothing else over your animal (small prey drifting by does not count)');
+  assert.ok(main.includes("sim.npcs.find((o) => o !== n && o.hp > 0 && o.b.life !== 'fixed' && o.len >= me.len * 0.5 /* small prey drifting by does not hide it */ && over(o))") && main.includes('const told = near.find((n) => reads(n) && !hides(n))'), 'and nothing else over your animal (small prey drifting by does not count)');
 });
 
 test('the line\'s last frame: the killer and your animal as hunter and hunted, else that hunter near, else your animal\'s last living frame', () => {

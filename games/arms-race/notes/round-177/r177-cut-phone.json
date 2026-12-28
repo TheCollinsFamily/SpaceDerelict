@@ -1,0 +1,137 @@
+{
+ "seed": "CUT",
+ "speed": 4,
+ "max": 150,
+ "out": [
+  {
+   "sea": 0,
+   "title": "The Quiet Garden",
+   "got": {
+    "t": 2.216099999999999,
+    "T": 4.2,
+    "hunter": "Protohertzina",
+    "prey": "Saccorhytus",
+    "preyDead": false,
+    "line": "The giant has found other prey. For now, it is not you.",
+    "at": 48.9
+   },
+   "log": {
+    "tier": 0,
+    "t": 46.7,
+    "hunter": "Protohertzina",
+    "prey": "Saccorhytus",
+    "giant": true,
+    "line": "The giant has found other prey. For now, it is not you."
+   }
+  },
+  {
+   "sea": 1,
+   "title": "The Substrate War",
+   "got": {
+    "t": 2.116300000000011,
+    "T": 4.2,
+    "hunter": "Protohertzina",
+    "prey": "Youti",
+    "preyDead": true,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "at": 22.8
+   },
+   "log": {
+    "tier": 1,
+    "t": 20.9,
+    "hunter": "Protohertzina",
+    "prey": "Youti",
+    "giant": false,
+    "line": "Elsewhere in the same water, another hunt has begun."
+   }
+  },
+  {
+   "sea": 2,
+   "title": "Chengjiang",
+   "got": {
+    "t": 2.215500000000015,
+    "T": 4.2,
+    "hunter": "Houcaris",
+    "prey": "Youti",
+    "preyDead": false,
+    "line": "Something else is being hunted here today.",
+    "at": 61.9
+   },
+   "log": {
+    "tier": 2,
+    "t": 59.7,
+    "hunter": "Houcaris",
+    "prey": "Youti",
+    "giant": false,
+    "line": "Something else is being hunted here today."
+   }
+  },
+  {
+   "sea": 3,
+   "title": "Sirius Passet",
+   "got": {
+    "t": 2.182400000000024,
+    "T": 4.2,
+    "hunter": "Kerygmachela",
+    "prey": "Nectocaris",
+    "preyDead": false,
+    "line": "Out in the open water, a hunter has chosen its prey.",
+    "at": 39.5
+   },
+   "log": {
+    "tier": 3,
+    "t": 37.3,
+    "hunter": "Kerygmachela",
+    "prey": "Nectocaris",
+    "giant": false,
+    "line": "Out in the open water, a hunter has chosen its prey.",
+    "ended": "a hunter came for you"
+   }
+  },
+  {
+   "sea": 4,
+   "title": "Emu Bay",
+   "got": {
+    "t": 2.1822999999999015,
+    "T": 4.2,
+    "hunter": "Redlichia rex",
+    "prey": "Isoxys",
+    "preyDead": false,
+    "line": "Not every hunt in this sea is about you.",
+    "at": 117.3
+   },
+   "log": {
+    "tier": 4,
+    "t": 115.1,
+    "hunter": "Redlichia rex",
+    "prey": "Isoxys",
+    "giant": false,
+    "line": "Not every hunt in this sea is about you."
+   }
+  },
+  {
+   "sea": 5,
+   "title": "The Burgess Shale",
+   "got": {
+    "t": 2.8140000000000005,
+    "T": 4.2,
+    "hunter": "Capinatator",
+    "prey": "Aysheaia",
+    "preyDead": false,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "at": 59.1
+   },
+   "log": {
+    "tier": 5,
+    "t": 57.3,
+    "hunter": "Capinatator",
+    "prey": "Aysheaia",
+    "giant": false,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "ended": "a hunter came for you"
+   }
+  }
+ ],
+ "errs": [],
+ "minutes": 3.6
+}

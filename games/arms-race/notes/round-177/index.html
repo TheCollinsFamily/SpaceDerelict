@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 177: the bite, and the sea filmed while you play</title>
+<style>
+body { background: #0b1418; color: #e9e2cf; font: 15px/1.45 Georgia, serif; margin: 24px; max-width: 1340px; }
+h1 { font-size: 22px; } h2 { font-size: 18px; margin: 30px 0 6px; border-top: 1px solid #2a3a40; padding-top: 16px; }
+.row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+figure { margin: 0; width: 420px; } figure img, figure video { width: 420px; display: block; border: 1px solid #33464d; }
+figure.wide, figure.wide img, figure.wide video { width: 860px; }
+figcaption { font-size: 13px; color: #b9b19c; margin-top: 4px; } b.tag { color: #ffd86a; font-weight: normal; } b.old { color: #9fb7c0; font-weight: normal; }
+p.note { color: #b9b19c; font-size: 14px; max-width: 1100px; } code { color: #d8cfb6; } ol { color: #b9b19c; font-size: 14px; max-width: 1100px; }
+table.t { border-collapse: collapse; font-size: 13px; color: #d8cfb6; margin: 8px 0 18px; } table.t td, table.t th { border: 1px solid #2a3a40; padding: 3px 7px; text-align: left; }
+</style></head><body>
+<h1>Round 177: the death frame, and cutaways in the live sea</h1>
+<p class="note">Asked by the RFab Station stand-in, on round 176: finish the epilogue with one fix to the death frame (a small killer framed at the bite; else a two-shot where the killer is at least a third of your animal's length), then make the live sea feel filmed: when another animal in view makes a kill, flees, or a giant hunts something that isn't you, cut to it for 3 to 4 s with the bars, a slow push and one narrator line, then hand control back. Rare, never during your own fight, skippable. Judged by AI readers only; muted, so no line was heard.</p>
+
+<h2>1. The death frame</h2>
+<p class="note"><b>In the game:</b> a killer under half your animal's length now reads as the killer at the bite: its head at your animal's body, turned to the middle of it (<code>readsAsBite</code>, <code>src/reel.ts</code>), framed close on its head against your animal (<code>aimBite</code>, <code>src/main.ts</code>). A larger killer is framed as in round 176, side by side. <b>How these two were shot:</b> with nothing staged. <code>tools/epilogue.cjs --quick --death natural</code> spent the line's eggs and young and left your animal at a tenth of its health with no pilot, until a hunter of the sea killed it; the frame is the one the game kept. Both killers were large (Redlichia rex on the desktop, Amplectobelua on the phone), so both are two-shots; <b>the close-up at the bite has not come up in a natural death yet.</b> Staged tries at it (a small hunter placed at your animal) gave poor frames, a hunter hidden behind your animal's back and eye, or lost in its claws, and were dropped.</p>
+<div class="row">
+<figure><img src="../round-174/r176-take-7-end.jpg"><figcaption><b class="old">Before</b> (round 176, desktop): the killer, Protohertzina, a small worm at the lower right</figcaption></figure>
+<figure><img src="r177-end.jpg"><figcaption><b class="tag">After</b> (round 177, desktop, 107 KB): Redlichia rex, jaws open, turned to your wounded animal. Kept 0.5 s before the death</figcaption></figure>
+</div>
+<div class="row">
+<figure><img src="../round-174/r176-take-7-end-phone.jpg"><figcaption><b class="old">Before</b> (round 176, phone): Haikoucaris at the right</figcaption></figure>
+<figure><img src="r177-end-phone.jpg"><figcaption><b class="tag">After</b> (round 177, phone, 115 KB): Amplectobelua at the upper left, its head toward your animal; a Tuzoia drifts between them, so it reads less cleanly. Kept 1.3 s before the death</figcaption></figure>
+</div>
+
+<h2>2. Cutaways: one a sea, desktop and phone</h2>
+<p class="note"><b>What it does</b> (<code>watchCut</code>, <code>src/main.ts</code>): once a sea at most, never in its first 20 s, 45 s apart, and only when the sea round your animal is quiet (no giant's bout, no hunter hunting it within 650 or beside it, no card, no narrator talking), the camera leaves your animal for a hunter chasing something else, in view or just past the edge of it: the letterbox, a frame fitted to the hunter and its prey and a slow push (14%), the narrator's line (six lines, two of them for a giant, voiced this round). Your animal glides, held, for the first 72% of it; then the camera eases home and control is back. A key (Space, Enter, the dash key) or a click or a tap ends it; so does a hunter turning on your animal. The murk is lifted through it, as for the wide shots: away from your animal it was black. Shot by <code>tools/cutaway.cjs</code>: nothing staged, the game chose each moment.</p>
+<h3>Desktop (960×540)</h3>
+<p class="note"><b class="tag">Sea 1, The Quiet Garden</b>: 41.8 s into the sea, Protohertzina after Saccorhytus, a giant. Said over it: "The giant has found other prey. For now, it is not you."</p>
+<div class="row">
+<figure><img src="r177-plain-0.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-0.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 2, The Substrate War</b>: 24.1 s into the sea, Amiskwia after Skara. Said over it: "Elsewhere in the same water, another hunt has begun."</p>
+<div class="row">
+<figure><img src="r177-plain-1.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-1.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 3, Chengjiang</b>: 47.3 s into the sea, Kylinxia after Luolishania (it caught it). Said over it: "Something else is being hunted here today."</p>
+<div class="row">
+<figure><img src="r177-plain-2.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-2.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 4, Sirius Passet</b>: 38.6 s into the sea, Timorebestia after Nectocaris. Said over it: "Out in the open water, a hunter has chosen its prey."</p>
+<div class="row">
+<figure><img src="r177-plain-3.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-3.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 5, Emu Bay</b>: 59.7 s into the sea, Ottoia after Emucaris. Said over it: "Not every hunt in this sea is about you."</p>
+<div class="row">
+<figure><img src="r177-plain-4.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-4.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 6, The Burgess Shale</b>: 94.1 s into the sea, Capinatator after Marrella. Said over it: "Elsewhere in the same water, another hunt has begun."</p>
+<div class="row">
+<figure><img src="r177-plain-5.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-5.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note">The run took 4.2 min (seed CUT, each sea begun on its own, played by the game's pilot at 4x and the cutaway itself at 1x).</p>
+
+<h3>Phone (844×390, touch)</h3>
+<p class="note"><b class="tag">Sea 1, The Quiet Garden</b>: 48.9 s into the sea, Protohertzina after Saccorhytus, a giant. Said over it: "The giant has found other prey. For now, it is not you."</p>
+<div class="row">
+<figure><img src="r177-plain-0-phone.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-0-phone.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 2, The Substrate War</b>: 22.8 s into the sea, Protohertzina after Youti (it caught it). Said over it: "Elsewhere in the same water, another hunt has begun."</p>
+<div class="row">
+<figure><img src="r177-plain-1-phone.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-1-phone.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 3, Chengjiang</b>: 61.9 s into the sea, Houcaris after Youti. Said over it: "Something else is being hunted here today."</p>
+<div class="row">
+<figure><img src="r177-plain-2-phone.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-2-phone.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 4, Sirius Passet</b>: 39.5 s into the sea, Kerygmachela after Nectocaris. Said over it: "Out in the open water, a hunter has chosen its prey." Then it ended early: a hunter came for you (after this frame).</p>
+<div class="row">
+<figure><img src="r177-plain-3-phone.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-3-phone.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 5, Emu Bay</b>: 117.3 s into the sea, Redlichia rex after Isoxys. Said over it: "Not every hunt in this sea is about you."</p>
+<div class="row">
+<figure><img src="r177-plain-4-phone.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-4-phone.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 6, The Burgess Shale</b>: 59.1 s into the sea, Capinatator after Aysheaia. Said over it: "Elsewhere in the same water, another hunt has begun." Then it ended early: a hunter came for you (after this frame).</p>
+<div class="row">
+<figure><img src="r177-plain-5-phone.jpg"><figcaption><b class="old">Without the cutaway</b>: the same moment as play shows it, the camera on your animal</figcaption></figure>
+<figure><img src="r177-cut-5-phone.jpg"><figcaption><b class="tag">The cutaway</b>, at its height (2.1 s of its 4.2 s), as the game drew it</figcaption></figure>
+</div>
+<p class="note">The run took 3.6 min (seed CUT, each sea begun on its own, played by the game's pilot at 4x and the cutaway itself at 1x).</p>
+
+
+<h2>3. The seam at the seabed, found</h2>
+<p class="note">A cutaway that followed a chase down to the seabed in Emu Bay showed a hard horizontal edge across the frame. Rendering that spot with each layer turned off in turn and measuring the sharpest jump in row brightness: it went away only with the middle distance (<code>middle()</code>, <code>src/draw.ts</code>) off. Its tiles' straight bottom rises with the camera; play's camera never goes low enough to show it, but a push-in or a kept frame does (round 176's fade on the seabed strip was a fix for a different layer). Their bottom is now kept under the seabed's faded top; the jump at that row went from 8.6 to none.</p>
+
+<h2>Limits and gaps</h2>
+<ul class="note">
+<li>The small killer's close-up is written and unit-tested, not yet seen in a natural death (above).</li>
+<li>Cutaways are chosen from chases the sea already has (a hunter's prey, <code>src/sim.ts</code>). A hunter's kill of another animal happens in some (marked "it caught it"); a flight on its own, with no hunter after it, is not a trigger.</li>
+<li>Some frames are weaker: on the phone in the Substrate War the camera stops at the seabed, with the hunter at the bottom edge; in Sirius Passet the hunter is at the right edge. A small health bar over a hurt animal still shows in a cut.</li>
+<li>The frames are the canvas only: the panels fade through a cut (body.cine) and are not in either frame.</li>
+<li>Muted throughout: the six lines were made by the narrator tool (all made, none failed) but not heard here. "Still swimming" stays a gap. <code>tests/terror.test.ts</code> fails at random now and then (round 176); left as it is.</li>
+</ul>
+</body></html>
