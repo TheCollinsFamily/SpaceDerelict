@@ -305,7 +305,11 @@ function outline(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: numbe
 /** Round 160 (the stand-in: "the shield crawler is a pale, see-through ghost against the sea floor ... Give your own animal enough contrast to stand
  *  out at play zoom"): a dark, soft shadow round your own body, drawn under it, so a pale animal reads on a pale floor. One fill, blurred. */
 function halo(c: C2, g: Genome, L: Pt[], W: number, wide: number, roll: number) {
-  const u = W / g.len; c.save(); c.filter = `blur(${Math.max(3, u * 0.045).toFixed(1)}px)`; c.fillStyle = 'rgba(2,8,12,.8)'; bodyPath(c, g, L, W, wide, roll, 1.4); c.fill(); c.restore();
+  /* Round 180 (the stand-in on r180-end-phone.jpg: "a dark rectangular smudge just left of your animal's body"): drawn with c.filter = blur(), Chrome
+   * cut the blurred fill off at a straight-edged box once the body was turned and scaled. Now a shadow: the body is filled far off the canvas, and only
+   * its blurred shadow, set back by the same distance in screen pixels (which the transform does not touch), lands under the body. Same darkness and softness. */
+  const u = W / g.len, m = c.getTransform(), K = 20000, sigma = Math.max(3, u * 0.045); c.save(); c.setTransform(m.a, m.b, m.c, m.d, m.e - K, m.f);
+  c.shadowColor = 'rgba(2,8,12,.8)'; c.shadowBlur = sigma * 2 /* shadowBlur is twice the blur's spread */; c.shadowOffsetX = K; c.fillStyle = '#000'; bodyPath(c, g, L, W, wide, roll, 1.4); c.fill(); c.restore();
 }
 /** Round 154: where each part of a posed body sits (as drawBody puts it), for the body screen's labels. */
 export function partSpots(p: Pose): { q: Placed; x: number; y: number }[] {
@@ -622,6 +626,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
   /** round 121: one 2D context to measure words with */ static ruler: CanvasRenderingContext2D | null = null;
   /** Round 85 (R82b, the round 82 critic: "you now: 40 cm" over the Baltic card, "Latouchella You bit it" beside the sea cards): false while a menu is over play; then no word of play is drawn on the sea behind it (floating words, the sizes at a crossing, the labels on animals). */
   words = true;
+  /** Round 180: effects drawn though words are off (a replay). */ fxOnly = false;
   cam = { x: 0, y: 0, shake: 0 }; fx: Fx[] = []; snow: { x: number; y: number; z: number }[] = []; big: { id: string; x: number; y: number; v: number; s: number; t: number }[] = []; tier = -1; pull = 1; lift = 0; fade = 0; old: string | null = null; last = ''; z = 1; gore = true; dark = document.createElement('canvas'); flash = 0; /** round 119: seconds the first-sea giant stays in full view after it bites you */ struck = 0; meX = 0; meY = 0; now = 0; shoals: { id: string; x: number; y: number; v: number; n: number; s: number }[] = []; sightNow = 300; mag = 1.3; shift = 0;
   constructor(readonly cv: HTMLCanvasElement, readonly c: C2) { for (let i = 0; i < 130; i++) this.snow.push({ x: random() * 2400, y: random() * 1400, z: 0.4 + random() * 1 }); }
   /** The mutations of the lost line that is about. */
@@ -1044,7 +1049,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     const c = this.c; for (const f of this.fx) {
       if (which !== 'all' && (f.kind === 'text') !== (which === 'over')) continue;
       /* round 154 (the stand-in: "the faint gold ring is still behind the middle of the map"): under a menu time stands still (dt 0), so a ring or a flash caught
-       * half grown stayed on screen for as long as the menu was open, round your animal. Under a menu, no effects. */ if (!this.words) continue;
+       * half grown stayed on screen for as long as the menu was open, round your animal. Under a menu, no effects. */ if (!this.words && !(this.fxOnly && f.kind !== 'text')) continue; /* round 180: a replay has its blood and bits, and no words */
       f.t += dt; const k = f.t / f.max; if (k >= 1 || k < 0) continue;
       if (f.kind === 'wave') { const r = 46 + f.r * (1 - (1 - k) ** 1.6); c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = f.color; for (const [w, a] of [[12, 0.16], [3.5, 0.75]] as const) { c.globalAlpha = a * (1 - k) * min(1, k * 6); c.lineWidth = w * (1 - k * 0.5); c.beginPath(); c.arc(f.x, f.y, r, f.a! - f.wide!, f.a! + f.wide!); c.stroke(); } c.restore(); continue; } f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.pow(0.25, dt); if (f.kind !== 'bubble' && f.kind !== 'text') f.vy *= Math.pow(0.25, dt); if (f.x < L || f.x > R || f.y < U || f.y > D) continue;
       if (f.kind === 'blood') { c.globalAlpha = (f.color === '#cfd8c8' ? 0.26 : 0.42) * (1 - k) * min(1, 0.35 + k * 4); const r = f.r * (1 + k * 3.4) * 0.9; c.save(); c.translate(f.x, f.y); c.rotate(f.r * 5 + k); c.scale(1.35, 0.8); /* Dec 25 2026 (a held worm's pale blood vanished into the water): pale blood gets a dark rim under it, so it shows on any ground */ if (pale(f.color)) { const a = c.globalAlpha; c.globalAlpha = min(1, a * 1.6); c.drawImage(puff('#2a0c08'), -r * 1.5, -r * 1.5, r * 3, r * 3); c.globalAlpha = min(1, a * 1.5); } c.drawImage(puff(f.color), -r * 1.3, -r * 1.3, r * 2.6, r * 2.6); c.restore(); }

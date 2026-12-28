@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Round 177: the bite, and the sea filmed while you play</title>
+<html lang="en"><head><meta charset="utf-8"><title>Round 180: your own big moments, replayed</title>
 <style>
 body { background: #0b1418; color: #e9e2cf; font: 15px/1.45 Georgia, serif; margin: 24px; max-width: 1340px; }
 h1 { font-size: 22px; } h2 { font-size: 18px; margin: 30px 0 6px; border-top: 1px solid #2a3a40; padding-top: 16px; }
@@ -10,7 +10,36 @@ figcaption { font-size: 13px; color: #b9b19c; margin-top: 4px; } b.tag { color: 
 p.note { color: #b9b19c; font-size: 14px; max-width: 1100px; } code { color: #d8cfb6; } ol { color: #b9b19c; font-size: 14px; max-width: 1100px; }
 table.t { border-collapse: collapse; font-size: 13px; color: #d8cfb6; margin: 8px 0 18px; } table.t td, table.t th { border: 1px solid #2a3a40; padding: 3px 7px; text-align: left; }
 figure.none div{width:100%;display:grid;place-items:center;background:#111;color:#888}
+pre { background: #0f1c21; color: #cfe0d6; font-size: 12px; padding: 8px; max-width: 1300px; overflow-x: auto; white-space: pre-wrap; }
 </style></head><body>
+<!-- r180 -->
+<h1>Round 180: your own animal's big moments, replayed; the death frame clear of the floor hunters</h1>
+<p class="note">Asked by the RFab Station stand-in (not Collins's words). Two parts: the death frame of round 179 that did not read as a death, and a slow-motion replay of your animal's narrow escapes and first kills.</p>
+<h2>The death frame</h2>
+<p class="note"><b>Why round 179's frame passed:</b> the tube-mouthed worm across your animal is Ottoia and the striped stalked animal is a snapstalk. Both are seabed ambush hunters, kept in <code>sim.lurkers</code>, not <code>sim.npcs</code>; the rule "nothing half your animal's size over it" only looked through <code>sim.npcs</code>, and left out animals fixed to the floor. <b>Now</b> (<code>lurkBox</code> in <code>src/lurk.ts</code>, <code>lurkIn</code> in <code>src/main.ts</code>): a floor hunter's drawn extent (the stalk and crown, the worm risen from its hole; a worm still under the mud is not drawn and does not count) blocks a frame when it lies over your animal or anywhere in the box of your animal and the killer; a fixed animal your animal's length or more counts too. Reshot with <code>--quick</code> only (died to Ottoia in Emu Bay; the frame chosen: your animal alive 9.8 s before; the killer's own frame was refused).</p>
+<div class="row">
+<figure><img src="r179-take-7-end-phone.jpg"><figcaption><b class="old">Round 179</b>: Ottoia across your animal, a snapstalk behind</figcaption></figure>
+<figure><img src="r180-end-phone.jpg"><figcaption><b class="tag">Round 180</b>, <code>--quick</code> reshoot: your animal alone, nothing over or behind it</figcaption></figure>
+</div>
+<pre>  71s died (no staging) to Ottoia
+  71s died to Ottoia
+  71s take 6: end 514 Ma · Emu Bay (113 KB) "This is where the last of them was taken." [last 9.8 s before; by Ottoia; told Haikoucaris 32.4 s before]
+ 116s the last frame: last 9.8 s before; by Ottoia; told Haikoucaris 32.4 s before
+{"takes":[{"k":"first","ma":518,"place":"Chengjiang","say":"It began small, on the sea floor.","kb":90},{"k":"giant","ma":518,"place":"Amplectobelua","say":"Then came a giant, the biggest hunter it ha
+</pre>
+<h2>The replay</h2>
+<p class="note"><b>What it does</b> (<code>watchReplay</code>, <code>src/main.ts</code>): the bodies near your animal are kept 15 s back, 30 times a second. When your animal loses 35% of its health or more inside 8 s and lives, or catches a kind it has never caught, a replay is owed. It waits until no hunter is on your animal, it has not been hurt for 2 s, no card or other shot is up and the narrator is quiet; the last replay must be 120 s back; a moment not shown within 12 s is let go. Then the sea stops, the bars come in, and the 2.6 s round the bite or the kill (2 s before, 0.6 s after) plays at 0.45 speed, framed tight on your animal and the other, with the blood of the bite or the kill drawn again as it lands and one narrator line; then the sea as it is now comes back. A click, a tap, Space, Enter or the dash key skips it. Lines (voiced): <i>"That was close. Badly hurt, it still got away."</i> · <i>"Bitten and bleeding, but alive. In this sea, that counts as winning."</i> · <i>"Its first of these. A hunter learns its prey one kill at a time."</i> · <i>"Something new is on the menu. It will know this taste again."</i></p>
+<p class="note"><b>Proof</b> (<code>tools/replay.cjs</code>, seeded RP0 to RP5): in each sea, once the narrator is quiet, the nearest hunter is set a length off, turned to your animal, and 2.4 s later bites through the game's own <code>hurt()</code> (45% of its health); after that replay, a small animal never caught before is put at its mouth and taken through the game's own <code>harm()</code>. Frames: live, then the replay early (1.2 s before the bite or kill), as it lands, and late (0.45 s after).</p>
+<h3>Phone (844x390)</h3>
+<p class="note">(run owed: r180-replay-phone.json)</p>
+
+<h3>Desktop (960x540)</h3>
+<p class="note">(run owed: r180-replay.json)</p>
+
+<h2>The log checks (phone run)</h2>
+<p class="note">(checks owed)</p>
+
+<!-- /r180 -->
 <!-- r179 -->
 <h1>Round 179: a cut in every sea, staged as a film crew would</h1>
 <p class="note">Asked by the RFab Station stand-in (not Collins's words): cutaways in every sea that read at a glance; prey a readable size, close ahead of the hunter; the death frame's killer facing your animal; quick proof. <b>6 of 6 seas cut away on the phone, 6 of 6 on desktop</b> (round 178: 4 and 2), each sea begun on round 178's seed, about 126 s for all twelve. Judged by AI readers only; muted.</p>

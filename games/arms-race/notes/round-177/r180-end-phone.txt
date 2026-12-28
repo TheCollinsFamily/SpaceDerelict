@@ -1,0 +1,5 @@
+  71s died (no staging) to Ottoia
+  71s died to Ottoia
+  71s take 6: end 514 Ma · Emu Bay (113 KB) "This is where the last of them was taken." [last 9.8 s before; by Ottoia; told Haikoucaris 32.4 s before]
+ 116s the last frame: last 9.8 s before; by Ottoia; told Haikoucaris 32.4 s before
+{"takes":[{"k":"first","ma":518,"place":"Chengjiang","say":"It began small, on the sea floor.","kb":90},{"k":"giant","ma":518,"place":"Amplectobelua","say":"Then came a giant, the biggest hunter it ha
