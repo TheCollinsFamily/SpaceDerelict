@@ -145,11 +145,31 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
     await ev(() => { const s = armsrace.sim, n = s.npcs.find((n) => n.g); s.harm(n, 999, true, 0); }); await mode('draft'); need((await ev(() => armsrace.sim.run.draft.picks.slice(0, 3).join())) === 'warn,ram,hot', 'eating a lost line does not offer what it was'); await p.waitForTimeout(900); await shot('59-inherit'); await p.waitForTimeout(400); await p.locator('#d-pass').click(); await mode('play');
     // Leave and come back: the run is still there.
     await p.keyboard.press('Escape'); await p.click('#p-quit'); await p.waitForTimeout(400); need(await p.isVisible('#t-go'), 'no run to go on with'); await shot('60-title-run'); await p.click('#t-go'); await mode('play'); need(await ev(() => armsrace.sim.run.muts[0] === 'spite' && armsrace.sim.tier === 4), 'the run came back changed');
-    // Four deaths: three eggs, then the end.
-    for (let i = 0; i < 9 && (await state()).mode === 'play' && !(await ev(() => armsrace.sim.run.over)); i++) { await ev(() => { const s = armsrace.sim; s.deadT = 0; s.zoomLeft = 1; if (!s.me.alive) s.rebirth(); s.me.hurt = 0; s.me.hp = 0.1; s.hurt(s.me, 5, 'Amplectobelua', s.me.x + 20, s.me.y, false); }); await p.waitForTimeout(250); if (i === 1) await shot('61-death'); }
-    await p.waitForFunction(() => armsrace.mode === 'grave', null, { timeout: 15000 }); await p.waitForTimeout(3000); await shot('62-extinct'); need(await ev(() => !localStorage.getItem('arms-race.run') && armsrace.meta.lines.length === 1 && armsrace.meta.feats.includes('extinct')), 'the lost line was not written down'); await p.click('#g-lines'); await p.waitForTimeout(1200); await shot('63-collection'); await ev(() => { document.querySelector('#n-list h3:last-of-type').scrollIntoView(); }); await p.waitForTimeout(300); await shot('64-lost-lines'); await p.click('#n-back'); await mode('grave'); await p.click('#g-again'); await mode('draft'); need(await ev(() => armsrace.sim.run.relict && armsrace.sim.run.open.includes('throes') && armsrace.sim.run.eggs === 3), 'the next line does not know what the last one found');
+    // Let the live loop process each death and hatch the next egg. The epilogue
+    // plays over the sea (still in play mode) before either grave opens.
+    const grave = async () => {
+      await p.waitForFunction(() => armsrace.reel.on || armsrace.mode === 'grave', null, { timeout: 15000 });
+      if (await ev(() => armsrace.reel.on)) await p.keyboard.press('Space');
+      await mode('grave');
+    };
+    const eggs = await ev(() => armsrace.sim.run.eggs);
+    for (let left = eggs; left >= 0; left--) {
+      await p.waitForFunction(() => {
+        const s = armsrace.sim;
+        return armsrace.mode === 'play' && !armsrace.replayNow() && s.me.alive && s.deadT <= 0 && s.zoomLeft >= 1;
+      }, null, { timeout: 15000 });
+      await ev(left => {
+        const s = armsrace.sim;
+        s.me.hurt = 0; s.me.hp = 0.1;
+        s.hurt(s.me, 5, 'Amplectobelua', s.me.x + 20, s.me.y, false);
+        if (!s.evs.some(e => e.k === 'die') || (left ? s.run.eggs !== left - 1 || s.run.over :
+            s.run.over !== 'lost' || !s.evs.some(e => e.k === 'extinct'))) throw Error('Death failed with ' + left + ' eggs');
+      }, left);
+      if (left === eggs - 1) { await p.waitForTimeout(250); await shot('61-death'); }
+    }
+    await grave(); await p.waitForTimeout(3000); await shot('62-extinct'); need(await ev(() => !localStorage.getItem('arms-race.run') && armsrace.meta.lines.length === 1 && armsrace.meta.feats.includes('extinct')), 'the lost line was not written down'); await p.click('#g-lines'); await p.waitForTimeout(1200); await shot('63-collection'); await ev(() => { document.querySelector('#n-list h3:last-of-type').scrollIntoView(); }); await p.waitForTimeout(300); await shot('64-lost-lines'); await p.click('#n-back'); await mode('grave'); await p.click('#g-again'); await mode('draft'); need(await ev(() => armsrace.sim.run.relict && armsrace.sim.run.open.includes('throes') && armsrace.sim.run.eggs === 3), 'the next line does not know what the last one found');
     // And a line that makes it.
-    await p.waitForTimeout(500); await p.locator('.pick').first().click(); await mode('play'); await ev(() => { const s = armsrace.sim; s.tier = 10; s.sites[10] = 0; s.run.conds[10] = 'calm'; s.zoomLeft = 1; s.run.muts = ['ghost', 'still', 'hot', 'blood', 'twin', 'tail']; s.tally(); s.shore = true; s.me.y = -1460; s.me.x = 0; }); await mode('film'); await p.waitForTimeout(300); await p.keyboard.press('Space'); await mode('grave'); await p.waitForTimeout(3000); /* round 69: 65-won is the played counted line's */ const result = await ev(() => ({ wins: armsrace.meta.wins, top: armsrace.meta.top }));
+    await p.waitForTimeout(500); await p.locator('.pick').first().click(); await mode('play'); await ev(() => { const s = armsrace.sim; s.tier = 10; s.sites[10] = 0; s.run.conds[10] = 'calm'; s.zoomLeft = 1; s.run.muts = ['ghost', 'still', 'hot', 'blood', 'twin', 'tail']; s.tally(); s.shore = true; s.me.y = -1460; s.me.x = 0; }); await mode('film'); await p.waitForTimeout(300); await p.keyboard.press('Space'); await grave(); await p.waitForTimeout(3000); /* round 69: 65-won is the played counted line's */ const result = await ev(() => ({ wins: armsrace.meta.wins, top: armsrace.meta.top }));
     console.log('counted ending', result);
     need(result.top === 2 && result.wins === 1, 'winning does not open the ladder');
   };
@@ -160,42 +180,33 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
   // Swim by hand: the mouse leads, a click dashes.
   const a = await state(); await p.mouse.move(1300, 350); await p.waitForTimeout(1500); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(1500); const z = await state(); console.log('swam', a.x, a.y, '->', z.x, z.y); if (Math.hypot(z.x - a.x, z.y - a.y) < 100) bad.push('the mouse does not steer');
   await p.mouse.move(500, 500); await p.waitForTimeout(2500);
-  const dismissDiscovery = async () => {
-    await p.waitForTimeout(400); // Cards ignore input for the first 350 ms.
-    await p.keyboard.press('Space');
-  };
-  if ((await state()).mode === 'card') await dismissDiscovery();
   await shot('04-garden');
-  // Only a live, ordinary animal new to both this line and the book guarantees a discovery.
+  // The swim can earn the first spotlight. Further kills during its cooldown
+  // only get toasts, so keep that discovery even if its replay is still running.
   const prey = await p.evaluate(() => {
     const s = armsrace.sim;
+    const first = Object.keys(s.log)[0];
+    if (first) return { id: first, source: 'swim' };
     const n = s.npcs.find(n => n.hp > 0 && !n.apex && !n.sib && !n.g && !s.log[n.b.id] && !armsrace.book[n.b.id]);
     if (!n || !armsrace.set.cards) throw Error('Garden needs an undiscovered animal and enabled cards');
     n.x = s.me.x + 60; n.y = s.me.y;
     s.harm(n, n.hp, true, 0);
     if (!s.evs.some(e => e.k === 'log' && e.b.id === n.b.id)) throw Error('No first kill event for ' + n.b.name);
-    return n.b.name;
+    return { id: n.b.id, source: 'scripted bite' };
   });
-  // The bite holds cards for 1.8 game seconds (at most 50 ms per frame), plus any
-  // trophy or fight. Earlier discoveries from the swim must leave the queue first.
-  const deadline = Date.now() + 30000;
   try {
-    for (;;) {
-      const remaining = deadline - Date.now();
-      if (remaining <= 0) throw Error('Discovery queue did not drain');
-      await p.waitForFunction(() => armsrace.mode === 'card', null, { timeout: remaining });
-      const name = await p.textContent('#c-text h2');
-      if (name === prey) break;
-      console.log('earlier discovery', name);
-      await dismissDiscovery();
-    }
+    await p.waitForFunction(() => armsrace.mode === 'card', null, { timeout: 30000 });
   } catch (e) {
-    const status = await p.evaluate(() => ({ mode: armsrace.mode, moment: armsrace.momentNow, terror: !!armsrace.sim.terror, time: armsrace.sim.time }));
-    throw Error('Waiting for ' + prey + ' ' + JSON.stringify(status) + ': ' + e.message);
+    const status = await p.evaluate(() => ({ mode: armsrace.mode, shot: armsrace.scene.shot?.k,
+      replay: armsrace.replayWhy(), moment: armsrace.momentNow, time: armsrace.sim.time }));
+    throw Error('Waiting for ' + prey.id + ' after ' + prey.source + ' ' + JSON.stringify(status) + ': ' + e.message);
   }
-  console.log('Garden first kill', prey);
+  const name = await p.textContent('#c-text h2');
+  if (!await p.evaluate(([id, name]) => armsrace.sim.log[id] > 0 && armsrace.book[id] > 0 &&
+      armsrace.BEAST[id].name === name, [prey.id, name])) throw Error('Expected first kill ' + prey.id + ', saw ' + name);
+  console.log('Garden first kill', name, 'from', prey.source);
   await p.waitForTimeout(900); await shot('04b-first-kill');
-  // The swim can queue several discoveries. Use the card's own control to clear them before calling.
+  // Turn off further cards with the discovery's own control before calling.
   await p.evaluate(() => document.querySelector('#c-stop').click());
   await p.keyboard.press('Space'); await p.waitForFunction(() => armsrace.mode === 'play', null, { timeout: 3000 });
   await p.evaluate(() => { const s = armsrace.sim; armsrace.set.cards = false; s.dna += 90; ['eye', 'spine', 'plate', 'flaps', 'feeler', 'gill'].forEach((k) => s.parts.add(k)); });
