@@ -7,8 +7,8 @@
  *  from its file: its pictures taint the canvas), the 640x360 copy itself is kept (0.9 MB each, about 7 MB at most). */
 import { readAloud, hushRead, clipsFor } from './read';
 
-export type Take = { k: 'colony' | 'first' | 'sea' | 'giant' | 'fall' | 'end'; ma: number; place: string; say: string; /** the JPEG, when the page may read its own canvas back ('' when it may not: a page opened from a file) */ src: string; pic: CanvasImageSource; /** round 175, for a check only (reelOld): the same moment as round 174 kept it, uncropped and uncleaned */ old?: CanvasImageSource };
-export const MAX = 8, TW = 640, TH = 360;
+export type Take = { /** round 176, for a check: where the line's last frame came from (told: killer and your animal as hunter and hunted; near: that hunter near; last: your animal's last living frame; now: drawn at the take) and how old it was */ via?: string; k: 'colony' | 'first' | 'sea' | 'giant' | 'fall' | 'end'; ma: number; place: string; say: string; /** the JPEG, when the page may read its own canvas back ('' when it may not: a page opened from a file) */ src: string; pic: CanvasImageSource; /** round 175, for a check only (reelOld): the same moment as round 174 kept it, uncropped and uncleaned */ old?: CanvasImageSource };
+export const MAX = 8, TW = 1280, TH = 720 /* round 176: was 640x360, soft when pushed in at full screen */, OW = 640, OH = 360 /* round 174's size, for the --old check */;
 export const reel: Take[] = [];
 
 /** What the narrator says over each kind of frame: the line's story told in the past, as a documentary closes. Fixed sentences, so every one
@@ -39,9 +39,26 @@ export function frameOn(W: number, H: number, f?: Box): [number, number, number,
   let cw = Math.min(W, H * 16 / 9); if (f) cw = Math.min(cw, Math.max(f.w * 1.5, f.h * 1.5 * 16 / 9, W * f.min)); const ch = cw * 9 / 16;
   const cx = f ? f.x + f.w / 2 : W / 2, cy = f ? f.y + f.h / 2 : H / 2; return [Math.max(0, Math.min(W - cw, cx - cw / 2)), Math.max(0, Math.min(H - ch, cy - ch / 2)), cw, ch];
 }
+/** Round 176 (the stand-in: "the killer has to read as the killer ... side by side, with the killer facing your animal"): for the line's last frame.
+ *  Your animal and a hunter, side by side (more across than above each other, near enough to share a frame) and apart (their bodies' middle
+ *  lines further apart than a fifth of their two lengths), the hunter turned to you. */
+export function readsAsHunt(me: { x: number; y: number; len: number; spine: { x: number; y: number }[] }, n: { x: number; y: number; a: number; len: number; spine: { x: number; y: number }[] }) {
+  let d = 1e9; for (const p of me.spine) for (const q of n.spine) d = Math.min(d, Math.hypot(p.x - q.x, p.y - q.y));
+  /* measured on the bodies as drawn (their spines), not where the sim's head and heading are: a body trails its head */
+  const mid = (sp: { x: number; y: number }[]) => sp[Math.floor(sp.length / 2)], a = mid(me.spine), b = mid(n.spine), h0 = n.spine[0], h1 = n.spine[1] ?? b;
+  const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y), facing = Math.cos(Math.atan2(h0.y - h1.y, h0.x - h1.x) - Math.atan2(a.y - h0.y, a.x - h0.x));
+  return d > 0.2 * (me.len + n.len) && dy < 0.7 * dx && Math.hypot(dx, dy) < 1.6 * (me.len + n.len) && facing > 0.5;
+}
+/** For a check: which of readsAsHunt's tests fail ('' when none do). */
+export function huntWhy(me: Parameters<typeof readsAsHunt>[0], n: Parameters<typeof readsAsHunt>[1]) {
+  let d = 1e9; for (const p of me.spine) for (const q of n.spine) d = Math.min(d, Math.hypot(p.x - q.x, p.y - q.y));
+  const mid = (sp: { x: number; y: number }[]) => sp[Math.floor(sp.length / 2)], a = mid(me.spine), b = mid(n.spine), h0 = n.spine[0], h1 = n.spine[1] ?? b;
+  const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y), facing = Math.cos(Math.atan2(h0.y - h1.y, h0.x - h1.x) - Math.atan2(a.y - h0.y, a.x - h0.x));
+  return [d > 0.2 * (me.len + n.len) ? '' : `touching ${d.toFixed(0)}`, dy < 0.7 * dx ? '' : `above ${dy.toFixed(0)}/${dx.toFixed(0)}`, Math.hypot(dx, dy) < 1.6 * (me.len + n.len) ? '' : `far ${Math.hypot(dx, dy).toFixed(0)}`, facing > 0.5 ? '' : `facing ${facing.toFixed(2)}`].filter(Boolean).join(' ');
+}
 /** Round 175, for a check only: also keep each moment as round 174 did, to put the two side by side (tools/epilogue.cjs --old). */
 export const reelOld = { on: false };
-const shrink = (cv: CanvasImageSource & { width: number; height: number }, r: [number, number, number, number]) => { const o = document.createElement('canvas'); o.width = TW; o.height = TH; o.getContext('2d')!.drawImage(cv, r[0], r[1], r[2], r[3], 0, 0, TW, TH); return o; };
+const shrink = (cv: CanvasImageSource & { width: number; height: number }, r: [number, number, number, number]) => { const o = document.createElement('canvas'); o.width = OW; o.height = OH; o.getContext('2d')!.drawImage(cv, r[0], r[1], r[2], r[3], 0, 0, OW, OH); return o; };
 /** Keeps a frame of `cv` as it is now, framed on `focus` (round 175; without one, cropped to 16:9 from its middle). `old`: the same moment
  *  before it was drawn clean, kept beside it when reelOld is on. */
 export function keep(k: Take['k'], cv: HTMLCanvasElement, ma: number, place: string, focus?: Box, old?: HTMLCanvasElement | null) {
@@ -50,9 +67,14 @@ export function keep(k: Take['k'], cv: HTMLCanvasElement, ma: number, place: str
   const pool = k === 'first' && !reel.some((t) => t.k === 'colony') ? TOLD.firstAlone : TOLD[k], n = reel.filter((t) => t.k === k).length;
   const o = document.createElement('canvas'); o.width = TW; o.height = TH; let src = '', pic: CanvasImageSource = o;
   try { o.getContext('2d')!.drawImage(cv, ...frameOn(cv.width, cv.height, focus), 0, 0, TW, TH); } catch { return; }
-  try { src = o.toDataURL('image/jpeg', 0.78); if (typeof Image !== 'undefined') { const i = new Image(); i.src = src; pic = i; } } catch { src = ''; }
+  try { src = o.toDataURL('image/jpeg', 0.8); if (typeof Image !== 'undefined') { const i = new Image(); i.src = src; pic = i; } } catch { src = ''; }
   const t: Take = { k, ma, place, say: pool[Math.min(n, pool.length - 1)], src, pic }; if (reelOld.on) try { t.old = shrink(old ?? cv, frameOn((old ?? cv).width, (old ?? cv).height)); } catch { /* a check's extra */ }
-  if (k === 'colony') reel.unshift(t); else reel.push(t);
+  file(t);
+}
+/** Round 176, FOR TESTING ONLY (tools/epilogue.cjs --quick): a frame kept in an earlier run, put back in its place, so a reshoot can start in a late sea. */
+export function putTake(k: Take['k'], src: string, ma: number, place: string) { const i = new Image(); i.src = src; file({ k, ma, place, say: '', src, pic: i, old: i }); }
+function file(t: Take) {
+  const k = t.k; if (k === 'colony') reel.unshift(t); else reel.push(t);
   /* at most MAX: the line's last frame always has a place; the giants' arrivals go first (their falls tell more), then the middle seas */
   while (reel.length > (reel.some((q) => q.k === 'end') ? MAX : MAX - 1)) { let i = reel.findIndex((q) => q.k === 'giant'); if (i < 0) i = reel.findIndex((q, j) => q.k === 'sea' && j < reel.length - 2); if (i < 0) i = 1; reel.splice(i, 1); }
   /* told in the order they will be seen: a dropped giant's arrival does not leave the next one "another" (the line's end keeps the words it was given) */

@@ -1,0 +1,267 @@
+{
+ "takes": [
+  {
+   "k": "colony",
+   "ma": 1800,
+   "place": "A colony of 5",
+   "say": "Five cells held on, and became one body.",
+   "kb": 38
+  },
+  {
+   "k": "first",
+   "ma": 545,
+   "place": "The Quiet Garden",
+   "say": "Its children settled on the sea floor.",
+   "kb": 114
+  },
+  {
+   "k": "sea",
+   "ma": 535,
+   "place": "The Phosphate Shallows",
+   "say": "Then the sea changed, and the line went with it.",
+   "kb": 82
+  },
+  {
+   "k": "sea",
+   "ma": 518,
+   "place": "Chengjiang",
+   "say": "The line went on, into stranger water.",
+   "kb": 103
+  },
+  {
+   "k": "giant",
+   "ma": 518,
+   "place": "Amplectobelua",
+   "say": "Then came a giant, the biggest hunter it had ever met.",
+   "kb": 79
+  },
+  {
+   "k": "fall",
+   "ma": 518,
+   "place": "Amplectobelua",
+   "say": "Instead of fleeing, it brought the giant down.",
+   "kb": 99
+  },
+  {
+   "k": "sea",
+   "ma": 516,
+   "place": "Sirius Passet",
+   "say": "Again the sea changed, and the line with it.",
+   "kb": 71
+  },
+  {
+   "k": "end",
+   "ma": 516,
+   "place": "Sirius Passet",
+   "say": "This is where the last of them was taken.",
+   "via": "told 1.0 s before; by Protohertzina; told Protohertzina 1.0 s before",
+   "kb": 69
+  }
+ ],
+ "by": "Protohertzina",
+ "helped": [
+  "colony: divisions given",
+  "sea 1: growth filled",
+  "sea 2: growth filled",
+  "giant: called, and its last hit dealt",
+  "end: eggs and brood spent, the nearest hunter brought beside it for 2.4 s at the game's own pace, its body laid out straight and turned to it and held there (stunned), any large animal over it moved off, and it died to that hunter"
+ ],
+ "epilogue": {
+  "after": 44.878,
+  "mode": "grave"
+ },
+ "timing": [
+  {
+   "i": 0,
+   "line": "Five cells held on, and became one body.",
+   "clip": 4.54,
+   "planned": 5.14,
+   "held": 5.15,
+   "file": 4.54,
+   "after": 0.61
+  },
+  {
+   "i": 1,
+   "line": "Its children settled on the sea floor.",
+   "clip": 3.07,
+   "planned": 3.67,
+   "held": 3.68,
+   "file": 3.07,
+   "after": 0.61
+  },
+  {
+   "i": 2,
+   "line": "Then the sea changed, and the line went with it.",
+   "clip": 4.95,
+   "planned": 5.54,
+   "held": 5.55,
+   "file": 4.95,
+   "after": 0.6
+  },
+  {
+   "i": 3,
+   "line": "The line went on, into stranger water.",
+   "clip": 3.72,
+   "planned": 4.32,
+   "held": 4.33,
+   "file": 3.72,
+   "after": 0.61
+  },
+  {
+   "i": 4,
+   "line": "Then came a giant, the biggest hunter it had ever met.",
+   "clip": 4.78,
+   "planned": 5.38,
+   "held": 5.38,
+   "file": 4.78,
+   "after": 0.6
+  },
+  {
+   "i": 5,
+   "line": "Instead of fleeing, it brought the giant down.",
+   "clip": 4.08,
+   "planned": 4.68,
+   "held": 4.68,
+   "file": 4.08,
+   "after": 0.6
+  },
+  {
+   "i": 6,
+   "line": "Again the sea changed, and the line with it.",
+   "clip": 4.06,
+   "planned": 4.66,
+   "held": 4.67,
+   "file": 4.06,
+   "after": 0.61
+  },
+  {
+   "i": 7,
+   "line": "This is where the last of them was taken.",
+   "clip": 3.25,
+   "planned": 3.85,
+   "held": 3.85,
+   "file": 3.25,
+   "after": 0.6
+  },
+  {
+   "i": 8,
+   "line": "Then the line was gone, pressed into the stone.",
+   "clip": 4.57,
+   "planned": 6.57,
+   "held": 6.58,
+   "file": 4.57,
+   "after": 2.01
+  }
+ ],
+ "files": [
+  {
+   "line": "Five cells held on, and became one body.",
+   "files": [
+    "read_077cb8d1bcf50b"
+   ],
+   "secs": 4.54
+  },
+  {
+   "line": "Its children settled on the sea floor.",
+   "files": [
+    "read_0abb02028ca537"
+   ],
+   "secs": 3.07
+  },
+  {
+   "line": "It began small, on the sea floor.",
+   "files": [
+    "read_193c44b30985f6"
+   ],
+   "secs": 3.78
+  },
+  {
+   "line": "Then the sea changed, and the line went with it.",
+   "files": [
+    "read_1fa2809b2bbc57"
+   ],
+   "secs": 4.95
+  },
+  {
+   "line": "The line went on, into stranger water.",
+   "files": [
+    "read_1bb940a24d8f4b"
+   ],
+   "secs": 3.72
+  },
+  {
+   "line": "Again the sea changed, and the line with it.",
+   "files": [
+    "read_0690f05e2604d9"
+   ],
+   "secs": 4.06
+  },
+  {
+   "line": "Most things died in each new sea. Not this line.",
+   "files": [
+    "read_16e6663f64a674",
+    "read_1421711ddc5257"
+   ],
+   "secs": 5.35
+  },
+  {
+   "line": "Then came a giant, the biggest hunter it had ever met.",
+   "files": [
+    "read_17d274ac4355db"
+   ],
+   "secs": 4.78
+  },
+  {
+   "line": "Another giant came up out of the dark.",
+   "files": [
+    "read_1b416cfa104d05"
+   ],
+   "secs": 3.83
+  },
+  {
+   "line": "Instead of fleeing, it brought the giant down.",
+   "files": [
+    "read_1d143c54793caa"
+   ],
+   "secs": 4.08
+  },
+  {
+   "line": "And another giant fell.",
+   "files": [
+    "read_021b7c6dc4e2ce"
+   ],
+   "secs": 3.11
+  },
+  {
+   "line": "This is where the last of them was taken.",
+   "files": [
+    "read_0941e4c291e377"
+   ],
+   "secs": 3.25
+  },
+  {
+   "line": "And at the end of it all, it swam up into the light.",
+   "files": [
+    "read_0094fb24a6c8c4"
+   ],
+   "secs": 4.73
+  },
+  {
+   "line": "Then the line was gone, pressed into the stone.",
+   "files": [
+    "read_089a050b98eb1a"
+   ],
+   "secs": 4.57
+  },
+  {
+   "line": "It outlived the Cambrian. Its line is still swimming.",
+   "files": [
+    "read_19f4d18424f8a4",
+    "read_1ec1daeea02085"
+   ],
+   "secs": 5.15
+  }
+ ],
+ "errs": [],
+ "minutes": 4.1
+}

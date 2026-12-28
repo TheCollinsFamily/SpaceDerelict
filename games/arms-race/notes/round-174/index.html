@@ -15,6 +15,110 @@ table.t { border-collapse: collapse; font-size: 13px; color: #d8cfb6; margin: 8p
 <ol><li>The colony: the cell's divisions were given, as the division screen does.</li><li>The first two seas: their growth was filled, as eating to full does, to step on.</li><li>Sirius Passet's giant: it was called, and its last hit was dealt.</li><li>The end: the line's eggs and brood were spent, and its animal died to the nearest hunter.</li></ol>
 <p class="note">Every frame in the epilogue is one the game kept itself, at the moment it shot it. The tool did not take those pictures; it only recorded the epilogue as it played. The epilogue is new, so it has no baseline.</p>
 
+<!-- r176 -->
+<h2>00. Round 176: stills, not screen grabs</h2>
+<p class="note">Asked by the RFab Station stand-in, on round 175: make the kept frames look like the best stills in the game; fix the seam across the backdrop and the pale see-through panes; make the killer read as the killer; keep the frames sharp; and stop paying 10 minutes a reshoot. Every frame below is from one full campaign run per size, played by <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\epilogue.cjs --old</code> (and <code>--phone --old</code>), run once each at the end. <b class="old">Before</b> is round 174's way of keeping the same moment (the whole screen, made by the game in the same run); <b class="tag">After</b> is round 176's. The death frame goes first.</p>
+<ol>
+<li><b>Sharp:</b> a frame is no longer cut out of the screen and enlarged. The game draws the sea once more for it, on a 1280×720 canvas, with its camera put on the subject, near enough that the subject fills the frame with room; then it draws the screen again as it was. A frame is 38 to 123 KB, so 8 frames come to about 0.7 MB.</li>
+<li><b>The killer:</b> while a hunter is near, every 0.75 s of play the game keeps a frame of your animal and that hunter. The death frame is the latest one where the killer and your animal are side by side, apart, the killer's head turned to your animal, and nothing else on top of your animal; failing that, the last one with the killer near; failing that, your animal's last living frame (kept every 1.5 s with no hunter near). The tool brings the nearest hunter beside your animal for 2.4 s of the game's own time, both held still, the hunter's body laid out straight and turned to your animal, any large animal over yours moved off, a banner left up cut short, before the death it forces (as round 174's tool did); a death that does not end the line is staged again the same way. In four quick runs before these two, three death frames were the told kind and one fell back to the killer near.</li>
+<li><b>The seam and the panes:</b> the seabed's far edge was a straight cut through the far painting (the floor strip has no fade along its top): it now fades into the water. The pale see-through panes were the rays of the glow round a part the giant left; a kept frame no longer draws a part's glow. Neither came from the clean pass itself: round 174's whole-screen frames show both.</li>
+<li><b>Reshoots:</b> <code>--quick</code> begins a seeded run (<code>--seed</code>, default REEL) in Chengjiang on the Gentle rung, puts back the colony and first-sea frames from an earlier full run, and plays one sea on, its giant, its fall and the end: about 2 minutes, against 4 to 6 for the full campaign here (more when a sea runs long). The game's pilots do not play the same way twice, so the same seed can reach a different sea.</li>
+</ol>
+<h3>The seam and the panes, before and after</h3>
+<p class="note"><b class="old">Before</b>: round 175's phone frames (commit <code>6ad2fa4d</code>), with the cut across the backdrop at about two-thirds height and the pale panes behind the carcass. <b class="tag">After</b>: this round's phone frames of the same kinds. Different runs, so different seas and animals; the point is the edge and the panes.</p>
+<div class="row">
+<figure><img src="r175-take-6-fall-phone.jpg"><figcaption><b class="old">Before</b> 6ad2fa4d: the fall, Sirius Passet</figcaption></figure>
+<figure><img src="r175-take-7-end-phone.jpg"><figcaption><b class="old">Before</b> 6ad2fa4d: the death, Sirius Passet</figcaption></figure>
+</div>
+<h3>Desktop (960×540): died to Protohertzina; the epilogue ran 44.878 s; the run took 4.1 min</h3>
+<p class="note">Where the last frame came from: <code>told 1.0 s before; by Protohertzina; told Protohertzina 1.0 s before</code> (told: the killer and your animal as hunter and hunted, side by side, apart, the killer turned to it).</p>
+<p class="note"><b class="tag">the death</b>: 516 Ma, Sirius Passet. Said over it: "This is where the last of them was taken."</p>
+<div class="row">
+<figure><img src="r176-old-take-7-end.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 24 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-7-end.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 69 KB): the camera on your animal and its killer, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">the colony</b>: 1800 Ma, A colony of 5. Said over it: "Five cells held on, and became one body."</p>
+<div class="row">
+<figure><img src="r176-old-take-0-colony.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 17 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-0-colony.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 38 KB): cut round the colony (the cell stage keeps its own canvas: still a crop, see the limits), drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">the first sea</b>: 545 Ma, The Quiet Garden. Said over it: "Its children settled on the sea floor."</p>
+<div class="row">
+<figure><img src="r176-old-take-1-first.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 32 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-1-first.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 114 KB): the camera on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 535 Ma, The Phosphate Shallows. Said over it: "Then the sea changed, and the line went with it."</p>
+<div class="row">
+<figure><img src="r176-old-take-2-sea.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 21 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-2-sea.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 81 KB): the camera on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 518 Ma, Chengjiang. Said over it: "The line went on, into stranger water."</p>
+<div class="row">
+<figure><img src="r176-old-take-3-sea.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 32 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-3-sea.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 103 KB): the camera on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a giant's arrival</b>: 518 Ma, Amplectobelua. Said over it: "Then came a giant, the biggest hunter it had ever met."</p>
+<div class="row">
+<figure><img src="r176-old-take-4-giant.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 37 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-4-giant.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 79 KB): the camera on the giant, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a giant's fall</b>: 518 Ma, Amplectobelua. Said over it: "Instead of fleeing, it brought the giant down."</p>
+<div class="row">
+<figure><img src="r176-old-take-5-fall.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 37 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-5-fall.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 99 KB): the camera on the giant, and your animal when the two fit, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 516 Ma, Sirius Passet. Said over it: "Again the sea changed, and the line with it."</p>
+<div class="row">
+<figure><img src="r176-old-take-6-sea.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 21 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-6-sea.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 71 KB): the camera on your animal, drawn clean</figcaption></figure>
+</div>
+
+<h3>Phone (844×390, touch): died to Haikoucaris; the epilogue ran 44.787 s; the run took 5.9 min</h3>
+<p class="note">Where the last frame came from: <code>told 1.0 s before; by Haikoucaris; told Haikoucaris 1.0 s before</code> (told: the killer and your animal as hunter and hunted, side by side, apart, the killer turned to it).</p>
+<p class="note"><b class="tag">the death</b>: 516 Ma, Sirius Passet. Said over it: "This is where the last of them was taken."</p>
+<div class="row">
+<figure><img src="r176-old-take-7-end-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 25 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-7-end-phone.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 77 KB): the camera on your animal and its killer, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">the colony</b>: 1800 Ma, A colony of 5. Said over it: "Five cells held on, and became one body."</p>
+<div class="row">
+<figure><img src="r176-old-take-0-colony-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 34 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-0-colony-phone.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 81 KB): cut round the colony (the cell stage keeps its own canvas: still a crop, see the limits), drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">the first sea</b>: 545 Ma, The Quiet Garden. Said over it: "Its children settled on the sea floor."</p>
+<div class="row">
+<figure><img src="r176-old-take-1-first-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 38 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-1-first-phone.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 120 KB): the camera on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 535 Ma, The Phosphate Shallows. Said over it: "Then the sea changed, and the line went with it."</p>
+<div class="row">
+<figure><img src="r176-old-take-2-sea-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 20 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-2-sea-phone.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 97 KB): the camera on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 518 Ma, Qingjiang. Said over it: "The line went on, into stranger water."</p>
+<div class="row">
+<figure><img src="r176-old-take-3-sea-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 19 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-3-sea-phone.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 57 KB): the camera on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a giant's arrival</b>: 518 Ma, Houcaris. Said over it: "Then came a giant, the biggest hunter it had ever met."</p>
+<div class="row">
+<figure><img src="r176-old-take-4-giant-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 20 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-4-giant-phone.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 60 KB): the camera on the giant, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 516 Ma, Sirius Passet. Said over it: "Again the sea changed, and the line with it."</p>
+<div class="row">
+<figure><img src="r176-old-take-5-sea-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 24 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-5-sea-phone.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 88 KB): the camera on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a giant's fall</b>: 516 Ma, Kerygmachela. Said over it: "Instead of fleeing, it brought the giant down."</p>
+<div class="row">
+<figure><img src="r176-old-take-6-fall-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way, 640×360, 28 KB): the whole screen at that moment</figcaption></figure>
+<figure><img src="r176-take-6-fall-phone.jpg"><figcaption><b class="tag">After</b> (round 176, 1280×720, 94 KB): the camera on the giant, and your animal when the two fit, drawn clean</figcaption></figure>
+</div>
+
+<p class="note"><b>What the frames show:</b> both death frames are of the told kind (the killer beside your animal, apart from it, turned to it). On the phone the killer, Haikoucaris, reads plainly at the right. On the desktop the killer, Protohertzina, is a small arrow worm at the right of your much larger animal, so it reads weakly: the frame is sized to your animal. Neither fall frame shows the seam or the pale panes.</p>
+<p class="note"><b>Limits:</b> the colony frame is kept inside the cell stage's own drawing, so it is still cut from that screen and enlarged (soft at full screen); the sea frames are not. The epilogue's timing is unchanged from round 175 (each frame held for its line's real length and 0.6 s). <b>A gap, not this job:</b> a line that outlives the Cambrian still ends "Still swimming", with nothing beyond its last sea. The closing card is unchanged. Judged by AI readers only.</p>
+<!-- /r176 -->
 <!-- r175 -->
 <h2>0. Round 175: every kept frame framed on its subject, and the narration measured</h2>
 <p class="note">Asked by the RFab Station stand-in: compose each epilogue frame round its subject, death frame first; measure the narration's timing without sound. One campaign run per size, played by <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\epilogue.cjs --old</code> (and <code>--phone --old</code>). With <code>--old</code> the game keeps every moment twice, in the same frame of the same run: <b class="old">Before</b> as round 174 kept it (the whole screen, everything on it), <b class="tag">After</b> as it keeps it now: cut to 16:9 round the subject (your animal in the colony and the seas, the giant at its arrival and fall), and drawn again without the torn pieces, sparks, rings, stars, health bars, red flash or bars. The death frame is the last living moment the game kept while a hunter was near (within 4 s of the death), framed on your animal and the animal that killed it; with no such moment it falls back to your animal alone. The tool brings the nearest hunter beside your animal before the death, as it already forced the death in round 174.</p>

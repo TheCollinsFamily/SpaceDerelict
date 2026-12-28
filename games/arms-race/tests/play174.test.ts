@@ -18,7 +18,7 @@ test('every turning point keeps one small frame, at most eight a run, the line\'
   assert.ok(reel.length <= MAX - 1, `before the end, room is left for it (${reel.length})`); keep('end', cv, 500, 'The Last Sea');
   assert.equal(reel.length, MAX); assert.equal(reel.at(-1)!.k, 'end'); assert.equal(reel[0].k, 'colony');
   keep('sea', cv, 400, 'after the end'); assert.equal(reel.at(-1)!.k, 'end', 'nothing is kept after the end');
-  assert.ok(TW * TH <= 640 * 360 && reel.every((t) => t.src.length * 0.75 < 60 * 1024), 'small: a 640x360 JPEG each, under 60 KB');
+  assert.ok(TW * TH <= 1280 * 720 && reel.every((t) => t.src.length * 0.75 < 250 * 1024), 'small: a 1280x720 JPEG each since round 176 (about 50 to 100 KB), under 250 KB');
   for (let i = 1; i < reel.length; i++) assert.ok(reel[i].ma <= reel[i - 1].ma, 'in order, oldest first');
   reelClear(); assert.equal(reel.length, 0);
 });
@@ -39,7 +39,7 @@ test('kept where the game shoots them: the colony in the cell, the sea shots at 
   assert.ok(main.includes("scene.onPeak = (k) => { if (k === 'sea' || k === 'giant' || k === 'fall') take(k); };"));
   assert.ok(main.includes("case 'extinct': if (loud) { take('end');") && main.includes("epilogue(dead, () => grave(dead))"), 'extinction: the epilogue, then the end screen');
   assert.ok(main.includes("take('end', true); const won = bury(true); film('last', () => epilogue(won, () => grave(won)))"), 'the last sea too');
-  assert.ok(main.includes('reelClear(); firstTake = true;'), 'a new line, a new reel');
+  assert.ok(main.includes('reelClear(); /* round 176: a new line\'s clock starts at 0, so the last line\'s living frames go too */ alive = aliveTold = aliveMe = null; firstTake = true;'), 'a new line, a new reel');
   assert.ok(main.includes('if (!sim?.run || bot || stepBot) return;'), 'a player\'s counted line only');
 });
 

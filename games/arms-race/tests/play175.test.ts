@@ -22,16 +22,16 @@ test('a frame is cut round its subject: 16:9, with room, never narrower than its
 });
 
 test('kept frames are drawn clean: no torn meat, sparks, rings, hurt flicker, red flash or bars', () => {
-  for (const s of ["if (!this.clean) { this.war(s, dt); this.particles(dt, L, R, U, D, 'under'); }", "!(this.clean && f.kind === 'meat' && f.beast !== this.keepMeat)", 'f.rich && !this.clean', 'if (this.clean) c.globalAlpha = 1; else if (me.hurt', "if (this.words && !this.clean) this.particles(dt, L, R, U, D, 'over')", 'this.flash > 0 && !this.clean', 'if (!this.clean) this.acting(s, dt, true)', 'if (!this.clean) this.acting(s, dt, false)', 'n.stun > 0 && !this.clean', '!n.apex && !this.clean', "/* round 171: a shot's letterbox */ if (!this.clean"]) assert.ok(draw.includes(s), s);
+  for (const s of ["if (!this.clean) { this.war(s, dt); this.particles(dt, L, R, U, D, 'under'); }", "(f.kind === 'meat' && f.beast !== this.keepMeat) || f.kind === 'part'", 'f.rich && !this.clean', 'if (this.clean) c.globalAlpha = 1; else if (me.hurt', "if (this.words && !this.clean) this.particles(dt, L, R, U, D, 'over')", 'this.flash > 0 && !this.clean', 'if (!this.clean) this.acting(s, dt, true)', 'if (!this.clean) this.acting(s, dt, false)', 'n.stun > 0 && !this.clean', '!n.apex && !this.clean', "/* round 171: a shot's letterbox */ if (!this.clean"]) assert.ok(draw.includes(s), s);
   const organs = fs.readFileSync('src/organs.ts', 'utf8'); assert.ok(draw.includes('drawOrgans(c, s, this.now, this.clean);') && organs.includes('for (const f of clean ? [] : o.fx)') && organs.includes('for (const m of clean ? [] : o.marks)'), 'no stars, rings or bursts from the parts');
-  assert.ok(main.includes('scene.clean = true; scene.words = false; scene.draw(sim, 0, { still: true });') && main.includes("scene.clean = false; scene.keepMeat = ''; scene.words = w; scene.draw(sim, 0, { still: true });"), 'drawn clean, kept, and drawn again as it was');
+  assert.ok(main.includes('scene.clean = true; scene.words = false;') && main.includes("scene.clean = false; scene.keepMeat = ''; scene.words = w; scene.draw(sim, 0, { still: true });"), 'drawn clean, kept, and drawn again as it was');
 });
 
 test('framed on the subject: your animal in a sea, the giant at its arrival and fall, the killer and your animal at the end', () => {
-  assert.ok(main.includes("const g = k === 'giant' || k === 'fall' ? giantNow() : undefined, h = scene.shot, cc = k === 'fall' && !g ? carcass() : [], f = g ? boxOf(g.spine, k === 'fall' ? 0.42 : 0.55) : cc.length ? both(boxOf(sim.me.spine, 0.42), boxOf(cc, 0.42), 0.42)") && main.includes("if (ks.includes('fall')) scene.keepMeat = takeGiantKind;") && main.includes('/* gone: where the shot looks */ : boxOf(sim.me.spine, k === \'sea\' ? 0.62 : 0.5)'));
+  /* round 176 composes these with the camera (tests/play176.test.ts); the subjects are the same */
+  assert.ok(main.includes("if (k === 'fall') scene.keepMeat = takeGiantKind;"), 'a fallen giant keeps its body');
   assert.ok(main.includes('const giantNow = () => sim.npcs.find((n) => n.id === takeGiantId || n.id === sim.bout?.id);'), 'the giant of the bout, by its id, also once its bout is over');
   assert.ok(main.includes("near = sim.npcs.filter((n) => n.b.hunts && n.hp > 0 && Math.hypot(n.x - me.x, n.y - me.y) < 650)"), 'the last living moment is kept while a hunter is near');
-  assert.ok(main.includes("keepTake('end', a.cv, T.ma, T.title, foe ? both(a.me, a.foe, 0.4) : a.me, old)"), 'the killer and your animal, or your animal');
   assert.ok(main.includes('takeOwed(); watchAlive();'), 'after the frame is drawn, never inside it');
   assert.ok(fs.readFileSync('src/deepdraw.ts', 'utf8').includes("{ x: sx - R * 2.6, y: sy - R * 2.6, w: R * 5.2, h: R * 5.2, min: 0.45 }"), 'the colony, round you');
 });
