@@ -904,6 +904,11 @@
   "from": "src",
   "spoken": "A hunter has seen you."
  },
+ "a hunter learns its prey one kill at a time": {
+  "say": "A hunter learns its prey one kill at a time.",
+  "from": "src",
+  "spoken": "A hunter learns its prey one kill at a time."
+ },
  "a hunter looks for them": {
   "say": "A hunter looks for them.",
   "from": "src",
@@ -2024,6 +2029,11 @@
   "from": "src",
   "spoken": "Bacteria swim up a trail of sugar, a habit called chemotaxis."
  },
+ "badly hurt, it still got away": {
+  "say": "Badly hurt, it still got away.",
+  "from": "src",
+  "spoken": "Badly hurt, it still got away."
+ },
  "bags of digesting juice bud off: lysosomes": {
   "say": "Bags of digesting juice bud off: lysosomes.",
   "from": "src",
@@ -2213,6 +2223,11 @@
   "say": "Bites, stings and drills do 40% less.",
   "from": "src",
   "spoken": "Bites, stings and drills do 40% less."
+ },
+ "bitten and bleeding, but alive": {
+  "say": "Bitten and bleeding, but alive.",
+  "from": "src",
+  "spoken": "Bitten and bleeding, but alive."
  },
  "bitten: it startles": {
   "say": "(bitten: it startles)",
@@ -4474,6 +4489,11 @@
   "from": "src",
   "spoken": "In this sea, something is always eaten."
  },
+ "in this sea, that counts as winning": {
+  "say": "In this sea, that counts as winning.",
+  "from": "src",
+  "spoken": "In this sea, that counts as winning."
+ },
  "in through its mouth": {
   "say": "In through its mouth.",
   "from": "src",
@@ -5004,6 +5024,11 @@
   "from": "src",
   "spoken": "It will become the first mitochondrion, and you a true cell: that is the next stage."
  },
+ "it will know this taste again": {
+  "say": "It will know this taste again.",
+  "from": "src",
+  "spoken": "It will know this taste again."
+ },
  "it will not let you leave": {
   "say": "It will not let you leave.",
   "from": "src",
@@ -5068,6 +5093,11 @@
   "say": "Its feeding scratches are among the oldest there are.",
   "from": "walk",
   "spoken": "Its feeding scratches are among the oldest there are."
+ },
+ "its first of these": {
+  "say": "Its first of these.",
+  "from": "src",
+  "spoken": "Its first of these."
  },
  "its food, so each new cell is full": {
   "say": "Its food, so each new cell is full",
@@ -7383,6 +7413,11 @@
   "say": "Something new inside you",
   "from": "src",
   "spoken": "Something new inside you"
+ },
+ "something new is on the menu": {
+  "say": "Something new is on the menu.",
+  "from": "src",
+  "spoken": "Something new is on the menu."
  },
  "something of it stays with you": {
   "say": "Something of it stays with you.",

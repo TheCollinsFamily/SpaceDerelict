@@ -34,7 +34,7 @@ test('while the camera is away, the sea does not take your animal; hurt ends the
 });
 
 test('the death frame: nothing of size between your animal and its killer', () => {
-  assert.ok(main.includes("o.len >= me.len * 0.33 && o.spine.some((q) => q.x > b.x0 && q.x < b.x1 && q.y > b.y0 && q.y < b.y1)") && main.includes('reads(n) && !hides(n) && !clutter(n)'));
+  assert.ok(main.includes("o.len >= me.len * 0.33 && o.spine.some((q) => q.x > b.x0 && q.x < b.x1 && q.y > b.y0 && q.y < b.y1)") && main.includes('=> !hides(n) && !clutter(n) && !lurkIn(pairBox(me, n))'));
 });
 
 test('the proof tool measures the whole cut', () => {

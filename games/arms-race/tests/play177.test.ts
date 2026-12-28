@@ -23,7 +23,7 @@ test('cutaways: rare, never in your fight, skippable, a narrator line, control h
   assert.ok(main.includes('if (!forced && (cutTiers.has(sim.tier) || (sim.time - cutSeaAt < CUT_FIRST && !giantOnly) || sim.time - cutLast < CUT_GAP)) return;' /* round 179: a staged hunt, and a giant-only sea's giant */), 'once a sea');
   assert.ok(main.includes("if (sim.bout) cutSkip('giant-came'); else if (sim.me.hp < cut.hp0) cutSkip('you-hurt');"), 'round 178: hurt, or a giant, ends it');
   assert.ok(main.includes('sim.bout || sim.npcs.some((n) => n.b.hunts && n.hp > 0 && (((n.state === \'hunt\''), 'never in a bout or with a hunter on you');
-  assert.ok(main.includes("if (cutHolds() && ['Space', 'Enter', keys.dash].includes(e.code))") && main.includes('if (cutHolds()) { cutSkip(); return; }'), 'a key, a click or a tap skips it');
+  assert.ok(main.includes("if ((cutHolds() || replayHolds()) && ['Space', 'Enter', keys.dash].includes(e.code))") && main.includes('if (cutHolds()) { cutSkip(); return; }'), 'a key, a click or a tap skips it');
   assert.ok(main.includes('sim.step(st, cutHolds() ? HOLD177'), 'your animal glides through it');
   assert.ok(main.includes('scene.shot.t < scene.shot.T * 0.72'), 'and is handed back as the camera comes home');
   assert.ok(main.includes("scene.film('cut', CUT_T,") && main.includes('readAloud(line, undefined, false, true)'), 'the bars, the push and one line');

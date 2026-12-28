@@ -62,6 +62,14 @@ type C2 = CanvasRenderingContext2D;
  *  vector drawing "a flat salmon stick with red line-hooks" and "a plain brown dome". The stalk picture is bent along the stalk's curve slice by
  *  slice; the crown is turned to where it aims, squeezed shut as it rears and fanned open on the strike, burning red while it warns; the mound
  *  grows and shakes as the worm comes up, and stays broken round the hole while it is out. Until the pictures are in, the old drawing stands in. */
+/** Round 179b (the stand-in, of r179-take-7-end-phone.jpg: a tube-mouthed worm across your animal and a stalked animal fanned out behind it, passed as
+ *  "your animal alone" because neither is in sim.npcs): the world box a floor hunter takes up as drawLurk draws it, or null while it shows nothing
+ *  above the mud (a worm hidden, or only its mound rising). */
+export function lurkBox(o: Lurker): { x0: number; y0: number; x1: number; y1: number } | null {
+  if (o.k === 'snap') { const reach = o.st === 'strike' || o.st === 'hold', up = o.y - o.len * 1.4; return { x0: Math.min(o.x - o.len * 0.6, reach ? o.ax : Infinity), y0: Math.min(up, reach ? o.ay : Infinity), x1: Math.max(o.x + o.len * 0.6, reach ? o.ax : -Infinity), y1: o.y }; }
+  if (o.st === 'hidden' || o.st === 'rise') return null;
+  return { x0: o.x - o.len * 0.5, y0: o.y - o.len * (WORM.reach + 1), x1: o.x + o.len * 0.5, y1: o.y };
+}
 export function drawLurk(c: C2, s: Sim, L: Lurker[], now: number) {
   const stalk = pic('x_snapstalk'), crown = pic('x_snapcrown'), heave = pic('x_heave'); if (!stalk || !crown || !heave) { drawFlat(c, s, L, now); return; }
   const me = s.me, h = me.spine[0];

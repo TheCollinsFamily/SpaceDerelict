@@ -29,7 +29,7 @@ test('the death frame: a near frame only of a hunter turned to your animal; an o
   const me = body(0, 0, 100, 0);
   assert.equal(facesYou(me, body(-160, 0, 140, 0)), true, 'behind your animal, head towards it');
   assert.equal(facesYou(me, body(-160, 0, 140, Math.PI)), false, 'beside it, head turned away (r178-take-7-end-phone.jpg)');
-  assert.ok(main.includes('n0 = told ?? near.find((n) => faces(n) && !hides(n) && !clutter(n))') && main.includes('if (!n0) return; const n = n0;'));
+  assert.ok(main.includes('n0 = told ?? near.find((n) => faces(n) && clear(n))') && main.includes('if (!n0) return; const n = n0;'));
   assert.ok(main.includes('killer(aliveTold) && fresh(aliveTold, 40) ? aliveTold : won ? null : last;') && main.includes('const last = fresh(aliveMe, 20) ? aliveMe : null;'), 'never another hunter\'s frame');
 });
 

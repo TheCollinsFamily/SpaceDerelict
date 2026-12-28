@@ -161,6 +161,12 @@ export function readsAsBite(me: { len: number; spine: { x: number; y: number }[]
 
 /** Round 177 (the stand-in: "make the live sea feel filmed ... briefly cut to it like a cutaway in a nature film ... with one narrator line in
  *  the same register"): what the narrator says over a cutaway (main.ts), one line a cut, in turn. */
+/** Round 180 (the stand-in: "film your own animal's big moments the way you now film other animals' ... replay the last 2-3 s in slow motion
+ *  ... plus one narrator line about what your animal just did"): the lines of a replay (main.ts watchReplay). */
+export const REPLAY = {
+  escape: ['That was close. Badly hurt, it still got away.', 'Bitten and bleeding, but alive. In this sea, that counts as winning.'],
+  kill: ['Its first of these. A hunter learns its prey one kill at a time.', 'Something new is on the menu. It will know this taste again.'],
+};
 export const CUT = {
   chase: ['Not every hunt in this sea is about you.', 'Elsewhere in the same water, another hunt has begun.', 'Something else is being hunted here today.', 'Out in the open water, a hunter has chosen its prey.'],
   giant: ['The giant has found other prey. For now, it is not you.', 'Even a giant must eat. Today, something else will feed it.'],
