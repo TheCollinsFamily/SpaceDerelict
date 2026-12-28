@@ -35,7 +35,7 @@ test('the narrator tells the line in the past, a fixed sentence a frame (each ha
 test('kept where the game shoots them: the colony in the cell, the sea shots at their height before the bars, the first sea, the end', () => {
   assert.ok(draw.includes('if (this.shot && !this.shot.took && this.shot.t >= this.shot.T * 0.45) { this.shot.took = true; this.onPeak?.(this.shot.k); }'));
   assert.ok(draw.indexOf('this.onPeak?.(this.shot.k)') < draw.indexOf("/* round 171: a shot's letterbox */"), 'before the letterbox');
-  assert.ok(deepdraw.includes("keep('colony', this.cv, S.ma, `A colony of ${COLONY_GOAL + 1}`)"));
+  assert.ok(deepdraw.includes("keep('colony', this.cv, S.ma, `A colony of ${COLONY_GOAL + 1}`, "), 'framed on the colony since round 175');
   assert.ok(main.includes("scene.onPeak = (k) => { if (k === 'sea' || k === 'giant' || k === 'fall') take(k); };"));
   assert.ok(main.includes("case 'extinct': if (loud) { take('end');") && main.includes("epilogue(dead, () => grave(dead))"), 'extinction: the epilogue, then the end screen');
   assert.ok(main.includes("take('end', true); const won = bury(true); film('last', () => epilogue(won, () => grave(won)))"), 'the last sea too');
@@ -44,14 +44,14 @@ test('kept where the game shoots them: the colony in the cell, the sea shots at 
 });
 
 test('the epilogue: bars, a slow push, a lower third, about 4 s a frame, a closing card, a click or a key skips', () => {
-  assert.ok(reelSrc.includes('const PER = 4, LONGEST = 7.5, CARD = 6.5, FADE = 0.8;'));
+  assert.ok(reelSrc.includes('const PER = 4, LONGEST = 9, CARD = 6.5, FADE = 0.8, GAP = 0.6, SHORTEST = 3;'), 'round 175: held for its line, tests/play175');
   assert.ok(reelSrc.includes('bar = H * 0.11') && reelSrc.includes('(1 + 0.09 * Math.min(1, tt / LONGEST))'), 'bars and a push');
   assert.ok(reelSrc.includes("`${tk.ma.toLocaleString('en')} Ma`") && reelSrc.includes('`  ·  ${tk.place}`'), '"535 Ma · The Substrate War"');
   assert.ok(reelSrc.includes("addEventListener('keydown', key, true)") && reelSrc.includes("k.addEventListener('pointerdown'"), 'skipped by a key or a click');
   assert.ok(reelSrc.includes("addEventListener('click', eat, true)"), 'the skipping tap does not press the end screen under it');
   assert.ok(main.includes('years > 0 ? `It lasted ${years.toLocaleString') && main.includes('`It became ${an} ${len} ${role}'), 'how long it lasted and what it became');
   // 8 frames at 4 s and a 6.5 s card: inside the 30 to 45 s asked for
-  const n = 8, secs = n * 4 + 6.5; assert.ok(secs >= 30 && secs <= 45, `${secs} s`);
+  // round 175: each frame is held for its line (tests/play175 checks the lengths against the narrator's files)
 });
 
 test('the wide shot of a new sea is solid scenery: the old sea no longer dissolves through it', () => {

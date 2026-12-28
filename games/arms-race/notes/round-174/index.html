@@ -8,12 +8,125 @@ figure { margin: 0; width: 420px; } figure img, figure video { width: 420px; dis
 figure.wide, figure.wide img, figure.wide video { width: 860px; }
 figcaption { font-size: 13px; color: #b9b19c; margin-top: 4px; } b.tag { color: #ffd86a; font-weight: normal; } b.old { color: #9fb7c0; font-weight: normal; }
 p.note { color: #b9b19c; font-size: 14px; max-width: 1100px; } code { color: #d8cfb6; } ol { color: #b9b19c; font-size: 14px; max-width: 1100px; }
+table.t { border-collapse: collapse; font-size: 13px; color: #d8cfb6; margin: 8px 0 18px; } table.t td, table.t th { border: 1px solid #2a3a40; padding: 3px 7px; text-align: left; }
 </style></head><body>
 <h1>Round 174: a documentary epilogue for every line</h1>
 <p class="note">Build: commit <code>286a7315</code> and the commit after it, which carries this page. The repo tool <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\epilogue.cjs</code> played one campaign line from the title's Campaign, on its Gentle rung, in headless Chromium with the sound muted. The game's own pilots played: the cell's <code>drive()</code> and the sea's <code>steer()</code>. Every screen was answered as a player would, at 4 times the game's pace. Where the pilots would take an hour, the tool helped, and it records each help in <code>now-epilogue.json</code>:</p>
 <ol><li>The colony: the cell's divisions were given, as the division screen does.</li><li>The first two seas: their growth was filled, as eating to full does, to step on.</li><li>Sirius Passet's giant: it was called, and its last hit was dealt.</li><li>The end: the line's eggs and brood were spent, and its animal died to the nearest hunter.</li></ol>
 <p class="note">Every frame in the epilogue is one the game kept itself, at the moment it shot it. The tool did not take those pictures; it only recorded the epilogue as it played. The epilogue is new, so it has no baseline.</p>
 
+<!-- r175 -->
+<h2>0. Round 175: every kept frame framed on its subject, and the narration measured</h2>
+<p class="note">Asked by the RFab Station stand-in: compose each epilogue frame round its subject, death frame first; measure the narration's timing without sound. One campaign run per size, played by <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tools\epilogue.cjs --old</code> (and <code>--phone --old</code>). With <code>--old</code> the game keeps every moment twice, in the same frame of the same run: <b class="old">Before</b> as round 174 kept it (the whole screen, everything on it), <b class="tag">After</b> as it keeps it now: cut to 16:9 round the subject (your animal in the colony and the seas, the giant at its arrival and fall), and drawn again without the torn pieces, sparks, rings, stars, health bars, red flash or bars. The death frame is the last living moment the game kept while a hunter was near (within 4 s of the death), framed on your animal and the animal that killed it; with no such moment it falls back to your animal alone. The tool brings the nearest hunter beside your animal before the death, as it already forced the death in round 174.</p>
+<p class="note">Timing, measured: each line's length is read from its voice files (ffprobe, in the tables), and the game reads the same length from the file as it keeps the frame. A frame is held for its line and 0.6 s more (at least 3 s, at most 9 s); the card holds its line and 2 s more, at least 6.5 s, to read. Before this round a frame's hold was not read from the files at all: 4 s when muted, and with sound until the line was heard to end and half a second more, up to 7.5 s. Five lines were shortened and re-voiced so a full reel of 8 frames and the card runs 30 to 45 s; <code>C:\Users\Merry\dev\space-derelict\games\arms-race\tests\play175.test.ts</code> checks every line against its file: none cut off, no more than 1.2 s after it. The run was muted, so what the tables show is the hold measured against each file's real length, not anything heard.</p>
+<h3>Desktop (960×540): died to Capinatator; the epilogue ran 43.941 s</h3>
+<p class="note"><b class="tag">the death</b>: 516 Ma, Sirius Passet. Said over it: "This is where the last of them was taken."</p>
+<div class="row">
+<figure><img src="r175-old-take-7-end.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-7-end.jpg"><figcaption><b class="tag">After</b> (round 175): framed on your animal and its killer, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">the colony</b>: 1800 Ma, A colony of 5. Said over it: "Five cells held on, and became one body."</p>
+<div class="row">
+<figure><img src="r175-old-take-0-colony.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-0-colony.jpg"><figcaption><b class="tag">After</b> (round 175): framed on the colony, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">the first sea</b>: 545 Ma, The Quiet Garden. Said over it: "Its children settled on the sea floor."</p>
+<div class="row">
+<figure><img src="r175-old-take-1-first.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-1-first.jpg"><figcaption><b class="tag">After</b> (round 175): framed on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 535 Ma, The Phosphate Shallows. Said over it: "Then the sea changed, and the line went with it."</p>
+<div class="row">
+<figure><img src="r175-old-take-2-sea.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-2-sea.jpg"><figcaption><b class="tag">After</b> (round 175): framed on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 518 Ma, Qingjiang. Said over it: "The line went on, into stranger water."</p>
+<div class="row">
+<figure><img src="r175-old-take-3-sea.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-3-sea.jpg"><figcaption><b class="tag">After</b> (round 175): framed on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a giant's arrival</b>: 518 Ma, Houcaris. Said over it: "Then came a giant, the biggest hunter it had ever met."</p>
+<div class="row">
+<figure><img src="r175-old-take-4-giant.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-4-giant.jpg"><figcaption><b class="tag">After</b> (round 175): framed on the giant, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a giant's fall</b>: 518 Ma, Houcaris. Said over it: "Instead of fleeing, it brought the giant down."</p>
+<div class="row">
+<figure><img src="r175-old-take-5-fall.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-5-fall.jpg"><figcaption><b class="tag">After</b> (round 175): framed on the giant, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 516 Ma, Sirius Passet. Said over it: "Again the sea changed, and the line with it."</p>
+<div class="row">
+<figure><img src="r175-old-take-6-sea.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-6-sea.jpg"><figcaption><b class="tag">After</b> (round 175): framed on your animal, drawn clean</figcaption></figure>
+</div>
+<table class="t"><tr><th>frame</th><th>line</th><th>file (ffprobe)</th><th>read by the game</th><th>held</th><th>after the line</th></tr>
+<tr><td>0</td><td>Five cells held on, and became one body.</td><td>4.54 s</td><td>4.54 s</td><td>5.15 s</td><td>0.61 s</td></tr>
+<tr><td>1</td><td>Its children settled on the sea floor.</td><td>3.07 s</td><td>3.07 s</td><td>3.68 s</td><td>0.61 s</td></tr>
+<tr><td>2</td><td>Then the sea changed, and the line went with it.</td><td>4.95 s</td><td>4.95 s</td><td>5.55 s</td><td>0.6 s</td></tr>
+<tr><td>3</td><td>The line went on, into stranger water.</td><td>3.72 s</td><td>3.72 s</td><td>4.33 s</td><td>0.61 s</td></tr>
+<tr><td>4</td><td>Then came a giant, the biggest hunter it had ever met.</td><td>4.78 s</td><td>4.78 s</td><td>5.38 s</td><td>0.6 s</td></tr>
+<tr><td>5</td><td>Instead of fleeing, it brought the giant down.</td><td>4.08 s</td><td>4.08 s</td><td>4.68 s</td><td>0.6 s</td></tr>
+<tr><td>6</td><td>Again the sea changed, and the line with it.</td><td>4.06 s</td><td>4.06 s</td><td>4.67 s</td><td>0.61 s</td></tr>
+<tr><td>7</td><td>This is where the last of them was taken.</td><td>3.25 s</td><td>3.25 s</td><td>3.85 s</td><td>0.6 s</td></tr>
+<tr><td>8</td><td>Then the line was gone, pressed into the stone.</td><td>4.57 s</td><td>4.57 s</td><td>6.58 s</td><td>2.01 s</td></tr>
+</table>
+
+<h3>Phone (844×390, touch): died to Protohertzina; the epilogue ran 43.97 s</h3>
+<p class="note"><b class="tag">the death</b>: 516 Ma, The First Reefs. Said over it: "This is where the last of them was taken."</p>
+<div class="row">
+<figure><img src="r175-old-take-7-end-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-7-end-phone.jpg"><figcaption><b class="tag">After</b> (round 175): framed on your animal and its killer, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">the colony</b>: 1800 Ma, A colony of 5. Said over it: "Five cells held on, and became one body."</p>
+<div class="row">
+<figure><img src="r175-old-take-0-colony-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-0-colony-phone.jpg"><figcaption><b class="tag">After</b> (round 175): framed on the colony, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">the first sea</b>: 545 Ma, The Quiet Garden. Said over it: "Its children settled on the sea floor."</p>
+<div class="row">
+<figure><img src="r175-old-take-1-first-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-1-first-phone.jpg"><figcaption><b class="tag">After</b> (round 175): framed on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 535 Ma, The Substrate War. Said over it: "Then the sea changed, and the line went with it."</p>
+<div class="row">
+<figure><img src="r175-old-take-2-sea-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-2-sea-phone.jpg"><figcaption><b class="tag">After</b> (round 175): framed on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 518 Ma, Chengjiang. Said over it: "The line went on, into stranger water."</p>
+<div class="row">
+<figure><img src="r175-old-take-3-sea-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-3-sea-phone.jpg"><figcaption><b class="tag">After</b> (round 175): framed on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a giant's arrival</b>: 518 Ma, Houcaris. Said over it: "Then came a giant, the biggest hunter it had ever met."</p>
+<div class="row">
+<figure><img src="r175-old-take-4-giant-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-4-giant-phone.jpg"><figcaption><b class="tag">After</b> (round 175): framed on the giant, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a new sea</b>: 516 Ma, The First Reefs. Said over it: "Again the sea changed, and the line with it."</p>
+<div class="row">
+<figure><img src="r175-old-take-5-sea-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-5-sea-phone.jpg"><figcaption><b class="tag">After</b> (round 175): framed on your animal, drawn clean</figcaption></figure>
+</div>
+<p class="note"><b class="tag">a giant's fall</b>: 516 Ma, Redlichia rex. Said over it: "Instead of fleeing, it brought the giant down."</p>
+<div class="row">
+<figure><img src="r175-old-take-6-fall-phone.jpg"><figcaption><b class="old">Before</b> (round 174's way): the whole screen as it was drawn</figcaption></figure>
+<figure><img src="r175-take-6-fall-phone.jpg"><figcaption><b class="tag">After</b> (round 175): framed on the giant, drawn clean</figcaption></figure>
+</div>
+<table class="t"><tr><th>frame</th><th>line</th><th>file (ffprobe)</th><th>read by the game</th><th>held</th><th>after the line</th></tr>
+<tr><td>0</td><td>Five cells held on, and became one body.</td><td>4.54 s</td><td>4.54 s</td><td>5.15 s</td><td>0.61 s</td></tr>
+<tr><td>1</td><td>Its children settled on the sea floor.</td><td>3.07 s</td><td>3.07 s</td><td>3.7 s</td><td>0.63 s</td></tr>
+<tr><td>2</td><td>Then the sea changed, and the line went with it.</td><td>4.95 s</td><td>4.95 s</td><td>5.55 s</td><td>0.6 s</td></tr>
+<tr><td>3</td><td>The line went on, into stranger water.</td><td>3.72 s</td><td>3.72 s</td><td>4.33 s</td><td>0.61 s</td></tr>
+<tr><td>4</td><td>Then came a giant, the biggest hunter it had ever met.</td><td>4.78 s</td><td>4.78 s</td><td>5.38 s</td><td>0.6 s</td></tr>
+<tr><td>5</td><td>Again the sea changed, and the line with it.</td><td>4.06 s</td><td>4.06 s</td><td>4.67 s</td><td>0.61 s</td></tr>
+<tr><td>6</td><td>Instead of fleeing, it brought the giant down.</td><td>4.08 s</td><td>4.08 s</td><td>4.68 s</td><td>0.6 s</td></tr>
+<tr><td>7</td><td>This is where the last of them was taken.</td><td>3.25 s</td><td>3.25 s</td><td>3.85 s</td><td>0.6 s</td></tr>
+<tr><td>8</td><td>Then the line was gone, pressed into the stone.</td><td>4.57 s</td><td>4.57 s</td><td>6.58 s</td><td>2.01 s</td></tr>
+</table>
+
+<p class="note"><b>A gap, not this job:</b> a line that outlives the Cambrian ends "Still swimming", with no frame of where it got to beyond its last sea; nothing here changes that ending. The closing card is unchanged.</p>
+<!-- /r175 -->
 <h2>1. The epilogue on desktop (960×540)</h2>
 <p class="note">The line in this run: the colony of five in the cell, the Quiet Garden, the Phosphate Shallows, Qingjiang, Amplectobelua coming in, the First Reefs, Pambdelurion brought down, and the last of them taken by a Capinatator. That is 8 frames, the most kept. The run met one more giant earlier, in the Phosphate Shallows, and its arrival was dropped to make room. A giant's arrival goes first when room is needed, because its fall tells more. Then the closing card.</p>
 <p class="note">It ran 39.6 s, then the end screen came. Muted, each frame holds its shortest, 4 s. With sound, a frame holds until its line is said and half a second more, never past 7.5 s. Each picture below was taken about 2 s into its frame. The narrator's lines, in order: "It began with five cells that held on to each other, and became one body." / "Its children came down to the sea floor, small, and food for almost everything." / "Then the sea changed, and the line went with it." / "The line went on, into stranger water." / "Then came a giant, the biggest hunter it had ever met." / "Again the sea changed. Again the line changed with it." / "It should have fled. Instead, it brought the giant down." / "This is where the last of them was taken." / on the card: "Then the line was gone. All that is left of it is pressed into the stone." Each line has its own narrator file, made from the same voice as the rest of the game. No person has heard them; the speech-to-text check heard every word back.</p>

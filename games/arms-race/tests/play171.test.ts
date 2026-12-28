@@ -11,7 +11,7 @@ test('a sea shot eases in and out on the game clock: zoom, framing and letterbox
   assert.match(draw, /film\(k: string, T: number, zoom: number, o: \{ x\?: number; y\?: number; mix\?: number; bars\?: number \} = \{\}\)/);
   assert.ok(draw.includes('this.shot.t += dt * this.rate'), 'the shot runs on the sea clock (speed), not the wall clock');
   assert.ok(draw.includes('(this.shot ? 1 + (this.shot.zoom - 1) * se : 1)'), 'its zoom multiplies the usual magnification');
-  assert.ok(draw.includes('if (this.shot && this.shot.bars > 0 && se > 0)'), 'its letterbox');
+  assert.ok(draw.includes('if (!this.clean && this.shot && this.shot.bars > 0 && se > 0)'), 'its letterbox');
   assert.match(main, /scene\.rate = speed;/);
   // the ease: 0 at the ends, 1 through the middle
   const e = (x: number) => x * x * (3 - 2 * x), at = (t: number, T: number) => e(Math.max(0, Math.min(Math.min(1, t / (T * 0.25)), Math.min(1, (T - t) / (T * 0.33)))));

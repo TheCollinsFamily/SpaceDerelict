@@ -630,7 +630,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
   /** Round 171 (the stand-in: "make the big moments look like a film ... the shots where the camera moves"): one camera move of the sea, on the
    *  game clock: `zoom` times the usual magnification at its height (above 1 a push-in, below a pull-back), the camera drawn `mix` of the way to
    *  (fx, fy) if given, and letterbox bars of `bars` of the screen's height, all eased in over the first quarter and out over the last third. */
-  shot: { k: string; t: number; T: number; zoom: number; fx?: number; fy?: number; mix: number; bars: number; took?: boolean } | null = null; /** Round 174: called once a shot, at its height (0.45 of it), before its bars are drawn: the game keeps a frame for the run's epilogue (src/reel.ts) */ onPeak: ((k: string) => void) | null = null; /** the game's speed (1 for a player; the test hook's speed()) */ rate = 1; /** Round 172: the shot's zoom at this moment (1 with no shot). */ camK = 1;
+  shot: { k: string; t: number; T: number; zoom: number; fx?: number; fy?: number; mix: number; bars: number; took?: boolean } | null = null; /** Round 174: called once a shot, at its height (0.45 of it), before its bars are drawn: the game keeps a frame for the run's epilogue (src/reel.ts) */ onPeak: ((k: string) => void) | null = null; /** Round 175 (the stand-in: "hide the floating body pieces and other clutter in kept frames, the same way the live shots hide the interface"): a frame drawn again to be kept, with no torn meat, sparks, rings, weapons' trails, hurt flicker, floating words or bars */ clean = false; /** Round 175: in a clean frame, the meat of this beast is kept (a fallen giant's body, in slices) */ keepMeat = ''; /** the game's speed (1 for a player; the test hook's speed()) */ rate = 1; /** Round 172: the shot's zoom at this moment (1 with no shot). */ camK = 1;
   film(k: string, T: number, zoom: number, o: { x?: number; y?: number; mix?: number; bars?: number } = {}) { this.shot = { k, t: 0, T, zoom, fx: o.x, fy: o.y, mix: o.mix ?? 0.5, bars: o.bars ?? 0.11 }; }
   /** How far into its move the shot is, 0 to 1 and back. */
   shotIn() { const h = this.shot; if (!h) return 0; const a = min(1, h.t / (h.T * 0.25)), b = min(1, (h.T - h.t) / (h.T * 0.33)), e = (x: number) => x * x * (3 - 2 * x); return e(max(0, min(a, b))); }
@@ -684,7 +684,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     this.acts = this.acts.filter((f) => f.t < f.max); c.restore();
   }
   private war(s: Sim, dt: number) {
-    const c = this.c; for (const k in this.kick) this.kick[k as PartKey] = max(0, this.kick[k as PartKey]! - dt * 3.4); this.acting(s, dt, false);
+    const c = this.c; for (const k in this.kick) this.kick[k as PartKey] = max(0, this.kick[k as PartKey]! - dt * 3.4); if (!this.clean) this.acting(s, dt, false) /* round 175 */;
     /* round 55: the Stentor's crown: while the hunters still run from you, a gold ring of beating cilia round your head */ if (s.crownT > 0 && s.deadT <= 0) { const h = s.me.spine[0], R = s.me.len * 0.42, k = min(1, s.crownT / 3); c.save(); c.translate(h.x, h.y); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(255,212,110,${0.55 * k})`; c.lineWidth = 3; for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2 + this.now * 0.6, w = 0.22 * sin(this.now * 9 + i); c.beginPath(); c.moveTo(cos(a) * R, sin(a) * R); c.lineTo(cos(a + w) * R * 1.32, sin(a + w) * R * 1.32); c.stroke(); } c.strokeStyle = `rgba(255,226,150,${0.7 * k})`; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, R, 0, PI * 2); c.stroke(); c.restore(); }
     for (const m of s.mines) { c.save(); c.translate(m.x, m.y + sin(this.now * 1.6 + m.x) * 4); c.globalAlpha = min(1, m.t / 2); const g = 34 + 5 * sin(this.now * 5); c.globalCompositeOperation = 'lighter'; c.drawImage(puff('#e8b040'), -g, -g, g * 2, g * 2); c.globalCompositeOperation = 'source-over'; icon(c, 'mine', 40, this.now * 2, m.f); c.restore(); }
     if (s.deadT <= 0) for (const g of guards(s)) { const me = s.me.spine[6]; c.save(); c.translate(g.x, g.y); c.rotate(atan2(g.y - me.y, g.x - me.x) + PI / 2); const k = 1 + 0.35 * sin((this.kick.guard ?? 0) * PI); c.scale(k, k); icon(c, 'guard', 40 * SCALE[g.size], this.now * 4, g.f); c.restore(); }
@@ -770,7 +770,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     if (U < TOP + 130) this.ripple(L, R);
     if (T.water.lid || s.ice) this.cover(s, T.water.lid || 'ice', L, R, U);
     this.motes(dt, vw);
-    for (const f of s.food) if (!f.rich && f.x > L && f.x < R && f.y > U && f.y < D) this.food(f, s);
+    for (const f of s.food) if (!f.rich && !(this.clean && f.kind === 'meat' && f.beast !== this.keepMeat) && f.x > L && f.x < R && f.y > U && f.y < D) this.food(f, s);
     for (const k of s.clouds) if (!k.ink) { this.cloud(k.x, k.y, k.r, '#8fb82e', 0.3 * min(1, k.t)); this.cloud(k.x + 9, k.y - 7, k.r * 0.6, '#d2ee7a', 0.22 * min(1, k.t)); }
     const vis = s.npcs.filter((n) => n.x > L - n.len && n.x < R + n.len && n.y > U - n.len && n.y < D + n.len).sort((a, b) => b.len - a.len);
     if (D > FLOOR - 40) { for (const n of vis) if (n.b.life !== 'fixed' && !n.frozen) this.shade(n.x, n.y, n.len); this.shade(me.spine[6].x, me.spine[6].y, me.len); }
@@ -791,7 +791,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     this.trails(s, dt);
     for (const n of vis) this.npc(n);
     // Round 126: meat torn off the spent first-sea giant (round 125) is drawn over the animals, on a warm glow, a third larger: under the giant's body it could not be seen
-    for (const f of s.food) if (f.rich && f.x > L && f.x < R && f.y > U && f.y < D) { const t = s.time * 5 + f.id; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.55 + 0.2 * sin(t); c.drawImage(puff('#ff8a4a'), f.x - 34, f.y - 34, 68, 68); c.restore(); c.save(); c.translate(f.x, f.y); c.scale(1.35, 1.35); c.translate(-f.x, -f.y); this.food(f, s); c.restore(); }
+    for (const f of s.food) if (f.rich && !this.clean && f.x > L && f.x < R && f.y > U && f.y < D) { const t = s.time * 5 + f.id; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.55 + 0.2 * sin(t); c.drawImage(puff('#ff8a4a'), f.x - 34, f.y - 34, 68, 68); c.restore(); c.save(); c.translate(f.x, f.y); c.scale(1.35, 1.35); c.translate(-f.x, -f.y); this.food(f, s); c.restore(); }
     const targets = [];
     const k = VIEW_H / H * z, width = vw * k;
     const screen = (p: V) => ({ x: (p.x - this.cam.x - sx) * k + width / 2, y: (p.y - this.cam.y - sy) * k + VIEW_H / 2 });
@@ -831,9 +831,9 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     if (s.terror) near({ c, z, now: this.now, L, R, U, D, tier: s.tier }, s.terror);
     for (const b of s.brood) this.kin(b, s.tier, s.look);
     /* Round 37 (the critic: several copies of you and no way to tell which one you steer): a gold halo and a marker over the one you steer, whenever a mate or a brood is near. */ if (s.deadT <= 0 && this.words /* round 153: not under a menu, where it showed as a stray triangle on the route map */ && (s.mate || s.brood.some((b) => b.alive))) this.you(me);
-    /* round 78a: weapons, rings, clouds and sparks first, then your animal on top of them, then the words */ this.war(s, dt); this.particles(dt, L, R, U, D, 'under'); drawOrgans(c, s, this.now); drawLurk(c, s, s.lurkers, this.now) /* round 141: the carried-in organs' moves */;
-    if (s.deadT <= 0) { if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork && this.words) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; drawBuried(c, s); if (me.shockT > 0) this.arcs(me); }
-    this.acting(s, dt, true); if (this.words) this.particles(dt, L, R, U, D, 'over');
+    /* round 78a: weapons, rings, clouds and sparks first, then your animal on top of them, then the words */ if (!this.clean) { this.war(s, dt); this.particles(dt, L, R, U, D, 'under'); } drawOrgans(c, s, this.now, this.clean); drawLurk(c, s, s.lurkers, this.now) /* round 141: the carried-in organs' moves */;
+    if (s.deadT <= 0) { if (this.clean) c.globalAlpha = 1; else if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork && this.words) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; drawBuried(c, s); if (me.shockT > 0) this.arcs(me); }
+    if (!this.clean) this.acting(s, dt, true); if (this.words && !this.clean) this.particles(dt, L, R, U, D, 'over');
     this.front(T.props, L, R, D, s);
     if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }
     if (s.anoxia < D) { const g = c.createLinearGradient(0, s.anoxia - 70, 0, s.anoxia + 330); g.addColorStop(0, 'rgba(70,20,60,0)'); g.addColorStop(0.3, 'rgba(66,16,52,.55)'); g.addColorStop(1, 'rgba(18,4,18,.94)'); c.fillStyle = g; c.fillRect(L, s.anoxia - 70, R - L, FLOOR + 400 - s.anoxia); for (let k = floor(L / 170) - 1; k < R / 170 + 1; k++) this.cloud(k * 170 + sin(this.now * 0.3 + k) * 40, s.anoxia + 34 + sin(this.now * 0.5 + k * 2.1) * 22, 150, '#4a123c', 0.5); }
@@ -854,9 +854,9 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     if (s.terror) close(c, s.terror, W, H, this.now);
     if (this.held.length) this.heldWords(); /* round 128: after the terror close-up as well (round 127's hurt shot: the giant's body crossed the "−1.6" pill) */
     if (s.me.st.glow && s.deadT <= 0) { const p = this.toScreen(me.spine[4].x, me.spine[4].y), r = 300 * z * (1 + 0.12 * s.me.st.glow), g = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, r), A = (0.1 + 0.22 * T.murk) * (0.9 + 0.1 * sin(this.now * 2.3)) /* round 156: dimmer, so the body's outline stays sharp in it */ /* round 155 (the stand-in: "the lantern lights a pool of water around you in darker seas"): the darker the sea, the brighter the pool */; g.addColorStop(0, `rgba(120,255,215,${A})`); g.addColorStop(0.6, `rgba(70,200,190,${A * 0.45})`); g.addColorStop(1, 'rgba(40,150,170,0)'); c.setTransform(1, 0, 0, 1, 0, 0); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(p.x - r, p.y - r, r * 2, r * 2); c.restore(); }
-    if (this.flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(150,10,16,${this.flash * 0.34})`; c.fillRect(0, 0, W, H); }
+    if (this.flash > 0 && !this.clean) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(150,10,16,${this.flash * 0.34})`; c.fillRect(0, 0, W, H); }
     if (this.shot && !this.shot.took && this.shot.t >= this.shot.T * 0.45) { this.shot.took = true; this.onPeak?.(this.shot.k); }
-    /* round 171: a shot's letterbox */ if (this.shot && this.shot.bars > 0 && se > 0) { const b = H * this.shot.bars * se; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, b); c.fillRect(0, H - b, W, b); }
+    /* round 171: a shot's letterbox */ if (!this.clean && this.shot && this.shot.bars > 0 && se > 0) { const b = H * this.shot.bars * se; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, b); c.fillRect(0, H - b, W, b); }
   }
   /** Round 150: the dying sea in the light and on the glass. The light darkens and reddens as the sea dies; the last giant, off screen, has an arrow at the edge; a meter says how long until the way up opens, then how far up the light is. */
   dying(s: Sim, W: number, H: number) {
@@ -965,8 +965,8 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     /* round 115 (R114a, the round 114 critic: "dim grey blobs I couldn't tell were food"): in the first sea, what a biter can catch and eat has a faint warm light behind it, so it stands out from the shoals far behind the play */
     const sea = this.sea; if (sea && sea.tier === 0 && preyOf(sea, n) && hypot(n.x - sea.me.x, n.y - sea.me.y) < 1100) { const R = n.len * 0.85 + 18; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.3 + 0.06 * sin(this.now * 2.2 + n.id); c.drawImage(puff('#ffd39a'), n.x - R, n.y - R * 0.75, R * 2, R * 1.5); c.restore(); }
     c.save(); if (n.move === 'burst') { c.beginPath(); c.rect(n.x - 2000, TOP - 400, 4000, FLOOR + 10 - TOP + 400); c.clip(); } if (n.move === 'fade') c.globalAlpha = 0.14; if (!n.g) this.animal(n, id, t); c.restore();
-    if (n.stun > 0) { c.strokeStyle = 'rgba(170,230,255,.8)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) zig(c, n.x + (random() - 0.5) * n.len * 0.7, n.y + (random() - 0.5) * n.len * 0.3, 40); }
-    if (n.hp < n.max && n.hp > 0 && n.seen > 0 && !n.apex) { const w = clamp(n.len * 0.5, 34, 130), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 16; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(n.x - w / 2, y, w, 4); c.fillStyle = '#e8dcc0'; c.fillRect(n.x - w / 2, y, w * clamp(n.hp / n.max, 0, 1), 4); }
+    if (n.stun > 0 && !this.clean) { c.strokeStyle = 'rgba(170,230,255,.8)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) zig(c, n.x + (random() - 0.5) * n.len * 0.7, n.y + (random() - 0.5) * n.len * 0.3, 40); }
+    if (n.hp < n.max && n.hp > 0 && n.seen > 0 && !n.apex && !this.clean) { const w = clamp(n.len * 0.5, 34, 130), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 16; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(n.x - w / 2, y, w, 4); c.fillStyle = '#e8dcc0'; c.fillRect(n.x - w / 2, y, w * clamp(n.hp / n.max, 0, 1), 4); }
   }
   /** Sand heaving over something under it. */
   digging(n: Npc) { const c = this.c, hot = n.tell > 0, w = clamp(n.len * 0.5, 90, 260); for (let i = 0; i < 9; i++) { const u = (i - 4) / 4, h = (1 - u * u) * (hot ? 46 : 22) * (0.8 + 0.4 * random()); this.cloud(n.x + u * w, FLOOR - h * 0.3, w * 0.2 + h, hot ? '#d6aa6e' : '#968056', 0.75); } if (random() < 0.5) this.bits(n.x + (random() - 0.5) * w, FLOOR - 10, '#c8a86c', hot ? 4 : 1, hot ? 200 : 70); }

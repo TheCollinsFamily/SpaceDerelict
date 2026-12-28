@@ -5,68 +5,97 @@
  *  closing card says how long the line lasted and what it became, and the end screen comes. A click or a key skips it.
  *  Cheap on memory: at most MAX frames a run, each a 640x360 JPEG (about 40 KB); where the page may not read its canvas back (the game opened
  *  from its file: its pictures taint the canvas), the 640x360 copy itself is kept (0.9 MB each, about 7 MB at most). */
-import { readAloud, hushRead } from './read';
+import { readAloud, hushRead, clipsFor } from './read';
 
-export type Take = { k: 'colony' | 'first' | 'sea' | 'giant' | 'fall' | 'end'; ma: number; place: string; say: string; /** the JPEG, when the page may read its own canvas back ('' when it may not: a page opened from a file) */ src: string; pic: CanvasImageSource };
+export type Take = { k: 'colony' | 'first' | 'sea' | 'giant' | 'fall' | 'end'; ma: number; place: string; say: string; /** the JPEG, when the page may read its own canvas back ('' when it may not: a page opened from a file) */ src: string; pic: CanvasImageSource; /** round 175, for a check only (reelOld): the same moment as round 174 kept it, uncropped and uncleaned */ old?: CanvasImageSource };
 export const MAX = 8, TW = 640, TH = 360;
 export const reel: Take[] = [];
 
 /** What the narrator says over each kind of frame: the line's story told in the past, as a documentary closes. Fixed sentences, so every one
  *  has the narrator's own file (tools/art/voice.cjs makes them; tools/art/read-collect.cjs finds them here). Seas and giants take turns. */
 export const TOLD = {
-  colony: ['It began with five cells that held on to each other, and became one body.'],
-  first: ['Its children came down to the sea floor, small, and food for almost everything.'],
-  firstAlone: ['It began small, on the sea floor, food for almost everything.'],
-  sea: ['Then the sea changed, and the line went with it.', 'The line went on, into stranger water.', 'Again the sea changed. Again the line changed with it.', 'Each new sea killed most of what came into it. This line kept going.'],
+  colony: ['Five cells held on, and became one body.'] /* round 175: the lines are as long as they are said (tests/play175): the long ones made shorter, so the whole runs 30 to 45 s */,
+  first: ['Its children settled on the sea floor.'],
+  firstAlone: ['It began small, on the sea floor.'],
+  sea: ['Then the sea changed, and the line went with it.', 'The line went on, into stranger water.', 'Again the sea changed, and the line with it.', 'Most things died in each new sea. Not this line.'],
   giant: ['Then came a giant, the biggest hunter it had ever met.', 'Another giant came up out of the dark.'],
-  fall: ['It should have fled. Instead, it brought the giant down.', 'And another giant fell.'],
+  fall: ['Instead of fleeing, it brought the giant down.', 'And another giant fell.'],
   end: ['This is where the last of them was taken.'],
   endWon: ['And at the end of it all, it swam up into the light.'],
-  lost: ['Then the line was gone. All that is left of it is pressed into the stone.'],
+  lost: ['Then the line was gone, pressed into the stone.'],
   won: ['It outlived the Cambrian. Its line is still swimming.'],
 } as const;
 
 /** A new run: the frames of the last one go. */
 export function reelClear() { reel.length = 0; }
 
-/** Keeps a frame of `cv` as it is now, cropped to 16:9 from its middle (a phone's wider screen loses its sides). */
-export function keep(k: Take['k'], cv: HTMLCanvasElement, ma: number, place: string) {
+/** Round 175 (the stand-in: "compose every epilogue frame around the subject, so a viewer can tell whose story it is"): what a frame is of,
+ *  on the canvas (its pixels): your animal, the giant, or the killer and your animal; `min` is the narrowest the shot may be, of the canvas's
+ *  width (a sea's wide shot keeps its sea round you; a giant's fall is close). */
+export type Box = { x: number; y: number; w: number; h: number; min: number };
+/** The 16:9 part of a W x H canvas a frame keeps: round its subject with room (half again its size), never narrower than `min` of the canvas,
+ *  never past its edges; with no subject, the middle (as round 174 kept every frame). */
+export function frameOn(W: number, H: number, f?: Box): [number, number, number, number] {
+  let cw = Math.min(W, H * 16 / 9); if (f) cw = Math.min(cw, Math.max(f.w * 1.5, f.h * 1.5 * 16 / 9, W * f.min)); const ch = cw * 9 / 16;
+  const cx = f ? f.x + f.w / 2 : W / 2, cy = f ? f.y + f.h / 2 : H / 2; return [Math.max(0, Math.min(W - cw, cx - cw / 2)), Math.max(0, Math.min(H - ch, cy - ch / 2)), cw, ch];
+}
+/** Round 175, for a check only: also keep each moment as round 174 did, to put the two side by side (tools/epilogue.cjs --old). */
+export const reelOld = { on: false };
+const shrink = (cv: CanvasImageSource & { width: number; height: number }, r: [number, number, number, number]) => { const o = document.createElement('canvas'); o.width = TW; o.height = TH; o.getContext('2d')!.drawImage(cv, r[0], r[1], r[2], r[3], 0, 0, TW, TH); return o; };
+/** Keeps a frame of `cv` as it is now, framed on `focus` (round 175; without one, cropped to 16:9 from its middle). `old`: the same moment
+ *  before it was drawn clean, kept beside it when reelOld is on. */
+export function keep(k: Take['k'], cv: HTMLCanvasElement, ma: number, place: string, focus?: Box, old?: HTMLCanvasElement | null) {
   if (k !== 'colony' && reel.some((t) => t.k === 'end')) return; if ((k === 'colony' || k === 'first' || k === 'end') && reel.some((t) => t.k === k)) return;
   if (!cv.width || !cv.height) return;
   const pool = k === 'first' && !reel.some((t) => t.k === 'colony') ? TOLD.firstAlone : TOLD[k], n = reel.filter((t) => t.k === k).length;
   const o = document.createElement('canvas'); o.width = TW; o.height = TH; let src = '', pic: CanvasImageSource = o;
-  try { const x = o.getContext('2d')!, r = Math.min(cv.width / TW, cv.height / TH), w = TW * r, h = TH * r; x.drawImage(cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h, 0, 0, TW, TH); } catch { return; }
+  try { o.getContext('2d')!.drawImage(cv, ...frameOn(cv.width, cv.height, focus), 0, 0, TW, TH); } catch { return; }
   try { src = o.toDataURL('image/jpeg', 0.78); if (typeof Image !== 'undefined') { const i = new Image(); i.src = src; pic = i; } } catch { src = ''; }
-  const t: Take = { k, ma, place, say: pool[Math.min(n, pool.length - 1)], src, pic };
+  const t: Take = { k, ma, place, say: pool[Math.min(n, pool.length - 1)], src, pic }; if (reelOld.on) try { t.old = shrink(old ?? cv, frameOn((old ?? cv).width, (old ?? cv).height)); } catch { /* a check's extra */ }
   if (k === 'colony') reel.unshift(t); else reel.push(t);
   /* at most MAX: the line's last frame always has a place; the giants' arrivals go first (their falls tell more), then the middle seas */
   while (reel.length > (reel.some((q) => q.k === 'end') ? MAX : MAX - 1)) { let i = reel.findIndex((q) => q.k === 'giant'); if (i < 0) i = reel.findIndex((q, j) => q.k === 'sea' && j < reel.length - 2); if (i < 0) i = 1; reel.splice(i, 1); }
   /* told in the order they will be seen: a dropped giant's arrival does not leave the next one "another" (the line's end keeps the words it was given) */
   const seen: Record<string, number> = {}; for (const q of reel) { if (q.k === 'end') continue; const m = seen[q.k] = (seen[q.k] ?? -1) + 1, P = q.k === 'first' && reel[0].k !== 'colony' ? TOLD.firstAlone : TOLD[q.k]; q.say = P[Math.min(m, P.length - 1)]; }
+  if (typeof Audio !== 'undefined') for (const l of [...reel.map((q) => q.say), TOLD.lost[0], TOLD.won[0], TOLD.endWon[0]]) void lineSecs(l);
 }
 
 export type Card = { name: string; span: string; lasted: string; became: string; fate: string; won: boolean };
 /** How far the epilogue has got, for a check that cannot see it: the frame shown (-1 none, reel.length the closing card). */
-export const playing = { on: false, i: -1, t: 0, skipped: false };
+export const playing = { on: false, i: -1, t: 0, t0: undefined as number | undefined, skipped: false, /** round 175: each frame, its line, how long the narrator's file runs, and how long the frame was held */ log: [] as { i: number; line: string; clip: number; planned: number; held: number }[] };
 
-const PER = 4, LONGEST = 7.5, CARD = 6.5, FADE = 0.8;
+const PER = 4, LONGEST = 9, CARD = 6.5, FADE = 0.8, GAP = 0.6, SHORTEST = 3;
+/** Round 175 (the stand-in: the timing was "worked out, not measured"): how long the narrator takes to say `line`, from his own files (their
+ *  lengths, read from the files themselves; sound or none), so each frame is held for its line and a breath after, not a fixed 4 s that cut a
+ *  long line short or left dead air after a short one. A line with no file is held PER. */
+const secsOf = new Map<string, Promise<number>>();
+export function lineSecs(line: string): Promise<number> {
+  const had = secsOf.get(line); if (had) return had; const names = clipsFor(line); if (!names.length || typeof Audio === 'undefined') return Promise.resolve(0);
+  const p = Promise.all(names.map((n) => new Promise<number>((ok) => { const a = new Audio(); a.preload = 'metadata'; const t = setTimeout(() => ok(0), 2500); a.onloadedmetadata = () => { clearTimeout(t); ok(Number.isFinite(a.duration) ? a.duration : 0); }; a.onerror = () => { clearTimeout(t); ok(0); }; a.src = `voice/${n}.webm`; }))).then((d) => d.reduce((x, y) => x + y, 0)); secsOf.set(line, p); return p; /* read once, as each frame is kept, so the epilogue starts at once */
+}
+/** How long a frame with a line of `secs` is held: the line and a breath, never under SHORTEST nor over LONGEST; the card longer, to read it. */
+export const holdFor = (secs: number, card = false) => card ? Math.max(CARD, secs + 2) : secs > 0 ? Math.min(LONGEST, Math.max(SHORTEST, secs + GAP)) : PER;
 /** Plays the epilogue over everything, then calls done (once), also when skipped. With no frames it goes straight on. */
 export function playReel(card: Card, done: () => void) {
   if (!reel.length || typeof document === 'undefined') { done(); return; }
+  const lines = [...reel.map((t) => t.say), card.won ? TOLD.won[0] : TOLD.lost[0]], secs = lines.map(() => 0); let known = false;
+  Promise.all(lines.map((l, j) => lineSecs(l).then((v) => { secs[j] = v; }))).then(() => { known = true; }); playing.log = [];
   const imgs = reel.map((t) => t.pic);
   const k = document.createElement('canvas'); k.id = 'reel'; k.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;background:#000;cursor:pointer;touch-action:none'; document.body.append(k);
-  const x = k.getContext('2d')!, touch = matchMedia('(pointer: coarse)').matches; let i = -1, t0 = 0, said = false, saidAt = 0, ended = false, raf = 0; Object.assign(playing, { on: true, i: -1, t: 0, skipped: false });
+  const x = k.getContext('2d')!, touch = matchMedia('(pointer: coarse)').matches; let i = -1, t0 = 0, said = false, saidAt = 0, ended = false, raf = 0; Object.assign(playing, { on: true, i: -1, t: 0, skipped: false, t0: undefined });
   const finish = (skip: boolean) => { if (ended) return; ended = true; playing.on = false; playing.skipped = skip; cancelAnimationFrame(raf); removeEventListener('keydown', key, true); k.remove(); if (skip) hushRead(); done(); };
   const key = (e: KeyboardEvent) => { e.preventDefault(); e.stopImmediatePropagation(); finish(true); };
   /* the tap that skips must not land on the end screen that comes up under it: its click is swallowed */ const eat = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); };
   addEventListener('keydown', key, true); k.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); addEventListener('click', eat, true); setTimeout(() => removeEventListener('click', eat, true), 600); finish(true); });
-  const next = (now: number) => { i++; t0 = now; said = false; saidAt = 0; playing.i = i; const line = i < reel.length ? reel[i].say : card.won ? TOLD.won[0] : TOLD.lost[0]; readAloud(line, () => { said = true; saidAt = performance.now(); }, false, true); };
+  const logged = (now: number) => { if (i >= 0) playing.log.push({ i, line: lines[i], clip: +secs[i].toFixed(2), planned: +holdFor(secs[i], i >= reel.length).toFixed(2), held: +((now - t0) / 1000).toFixed(2) }); };
+  const next = (now: number) => { logged(now); i++; t0 = now; said = false; saidAt = 0; playing.i = i; readAloud(lines[i], () => { said = true; saidAt = performance.now(); }, false, true); };
   const draw = (now: number) => {
     if (ended) return; raf = requestAnimationFrame(draw);
     const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr); if (k.width !== W || k.height !== H) { k.width = W; k.height = H; }
-    if (i < 0) next(now); const t = (now - t0) / 1000; playing.t = t;
-    const dwell = i < reel.length ? Math.min(LONGEST, Math.max(PER, said ? (saidAt - t0) / 1000 + 0.5 : LONGEST)) : CARD;
-    if (t >= dwell) { if (i >= reel.length) { finish(false); return; } next(now); }
+    if (i < 0) { if (!known && now - (playing.t0 ??= now) < 1500) return; next(now); } const t = (now - t0) / 1000; playing.t = t;
+    /* held for its line and a breath; with sound, if the narrator is late (still finishing a line before it), until he has said it and a breath, up to 4 s more */
+    const plan = holdFor(secs[i], i >= reel.length), heard = said && saidAt > 0 ? (saidAt - t0) / 1000 + GAP : 0, dwell = said ? Math.max(plan, Math.min(plan + 4, heard)) : plan + 4;
+    if (t >= dwell) { if (i >= reel.length) { logged(now); finish(false); return; } next(now); }
     const T = (now - t0) / 1000, bar = H * 0.11, u = Math.max(H / 900, W / 1500) /* a phone's short, wide screen: sized by its width too */; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
     const shotAt = (j: number, tt: number, a: number) => { const im = imgs[j]; if (im instanceof HTMLImageElement && (!im.complete || !im.naturalWidth)) return; const ph = H - bar * 2, s = Math.max(W / TW, ph / TH) * (1 + 0.09 * Math.min(1, tt / LONGEST)), w = TW * s, h = TH * s, dx = (j % 2 ? -1 : 1) * W * 0.02 * Math.min(1, tt / LONGEST);
       x.save(); x.beginPath(); x.rect(0, bar, W, ph); x.clip(); x.globalAlpha = a; x.drawImage(im, (W - w) / 2 + dx, bar + (ph - h) / 2, w, h); x.restore(); };

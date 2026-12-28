@@ -1634,15 +1634,10 @@
   "from": "src",
   "spoken": "Again and again in these years the deep water went bad and the trilobites died back."
  },
- "again the line changed with it": {
-  "say": "Again the line changed with it.",
+ "again the sea changed, and the line with it": {
+  "say": "Again the sea changed, and the line with it.",
   "from": "src",
-  "spoken": "Again the line changed with it."
- },
- "again the sea changed": {
-  "say": "Again the sea changed.",
-  "from": "src",
-  "spoken": "Again the sea changed."
+  "spoken": "Again the sea changed, and the line with it."
  },
  "against the odds, the bacterium lives on inside the cell: the first chloroplast": {
   "say": "Against the odds, the bacterium lives on inside the cell: the first chloroplast.",
@@ -1673,11 +1668,6 @@
   "say": "All that fat.",
   "from": "src",
   "spoken": "All that fat."
- },
- "all that is left of it is pressed into the stone": {
-  "say": "All that is left of it is pressed into the stone.",
-  "from": "src",
-  "spoken": "All that is left of it is pressed into the stone."
  },
  "almost every bacterium has a wall outside its membrane": {
   "say": "Almost every bacterium has a wall outside its membrane.",
@@ -3054,11 +3044,6 @@
   "from": "src",
   "spoken": "Each needs the other to be made."
  },
- "each new sea killed most of what came into it": {
-  "say": "Each new sea killed most of what came into it.",
-  "from": "src",
-  "spoken": "Each new sea killed most of what came into it."
- },
  "each one empties into a meal, and food now breaks down far faster": {
   "say": "Each one empties into a meal, and food now breaks down far faster.",
   "from": "src",
@@ -3673,6 +3658,11 @@
   "say": "Fit it on your cell when you next divide.",
   "from": "src",
   "spoken": "Fit it on your cell when you next divide."
+ },
+ "five cells held on, and became one body": {
+  "say": "Five cells held on, and became one body.",
+  "from": "src",
+  "spoken": "Five cells held on, and became one body."
  },
  "five eyes and a claw on a hose": {
   "say": "Five eyes and a claw on a hose.",
@@ -4494,10 +4484,10 @@
   "from": "walk",
   "spoken": "Inside the wound."
  },
- "instead, it brought the giant down": {
-  "say": "Instead, it brought the giant down.",
+ "instead of fleeing, it brought the giant down": {
+  "say": "Instead of fleeing, it brought the giant down.",
   "from": "src",
-  "spoken": "Instead, it brought the giant down."
+  "spoken": "Instead of fleeing, it brought the giant down."
  },
  "into a bag inside the cell, a food vacuole, where it is digested": {
   "say": "Into a bag inside the cell, a food vacuole, where it is digested.",
@@ -4559,15 +4549,10 @@
   "from": "pattern",
   "spoken": "It began as a cell."
  },
- "it began small, on the sea floor, food for almost everything": {
-  "say": "It began small, on the sea floor, food for almost everything.",
+ "it began small, on the sea floor": {
+  "say": "It began small, on the sea floor.",
   "from": "src",
-  "spoken": "It began small, on the sea floor, food for almost everything."
- },
- "it began with five cells that held on to each other, and became one body": {
-  "say": "It began with five cells that held on to each other, and became one body.",
-  "from": "src",
-  "spoken": "It began with five cells that held on to each other, and became one body."
+  "spoken": "It began small, on the sea floor."
  },
  "it bites with its glowing front, and from behind it is soft": {
   "say": "It bites with its glowing front, and from behind it is soft.",
@@ -4904,11 +4889,6 @@
   "from": "walk",
   "spoken": "It shoots its long neck out at you."
  },
- "it should have fled": {
-  "say": "It should have fled.",
-  "from": "src",
-  "spoken": "It should have fled."
- },
  "it splits into two": {
   "say": "It splits into two",
   "from": "src",
@@ -5019,10 +4999,10 @@
   "from": "src",
   "spoken": "Its body will feed this whole sea for days."
  },
- "its children came down to the sea floor, small, and food for almost everything": {
-  "say": "Its children came down to the sea floor, small, and food for almost everything.",
+ "its children settled on the sea floor": {
+  "say": "Its children settled on the sea floor.",
   "from": "src",
-  "spoken": "Its children came down to the sea floor, small, and food for almost everything."
+  "spoken": "Its children settled on the sea floor."
  },
  "its crown goes to the cell, and * dna": {
   "say": "Its crown goes to the cell, and * DNA.",
@@ -5684,6 +5664,11 @@
   "from": "src",
   "spoken": "Most parts come in three forms at the same price."
  },
+ "most things died in each new sea": {
+  "say": "Most things died in each new sea.",
+  "from": "src",
+  "spoken": "Most things died in each new sea."
+ },
  "move across the right picture to compare": {
   "say": "Move across the right picture to compare",
   "from": "src",
@@ -6098,6 +6083,11 @@
   "say": "Not the bacterial motor: a different whip, bent from inside by protein motors.",
   "from": "src",
   "spoken": "Not the bacterial motor: a different whip, bent from inside by protein motors."
+ },
+ "not this line": {
+  "say": "Not this line.",
+  "from": "src",
+  "spoken": "Not this line."
  },
  "not this time: the *": {
   "say": "(Not this time: the *.)",
@@ -9009,10 +8999,10 @@
   "from": "src",
   "spoken": "Then it charges again."
  },
- "then the line was gone": {
-  "say": "Then the line was gone.",
+ "then the line was gone, pressed into the stone": {
+  "say": "Then the line was gone, pressed into the stone.",
   "from": "src",
-  "spoken": "Then the line was gone."
+  "spoken": "Then the line was gone, pressed into the stone."
  },
  "then the sea changed, and the line went with it": {
   "say": "Then the sea changed, and the line went with it.",
@@ -9223,11 +9213,6 @@
   "say": "This is where the last of them was taken.",
   "from": "src",
   "spoken": "This is where the last of them was taken."
- },
- "this line kept going": {
-  "say": "This line kept going.",
-  "from": "src",
-  "spoken": "This line kept going."
  },
  "this one has *": {
   "say": "This one has *.",
