@@ -736,3 +736,20 @@ the part that would change the next swim.
 - Kept the existing illustrated cards and the player's choice of socket.
   No automatic fitting, change to prices, balance or saves. No art spend.
   [Play notes](notes/2026-12-27-personas-pairs.md).
+
+## Crew round 10, December 28 2026, try the part on
+
+Round 9 marked a partner even when there was no room for it. Buying a
+gland could also take the striking muscle off. Both decisions belong
+before the click.
+
+- **Try it on.** Hover any known part. The [animal wears it](notes/f10/preview.jpg)
+  in its remembered form, a moving dashed ring around the new socket.
+  The card shows the DNA left after refunds. Move away to keep the parent.
+- **Choose the partner.** See [the alternatives](notes/f10/options.jpg)
+  together. A turquoise plus means a purchase fits and completes a pair.
+  [Amber dots](notes/f10/short.jpg) mean short of DNA or sockets.
+- **Commit once.** Preview and click use the same search on a copy,
+  including incompatible parts and the fallback side. Stats, brood
+  and the purse only change on purchase. Drag still places by hand.
+  No new mode, prices, save fields or changes to the sea.

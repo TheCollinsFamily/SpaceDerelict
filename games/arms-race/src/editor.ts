@@ -1,3 +1,4 @@
+import { tryPart } from './tryPart';
 import { SEA_SYNERGIES } from './families';
 /**
  * The editor, between generations. The body is an oval with sockets along its back and belly and one at each end. Drag a part to a socket, wheel
@@ -37,8 +38,6 @@ import { MUT } from './run';
 import { keys, label } from './keys';
 
 const $ = (id: string) => document.getElementById(id)!;
-/** Where a clicked card puts its part if the player does not drag it. */
-const HOME: Partial<Record<PartKey, [number, -1 | 0 | 1]>> = { lure: [0.12, -1], shovel: [0.9, 1], web: [0.88, 1], tail: [0, 0], flagellum: [0, 0], eye: [0.85, -1], lens: [0.85, -1], spot: [0.85, -1], ram: [0.95, -1], club: [0, 0], lash: [0.6, -1], dart: [0.9, -1], quills: [0.45, -1], smash: [0.85, 1], popper: [0.85, 1], blade: [0.5, -1], spray: [0.1, -1], leech: [0.75, 1], boom: [0.8, -1], mine: [0.15, 1], guard: [0.5, -1], arc: [0.55, -1], muscle: [0.5, 1], adrenal: [0.6, 1], valve: [0.5, -1], nose: [0.95, -1], feeler: [0.95, -1], leg: [0.5, 1], bristle: [0.5, 1], gnath: [0.8, 1], flaps: [0.5, 1], siphon: [0.25, 1], gill: [0.65, 1], gut: [0.5, 1], heart: [0.6, 1], cilia: [0.4, 1], rasp: [0.95, 1], ribbon: [0.4, -1], stalk: [0.85, -1], lateral: [0.5, -1], glow: [0.8, -1], paddle: [0.3, 1], chamber: [0.4, -1], enroll: [0.45, -1], helmet: [0.85, -1], ink: [0.2, 1], pouch: [0.45, 1] };
 const OUT: Partial<Record<PartKey, number>> = { ram: 0.1, club: 0.12, lash: 0.13, dart: 0.1, quills: 0.08, smash: 0.12, popper: 0.11, blade: 0.11, spray: 0.07, leech: 0.07, boom: 0.07, mine: 0.07, guard: 0.06, arc: 0.06, valve: 0.07, nose: 0.06, spine: 0.11, feeler: 0.1, eye: 0.06, lens: 0.04, leg: 0.09, bristle: 0.08, flaps: 0.08, gnath: 0.05, ribbon: 0.04, stalk: 0.12, paddle: 0.13, chamber: 0.12, enroll: 0.03, pouch: 0.06, glow: 0.04 };
 
 /** How each trophy is won, for whoever looks at it locked. */
@@ -213,6 +212,13 @@ export class Editor {
       for (const p of mine) {
         const have = this.s.parts.has(p.key), b = document.createElement('button'); b.className = 'card' + (have ? '' : ' locked') + (p.key === gone ? ' fading' : '') + (have && !this.seen.has(p.key) && this.s.gen > 1 ? ' new' : '') + (have && this.bonds(p.key).length ? ' bonds' : ''); b.dataset.k = p.key; b.setAttribute('aria-label', have ? `${p.name}, ${p.cost} DNA` : 'Unknown part');
         const c = document.createElement('canvas'); c.width = c.height = 112; const x = c.getContext('2d')!; x.translate(56, 56); if (!have) x.filter = 'brightness(0) invert(.75) opacity(.34)'; icon(x, p.key, 84, 0, have ? this.last[p.key] ?? 0 : 0, have ? dyeOf(this.g) : undefined); b.append(c); const t = document.createElement('span'); t.textContent = have ? String(p.cost) : '?'; b.append(t); row.append(b);
+        b.onpointerleave = () => {
+          this.preview = null;
+          if (!this.infoSize && this.info === p.key) {
+            this.info = null;
+            $('ed-info').querySelector('.fit-note')?.remove();
+          }
+        };
         b.onpointerenter = () => { if (!this.drag) this.show(p.key, 0, this.last[p.key]); };
         b.onpointerdown = (e) => { e.preventDefault(); this.at(e); if (!have) return; if (p.cost > this.left()) { this.say(`That costs ${p.cost} DNA. You have ${Math.floor(this.left())}.`); return; } this.pick(-1); this.drag = { p: { k: p.key, s: 0.5, side: -1, rot: 0, size: 1, f: this.last[p.key] ?? 0 }, isNew: true, x: this.mx, y: this.my, moved: false }; this.show(p.key, 1, this.last[p.key]); sfx.ui(); };
       }
@@ -220,8 +226,10 @@ export class Editor {
   }
   /** The mutations of this line that this part works with. */
   bonds(k: PartKey) { return [...(this.s.run?.muts ?? [])].filter((m) => m !== 'junk' && BONDS[m].with.includes(k)); }
+  preview: Genome | null = null;
   infoSize = 0; infoForm = 0;
   show(k: PartKey | null, size = 0, f = 0) {
+    this.preview = null;
     this.infoSize = size; this.infoForm = f; this.info = k; const el = $('ed-info'); el.scrollTop = 0; if (!k) { /* round 129 (R126b: "a wall of instructions"): until the body changes, only the first step; the rest once it has */ el.dataset.stage = String(this.changed()); el.innerHTML = '<p class="first"><b>Drag</b> a part to a socket. Drag it off to get its DNA back.</p>' + (this.changed() ? '<p><b>Wheel</b> over a part to change its size. A bigger part covers more sockets, and does more with each of them than small ones would.</p><p><b>Click</b> a part to choose its form, turn it or copy it. Most parts come in three forms at the same price. Pull the dots in the body to fatten or thin it, and the ruler to make it longer. <b>Body segments</b> cost DNA and add a socket above and below.</p>' : ''); return; }
     const p = PART[k], form = formOf({ k, f }), name = nameOf({ k, f }), others = FORMS[k] ? formsOf(k).filter((n) => n !== (f || 0)).map((n) => nameOf({ k, f: n })) : [], T = this.s.T, arm = armOf({ k, f, size: size || 1, s: 0, side: 0, rot: 0 }), goes = this.bonds(k), who = [...new Set([...T.small, ...T.peers, ...T.hunters, this.s.giant, ...T.fixed])].filter((i) => BEAST[i].parts.includes(k)).map((i) => BEAST[i].name), w = works(k, this.s.tier);
     el.innerHTML = !this.s.parts.has(k) && p.trophy ? `<h4>${p.name}</h4><p>${p.does}</p><p class="dimmer">No animal you can kill carries it. ${TROPHY_HOW[p.trophy]}</p>` : this.s.parts.has(k) ? `<h4>${size ? SIZES[size] + ' ' + name.toLowerCase() : name} <b>${size ? costOf(k, size) : p.cost} DNA</b></h4>${form ? `<p class="form">${form.does}</p>${against(k, form) ? `<p class="dimmer">${against(k, form)}</p>` : ''}` : ''}${size ? `<p class="form">${size > 1 ? `Works ${Math.round(POWER[size] / POWER[1] * 10) / 10} times as hard as a small one.` : 'Medium works 2.2 times as hard, huge 5.4 times.'}</p>` : ''}${arm ? `<p class="goes">${WAYS[arm.way]}. ${Math.round(punch({ k, f, size: size || 1, s: 0, side: 0, rot: 0 }) * this.s.stat(this.g).arms * 10) / 10} damage every ${arm.every} seconds${[arm.stun && 'stuns', arm.push && 'throws back', arm.poison && 'poisons', arm.bleed && 'bleeds', arm.slow && 'slows', arm.leech && 'feeds you', arm.pierce && 'goes through shell'].filter(Boolean).map((x) => ', ' + x).join('')}.${ACTIVE.includes(k) ? ' Can go on a button.' : ''}</p>` : ''}${goes.map((m) => `<p class="goes"><b>${MUT[m].name}:</b> ${BONDS[m].does}</p>`).join('')}<p${form ? ' class="dimmer"' : ''}>${p.does}</p><p class="dimmer">${p.where}${w < 0.995 ? ` <b class="${w < 0.6 ? 'weak' : ''}">At your size it works at ${Math.round(w * 100)}%.</b>` : ''}</p>${others.length ? `<p class="dimmer">Also as <b>${others.slice(0, -1).join('</b>, <b>')}${others.length > 1 ? '</b> and <b>' : ''}${others[others.length - 1]}</b>: click it on the body.</p>` : ''}<p class="sci">${form?.science ?? p.science}</p>` : `<h4>Unknown part</h4><p>${who.length ? 'Carried in these waters by ' + who.slice(0, 4).join(', ') + '. Kill one, and eat what it drops.' : 'Nothing in these waters carries it. Watch for carcasses sinking from above.'}</p>`;
@@ -230,11 +238,21 @@ export class Editor {
       if (pair) {
         const worn = new Set<string>(live(this.g).map(p => p.k));
         const mates = (pair.org === k ? pair.part : [pair.org]) as PartKey[];
-        const mate = mates.find(m => worn.has(m)) ?? mates.find(m => this.s.parts.has(m));
-        const action = !mate ? 'Unknown part' : worn.has(mate)
-          ? (worn.has(k) ? 'Active &middot; ' : '+ ') + PART[mate].name
-          : '+ ' + PART[mate].name + ' &middot; ' + PART[mate].cost + ' DNA';
+        const action = [
+          ...mates.filter(m => worn.has(m)).map(m => (worn.has(k) ? 'Active: ' : '+ ') + PART[m].name),
+          ...mates.filter(m => !worn.has(m) && this.s.parts.has(m)).map(m => PART[m].name + ' (' + PART[m].cost + ' DNA)')
+        ].join(' / ') || 'Unknown part';
         el.firstElementChild?.insertAdjacentHTML('afterend', `<p class="pair-note"><b>${pair.name}</b> &middot; ${action}<br>${pair.does}</p>`);
+      }
+      if (!size && !this.drag) {
+        const trial = tryPart(this.g, this.s.tier, k, 1, f);
+        const missing = Math.ceil(p.cost - this.left());
+        const detail = !trial ? 'No free socket. Shrink a part or add a segment.'
+          : missing > 0 ? 'Need ' + missing + ' more DNA.'
+          : 'Click to fit &middot; ' + Math.floor(this.s.dna + genomeCost(this.from) - genomeCost(trial)) + ' DNA left';
+        if (trial && missing <= 0) this.preview = trial;
+        el.firstElementChild?.insertAdjacentHTML('afterend', '<p class="fit-note ' + (this.preview ? 'good' : 'weak') + '">' +
+          detail + '</p>');
       }
     }
     { const r = rivalsOf(k); if (r.length && this.s.parts.has(k)) el.innerHTML = el.innerHTML.replace('</h4>', '</h4>' + r.map((x) => { const on = this.g.parts.some((q) => q.k === x.k && !q.loan); return `<p class="rival${on ? ' on' : ''}"><b>${on ? `Takes off your ${PART[x.k].name.toLowerCase()}` : `Rules out ${PART[x.k].name.toLowerCase()}`}.</b> ${x.why}</p>`; }).join('')); }
@@ -261,7 +279,14 @@ export class Editor {
     }).join(''));
     if (this.info) this.show(this.info, this.infoSize, this.infoForm);
     this.layers(); if (this.info === null && !this.drag && $('ed-info').dataset.stage !== String(this.changed())) this.show(null); /* round 129: the help's next step, once the body has changed */ const why = this.problem(); ($('ed-go') as HTMLButtonElement).disabled = !!why; if (why) { $('ed-warn').textContent = why; this.flash = 99; } else if (this.flash > 50) this.flash = 0;
-    document.querySelectorAll<HTMLElement>('#ed-parts .card').forEach((c) => { const k = c.dataset.k as PartKey; c.classList.toggle('pair-ready', this.s.parts.has(k) && ready.has(k)); c.classList.toggle('dear', this.s.parts.has(k) && PART[k].cost > L); });
+    document.querySelectorAll<HTMLElement>('#ed-parts .card').forEach(c => {
+      const k = c.dataset.k as PartKey, dear = PART[k].cost > L;
+      const partner = ready.has(k) && this.s.parts.has(k);
+      const canFit = partner && !dear && !!tryPart(this.g, T, k);
+      c.classList.toggle('pair-ready', canFit);
+      c.classList.toggle('pair-wait', partner && !canFit);
+      c.classList.toggle('dear', dear);
+    });
   }
 
   // ── Where things are on the screen ─────────────────────────────────────────
@@ -298,7 +323,16 @@ export class Editor {
     /* Dec 25 2026: dropped on the tip of a jointed limb, a mouth, weapon or sense small or medium is held there (and what it held before goes) */ const lb = d.moved && p.k !== 'limb' ? this.limbAt() : null; if (lb) { if (!holds(p.k)) this.say('A limb holds a mouth, a weapon or a sense.'); else if (p.size > 2) this.say('A limb holds only a small or medium part. Make it smaller first.'); else { lb.hold = { k: p.k, size: p.size, f: p.f }; sfx.snap(); this.refresh(); return; } if (d.from) { d.from.hold = { k: p.k, size: p.size, f: p.f }; this.refresh(); return; } }
     if (!d.moved) {
       // A click: on a part it selects it, on a card it puts the part where it usually goes.
-      if (!d.isNew) { this.g.parts.push(p); this.pick(this.g.parts.length - 1); } else { const [s, side] = HOME[p.k] ?? (PART[p.k].group === 'Mouths' ? [1, 0] : [0.5, -1]) as [number, -1 | 0 | 1], alt = PART[p.k].belly ? 1 : -1; const was = this.g; this.rivalOff(p.k); if (addPart(this.g, T, p.k, p.size, s, side) || addPart(this.g, T, p.k, p.size, s, (side || alt) as -1 | 1) || addPart(this.g, T, p.k, p.size, s, (side ? -side : 1) as -1 | 1)) { const i = this.g.parts.length - 1; this.g.parts[i].f = p.f; sfx.snap(); this.pick(i); } else { this.g = was; this.say('No free socket for it. "+ 2 sockets" at the top adds a body segment.'); } } this.refresh(); return;
+      if (!d.isNew) { this.g.parts.push(p); this.pick(this.g.parts.length - 1); } else {
+        const next = tryPart(this.g, T, p.k, p.size, p.f);
+        if (next) {
+          this.rivalOff(p.k);
+          this.g = next;
+          sfx.snap();
+          this.pick(next.parts.length - 1);
+        } else this.say('No free socket. Shrink a part or add a segment.');
+      }
+      this.refresh(); return;
     }
     this.drag = d; const q = this.aim(); this.drag = null;
     if (q && typeof q === 'object') { this.rivalOff(p.k); p.s = q.s; p.side = q.side; this.g.parts.push(p); if (!q.side && p.size > 1) settle(this.g, T); sfx.snap(); if (d.isNew) this.pick(this.g.parts.length - 1); } else { if (typeof q === 'string') { this.say(q); if (!d.isNew && addPart(this.g, T, p.k, p.size, p.s, p.side)) Object.assign(this.g.parts[this.g.parts.length - 1], { f: p.f, rot: p.rot }); } sfx.ui(); } this.refresh();
@@ -316,8 +350,24 @@ export class Editor {
     const k = this.morph / 2.4, body = this.morph > 0 ? clamp(1.35 - k * 1.7, 0, 1) : 1; if (this.morph > 0) { c.globalAlpha = clamp((k - 0.3) / 0.45, 0, 1); drawBeast(c, PLAN[this.g.plan].beast, cx, cy, U, this.time); c.globalAlpha = body; }
     const q = this.drag?.moved ? this.aim() : null, view = this.drag && q && typeof q === 'object' ? clearFor(this.g, this.drag.p.k) : cloneGenome(this.g); this.warnRival(q); let held = !!this.drag?.moved, lit = this.hover;
     if (this.drag && q && typeof q === 'object') { view.parts.push({ ...this.drag.p, ...q }); lit = view.parts.length - 1; held = false; } else if (this.drag && !this.drag.moved && !this.drag.isNew) { view.parts.push(this.drag.p); lit = view.parts.length - 1; } else if (this.sel >= 0) lit = this.sel;
-    const pose = straight(view, cx, cy, U, this.time * 2.2); pose.amp = 0.004; drawBody(c, pose, T, lit);
-    c.globalAlpha = body; this.dots(c, view, q);
+    const trial = !this.drag && !this.clean && !this.infoSize && this.info ? this.preview : null;
+    if (trial) lit = trial.parts.length - 1;
+    const pose = straight(trial ?? view, cx, cy, U, this.time * 2.2); pose.amp = 0.004; drawBody(c, pose, T, lit);
+    c.globalAlpha = body; this.dots(c, trial ?? view, q);
+    if (trial) {
+      const o = this.pos(trial.parts[lit]);
+      c.save();
+      c.strokeStyle = '#89e6d7';
+      c.lineWidth = 2 * px;
+      c.shadowColor = '#0d403c';
+      c.shadowBlur = 5 * px;
+      c.setLineDash([7 * px, 4 * px]);
+      c.lineDashOffset = -this.time * 15 * px;
+      c.beginPath();
+      c.arc(o.x, o.y, U * (0.1 + Math.sin(this.time * 5) * 0.006), 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
     /* Dec 25 2026: the way a mouth, a weapon that fires ahead or a limb points, for the one picked or under the pointer; and the tip of every limb, where a part can be dropped */ if (!this.clean) { const sp = this.g.parts[this.sel >= 0 ? this.sel : this.hover]; if (sp && !this.drag && (PART[sp.k].group === 'Mouths' || armOf(sp)?.way === 'front' || sp.k === 'limb')) { const o = sp.k === 'limb' ? this.tip(sp) : this.pos(sp), a = this.dirOf(sp), l = U * 0.16, hx = o.x + Math.cos(a) * l, hy = o.y + Math.sin(a) * l; c.save(); c.strokeStyle = 'rgba(255,233,168,.85)'; c.fillStyle = 'rgba(255,233,168,.85)'; c.lineWidth = 2 * px; c.setLineDash([6 * px, 5 * px]); c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(hx, hy); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(hx + Math.cos(a) * 9 * px, hy + Math.sin(a) * 9 * px); c.lineTo(hx + Math.cos(a + 2.5) * 9 * px, hy + Math.sin(a + 2.5) * 9 * px); c.lineTo(hx + Math.cos(a - 2.5) * 9 * px, hy + Math.sin(a - 2.5) * 9 * px); c.fill(); c.restore(); }
       if (this.drag?.moved && this.drag.p.k !== 'limb') for (const p of this.g.parts) if (p.k === 'limb') { const t = this.tip(p), on = this.limbAt() === p; c.save(); c.strokeStyle = on ? '#ffe9a8' : 'rgba(232,220,192,.7)'; c.lineWidth = (on ? 3 : 2) * px; c.setLineDash([4 * px, 4 * px]); c.beginPath(); c.arc(t.x, t.y, U * (on ? 0.06 : 0.045), 0, 7); c.stroke(); c.restore(); } }
     if (held) { c.save(); c.translate(this.mx, this.my); c.globalAlpha = 0.85; const p = this.drag!.p; drawPart(c, { ...p, side: PART[p.k].belly ? 1 : -1, s: 0.9 }, U, dyeOf(this.g), { phase: this.time * 2, bite: 0 }); c.restore(); if (typeof q === 'string') { c.fillStyle = '#ff9a7c'; c.textAlign = 'center'; c.font = `500 ${Math.round(H * 0.019)}px Bahnschrift, "Segoe UI", sans-serif`; c.fillText(q, this.mx, this.my - U * 0.16); } }

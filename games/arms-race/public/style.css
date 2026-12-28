@@ -1025,7 +1025,9 @@ body.cb { --meat: #e69f00; --plant: #56b4e9; --rust: #d55e00; } body.cb .fam165 
 
 /* An open link marks a part that completes a pair on this body. */
 .card.pair-ready { box-shadow: inset 0 0 0 1px #79ddd2, inset 0 0 1em #43cbb433; }
-.card.pair-ready::before { content: '+'; position: absolute; right: .1em; top: .1em; background: #89e6d7; color: #072128; border-radius: 50%; font: bold 1em/1 var(--ui); width: 1em; }
+.card.pair-wait::before, .card.pair-ready::before { content: '+'; position: absolute; right: .1em; top: .1em; background: #89e6d7; color: #072128; border-radius: 50%; font: bold 1em/1 var(--ui); width: 1em; }
+.card.pair-wait::before { content: '...'; background: #ffbc89; }
+#ed-info .fit-note { font-weight: bold; margin: .2em 0; }
 .pair-note, .pair-line { color: #a2ecde; background: #16484988; border-left: 2px solid; padding: .25em .45em; }
 .pair-line { margin-bottom: .25em; }
 .pair-line b { font-size: .8em; text-transform: uppercase; letter-spacing: .06em; margin-right: .4em; }

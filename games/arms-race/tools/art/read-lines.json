@@ -2664,6 +2664,16 @@
   "from": "src",
   "spoken": "Click to dash."
  },
+ "click to fit * dna left": {
+  "say": "Click to fit * DNA left",
+  "from": "pattern",
+  "spoken": "Click to fit this part."
+ },
+ "click to fit": {
+  "say": "Click to fit",
+  "from": "src",
+  "spoken": "Click to fit"
+ },
  "cling to a cell far bigger than you, throw a veil over it and pour in digestive juice": {
   "say": "Cling to a cell far bigger than you, throw a veil over it and pour in digestive juice.",
   "from": "src",
@@ -2923,6 +2933,11 @@
   "say": "DNA is RNA with one oxygen taken off, and the change makes it far harder to break.",
   "from": "src",
   "spoken": "DNA is RNA with one oxygen taken off, and the change makes it far harder to break."
+ },
+ "dna left": {
+  "say": "DNA left",
+  "from": "src",
+  "spoken": "DNA left"
  },
  "do not move": {
   "say": "Do not move.",
@@ -5629,6 +5644,11 @@
   "from": "src",
   "spoken": "More chaperones"
  },
+ "more dna": {
+  "say": "more DNA.",
+  "from": "src",
+  "spoken": "more DNA."
+ },
  "more food from fat": {
   "say": "More food from fat",
   "from": "src",
@@ -5784,6 +5804,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "need * more dna": {
+  "say": "Need * more DNA.",
+  "from": "pattern",
+  "spoken": "You need more DNA."
+ },
  "needs * building stuff": {
   "say": "Needs * building stuff",
   "from": "pattern",
@@ -5934,15 +5959,15 @@
   "from": "src",
   "spoken": "No fossil this big has been found."
  },
- "no free socket for it. \"+ # sockets\" at the top adds a body segment": {
-  "say": "No free socket for it. \"+ 2 sockets\" at the top adds a body segment.",
-  "from": "src",
-  "spoken": "No free socket for it. \"+ 2 sockets\" at the top adds a body segment."
- },
  "no free socket left *": {
   "say": "No free socket left *.",
   "from": "pattern",
   "spoken": "There's no free socket left."
+ },
+ "no free socket": {
+  "say": "No free socket.",
+  "from": "src",
+  "spoken": "No free socket."
  },
  "no free sockets there": {
   "say": "No free sockets there.",
@@ -7168,6 +7193,11 @@
   "say": "Shrimp-shaped, quick, and one of the first mothers on record to carry her eggs.",
   "from": "walk",
   "spoken": "Shrimp-shaped, quick, and one of the first mothers on record to carry her eggs."
+ },
+ "shrink a part or add a segment": {
+  "say": "Shrink a part or add a segment.",
+  "from": "src",
+  "spoken": "Shrink a part or add a segment."
  },
  "slime sacs becomes slime glands, on your first animal": {
   "say": "Slime sacs becomes slime glands, on your first animal.",
