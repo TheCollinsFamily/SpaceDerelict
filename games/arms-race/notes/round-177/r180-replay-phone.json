@@ -1,0 +1,794 @@
+{
+ "seed": "RP",
+ "out": [
+  {
+   "sea": 0,
+   "title": "The Quiet Garden",
+   "seed": "RP0",
+   "got": [
+    {
+     "kind": "escape",
+     "none": "nothing to stage"
+    },
+    {
+     "kind": "kill",
+     "who": "Attenborites",
+     "met": true,
+     "after": 0.47,
+     "by": "its own bite",
+     "line": "Its first of these. A hunter learns its prey one kill at a time.",
+     "T": 8.46,
+     "steps": 118,
+     "inShot": 1,
+     "foeShare": 0.79,
+     "shots": {
+      "a": {
+       "t": 2.2,
+       "toMoment": -0.99,
+       "fxN": 10,
+       "burst": false,
+       "foeD": 1.23,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.33,
+       "toMoment": -0.03,
+       "fxN": 10,
+       "burst": false,
+       "foeD": 0.91,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 4.85,
+       "toMoment": 0.2,
+       "fxN": 23,
+       "burst": true,
+       "foeD": 0.42,
+       "foeInSea": false,
+       "framed": false,
+       "inShot": true,
+       "foeIn": false
+      }
+     },
+     "log": {
+      "tier": 0,
+      "t": 9,
+      "kind": "kill",
+      "foe": "Attenborites",
+      "line": "Its first of these. A hunter learns its prey one kill at a time.",
+      "frames": 52,
+      "foeFound": true,
+      "foeFrames": 40
+     }
+    }
+   ]
+  },
+  {
+   "sea": 1,
+   "title": "The Substrate War",
+   "seed": "RP1",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Protohertzina",
+     "met": true,
+     "after": 2.33,
+     "by": 0.42,
+     "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+     "T": 9.78,
+     "steps": 139,
+     "inShot": 0.99,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.8,
+       "toMoment": -1.17,
+       "fxN": 0,
+       "burst": false,
+       "foeD": 3.84,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.53,
+       "toMoment": 0.06,
+       "fxN": 22,
+       "burst": true,
+       "foeD": 2.69,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.18,
+       "toMoment": 0.8,
+       "fxN": 24,
+       "burst": true,
+       "foeD": 5.91,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 1,
+      "t": 8.4,
+      "kind": "escape",
+      "foe": "Protohertzina",
+      "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+      "frames": 60,
+      "foeFound": true,
+      "foeFrames": 60
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Skara",
+     "met": true,
+     "after": 0.52,
+     "by": "its own bite",
+     "line": "Its first of these. A hunter learns its prey one kill at a time.",
+     "T": 8.35,
+     "steps": 134,
+     "inShot": 1,
+     "foeShare": 0.76,
+     "shots": {
+      "a": {
+       "t": 2.15,
+       "toMoment": -0.98,
+       "fxN": 7,
+       "burst": false,
+       "foeD": 1.41,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.31,
+       "toMoment": -0.01,
+       "fxN": 17,
+       "burst": false,
+       "foeD": 0.34,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 4.81,
+       "toMoment": 0.22,
+       "fxN": 34,
+       "burst": true,
+       "foeD": 0.21,
+       "foeInSea": false,
+       "framed": false,
+       "inShot": true,
+       "foeIn": false
+      }
+     },
+     "log": {
+      "tier": 1,
+      "t": 17.4,
+      "kind": "kill",
+      "foe": "Agnostus",
+      "line": "Its first of these. A hunter learns its prey one kill at a time.",
+      "frames": 61,
+      "foeFound": true,
+      "foeFrames": 43
+     }
+    }
+   ]
+  },
+  {
+   "sea": 2,
+   "title": "Chengjiang",
+   "seed": "RP2",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Haikoucaris",
+     "met": true,
+     "after": 2.32,
+     "by": 0.42,
+     "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+     "T": 9.78,
+     "steps": 157,
+     "inShot": 1,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.78,
+       "toMoment": -1.18,
+       "fxN": 0,
+       "burst": false,
+       "foeD": 2.89,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.53,
+       "toMoment": 0.06,
+       "fxN": 37,
+       "burst": true,
+       "foeD": 2.04,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.21,
+       "toMoment": 0.81,
+       "fxN": 41,
+       "burst": true,
+       "foeD": 2.2,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 2,
+      "t": 8.4,
+      "kind": "escape",
+      "foe": "Haikoucaris",
+      "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+      "frames": 60,
+      "foeFound": true,
+      "foeFrames": 60
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Haikouichthys",
+     "none": "no replay"
+    }
+   ]
+  },
+  {
+   "sea": 3,
+   "title": "Sirius Passet",
+   "seed": "RP3",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Kiisortoqia",
+     "met": true,
+     "after": 2.35,
+     "by": 0.42,
+     "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+     "T": 9.78,
+     "steps": 148,
+     "inShot": 0.99,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.72,
+       "toMoment": -1.19,
+       "fxN": 0,
+       "burst": false,
+       "foeD": 2.65,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.51,
+       "toMoment": 0.06,
+       "fxN": 33,
+       "burst": true,
+       "foeD": 1.64,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.15,
+       "toMoment": 0.8,
+       "fxN": 50,
+       "burst": true,
+       "foeD": 2.57,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 3,
+      "t": 9.5,
+      "kind": "escape",
+      "foe": "Kiisortoqia",
+      "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+      "frames": 60,
+      "foeFound": true,
+      "foeFrames": 60
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Isoxys",
+     "met": true,
+     "after": 0.37,
+     "by": "its own bite",
+     "line": "That was close. Badly hurt, it still got away.",
+     "T": 9.73,
+     "steps": 160,
+     "inShot": 0.99,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 2.17,
+       "toMoment": -0.99,
+       "fxN": 10,
+       "burst": false,
+       "foeD": 2.46,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.3,
+       "toMoment": -0.03,
+       "fxN": 20,
+       "burst": false,
+       "foeD": 1.89,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 4.83,
+       "toMoment": 0.21,
+       "fxN": 44,
+       "burst": true,
+       "foeD": 1.71,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 3,
+      "t": 13.9,
+      "kind": "escape",
+      "foe": "Kerygmachela",
+      "line": "That was close. Badly hurt, it still got away.",
+      "frames": 89,
+      "foeFound": true,
+      "foeFrames": 89
+     }
+    }
+   ]
+  },
+  {
+   "sea": 4,
+   "title": "Emu Bay",
+   "seed": "RP4",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Wisangocaris",
+     "met": true,
+     "after": 2.35,
+     "by": 0.44,
+     "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+     "T": 9.78,
+     "steps": 147,
+     "inShot": 1,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.72,
+       "toMoment": -1.19,
+       "fxN": 5,
+       "burst": false,
+       "foeD": 2.23,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.51,
+       "toMoment": 0.06,
+       "fxN": 22,
+       "burst": true,
+       "foeD": 0.74,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.16,
+       "toMoment": 0.81,
+       "fxN": 30,
+       "burst": true,
+       "foeD": 3.4,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 4,
+      "t": 8.4,
+      "kind": "escape",
+      "foe": "Wisangocaris",
+      "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+      "frames": 60,
+      "foeFound": true,
+      "foeFrames": 60
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Nesonektris",
+     "met": true,
+     "after": 0.52,
+     "by": "its own bite",
+     "line": "Its first of these. A hunter learns its prey one kill at a time.",
+     "T": 8.4,
+     "steps": 136,
+     "inShot": 0.99,
+     "foeShare": 0.78,
+     "shots": {
+      "a": {
+       "t": 2.15,
+       "toMoment": -1,
+       "fxN": 0,
+       "burst": false,
+       "foeD": 1.33,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.3,
+       "toMoment": -0.03,
+       "fxN": 0,
+       "burst": false,
+       "foeD": 0.83,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 4.83,
+       "toMoment": 0.21,
+       "fxN": 12,
+       "burst": true,
+       "foeD": 0.42,
+       "foeInSea": false,
+       "framed": false,
+       "inShot": true,
+       "foeIn": false
+      }
+     },
+     "log": {
+      "tier": 4,
+      "t": 12.5,
+      "kind": "kill",
+      "foe": "Nesonektris",
+      "line": "Its first of these. A hunter learns its prey one kill at a time.",
+      "frames": 77,
+      "foeFound": true,
+      "foeFrames": 59
+     }
+    }
+   ]
+  },
+  {
+   "sea": 5,
+   "title": "The Burgess Shale",
+   "seed": "RP5",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Capinatator",
+     "met": true,
+     "after": 2.33,
+     "by": 0.42,
+     "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+     "T": 9.95,
+     "steps": 157,
+     "inShot": 0.99,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.83,
+       "toMoment": -1.18,
+       "fxN": 5,
+       "burst": false,
+       "foeD": 2.57,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.55,
+       "toMoment": 0.05,
+       "fxN": 22,
+       "burst": true,
+       "foeD": 1.51,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.23,
+       "toMoment": 0.8,
+       "fxN": 28,
+       "burst": true,
+       "foeD": 2.39,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 5,
+      "t": 8.4,
+      "kind": "escape",
+      "foe": "Capinatator",
+      "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+      "frames": 61,
+      "foeFound": true,
+      "foeFrames": 61
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Pikaia",
+     "met": true,
+     "after": 0.6,
+     "by": "its own bite",
+     "line": "Its first of these. A hunter learns its prey one kill at a time.",
+     "T": 8.51,
+     "steps": 129,
+     "inShot": 1,
+     "foeShare": 0.78,
+     "shots": {
+      "a": {
+       "t": 2.2,
+       "toMoment": -0.99,
+       "fxN": 5,
+       "burst": false,
+       "foeD": 1.24,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.36,
+       "toMoment": -0.02,
+       "fxN": 15,
+       "burst": false,
+       "foeD": 0.77,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 4.86,
+       "toMoment": 0.21,
+       "fxN": 32,
+       "burst": true,
+       "foeD": 0.43,
+       "foeInSea": false,
+       "framed": false,
+       "inShot": true,
+       "foeIn": false
+      }
+     },
+     "log": {
+      "tier": 5,
+      "t": 13.3,
+      "kind": "kill",
+      "foe": "Pikaia",
+      "line": "Its first of these. A hunter learns its prey one kill at a time.",
+      "frames": 78,
+      "foeFound": true,
+      "foeFrames": 60
+     }
+    }
+   ]
+  }
+ ],
+ "checks": {
+  "hunterOn": {
+   "who": "",
+   "whileOn": [
+    {
+     "t": 9.03,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 9.33,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 9.6,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 9.87,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 10.22,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 10.48,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 10.75,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 11.05,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 11.3,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 11.55,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 11.82,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 12.1,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 12.4,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 12.65,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 12.93,
+     "replay": false,
+     "why": ""
+    },
+    {
+     "t": 13.23,
+     "replay": false,
+     "why": ""
+    }
+   ],
+   "began": true,
+   "waits": [
+    {
+     "tier": 0,
+     "t": 25.95,
+     "why": "owed: first kill of Aldanella"
+    },
+    {
+     "tier": 0,
+     "t": 26.02,
+     "why": "waits: the moment just past"
+    },
+    {
+     "tier": 0,
+     "t": 27.17,
+     "why": "begins: kill of Aldanella"
+    }
+   ],
+   "replays": [
+    {
+     "tier": 0,
+     "t": 27.2,
+     "kind": "kill",
+     "foe": "Aldanella",
+     "line": "Something new is on the menu. It will know this taste again.",
+     "frames": 52,
+     "foeFound": true,
+     "foeFrames": 40
+    }
+   ]
+  },
+  "skip": {
+   "at": 0.9663000000000468,
+   "after": {
+    "replay": {
+     "fxN": 33,
+     "burst": false,
+     "foeD": 1.44,
+     "foeInSea": false,
+     "framed": true,
+     "t": 6.083066666666366,
+     "T": 8.457711442785588,
+     "held": 5.666666666666344,
+     "back": true,
+     "toMoment": 0.58,
+     "kind": "kill",
+     "foe": "Aldanella",
+     "foeIn": true,
+     "line": "Something new is on the menu. It will know this taste again.",
+     "inShot": true
+    },
+    "shot": "replay",
+    "last": {
+     "tier": 0,
+     "t": 27.2,
+     "kind": "kill",
+     "foe": "Aldanella",
+     "line": "Something new is on the menu. It will know this taste again.",
+     "frames": 52,
+     "foeFound": true,
+     "foeFrames": 40,
+     "ended": "skipped"
+    }
+   },
+   "waits": [],
+   "replays": []
+  },
+  "twoInTwo": {
+   "kill": "",
+   "by": "none",
+   "second": false,
+   "waits": [
+    {
+     "tier": 0,
+     "t": 27.17,
+     "why": "ended: skipped"
+    }
+   ],
+   "replays": []
+  }
+ },
+ "errs": [],
+ "minutes": 5.6
+}

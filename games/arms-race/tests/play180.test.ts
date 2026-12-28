@@ -21,7 +21,7 @@ test('a replay: a narrow escape or a first kill, replayed slow behind the bars o
   assert.ok(main.includes('RING_HZ = 30, RING_S = 15, REPLAY_GAP = 120, REPLAY_RATE = 0.45, REPLAY_BEFORE = 2.0, REPLAY_AFTER = { escape: 1.0 /* the dodge */, kill: 0.6 }, REPLAY_ESCAPE = 0.35'));
   assert.ok(main.includes('if (lost >= sim.me.st.hp * REPLAY_ESCAPE && sim.me.hp > 0)'), 'a third of its health or more lost in 8 s, and alive');
   assert.ok(main.includes("if (e.k === 'kill' && e.mine && !e.apex && !book[e.b.id] && !rpWant"), 'a kind it never caught before');
-  assert.ok(main.includes("const why = cutDanger() ? 'a hunter on you' : sim.time - (hurtLog.at(-1)?.t ?? -9) < 2 ? 'hurt under 2 s ago' : sim.time - rpLast < REPLAY_GAP ?") && main.includes("if (why) { replayWait('waits: ' + why); return; }"), 'never with a hunter on it; two minutes apart');
+  assert.ok(main.includes("const why = replayDanger() ? 'hunter_on_you' : sim.time - (hurtLog.at(-1)?.t ?? -9) < 2 ? 'hurt_under_2s' : sim.time - rpLast < REPLAY_GAP ?") && main.includes("if (why) { replayWait('waits=' + why); return; }"), 'never with a hunter on it; two minutes apart');
   assert.ok(main.includes('if (live && rp) { replayTick(); acc = 0;'), 'the sea waits while it plays');
   assert.ok(main.includes('if (replayHolds()) { replaySkip(); return; }') && main.includes('if (rp) replaySkip(); else cutSkip();'), 'a click, a tap or a key skips it');
   assert.ok(main.includes("scene.film('replay', T, see / pairView(b), { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, mix: 1, bars: CUT_BARS, hard: true })"), 'framed as a cutaway, behind the bars');
@@ -52,4 +52,9 @@ test('the replay draws your animal as it was on your animal as it is, and its bl
 
 test('the ring keeps the moment from the start of every sea (its clock starts again)', () => {
   assert.ok(main.includes('if (sim.tier !== ringTier || sim.time < ringAt) { ring.length = 0; ringTier = sim.tier; ringAt = -1e9; }'));
+});
+
+test('never while a hunter is still on you: a hunter backing off between bites still counts (the r180c check)', () => {
+  assert.ok(main.includes("const replayDanger = () => { const me = sim.me; return cutDanger() || sim.npcs.some((n) => n.b.hunts && n.hp > 0 && (n.state !== 'tired' || n.t < 3"));
+  assert.ok(main.includes("const why = replayDanger() ? 'hunter_on_you'"));
 });

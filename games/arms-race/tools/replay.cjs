@@ -61,7 +61,7 @@ const answer = () => { const A = window.armsrace, vis = (u) => u && !u.hidden &&
     await play(40, () => { const A = window.armsrace; return A.mode === 'play' && !A.talking() && !A.shot && A.sim.time > 4; });
     /* 1: bitten hard with the hunter kept on you for 4 s, then it leaves */
     let m = await mark(); await p.evaluate(() => window.armsrace.replayReady()); const who = await p.evaluate(() => window.armsrace.stageEscape()); await play(5, () => { const g = window.armsrace.stagedGap(); return g && g.d <= g.reach; }); await p.evaluate(() => window.armsrace.stagedBite(true));
-    const on = []; for (let i = 0; i < 16; i++) { on.push(await p.evaluate(() => ({ t: +window.armsrace.sim.time.toFixed(2), replay: !!window.armsrace.replayNow(), why: window.armsrace.replayWhy() }))); await play(0.25, () => false); }
+    const on = []; for (let i = 0; i < 16; i++) { on.push(await p.evaluate(() => ({ t: +window.armsrace.sim.time.toFixed(2), replay: !!window.armsrace.replayNow(), why: window.armsrace.replayWhy() }))); await p.waitForTimeout(250); /* real time: a replay stops the sea's clock, and a wait on it would swallow the whole replay */ }
     await p.evaluate(() => window.armsrace.stagedLeave()); const st = await play(20, () => window.armsrace.replayNow()); checks.hunterOn = { who, whileOn: on, began: !!st, ...(await since(m)) };
     log(`check 1 (hunter on you, ${who}): replay on in ${on.filter((x) => x.replay).length} of ${on.length} samples while it stayed; then ${st ? 'it began' : 'none'}`);
     /* 2: a skip, the way a player does it: the Space key, 1 s into the replay */

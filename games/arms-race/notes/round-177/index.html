@@ -11,33 +11,218 @@ p.note { color: #b9b19c; font-size: 14px; max-width: 1100px; } code { color: #d8
 table.t { border-collapse: collapse; font-size: 13px; color: #d8cfb6; margin: 8px 0 18px; } table.t td, table.t th { border: 1px solid #2a3a40; padding: 3px 7px; text-align: left; }
 figure.none div{width:100%;display:grid;place-items:center;background:#111;color:#888}
 pre { background: #0f1c21; color: #cfe0d6; font-size: 12px; padding: 8px; max-width: 1300px; overflow-x: auto; white-space: pre-wrap; }
+.r4 figure, .r4 figure img { width: 318px; }
 </style></head><body>
 <!-- r180 -->
 <h1>Round 180: your own animal's big moments, replayed; the death frame clear of the floor hunters</h1>
 <p class="note">Asked by the RFab Station stand-in (not Collins's words). Two parts: the death frame of round 179 that did not read as a death, and a slow-motion replay of your animal's narrow escapes and first kills.</p>
 <h2>The death frame</h2>
-<p class="note"><b>Why round 179's frame passed:</b> the tube-mouthed worm across your animal is Ottoia and the striped stalked animal is a snapstalk. Both are seabed ambush hunters, kept in <code>sim.lurkers</code>, not <code>sim.npcs</code>; the rule "nothing half your animal's size over it" only looked through <code>sim.npcs</code>, and left out animals fixed to the floor. <b>Now</b> (<code>lurkBox</code> in <code>src/lurk.ts</code>, <code>lurkIn</code> in <code>src/main.ts</code>): a floor hunter's drawn extent (the stalk and crown, the worm risen from its hole; a worm still under the mud is not drawn and does not count) blocks a frame when it lies over your animal or anywhere in the box of your animal and the killer; a fixed animal your animal's length or more counts too. Reshot with <code>--quick</code> only (died to Ottoia in Emu Bay; the frame chosen: your animal alive 9.8 s before; the killer's own frame was refused).</p>
-<div class="row">
+<p class="note"><b>Why round 179's frame passed:</b> the tube-mouthed worm across your animal is Ottoia and the striped stalked animal is a snapstalk. Both are seabed ambush hunters, kept in <code>sim.lurkers</code>, not <code>sim.npcs</code>; the rule "nothing half your animal's size over it" only looked through <code>sim.npcs</code>, and left out animals fixed to the floor. <b>Now</b> (<code>lurkBox</code> in <code>src/lurk.ts</code>, <code>lurkIn</code> in <code>src/main.ts</code>): a floor hunter's drawn extent (the stalk and crown, the worm risen from its hole; a worm still under the mud is not drawn and does not count) blocks a frame when it lies over your animal or anywhere in the box of your animal and the killer; a fixed animal your animal's length or more counts too. Reshot with <code>--quick</code> only.</p>
+<p class="note"><b>Not the same death:</b> round 179's take 7 was in The First Reefs (killed by Wisangocaris; the frame 1.1 s before the end). The <code>--quick</code> reshoot died in a different sea, Emu Bay, to Ottoia; the new rule refused the frames with Ottoia over or behind your animal, and took your animal alone 9.8 s before the end. The white arms at its head are its own feeding arms, not the killer. It shows the rule at work on the same kind of floor hunter, not the same moment redrawn.</p>
+<div class="row r4">
 <figure><img src="r179-take-7-end-phone.jpg"><figcaption><b class="old">Round 179</b>: Ottoia across your animal, a snapstalk behind</figcaption></figure>
 <figure><img src="r180-end-phone.jpg"><figcaption><b class="tag">Round 180</b>, <code>--quick</code> reshoot: your animal alone, nothing over or behind it</figcaption></figure>
+<figure><img src="r180-halo-before.jpg"><figcaption><b class="old">Close crop, before</b> (round 180 replay frame, old build): the dark backing pushed up over the body with a hard top edge</figcaption></figure>
+<figure><img src="r180-halo-after.jpg"><figcaption><b class="tag">Close crop, after</b> (new build): a soft even shadow round the body, no box; the black-and-white outline still reads</figcaption></figure>
 </div>
 <pre>  71s died (no staging) to Ottoia
   71s died to Ottoia
   71s take 6: end 514 Ma · Emu Bay (113 KB) "This is where the last of them was taken." [last 9.8 s before; by Ottoia; told Haikoucaris 32.4 s before]
  116s the last frame: last 9.8 s before; by Ottoia; told Haikoucaris 32.4 s before
-{"takes":[{"k":"first","ma":518,"place":"Chengjiang","say":"It began small, on the sea floor.","kb":90},{"k":"giant","ma":518,"place":"Amplectobelua","say":"Then came a giant, the biggest hunter it ha
 </pre>
 <h2>The replay</h2>
-<p class="note"><b>What it does</b> (<code>watchReplay</code>, <code>src/main.ts</code>): the bodies near your animal are kept 15 s back, 30 times a second. When your animal loses 35% of its health or more inside 8 s and lives, or catches a kind it has never caught, a replay is owed. It waits until no hunter is on your animal, it has not been hurt for 2 s, no card or other shot is up and the narrator is quiet; the last replay must be 120 s back; a moment not shown within 12 s is let go. Then the sea stops, the bars come in, and the 2.6 s round the bite or the kill (2 s before, 0.6 s after) plays at 0.45 speed, framed tight on your animal and the other, with the blood of the bite or the kill drawn again as it lands and one narrator line; then the sea as it is now comes back. A click, a tap, Space, Enter or the dash key skips it. Lines (voiced): <i>"That was close. Badly hurt, it still got away."</i> · <i>"Bitten and bleeding, but alive. In this sea, that counts as winning."</i> · <i>"Its first of these. A hunter learns its prey one kill at a time."</i> · <i>"Something new is on the menu. It will know this taste again."</i></p>
-<p class="note"><b>Proof</b> (<code>tools/replay.cjs</code>, seeded RP0 to RP5): in each sea, once the narrator is quiet, the nearest hunter is set a length off, turned to your animal, and 2.4 s later bites through the game's own <code>hurt()</code> (45% of its health); after that replay, a small animal never caught before is put at its mouth and taken through the game's own <code>harm()</code>. Frames: live, then the replay early (1.2 s before the bite or kill), as it lands, and late (0.45 s after).</p>
+<p class="note"><b>What it does</b> (<code>watchReplay</code>, <code>src/main.ts</code>): the bodies near your animal are kept 15 s back, 30 times a second. When your animal loses 35% of its health or more inside 8 s and lives, or catches a kind it has never caught, a replay is owed. It waits until no hunter is on your animal, it has not been hurt for 2 s, no card or other shot is up and the narrator is quiet; the last replay must be 120 s back; a moment not shown within 12 s is let go. Then the sea stops, the bars come in, and the moment round the bite or the kill (2 s before; 1 s after a bite, for the dodge; 0.6 s after a kill) plays at 0.45 speed, framed tight on your animal and the other (once the prey is eaten, the place it was stays in the frame), with the blood, the bits and a ring drawn again where it landed (they last as long at the slowed pace as in play), no words on screen, and one narrator line; then the sea as it is now comes back. A click, a tap, Space, Enter or the dash key skips it. Lines (voiced): <i>"That was close. Badly hurt, it still got away."</i> · <i>"Bitten and bleeding, but alive. In this sea, that counts as winning."</i> · <i>"Its first of these. A hunter learns its prey one kill at a time."</i> · <i>"Something new is on the menu. It will know this taste again."</i></p>
+<p class="note"><b>Proof</b> (<code>tools/replay.cjs</code>, seeded RP0 to RP5): in each sea, once the narrator is quiet, a narrow escape and then a first kill are set up through the game's own moves. The hunter is one of the sea's that will come for your animal (one that fears it turns away); it is set 2.2 of its lengths off, hunting, your animal held still; once its head is in reach, its bites and the game's own <code>hurt()</code> by that hunter take your animal to 45% of its health lost (a hunter that never reaches your animal is reported, not bitten from afar); then your animal dashes away. The prey is held still 1.3 of your animal's lengths ahead for 2.4 s, then your animal swims at it and takes it with its own bite. Frames: live, then the replay early, middle and late: for the escape 1.2 s before the bite, as it lands, 0.8 s after; for the kill 1 s before, 0.03 s before (the prey in its arms), 0.2 s after.</p>
+<p class="note"><b>Builds:</b> the six-sea phone and desktop runs were made on the build before one later change: the stricter test for "a hunter on you" that check 1 below led to. That change only decides when a replay may begin; what a replay draws is the same. The Chengjiang second run (tag r180c) and the checks are on the final build.</p>
 <h3>Phone (844x390)</h3>
-<p class="note">(run owed: r180-replay-phone.json)</p>
+<p class="note"><b class="tag">Sea 1, The Quiet Garden</b>: The narrow escape: <b>none</b> (no hunter to stage it with: this sea's only hunter is the giant, not yet arrived)</p>
+<p class="note"><b class="tag">Sea 1, The Quiet Garden</b>: The first kill, caught by its own bite: Attenborites. The replay ran 8.46 s; in shot clear of the bars 100% of 118 steps, the other animal in the frame 79%.<br>Narrator: <i>"Its first of these. A hunter learns its prey one kill at a time."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-kill-0-phone.jpg"><figcaption><b class="old">Live</b>, the prey at its mouth</figcaption></figure>
+<figure><img src="r180-rp-kill-0-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: going for it: -0.99 s from the kill (2.2 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-0-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the prey in its arms: -0.03 s from the kill (4.33 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-0-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: where it was taken: +0.2 s from the kill (4.85 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 2, The Substrate War</b>: The narrow escape, bitten by Protohertzina. The replay ran 9.78 s; in shot clear of the bars 99% of 139 steps, the other animal in the frame 100%.<br>Narrator: <i>"Bitten and bleeding, but alive. In this sea, that counts as winning."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-escape-1-phone.jpg"><figcaption><b class="old">Live</b>, as the bite lands</figcaption></figure>
+<figure><img src="r180-rp-escape-1-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -1.17 s from the bite (1.8 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-1-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: +0.06 s from the bite (4.53 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-1-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.8 s from the bite (6.18 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 2, The Substrate War</b>: The first kill, caught by its own bite: Skara. The replay ran 8.35 s; in shot clear of the bars 100% of 134 steps, the other animal in the frame 76%.<br>Narrator: <i>"Its first of these. A hunter learns its prey one kill at a time."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-kill-1-phone.jpg"><figcaption><b class="old">Live</b>, the prey at its mouth</figcaption></figure>
+<figure><img src="r180-rp-kill-1-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: going for it: -0.98 s from the kill (2.15 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-1-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the prey in its arms: -0.01 s from the kill (4.31 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-1-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: where it was taken: +0.22 s from the kill (4.81 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 3, Chengjiang</b>: The narrow escape, bitten by Haikoucaris. The replay ran 9.78 s; in shot clear of the bars 100% of 157 steps, the other animal in the frame 100%.<br>Narrator: <i>"Bitten and bleeding, but alive. In this sea, that counts as winning."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-escape-2-phone.jpg"><figcaption><b class="old">Live</b>, as the bite lands</figcaption></figure>
+<figure><img src="r180-rp-escape-2-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -1.18 s from the bite (1.78 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-2-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: +0.06 s from the bite (4.53 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-2-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.81 s from the bite (6.21 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 3, Chengjiang</b>: The first kill, caught by its own bite: Myllokunmingia (a second run of this sea, tag r180c: in the first, the prey reached its arms while held and the replay played before the tool looked). The replay ran 8.4 s; in shot clear of the bars 100% of 161 steps, the other animal in the frame 79%.<br>Narrator: <i>"Something new is on the menu. It will know this taste again."</i></p>
+<div class="row r4">
+<figure><img src="r180c-live-kill-2-phone.jpg"><figcaption><b class="old">Live</b>, the prey at its mouth</figcaption></figure>
+<figure><img src="r180c-rp-kill-2-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: going for it: -1 s from the kill (2.15 s into the slow shot)</figcaption></figure>
+<figure><img src="r180c-rp-kill-2-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the prey in its arms: -0.02 s from the kill (4.33 s into the slow shot)</figcaption></figure>
+<figure><img src="r180c-rp-kill-2-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: where it was taken: +0.21 s from the kill (4.83 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 4, Sirius Passet</b>: The narrow escape, bitten by Kiisortoqia. The replay ran 9.78 s; in shot clear of the bars 99% of 148 steps, the other animal in the frame 100%.<br>Narrator: <i>"Bitten and bleeding, but alive. In this sea, that counts as winning."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-escape-3-phone.jpg"><figcaption><b class="old">Live</b>, as the bite lands</figcaption></figure>
+<figure><img src="r180-rp-escape-3-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -1.19 s from the bite (1.72 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-3-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: +0.06 s from the bite (4.51 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-3-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.8 s from the bite (6.15 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 4, Sirius Passet</b>: The narrow escape <b>(the first-kill step was cut across: something bit your animal hard while the prey was held, and the replay owed was this escape, from Kerygmachela; an escape outranks a kill)</b>. The replay ran 9.73 s; in shot clear of the bars 99% of 160 steps, the other animal in the frame 100%.<br>Narrator: <i>"That was close. Badly hurt, it still got away."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-kill-3-phone.jpg"><figcaption><b class="old">Live</b>, the prey at its mouth</figcaption></figure>
+<figure><img src="r180-rp-kill-3-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -0.99 s from the bite (2.17 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-3-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: -0.03 s from the bite (4.3 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-3-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.21 s from the bite (4.83 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 5, Emu Bay</b>: The narrow escape, bitten by Wisangocaris. The replay ran 9.78 s; in shot clear of the bars 100% of 147 steps, the other animal in the frame 100%.<br>Narrator: <i>"Bitten and bleeding, but alive. In this sea, that counts as winning."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-escape-4-phone.jpg"><figcaption><b class="old">Live</b>, as the bite lands</figcaption></figure>
+<figure><img src="r180-rp-escape-4-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -1.19 s from the bite (1.72 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-4-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: +0.06 s from the bite (4.51 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-4-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.81 s from the bite (6.16 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 5, Emu Bay</b>: The first kill, caught by its own bite: Nesonektris. The replay ran 8.4 s; in shot clear of the bars 99% of 136 steps, the other animal in the frame 78%.<br>Narrator: <i>"Its first of these. A hunter learns its prey one kill at a time."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-kill-4-phone.jpg"><figcaption><b class="old">Live</b>, the prey at its mouth</figcaption></figure>
+<figure><img src="r180-rp-kill-4-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: going for it: -1 s from the kill (2.15 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-4-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the prey in its arms: -0.03 s from the kill (4.3 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-4-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: where it was taken: +0.21 s from the kill (4.83 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 6, The Burgess Shale</b>: The narrow escape, bitten by Capinatator. The replay ran 9.95 s; in shot clear of the bars 99% of 157 steps, the other animal in the frame 100%.<br>Narrator: <i>"Bitten and bleeding, but alive. In this sea, that counts as winning."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-escape-5-phone.jpg"><figcaption><b class="old">Live</b>, as the bite lands</figcaption></figure>
+<figure><img src="r180-rp-escape-5-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -1.18 s from the bite (1.83 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-5-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: +0.05 s from the bite (4.55 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-5-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.8 s from the bite (6.23 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 6, The Burgess Shale</b>: The first kill, caught by its own bite: Pikaia. The replay ran 8.51 s; in shot clear of the bars 100% of 129 steps, the other animal in the frame 78%.<br>Narrator: <i>"Its first of these. A hunter learns its prey one kill at a time."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-kill-5-phone.jpg"><figcaption><b class="old">Live</b>, the prey at its mouth</figcaption></figure>
+<figure><img src="r180-rp-kill-5-a-phone.jpg"><figcaption><b class="tag">Replay</b>, early: going for it: -0.99 s from the kill (2.2 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-5-b-phone.jpg"><figcaption><b class="tag">Replay</b>, middle: the prey in its arms: -0.02 s from the kill (4.36 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-5-c-phone.jpg"><figcaption><b class="tag">Replay</b>, late: where it was taken: +0.21 s from the kill (4.86 s into the slow shot)</figcaption></figure>
+</div>
 
 <h3>Desktop (960x540)</h3>
-<p class="note">(run owed: r180-replay.json)</p>
+<p class="note"><b class="tag">Sea 1, The Quiet Garden</b>: The narrow escape: <b>none</b> (no hunter to stage it with: this sea's only hunter is the giant, not yet arrived)</p>
+<p class="note"><b class="tag">Sea 1, The Quiet Garden</b>: The first kill, caught by its own bite: Attenborites. The replay ran 8.46 s; in shot clear of the bars 99% of 141 steps, the other animal in the frame 77%.<br>Narrator: <i>"Its first of these. A hunter learns its prey one kill at a time."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-kill-0.jpg"><figcaption><b class="old">Live</b>, the prey at its mouth</figcaption></figure>
+<figure><img src="r180-rp-kill-0-a.jpg"><figcaption><b class="tag">Replay</b>, early: going for it: -0.98 s from the kill (2.18 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-0-b.jpg"><figcaption><b class="tag">Replay</b>, middle: the prey in its arms: -0.02 s from the kill (4.33 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-0-c.jpg"><figcaption><b class="tag">Replay</b>, late: where it was taken: +0.21 s from the kill (4.83 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 2, The Substrate War</b>: The narrow escape, bitten by Protohertzina. The replay ran 9.78 s; in shot clear of the bars 99% of 183 steps, the other animal in the frame 100%.<br>Narrator: <i>"Bitten and bleeding, but alive. In this sea, that counts as winning."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-escape-1.jpg"><figcaption><b class="old">Live</b>, as the bite lands</figcaption></figure>
+<figure><img src="r180-rp-escape-1-a.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -1.2 s from the bite (1.73 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-1-b.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: +0.06 s from the bite (4.53 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-1-c.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.8 s from the bite (6.18 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 2, The Substrate War</b>: The first kill: <b>none</b> (no replay)</p>
+<p class="note"><b class="tag">Sea 3, Chengjiang</b>: The narrow escape, bitten by Kylinxia. The replay ran 9.78 s; in shot clear of the bars 100% of 245 steps, the other animal in the frame 100%.<br>Narrator: <i>"That was close. Badly hurt, it still got away."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-escape-2.jpg"><figcaption><b class="old">Live</b>, as the bite lands</figcaption></figure>
+<figure><img src="r180-rp-escape-2-a.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -1.2 s from the bite (1.7 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-2-b.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: +0.07 s from the bite (4.53 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-2-c.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.82 s from the bite (6.18 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 3, Chengjiang</b>: The first kill, caught by its own bite: Haikouichthys. The replay ran 8.4 s; in shot clear of the bars 100% of 226 steps, the other animal in the frame 74%.<br>Narrator: <i>"Something new is on the menu. It will know this taste again."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-kill-2.jpg"><figcaption><b class="old">Live</b>, the prey at its mouth</figcaption></figure>
+<figure><img src="r180-rp-kill-2-a.jpg"><figcaption><b class="tag">Replay</b>, early: going for it: -0.98 s from the kill (2.18 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-2-b.jpg"><figcaption><b class="tag">Replay</b>, middle: the prey in its arms: -0.03 s from the kill (4.3 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-2-c.jpg"><figcaption><b class="tag">Replay</b>, late: where it was taken: +0.2 s from the kill (4.82 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 4, Sirius Passet</b>: The narrow escape, bitten by Kiisortoqia. The replay ran 9.78 s; in shot clear of the bars 100% of 210 steps, the other animal in the frame 100%.<br>Narrator: <i>"That was close. Badly hurt, it still got away."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-escape-3.jpg"><figcaption><b class="old">Live</b>, as the bite lands</figcaption></figure>
+<figure><img src="r180-rp-escape-3-a.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -1.19 s from the bite (1.77 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-3-b.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: +0.06 s from the bite (4.55 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-3-c.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.8 s from the bite (6.18 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 4, Sirius Passet</b>: The first kill, caught by its own bite: Isoxys. The replay ran 8.4 s; in shot clear of the bars 99% of 220 steps, the other animal in the frame 80%.<br>Narrator: <i>"Something new is on the menu. It will know this taste again."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-kill-3.jpg"><figcaption><b class="old">Live</b>, the prey at its mouth</figcaption></figure>
+<figure><img src="r180-rp-kill-3-a.jpg"><figcaption><b class="tag">Replay</b>, early: going for it: -1 s from the kill (2.15 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-3-b.jpg"><figcaption><b class="tag">Replay</b>, middle: the prey in its arms: -0.02 s from the kill (4.32 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-3-c.jpg"><figcaption><b class="tag">Replay</b>, late: where it was taken: +0.21 s from the kill (4.83 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 5, Emu Bay</b>: The narrow escape, bitten by Ottoia. The replay ran 9.95 s; in shot clear of the bars 97% of 213 steps, the other animal in the frame 100%.<br>Narrator: <i>"That was close. Badly hurt, it still got away."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-escape-4.jpg"><figcaption><b class="old">Live</b>, as the bite lands</figcaption></figure>
+<figure><img src="r180-rp-escape-4-a.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -1.18 s from the bite (1.82 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-4-b.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: +0.06 s from the bite (4.58 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-4-c.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.8 s from the bite (6.22 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 5, Emu Bay</b>: The first kill, caught by its own bite: Nesonektris. The replay ran 8.4 s; in shot clear of the bars 100% of 207 steps, the other animal in the frame 79%.<br>Narrator: <i>"Something new is on the menu. It will know this taste again."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-kill-4.jpg"><figcaption><b class="old">Live</b>, the prey at its mouth</figcaption></figure>
+<figure><img src="r180-rp-kill-4-a.jpg"><figcaption><b class="tag">Replay</b>, early: going for it: -0.99 s from the kill (2.17 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-4-b.jpg"><figcaption><b class="tag">Replay</b>, middle: the prey in its arms: -0.02 s from the kill (4.33 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-kill-4-c.jpg"><figcaption><b class="tag">Replay</b>, late: where it was taken: +0.22 s from the kill (4.85 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 6, The Burgess Shale</b>: The narrow escape, bitten by Capinatator. The replay ran 9.78 s; in shot clear of the bars 99% of 229 steps, the other animal in the frame 100%.<br>Narrator: <i>"That was close. Badly hurt, it still got away."</i></p>
+<div class="row r4">
+<figure><img src="r180-live-escape-5.jpg"><figcaption><b class="old">Live</b>, as the bite lands</figcaption></figure>
+<figure><img src="r180-rp-escape-5-a.jpg"><figcaption><b class="tag">Replay</b>, early: the hunter coming: -1.19 s from the bite (1.77 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-5-b.jpg"><figcaption><b class="tag">Replay</b>, middle: the bite lands: +0.06 s from the bite (4.53 s into the slow shot)</figcaption></figure>
+<figure><img src="r180-rp-escape-5-c.jpg"><figcaption><b class="tag">Replay</b>, late: the getaway: +0.8 s from the bite (6.18 s into the slow shot)</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 6, The Burgess Shale</b>: The first kill: <b>none</b> (no replay)</p>
 
-<h2>The log checks (phone run)</h2>
-<p class="note">(checks owed)</p>
+<h2>The log checks (phone, Chengjiang, tag r180c)</h2>
+<p class="note">Run in the third sea, Chengjiang, which has hunters to stage with (the first run put them in the first sea, whose only hunter is the giant, not yet come). The lines below are the game's own logs as written, unedited.</p>
+<h3>Check 1: no replay while a hunter is on you</h3><p class="note">Houcaris bit your animal hard and was kept hunting beside it for 4 s (<code>stagedBite(true)</code>), then sent off (<code>stagedLeave</code>). Sampled every 0.25 s of real time while it stayed (the sea's clock stood still at 7.53 for the last four samples, so the hunter was sent off at 7.53 too: that is why the wait log turns to <code>hurt_under_2s</code> at 7.53, and the replay begins only once the last bite is 2 s old), then the game's own wait log (<code>armsrace.replayWaits</code>) and replay log, as written:</p>
+<pre>t 6.13  replay on: false  why held: waits=hunter_on_you
+t 6.23  replay on: false  why held: waits=hunter_on_you
+t 6.42  replay on: false  why held: waits=hunter_on_you
+t 6.5  replay on: false  why held: waits=hunter_on_you
+t 6.62  replay on: false  why held: waits=hunter_on_you
+t 6.67  replay on: false  why held: waits=hunter_on_you
+t 6.78  replay on: false  why held: waits=hunter_on_you
+t 6.93  replay on: false  why held: waits=hunter_on_you
+t 7.07  replay on: false  why held: waits=hunter_on_you
+t 7.13  replay on: false  why held: waits=hunter_on_you
+t 7.28  replay on: false  why held: waits=hunter_on_you
+t 7.38  replay on: false  why held: waits=hunter_on_you
+t 7.53  replay on: false  why held: waits=hunter_on_you
+t 7.53  replay on: false  why held: waits=hunter_on_you
+t 7.53  replay on: false  why held: waits=hunter_on_you
+t 7.53  replay on: false  why held: waits=hunter_on_you
+--- replayWaits
+{"tier":2,"t":6.15,"why":"owed=escape from=Houcaris lost_in_8s=65%"}
+{"tier":2,"t":6.18,"why":"waits=hunter_on_you"}
+{"tier":2,"t":7.5,"why":"owed=escape from=Houcaris lost_in_8s=91%"}
+{"tier":2,"t":7.5,"why":"waits=hunter_on_you"}
+{"tier":2,"t":7.53,"why":"waits=hurt_under_2s"}
+{"tier":2,"t":9.5,"why":"begins=escape of=Houcaris"}
+--- replayLog
+{"tier":2,"t":9.5,"kind":"escape","foe":"Houcaris","line":"That was close. Badly hurt, it still got away.","frames":60,"foeFound":true,"foeFrames":60}</pre>
+<h3>Check 2: a skip ends it</h3><p class="note">The Space key pressed 0.83 s into the replay; 0.4 s later the game's state (<code>replayNow</code>: <code>back: true</code> means the sea as it is now is already back and the camera is easing home over the cutaway's last third; the replay log's <code>ended: "skipped"</code>):</p>
+<pre>{"replayNow":{"fxN":75,"burst":false,"foeD":7.14,"foeInSea":true,"framed":true,"t":6.9221555555555305,"T":9.784411276948555,"held":6.555555555555532,"back":true,"toMoment":0.97,"kind":"escape","foe":"Houcaris","foeIn":true,"line":"That was close. Badly hurt, it still got away.","inShot":false},"shot":"replay","last":{"tier":2,"t":9.5,"kind":"escape","foe":"Houcaris","line":"That was close. Badly hurt, it still got away.","frames":60,"foeFound":true,"foeFrames":60,"ended":"skipped_by_player"}}
+--- replayWaits
+</pre>
+<h3>Check 3: two triggers inside two minutes give one replay</h3><p class="note">Straight after the skipped escape replay, a first kill of Haikouichthys (the two-minute gap not lifted). A second replay did not begin:</p>
+<pre>--- replayWaits
+{"tier":2,"t":9.5,"why":"ended=skipped_by_player"}
+{"tier":2,"t":14.22,"why":"owed=first_kill of=Haikouichthys"}
+{"tier":2,"t":14.22,"why":"waits=last_replay=5s&lt;120s"}
+{"tier":2,"t":14.37,"why":"waits=hunter_on_you"}
+{"tier":2,"t":26.23,"why":"let_go=kill of=Haikouichthys why=not_shown_in_12s last_waits=hunter_on_you"}
+--- replayLog
+</pre>
 
 <!-- /r180 -->
 <!-- r179 -->

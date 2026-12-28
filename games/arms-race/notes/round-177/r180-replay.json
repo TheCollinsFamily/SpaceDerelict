@@ -1,0 +1,577 @@
+{
+ "seed": "RP",
+ "out": [
+  {
+   "sea": 0,
+   "title": "The Quiet Garden",
+   "seed": "RP0",
+   "got": [
+    {
+     "kind": "escape",
+     "none": "nothing to stage"
+    },
+    {
+     "kind": "kill",
+     "who": "Attenborites",
+     "met": true,
+     "after": 0.42,
+     "by": "its own bite",
+     "line": "Its first of these. A hunter learns its prey one kill at a time.",
+     "T": 8.46,
+     "steps": 141,
+     "inShot": 0.99,
+     "foeShare": 0.77,
+     "shots": {
+      "a": {
+       "t": 2.18,
+       "toMoment": -0.98,
+       "fxN": 0,
+       "burst": false,
+       "foeD": 1.19,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.33,
+       "toMoment": -0.02,
+       "fxN": 0,
+       "burst": false,
+       "foeD": 0.85,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 4.83,
+       "toMoment": 0.21,
+       "fxN": 16,
+       "burst": true,
+       "foeD": 0.35,
+       "foeInSea": false,
+       "framed": false,
+       "inShot": true,
+       "foeIn": false
+      }
+     },
+     "log": {
+      "tier": 0,
+      "t": 9,
+      "kind": "kill",
+      "foe": "Attenborites",
+      "line": "Its first of these. A hunter learns its prey one kill at a time.",
+      "frames": 52,
+      "foeFound": true,
+      "foeFrames": 40
+     }
+    }
+   ]
+  },
+  {
+   "sea": 1,
+   "title": "The Substrate War",
+   "seed": "RP1",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Protohertzina",
+     "met": true,
+     "after": 2.55,
+     "by": 0.42,
+     "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+     "T": 9.78,
+     "steps": 183,
+     "inShot": 0.99,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.73,
+       "toMoment": -1.2,
+       "fxN": 5,
+       "burst": false,
+       "foeD": 2.89,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.53,
+       "toMoment": 0.06,
+       "fxN": 27,
+       "burst": true,
+       "foeD": 2.06,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.18,
+       "toMoment": 0.8,
+       "fxN": 41,
+       "burst": true,
+       "foeD": 3.25,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 1,
+      "t": 8.6,
+      "kind": "escape",
+      "foe": "Protohertzina",
+      "line": "Bitten and bleeding, but alive. In this sea, that counts as winning.",
+      "frames": 60,
+      "foeFound": true,
+      "foeFrames": 60
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Skara",
+     "none": "no replay"
+    }
+   ]
+  },
+  {
+   "sea": 2,
+   "title": "Chengjiang",
+   "seed": "RP2",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Kylinxia",
+     "met": true,
+     "after": 2.38,
+     "by": 0.44,
+     "line": "That was close. Badly hurt, it still got away.",
+     "T": 9.78,
+     "steps": 245,
+     "inShot": 1,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.7,
+       "toMoment": -1.2,
+       "fxN": 0,
+       "burst": false,
+       "foeD": 2.19,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.53,
+       "toMoment": 0.07,
+       "fxN": 27,
+       "burst": true,
+       "foeD": 0.75,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.18,
+       "toMoment": 0.82,
+       "fxN": 40,
+       "burst": true,
+       "foeD": 4.19,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 2,
+      "t": 8.4,
+      "kind": "escape",
+      "foe": "Kylinxia",
+      "line": "That was close. Badly hurt, it still got away.",
+      "frames": 60,
+      "foeFound": true,
+      "foeFrames": 60
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Haikouichthys",
+     "met": true,
+     "after": 0.53,
+     "by": "its own bite",
+     "line": "Something new is on the menu. It will know this taste again.",
+     "T": 8.4,
+     "steps": 226,
+     "inShot": 1,
+     "foeShare": 0.74,
+     "shots": {
+      "a": {
+       "t": 2.18,
+       "toMoment": -0.98,
+       "fxN": 0,
+       "burst": false,
+       "foeD": 1.33,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.3,
+       "toMoment": -0.03,
+       "fxN": 5,
+       "burst": false,
+       "foeD": 0.85,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 4.82,
+       "toMoment": 0.2,
+       "fxN": 18,
+       "burst": true,
+       "foeD": 0.38,
+       "foeInSea": false,
+       "framed": false,
+       "inShot": true,
+       "foeIn": false
+      }
+     },
+     "log": {
+      "tier": 2,
+      "t": 12.5,
+      "kind": "kill",
+      "foe": "Haikouichthys",
+      "line": "Something new is on the menu. It will know this taste again.",
+      "frames": 77,
+      "foeFound": true,
+      "foeFrames": 59
+     }
+    }
+   ]
+  },
+  {
+   "sea": 3,
+   "title": "Sirius Passet",
+   "seed": "RP3",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Kiisortoqia",
+     "met": true,
+     "after": 2.35,
+     "by": 0.44,
+     "line": "That was close. Badly hurt, it still got away.",
+     "T": 9.78,
+     "steps": 210,
+     "inShot": 1,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.77,
+       "toMoment": -1.19,
+       "fxN": 5,
+       "burst": false,
+       "foeD": 2.21,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.55,
+       "toMoment": 0.06,
+       "fxN": 32,
+       "burst": true,
+       "foeD": 0.75,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.18,
+       "toMoment": 0.8,
+       "fxN": 36,
+       "burst": true,
+       "foeD": 2.75,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 3,
+      "t": 8.5,
+      "kind": "escape",
+      "foe": "Kiisortoqia",
+      "line": "That was close. Badly hurt, it still got away.",
+      "frames": 60,
+      "foeFound": true,
+      "foeFrames": 60
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Isoxys",
+     "met": true,
+     "after": 0.52,
+     "by": "its own bite",
+     "line": "Something new is on the menu. It will know this taste again.",
+     "T": 8.4,
+     "steps": 220,
+     "inShot": 0.99,
+     "foeShare": 0.8,
+     "shots": {
+      "a": {
+       "t": 2.15,
+       "toMoment": -1,
+       "fxN": 5,
+       "burst": false,
+       "foeD": 1.34,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.32,
+       "toMoment": -0.02,
+       "fxN": 5,
+       "burst": false,
+       "foeD": 0.85,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 4.83,
+       "toMoment": 0.21,
+       "fxN": 17,
+       "burst": true,
+       "foeD": 0.42,
+       "foeInSea": false,
+       "framed": false,
+       "inShot": true,
+       "foeIn": false
+      }
+     },
+     "log": {
+      "tier": 3,
+      "t": 12.6,
+      "kind": "kill",
+      "foe": "Isoxys",
+      "line": "Something new is on the menu. It will know this taste again.",
+      "frames": 77,
+      "foeFound": true,
+      "foeFrames": 59
+     }
+    }
+   ]
+  },
+  {
+   "sea": 4,
+   "title": "Emu Bay",
+   "seed": "RP4",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Ottoia",
+     "met": true,
+     "after": 2.35,
+     "by": 0.42,
+     "line": "That was close. Badly hurt, it still got away.",
+     "T": 9.95,
+     "steps": 213,
+     "inShot": 0.97,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.82,
+       "toMoment": -1.18,
+       "fxN": 15,
+       "burst": false,
+       "foeD": 2.65,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.58,
+       "toMoment": 0.06,
+       "fxN": 33,
+       "burst": true,
+       "foeD": 1.64,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.22,
+       "toMoment": 0.8,
+       "fxN": 42,
+       "burst": true,
+       "foeD": 4.11,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 4,
+      "t": 8.4,
+      "kind": "escape",
+      "foe": "Ottoia",
+      "line": "That was close. Badly hurt, it still got away.",
+      "frames": 61,
+      "foeFound": true,
+      "foeFrames": 61
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Nesonektris",
+     "met": true,
+     "after": 0.53,
+     "by": "its own bite",
+     "line": "Something new is on the menu. It will know this taste again.",
+     "T": 8.4,
+     "steps": 207,
+     "inShot": 1,
+     "foeShare": 0.79,
+     "shots": {
+      "a": {
+       "t": 2.17,
+       "toMoment": -0.99,
+       "fxN": 10,
+       "burst": false,
+       "foeD": 1.42,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.33,
+       "toMoment": -0.02,
+       "fxN": 15,
+       "burst": false,
+       "foeD": 0.84,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 4.85,
+       "toMoment": 0.22,
+       "fxN": 28,
+       "burst": true,
+       "foeD": 0.42,
+       "foeInSea": false,
+       "framed": false,
+       "inShot": true,
+       "foeIn": false
+      }
+     },
+     "log": {
+      "tier": 4,
+      "t": 12.6,
+      "kind": "kill",
+      "foe": "Nesonektris",
+      "line": "Something new is on the menu. It will know this taste again.",
+      "frames": 77,
+      "foeFound": true,
+      "foeFrames": 59
+     }
+    }
+   ]
+  },
+  {
+   "sea": 5,
+   "title": "The Burgess Shale",
+   "seed": "RP5",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Capinatator",
+     "met": true,
+     "after": 2.38,
+     "by": 0.42,
+     "line": "That was close. Badly hurt, it still got away.",
+     "T": 9.78,
+     "steps": 229,
+     "inShot": 0.99,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.77,
+       "toMoment": -1.19,
+       "fxN": 0,
+       "burst": false,
+       "foeD": 2.53,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.53,
+       "toMoment": 0.06,
+       "fxN": 27,
+       "burst": true,
+       "foeD": 1.38,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.18,
+       "toMoment": 0.8,
+       "fxN": 30,
+       "burst": true,
+       "foeD": 3.31,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 5,
+      "t": 8.5,
+      "kind": "escape",
+      "foe": "Capinatator",
+      "line": "That was close. Badly hurt, it still got away.",
+      "frames": 60,
+      "foeFound": true,
+      "foeFrames": 60
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Pikaia",
+     "none": "no replay"
+    }
+   ]
+  }
+ ],
+ "checks": {},
+ "errs": [],
+ "minutes": 6.8
+}

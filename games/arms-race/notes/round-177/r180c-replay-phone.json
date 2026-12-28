@@ -1,0 +1,329 @@
+{
+ "seed": "RP",
+ "out": [
+  {
+   "sea": 2,
+   "title": "Chengjiang",
+   "seed": "RP2",
+   "got": [
+    {
+     "kind": "escape",
+     "who": "Kylinxia",
+     "met": true,
+     "after": 2.32,
+     "by": 0.42,
+     "line": "That was close. Badly hurt, it still got away.",
+     "T": 9.95,
+     "steps": 162,
+     "inShot": 0.99,
+     "foeShare": 1,
+     "shots": {
+      "a": {
+       "t": 1.78,
+       "toMoment": -1.2,
+       "fxN": 10,
+       "burst": false,
+       "foeD": 3.31,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.56,
+       "toMoment": 0.05,
+       "fxN": 32,
+       "burst": true,
+       "foeD": 2.12,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 6.25,
+       "toMoment": 0.81,
+       "fxN": 47,
+       "burst": true,
+       "foeD": 4.75,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      }
+     },
+     "log": {
+      "tier": 2,
+      "t": 8.4,
+      "kind": "escape",
+      "foe": "Kylinxia",
+      "line": "That was close. Badly hurt, it still got away.",
+      "frames": 61,
+      "foeFound": true,
+      "foeFrames": 61
+     }
+    },
+    {
+     "kind": "kill",
+     "who": "Myllokunmingia",
+     "met": true,
+     "after": 0.5,
+     "by": "by=own_bite",
+     "line": "Something new is on the menu. It will know this taste again.",
+     "T": 8.4,
+     "steps": 161,
+     "inShot": 1,
+     "foeShare": 0.79,
+     "shots": {
+      "a": {
+       "t": 2.15,
+       "toMoment": -1,
+       "fxN": 1,
+       "burst": false,
+       "foeD": 1.38,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "b": {
+       "t": 4.33,
+       "toMoment": -0.02,
+       "fxN": 1,
+       "burst": false,
+       "foeD": 0.76,
+       "foeInSea": true,
+       "framed": true,
+       "inShot": true,
+       "foeIn": true
+      },
+      "c": {
+       "t": 4.83,
+       "toMoment": 0.21,
+       "fxN": 13,
+       "burst": true,
+       "foeD": 0.36,
+       "foeInSea": false,
+       "framed": false,
+       "inShot": true,
+       "foeIn": false
+      }
+     },
+     "log": {
+      "tier": 2,
+      "t": 12.5,
+      "kind": "kill",
+      "foe": "Myllokunmingia",
+      "line": "Something new is on the menu. It will know this taste again.",
+      "frames": 77,
+      "foeFound": true,
+      "foeFrames": 59
+     }
+    }
+   ]
+  }
+ ],
+ "checks": {
+  "hunterOn": {
+   "who": "Houcaris",
+   "whileOn": [
+    {
+     "t": 6.13,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 6.23,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 6.42,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 6.5,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 6.62,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 6.67,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 6.78,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 6.93,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 7.07,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 7.13,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 7.28,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 7.38,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 7.53,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 7.53,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 7.53,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "t": 7.53,
+     "replay": false,
+     "why": "waits=hunter_on_you"
+    }
+   ],
+   "began": true,
+   "waits": [
+    {
+     "tier": 2,
+     "t": 6.15,
+     "why": "owed=escape from=Houcaris lost_in_8s=65%"
+    },
+    {
+     "tier": 2,
+     "t": 6.18,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "tier": 2,
+     "t": 7.5,
+     "why": "owed=escape from=Houcaris lost_in_8s=91%"
+    },
+    {
+     "tier": 2,
+     "t": 7.5,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "tier": 2,
+     "t": 7.53,
+     "why": "waits=hurt_under_2s"
+    },
+    {
+     "tier": 2,
+     "t": 9.5,
+     "why": "begins=escape of=Houcaris"
+    }
+   ],
+   "replays": [
+    {
+     "tier": 2,
+     "t": 9.5,
+     "kind": "escape",
+     "foe": "Houcaris",
+     "line": "That was close. Badly hurt, it still got away.",
+     "frames": 60,
+     "foeFound": true,
+     "foeFrames": 60
+    }
+   ]
+  },
+  "skip": {
+   "at": 0.8327000000000045,
+   "after": {
+    "replay": {
+     "fxN": 75,
+     "burst": false,
+     "foeD": 7.14,
+     "foeInSea": true,
+     "framed": true,
+     "t": 6.9221555555555305,
+     "T": 9.784411276948555,
+     "held": 6.555555555555532,
+     "back": true,
+     "toMoment": 0.97,
+     "kind": "escape",
+     "foe": "Houcaris",
+     "foeIn": true,
+     "line": "That was close. Badly hurt, it still got away.",
+     "inShot": false
+    },
+    "shot": "replay",
+    "last": {
+     "tier": 2,
+     "t": 9.5,
+     "kind": "escape",
+     "foe": "Houcaris",
+     "line": "That was close. Badly hurt, it still got away.",
+     "frames": 60,
+     "foeFound": true,
+     "foeFrames": 60,
+     "ended": "skipped_by_player"
+    }
+   },
+   "waits": [],
+   "replays": []
+  },
+  "twoInTwo": {
+   "kill": "Haikouichthys",
+   "by": "by=own_bite",
+   "second": false,
+   "waits": [
+    {
+     "tier": 2,
+     "t": 9.5,
+     "why": "ended=skipped_by_player"
+    },
+    {
+     "tier": 2,
+     "t": 14.22,
+     "why": "owed=first_kill of=Haikouichthys"
+    },
+    {
+     "tier": 2,
+     "t": 14.22,
+     "why": "waits=last_replay=5s<120s"
+    },
+    {
+     "tier": 2,
+     "t": 14.37,
+     "why": "waits=hunter_on_you"
+    },
+    {
+     "tier": 2,
+     "t": 26.23,
+     "why": "let_go=kill of=Haikouichthys why=not_shown_in_12s last_waits=hunter_on_you"
+    }
+   ],
+   "replays": []
+  }
+ },
+ "errs": [],
+ "minutes": 1.9
+}
