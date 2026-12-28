@@ -753,3 +753,20 @@ before the click.
   including incompatible parts and the fallback side. Stats, brood
   and the purse only change on purchase. Drag still places by hand.
   No new mode, prices, save fields or changes to the sea.
+
+## Crew round 11, December 28 2026, arm the limb
+
+The editor promised a longer reach but putting a harpoon on the end of
+a long arm meant dragging it onto a small target behind the form picker.
+
+- **Choose the arm.** Fit a limb or select one on the body. Its controls
+  move to the opposite edge. Choose a long arm and hover a harpoon.
+  [The ring follows the tip](notes/f11/aim.jpg) and the card names the
+  arm and shows the DNA left. Click once. The arm stays selected for aiming.
+- **Use the last space.** Without a selected empty limb the usual body
+  sockets come first. When they run out, a spare limb can still carry
+  [an eye](notes/f11/stalk.jpg), a mouth or a weapon. A click never evicts
+  a part from a tip. Dragging still lets the player replace one deliberately.
+- The editor uses the existing limb forms, animations, sounds and DNA
+  costs. No changes to combat, saves or balance. No art spend.
+  [Play notes](notes/2026-12-28-personas-limbs.md).

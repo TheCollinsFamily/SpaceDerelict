@@ -1047,3 +1047,10 @@ body.cine #hud > :not(#banner):not(#era), body.cine #banner span { opacity: 0 !i
 body:not(.cine) #hud > #h-top { transition-delay: 0s; } body:not(.cine) #hud > #h-life { transition-delay: .35s; } body:not(.cine) #hud > #h-prog { transition-delay: .7s; }
 body:not(.cine) #hud > #h-gene { transition-delay: 1.05s; } body:not(.cine) #hud > #h-muts, body:not(.cine) #hud > #h-sea, body:not(.cine) #hud > #h-boss { transition-delay: 1.4s; }
 @media (max-height: 500px) { #era.film { bottom: 14%; font-size: .8em; } }
+
+/* Leave the selected limb and its tip clear for fitting and aiming. */
+#ed-tool[data-dock="bottom"] { top: auto !important; bottom: 1vh; transform: translateX(-50%); }
+#ed-tool[data-dock="top"] { top: 1vh !important; bottom: auto; transform: translateX(-50%); }
+#editor:has(#ed-tool[data-dock="bottom"]:not([hidden])) #ed-kits,
+#editor:has(#ed-tool[data-dock="top"]:not([hidden])) :is(#ed-head, #ed-sea) { visibility: hidden; }
+#editor:has(.card:hover):has(.fit-note.good) #ed-tool { visibility: hidden; }

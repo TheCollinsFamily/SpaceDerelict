@@ -9,19 +9,52 @@ const { chromium } = require('playwright'), { pathToFileURL } = require('url'), 
     await p.goto(pathToFileURL(path.resolve('dist/index.html')).href+'?mute&noblur');
     await p.waitForSelector('body.ready');
     await p.waitForTimeout(2300);
-    await p.evaluate(()=>{
+    const limbs = process.argv.includes('--limbs');
+    await p.evaluate(limbs=>{
       const a=armsrace;
       a.begin('arrow','normal'); const s=a.sim; a.set.cards=false; s.dna+=90;
+      if (limbs) ['limb','dart'].forEach(k=>s.parts.add(k));
       ['eye','spine','plate','flaps','feeler','gill','adrenal','heart','tail'].forEach(k=>s.parts.add(k));
       s.hatch(a.design()); document.getElementById('era').style.display='none';
       s.dna=120; s.npcs=[]; s.call(); s.mate.x=s.me.x+60; s.mate.y=s.me.y;
-    });
+    },limbs);
     await p.waitForFunction(()=>armsrace.mode==='edit');
     await p.waitForTimeout(2700);
     const shot = name=>p.screenshot({path:'notes/f10/'+name+'.jpg',quality:91});
     const gland=p.locator('.card[data-k=adrenal]');
     const status=p.locator('.pair-line');
     const body = () => p.evaluate(()=>armsrace.editor.g);
+    if (limbs) {
+      const arm = p.locator('.card[data-k=limb]');
+      const dart = p.locator('.card[data-k=dart]');
+      await arm.click();
+      await p.locator('#tb-forms button').filter({hasText:'Long arm'}).click();
+      const bare = await body();
+      await dart.hover();
+      const trial = await p.evaluate(()=>armsrace.editor.preview);
+      check.deepEqual(await body(),bare);
+      check.equal(trial.parts.find(q=>q.k==='limb').hold.k,'dart');
+      check.match(await p.locator('.fit-note').innerText(),/Long arm/i);
+      await p.waitForTimeout(350);
+      await p.screenshot({path:'notes/f11/aim.jpg',quality:92});
+      await dart.click();
+      check.deepEqual(await body(),trial);
+      await p.locator('.card[data-k=eye]').hover();
+      check.equal(await p.evaluate(()=>armsrace.editor.previewTip),-1);
+      await p.click('#ed-undo');
+      check.ok(!(await body()).parts.some(q=>q.k==='limb'));
+      await arm.click();
+      await p.locator('#tb-forms button').filter({hasText:'Eye stalk'}).click();
+      await p.screenshot({path:'notes/f11/selected.jpg',quality:92});
+      await p.locator('.card[data-k=eye]').hover();
+      await p.screenshot({path:'notes/f11/stalk.jpg',quality:92});
+      await p.locator('.card[data-k=eye]').click();
+      await p.click('#ed-go');
+      await p.waitForFunction(()=>armsrace.mode==='play');
+      check.equal(await p.evaluate(()=>armsrace.sim.me.g.parts.find(q=>q.k==='limb').hold.k),'eye');
+      check.deepEqual(errors,[]);
+      return;
+    }
     const before = await body();
     const gill = p.locator('.card[data-k=gill]');
     await gill.hover();

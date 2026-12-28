@@ -1,4 +1,4 @@
-import { tryPart } from './tryPart';
+import { fitPart } from './tryPart';
 import { SEA_SYNERGIES } from './families';
 /**
  * The editor, between generations. The body is an oval with sockets along its back and belly and one at each end. Drag a part to a socket, wheel
@@ -43,7 +43,7 @@ const OUT: Partial<Record<PartKey, number>> = { ram: 0.1, club: 0.12, lash: 0.13
 /** How each trophy is won, for whoever looks at it locked. */
 const TROPHY_HOW = { pass: 'Ride on the back of the passing giant until it lets you go.', maw: 'When the thing under the sand sinks back, bite its lip, three times.', arms: 'When the arms from above draw back, bite them, three times.', stare: 'When the face in the dark opens its eyes, blind it with a shock or a cloud of ink, twice.', chase: 'Turn on the thing that chases you, and meet its mouth at a dash with a weapon or spines in front, three times.' };
 export class Editor {
-  g!: Genome; from!: Genome; s!: Sim; open = false; drag: { p: Placed; isNew: boolean; x: number; y: number; moved: boolean; /** Dec 25 2026: taken off the tip of this limb */ from?: Placed } | null = null; grip: { i: number; y: number; was: number } | 'len' | null = null;
+  g!: Genome; from!: Genome; s!: Sim; open = false; drag: { p: Placed; isNew: boolean; selected?: number; x: number; y: number; moved: boolean; /** Dec 25 2026: taken off the tip of this limb */ from?: Placed } | null = null; grip: { i: number; y: number; was: number } | 'len' | null = null;
   mx = 0; my = 0; hover = -1; sel = -1; time = 0; seen = new Set<PartKey>(); /** Dec 26 2026: the sea's gifts already answered (kept or taken off) */ answered = new Set<string>(); done: (g: Genome) => void = () => {}; info: PartKey | null = null; flash = 0; morph = 0; lit = ''; news: { up?: AnswerKey; down?: AnswerKey } | null = null; /** The form last chosen of each part: the next one starts in it. */ last: Partial<Record<PartKey, number>> = {};
   /** Round 129: opens the Build tab (false), the Looks tab (true) or neither (null). */
   tab: (look: boolean | null) => void = () => {};
@@ -198,7 +198,12 @@ export class Editor {
   }
   fatten(i: number, v: number) { this.g.girth[i] = clamp(v, 0.55, 1.75); this.refresh(); }
   stretch(v: number) { const t = cloneGenome(this.g); t.len = clamp(v, 0.7, 1.5 + 0.06 * (t.segs ?? 0)); if (!fits(t, this.s.tier)) { this.say('A shorter body has fewer sockets than you are using.'); this.sliders(); return; } const n = sockets(this.g, this.s.tier); if (sockets(t, this.s.tier) !== n) settle(t, this.s.tier); this.g = t; this.sliders(); this.refresh(); }
-  pick(i: number) { this.sel = i; $('ed-tool').hidden = i < 0; this.tool(); }
+  pick(i: number) {
+    this.sel = i;
+    const part = this.g.parts[i];
+    $('ed-tool').dataset.dock = part?.k === 'limb' ? (part.side > 0 ? 'top' : 'bottom') : '';
+    $('ed-tool').hidden = i < 0; this.tool();
+  }
 
   // ── Panels ─────────────────────────────────────────────────────────────────
   cards() {
@@ -220,12 +225,13 @@ export class Editor {
           }
         };
         b.onpointerenter = () => { if (!this.drag) this.show(p.key, 0, this.last[p.key]); };
-        b.onpointerdown = (e) => { e.preventDefault(); this.at(e); if (!have) return; if (p.cost > this.left()) { this.say(`That costs ${p.cost} DNA. You have ${Math.floor(this.left())}.`); return; } this.pick(-1); this.drag = { p: { k: p.key, s: 0.5, side: -1, rot: 0, size: 1, f: this.last[p.key] ?? 0 }, isNew: true, x: this.mx, y: this.my, moved: false }; this.show(p.key, 1, this.last[p.key]); sfx.ui(); };
+        b.onpointerdown = (e) => { e.preventDefault(); this.at(e); if (!have) return; if (p.cost > this.left()) { this.say(`That costs ${p.cost} DNA. You have ${Math.floor(this.left())}.`); return; } const selected = this.sel; this.pick(-1); this.drag = { selected, p: { k: p.key, s: 0.5, side: -1, rot: 0, size: 1, f: this.last[p.key] ?? 0 }, isNew: true, x: this.mx, y: this.my, moved: false }; this.show(p.key, 1, this.last[p.key]); sfx.ui(); };
       }
     }
   }
   /** The mutations of this line that this part works with. */
   bonds(k: PartKey) { return [...(this.s.run?.muts ?? [])].filter((m) => m !== 'junk' && BONDS[m].with.includes(k)); }
+  previewTip = -1;
   preview: Genome | null = null;
   infoSize = 0; infoForm = 0;
   show(k: PartKey | null, size = 0, f = 0) {
@@ -245,14 +251,16 @@ export class Editor {
         el.firstElementChild?.insertAdjacentHTML('afterend', `<p class="pair-note"><b>${pair.name}</b> &middot; ${action}<br>${pair.does}</p>`);
       }
       if (!size && !this.drag) {
-        const trial = tryPart(this.g, this.s.tier, k, 1, f);
+        const fit = fitPart(this.g, this.s.tier, k, 1, f, this.sel);
+        const trial = fit?.g;
+        this.previewTip = fit?.tip ? fit.index : -1;
         const missing = Math.ceil(p.cost - this.left());
         const detail = !trial ? 'No free socket. Shrink a part or add a segment.'
           : missing > 0 ? 'Need ' + missing + ' more DNA.'
           : 'Click to fit &middot; ' + Math.floor(this.s.dna + genomeCost(this.from) - genomeCost(trial)) + ' DNA left';
         if (trial && missing <= 0) this.preview = trial;
         el.firstElementChild?.insertAdjacentHTML('afterend', '<p class="fit-note ' + (this.preview ? 'good' : 'weak') + '">' +
-          detail + '</p>');
+          (this.preview && fit?.tip ? '<b>' + nameOf(fit.g.parts[fit.index]) + '</b> &middot; ' : '') + detail + '</p>');
       }
     }
     { const r = rivalsOf(k); if (r.length && this.s.parts.has(k)) el.innerHTML = el.innerHTML.replace('</h4>', '</h4>' + r.map((x) => { const on = this.g.parts.some((q) => q.k === x.k && !q.loan); return `<p class="rival${on ? ' on' : ''}"><b>${on ? `Takes off your ${PART[x.k].name.toLowerCase()}` : `Rules out ${PART[x.k].name.toLowerCase()}`}.</b> ${x.why}</p>`; }).join('')); }
@@ -282,7 +290,7 @@ export class Editor {
     document.querySelectorAll<HTMLElement>('#ed-parts .card').forEach(c => {
       const k = c.dataset.k as PartKey, dear = PART[k].cost > L;
       const partner = ready.has(k) && this.s.parts.has(k);
-      const canFit = partner && !dear && !!tryPart(this.g, T, k);
+      const canFit = partner && !dear && !!fitPart(this.g, T, k);
       c.classList.toggle('pair-ready', canFit);
       c.classList.toggle('pair-wait', partner && !canFit);
       c.classList.toggle('dear', dear);
@@ -324,12 +332,12 @@ export class Editor {
     if (!d.moved) {
       // A click: on a part it selects it, on a card it puts the part where it usually goes.
       if (!d.isNew) { this.g.parts.push(p); this.pick(this.g.parts.length - 1); } else {
-        const next = tryPart(this.g, T, p.k, p.size, p.f);
+        const next = fitPart(this.g, T, p.k, p.size, p.f, d.selected);
         if (next) {
           this.rivalOff(p.k);
-          this.g = next;
+          this.g = next.g;
           sfx.snap();
-          this.pick(next.parts.length - 1);
+          this.pick(next.index);
         } else this.say('No free socket. Shrink a part or add a segment.');
       }
       this.refresh(); return;
@@ -351,11 +359,11 @@ export class Editor {
     const q = this.drag?.moved ? this.aim() : null, view = this.drag && q && typeof q === 'object' ? clearFor(this.g, this.drag.p.k) : cloneGenome(this.g); this.warnRival(q); let held = !!this.drag?.moved, lit = this.hover;
     if (this.drag && q && typeof q === 'object') { view.parts.push({ ...this.drag.p, ...q }); lit = view.parts.length - 1; held = false; } else if (this.drag && !this.drag.moved && !this.drag.isNew) { view.parts.push(this.drag.p); lit = view.parts.length - 1; } else if (this.sel >= 0) lit = this.sel;
     const trial = !this.drag && !this.clean && !this.infoSize && this.info ? this.preview : null;
-    if (trial) lit = trial.parts.length - 1;
+    if (trial) lit = this.previewTip >= 0 ? this.previewTip : trial.parts.length - 1;
     const pose = straight(trial ?? view, cx, cy, U, this.time * 2.2); pose.amp = 0.004; drawBody(c, pose, T, lit);
     c.globalAlpha = body; this.dots(c, trial ?? view, q);
     if (trial) {
-      const o = this.pos(trial.parts[lit]);
+      const o = this.previewTip >= 0 ? this.tip(trial.parts[lit]) : this.pos(trial.parts[lit]);
       c.save();
       c.strokeStyle = '#89e6d7';
       c.lineWidth = 2 * px;
@@ -368,7 +376,7 @@ export class Editor {
       c.stroke();
       c.restore();
     }
-    /* Dec 25 2026: the way a mouth, a weapon that fires ahead or a limb points, for the one picked or under the pointer; and the tip of every limb, where a part can be dropped */ if (!this.clean) { const sp = this.g.parts[this.sel >= 0 ? this.sel : this.hover]; if (sp && !this.drag && (PART[sp.k].group === 'Mouths' || armOf(sp)?.way === 'front' || sp.k === 'limb')) { const o = sp.k === 'limb' ? this.tip(sp) : this.pos(sp), a = this.dirOf(sp), l = U * 0.16, hx = o.x + Math.cos(a) * l, hy = o.y + Math.sin(a) * l; c.save(); c.strokeStyle = 'rgba(255,233,168,.85)'; c.fillStyle = 'rgba(255,233,168,.85)'; c.lineWidth = 2 * px; c.setLineDash([6 * px, 5 * px]); c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(hx, hy); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(hx + Math.cos(a) * 9 * px, hy + Math.sin(a) * 9 * px); c.lineTo(hx + Math.cos(a + 2.5) * 9 * px, hy + Math.sin(a + 2.5) * 9 * px); c.lineTo(hx + Math.cos(a - 2.5) * 9 * px, hy + Math.sin(a - 2.5) * 9 * px); c.fill(); c.restore(); }
+    /* Dec 25 2026: the way a mouth, a weapon that fires ahead or a limb points, for the one picked or under the pointer; and the tip of every limb, where a part can be dropped */ if (!this.clean) { const sp = this.g.parts[this.sel >= 0 ? this.sel : this.hover]; if (sp && !trial && !this.drag && (PART[sp.k].group === 'Mouths' || armOf(sp)?.way === 'front' || sp.k === 'limb')) { const o = sp.k === 'limb' ? this.tip(sp) : this.pos(sp), a = this.dirOf(sp), l = U * 0.16, hx = o.x + Math.cos(a) * l, hy = o.y + Math.sin(a) * l; c.save(); c.strokeStyle = 'rgba(255,233,168,.85)'; c.fillStyle = 'rgba(255,233,168,.85)'; c.lineWidth = 2 * px; c.setLineDash([6 * px, 5 * px]); c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(hx, hy); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(hx + Math.cos(a) * 9 * px, hy + Math.sin(a) * 9 * px); c.lineTo(hx + Math.cos(a + 2.5) * 9 * px, hy + Math.sin(a + 2.5) * 9 * px); c.lineTo(hx + Math.cos(a - 2.5) * 9 * px, hy + Math.sin(a - 2.5) * 9 * px); c.fill(); c.restore(); }
       if (this.drag?.moved && this.drag.p.k !== 'limb') for (const p of this.g.parts) if (p.k === 'limb') { const t = this.tip(p), on = this.limbAt() === p; c.save(); c.strokeStyle = on ? '#ffe9a8' : 'rgba(232,220,192,.7)'; c.lineWidth = (on ? 3 : 2) * px; c.setLineDash([4 * px, 4 * px]); c.beginPath(); c.arc(t.x, t.y, U * (on ? 0.06 : 0.045), 0, 7); c.stroke(); c.restore(); } }
     if (held) { c.save(); c.translate(this.mx, this.my); c.globalAlpha = 0.85; const p = this.drag!.p; drawPart(c, { ...p, side: PART[p.k].belly ? 1 : -1, s: 0.9 }, U, dyeOf(this.g), { phase: this.time * 2, bite: 0 }); c.restore(); if (typeof q === 'string') { c.fillStyle = '#ff9a7c'; c.textAlign = 'center'; c.font = `500 ${Math.round(H * 0.019)}px Bahnschrift, "Segoe UI", sans-serif`; c.fillText(q, this.mx, this.my - U * 0.16); } }
     // The ruler under it is its real size now, and its end is the length handle.

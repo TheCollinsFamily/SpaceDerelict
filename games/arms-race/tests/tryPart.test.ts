@@ -1,7 +1,8 @@
+import { costOf } from '../src/data';
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGenome, fits } from '../src/sim';
-import { tryPart } from '../src/tryPart';
+import { newGenome, fits, genomeCost } from '../src/sim';
+import { fitPart, tryPart } from '../src/tryPart';
 
 test('Trying a gland fills only the preview, stops at capacity and responds to a new segment', () => {
   let g = newGenome('arrow');
@@ -18,4 +19,31 @@ test('Trying a gland fills only the preview, stops at capacity and responds to a
   }
   assert.equal(tryPart(g, 0, 'adrenal'), null);
   assert.ok(tryPart({ ...g, segs: 1 }, 0, 'adrenal'));
+});
+
+test('Selected limb carries the preview without replacing a tip or spending another socket', () => {
+  const g = newGenome('arrow');
+  g.first = false;
+  g.parts = [-1, 1].map(side => ({ k: 'limb', side: side as -1 | 1, s: .5, size: 1, rot: 0 }));
+  const mounted = fitPart(g, 4, 'eye', 2, 1, 0)!;
+  assert.equal(mounted.index, 0);
+  assert.deepEqual(mounted.g.parts[0].hold, { k: 'eye', size: 2, f: 1 });
+  assert.equal(mounted.g.parts.length, 2);
+  assert.equal(genomeCost(mounted.g) - genomeCost(g), costOf('eye', 2));
+  assert.equal(g.parts[0].hold, undefined);
+  assert.equal(fitPart(mounted.g, 4, 'eye', 1, 0, 0)?.tip, false);
+  assert.equal(fitPart(g, 4, 'gill', 1, 0, 0)?.tip, false);
+  assert.ok(!fitPart(g, 4, 'eye', 3, 0, 0)?.tip);
+  let full = g;
+  for (let i = 0; i < 50; i++) {
+    const next = tryPart(full, 4, 'eye');
+    if (!next) break;
+    full = next;
+  }
+  const a = fitPart(full, 4, 'eye')!;
+  assert.equal(a.index, 0);
+  const b = fitPart(a.g, 4, 'dart')!;
+  assert.equal(b.index, 1);
+  assert.equal(b.g.parts[0].hold?.k, 'eye');
+  assert.equal(fitPart(b.g, 4, 'eye'), null);
 });
