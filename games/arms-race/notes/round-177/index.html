@@ -10,6 +10,107 @@ figcaption { font-size: 13px; color: #b9b19c; margin-top: 4px; } b.tag { color: 
 p.note { color: #b9b19c; font-size: 14px; max-width: 1100px; } code { color: #d8cfb6; } ol { color: #b9b19c; font-size: 14px; max-width: 1100px; }
 table.t { border-collapse: collapse; font-size: 13px; color: #d8cfb6; margin: 8px 0 18px; } table.t td, table.t th { border: 1px solid #2a3a40; padding: 3px 7px; text-align: left; }
 </style></head><body>
+<!-- r178 -->
+<h1>Round 178: the cutaway frames the hunt</h1>
+<p class="note">Asked by the RFab Station stand-in, on round 177: hunter and prey both fully in shot, well clear of the bars, the hunter facing its prey, held for the whole cut; no cut when the pair cannot be framed; an outcome; and the death frame's overlap. Judged by AI readers only; muted.</p>
+<ol class="note">
+<li><b>Only a chase that can be framed close:</b> both on the screen at that moment, the hunter turned to its prey (cosine at least 0.5) and closing on it, the pair fitting in at most 0.7 of the play view (so the cut is a real push-in: a first try allowed 1.2 views and its cuts were as wide as play), and your own animal not in the cut's frame (it was in every one of that try's). Among those, the one closing fastest. Otherwise the game waits; it also waits while your animal was hurt in the last 3 s, while a hunter hunts it within 420 or is beside it, and while a mate is on its way (the editor that opens then stopped a cut half-way).</li>
+<li><b>Fitted and held:</b> a hard cut to the box round the two bodies, with 18% of the box as margin on every side, sized between the bars and on the screen's own shape (the phone's is wider and lower), and the camera locked on that box every frame until the way home, past the clamp that pushed a pair at the seabed to the bottom edge. The push (8%) stays inside the margin.</li>
+<li><b>A payoff:</b> a kill in the cut is held 1.2 s more and the narrator says it ("Caught. ..."); a prey that gets clear (the hunter gives up, or the gap opens by a third) gets "This time, the prey gets away." or "It escapes. ..."; else, 2.4 s in, a chase line. Four new lines, voiced.</li>
+<li><b>Your animal is not taken while the camera is away:</b> with no way to steer it, hunters near it are held off through the cut, as an ink cloud holds them. A cut still never starts in your own fight, and ends at once if your animal is hurt or a giant's bout begins (round 177's "a hunter came for you" ended most cuts at their start). A cut that ends in under half a second does not use up the sea's one.</li>
+<li><b>Measured, not looked at once:</b> <code>tools/cutaway.cjs</code> runs each cut at the game's own pace and asks the game every step whether both bodies' boxes are inside the frame, 2% clear of its edges and the bars. Below, that share for each cut, and three frames of it. The tool keeps each sea from ending (its growth held under full: the pilot had eaten the first sea full and left it before any chase could be cut to), looks for up to 300 s of the sea's time, and tries a second and third seed if none comes.</li>
+</ol>
+<h3>Phone (844×390, touch): first</h3>
+<p class="note"><b class="tag">Sea 1, The White Sea</b> (seed CUT0-2: round 177's seed gave no chase to cut to in 300 s of the sea). No cutaway: no chase met the rules in three seeds.</p>
+<p class="note"><b class="tag">Sea 2, The Substrate War</b> (the same seed as round 177; the game does not play a seed the same way twice, so a different chase). Amiskwia after Skara, 112.7 s into the sea; outcome: <b>caught</b>. Said: "Not every hunt in this sea is about you.". <b>Both in shot, clear of the bars, 100% of the 75 steps</b> the game measured through the cut; the hunter turned to its prey (cosine, while the chase was on) at least 0.96.</p>
+<div class="row">
+<figure><img src="r177-cut-1-phone.jpg"><figcaption><b class="old">Round 177</b>: Protohertzina after Youti, at its height</figcaption></figure>
+<figure><img src="r178-cut-1-phone.jpg"><figcaption><b class="tag">Round 178</b>, the kill, 1.65 s in</figcaption></figure>
+</div>
+<div class="row">
+<figure><img src="r178-cut-1-a-phone.jpg"><figcaption>Round 178, early: 0.37 s in</figcaption></figure>
+<figure><img src="r178-cut-1-c-phone.jpg"><figcaption>Round 178, late: 2.52 s in</figcaption></figure>
+<figure><img src="r178-plain-1-phone.jpg"><figcaption>The same moment without the cutaway</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 3, Chengjiang</b> (seed CUT2-2: round 177's seed gave no chase to cut to in 300 s of the sea). Haikoucaris after Jianfengia, 65.8 s into the sea; outcome: <b>escaped</b>. Said: "It escapes. Most hunts in this sea end this way.". <b>Both in shot, clear of the bars, 100% of the 61 steps</b> the game measured through the cut; the hunter turned to its prey (cosine, while the chase was on) at least -0.99.</p>
+<div class="row">
+<figure><img src="r177-cut-2-phone.jpg"><figcaption><b class="old">Round 177</b>: Houcaris after Youti, at its height</figcaption></figure>
+<figure><img src="r178-cut-2-phone.jpg"><figcaption><b class="tag">Round 178</b>, 0.7 s in</figcaption></figure>
+</div>
+<div class="row">
+<figure><img src="r178-cut-2-a-phone.jpg"><figcaption>Round 178, early: 0.32 s in</figcaption></figure>
+<figure><img src="r178-cut-2-c-phone.jpg"><figcaption>Round 178, late: 2.53 s in</figcaption></figure>
+<figure><img src="r178-plain-2-phone.jpg"><figcaption>The same moment without the cutaway</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 4, Sirius Passet</b> (seed CUT3-2: round 177's seed gave no chase to cut to in 300 s of the sea). Kerygmachela after Isoxys, 134.3 s into the sea; outcome: <b>escaped</b>. Said: "Something else is being hunted here today.". <b>Both in shot, clear of the bars, 100% of the 35 steps</b> the game measured through the cut; the hunter turned to its prey (cosine, while the chase was on) at least 0.93; it ended early: you were hurt.</p>
+<div class="row">
+<figure><img src="r177-cut-3-phone.jpg"><figcaption><b class="old">Round 177</b>: Kerygmachela after Nectocaris, at its height</figcaption></figure>
+<figure><img src="r178-cut-3-phone.jpg"><figcaption><b class="tag">Round 178</b>, 1.62 s in</figcaption></figure>
+</div>
+<div class="row">
+<figure><img src="r178-cut-3-a-phone.jpg"><figcaption>Round 178, early: 0.32 s in</figcaption></figure>
+<figure><img src="r178-plain-3-phone.jpg"><figcaption>The same moment without the cutaway</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 5, Emu Bay</b> (seed CUT4-2: round 177's seed gave no chase to cut to in 300 s of the sea). No cutaway: no chase met the rules in three seeds.</p>
+<p class="note"><b class="tag">Sea 6, The Burgess Shale</b> (the same seed as round 177; the game does not play a seed the same way twice, so a different chase). Opabinia after Ctenorhabdotus, 89.8 s into the sea; outcome: <b>escaped</b>. Said: "It escapes. Most hunts in this sea end this way.". <b>Both in shot, clear of the bars, 100% of the 57 steps</b> the game measured through the cut; the hunter turned to its prey (cosine, while the chase was on) at least -1.00.</p>
+<div class="row">
+<figure><img src="r177-cut-5-phone.jpg"><figcaption><b class="old">Round 177</b>: Capinatator after Aysheaia, at its height</figcaption></figure>
+<figure><img src="r178-cut-5-phone.jpg"><figcaption><b class="tag">Round 178</b>, 1.53 s in</figcaption></figure>
+</div>
+<div class="row">
+<figure><img src="r178-cut-5-a-phone.jpg"><figcaption>Round 178, early: 0.35 s in</figcaption></figure>
+<figure><img src="r178-cut-5-c-phone.jpg"><figcaption>Round 178, late: 2.55 s in</figcaption></figure>
+<figure><img src="r178-plain-5-phone.jpg"><figcaption>The same moment without the cutaway</figcaption></figure>
+</div>
+<p class="note">4 of 6 seas cut away; the run took 27.9 min.</p>
+
+<h3>Desktop (960×540)</h3>
+<p class="note"><b class="tag">Sea 1, The White Sea</b> (seed CUT0-2: round 177's seed gave no chase to cut to in 300 s of the sea). No cutaway: no chase met the rules in three seeds.</p>
+<p class="note"><b class="tag">Sea 2, The Substrate War</b> (the same seed as round 177; the game does not play a seed the same way twice, so a different chase). Protohertzina after Skara, 203.7 s into the sea; outcome: <b>caught</b>. Said: "Caught. Here, a hunt is over in a moment.". <b>Both in shot, clear of the bars, 98% of the 59 steps</b> the game measured through the cut; the hunter turned to its prey (cosine, while the chase was on) at least 0.93; it ended early: you were hurt.</p>
+<div class="row">
+<figure><img src="r177-cut-1.jpg"><figcaption><b class="old">Round 177</b>: Amiskwia after Skara, at its height</figcaption></figure>
+<figure><img src="r178-cut-1.jpg"><figcaption><b class="tag">Round 178</b>, the kill, 1.63 s in</figcaption></figure>
+</div>
+<div class="row">
+<figure><img src="r178-cut-1-a.jpg"><figcaption>Round 178, early: 0.35 s in</figcaption></figure>
+<figure><img src="r178-plain-1.jpg"><figcaption>The same moment without the cutaway</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 3, Chengjiang</b> (seed CUT2-2: round 177's seed gave no chase to cut to in 300 s of the sea). No cutaway: no chase met the rules in three seeds.</p>
+<p class="note"><b class="tag">Sea 4, Sirius Passet</b> (seed CUT3-1: round 177's seed gave no chase to cut to in 300 s of the sea). Kiisortoqia after Isoxys, 229.7 s into the sea; outcome: <b>caught</b>. Said: "Elsewhere in the same water, another hunt has begun.". <b>Both in shot, clear of the bars, 100% of the 74 steps</b> the game measured through the cut; the hunter turned to its prey (cosine, while the chase was on) at least -0.07.</p>
+<div class="row">
+<figure><img src="r177-cut-3.jpg"><figcaption><b class="old">Round 177</b>: Timorebestia after Nectocaris, at its height</figcaption></figure>
+<figure><img src="r178-cut-3.jpg"><figcaption><b class="tag">Round 178</b>, the kill, 1.63 s in</figcaption></figure>
+</div>
+<div class="row">
+<figure><img src="r178-cut-3-a.jpg"><figcaption>Round 178, early: 0.35 s in</figcaption></figure>
+<figure><img src="r178-cut-3-c.jpg"><figcaption>Round 178, late: 2.53 s in</figcaption></figure>
+<figure><img src="r178-plain-3.jpg"><figcaption>The same moment without the cutaway</figcaption></figure>
+</div>
+<p class="note"><b class="tag">Sea 5, Emu Bay</b> (seed CUT4-2: round 177's seed gave no chase to cut to in 300 s of the sea). No cutaway: no chase met the rules in three seeds.</p>
+<p class="note"><b class="tag">Sea 6, The Burgess Shale</b> (seed CUT5-2: round 177's seed gave no chase to cut to in 300 s of the sea). No cutaway: no chase met the rules in three seeds.</p>
+<p class="note">2 of 6 seas cut away; the run took 48 min.</p>
+
+<h2>The death frame: nothing between your animal and its killer</h2>
+<p class="note"><b>In the game:</b> the rule that a frame does not count as the killer's when another animal lies over yours now covers the whole box round your animal and its killer: anything a third of your animal's length or more inside it (round 177's phone frame had a Tuzoia and a red animal between the two) and the frame is passed over. <b>How these were shot:</b> the full campaign, once per size (<code>tools/epilogue.cjs --death natural</code>), nothing staged at the end: your animal left weak and unpiloted until a hunter of the sea killed it. Both frames are the game's "near" kind (the killer near, 0.4 to 0.5 s before), not its "told" kind (the killer turned to your animal); the killer had been told 29 to 59 s before, too long ago to use.</p>
+<div class="row">
+<figure><img src="r177-end-phone.jpg"><figcaption><b class="old">Round 177, phone</b>: Amplectobelua at the upper left; a Tuzoia and a red animal in the middle, between it and yours</figcaption></figure>
+<figure><img src="r178-take-7-end-phone.jpg"><figcaption><b class="tag">Round 178, phone</b>: Timorebestia beside your wounded animal, nothing between them; but its head is turned away from yours, to the left</figcaption></figure>
+</div>
+<div class="row">
+<figure><img src="r177-end.jpg"><figcaption><b class="old">Round 177, desktop</b>: Redlichia rex, jaws open, turned to your animal</figcaption></figure>
+<figure><img src="r178-take-7-end.jpg"><figcaption><b class="tag">Round 178, desktop</b>: Kiisortoqia, its jaws at your wounded animal's tail, nothing between them</figcaption></figure>
+</div>
+
+<h2>Limits and gaps (round 178)</h2>
+<ul class="note">
+<li><b>Rare now:</b> 6 of the 12 sea runs cut away (phone 4 of 6, desktop 2 of 6), each sea given up to 300 s of its own time on up to three seeds. The White Sea has almost no hunting (in 37 looks, no chase at all); in the others most looks found the chases off screen, or a hunter after your animal. Rare is what was asked; some seas may go a whole visit with none.</li>
+<li><b>Your animal can drift into a cut:</b> it glides on what speed it had, and it is kept out of the frame only when the cut starts (phone, Sirius Passet, the middle frame). Sessile animals in front can crowd the hunt (phone, Chengjiang).</li>
+<li><b>The line comes 2.4 s in:</b> a kill or escape after that is held or shown but said as a chase (desktop Sirius Passet: a kill, said as a chase).</li>
+<li><b>The hunter's facing</b> is required when the cut starts; mid-chase a hunter can wheel (the minimum is given for each cut).</li>
+<li>The death frames are both the game's "near" kind; the phone's killer faces away. The small killer's close-up (round 177) has still not come up in a natural death.</li>
+<li>The narrator tool first voiced the cut's short reason labels ("off screen", "too spread" ...) as if they were sentences; they are now one-word codes ("off-screen"), the tool removed the nine files, and the full suite passes (441 of 441, <a href="fullrun-178.txt">fullrun-178.txt</a>). Muted throughout; nothing heard. <code>tests/terror.test.ts</code> still fails now and then; left.</li>
+</ul>
+<!-- /r178 -->
 <h1>Round 177: the death frame, and cutaways in the live sea</h1>
 <p class="note">Asked by the RFab Station stand-in, on round 176: finish the epilogue with one fix to the death frame (a small killer framed at the bite; else a two-shot where the killer is at least a third of your animal's length), then make the live sea feel filmed: when another animal in view makes a kill, flees, or a giant hunts something that isn't you, cut to it for 3 to 4 s with the bars, a slow push and one narrator line, then hand control back. Rare, never during your own fight, skippable. Judged by AI readers only; muted, so no line was heard.</p>
 

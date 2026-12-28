@@ -1,0 +1,2684 @@
+
+> arms-race@0.1.0 test
+> node tools/build.cjs --test
+
+fast test file: 84
+TAP version 13
+# Subtest: guard polyps sting what touches them: the hunter is marked, and the screen is told where the sting jumped
+ok 1 - guard polyps sting what touches them: the hunter is marked, and the screen is told where the sting jumped
+  ---
+  duration_ms: 55.0029
+  type: 'test'
+  ...
+# Subtest: the sucker holds what it bites, for a moment the screen can show
+ok 2 - the sucker holds what it bites, for a moment the screen can show
+  ---
+  duration_ms: 23.4034
+  type: 'test'
+  ...
+# Subtest: the cell wall is seen taking a bite, and green lodgers pulse as they feed you
+ok 3 - the cell wall is seen taking a bite, and green lodgers pulse as they feed you
+  ---
+  duration_ms: 1030.871
+  type: 'test'
+  ...
+# Subtest: every part has an age and says where the date comes from, or that it is a guess or an invention
+ok 4 - every part has an age and says where the date comes from, or that it is a guess or an invention
+  ---
+  duration_ms: 4.9541
+  type: 'test'
+  ...
+# Subtest: the seas run through the ages in order, and every age after the first opens with new parts in every sea you can choose
+ok 5 - the seas run through the ages in order, and every age after the first opens with new parts in every sea you can choose
+  ---
+  duration_ms: 4.0132
+  type: 'test'
+  ...
+# Subtest: every part of every age can be found in some sea of that age or later
+ok 6 - every part of every age can be found in some sea of that age or later
+  ---
+  duration_ms: 2.715
+  type: 'test'
+  ...
+# Subtest: in the Ediacaran garden nothing drops a part from a later age, however much is killed
+ok 7 - in the Ediacaran garden nothing drops a part from a later age, however much is killed
+  ---
+  duration_ms: 279.5733
+  type: 'test'
+  ...
+# Subtest: every answer is shown in the water after the hatch that follows it, close to you
+ok 8 - every answer is shown in the water after the hatch that follows it, close to you
+  ---
+  duration_ms: 9026.8416
+  type: 'test'
+  ...
+# Subtest: the animals shown carry what the banner names, and are marked
+ok 9 - the animals shown carry what the banner names, and are marked
+  ---
+  duration_ms: 2716.7711
+  type: 'test'
+  ...
+# Subtest: once a sea: a second answer in the same sea stays in the editor, the next sea shows its own
+ok 10 - once a sea: a second answer in the same sea stays in the editor, the next sea shows its own
+  ---
+  duration_ms: 4353.0171
+  type: 'test'
+  ...
+# Subtest: both sites of every step are real, and differ
+ok 11 - both sites of every step are real, and differ
+  ---
+  duration_ms: 321.3248
+  type: 'test'
+  ...
+# Subtest: growing stops at a fork, and the sea waits for the choice
+ok 12 - growing stops at a fork, and the sea waits for the choice
+  ---
+  duration_ms: 12.262
+  type: 'test'
+  ...
+# Subtest: a habit is answered, an abandoned answer fades, and a new sea forgets some of it
+ok 13 - a habit is answered, an abandoned answer fades, and a new sea forgets some of it
+  ---
+  duration_ms: 7.2486
+  type: 'test'
+  ...
+# Subtest: no mouth beats every answer
+ok 14 - no mouth beats every answer
+  ---
+  duration_ms: 24.3795
+  type: 'test'
+  ...
+# Subtest: parts that work together can be built and do something
+ok 15 - parts that work together can be built and do something
+  ---
+  duration_ms: 34.0202
+  type: 'test'
+  ...
+# Subtest: twenty-seven ways to begin
+ok 16 - twenty-seven ways to begin
+  ---
+  duration_ms: 32.6838
+  type: 'test'
+  ...
+# Subtest: the two seas on offer have different giants whenever they can
+ok 17 - the two seas on offer have different giants whenever they can
+  ---
+  duration_ms: 1208.5549
+  type: 'test'
+  ...
+# Subtest: every weapon hurts something, each in its own way
+ok 18 - every weapon hurts something, each in its own way
+  ---
+  duration_ms: 1043.4108
+  type: 'test'
+  ...
+# Subtest: a weapon left to itself never wakes what has not noticed you
+ok 19 - a weapon left to itself never wakes what has not noticed you
+  ---
+  duration_ms: 252.5876
+  type: 'test'
+  ...
+# Subtest: buttons: one strike takes the left click, the spark the right, and a choice of yours beats both
+ok 20 - buttons: one strike takes the left click, the spark the right, and a choice of yours beats both
+  ---
+  duration_ms: 151.1497
+  type: 'test'
+  ...
+# Subtest: big end parts take the sockets beside them, and a small body has no room for that
+ok 21 - big end parts take the sockets beside them, and a small body has no room for that
+  ---
+  duration_ms: 0.9888
+  type: 'test'
+  ...
+# Subtest: body segments cost more each, give room and length, and are paid back
+ok 22 - body segments cost more each, give room and length, and are paid back
+  ---
+  duration_ms: 32.3193
+  type: 'test'
+  ...
+# Subtest: two kinds of mouth cost something on every mouthful; a plant eater gets a body to show for it
+ok 23 - two kinds of mouth cost something on every mouthful; a plant eater gets a body to show for it
+  ---
+  duration_ms: 14.2736
+  type: 'test'
+  ...
+# Subtest: a grazer fills a stampede by grazing, cannot be bitten in it, and runs things down
+ok 24 - a grazer fills a stampede by grazing, cannot be bitten in it, and runs things down
+  ---
+  duration_ms: 131.2085
+  type: 'test'
+  ...
+# Subtest: blood brings scavengers, and they come to the meat
+ok 25 - blood brings scavengers, and they come to the meat
+  ---
+  duration_ms: 2324.9628
+  type: 'test'
+  ...
+# Subtest: every bond fits real parts and changes something
+ok 26 - every bond fits real parts and changes something
+  ---
+  duration_ms: 603.7774
+  type: 'test'
+  ...
+# Subtest: what a bond sets off really goes off
+ok 27 - what a bond sets off really goes off
+  ---
+  duration_ms: 435.456
+  type: 'test'
+  ...
+# Subtest: the strange ones: rivals, last supper, fused mates, stolen organs, starting over, puppets, help
+ok 28 - the strange ones: rivals, last supper, fused mates, stolen organs, starting over, puppets, help
+  ---
+  duration_ms: 3784.3309
+  type: 'test'
+  ...
+# Subtest: deeds and batches: each animal has one, each batch is shut until its own is done, and can be done
+ok 29 - deeds and batches: each animal has one, each batch is shut until its own is done, and can be done
+  ---
+  duration_ms: 312.4001
+  type: 'test'
+  ...
+# Subtest: a save from before all this still opens, with room for what it wears
+ok 30 - a save from before all this still opens, with room for what it wears
+  ---
+  duration_ms: 34.841
+  type: 'test'
+  ...
+# Subtest: every layer has a picture, a price, words and a sea to open in
+ok 31 - every layer has a picture, a price, words and a sea to open in
+  ---
+  duration_ms: 5.2888
+  type: 'test'
+  ...
+# Subtest: a layer costs its DNA, changes the body, and gives as well as takes or costs more
+ok 32 - a layer costs its DNA, changes the body, and gives as well as takes or costs more
+  ---
+  duration_ms: 21.3521
+  type: 'test'
+  ...
+# Subtest: every body plan is a real animal, is found from what it needs, and only one fits at a time
+ok 33 - every body plan is a real animal, is found from what it needs, and only one fits at a time
+  ---
+  duration_ms: 15.6782
+  type: 'test'
+  ...
+# Subtest: a shell stops bites where it lies and nowhere else, and lifts what sits on it
+ok 34 - a shell stops bites where it lies and nowhere else, and lifts what sits on it
+  ---
+  duration_ms: 378.9922
+  type: 'test'
+  ...
+# Subtest: scales and long spines hurt what bites them
+ok 35 - scales and long spines hurt what bites them
+  ---
+  duration_ms: 6.6163
+  type: 'test'
+  ...
+# Subtest: builds live through mating, saving and the next sea, and old bodies have none
+ok 36 - builds live through mating, saving and the next sea, and old bodies have none
+  ---
+  duration_ms: 36.9647
+  type: 'test'
+  ...
+# Subtest: bots build bodies too, and several different ones
+ok 37 - bots build bodies too, and several different ones
+  ---
+  duration_ms: 551.6978
+  type: 'test'
+  ...
+# Subtest: every animal has its longer story, in good words, and none without an animal
+ok 38 - every animal has its longer story, in good words, and none without an animal
+  ---
+  duration_ms: 1.4042
+  type: 'test'
+  ...
+# Subtest: every body change has a real trade-off: something better and something worse, in play or in room
+ok 39 - every body change has a real trade-off: something better and something worse, in play or in room
+  ---
+  duration_ms: 95.5604
+  type: 'test'
+  ...
+# Subtest: the places follow the body: segments make flanks, a shield makes head room, legs make belly
+ok 40 - the places follow the body: segments make flanks, a shield makes head room, legs make belly
+  ---
+  duration_ms: 14.1642
+  type: 'test'
+  ...
+# Subtest: two changes of one kind do not stack, and the offer is only changes the body does not have
+ok 41 - two changes of one kind do not stack, and the offer is only changes the body does not have
+  ---
+  duration_ms: 19.2554
+  type: 'test'
+  ...
+# Subtest: a crest stands on top of the head or not at all, and says why
+ok 42 - a crest stands on top of the head or not at all, and says why
+  ---
+  duration_ms: 43.7589
+  type: 'test'
+  ...
+# Subtest: the cell's shape: drawn, felt in play, and its places follow it
+ok 43 - the cell's shape: drawn, felt in play, and its places follow it
+  ---
+  duration_ms: 105.3232
+  type: 'test'
+  ...
+# Subtest: the built body is smooth: shallow segment grooves, no neck pinch, a lozenge tail end
+ok 44 - the built body is smooth: shallow segment grooves, no neck pinch, a lozenge tail end
+  ---
+  duration_ms: 8.2534
+  type: 'test'
+  ...
+# Subtest: a head shield goes on top of the head, moving the eyespot underneath, and the spine stays on the back
+ok 45 - a head shield goes on top of the head, moving the eyespot underneath, and the spine stays on the back
+  ---
+  duration_ms: 11.5682
+  type: 'test'
+  ...
+# Subtest: your own lure is a rod ahead of the mouth with a bulb; your own spine part is a row
+ok 46 - your own lure is a rod ahead of the mouth with a bulb; your own spine part is a row
+  ---
+  duration_ms: 9.2247
+  type: 'test'
+  ...
+# dying sea: out 3 of 6, lengths 69, 67, 66 s, deaths 15
+# Subtest: halfway through a sea of a run the animal moults and is offered two or three parts, once a sea
+ok 47 - halfway through a sea of a run the animal moults and is offered two or three parts, once a sea
+  ---
+  duration_ms: 75.0516
+  type: 'test'
+  ...
+# Subtest: the part taken grows on the body now and is found for good; the others are not
+ok 48 - the part taken grows on the body now and is found for good; the others are not
+  ---
+  duration_ms: 199.3232
+  type: 'test'
+  ...
+# Subtest: builds differ: the moult offers many parts across runs, and every card has a gain line and a price line
+ok 49 - builds differ: the moult offers many parts across runs, and every card has a gain line and a price line
+  ---
+  duration_ms: 977.4261
+  type: 'test'
+  ...
+# Subtest: the last Cambrian sea, grown, dies round you before the way up opens: dead water rising, the starving, the last giant, then the light
+ok 50 - the last Cambrian sea, grown, dies round you before the way up opens: dead water rising, the starving, the last giant, then the light
+  ---
+  duration_ms: 14826.7949
+  type: 'test'
+  ...
+# Subtest: the careful bot gets through the dying sea most of the time, in a minute or two, and it costs lives
+ok 51 - the careful bot gets through the dying sea most of the time, in a minute or two, and it costs lives
+  ---
+  duration_ms: 34470.5194
+  type: 'test'
+  ...
+# Subtest: a floating new part drifts beside the big animal in reach, most of the time
+ok 52 - a floating new part drifts beside the big animal in reach, most of the time
+  ---
+  duration_ms: 290.2681
+  type: 'test'
+  ...
+# Subtest: the eyespot, the cheapest sense, says it finds floating parts
+ok 53 - the eyespot, the cheapest sense, says it finds floating parts
+  ---
+  duration_ms: 0.6838
+  type: 'test'
+  ...
+# Subtest: a big animal near you moults: soft and slow for a while (a giant can be bitten), and its old skin carries a part
+ok 54 - a big animal near you moults: soft and slow for a while (a giant can be bitten), and its old skin carries a part
+  ---
+  duration_ms: 23.5913
+  type: 'test'
+  ...
+# Subtest: touching a Paramecium's mouth latches at once, even swimming fast (it used to need 0.4 s nearly still, and never caught)
+ok 55 - touching a Paramecium's mouth latches at once, even swimming fast (it used to need 0.4 s nearly still, and never caught)
+  ---
+  duration_ms: 42.7388
+  type: 'test'
+  ...
+# Subtest: a big hunter is got into from behind, never from its front; it fights, and a hunter dissolved from inside is eaten whole
+ok 56 - a big hunter is got into from behind, never from its front; it fights, and a hunter dissolved from inside is eaten whole
+  ---
+  duration_ms: 7077.6405
+  type: 'test'
+  ...
+# Subtest: only the nucleus and ribosomes are innate: every built organelle is found in the water first, by what it is for
+ok 57 - only the nucleus and ribosomes are innate: every built organelle is found in the water first, by what it is for
+  ---
+  duration_ms: 11.547
+  type: 'test'
+  ...
+# Subtest: the suctorian on its stalk never moves; its tentacles haul a cell in and suck; two hard dashes tear free, and then it is soft to bite
+ok 58 - the suctorian on its stalk never moves; its tentacles haul a cell in and suck; two hard dashes tear free, and then it is soft to bite
+  ---
+  duration_ms: 185.8375
+  type: 'test'
+  ...
+# Subtest: the vampire amoeba lies hidden under the mat, rises under a passing cell and drills it; two dashes break its grip; then it sinks again
+ok 59 - the vampire amoeba lies hidden under the mat, rises under a passing cell and drills it; two dashes break its grip; then it sinks again
+  ---
+  duration_ms: 155.9281
+  type: 'test'
+  ...
+# Subtest: the contractile vacuole is found the first time something sucks on the cell, and once grown, a sucker drains it less
+ok 60 - the contractile vacuole is found the first time something sucks on the cell, and once grown, a sucker drains it less
+  ---
+  duration_ms: 0.8645
+  type: 'test'
+  ...
+# Subtest: a cell run is kept and brought back with its genes, organelles, water, place, route, shape, heat and DNA; the life round it is made again
+ok 61 - a cell run is kept and brought back with its genes, organelles, water, place, route, shape, heat and DNA; the life round it is made again
+  ---
+  duration_ms: 51.8285
+  type: 'test'
+  ...
+# Subtest: the cell front end offers Continue when a run is kept, and the run is kept at each division, each water and every 30 s
+ok 62 - the cell front end offers Continue when a run is kept, and the run is kept at each division, each water and every 30 s
+  ---
+  duration_ms: 13.8703
+  type: 'test'
+  ...
+# Subtest: the cell has six families like the sea, each with its price, and each changes how the cell plays
+ok 63 - the cell has six families like the sea, each with its price, and each changes how the cell plays
+  ---
+  duration_ms: 4.171
+  type: 'test'
+  ...
+# Subtest: an eye grows out of the eyespot by the head: the eyespot is gone, not moved to the belly; the eyespot is drawn small
+ok 64 - an eye grows out of the eyespot by the head: the eyespot is gone, not moved to the belly; the eyespot is drawn small
+  ---
+  duration_ms: 2.9189
+  type: 'test'
+  ...
+# run 0: 4.2 min, cells 5, organelles nucleus1 ribo1 er2 golgi2 lyso0 perox0 centri1 cv0 mito2 chloro0, stuff left 3.4
+# run 1: 3.5 min, cells 4, organelles nucleus2 ribo1 er2 golgi1 lyso0 perox0 centri1 cv0 mito2 chloro0, stuff left 6.5
+# run 2: 4.6 min, cells 5, organelles nucleus2 ribo2 er0 golgi0 lyso0 perox0 centri2 cv0 mito2 chloro0, stuff left 2.5
+# alone: 4.1 4.1 4.1 5.5 min
+# Subtest: every organelle has a true job, three levels that say what they do, science, and a colour
+ok 65 - every organelle has a true job, three levels that say what they do, science, and a colour
+  ---
+  duration_ms: 3.3612
+  type: 'test'
+  ...
+# Subtest: organelles are built from building stuff, in order, can be taken back, and do what they say
+ok 66 - organelles are built from building stuff, in order, can be taken back, and do what they say
+  ---
+  duration_ms: 6.1081
+  type: 'test'
+  ...
+# Subtest: the material comes from eating, and the pilot builds organelles as it goes
+ok 67 - the material comes from eating, and the pilot builds organelles as it goes
+  ---
+  duration_ms: 34396.8816
+  type: 'test'
+  ...
+# Subtest: a colony of four after the fourth division brings the first sex; a cell alone gets there at its sixth
+ok 68 - a colony of four after the fourth division brings the first sex; a cell alone gets there at its sixth
+  ---
+  duration_ms: 1.7911
+  type: 'test'
+  ...
+# Subtest: a player who never keeps a daughter still finishes the cell stage
+ok 69 - a player who never keeps a daughter still finishes the cell stage
+  ---
+  duration_ms: 20864.0645
+  type: 'test'
+  ...
+# Subtest: chloroplasts need the wall: taking the wall off loses them
+ok 70 - chloroplasts need the wall: taking the wall off loses them
+  ---
+  duration_ms: 1.078
+  type: 'test'
+  ...
+# Subtest: the wall and chloroplasts choose the road; every road has real starts and its science
+ok 71 - the wall and chloroplasts choose the road; every road has real starts and its science
+  ---
+  duration_ms: 1.0823
+  type: 'test'
+  ...
+# Subtest: cilia: with a whip, the genes from Paramecia say so, and cilia grow only on centrioles at level 2
+ok 72 - cilia: with a whip, the genes from Paramecia say so, and cilia grow only on centrioles at level 2
+  ---
+  duration_ms: 0.7661
+  type: 'test'
+  ...
+# Subtest: round 66: an organelle's button says how to get it: mitochondria by eating a purple bacterium, not "Wall first"
+ok 73 - round 66: an organelle's button says how to get it: mitochondria by eating a purple bacterium, not "Wall first"
+  ---
+  duration_ms: 1.4175
+  type: 'test'
+  ...
+# Subtest: cell runs: a deed opens its cell, once, and the next one to open is the nearest
+ok 74 - cell runs: a deed opens its cell, once, and the next one to open is the nearest
+  ---
+  duration_ms: 13.8447
+  type: 'test'
+  ...
+# Subtest: cell runs: each cell starts as it says
+ok 75 - cell runs: each cell starts as it says
+  ---
+  duration_ms: 8.1419
+  type: 'test'
+  ...
+# Subtest: cell runs: deeper water is harder, and in the deepest one burst ends the run
+ok 76 - cell runs: deeper water is harder, and in the deepest one burst ends the run
+  ---
+  duration_ms: 4.4747
+  type: 'test'
+  ...
+# Subtest: cell runs: finishing opens the next water and counts the best time; a lost run counts but opens nothing
+ok 77 - cell runs: finishing opens the next water and counts the best time; a lost run counts but opens nothing
+  ---
+  duration_ms: 1.1577
+  type: 'test'
+  ...
+# done true in 3.1 min (first life 0.2), 0 deaths, unlocked whip pseudo eyespot shell taste gas symb jet lure heat | on whip pseudo eyespot gas symb jet lure heat | cells 4 | mito mito
+# done true in 3.2 min (first life 0.2), 0 deaths, unlocked cilia whip pseudo eyespot darts shell rays taste gas symb lure heat | on whip pseudo eyespot darts rays symb lure heat | cells 5 | mito spiro mito
+# done true in 3.6 min (first life 0.2), 0 deaths, unlocked cilia whip pseudo eyespot darts shell rays taste mouth gas symb lure glow | on whip pseudo eyespot darts rays glow gas symb | cells 5 | mito mito
+# done true in 3.3 min (first life 0.2), 0 deaths, unlocked whip pseudo eyespot darts shell rays taste gas symb zap glow heat | on whip pseudo eyespot rays symb darts gas glow heat | cells 4 | mito spiro mito
+# done true in 4.4 min (first life 0.2), 0 deaths, unlocked whip pseudo eyespot darts shell rays taste mouth gas symb zap lure heat | on whip pseudo eyespot symb lure darts rays heat | cells 5 | mito mito spiro
+# done true in 5.8 min (first life 0.2), 2 deaths, unlocked whip pseudo eyespot shell rays taste gas symb jet zap glow heat | on whip eyespot shell rays symb glow heat gas jet zap | cells 5 | mito mito chloro
+# Subtest: a pilot gets through both stages, in minutes; first life is short, and the cell unlocks and fits parts
+ok 78 - a pilot gets through both stages, in minutes; first life is short, and the cell unlocks and fits parts
+  ---
+  duration_ms: 48401.4061
+  type: 'test'
+  ...
+# Subtest: first life: no divisions and no choices; the third purple bacterium stays and the stage turns
+ok 79 - first life: no divisions and no choices; the third purple bacterium stays and the stage turns
+  ---
+  duration_ms: 10.3481
+  type: 'test'
+  ...
+# Subtest: every invention is told, with its science, and the guesses say so
+ok 80 - every invention is told, with its science, and the guesses say so
+  ---
+  duration_ms: 0.596
+  type: 'test'
+  ...
+# Subtest: the inventions change what they say
+ok 81 - the inventions change what they say
+  ---
+  duration_ms: 1.6135
+  type: 'test'
+  ...
+# Subtest: what is eaten may stay: a chloroplast only in a cell with a wall
+ok 82 - what is eaten may stay: a chloroplast only in a cell with a wall
+  ---
+  duration_ms: 7.43
+  type: 'test'
+  ...
+# Subtest: every origin of life has its film, its science, and its gift
+ok 83 - every origin of life has its film, its science, and its gift
+  ---
+  duration_ms: 11.6925
+  type: 'test'
+  ...
+# Subtest: each game has at least 8 events, each with 2 or 3 choices, and every choice names what it gives and what it costs
+ok 84 - each game has at least 8 events, each with 2 or 3 choices, and every choice names what it gives and what it costs
+  ---
+  duration_ms: 303.6764
+  type: 'test'
+  ...
+# Subtest: every choice of every event changes the run: what it says happens
+ok 85 - every choice of every event changes the run: what it says happens
+  ---
+  duration_ms: 342.0838
+  type: 'test'
+  ...
+# Subtest: a body plan or a part opens a choice only the animal that has it is dealt
+ok 86 - a body plan or a part opens a choice only the animal that has it is dealt
+  ---
+  duration_ms: 48.5901
+  type: 'test'
+  ...
+# Subtest: a shed limb leaves a stump and makes you faster; the shield crawler wedges in and keeps every part
+ok 87 - a shed limb leaves a stump and makes you faster; the shield crawler wedges in and keeps every part
+  ---
+  duration_ms: 19.3787
+  type: 'test'
+  ...
+# Subtest: every family is made of real parts, says what it gives, and has a price of weight, breath or being seen
+ok 88 - every family is made of real parts, says what it gives, and has a price of weight, breath or being seen
+  ---
+  duration_ms: 3.1237
+  type: 'test'
+  ...
+# Subtest: three speculative organs, one for each body plan's frame, grow only on that frame, and are drawn
+ok 89 - three speculative organs, one for each body plan's frame, grow only on that frame, and are drawn
+  ---
+  duration_ms: 6.0715
+  type: 'test'
+  ...
+# Subtest: a Cambrian family changes the numbers it says, and takes its price
+ok 90 - a Cambrian family changes the numbers it says, and takes its price
+  ---
+  duration_ms: 7.1846
+  type: 'test'
+  ...
+# Subtest: the bastion takes a third off a bite
+ok 91 - the bastion takes a third off a bite
+  ---
+  duration_ms: 81.2851
+  type: 'test'
+  ...
+# Subtest: a cell family forms only on its shapes, and costs what it says
+ok 92 - a cell family forms only on its shapes, and costs what it says
+  ---
+  duration_ms: 7.4133
+  type: 'test'
+  ...
+# Subtest: the long-family goal counts generations of animals, never a cell dividing
+ok 93 - the long-family goal counts generations of animals, never a cell dividing
+  ---
+  duration_ms: 5.3747
+  type: 'test'
+  ...
+# Subtest: the same hunter hunts you when you arrive and runs from you when you have grown
+ok 94 - the same hunter hunts you when you arrive and runs from you when you have grown
+  ---
+  duration_ms: 226.048
+  type: 'test'
+  ...
+# Subtest: a bigger one still hunts you, and one of your size lets you be
+ok 95 - a bigger one still hunts you, and one of your size lets you be
+  ---
+  duration_ms: 55.0645
+  type: 'test'
+  ...
+# Subtest: a plant eater is let alone but frightens nobody
+ok 96 - a plant eater is let alone but frightens nobody
+  ---
+  duration_ms: 92.6075
+  type: 'test'
+  ...
+# Subtest: a giant fears nothing
+ok 97 - a giant fears nothing
+  ---
+  duration_ms: 9.7844
+  type: 'test'
+  ...
+# Subtest: biting one that runs does not make it turn on you
+ok 98 - biting one that runs does not make it turn on you
+  ---
+  duration_ms: 19.7217
+  type: 'test'
+  ...
+# Subtest: every sea has hunters of many sizes, and they stay dangerous as you grow
+ok 99 - every sea has hunters of many sizes, and they stay dangerous as you grow
+  ---
+  duration_ms: 180.3361
+  type: 'test'
+  ...
+# Subtest: what hunted you a sea ago turns up small, runs, and pays a little more
+ok 100 - what hunted you a sea ago turns up small, runs, and pays a little more
+  ---
+  duration_ms: 2.9756
+  type: 'test'
+  ...
+# Subtest: a mouth pulls in what it can eat, from just in front of it, and nothing else
+ok 101 - a mouth pulls in what it can eat, from just in front of it, and nothing else
+  ---
+  duration_ms: 123.5166
+  type: 'test'
+  ...
+# Subtest: poisonous algae are never pulled in
+ok 102 - poisonous algae are never pulled in
+  ---
+  duration_ms: 471.0509
+  type: 'test'
+  ...
+# Subtest: a mouthful goes down the body and is gone, and never piles up
+ok 103 - a mouthful goes down the body and is gone, and never piles up
+  ---
+  duration_ms: 17.6037
+  type: 'test'
+  ...
+# Subtest: young hatch small and grow up, and the one you go on as is full size
+ok 104 - young hatch small and grow up, and the one you go on as is full size
+  ---
+  duration_ms: 44.4479
+  type: 'test'
+  ...
+# finale lengths (s): 76, 53, 86 ; died in the finale: 0
+# Subtest: the finale: the call, cut off, courting, chosen; about a minute; won by joining the stranger that called
+ok 105 - the finale: the call, cut off, courting, chosen; about a minute; won by joining the stranger that called
+  ---
+  duration_ms: 35734.4336
+  type: 'test'
+  ...
+# Subtest: courting needs you close: it fills by you, drains when you are driven off, and a cold light and taste fill it faster
+ok 106 - courting needs you close: it fills by you, drains when you are driven off, and a cold light and taste fill it faster
+  ---
+  duration_ms: 46.6893
+  type: 'test'
+  ...
+# Subtest: every part the division can offer has its card: a painting of its own, a gain line and a price line
+ok 107 - every part the division can offer has its card: a painting of its own, a gain line and a price line
+  ---
+  duration_ms: 16.0793
+  type: 'test'
+  ...
+# edge in frame below the animal 2708 of 2796 frames; in the bottom third 2483
+# Fair: out 4 of 4, deaths 4 climbs 7.6, 5.3, 8.9, 5.8 s
+# idle on Fair: over lost deaths 5 at 77 s
+# Subtest: the test start walks a run to the last sea with a drafted body, and the dying sea begins at once
+ok 108 - the test start walks a run to the last sea with a drafted body, and the dying sea begins at once
+  ---
+  duration_ms: 288.8468
+  type: 'test'
+  ...
+# Subtest: the dead water stays in frame: from 15 s on, its edge is on screen below the animal nearly all the time
+ok 109 - the dead water stays in frame: from 15 s on, its edge is on screen below the animal nearly all the time
+  ---
+  duration_ms: 21636.9243
+  type: 'test'
+  ...
+# Subtest: on Fair (Normal) the dying sea costs lives, and a careless swimmer dies there for good
+ok 110 - on Fair (Normal) the dying sea costs lives, and a careless swimmer dies there for good
+  ---
+  duration_ms: 33533.3858
+  type: 'test'
+  ...
+# Subtest: in the first sea a shoal comes within the first seconds, once, and swims close
+ok 111 - in the first sea a shoal comes within the first seconds, once, and swims close
+  ---
+  duration_ms: 12188.4265
+  type: 'test'
+  ...
+# Subtest: a biter that follows the first shoal catches one within seconds, and that first catch spills extra meat, once
+ok 112 - a biter that follows the first shoal catches one within seconds, and that first catch spills extra meat, once
+  ---
+  duration_ms: 18457.943
+  type: 'test'
+  ...
+# Subtest: every part past the basics has two more forms, drawn, described, and at the same price
+ok 113 - every part past the basics has two more forms, drawn, described, and at the same price
+  ---
+  duration_ms: 59.3176
+  type: 'test'
+  ...
+# Subtest: no form is simply better or simply worse: each gains something and loses something
+ok 114 - no form is simply better or simply worse: each gains something and loses something
+  ---
+  duration_ms: 216.9045
+  type: 'test'
+  ...
+# Subtest: skins and second colors are free, drawn, and survive being saved
+ok 115 - skins and second colors are free, drawn, and survive being saved
+  ---
+  duration_ms: 152.0841
+  type: 'test'
+  ...
+# Subtest: every kind of year does something in the rules, and shows in the water or the sea itself
+ok 116 - every kind of year does something in the rules, and shows in the water or the sea itself
+  ---
+  duration_ms: 17.5626
+  type: 'test'
+  ...
+# Subtest: the new mutations do what their cards say
+ok 117 - the new mutations do what their cards say
+  ---
+  duration_ms: 344.0239
+  type: 'test'
+  ...
+# Subtest: looking again costs DNA, more each time, and deals other cards
+ok 118 - looking again costs DNA, more each time, and deals other cards
+  ---
+  duration_ms: 25.588
+  type: 'test'
+  ...
+# Subtest: warm water is quicker, clear water shows more, and lean food counts for more
+ok 119 - warm water is quicker, clear water shows more, and lean food counts for more
+  ---
+  duration_ms: 77.8136
+  type: 'test'
+  ...
+# Subtest: the game loop asks for its next frame before anything can throw, and a bad circle draws nothing
+ok 120 - the game loop asks for its next frame before anything can throw, and a bad circle draws nothing
+  ---
+  duration_ms: 7.4185
+  type: 'test'
+  ...
+# Subtest: each stage has run modifiers open from the first run, each giving and taking; one that pays counts as heat
+ok 121 - each stage has run modifiers open from the first run, each giving and taking; one that pays counts as heat
+  ---
+  duration_ms: 12.127
+  type: 'test'
+  ...
+# Subtest: the Cambrian modifiers change the sea: bites, hunters, giants
+ok 122 - the Cambrian modifiers change the sea: bites, hunters, giants
+  ---
+  duration_ms: 41.2572
+  type: 'test'
+  ...
+# Subtest: the cell modifiers change the water: food needed
+ok 123 - the cell modifiers change the water: food needed
+  ---
+  duration_ms: 35.6324
+  type: 'test'
+  ...
+# Subtest: starting kits: one free in each stage, the rest bought in the Fossil record, each opening the next
+ok 124 - starting kits: one free in each stage, the rest bought in the Fossil record, each opening the next
+  ---
+  duration_ms: 23.8685
+  type: 'test'
+  ...
+# Subtest: an eye grows on top by the head, never mid-back or under the chin when the eyespot can move
+ok 125 - an eye grows on top by the head, never mid-back or under the chin when the eyespot can move
+  ---
+  duration_ms: 18.6204
+  type: 'test'
+  ...
+# Subtest: the screens are there: two front ends, records, speed and colours in Options, the campaign fork, families in the Codex
+ok 126 - the screens are there: two front ends, records, speed and colours in Options, the campaign fork, families in the Codex
+  ---
+  duration_ms: 8.7196
+  type: 'test'
+  ...
+# Subtest: first sea: the giant comes within 600 of you within 30 s of appearing
+ok 127 - first sea: the giant comes within 600 of you within 30 s of appearing
+  ---
+  duration_ms: 20041.4555
+  type: 'test'
+  ...
+# Subtest: first sea: biting the spent giant tears off meat that pays DNA when eaten; biting it unspent does not
+ok 128 - first sea: biting the spent giant tears off meat that pays DNA when eaten; biting it unspent does not
+  ---
+  duration_ms: 5472.8918
+  type: 'test'
+  ...
+# Subtest: first sea: no full sea of 20 seeded runs waits out the 25 s cap, and the giant has struck and is spent before you leave
+ok 129 - first sea: no full sea of 20 seeded runs waits out the 25 s cap, and the giant has struck and is spent before you leave
+  ---
+  duration_ms: 59656.2701
+  type: 'test'
+  ...
+# Subtest: first sea: filled the moment the giant appears, it is not left before the giant has gone for you
+ok 130 - first sea: filled the moment the giant appears, it is not left before the giant has gone for you
+  ---
+  duration_ms: 21075.1369
+  type: 'test'
+  ...
+# Subtest: ten in a row is full flow: each pays more, and a pause ends it
+ok 131 - ten in a row is full flow: each pays more, and a pause ends it
+  ---
+  duration_ms: 85.3481
+  type: 'test'
+  ...
+# Subtest: flow makes you swim faster, but not by much
+ok 132 - flow makes you swim faster, but not by much
+  ---
+  duration_ms: 134.3009
+  type: 'test'
+  ...
+# Subtest: meat does not count, and bad algae break the row
+ok 133 - meat does not count, and bad algae break the row
+  ---
+  duration_ms: 30.7371
+  type: 'test'
+  ...
+# Subtest: with nothing to graze in sight a drift line is laid out ahead, off the screen, with no more food than before
+ok 134 - with nothing to graze in sight a drift line is laid out ahead, off the screen, with no more food than before
+  ---
+  duration_ms: 216.2097
+  type: 'test'
+  ...
+# Subtest: a plate already full is left alone
+ok 135 - a plate already full is left alone
+  ---
+  duration_ms: 4.9488
+  type: 'test'
+  ...
+# Subtest: every own question: one right answer, different choices, a real item, a stable key, never the longest
+ok 136 - every own question: one right answer, different choices, a real item, a stable key, never the longest
+  ---
+  duration_ms: 326.2327
+  type: 'test'
+  ...
+# Subtest: nothing is asked that the go did not teach
+ok 137 - nothing is asked that the go did not teach
+  ---
+  duration_ms: 2.4323
+  type: 'test'
+  ...
+# Subtest: round 47: the nucleus he watched copy itself is asked first, in pictures for the young and in words from six
+ok 138 - round 47: the nucleus he watched copy itself is asked first, in pictures for the young and in words from six
+  ---
+  duration_ms: 0.9135
+  type: 'test'
+  ...
+# Subtest: a part an event takes leaves a stump where it stood (the Cambrian) or a scar (the cell), and the stump survives a saved copy
+ok 139 - a part an event takes leaves a stump where it stood (the Cambrian) or a scar (the cell), and the stump survives a saved copy
+  ---
+  duration_ms: 93.3919
+  type: 'test'
+  ...
+# Subtest: every part an event can grow is drawn bigger and ringed on your own animal
+ok 140 - every part an event can grow is drawn bigger and ringed on your own animal
+  ---
+  duration_ms: 543.1141
+  type: 'test'
+  ...
+# Subtest: a hunter after you raises the spines, a spent or harmless one does not
+ok 141 - a hunter after you raises the spines, a spent or harmless one does not
+  ---
+  duration_ms: 98.9784
+  type: 'test'
+  ...
+# Subtest: it looks at the danger before the food
+ok 142 - it looks at the danger before the food
+  ---
+  duration_ms: 12.69
+  type: 'test'
+  ...
+# Subtest: the mouth opens for what it can eat, in front of it, and not for anything else
+ok 143 - the mouth opens for what it can eat, in front of it, and not for anything else
+  ---
+  duration_ms: 100.6988
+  type: 'test'
+  ...
+# Subtest: the young watch you when there is nothing better to look at
+ok 144 - the young watch you when there is nothing better to look at
+  ---
+  duration_ms: 12.5002
+  type: 'test'
+  ...
+# Subtest: a stalk leans forward or back, the same on back and belly, and whichever way the body faces
+ok 145 - a stalk leans forward or back, the same on back and belly, and whichever way the body faces
+  ---
+  duration_ms: 0.5848
+  type: 'test'
+  ...
+# Subtest: feelings come and go smoothly, the short way round
+ok 146 - feelings come and go smoothly, the short way round
+  ---
+  duration_ms: 8.918
+  type: 'test'
+  ...
+# Subtest: wounds show in step with health, and none when whole
+ok 147 - wounds show in step with health, and none when whole
+  ---
+  duration_ms: 8.1077
+  type: 'test'
+  ...
+# Subtest: the rules never read what it feels
+ok 148 - the rules never read what it feels
+  ---
+  duration_ms: 11.2747
+  type: 'test'
+  ...
+# Subtest: an eye held on an eye stalk sees farther than one on a plain limb, which sees farther than one on the body
+ok 149 - an eye held on an eye stalk sees farther than one on a plain limb, which sees farther than one on the body
+  ---
+  duration_ms: 9.2321
+  type: 'test'
+  ...
+# Subtest: a long arm reaches its tip out farther, and a clasping arm less far
+ok 150 - a long arm reaches its tip out farther, and a clasping arm less far
+  ---
+  duration_ms: 32.261
+  type: 'test'
+  ...
+# Subtest: a grip on a clasping arm survives a pull that tears a plain limb loose, and holds a giant longer
+ok 151 - a grip on a clasping arm survives a pull that tears a plain limb loose, and holds a giant longer
+  ---
+  duration_ms: 165.7421
+  type: 'test'
+  ...
+# Subtest: every hardship lies on both stages as heat modifiers that exist; every goal says what it needs and pays
+ok 152 - every hardship lies on both stages as heat modifiers that exist; every goal says what it needs and pays
+  ---
+  duration_ms: 3.0411
+  type: 'test'
+  ...
+# Subtest: every cell shape but round is a named body plan, and the shape is grown on the real hand-off (it was only listed before)
+ok 153 - every cell shape but round is a named body plan, and the shape is grown on the real hand-off (it was only listed before)
+  ---
+  duration_ms: 5.4209
+  type: 'test'
+  ...
+# Subtest: the cold light comes up as a glowing organ; the choices hand on traits with numbers behind them
+ok 154 - the cold light comes up as a glowing organ; the choices hand on traits with numbers behind them
+  ---
+  duration_ms: 161.9525
+  type: 'test'
+  ...
+# Subtest: walling in the parasite is remembered for the hand-off (Gut lodgers)
+ok 155 - walling in the parasite is remembered for the hand-off (Gut lodgers)
+  ---
+  duration_ms: 14.0547
+  type: 'test'
+  ...
+# Subtest: the family line: a cell that divides and bursts, an animal that breeds and is eaten, each a forebear with where and how
+ok 156 - the family line: a cell that divides and bursts, an animal that breeds and is eaten, each a forebear with where and how
+  ---
+  duration_ms: 5.4096
+  type: 'test'
+  ...
+# Subtest: the campaign has its own screens: its first screen, the bridge, and the family line on the end screen
+ok 157 - the campaign has its own screens: its first screen, the bridge, and the family line on the end screen
+  ---
+  duration_ms: 4.9292
+  type: 'test'
+  ...
+# Subtest: a chosen look survives mating into the next generation, and saving and loading the run
+ok 158 - a chosen look survives mating into the next generation, and saving and loading the run
+  ---
+  duration_ms: 94.4121
+  type: 'test'
+  ...
+# Subtest: a painted back is the colour hunters see and the sea selects on, turned with the line as the skin is
+ok 159 - a painted back is the colour hunters see and the sea selects on, turned with the line as the skin is
+  ---
+  duration_ms: 1.3569
+  type: 'test'
+  ...
+# Subtest: the snapstalk rears back first (the warning), then strikes where you were: staying is a hit, leaving its reach is a miss
+ok 160 - the snapstalk rears back first (the warning), then strikes where you were: staying is a hit, leaving its reach is a miss
+  ---
+  duration_ms: 25.1192
+  type: 'test'
+  ...
+# Subtest: the Ottoia tunnels after a swimmer near the floor (a trail of mud puffs), heaves the mud (the warning), and bursts up: swimming up escapes it
+ok 161 - the Ottoia tunnels after a swimmer near the floor (a trail of mud puffs), heaves the mud (the warning), and bursts up: swimming up escapes it
+  ---
+  duration_ms: 22.9742
+  type: 'test'
+  ...
+# Subtest: a worm that missed hangs out of its hole, spent: biting its throat then leaves meat
+ok 162 - a worm that missed hangs out of its hole, spent: biting its throat then leaves meat
+  ---
+  duration_ms: 51.7191
+  type: 'test'
+  ...
+# Subtest: the cell map has four lanes; most columns offer three or four stops, and paths branch and rejoin
+ok 163 - the cell map has four lanes; most columns offer three or four stops, and paths branch and rejoin
+  ---
+  duration_ms: 153.5912
+  type: 'test'
+  ...
+# Subtest: a map is drawn as tall as its lanes need, with no stop pushed off its lane, and a stop an earlier pick left carries its tag
+ok 164 - a map is drawn as tall as its lanes need, with no stop pushed off its lane, and a stop an earlier pick left carries its tag
+  ---
+  duration_ms: 41.0886
+  type: 'test'
+  ...
+# Subtest: eating another animal’s eggs puts her mother on a stop two seas on that you can still reach; her stop says so
+ok 165 - eating another animal’s eggs puts her mother on a stop two seas on that you can still reach; her stop says so
+  ---
+  duration_ms: 18.2922
+  type: 'test'
+  ...
+# Subtest: the fluke you carry gets off two seas on, and letting it go takes the part it grew
+ok 166 - the fluke you carry gets off two seas on, and letting it go takes the part it grew
+  ---
+  duration_ms: 10.3163
+  type: 'test'
+  ...
+# Subtest: the burst giant’s parasite blooms in you two waters on; the follow-on events are never dealt at random
+ok 167 - the burst giant’s parasite blooms in you two waters on; the follow-on events are never dealt at random
+  ---
+  duration_ms: 522.341
+  type: 'test'
+  ...
+# Subtest: a colony cell opens a new branch: a rich water joined from where the cell is, leading on
+ok 168 - a colony cell opens a new branch: a rich water joined from where the cell is, leading on
+  ---
+  duration_ms: 9.5113
+  type: 'test'
+  ...
+# Subtest: Fezouata has its line, and it walks in single file, nose to tail, all one way
+ok 169 - Fezouata has its line, and it walks in single file, nose to tail, all one way
+  ---
+  duration_ms: 922.1969
+  type: 'test'
+  ...
+# Subtest: blind: you can swim right past without the line running
+ok 170 - blind: you can swim right past without the line running
+  ---
+  duration_ms: 360.9181
+  type: 'test'
+  ...
+# Subtest: a bite on the leader scatters the whole line, and it forms again
+ok 171 - a bite on the leader scatters the whole line, and it forms again
+  ---
+  duration_ms: 932.5416
+  type: 'test'
+  ...
+# Subtest: a bite in the middle breaks the line there: those in front walk on, none the wiser
+ok 172 - a bite in the middle breaks the line there: those in front walk on, none the wiser
+  ---
+  duration_ms: 358.2772
+  type: 'test'
+  ...
+# Subtest: a sea lived on the floor gives walking legs; open water gives lobes; plankton gives fronds; many bites give armour
+ok 173 - a sea lived on the floor gives walking legs; open water gives lobes; plankton gives fronds; many bites give armour
+  ---
+  duration_ms: 49.9201
+  type: 'test'
+  ...
+# Subtest: the mark is free and sells for nothing, the colour drifts, and the body before it is kept for the crossing
+ok 174 - the mark is free and sells for nothing, the colour drifts, and the body before it is kept for the crossing
+  ---
+  duration_ms: 14.3905
+  type: 'test'
+  ...
+# Subtest: when every layer is taken, the sea leaves only its colour
+ok 175 - when every layer is taken, the sea leaves only its colour
+  ---
+  duration_ms: 26.5517
+  type: 'test'
+  ...
+# Subtest: round 38: the colour is camouflage: toward the water for an open-water life, toward the floor for a floor life, and told as who lived
+ok 176 - round 38: the colour is camouflage: toward the water for an open-water life, toward the floor for a floor life, and told as who lived
+  ---
+  duration_ms: 104.0837
+  type: 'test'
+  ...
+# Subtest: round 37: a sea's gift is a rough first version, weaker than the same build made in the editor (fair runs went from 35 to 46 wins of 64 with gifts at full strength)
+ok 177 - round 37: a sea's gift is a rough first version, weaker than the same build made in the editor (fair runs went from 35 to 46 wins of 64 with gifts at full strength)
+  ---
+  duration_ms: 25.9612
+  type: 'test'
+  ...
+# Subtest: a mouth that bites is shown meat or a small animal, never plankton or a hunter
+ok 178 - a mouth that bites is shown meat or a small animal, never plankton or a hunter
+  ---
+  duration_ms: 3931.2234
+  type: 'test'
+  ...
+# Subtest: somewhere in the first sea there is something to point at, for a biter and for a grazer
+ok 179 - somewhere in the first sea there is something to point at, for a biter and for a grazer
+  ---
+  duration_ms: 4018.3431
+  type: 'test'
+  ...
+# Subtest: round 110: the animal the pointer marks (sim.lure) swims a shorter path while marked than it did just before, unmarked (summed over eight seas)
+ok 180 - round 110: the animal the pointer marks (sim.lure) swims a shorter path while marked than it did just before, unmarked (summed over eight seas)
+  ---
+  duration_ms: 6977.4759
+  type: 'test'
+  ...
+# Subtest: a seed gives the same numbers every time; another seed gives others; a random run gets a six-letter code
+ok 181 - a seed gives the same numbers every time; another seed gives others; a random run gets a six-letter code
+  ---
+  duration_ms: 5.0721
+  type: 'test'
+  ...
+# Subtest: the cell stage: Easy takes 40% off every harm, Hard adds 40%
+ok 182 - the cell stage: Easy takes 40% off every harm, Hard adds 40%
+  ---
+  duration_ms: 7.6211
+  type: 'test'
+  ...
+# Subtest: every run pays, a lost one too, more the farther it got; a boon is bought once, and never on credit
+ok 183 - every run pays, a lost one too, more the farther it got; a boon is bought once, and never on credit
+  ---
+  duration_ms: 3.0795
+  type: 'test'
+  ...
+# Subtest: it takes a few runs: the first thing is bought within three ordinary runs, and not all of it
+ok 184 - it takes a few runs: the first thing is bought within three ordinary runs, and not all of it
+  ---
+  duration_ms: 2.5892
+  type: 'test'
+  ...
+# Subtest: the ways on: distinct, never the place the cell is in, as many as asked while there are enough
+ok 185 - the ways on: distinct, never the place the cell is in, as many as asked while there are enough
+  ---
+  duration_ms: 1.3905
+  type: 'test'
+  ...
+# Subtest: a place changes who lives there: the sunlit shallows are green, the dark under the mat is full of amoebas and forams
+ok 186 - a place changes who lives there: the sunlit shallows are green, the dark under the mat is full of amoebas and forams
+  ---
+  duration_ms: 98.3793
+  type: 'test'
+  ...
+# Subtest: a place changes how hard it bites; a division in a branching run offers the ways on, and the pilot takes one
+ok 187 - a place changes how hard it bites; a division in a branching run offers the ways on, and the pilot takes one
+  ---
+  duration_ms: 62.3623
+  type: 'test'
+  ...
+# Subtest: the two new cells start with their part, a life less, and the bought life back
+ok 188 - the two new cells start with their part, a life less, and the bought life back
+  ---
+  duration_ms: 20.5956
+  type: 'test'
+  ...
+# moult: parts seen with nothing bought 36 with everything 48 ; pool parts seen 10 of 12 ; four cards 60 of 60
+# division: pool parts seen 5 of 5 ; four cards 80 of 80
+# Subtest: each tree is rows of cards, each opening the next, and every card has its painting
+ok 189 - each tree is rows of cards, each opening the next, and every card has its painting
+  ---
+  duration_ms: 9.7686
+  type: 'test'
+  ...
+# Subtest: a moult pool keeps its parts out of the moult until it is bought; the deeper moult deals four
+ok 190 - a moult pool keeps its parts out of the moult until it is bought; the deeper moult deals four
+  ---
+  duration_ms: 2559.576
+  type: 'test'
+  ...
+# Subtest: a sea not yet bought never opens at a fork; bought, it does
+ok 191 - a sea not yet bought never opens at a fork; bought, it does
+  ---
+  duration_ms: 128.6848
+  type: 'test'
+  ...
+# Subtest: a cell pool keeps its parts out of the division draft until bought; the richer division deals four
+ok 192 - a cell pool keeps its parts out of the division draft until bought; the richer division deals four
+  ---
+  duration_ms: 112.1806
+  type: 'test'
+  ...
+# Subtest: the rungs: Hard 1 names its later moult, and it comes later
+ok 193 - the rungs: Hard 1 names its later moult, and it comes later
+  ---
+  duration_ms: 71.3149
+  type: 'test'
+  ...
+# Subtest: heat: named modifiers, summed, paying a tenth a point; the day has one seed and two modifiers
+ok 194 - heat: named modifiers, summed, paying a tenth a point; the day has one seed and two modifiers
+  ---
+  duration_ms: 21.0743
+  type: 'test'
+  ...
+# Subtest: the Cambrian's heat is felt: deeper bites, swifter hunters, tougher giants, leaner food
+ok 195 - the Cambrian's heat is felt: deeper bites, swifter hunters, tougher giants, leaner food
+  ---
+  duration_ms: 114.7485
+  type: 'test'
+  ...
+# Subtest: the cell's heat is felt: a copy fewer, hungrier division, sharper teeth
+ok 196 - the cell's heat is felt: a copy fewer, hungrier division, sharper teeth
+  ---
+  duration_ms: 12.5491
+  type: 'test'
+  ...
+# Subtest: the route has a richer feeding ground in both games, and it does what its card says
+ok 197 - the route has a richer feeding ground in both games, and it does what its card says
+  ---
+  duration_ms: 301.6888
+  type: 'test'
+  ...
+# Subtest: body plans: bought in the tree, grown into as the first animal's body becomes yours; the cell's shape the same
+ok 198 - body plans: bought in the tree, grown into as the first animal's body becomes yours; the cell's shape the same
+  ---
+  duration_ms: 39.7029
+  type: 'test'
+  ...
+# Subtest: a long thin body keeps a readable width
+ok 199 - a long thin body keeps a readable width
+  ---
+  duration_ms: 13.0213
+  type: 'test'
+  ...
+# Subtest: a carcass comes, with its scavengers and two big hunters guarding it, and its wounds feed you from inside
+ok 200 - a carcass comes, with its scavengers and two big hunters guarding it, and its wounds feed you from inside
+  ---
+  duration_ms: 215.9723
+  type: 'test'
+  ...
+# Subtest: latching on a Paramecium at its mouth: you go in, it thrashes, and you get it whole, with its genes
+ok 201 - latching on a Paramecium at its mouth: you go in, it thrashes, and you get it whole, with its genes
+  ---
+  duration_ms: 59.9001
+  type: 'test'
+  ...
+# Subtest: touching a Paramecium anywhere but its mouth does not let you in
+ok 202 - touching a Paramecium anywhere but its mouth does not let you in
+  ---
+  duration_ms: 17.0495
+  type: 'test'
+  ...
+# Subtest: a big hunter's lunge that misses by a hair slows the world; the next is not before 5 s
+ok 203 - a big hunter's lunge that misses by a hair slows the world; the next is not before 5 s
+  ---
+  duration_ms: 4.0025
+  type: 'test'
+  ...
+# Subtest: the giant: it comes, pulls the water into its mouth, eats what reaches it, and hurts you if you are drawn in
+ok 204 - the giant: it comes, pulls the water into its mouth, eats what reaches it, and hurts you if you are drawn in
+  ---
+  duration_ms: 3.4395
+  type: 'test'
+  ...
+# Subtest: a walled cell keeps its wall through every division (the promo films showed round daughters after a second split)
+ok 205 - a walled cell keeps its wall through every division (the promo films showed round daughters after a second split)
+  ---
+  duration_ms: 4.4322
+  type: 'test'
+  ...
+# Subtest: the layer below and the giants behind are all real paintings (round 49)
+ok 206 - the layer below and the giants behind are all real paintings (round 49)
+  ---
+  duration_ms: 12.1985
+  type: 'test'
+  ...
+# Subtest: round 51: the hunter from below surfaces close and bigger than you; split under it and your daughter and you bring it down, the same size
+ok 207 - round 51: the hunter from below surfaces close and bigger than you; split under it and your daughter and you bring it down, the same size
+  ---
+  duration_ms: 217.9612
+  type: 'test'
+  ...
+# Subtest: round 51: its mouth on you mid-split tears your other half away, with the food you stored, and it goes back down
+ok 208 - round 51: its mouth on you mid-split tears your other half away, with the food you stored, and it goes back down
+  ---
+  duration_ms: 36.3554
+  type: 'test'
+  ...
+# Subtest: round 51: each division a new threat: ahead, a bigger one behind, two from the sides, and the giant at the last
+ok 209 - round 51: each division a new threat: ahead, a bigger one behind, two from the sides, and the giant at the last
+  ---
+  duration_ms: 38.2448
+  type: 'test'
+  ...
+# Subtest: round 52: the pair at the third division come up on opposite sides of you, mouths toward you
+ok 210 - round 52: the pair at the third division come up on opposite sides of you, mouths toward you
+  ---
+  duration_ms: 25.3012
+  type: 'test'
+  ...
+# Subtest: round 52: the giant dies and the turn comes: you swell, they all run, you eat them, and only then can you join a cell
+ok 211 - round 52: the giant dies and the turn comes: you swell, they all run, you eat them, and only then can you join a cell
+  ---
+  duration_ms: 2830.5716
+  type: 'test'
+  ...
+# Subtest: round 52: a daughter torn away is remembered: the next one carries a scar
+ok 212 - round 52: a daughter torn away is remembered: the next one carries a scar
+  ---
+  duration_ms: 420.7353
+  type: 'test'
+  ...
+# Subtest: round 53: the swan cell winds up, shoots its neck out across the gap and hits you; dodging during the wind-up makes it miss
+ok 213 - round 53: the swan cell winds up, shoots its neck out across the gap and hits you; dodging during the wind-up makes it miss
+  ---
+  duration_ms: 116.2625
+  type: 'test'
+  ...
+# Subtest: round 53: the sun cell holds you in its rays and stings; the Coleps pack nibbles; small ones are food
+ok 214 - round 53: the sun cell holds you in its rays and stings; the Coleps pack nibbles; small ones are food
+  ---
+  duration_ms: 166.8088
+  type: 'test'
+  ...
+# Subtest: round 53: the hunters spawned in play are not all Didinium, and each division rises a different species
+ok 215 - round 53: the hunters spawned in play are not all Didinium, and each division rises a different species
+  ---
+  duration_ms: 2080.5416
+  type: 'test'
+  ...
+# Subtest: round 54: outgrow a Coleps pack and it scatters; you chase it down, each gulp feeding you more
+ok 216 - round 54: outgrow a Coleps pack and it scatters; you chase it down, each gulp feeding you more
+  ---
+  duration_ms: 96.0653
+  type: 'test'
+  ...
+# Subtest: round 54: dodge the swan cell and its neck is stuck out; bite its head for a big mouthful
+ok 217 - round 54: dodge the swan cell and its neck is stuck out; bite its head for a big mouthful
+  ---
+  duration_ms: 39.2497
+  type: 'test'
+  ...
+# Subtest: round 54: caught in a sun cell, two dashes tear you free; its rays pulled in, you bite it to death
+ok 218 - round 54: caught in a sun cell, two dashes tear you free; its rays pulled in, you bite it to death
+  ---
+  duration_ms: 4.3921
+  type: 'test'
+  ...
+# Subtest: round 54: the Stentor warns, then sucks you toward its mouth; a cell that lets it is bitten, one that swims off gets away
+ok 219 - round 54: the Stentor warns, then sucks you toward its mouth; a cell that lets it is bitten, one that swims off gets away
+  ---
+  duration_ms: 211.7931
+  type: 'test'
+  ...
+# Subtest: round 54: the Stentor foot is its weak spot; bringing it down is a trophy carried into the Cambrian
+ok 220 - round 54: the Stentor foot is its weak spot; bringing it down is a trophy carried into the Cambrian
+  ---
+  duration_ms: 166.637
+  type: 'test'
+  ...
+# Subtest: round 54: down to your last life the game notices, and notices again when you get away
+ok 221 - round 54: down to your last life the game notices, and notices again when you get away
+  ---
+  duration_ms: 18.6982
+  type: 'test'
+  ...
+# Subtest: round 55: a Coleps pack is armoured until you are clearly bigger; outgrowing it pulls the camera back
+ok 222 - round 55: a Coleps pack is armoured until you are clearly bigger; outgrowing it pulls the camera back
+  ---
+  duration_ms: 1.337
+  type: 'test'
+  ...
+# Subtest: round 55: a Coleps pack on you says to dash, a dash flings them off, and a full one backs off
+ok 223 - round 55: a Coleps pack on you says to dash, a dash flings them off, and a full one backs off
+  ---
+  duration_ms: 68.0327
+  type: 'test'
+  ...
+# Subtest: round 55: after a burst the copy lands in a cloud of small food it can swallow
+ok 224 - round 55: after a burst the copy lands in a cloud of small food it can swallow
+  ---
+  duration_ms: 1.692
+  type: 'test'
+  ...
+# Subtest: round 55: losing the Stentor costs DNA and it comes back angrier for a rematch; lose again and it is gone
+ok 225 - round 55: losing the Stentor costs DNA and it comes back angrier for a rematch; lose again and it is gone
+  ---
+  duration_ms: 273.1286
+  type: 'test'
+  ...
+# Subtest: round 55: the crown is worn from the first animal's own sea
+ok 226 - round 55: the crown is worn from the first animal's own sea
+  ---
+  duration_ms: 91.9948
+  type: 'test'
+  ...
+# Subtest: round 55: the Stentor crown: your first animal starts bigger, and in the next two seas with hunters they run from you at first
+ok 227 - round 55: the Stentor crown: your first animal starts bigger, and in the next two seas with hunters they run from you at first
+  ---
+  duration_ms: 43.0421
+  type: 'test'
+  ...
+# Subtest: every mutation has a picture, a gift and a price, and every locked one has its own deed
+ok 228 - every mutation has a picture, a gift and a price, and every locked one has its own deed
+  ---
+  duration_ms: 31.6596
+  type: 'test'
+  ...
+# Subtest: no two halves of a pair shut each other out
+ok 229 - no two halves of a pair shut each other out
+  ---
+  duration_ms: 200.1937
+  type: 'test'
+  ...
+# Subtest: a choice stops the sea, gives what it says, and can be let pass for DNA
+ok 230 - a choice stops the sea, gives what it says, and can be let pass for DNA
+  ---
+  duration_ms: 241.838
+  type: 'test'
+  ...
+# Subtest: gifts and prices land on the body
+ok 231 - gifts and prices land on the body
+  ---
+  duration_ms: 137.2519
+  type: 'test'
+  ...
+# Subtest: the first brood in a sea lays an egg, the second does not, and the nest has room for three
+ok 232 - the first brood in a sea lays an egg, the second does not, and the nest has room for three
+  ---
+  duration_ms: 14.247
+  type: 'test'
+  ...
+# Subtest: without eggs the line is over, and stays over
+ok 233 - without eggs the line is over, and stays over
+  ---
+  duration_ms: 2915.508
+  type: 'test'
+  ...
+# Subtest: a tail saves you once in every sea
+ok 234 - a tail saves you once in every sea
+  ---
+  duration_ms: 17.3968
+  type: 'test'
+  ...
+# Subtest: what bites thorns is stabbed, and what bites bright colors thinks again
+ok 235 - what bites thorns is stabbed, and what bites bright colors thinks again
+  ---
+  duration_ms: 47.0726
+  type: 'test'
+  ...
+# Subtest: leaving in the middle of a choice brings back the same choice, and the same line
+ok 236 - leaving in the middle of a choice brings back the same choice, and the same line
+  ---
+  duration_ms: 68.7925
+  type: 'test'
+  ...
+# Subtest: leaving at the fork does not pay for the sea twice
+ok 237 - leaving at the fork does not pay for the sea twice
+  ---
+  duration_ms: 96.2602
+  type: 'test'
+  ...
+# Subtest: every way on has its own weather, and at the top of the ladder no easy one
+ok 238 - every way on has its own weather, and at the top of the ladder no easy one
+  ---
+  duration_ms: 1152.8582
+  type: 'test'
+  ...
+# Subtest: a lost line comes back in the sea where it ended, and can be eaten
+ok 239 - a lost line comes back in the sea where it ended, and can be eaten
+  ---
+  duration_ms: 347.508
+  type: 'test'
+  ...
+# Subtest: each step of the ladder is at least as hard as the one below
+ok 240 - each step of the ladder is at least as hard as the one below
+  ---
+  duration_ms: 23.6793
+  type: 'test'
+  ...
+# Subtest: the endless game knows nothing of any of this
+ok 241 - the endless game knows nothing of any of this
+  ---
+  duration_ms: 4088.1909
+  type: 'test'
+  ...
+# Subtest: a record or a run saved on the eight-rung ladder moves onto the five-rung one, once
+ok 242 - a record or a run saved on the eight-rung ladder moves onto the five-rung one, once
+  ---
+  duration_ms: 14.7839
+  type: 'test'
+  ...
+# Subtest: the opening: food drifts into reach and is eaten in the first two and a half seconds, with no finger on the glass
+ok 243 - the opening: food drifts into reach and is eaten in the first two and a half seconds, with no finger on the glass
+  ---
+  duration_ms: 2134.588
+  type: 'test'
+  ...
+# Subtest: the opening: a trail of food leads on ahead, and no hunter is put close
+ok 244 - the opening: a trail of food leads on ahead, and no hunter is put close
+  ---
+  duration_ms: 6.1074
+  type: 'test'
+  ...
+# Subtest: the Paramecium's oval: the gap is right on its axes, inside is negative, and it turns with the body
+ok 245 - the Paramecium's oval: the gap is right on its axes, inside is negative, and it turns with the body
+  ---
+  duration_ms: 502.4256
+  type: 'test'
+  ...
+# Subtest: swimming hard into a big Paramecium, end on or side on, the cell never rides over its edge
+ok 246 - swimming hard into a big Paramecium, end on or side on, the cell never rides over its edge
+  ---
+  duration_ms: 144.1124
+  type: 'test'
+  ...
+# Subtest: the nucleus copies itself once, at COPY_AT of the way to a division, and is one again after the split
+ok 247 - the nucleus copies itself once, at COPY_AT of the way to a division, and is one again after the split
+  ---
+  duration_ms: 13.7696
+  type: 'test'
+  ...
+# Subtest: the new outline is only drawn: stats and skin() are what round 71 measured
+ok 248 - the new outline is only drawn: stats and skin() are what round 71 measured
+  ---
+  duration_ms: 94.1513
+  type: 'test'
+  ...
+# Subtest: the drawn outline is uneven: grooves for every segment, back unlike belly, a waist and a head
+ok 249 - the drawn outline is uneven: grooves for every segment, back unlike belly, a waist and a head
+  ---
+  duration_ms: 74.6697
+  type: 'test'
+  ...
+# Subtest: round 74: the build sets the proportions: long tapers, swim is deep, shell gets a skirt
+ok 250 - round 74: the build sets the proportions: long tapers, swim is deep, shell gets a skirt
+  ---
+  duration_ms: 0.8449
+  type: 'test'
+  ...
+# Subtest: the three parts are on the part list, with their words
+ok 251 - the three parts are on the part list, with their words
+  ---
+  duration_ms: 15.0956
+  type: 'test'
+  ...
+# Subtest: decoy lure: a bite on the back half does no harm and sends the biter after the lure; the next bite there lands; a bite at the head always lands
+ok 252 - decoy lure: a bite on the back half does no harm and sends the biter after the lure; the next bite there lands; a bite at the head always lands
+  ---
+  duration_ms: 66.4409
+  type: 'test'
+  ...
+# Subtest: digging scoop: still by the floor it digs in, hunters near lose you, it mends; swimming off bursts out
+ok 253 - digging scoop: still by the floor it digs in, hunters near lose you, it mends; swimming off bursts out
+  ---
+  duration_ms: 59.9298
+  type: 'test'
+  ...
+# Subtest: net gland: the nearest animal ahead is netted and crawls; one behind is not
+ok 254 - net gland: the nearest animal ahead is netted and crawls; one behind is not
+  ---
+  duration_ms: 3.1165
+  type: 'test'
+  ...
+# Subtest: a moult grows each part at its home: shells and spines on the back, arms at the head, the siphon at the rear
+ok 255 - a moult grows each part at its home: shells and spines on the back, arms at the head, the siphon at the rear
+  ---
+  duration_ms: 10.5782
+  type: 'test'
+  ...
+# Subtest: the moult used to put every part on the belly; a hand-placed part still goes where the player puts it
+ok 256 - the moult used to put every part on the belly; a hand-placed part still goes where the player puts it
+  ---
+  duration_ms: 1.033
+  type: 'test'
+  ...
+# Subtest: the bastion shows its cut on a hit: a flash on the shell and a note
+ok 257 - the bastion shows its cut on a hit: a flash on the shell and a note
+  ---
+  duration_ms: 93.995
+  type: 'test'
+  ...
+# Subtest: every family is drawn in play, in both stages
+ok 258 - every family is drawn in play, in both stages
+  ---
+  duration_ms: 24.3117
+  type: 'test'
+  ...
+# Subtest: open water is empty round you as you arrive, and its current carries you
+ok 259 - open water is empty round you as you arrive, and its current carries you
+  ---
+  duration_ms: 177.92
+  type: 'test'
+  ...
+# Subtest: the bloom has rafts of bacteria, each with suctorians round it to guard it
+ok 260 - the bloom has rafts of bacteria, each with suctorians round it to guard it
+  ---
+  duration_ms: 53.0477
+  type: 'test'
+  ...
+# Subtest: a seep burns, and feeds the next division fast; a pool of sunlight mends
+ok 261 - a seep burns, and feeds the next division fast; a pool of sunlight mends
+  ---
+  duration_ms: 407.6485
+  type: 'test'
+  ...
+# Subtest: every place looks its own: water, floor, particles all differ; the name is what the HUD shows
+ok 262 - every place looks its own: water, floor, particles all differ; the name is what the HUD shows
+  ---
+  duration_ms: 1.1832
+  type: 'test'
+  ...
+# open water, most big hunters on screen at once: 2
+# open water, most big hunters on screen at once: 1
+# open water, most big hunters on screen at once: 1
+# Subtest: open water: no hunter rises from below, and never more than two big hunters near you, for a whole minute of play
+ok 263 - open water: no hunter rises from below, and never more than two big hunters near you, for a whole minute of play
+  ---
+  duration_ms: 6965.4556
+  type: 'test'
+  ...
+# Subtest: the bloom’s raft and the seep’s vent are in sight the moment you arrive
+ok 264 - the bloom’s raft and the seep’s vent are in sight the moment you arrive
+  ---
+  duration_ms: 135.728
+  type: 'test'
+  ...
+# Subtest: gas vesicles: faster, and the current takes you harder
+ok 265 - gas vesicles: faster, and the current takes you harder
+  ---
+  duration_ms: 42.8332
+  type: 'test'
+  ...
+# Subtest: green lodgers: fed in the light, more in a sun pool, nothing in the dark; and a meal counts less
+ok 266 - green lodgers: fed in the light, more in a sun pool, nothing in the dark; and a meal counts less
+  ---
+  duration_ms: 259.3037
+  type: 'test'
+  ...
+# Subtest: a cold light: a bite makes you flash and the biter stops; but the Didinium finds you from farther
+ok 267 - a cold light: a bite makes you flash and the biter stops; but the Didinium finds you from farther
+  ---
+  duration_ms: 11.8178
+  type: 'test'
+  ...
+# Subtest: heat-shock proteins: a seep feeds and does not burn; away from one, you are slower
+ok 268 - heat-shock proteins: a seep feeds and does not burn; away from one, you are slower
+  ---
+  duration_ms: 195.4105
+  type: 'test'
+  ...
+# Subtest: each new part comes from a cell that is common in its own place
+ok 269 - each new part comes from a cell that is common in its own place
+  ---
+  duration_ms: 1.3663
+  type: 'test'
+  ...
+# Subtest: a cell run is kept again the moment a choice on screen is answered, so Continue after it is play, not the same card
+ok 270 - a cell run is kept again the moment a choice on screen is answered, so Continue after it is play, not the same card
+  ---
+  duration_ms: 9.7301
+  type: 'test'
+  ...
+# Subtest: Records count a cell run once it is begun, and the one under way
+ok 271 - Records count a cell run once it is begun, and the one under way
+  ---
+  duration_ms: 18.2333
+  type: 'test'
+  ...
+# Subtest: the page has its icon, so the browser is not answered with a 404
+ok 272 - the page has its icon, so the browser is not answered with a 404
+  ---
+  duration_ms: 1.3034
+  type: 'test'
+  ...
+# Subtest: each of the six cell families has its own outline drawn round the cell, and the engulfer's mouth opens for what it can swallow
+ok 273 - each of the six cell families has its own outline drawn round the cell, and the engulfer's mouth opens for what it can swallow
+  ---
+  duration_ms: 3.2489
+  type: 'test'
+  ...
+# Subtest: four synergies: an organelle inside with a part outside; each forms, is told once a run, and does what it says
+ok 274 - four synergies: an organelle inside with a part outside; each forms, is told once a run, and does what it says
+  ---
+  duration_ms: 52.301
+  type: 'test'
+  ...
+# Subtest: no two elements of the page share an id (the campaign's button and the species card's were both c-go: the card's never closed from its button)
+ok 275 - no two elements of the page share an id (the campaign's button and the species card's were both c-go: the card's never closed from its button)
+  ---
+  duration_ms: 2.1175
+  type: 'test'
+  ...
+# Subtest: a phone held sideways: the title and the front ends scroll, the map cards' text is 14 px with danger and gain icons, the cell's HUD has a floor
+ok 276 - a phone held sideways: the title and the front ends scroll, the map cards' text is 14 px with danger and gain icons, the cell's HUD has a floor
+  ---
+  duration_ms: 19.8075
+  type: 'test'
+  ...
+# Subtest: a giant gives up only on a player who stays near it: far away, its clock waits (floor crawlers were outlasted from 2,200 away)
+ok 277 - a giant gives up only on a player who stays near it: far away, its clock waits (floor crawlers were outlasted from 2,200 away)
+  ---
+  duration_ms: 196.3652
+  type: 'test'
+  ...
+# Subtest: the bot goes back to a fight giant it has drifted away from
+ok 278 - the bot goes back to a fight giant it has drifted away from
+  ---
+  duration_ms: 76.9794
+  type: 'test'
+  ...
+# Subtest: past the seventh sea, and for the giants the bots killed in seconds, a fight giant is tougher than the same beast in the open
+ok 279 - past the seventh sea, and for the giants the bots killed in seconds, a fight giant is tougher than the same beast in the open
+  ---
+  duration_ms: 94.1498
+  type: 'test'
+  ...
+# Subtest: the fight bar and banner say the clock runs only near it
+ok 280 - the fight bar and banner say the clock runs only near it
+  ---
+  duration_ms: 29.0204
+  type: 'test'
+  ...
+# Subtest: on a phone, the cell's new-part card sits under the "Grow to divide" line, not on it
+ok 281 - on a phone, the cell's new-part card sits under the "Grow to divide" line, not on it
+  ---
+  duration_ms: 33.3924
+  type: 'test'
+  ...
+# Subtest: the narrator keeps a log of what he started, left waiting, dropped and cut (audio.ts narr.log)
+ok 282 - the narrator keeps a log of what he started, left waiting, dropped and cut (audio.ts narr.log)
+  ---
+  duration_ms: 1.0986
+  type: 'test'
+  ...
+# Subtest: the narration reads as one film: a card seen again says only its heading and what is new; a synergy waits for the organelle line it comes with
+ok 283 - the narration reads as one film: a card seen again says only its heading and what is new; a synergy waits for the organelle line it comes with
+  ---
+  duration_ms: 8.7934
+  type: 'test'
+  ...
+# Subtest: the cell's end card reads its heading and lead lines only, and the courtship has a line half way (81 s were silent)
+ok 284 - the cell's end card reads its heading and lead lines only, and the courtship has a line half way (81 s were silent)
+  ---
+  duration_ms: 55.1162
+  type: 'test'
+  ...
+# Subtest: the first sea's line is never said over the cell, and the finale's first lines wait for the colony line
+ok 285 - the first sea's line is never said over the cell, and the finale's first lines wait for the colony line
+  ---
+  duration_ms: 2.3704
+  type: 'test'
+  ...
+# Subtest: a giant's fight is narrated as a fight: its own line as it comes, the species cards wait, and a line as it ends
+ok 286 - a giant's fight is narrated as a fight: its own line as it comes, the species cards wait, and a line as it ends
+  ---
+  duration_ms: 2.7231
+  type: 'test'
+  ...
+# Subtest: quiet water in a sea is filled: the sea's twist, then a line for the moment, each with a narrator file
+ok 287 - quiet water in a sea is filled: the sea's twist, then a line for the moment, each with a narrator file
+  ---
+  duration_ms: 11.6676
+  type: 'test'
+  ...
+# Subtest: a story line waiting its turn is not thrown out for a lesser one ("A colony of 5! Your line is ready." was)
+ok 288 - a story line waiting its turn is not thrown out for a lesser one ("A colony of 5! Your line is ready." was)
+  ---
+  duration_ms: 7.8632
+  type: 'test'
+  ...
+# Subtest: a story line waits up to 30 s and goes before a waiting animal line; the step into the Cambrian and the colony are story lines
+ok 289 - a story line waits up to 30 s and goes before a waiting animal line; the step into the Cambrian and the colony are story lines
+  ---
+  duration_ms: 42.6129
+  type: 'test'
+  ...
+# Subtest: a sea narrates at most two of its animals, each one the player just met in a way that matters; the rest go to the book quietly
+ok 290 - a sea narrates at most two of its animals, each one the player just met in a way that matters; the rest go to the book quietly
+  ---
+  duration_ms: 12.071
+  type: 'test'
+  ...
+# Subtest: no "Where now?." and a card seen again says only what is new on it, nothing if nothing is
+ok 291 - no "Where now?." and a card seen again says only what is new on it, nothing if nothing is
+  ---
+  duration_ms: 0.5867
+  type: 'test'
+  ...
+# Subtest: the campaign chooses its rung, Gentle included
+ok 292 - the campaign chooses its rung, Gentle included
+  ---
+  duration_ms: 1.642
+  type: 'test'
+  ...
+# Subtest: the cell tip keeps clear of the lives and the parts named at the bottom corners
+ok 293 - the cell tip keeps clear of the lives and the parts named at the bottom corners
+  ---
+  duration_ms: 0.6696
+  type: 'test'
+  ...
+# Subtest: tools/film.cjs reads a log into a transcript with drops, repeats, silences and deaths
+ok 294 - tools/film.cjs reads a log into a transcript with drops, repeats, silences and deaths
+  ---
+  duration_ms: 34.5652
+  type: 'test'
+  ...
+# Subtest: a giant met again is not introduced twice, and a fight ends a different way each time in a run
+ok 295 - a giant met again is not introduced twice, and a fight ends a different way each time in a run
+  ---
+  duration_ms: 15.6902
+  type: 'test'
+  ...
+# Subtest: a screen over the sea (a moult, a card) pauses the quiet water count; it does not start it again
+ok 296 - a screen over the sea (a moult, a card) pauses the quiet water count; it does not start it again
+  ---
+  duration_ms: 0.5756
+  type: 'test'
+  ...
+# Subtest: a story line does not wait out a long card: the narrator ends his sentence, then says it; the bridge holds the film until its line is said
+ok 297 - a story line does not wait out a long card: the narrator ends his sentence, then says it; the bridge holds the film until its line is said
+  ---
+  duration_ms: 0.9692
+  type: 'test'
+  ...
+# Subtest: the quiet count and the animal lines run on the sea clock, so a slow replay counts them as a player would
+ok 298 - the quiet count and the animal lines run on the sea clock, so a slow replay counts them as a player would
+  ---
+  duration_ms: 1.4294
+  type: 'test'
+  ...
+# Subtest: a sea shot eases in and out on the game clock: zoom, framing and letterbox
+ok 299 - a sea shot eases in and out on the game clock: zoom, framing and letterbox
+  ---
+  duration_ms: 27.304
+  type: 'test'
+  ...
+# Subtest: the four turning points: a giant comes, a giant falls, a new sea, the colony
+ok 300 - the four turning points: a giant comes, a giant falls, a new sea, the colony
+  ---
+  duration_ms: 2.3656
+  type: 'test'
+  ...
+# Subtest: the held beat is short and the player keeps control outside it
+ok 301 - the held beat is short and the player keeps control outside it
+  ---
+  duration_ms: 1.3007
+  type: 'test'
+  ...
+# Subtest: on a phone the new-part card slides clear of your cell, and fades only when it cannot
+ok 302 - on a phone the new-part card slides clear of your cell, and fades only when it cannot
+  ---
+  duration_ms: 0.8605
+  type: 'test'
+  ...
+# Subtest: through a sea shot the panels go and one line of text stays
+ok 303 - through a sea shot the panels go and one line of text stays
+  ---
+  duration_ms: 3.2162
+  type: 'test'
+  ...
+# Subtest: cards wait for a shot to end
+ok 304 - cards wait for a shot to end
+  ---
+  duration_ms: 0.7846
+  type: 'test'
+  ...
+# Subtest: the camera moves are big enough to see, the painted sea moving with them
+ok 305 - the camera moves are big enough to see, the painted sea moving with them
+  ---
+  duration_ms: 3.3922
+  type: 'test'
+  ...
+# Subtest: the cell's big moments clear their frame: the HUD fades, the caption stays, the colony pushes in
+ok 306 - the cell's big moments clear their frame: the HUD fades, the caption stays, the colony pushes in
+  ---
+  duration_ms: 1.5012
+  type: 'test'
+  ...
+# Subtest: tools/moments.cjs shoots the real colony of 5, the sea, and the giant from a repo tool
+ok 307 - tools/moments.cjs shoots the real colony of 5, the sea, and the giant from a repo tool
+  ---
+  duration_ms: 1.3399
+  type: 'test'
+  ...
+# Subtest: a new sea's title is a film title inside its held wide shot, gone before the hold ends
+ok 308 - a new sea's title is a film title inside its held wide shot, gone before the hold ends
+  ---
+  duration_ms: 3.4561
+  type: 'test'
+  ...
+# Subtest: the panels come back one at a time after the shot, and the first hint and the side cards wait for it
+ok 309 - the panels come back one at a time after the shot, and the first hint and the side cards wait for it
+  ---
+  duration_ms: 1.8439
+  type: 'test'
+  ...
+# Subtest: the wide shot is one sea: the far painting does not shrink, fills the width, and sits whole; the middle distance keeps its size
+ok 310 - the wide shot is one sea: the far painting does not shrink, fills the width, and sits whole; the middle distance keeps its size
+  ---
+  duration_ms: 0.6194
+  type: 'test'
+  ...
+# Subtest: tools/moments.cjs shoots the title row: the wide shot, the title, 1 s after control returns, and the panels back
+ok 311 - tools/moments.cjs shoots the title row: the wide shot, the title, 1 s after control returns, and the panels back
+  ---
+  duration_ms: 0.6544
+  type: 'test'
+  ...
+# Subtest: every turning point keeps one small frame, at most eight a run, the line's end always among them
+ok 312 - every turning point keeps one small frame, at most eight a run, the line's end always among them
+  ---
+  duration_ms: 40.2312
+  type: 'test'
+  ...
+# Subtest: the narrator tells the line in the past, a fixed sentence a frame (each has its file), seas and giants taking turns
+ok 313 - the narrator tells the line in the past, a fixed sentence a frame (each has its file), seas and giants taking turns
+  ---
+  duration_ms: 1.8124
+  type: 'test'
+  ...
+# Subtest: kept where the game shoots them: the colony in the cell, the sea shots at their height before the bars, the first sea, the end
+ok 314 - kept where the game shoots them: the colony in the cell, the sea shots at their height before the bars, the first sea, the end
+  ---
+  duration_ms: 1.4972
+  type: 'test'
+  ...
+# Subtest: the epilogue: bars, a slow push, a lower third, about 4 s a frame, a closing card, a click or a key skips
+ok 315 - the epilogue: bars, a slow push, a lower third, about 4 s a frame, a closing card, a click or a key skips
+  ---
+  duration_ms: 0.7244
+  type: 'test'
+  ...
+# Subtest: the wide shot of a new sea is solid scenery: the old sea no longer dissolves through it
+ok 316 - the wide shot of a new sea is solid scenery: the old sea no longer dissolves through it
+  ---
+  duration_ms: 0.8987
+  type: 'test'
+  ...
+# Subtest: a giant whose arrival was dropped for room is not told as "another"
+ok 317 - a giant whose arrival was dropped for room is not told as "another"
+  ---
+  duration_ms: 0.8057
+  type: 'test'
+  ...
+# Subtest: a frame is cut round its subject: 16:9, with room, never narrower than its kind allows, never past the edges
+ok 318 - a frame is cut round its subject: 16:9, with room, never narrower than its kind allows, never past the edges
+  ---
+  duration_ms: 7.5768
+  type: 'test'
+  ...
+# Subtest: kept frames are drawn clean: no torn meat, sparks, rings, hurt flicker, red flash or bars
+ok 319 - kept frames are drawn clean: no torn meat, sparks, rings, hurt flicker, red flash or bars
+  ---
+  duration_ms: 2.3707
+  type: 'test'
+  ...
+# Subtest: framed on the subject: your animal in a sea, the giant at its arrival and fall, the killer and your animal at the end
+ok 320 - framed on the subject: your animal in a sea, the giant at its arrival and fall, the killer and your animal at the end
+  ---
+  duration_ms: 3.4037
+  type: 'test'
+  ...
+# Subtest: each frame is held for its line and a breath, by the narrator files' own lengths: none cut off, no dead air
+ok 321 - each frame is held for its line and a breath, by the narrator files' own lengths: none cut off, no dead air
+  ---
+  duration_ms: 8227.5699
+  type: 'test'
+  ...
+# Subtest: the killer reads as the killer: side by side, apart, turned to your animal
+ok 322 - the killer reads as the killer: side by side, apart, turned to your animal
+  ---
+  duration_ms: 64.2832
+  type: 'test'
+  ...
+# Subtest: the line's last frame: the killer and your animal as hunter and hunted, else that hunter near, else your animal's last living frame
+ok 323 - the line's last frame: the killer and your animal as hunter and hunted, else that hunter near, else your animal's last living frame
+  ---
+  duration_ms: 0.8862
+  type: 'test'
+  ...
+# Subtest: sharp: each frame drawn at 1280x720 by the camera on its subject, never cut from the screen and enlarged
+ok 324 - sharp: each frame drawn at 1280x720 by the camera on its subject, never cut from the screen and enlarged
+  ---
+  duration_ms: 1.0133
+  type: 'test'
+  ...
+# Subtest: one solid sea: the seabed's far edge fades into the water, and a part's prize glow is not drawn into a still
+ok 325 - one solid sea: the seabed's far edge fades into the water, and a part's prize glow is not drawn into a still
+  ---
+  duration_ms: 0.7882
+  type: 'test'
+  ...
+# Subtest: the reshoot shortcut: a seeded run begun in a late sea, the reel pre-filled from an earlier run
+ok 326 - the reshoot shortcut: a seeded run begun in a late sea, the reel pre-filled from an earlier run
+  ---
+  duration_ms: 17.5192
+  type: 'test'
+  ...
+# Subtest: a small killer reads at the bite: its head at your animal, turned to the middle of it
+ok 327 - a small killer reads at the bite: its head at your animal, turned to the middle of it
+  ---
+  duration_ms: 5.2283
+  type: 'test'
+  ...
+# Subtest: cutaways: rare, never in your fight, skippable, a narrator line, control handed back
+ok 328 - cutaways: rare, never in your fight, skippable, a narrator line, control handed back
+  ---
+  duration_ms: 0.8553
+  type: 'test'
+  ...
+# Subtest: the narrator's cutaway lines are short and in the register
+ok 329 - the narrator's cutaway lines are short and in the register
+  ---
+  duration_ms: 0.5255
+  type: 'test'
+  ...
+# Subtest: the middle distance never shows its straight bottom over the water
+ok 330 - the middle distance never shows its straight bottom over the water
+  ---
+  duration_ms: 0.2136
+  type: 'test'
+  ...
+# Subtest: the tools: natural deaths, a small killer, the cutaway proof
+ok 331 - the tools: natural deaths, a small killer, the cutaway proof
+  ---
+  duration_ms: 0.46
+  type: 'test'
+  ...
+# Subtest: a cut is chosen only when it can be framed: both on screen, the hunter facing and closing, not too spread
+ok 332 - a cut is chosen only when it can be framed: both on screen, the hunter facing and closing, not too spread
+  ---
+  duration_ms: 17.9311
+  type: 'test'
+  ...
+# Subtest: the shot is fitted to the pair, between the bars, on the screen's own shape, and tracked every frame
+ok 333 - the shot is fitted to the pair, between the bars, on the screen's own shape, and tracked every frame
+  ---
+  duration_ms: 0.9268
+  type: 'test'
+  ...
+# Subtest: a payoff: a kill held a beat, an escape said, else the chase
+ok 334 - a payoff: a kill held a beat, an escape said, else the chase
+  ---
+  duration_ms: 0.6216
+  type: 'test'
+  ...
+# Subtest: the narrator's outcome lines
+ok 335 - the narrator's outcome lines
+  ---
+  duration_ms: 17.1738
+  type: 'test'
+  ...
+# Subtest: while the camera is away, the sea does not take your animal; hurt ends the cut
+ok 336 - while the camera is away, the sea does not take your animal; hurt ends the cut
+  ---
+  duration_ms: 0.8401
+  type: 'test'
+  ...
+# Subtest: the death frame: nothing of size between your animal and its killer
+ok 337 - the death frame: nothing of size between your animal and its killer
+  ---
+  duration_ms: 0.5367
+  type: 'test'
+  ...
+# Subtest: the proof tool measures the whole cut
+ok 338 - the proof tool measures the whole cut
+  ---
+  duration_ms: 0.5552
+  type: 'test'
+  ...
+# Subtest: nothing in the game speaks with the browser voice
+ok 339 - nothing in the game speaks with the browser voice
+  ---
+  duration_ms: 260.1024
+  type: 'test'
+  ...
+# Subtest: every sentence the game can read has a narrator file (or is silent on purpose)
+ok 340 - every sentence the game can read has a narrator file (or is silent on purpose)
+  ---
+  duration_ms: 9141.9463
+  type: 'test'
+  ...
+# Subtest: every file the bank names is in public/voice, and is real sound
+ok 341 - every file the bank names is in public/voice, and is real sound
+  ---
+  duration_ms: 612.9525
+  type: 'test'
+  ...
+# Subtest: a sentence with live numbers finds its spoken form
+ok 342 - a sentence with live numbers finds its spoken form
+  ---
+  duration_ms: 1.191
+  type: 'test'
+  ...
+# Subtest: every pair is two real parts with a reason, no part is in two pairs with the same rival, and no pair is a kit
+ok 343 - every pair is two real parts with a reason, no part is in two pairs with the same rival, and no pair is a kit
+  ---
+  duration_ms: 27.1495
+  type: 'test'
+  ...
+# Subtest: putting one on takes the other off, and nothing else
+ok 344 - putting one on takes the other off, and nothing else
+  ---
+  duration_ms: 35.0069
+  type: 'test'
+  ...
+# Subtest: a designing line never carries both of a pair, and different lines choose different sides
+ok 345 - a designing line never carries both of a pair, and different lines choose different sides
+  ---
+  duration_ms: 705.769
+  type: 'test'
+  ...
+# Subtest: the cell's road gives a gift to its animals and never shuts the others
+ok 346 - the cell's road gives a gift to its animals and never shuts the others
+  ---
+  duration_ms: 8.0303
+  type: 'test'
+  ...
+# stops of each kind over 300 maps: {"feast":472,"danger":739,"rival":481,"strange":612,"calm":408,"way":584,"bought":345} ; cell maps with a bought place 75 of 75
+# Subtest: every map is sound: each stop reached, each leading on, no crossing paths, something to plan around; every painting is there
+ok 347 - every map is sound: each stop reached, each leading on, no crossing paths, something to plan around; every painting is there
+  ---
+  duration_ms: 2003.3993
+  type: 'test'
+  ...
+# Subtest: a seeded run makes the same map
+ok 348 - a seeded run makes the same map
+  ---
+  duration_ms: 15.2186
+  type: 'test'
+  ...
+# Subtest: the cell walks its map: ways on come from the map, and each kind of stop does what its card says
+ok 349 - the cell walks its map: ways on come from the map, and each kind of stop does what its card says
+  ---
+  duration_ms: 309.7116
+  type: 'test'
+  ...
+# Subtest: a cell run played by the pilot goes along its map from first stop to last and then to where its kind gather
+ok 350 - a cell run played by the pilot goes along its map from first stop to last and then to where its kind gather
+  ---
+  duration_ms: 37476.8858
+  type: 'test'
+  ...
+# Subtest: the Cambrian walks its map: forks are the map’s stops, a danger stop deals a rare part at the moult, events change the line
+ok 351 - the Cambrian walks its map: forks are the map’s stops, a danger stop deals a rare part at the moult, events change the line
+  ---
+  duration_ms: 35.0542
+  type: 'test'
+  ...
+# Subtest: every division offers two or three parts, often two rivals so the choice costs something, and the one taken is yours to fit
+ok 352 - every division offers two or three parts, often two rivals so the choice costs something, and the one taken is yours to fit
+  ---
+  duration_ms: 116.9156
+  type: 'test'
+  ...
+# Subtest: the finale is never offered at a fork; the run drifts there after its last division and is won by joining a stranger of your kind
+ok 353 - the finale is never offered at a fork; the run drifts there after its last division and is won by joining a stranger of your kind
+  ---
+  duration_ms: 40125.0099
+  type: 'test'
+  ...
+# Subtest: a warm seep draws you in
+ok 354 - a warm seep draws you in
+  ---
+  duration_ms: 8.0835
+  type: 'test'
+  ...
+# Subtest: a run from the start screen can be lost: its last copy bursts and the run is over; the children’s page never runs out
+ok 355 - a run from the start screen can be lost: its last copy bursts and the run is over; the children’s page never runs out
+  ---
+  duration_ms: 2.2539
+  type: 'test'
+  ...
+# Subtest: only the bitten survivor carries a mark through a turn
+ok 356 - only the bitten survivor carries a mark through a turn
+  ---
+  duration_ms: 25.122
+  type: 'test'
+  ...
+# Subtest: healing keeps a bite, repeated bites reopen it, ice leaves none
+ok 357 - healing keeps a bite, repeated bites reopen it, ice leaves none
+  ---
+  duration_ms: 17.894
+  type: 'test'
+  ...
+# Subtest: a surviving bite identifies one hunter and a real size reversal, never a temporary scare
+ok 358 - a surviving bite identifies one hunter and a real size reversal, never a temporary scare
+  ---
+  duration_ms: 6.3989
+  type: 'test'
+  ...
+# Subtest: a returning hunter and wounded prey share the view without stacking or covering the player
+ok 359 - a returning hunter and wounded prey share the view without stacking or covering the player
+  ---
+  duration_ms: 1.7326
+  type: 'test'
+  ...
+# Subtest: a third survivor gets its own reading time even after both slots were taken
+ok 360 - a third survivor gets its own reading time even after both slots were taken
+  ---
+  duration_ms: 2.2412
+  type: 'test'
+  ...
+# Subtest: a hidden prey pointer resumes and a reversal earns a fresh reading
+ok 361 - a hidden prey pointer resumes and a reversal earns a fresh reading
+  ---
+  duration_ms: 0.7594
+  type: 'test'
+  ...
+# Subtest: each of the five synergies forms from its organ and one of its parts, and not from either alone
+ok 362 - each of the five synergies forms from its organ and one of its parts, and not from either alone
+  ---
+  duration_ms: 17.2927
+  type: 'test'
+  ...
+# Subtest: a synergy worn changes play: the ambush engine bites harder, and it is told once in the run
+ok 363 - a synergy worn changes play: the ambush engine bites harder, and it is told once in the run
+  ---
+  duration_ms: 275.5014
+  type: 'test'
+  ...
+# Subtest: the living fortress adds three health
+ok 364 - the living fortress adds three health
+  ---
+  duration_ms: 52.697
+  type: 'test'
+  ...
+# Subtest: a grown middle sea brings its giant and does not let you go until it is dead or has given up
+ok 365 - a grown middle sea brings its giant and does not let you go until it is dead or has given up
+  ---
+  duration_ms: 109.9609
+  type: 'test'
+  ...
+# Subtest: lived through for BOUT.hold seconds, the giant gives up and the way on opens with nothing taken
+ok 366 - lived through for BOUT.hold seconds, the giant gives up and the way on opens with nothing taken
+  ---
+  duration_ms: 63.8466
+  type: 'test'
+  ...
+# Subtest: the first sea keeps its own wait for its giant, with no end-of-sea fight
+ok 367 - the first sea keeps its own wait for its giant, with no end-of-sea fight
+  ---
+  duration_ms: 33.9846
+  type: 'test'
+  ...
+# Subtest: three new events at sea, each with its painting, its science and a price on every pick
+ok 368 - three new events at sea, each with its painting, its science and a price on every pick
+  ---
+  duration_ms: 88.6324
+  type: 'test'
+  ...
+# Subtest: the main game tells a synergy and the giant, lists synergies in the Codex, and draws them (draw.ts synFx)
+ok 369 - the main game tells a synergy and the giant, lists synergies in the Codex, and draws them (draw.ts synFx)
+  ---
+  duration_ms: 7.9181
+  type: 'test'
+  ...
+# Subtest: a phone: the cell's camera comes in on a short screen, the top strip is backed and the division dots move off the genes panel
+ok 370 - a phone: the cell's camera comes in on a short screen, the top strip is backed and the division dots move off the genes panel
+  ---
+  duration_ms: 3.4225
+  type: 'test'
+  ...
+# Subtest: two runs seeded the same give the same sea, step for step
+ok 371 - two runs seeded the same give the same sea, step for step
+  ---
+  duration_ms: 5725.5066
+  type: 'test'
+  ...
+# Subtest: a shoal keeps together, bursts when one of it is frightened, and closes up again
+ok 372 - a shoal keeps together, bursts when one of it is frightened, and closes up again
+  ---
+  duration_ms: 468.2321
+  type: 'test'
+  ...
+# Subtest: when the one in front dies another takes its place
+ok 373 - when the one in front dies another takes its place
+  ---
+  duration_ms: 69.8835
+  type: 'test'
+  ...
+# Subtest: empty water fills from outside the screen, with animals the sea already had
+ok 374 - empty water fills from outside the screen, with animals the sea already had
+  ---
+  duration_ms: 480.9249
+  type: 'test'
+  ...
+# Subtest: a grazer cuts a lane of plankton, with no second helping on the return dash
+ok 375 - a grazer cuts a lane of plankton, with no second helping on the return dash
+  ---
+  duration_ms: 22.8506
+  type: 'test'
+  ...
+# Subtest: a meat-only mouth cannot shake plankton loose
+ok 376 - a meat-only mouth cannot shake plankton loose
+  ---
+  duration_ms: 4.4795
+  type: 'test'
+  ...
+# idle                       tier 0 12.0 min, 0 deaths, 1 gens, 7 parts, 0 kills, first part -1s, tiers  {}
+# farthest any part of a swimmer moved in one frame, in body lengths: 0.080
+# Subtest: every animal, part and roster is real data
+ok 377 - every animal, part and roster is real data
+  ---
+  duration_ms: 286.5133
+  type: 'test'
+  ...
+# Subtest: the nine beginnings do what their cards say
+ok 378 - the nine beginnings do what their cards say
+  ---
+  duration_ms: 13.8667
+  type: 'test'
+  ...
+# Subtest: where a part sits, how big it is and how big you are all matter
+ok 379 - where a part sits, how big it is and how big you are all matter
+  ---
+  duration_ms: 3.4363
+  type: 'test'
+  ...
+# Subtest: sockets: small parts can be spammed, big ones cover more
+ok 380 - sockets: small parts can be spammed, big ones cover more
+  ---
+  duration_ms: 17.923
+  type: 'test'
+  ...
+# Subtest: floating still never wins
+ok 381 - floating still never wins
+  ---
+  duration_ms: 31279.6079
+  type: 'test'
+  ...
+# Subtest: animals turn without snapping
+ok 382 - animals turn without snapping
+  ---
+  duration_ms: 1916.8318
+  type: 'test'
+  ...
+# Subtest: a save comes back the same, and one from the first version still opens
+ok 383 - a save comes back the same, and one from the first version still opens
+  ---
+  duration_ms: 15.8353
+  type: 'test'
+  ...
+# Subtest: every sea has life in the open water, not only on the floor
+ok 384 - every sea has life in the open water, not only on the floor
+  ---
+  duration_ms: 47.0081
+  type: 'test'
+  ...
+# Subtest: a bite takes health, more on hard than on easy, and enough of them kill
+ok 385 - a bite takes health, more on hard than on easy, and enough of them kill
+  ---
+  duration_ms: 21.6773
+  type: 'test'
+  ...
+# Subtest: a save from before the Ordovician opens, and goes on past the shore
+ok 386 - a save from before the Ordovician opens, and goes on past the shore
+  ---
+  duration_ms: 3163.9597
+  type: 'test'
+  ...
+# Subtest: every part has a place to go, the new ones where they belong, and a placed part is in the place it was put
+ok 387 - every part has a place to go, the new ones where they belong, and a placed part is in the place it was put
+  ---
+  duration_ms: 89.0057
+  type: 'test'
+  ...
+# Subtest: a place holds so many parts and then refuses, and the later seas give the back and the flanks more room
+ok 388 - a place holds so many parts and then refuses, and the later seas give the back and the flanks more room
+  ---
+  duration_ms: 69.8565
+  type: 'test'
+  ...
+# Subtest: a moult built on the screen costs its DNA, grows its parts into the line, and lights the pairs it completes
+ok 389 - a moult built on the screen costs its DNA, grows its parts into the line, and lights the pairs it completes
+  ---
+  duration_ms: 48.7783
+  type: 'test'
+  ...
+# Subtest: the sail is faster in a line and slower to turn
+ok 390 - the sail is faster in a line and slower to turn
+  ---
+  duration_ms: 46.2069
+  type: 'test'
+  ...
+# Subtest: the threat crest flares at a hunter closing in: it balks, and the screen is told
+ok 391 - the threat crest flares at a hunter closing in: it balks, and the screen is told
+  ---
+  duration_ms: 9.4631
+  type: 'test'
+  ...
+# Subtest: the silk gland lays a thread as you swim, and what crosses it is caught and slowed; with jaws, caught prey is bitten harder
+ok 392 - the silk gland lays a thread as you swim, and what crosses it is caught and slowed; with jaws, caught prey is bitten harder
+  ---
+  duration_ms: 61.7092
+  type: 'test'
+  ...
+# Subtest: the cell: each gene has its place, the places fill, and every division keeps to them
+ok 393 - the cell: each gene has its place, the places fill, and every division keeps to them
+  ---
+  duration_ms: 10.0203
+  type: 'test'
+  ...
+# Subtest: the squirt vacuole jets: the dash lasts longer and costs more breath, but not with a whip beside it
+ok 394 - the squirt vacuole jets: the dash lasts longer and costs more breath, but not with a whip beside it
+  ---
+  duration_ms: 23.8826
+  type: 'test'
+  ...
+# Subtest: the charged skin stuns what bites, then recharges, faster in a wall
+ok 395 - the charged skin stuns what bites, then recharges, faster in a wall
+  ---
+  duration_ms: 5.5122
+  type: 'test'
+  ...
+# Subtest: the sweet lure draws small food to you, and the hunters smell you from farther
+ok 396 - the sweet lure draws small food to you, and the hunters smell you from farther
+  ---
+  duration_ms: 64.4948
+  type: 'test'
+  ...
+# Subtest: biting a spiny front costs health but never the last of it, and says why
+ok 397 - biting a spiny front costs health but never the last of it, and says why
+  ---
+  duration_ms: 122.1208
+  type: 'test'
+  ...
+# Subtest: you can come much nearer from behind, and nearer still if you are slow
+ok 398 - you can come much nearer from behind, and nearer still if you are slow
+  ---
+  duration_ms: 114.0748
+  type: 'test'
+  ...
+# Subtest: a dash gives you away to all that can see it, and one that looks elsewhere needs a moment
+ok 399 - a dash gives you away to all that can see it, and one that looks elsewhere needs a moment
+  ---
+  duration_ms: 158.3223
+  type: 'test'
+  ...
+# Subtest: the first bite on one that has not seen you hits twice as hard, once, and says so
+ok 400 - the first bite on one that has not seen you hits twice as hard, once, and says so
+  ---
+  duration_ms: 215.7453
+  type: 'test'
+  ...
+# Subtest: a clean kill leaves more meat
+ok 401 - a clean kill leaves more meat
+  ---
+  duration_ms: 45.0749
+  type: 'test'
+  ...
+# Subtest: plant eaters frighten nobody, and things without eyes for you are never caught unawares
+ok 402 - plant eaters frighten nobody, and things without eyes for you are never caught unawares
+  ---
+  duration_ms: 14.7914
+  type: 'test'
+  ...
+# Subtest: a hunter notices you later from behind, but still notices you in front
+ok 403 - a hunter notices you later from behind, but still notices you in front
+  ---
+  duration_ms: 8.02
+  type: 'test'
+  ...
+# Subtest: every strange event, every pick, changes how the cell or the animal looks, and costs something
+ok 404 - every strange event, every pick, changes how the cell or the animal looks, and costs something
+  ---
+  duration_ms: 2092.056
+  type: 'test'
+  ...
+# Subtest: a swap really swaps: the mat makes your mouth a radula, the drift writes over a gene, the twin mirrors a part
+ok 405 - a swap really swaps: the mat makes your mouth a radula, the drift writes over a gene, the twin mirrors a part
+  ---
+  duration_ms: 6.5176
+  type: 'test'
+  ...
+# Subtest: no sea name repeats within a run, over many maps; the cell may come back to a kind of water
+ok 406 - no sea name repeats within a run, over many maps; the cell may come back to a kind of water
+  ---
+  duration_ms: 986.1976
+  type: 'test'
+  ...
+# Subtest: every strike of an ordinary hunter is announced, and standing still is punished
+ok 407 - every strike of an ordinary hunter is announced, and standing still is punished
+  ---
+  duration_ms: 821.614
+  type: 'test'
+  ...
+# Subtest: stepping aside works, gives breath back and leaves the hunter open
+ok 408 - stepping aside works, gives breath back and leaves the hunter open
+  ---
+  duration_ms: 1145.5672
+  type: 'test'
+  ...
+# Subtest: a hunter that misses a plant eater lets it go
+ok 409 - a hunter that misses a plant eater lets it go
+  ---
+  duration_ms: 2.8904
+  type: 'test'
+  ...
+# Subtest: the ladder shortens the warning but never takes it away
+ok 410 - the ladder shortens the warning but never takes it away
+  ---
+  duration_ms: 10.9656
+  type: 'test'
+  ...
+# Subtest: every shape but the oval gives something and takes something, and holds its parts
+ok 411 - every shape but the oval gives something and takes something, and holds its parts
+  ---
+  duration_ms: 9.8236
+  type: 'test'
+  ...
+# Subtest: a save from before shapes opens as the oval, and a shape is kept in a save
+ok 412 - a save from before shapes opens as the oval, and a shape is kept in a save
+  ---
+  duration_ms: 10.8003
+  type: 'test'
+  ...
+# Subtest: an animal hit twice in the instant it dies is killed once
+ok 413 - an animal hit twice in the instant it dies is killed once
+  ---
+  duration_ms: 3.6682
+  type: 'test'
+  ...
+# Subtest: taking over a young: the safest young, the hunters near it turn away, and 3 s untouchable
+ok 414 - taking over a young: the safest young, the hunters near it turn away, and 3 s untouchable
+  ---
+  duration_ms: 20.0438
+  type: 'test'
+  ...
+# Subtest: the later the sea, the longer the clearing at a take-over
+ok 415 - the later the sea, the longer the clearing at a take-over
+  ---
+  duration_ms: 19.9714
+  type: 'test'
+  ...
+# Subtest: a hunter that comes into the sea during the clearing keeps out of it too
+ok 416 - a hunter that comes into the sea during the clearing keeps out of it too
+  ---
+  duration_ms: 18.5447
+  type: 'test'
+  ...
+# Subtest: each terror passes over whoever does what it says
+ok 417 - each terror passes over whoever does what it says
+  ---
+  duration_ms: 20444.9884
+  type: 'test'
+  ...
+# Subtest: the passing giant swallows whoever drifts into its mouth (Collins: the point is avoiding it)
+ok 418 - the passing giant swallows whoever drifts into its mouth (Collins: the point is avoiding it)
+  ---
+  duration_ms: 477.6022
+  type: 'test'
+  ...
+# Subtest: each other terror finds whoever does nothing, or cannot keep still, and leaves them a chance
+ok 419 - each other terror finds whoever does nothing, or cannot keep still, and leaves them a chance
+  ---
+  duration_ms: 1321.2297
+  type: 'test'
+  ...
+# Subtest: living through one pays, more if it never touched you
+ok 420 - living through one pays, more if it never touched you
+  ---
+  duration_ms: 115.9058
+  type: 'test'
+  ...
+# Subtest: none in the garden, and at least one in every long stay after it
+ok 421 - none in the garden, and at least one in every long stay after it
+  ---
+  duration_ms: 20234.469
+  type: 'test'
+  ...
+# Subtest: young are worth having: a share of food each, and no DNA lost while one lives
+ok 422 - young are worth having: a share of food each, and no DNA lost while one lives
+  ---
+  duration_ms: 5.9506
+  type: 'test'
+  ...
+# Subtest: each terror can be beaten, and beating it gives what nothing else does
+ok 423 - each terror can be beaten, and beating it gives what nothing else does
+  ---
+  duration_ms: 467.8732
+  type: 'test'
+  ...
+# Subtest: every starting animal has its painted trunk measured, inside its painting
+ok 424 - every starting animal has its painted trunk measured, inside its painting
+  ---
+  duration_ms: 2.879
+  type: 'test'
+  ...
+# Subtest: serrated hooks leave a bleeding wound and venom jaws leave poison; the plain ones do neither
+ok 425 - serrated hooks leave a bleeding wound and venom jaws leave poison; the plain ones do neither
+  ---
+  duration_ms: 98.3634
+  type: 'test'
+  ...
+# Subtest: a barbed dart leaves a wound and a grabbing lash slows instead of poisoning
+ok 426 - a barbed dart leaves a wound and a grabbing lash slows instead of poisoning
+  ---
+  duration_ms: 111.5317
+  type: 'test'
+  ...
+# Subtest: a glowing eye sees farther and gives you away; tasting pits make food worth more and smell less far
+ok 427 - a glowing eye sees farther and gives you away; tasting pits make food worth more and smell less far
+  ---
+  duration_ms: 3.4309
+  type: 'test'
+  ...
+# Subtest: movement and defense: a fringed tail dashes harder, spined flaps stab, a heavy plate covers more and slows you, light armor is quicker
+ok 428 - movement and defense: a fringed tail dashes harder, spined flaps stab, a heavy plate covers more and slows you, light armor is quicker
+  ---
+  duration_ms: 31.5401
+  type: 'test'
+  ...
+# Subtest: wild organelles: five, each with a painting name, what it does and its science; three open from the start, two by a deed
+ok 429 - wild organelles: five, each with a painting name, what it does and its science; three open from the start, two by a deed
+  ---
+  duration_ms: 5.2573
+  type: 'test'
+  ...
+# Subtest: wild organelles: the first division offers three, and the pick stays for the run
+ok 430 - wild organelles: the first division offers three, and the pick stays for the run
+  ---
+  duration_ms: 7.0424
+  type: 'test'
+  ...
+# Subtest: light bags: a dash blinds every hunter near you, then they need time to fill
+ok 431 - light bags: a dash blinds every hunter near you, then they need time to fill
+  ---
+  duration_ms: 2.6687
+  type: 'test'
+  ...
+# Subtest: slime sacs: a dash leaves a cloud, and a hunter in it slows to a crawl
+ok 432 - slime sacs: a dash leaves a cloud, and a hunter in it slows to a crawl
+  ---
+  duration_ms: 1.164
+  type: 'test'
+  ...
+# Subtest: a coiling thread: it reaches out for the nearest small food and reels it in
+ok 433 - a coiling thread: it reaches out for the nearest small food and reels it in
+  ---
+  duration_ms: 2.167
+  type: 'test'
+  ...
+# Subtest: chalk plates: each takes a whole bite and breaks off; one grows back every 12 s
+ok 434 - chalk plates: each takes a whole bite and breaks off; one grows back every 12 s
+  ---
+  duration_ms: 3.1738
+  type: 'test'
+  ...
+# Subtest: a spring band: a bite flings you clear unhurt, then it needs 8 s
+ok 435 - a spring band: a bite flings you clear unhurt, then it needs 8 s
+  ---
+  duration_ms: 0.8868
+  type: 'test'
+  ...
+# Subtest: wild organelles: the two shut ones open by their deeds and stay open
+ok 436 - wild organelles: the two shut ones open by their deeds and stay open
+  ---
+  duration_ms: 1.3477
+  type: 'test'
+  ...
+# Subtest: cell runs: a road to aim for starts one meal ahead on its gene, and the record counts it when the cell gets there
+ok 437 - cell runs: a road to aim for starts one meal ahead on its gene, and the record counts it when the cell gets there
+  ---
+  duration_ms: 3.3654
+  type: 'test'
+  ...
+# Subtest: round 139: in the two deepest waters the wild organelle is offered as the run starts; a burst keeps its time and its cause
+ok 438 - round 139: in the two deepest waters the wild organelle is offered as the run starts; a burst keeps its time and its cause
+  ---
+  duration_ms: 2.4535
+  type: 'test'
+  ...
+# Subtest: round 140: the thread ties every hunter in its reach: held off at its length and dragged after you, then let go
+ok 439 - round 140: the thread ties every hunter in its reach: held off at its length and dragged after you, then let go
+  ---
+  duration_ms: 3.9679
+  type: 'test'
+  ...
+# Subtest: round 140: each save leaves something to see: a blinded mark, a gripping blob, chalk flying, a trail
+ok 440 - round 140: each save leaves something to see: a blinded mark, a gripping blob, chalk flying, a trail
+  ---
+  duration_ms: 1.3751
+  type: 'test'
+  ...
+# Subtest: round 140: each wild organelle becomes a real organ on the first animal when the cell goes on into the Cambrian
+ok 441 - round 140: each wild organelle becomes a real organ on the first animal when the cell goes on into the Cambrian
+  ---
+  duration_ms: 145.1189
+  type: 'test'
+  ...
+1..441
+# tests 441
+# suites 0
+# pass 441
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60656.5075

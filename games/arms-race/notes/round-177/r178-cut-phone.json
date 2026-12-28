@@ -1,0 +1,255 @@
+{
+ "seed": "CUT",
+ "speed": 4,
+ "max": 300,
+ "out": [
+  {
+   "sea": 0,
+   "title": "The White Sea",
+   "seed": "CUT0-2",
+   "got": null,
+   "log": null
+  },
+  {
+   "sea": 1,
+   "title": "The Substrate War",
+   "seed": "CUT1",
+   "got": {
+    "hunter": "Amiskwia",
+    "prey": "Skara",
+    "at": 112.7,
+    "line": "Not every hunt in this sea is about you.",
+    "out": "kill",
+    "preyDead": true,
+    "T": 5.4,
+    "shots": {
+     "a": {
+      "t": 0.37,
+      "inShot": true,
+      "box": [
+       216,
+       90,
+       634,
+       303
+      ]
+     },
+     "b": {
+      "t": 1.65,
+      "inShot": true,
+      "box": [
+       211,
+       79,
+       650,
+       304
+      ]
+     },
+     "c": {
+      "t": 2.52,
+      "inShot": true,
+      "box": [
+       309,
+       79,
+       544,
+       304
+      ]
+     }
+    },
+    "held": 75,
+    "inShot": 1,
+    "minFacing": 0.96
+   },
+   "log": {
+    "tier": 1,
+    "t": 112.5,
+    "hunter": "Amiskwia",
+    "prey": "Skara",
+    "giant": false,
+    "line": "Not every hunt in this sea is about you.",
+    "out": "chase"
+   }
+  },
+  {
+   "sea": 2,
+   "title": "Chengjiang",
+   "seed": "CUT2-2",
+   "got": {
+    "hunter": "Haikoucaris",
+    "prey": "Jianfengia",
+    "at": 65.8,
+    "line": "It escapes. Most hunts in this sea end this way.",
+    "out": "escape",
+    "preyDead": false,
+    "T": 4.2,
+    "shots": {
+     "a": {
+      "t": 0.32,
+      "inShot": true,
+      "box": [
+       181,
+       87,
+       681,
+       301
+      ]
+     },
+     "b": {
+      "t": 0.7,
+      "inShot": true,
+      "box": [
+       145,
+       87,
+       705,
+       302
+      ]
+     },
+     "c": {
+      "t": 2.53,
+      "inShot": true,
+      "box": [
+       94,
+       133,
+       754,
+       256
+      ]
+     }
+    },
+    "held": 61,
+    "inShot": 1,
+    "minFacing": -0.99
+   },
+   "log": {
+    "tier": 2,
+    "t": 65.8,
+    "hunter": "Haikoucaris",
+    "prey": "Jianfengia",
+    "giant": false,
+    "line": "It escapes. Most hunts in this sea end this way.",
+    "out": "escape"
+   }
+  },
+  {
+   "sea": 3,
+   "title": "Sirius Passet",
+   "seed": "CUT3-2",
+   "got": {
+    "hunter": "Kerygmachela",
+    "prey": "Isoxys",
+    "at": 134.3,
+    "line": "Something else is being hunted here today.",
+    "out": "escape",
+    "preyDead": false,
+    "T": 4.2,
+    "shots": {
+     "a": {
+      "t": 0.32,
+      "inShot": true,
+      "box": [
+       216,
+       84,
+       648,
+       301
+      ]
+     },
+     "b": {
+      "t": 1.62,
+      "inShot": true,
+      "box": [
+       155,
+       86,
+       695,
+       304
+      ]
+     }
+    },
+    "held": 35,
+    "inShot": 1,
+    "minFacing": 0.93
+   },
+   "log": {
+    "tier": 3,
+    "t": 134.1,
+    "hunter": "Kerygmachela",
+    "prey": "Isoxys",
+    "giant": false,
+    "line": "Something else is being hunted here today.",
+    "ended": "you were hurt",
+    "out": "chase"
+   }
+  },
+  {
+   "sea": 4,
+   "title": "Emu Bay",
+   "seed": "CUT4-2",
+   "got": null,
+   "log": {
+    "tier": 3,
+    "t": 134.1,
+    "hunter": "Kerygmachela",
+    "prey": "Isoxys",
+    "giant": false,
+    "line": "Something else is being hunted here today.",
+    "ended": "you were hurt",
+    "out": "chase"
+   }
+  },
+  {
+   "sea": 5,
+   "title": "The Burgess Shale",
+   "seed": "CUT5",
+   "got": {
+    "hunter": "Opabinia",
+    "prey": "Ctenorhabdotus",
+    "at": 89.8,
+    "line": "It escapes. Most hunts in this sea end this way.",
+    "out": "escape",
+    "preyDead": false,
+    "T": 4.2,
+    "shots": {
+     "a": {
+      "t": 0.35,
+      "inShot": true,
+      "box": [
+       227,
+       87,
+       619,
+       300
+      ]
+     },
+     "b": {
+      "t": 1.53,
+      "inShot": true,
+      "box": [
+       99,
+       92,
+       755,
+       294
+      ]
+     },
+     "c": {
+      "t": 2.55,
+      "inShot": true,
+      "box": [
+       95,
+       113,
+       756,
+       276
+      ]
+     }
+    },
+    "held": 57,
+    "inShot": 1,
+    "minFacing": -1
+   },
+   "log": {
+    "tier": 5,
+    "t": 89.7,
+    "hunter": "Opabinia",
+    "prey": "Ctenorhabdotus",
+    "giant": false,
+    "line": "It escapes. Most hunts in this sea end this way.",
+    "out": "escape"
+   }
+  }
+ ],
+ "errs": [],
+ "minutes": 27.9
+}

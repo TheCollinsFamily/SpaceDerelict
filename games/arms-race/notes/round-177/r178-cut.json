@@ -1,0 +1,169 @@
+{
+ "seed": "CUT",
+ "speed": 4,
+ "max": 300,
+ "out": [
+  {
+   "sea": 0,
+   "title": "The White Sea",
+   "seed": "CUT0-2",
+   "got": null,
+   "log": null
+  },
+  {
+   "sea": 1,
+   "title": "The Substrate War",
+   "seed": "CUT1",
+   "got": {
+    "hunter": "Protohertzina",
+    "prey": "Skara",
+    "at": 203.7,
+    "line": "Caught. Here, a hunt is over in a moment.",
+    "out": "kill",
+    "preyDead": true,
+    "T": 5.4,
+    "shots": {
+     "a": {
+      "t": 0.35,
+      "inShot": true,
+      "box": [
+       130,
+       169,
+       840,
+       371
+      ]
+     },
+     "b": {
+      "t": 1.63,
+      "inShot": true,
+      "box": [
+       139,
+       128,
+       852,
+       412
+      ]
+     }
+    },
+    "held": 59,
+    "inShot": 0.98,
+    "minFacing": 0.93
+   },
+   "log": {
+    "tier": 1,
+    "t": 203.7,
+    "hunter": "Protohertzina",
+    "prey": "Skara",
+    "giant": false,
+    "line": "Caught. Here, a hunt is over in a moment.",
+    "out": "kill",
+    "ended": "you were hurt"
+   }
+  },
+  {
+   "sea": 2,
+   "title": "Chengjiang",
+   "seed": "CUT2-2",
+   "got": null,
+   "log": {
+    "tier": 1,
+    "t": 203.7,
+    "hunter": "Protohertzina",
+    "prey": "Skara",
+    "giant": false,
+    "line": "Caught. Here, a hunt is over in a moment.",
+    "out": "kill",
+    "ended": "you were hurt"
+   }
+  },
+  {
+   "sea": 3,
+   "title": "Sirius Passet",
+   "seed": "CUT3-1",
+   "got": {
+    "hunter": "Kiisortoqia",
+    "prey": "Isoxys",
+    "at": 229.7,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "out": "kill",
+    "preyDead": true,
+    "T": 4.2,
+    "shots": {
+     "a": {
+      "t": 0.35,
+      "inShot": true,
+      "box": [
+       137,
+       129,
+       835,
+       397
+      ]
+     },
+     "b": {
+      "t": 1.63,
+      "inShot": true,
+      "box": [
+       364,
+       115,
+       607,
+       421
+      ]
+     },
+     "c": {
+      "t": 2.53,
+      "inShot": true,
+      "box": [
+       343,
+       116,
+       622,
+       421
+      ]
+     }
+    },
+    "held": 74,
+    "inShot": 1,
+    "minFacing": -0.07
+   },
+   "log": {
+    "tier": 3,
+    "t": 229.5,
+    "hunter": "Kiisortoqia",
+    "prey": "Isoxys",
+    "giant": false,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "out": "chase"
+   }
+  },
+  {
+   "sea": 4,
+   "title": "Emu Bay",
+   "seed": "CUT4-2",
+   "got": null,
+   "log": {
+    "tier": 3,
+    "t": 229.5,
+    "hunter": "Kiisortoqia",
+    "prey": "Isoxys",
+    "giant": false,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "out": "chase"
+   }
+  },
+  {
+   "sea": 5,
+   "title": "The Burgess Shale",
+   "seed": "CUT5-2",
+   "got": null,
+   "log": {
+    "tier": 3,
+    "t": 229.5,
+    "hunter": "Kiisortoqia",
+    "prey": "Isoxys",
+    "giant": false,
+    "line": "Elsewhere in the same water, another hunt has begun.",
+    "out": "chase"
+   }
+  }
+ ],
+ "errs": [],
+ "minutes": 48
+}

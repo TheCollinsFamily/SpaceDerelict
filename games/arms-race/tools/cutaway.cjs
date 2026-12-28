@@ -3,11 +3,13 @@
  *  (the cutaway itself at the game's own pace) until the game cuts away (src/main.ts watchCut) or `--max` seconds of the sea's own time pass. At the cut's height the sea is held still and
  *  two frames are saved from the game's canvas: the cutaway as the game drew it, and the same moment as play shows it with no cutaway
  *  (armsrace.plainNow: the camera on your animal, no bars, no push). Nothing is staged: a sea with no cutaway says so.
- *    node tools/cutaway.cjs [--out <folder>] [--tag now] [--phone] [--speed 4] [--seed CUT] [--max 150] [--seas 0,1,2,3,4,5]
+ *    node tools/cutaway.cjs [--out <folder>] [--tag now] [--phone] [--speed 4] [--seed CUT] [--max 300] [--tries 3] [--seas 0,1,2,3,4,5]
+ *  Round 178: through the whole cut, every step, the game's own check that hunter and prey are both in shot clear of the bars (armsrace.cutNow().inShot),
+ *  and three frames: <tag>-cut-<sea>-a (0.3 s in), <tag>-cut-<sea> (1.6 s), <tag>-cut-<sea>-c (2.5 s).
  *  Files: <tag>-cut-<sea>[-phone].jpg, <tag>-plain-<sea>[-phone].jpg, <tag>-cut[-phone].json. One browser at a time; muted. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const G = path.join(__dirname, '..'), O = path.resolve(arg('out', path.join(G, 'notes', 'cutaway'))), TAG = arg('tag', 'now'), PHONE = process.argv.includes('--phone'), SPEED = +arg('speed', 4), SEED = arg('seed', 'CUT'), MAX = +arg('max', 150), SEAS = arg('seas', '0,1,2,3,4,5').split(',').map(Number);
+const G = path.join(__dirname, '..'), O = path.resolve(arg('out', path.join(G, 'notes', 'cutaway'))), TAG = arg('tag', 'now'), PHONE = process.argv.includes('--phone'), SPEED = +arg('speed', 4), SEED = arg('seed', 'CUT'), MAX = +arg('max', 300), TRIES = +arg('tries', 3) /* round 178: a sea with no chase to cut to in MAX s is begun again on a second seed */, SEAS = arg('seas', '0,1,2,3,4,5').split(',').map(Number);
 const CH = process.env.CHROME ?? 'C:/Users/Merry/AppData/Local/ms-playwright/chromium-1243/chrome-win64/chrome.exe', sfx = PHONE ? '-phone' : '';
 fs.mkdirSync(O, { recursive: true });
 const answer = () => { const A = window.armsrace, vis = (u) => u && !u.hidden && getComputedStyle(u).display !== 'none' && u.getClientRects().length > 0;
@@ -32,23 +34,31 @@ const answer = () => { const A = window.armsrace, vis = (u) => u && !u.hidden &&
   await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?mute&noblur`); await p.waitForTimeout(2500);
   const save = (f, url) => fs.writeFileSync(path.join(O, f), Buffer.from(url.split(',')[1], 'base64'));
   const out = [];
-  for (const sea of SEAS) {
-    const r = await p.evaluate(([t, c]) => window.armsrace.seaAt(t, 0, c), [sea, SEED + sea]); await p.evaluate(() => { window.armsrace._pl = 0; });
+  for (const sea of SEAS) for (let tr = 0; tr < TRIES; tr++) { const seed = SEED + sea + (tr ? '-' + tr : '');
+    const r = await p.evaluate(([t, c]) => window.armsrace.seaAt(t, 0, c), [sea, seed]); await p.evaluate(() => { window.armsrace._pl = 0; });
     let got = null; const s0 = await p.evaluate(() => window.armsrace.sim.time);
     for (let i = 0; i < 4000; i++) {
       await p.evaluate((n) => { const A = window.armsrace; A.speed(A.cutNow() ? 1 : n) /* a cutaway at the game's own pace, as a player sees it: the camera eases in real time and the cut on the sea's clock, so at 4x it was taken before the camera got there */; if (A.mode === 'play' && !A._pl) { A.steer(true); A._pl = 1; } }, SPEED).catch(() => {});
+      await p.evaluate((sea) => { const A = window.armsrace, s = A.sim; if (A.mode === 'play' && s.tier === sea && s.growth > s.need * 0.6) s.growth = s.need * 0.6; }, r.tier); /* round 178: kept in its sea (the pilot ate the first sea full and left it before any chase could be cut to) */
       const a = await p.evaluate(`(${answer})()`).catch(() => null); if (a) log('answered: ' + a);
       const q = await p.evaluate(() => { const A = window.armsrace; return { c: A.cutNow(), t: A.sim.time, tier: A.sim.tier, mode: A.mode }; });
       if (q.tier !== r.tier || q.mode === 'grave') { log(`sea ${sea + 1}: left it (${q.mode}, sea ${q.tier + 1}) before a cutaway`); break; }
-      if (q.c && q.c.t >= q.c.T * 0.5) { await p.evaluate(() => window.armsrace.speed(0)); await p.waitForTimeout(250);
-        const f = await p.evaluate(() => ({ cut: document.querySelector('canvas').toDataURL('image/jpeg', 0.85), plain: window.armsrace.plainNow() }));
-        save(`${TAG}-cut-${sea}${sfx}.jpg`, f.cut); save(`${TAG}-plain-${sea}${sfx}.jpg`, f.plain); got = { ...q.c, at: +(q.t - s0).toFixed(1) };
-        await p.evaluate((n) => window.armsrace.speed(n), SPEED); for (let j = 0; j < 40 && (await p.evaluate(() => !!window.armsrace.cutNow())); j++) await p.waitForTimeout(100); break; }
+      if (q.c) { /* round 178: through the whole cut, at 1x: the game's own check that both are in shot clear of the bars, every step; frames early, at its middle and late */
+        let stall = 0; const samples = [], shots = {}, at = { a: 0.3, b: 1.6, c: 2.5 } /* c inside the held part (to 0.67 of 4.2 s) */; let last = q.c;
+        for (let j = 0; j < 400; j++) { const c = await p.evaluate(() => window.armsrace.cutNow()); if (!c) break; last = c; if (j > 0 && c.t === samples.at(-1)?.t) { stall++; if (stall === 20) { log('the cut stalled at ' + c.t.toFixed(2) + ' s: ' + JSON.stringify(await p.evaluate(() => ({ mode: window.armsrace.mode, speed: window.armsrace.sim?.time, shot: window.armsrace.shot?.k, cine: document.body.className })))); } const r = await p.evaluate(`(${answer})()`).catch(() => null); if (r) log('answered in the cut: ' + r); } else stall = 0; samples.push({ t: +c.t.toFixed(2), in: c.inShot, facing: c.facing, out: c.out });
+          for (const [k, t] of Object.entries(at)) if (!shots[k] && (c.t >= t || (k === 'b' && c.out && !shots.b) /* the payoff, the moment it lands */) && c.t < c.T * 0.67) { await p.evaluate(() => window.armsrace.speed(0)); await p.waitForTimeout(60);
+            const f = await p.evaluate((k) => ({ cut: document.querySelector('canvas').toDataURL('image/jpeg', 0.85), plain: k === 'b' ? window.armsrace.plainNow() : '' }), k);
+            save(`${TAG}-cut-${sea}${k === 'b' ? '' : '-' + k}${sfx}.jpg`, f.cut); if (f.plain) save(`${TAG}-plain-${sea}${sfx}.jpg`, f.plain); shots[k] = { t: +c.t.toFixed(2), inShot: c.inShot, box: c.box }; await p.evaluate(() => window.armsrace.speed(1)); }
+          await p.waitForTimeout(40); }
+        if (!shots.b && shots.a) { fs.copyFileSync(path.join(O, `${TAG}-cut-${sea}-a${sfx}.jpg`), path.join(O, `${TAG}-cut-${sea}${sfx}.jpg`)); shots.b = { ...shots.a, from: 'a' }; } /* ended before its middle: the early frame stands for it */
+        const held = samples.filter((x) => x.t < (last.T ?? 4.2) * 0.67), inn = held.filter((x) => x.in).length;
+        got = { hunter: q.c.hunter, prey: q.c.prey, at: +(q.t - s0).toFixed(1), line: last.line, out: last.out || 'chase', preyDead: last.preyDead, T: last.T, shots, held: held.length, inShot: held.length ? +(inn / held.length).toFixed(2) : 0, minFacing: held.some((x) => !x.out) ? Math.min(...held.filter((x) => !x.out).map((x) => x.facing)) : 0 /* while the chase is on: after a kill the prey is gone */ };
+        break; }
       if (q.t - s0 > MAX) { log(`sea ${sea + 1}: no cutaway in ${MAX} s of its time`); break; }
       if (i % 60 === 59) log(`sea ${sea + 1} ${(q.t - s0).toFixed(0)} s: ${JSON.stringify(await p.evaluate(() => window.armsrace.cutWhy()))}`);
       await p.waitForTimeout(120); }
     const L = await p.evaluate(() => window.armsrace.cutLog.at(-1) ?? null);
-    out.push({ sea, title: r.title, got, log: L }); log(`sea ${sea + 1} (${r.title}): ${got ? `cut ${got.at} s in: ${got.hunter} after ${got.prey}${got.preyDead ? ' (killed)' : ''}; "${got.line}"${L?.ended ? '; ended: ' + L.ended : ''}` : 'none'}`);
+    if (!got && tr < TRIES - 1) { log(`sea ${sea + 1}: none with seed ${seed}; another seed`); continue; } out.push({ sea, title: r.title, seed, got, log: L }); log(`sea ${sea + 1} (${r.title}): ${got ? `cut ${got.at} s in: ${got.hunter} after ${got.prey}, ${got.out}; both in shot clear of the bars ${Math.round(got.inShot * 100)}% of ${got.held} steps; facing at least ${got.minFacing}; "${got.line}"${L?.ended ? '; ended: ' + L.ended : ''}` : 'none'}`); break;
   }
   fs.writeFileSync(path.join(O, `${TAG}-cut${sfx}.json`), JSON.stringify({ seed: SEED, speed: SPEED, max: MAX, out, errs, minutes: +((Date.now() - t0) / 60000).toFixed(1) }, null, 1));
   log(`done: ${out.filter((o) => o.got).length} of ${out.length} seas cut away; errors ${errs.length}${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`);

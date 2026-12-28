@@ -19,14 +19,14 @@ test('a small killer reads at the bite: its head at your animal, turned to the m
 });
 
 test('cutaways: rare, never in your fight, skippable, a narrator line, control handed back', () => {
-  assert.ok(main.includes('const CUT_T = 4.2, CUT_FIRST = 20, CUT_GAP = 45'), '4.2 s; not in a sea\'s first 20 s; 45 s apart');
+  assert.ok(main.includes('const CUT_T = 4.2, CUT_FIRST = 20, CUT_GAP = 45,'), '4.2 s; not in a sea\'s first 20 s; 45 s apart');
   assert.ok(main.includes('if (cutTiers.has(sim.tier) || sim.time - cutSeaAt < CUT_FIRST || sim.time - cutLast < CUT_GAP) return;'), 'once a sea');
-  assert.ok(main.includes("if (cutDanger()) cutSkip('a hunter came for you')"), 'a hunter coming for you ends it');
+  assert.ok(main.includes("if (sim.bout) cutSkip('giant-came'); else if (sim.me.hp < cut.hp0) cutSkip('you-hurt');"), 'round 178: hurt, or a giant, ends it');
   assert.ok(main.includes('sim.bout || sim.npcs.some((n) => n.b.hunts && n.hp > 0 && (((n.state === \'hunt\''), 'never in a bout or with a hunter on you');
   assert.ok(main.includes("if (cutHolds() && ['Space', 'Enter', keys.dash].includes(e.code))") && main.includes('if (cutHolds()) { cutSkip(); return; }'), 'a key, a click or a tap skips it');
   assert.ok(main.includes('sim.step(st, cutHolds() ? HOLD177'), 'your animal glides through it');
   assert.ok(main.includes('scene.shot.t < scene.shot.T * 0.72'), 'and is handed back as the camera comes home');
-  assert.ok(main.includes("scene.film('cut', CUT_T, 1.12, {") && main.includes('readAloud(line, undefined, false, true)'), 'the bars, the push and one line');
+  assert.ok(main.includes("scene.film('cut', CUT_T,") && main.includes('readAloud(line, undefined, false, true)'), 'the bars, the push and one line');
   assert.ok(main.includes('if (!sim?.run || bot || stepBot || mode !== \'play\') return;'), 'never in the title\'s sea');
   assert.ok(main.includes('cutTiers.clear(); cutLast = -1e9;'), 'a new line has its own');
   assert.ok(draw.includes("this.shot?.k === 'cut' ? 0.85 * this.shotIn()"), 'the cut is lit (away from your animal the murk was black)');
@@ -46,5 +46,5 @@ test('the tools: natural deaths, a small killer, the cutaway proof', () => {
   assert.ok(tool.includes("const NATURAL = arg('death', '') === 'natural'") && tool.includes('s.me.hp = Math.min(s.me.hp, s.me.st.hp * 0.1)'), '--death natural stages nothing');
   assert.ok(tool.includes('h.hp = Math.max(h.hp, 999)') && tool.includes('h.hp = h._hp'), 'a staged small hunter kept alive, then restored');
   assert.ok(cutTool.includes('A.speed(A.cutNow() ? 1 : n)') && cutTool.includes('window.armsrace.plainNow()'), 'the cut at the game\'s own pace, beside the same moment without it');
-  assert.ok(main.includes('plainNow: () => {') && main.includes('cutNow: () => cut'), 'the hooks');
+  assert.ok(main.includes('plainNow: () => {') && main.includes('cutNow: () => {'), 'the hooks');
 });

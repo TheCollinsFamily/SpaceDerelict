@@ -894,11 +894,6 @@
   "from": "pattern",
   "spoken": "A harder rung is open."
  },
- "a hunter came for you": {
-  "say": "a hunter came for you",
-  "from": "src",
-  "spoken": "a hunter came for you"
- },
  "a hunter comes": {
   "say": "A hunter comes.",
   "from": "src",
@@ -1813,6 +1808,11 @@
   "say": "And it has seen what bit you.",
   "from": "src",
   "spoken": "And it has seen what bit you."
+ },
+ "and it is over": {
+  "say": "And it is over.",
+  "from": "src",
+  "spoken": "And it is over."
  },
  "and on the rocks above the tide there is a thin green crust": {
   "say": "And on the rocks above the tide there is a thin green crust.",
@@ -4234,6 +4234,11 @@
   "from": "src",
   "spoken": "Here are the ideas scientists have had."
  },
+ "here, a hunt is over in a moment": {
+  "say": "Here, a hunt is over in a moment.",
+  "from": "src",
+  "spoken": "Here, a hunt is over in a moment."
+ },
  "hits % harder": {
   "say": "hits % harder",
   "from": "src",
@@ -4464,6 +4469,11 @@
   "from": "src",
   "spoken": "In this sea, everything is somebody's meal."
  },
+ "in this sea, something is always eaten": {
+  "say": "In this sea, something is always eaten.",
+  "from": "src",
+  "spoken": "In this sea, something is always eaten."
+ },
  "in through its mouth": {
   "say": "In through its mouth.",
   "from": "src",
@@ -4658,6 +4668,11 @@
   "say": "It draws the water into its mouth, and everything in the water with it.",
   "from": "src",
   "spoken": "It draws the water into its mouth, and everything in the water with it."
+ },
+ "it escapes": {
+  "say": "It escapes.",
+  "from": "src",
+  "spoken": "It escapes."
  },
  "it feeds you only once it is digested": {
   "say": "It feeds you only once it is digested.",
@@ -5664,6 +5679,11 @@
   "from": "src",
   "spoken": "most generations"
  },
+ "most hunts in this sea end this way": {
+  "say": "Most hunts in this sea end this way.",
+  "from": "src",
+  "spoken": "Most hunts in this sea end this way."
+ },
  "most lines end like this, and early": {
   "say": "Most lines end like this, and early.",
   "from": "src",
@@ -5853,11 +5873,6 @@
   "say": "No change in speed, turning, sight, bite or health.",
   "from": "src",
   "spoken": "No change in speed, turning, sight, bite or health."
- },
- "no chase in view": {
-  "say": "no chase in view",
-  "from": "src",
-  "spoken": "no chase in view"
  },
  "no crown this time": {
   "say": "No crown this time.",
@@ -9318,6 +9333,11 @@
   "say": "this sea",
   "from": "src",
   "spoken": "this sea"
+ },
+ "this time, the prey gets away": {
+  "say": "This time, the prey gets away.",
+  "from": "src",
+  "spoken": "This time, the prey gets away."
  },
  "thousands more: you mend faster": {
   "say": "Thousands more: you mend faster.",

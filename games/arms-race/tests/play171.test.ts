@@ -8,7 +8,7 @@ import fs from 'node:fs';
 const main = fs.readFileSync('src/main.ts', 'utf8'), draw = fs.readFileSync('src/draw.ts', 'utf8'), dd = fs.readFileSync('src/deepdraw.ts', 'utf8');
 
 test('a sea shot eases in and out on the game clock: zoom, framing and letterbox', () => {
-  assert.match(draw, /film\(k: string, T: number, zoom: number, o: \{ x\?: number; y\?: number; mix\?: number; bars\?: number \} = \{\}\)/);
+  assert.match(draw, /film\(k: string, T: number, zoom: number, o: \{ x\?: number; y\?: number; mix\?: number; bars\?: number; hard\?: boolean \} = \{\}\)/ /* round 178: a hard cut */);
   assert.ok(draw.includes('this.shot.t += dt * this.rate'), 'the shot runs on the sea clock (speed), not the wall clock');
   assert.ok(draw.includes('(this.shot ? 1 + (this.shot.zoom - 1) * se : 1)'), 'its zoom multiplies the usual magnification');
   assert.ok(draw.includes('if (!this.clean && this.shot && this.shot.bars > 0 && se > 0)'), 'its letterbox');

@@ -159,4 +159,7 @@ export function readsAsBite(me: { len: number; spine: { x: number; y: number }[]
 export const CUT = {
   chase: ['Not every hunt in this sea is about you.', 'Elsewhere in the same water, another hunt has begun.', 'Something else is being hunted here today.', 'Out in the open water, a hunter has chosen its prey.'],
   giant: ['The giant has found other prey. For now, it is not you.', 'Even a giant must eat. Today, something else will feed it.'],
+  /** round 178 (the stand-in: "If the kill lands during the cut, hold on it for a beat. If the prey escapes, the narrator line should say so") */
+  kill: ['Caught. Here, a hunt is over in a moment.', 'And it is over. In this sea, something is always eaten.'],
+  escape: ['This time, the prey gets away.', 'It escapes. Most hunts in this sea end this way.'],
 } as const;
