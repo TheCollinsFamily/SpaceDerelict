@@ -13,11 +13,12 @@ const still = { dx: 0, dy: 0, dash: false };
 const give = (d: Deep, k: DeepPart, lv = 1) => { d.has.add(k); d.lvs[k] = lv; };
 const HUNT = new Set<Kind>(['didi', 'amoeba', 'lacry', 'helio', 'coleps', 'suct', 'vamp']);
 
-test('open water: no hunter rises from below, and never more than two big hunters near you, for a whole minute of play', () => {
-  for (let r = 0; r < 3; r++) { const d = go('clear'); d.me.got = d.need * 0.5; let most = 0, risers = 0;
+test('open water: no hunter rises from below, and never more than two big hunters near you, for a whole minute of play', (t) => {
+  t.after(unseed);
+  for (let r = 0; r < 3; r++) { const code = seedRun() /* a new seed each time, named in any failure: seedRun('<it>') here plays that minute again */, d = go('clear'); d.me.got = d.need * 0.5; let most = 0, risers = 0;
     for (let i = 0; i < 60 * 30; i++) { d.step(1 / 30, pilot(d, 1)); for (const e of d.evs) if (e.k === 'shadow') risers++; d.evs = []; if (d.place !== 'clear') break;
-      if (i % 30 === 0) { const n = d.things.filter((t) => HUNT.has(t.k) && !t.ally && t.hp > 0 && t.r > d.base * 0.8 && Math.hypot(t.x - d.me.x, t.y - d.me.y) < 480).length; most = Math.max(most, n); } }
-    console.log('open water, most big hunters on screen at once:', most); assert.equal(risers, 0, 'a hunter rose in open water'); assert.ok(most <= 2, `${most} big hunters on screen at once`); }
+      { const n = d.things.filter((t) => HUNT.has(t.k) && !t.ally && t.hp > 0 && t.r > d.base * 0.8 && Math.hypot(t.x - d.me.x, t.y - d.me.y) < 480).length; most = Math.max(most, n); } }
+    console.log(`open water, seed ${code}, most big hunters on screen at once:`, most); assert.equal(risers, 0, `seed ${code}: a hunter rose in open water`); assert.ok(most <= 2, `seed ${code}: ${most} big hunters on screen at once`); }
 });
 
 /* Jan 1 2027: the test above failed about one time in ten: a carcass's guards came after the cull and made a third. These seeds each showed three or
