@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PLACES, type PlaceKey } from '../src/places';
-import { Deep, INVENT, SOURCE, pilot, type DeepPart, type Kind } from '../src/deep';
+import { seedRun, unseed } from '../src/seed';
+import { Deep, INVENT, OPEN, SOURCE, pilot, type DeepPart, type Kind } from '../src/deep';
 
 const go = (k: PlaceKey) => { const d = new Deep(1); d.branches = true; d.goPlace(k); return d; };
 const still = { dx: 0, dy: 0, dash: false };
@@ -17,6 +18,25 @@ test('open water: no hunter rises from below, and never more than two big hunter
     for (let i = 0; i < 60 * 30; i++) { d.step(1 / 30, pilot(d, 1)); for (const e of d.evs) if (e.k === 'shadow') risers++; d.evs = []; if (d.place !== 'clear') break;
       if (i % 30 === 0) { const n = d.things.filter((t) => HUNT.has(t.k) && !t.ally && t.hp > 0 && t.r > d.base * 0.8 && Math.hypot(t.x - d.me.x, t.y - d.me.y) < 480).length; most = Math.max(most, n); } }
     console.log('open water, most big hunters on screen at once:', most); assert.equal(risers, 0, 'a hunter rose in open water'); assert.ok(most <= 2, `${most} big hunters on screen at once`); }
+});
+
+/* Jan 1 2027: the test above failed about one time in ten: a carcass's guards came after the cull and made a third. These seeds each showed three or
+ * more before the fix; the count is taken every step, not once a second. */
+test('open water: a carcass and its guards never make a third big hunter (the seeds that once did)', (t) => {
+  t.after(unseed); let carcasses = 0;
+  for (const s of [47, 82, 113, 117, 157, 189, 191, 230, 234, 265, 298, 303]) { seedRun('OW' + s); const d = go('clear'); d.me.got = d.need * 0.5; let fed = false;
+    for (let i = 0; i < 60 * 30; i++) { d.step(1 / 30, pilot(d, 1)); d.evs = []; if (d.place !== 'clear') break; fed ||= !!d.carcass;
+      const n = d.bigNear().filter((o) => o.d < OPEN.sight).length; assert.ok(n <= 2, `OW${s}: ${n} big hunters on screen at ${d.time.toFixed(1)} s`); }
+    if (fed) carcasses++; }
+  assert.ok(carcasses >= 10, `a carcass came in ${carcasses} of 12`);
+});
+
+test('open water: a carcass in empty water still has its two guards; with two big hunters already by you it sends none near; on the mat it always does', (t) => {
+  t.after(unseed); seedRun('GUARD');
+  const guards = (k: PlaceKey, by: number) => { const d = go(k), me = d.me; d.things = []; d.carcass = { id: 9e6, x: me.x + 500 /* every guard lands within OPEN.reach */, y: me.y, a: 0, L: 700, art: 'x', wounds: [{ u: 0, v: 0, food: 9, max: 9 }] };
+    for (let i = 0; i < by; i++) d.things.push({ id: 8e6 + i, k: 'didi', x: me.x, y: me.y + 300 + i * 60, vx: 0, vy: 0, a: 0, r: d.base * 1.6, hp: 6, t: 0, got: 0, stuck: false, c: 0 });
+    for (let i = 0; i < 40; i++) d.dead(); return d.things.filter((o) => o.home === 9e6 && o.k === 'didi' && o.r > 20).length; };
+  assert.equal(guards('clear', 0), 2); assert.equal(guards('clear', 1), 1); assert.equal(guards('clear', 2), 0); assert.equal(guards('mat', 2), 2);
 });
 
 test('the bloom\u2019s raft and the seep\u2019s vent are in sight the moment you arrive', () => {
