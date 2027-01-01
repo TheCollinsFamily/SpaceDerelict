@@ -839,3 +839,9 @@ His alone: the Steam fee, anything published to Steam, and the name.
 The old test counted the net change in every kind of food. To reproduce in a fresh process, seed FISH160 before each of two normal arrow openings, chase the nearest live first-shoal member at 60 Hz as in the test, and stop the first swim one second after its first catch (447 steps). In the second swim at 6.43 s Saccorhytus dropped one ordinary piece and seven bonus pieces. Two old mats crossed the 2,280 distance cutoff (2,282.4 and 2,281.0), so the net was six. The player ate all eight by 6.55 s. The original round had no recorded seed.
 
 The regression measures the killing hit and tracks those same objects into the player's mouth. Object IDs carry across simulations and affect drift, so exact intake is diagnostic. FISH2 yielded 1 ordinary and 3 bonus when run alone, 2 and 6 after the proximity test. No gameplay changes.
+
+### 2027-01-01 · Replaying the cell finale
+
+The original two-win sample had no seeds. In CELL0 through CELL39 at 30 Hz with autoPlace set to the number modulo four, 39 won. CELL21 lost all three copies in crowd before the stranger appeared. CELL24 died on approach at 420.6 s, reached courting at 469.8 s and fused at 502.4 s. Threat avoidance can take priority over swimming toward the caller. CELL3 steered away for a cumulative 39.8 s before courting and still won. No pilot or game change.
+
+The four fixed starts include that early loss and recovery. To replay a different quartet set CELL_SEEDS to four comma-separated game codes in autoPlace order 0 through 3 before running the round 147 test. The default and explicit CELL24,CELL21,CELL2,CELL3 produced identical traces in separate processes, including the loss at step 7289. Three wins still required.

@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Deep, EITHER, pilot, draftFor } from '../src/deep';
+import { rng, seedRun, unseed } from '../src/seed';
 import { PLACES, PLACE_START, placeDraw } from '../src/places';
 
 const run = () => { const d = new Deep(1); d.branches = true; return d; };
@@ -16,13 +17,62 @@ test('every division offers two or three parts, often two rivals so the choice c
   const many = new Set<string>(); for (let i = 0; i < 12; i++) { const e = run(); e.divide(); many.add(e.draft!.join()); } assert.ok(many.size >= 6, 'builds differ from run to run');
 });
 
-test('the finale is never offered at a fork; the run drifts there after its last division and is won by joining a stranger of your kind', () => {
-  for (let i = 0; i < 30; i++) assert.ok(!placeDraw([...PLACE_START, 'vent', 'dark'], 'mat', 3, Math.random).includes('gather'));
+test('the finale is never offered at a fork; the run drifts there after its last division and is won by joining a stranger of your kind', (t) => {
+  const forks = rng('FORK147');
+  for (let i = 0; i < 30; i++) assert.ok(!placeDraw([...PLACE_START, 'vent', 'dark'], 'mat', 3, forks).includes('gather'));
   assert.ok(PLACES.gather.prize.includes('won'));
-  /* round 148: since a run can be lost (its copies), a pilot run that dies is counted, not waited on; most must still be won */ let won = 0, lost = 0; for (let r = 0; r < 4; r++) { const d = run(); d.autoPlace = r; let t = 0, ally = 0;
-    while (!d.done && !d.lost && t < 1200) { if (d.fit || d.draft || d.placeOffer || d.wild.offer) d.autoFit(); d.step(1 / 30, pilot(d, 1)); t += 1 / 30; d.evs = []; if (d.place === 'gather' && d.ending > 0 && !ally) ally = 1; }
-    if (d.lost) { lost++; continue; } assert.ok(d.done, `run ${r} finished (${Math.round(t)} s, ${d.route.join(' > ')})`); assert.equal(d.route[d.route.length - 1], 'gather'); assert.ok(d.route.length >= 4, 'three forks on the way'); won++; }
-  assert.ok(won >= 3, `${won} of 4 won (${lost} lost)`);
+
+  // One independent start per choice policy. Replay another quartet with
+  // CELL_SEEDS=A,B,C,D, keeping a losing code in its original slot.
+  // CELL24 recovers on its last copy. CELL21 exhausted its copies before gather.
+  const codes = (process.env.CELL_SEEDS ?? 'CELL24,CELL21,CELL2,CELL3').split(',');
+  assert.equal(codes.length, 4);
+  t.after(unseed);
+  const reports: string[] = [];
+  let won = 0;
+  for (const [slot, code] of codes.entries()) {
+    assert.match(code, /^[A-Z0-9]{1,8}$/i);
+    const start = `seed=${seedRun(code)} autoPlace=${slot}`;
+    t.diagnostic(start);
+    const d = run();
+    d.autoPlace = slot;
+    const events: string[] = [];
+    let steps = 0, closest = Infinity, away = 0, fused = false;
+    while (!d.done && !d.lost && steps < 1200 * 30) {
+      if (d.fit || d.draft || d.placeOffer || d.wild.offer) d.autoFit();
+      const input = pilot(d, 1), f = d.fin;
+      if (f && f.stage < 2) {
+        const mate = d.things.find(q => q.id === f.mate && q.hp > 0);
+        if (mate) {
+          const x = mate.x - d.me.x, y = mate.y - d.me.y;
+          closest = Math.min(closest, Math.hypot(x, y));
+          if (input.dx * x + input.dy * y < 0) away++;
+        }
+      }
+      const deaths = d.deaths;
+      d.step(1 / 30, input);
+      steps++;
+      const at = (steps / 30).toFixed(1);
+      if (d.deaths > deaths) events.push(`${at}s death in ${d.place} stage ${d.fin?.stage ?? '-'}`);
+      for (const e of d.evs) {
+        if (e.k === 'fin') events.push(`${at}s stage ${e.stage}`);
+        if (e.k === 'fuse') { fused = true; events.push(`${at}s fuse`); }
+      }
+      d.evs = [];
+    }
+    const approach = closest === Infinity ? 'no approach' :
+      `closest before courting=${Math.round(closest)}, steering away=${(away / 30).toFixed(1)}s`;
+    const report = `${start} ${d.lost ? 'lost' : d.done ? 'won' : 'timeout'} at step ${steps}, ${d.route.join(' > ')}, ${approach}, ${events.join(', ')}`;
+    reports.push(report);
+    t.diagnostic(report);
+    if (d.lost) continue;
+    assert.ok(d.done && fused, report);
+    assert.equal(d.route.at(-1), 'gather', report);
+    assert.ok(d.route.length >= 4, 'three forks on the way: ' + report);
+    won++;
+  }
+  assert.ok(won >= 3, `${won} of 4 won
+${reports.join('\n')}`);
 });
 
 test('a warm seep draws you in', () => {
