@@ -14,11 +14,15 @@ export function newCode(): string { let s = ''; for (let i = 0; i < 6; i++) s +=
 /** What a typed seed becomes: capitals and digits, at most 8; empty is no seed. */
 export function clean(code: string | null | undefined): string { return (code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); }
 
+/** Deterministic generator from a seed code or number (FNV-1a + mulberry32). */
+export function rng(seed: number | string): () => number {
+  const s = String(seed); let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  let a = h >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
 /** Seed the run: the typed code, or a new random one. Returns the code in use. */
 export function seedRun(code?: string | null): string {
-  const c = clean(code) || newCode(); let h = 2166136261; for (const ch of c) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  let a = h >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  cur = c; return c;
+  const c = clean(code) || newCode(); Math.random = rng(c); cur = c; return c;
 }
 /** Back to the native random (the title's demo sea, leaving a run). */
 export function unseed() { Math.random = NATIVE; cur = null; }

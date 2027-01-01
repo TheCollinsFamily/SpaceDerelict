@@ -158,7 +158,7 @@ const into = async (only: 0 | 1 | null) => { au.start(); au.sfx.ui(); deepOnly =
      zaps you to the past"): the campaign opens in the Cambrian and goes to the past at 50 DNA; "First life" still goes straight there. */
   /* Collins: "not replay that part of future campaigns, its more for first time players to be like mores coming". */
   if (only === null && !meta.tasted) { begin(); campTrip = true; return; } begin(); if (only !== 1) { toDeep('start'); return; }
-  deep = null; deepCard = false; dview ??= new DeepView(scene.cv, scene.cv.getContext('2d')!); au.setDanger(0); deep = new Deep(1); deep.only = 1; cellSetup(deep); campCell(deep); if (!campNow) { const m = cm(); m.begun = Math.max(m.begun ?? 0, m.runs) + 1; keepMeta(); } /* round 167: a run begun is counted */ show('deep'); last = performance.now(); /* round 144: the start screen chose the cell, the water and the aim (the old picker, cellOpen, opened a second time after it) */ dview!.intro = 4; dview!.tell('A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.', 6); { const aim = deep.aim; if (aim) setTimeout(() => dview?.tell(`${ROADS[aim].name}: ${AIMS[aim].need}`, 6), 6500); } };
+  deep = null; deepCard = false; dview ??= new DeepView(scene.cv, scene.cv.getContext('2d')!); au.setDanger(0); seedRun(cellSeed); deep = new Deep(1); deep.only = 1; cellSetup(deep); campCell(deep); if (!campNow) { const m = cm(); m.begun = Math.max(m.begun ?? 0, m.runs) + 1; keepMeta(); } /* round 167: a run begun is counted */ show('deep'); last = performance.now(); /* round 144: the start screen chose the cell, the water and the aim (the old picker, cellOpen, opened a second time after it) */ dview!.intro = 4; dview!.tell('A true cell: a nucleus, its ribosomes, and little else. Everything more, it must swallow, or build.', 6); { const aim = deep.aim; if (aim) setTimeout(() => dview?.tell(`${ROADS[aim].name}: ${AIMS[aim].need}`, 6), 6500); } };
 /** Dec 23 2026 (Collins: "each time they get one, the game teaches what it is and does in a nature-documentary style"): the narrator's
  *  line for each organelle the cell gets for the first time, said over its wildlife-film moment (DeepView 'org'): what it is, then what it
  *  does for you. (The first mitochondrion and chloroplast are swallowed, and have their own moment, 'sym'.) */
@@ -1932,7 +1932,7 @@ function familyHtml(L: Lineage, l: Relict) {
 }
 /** What the start screen chose, put on the new cell: the seed, the cell, the water, the aim, the difficulty, and what microfossils bought. */
 function cellSetup(d: Deep) {
-  seedRun(cellSeed); const m = cm(), P = cellPurse(m); m.last = csSel; m.level = csWater; m.aim = csAim; keepMeta();
+  const m = cm(), P = cellPurse(m); m.last = csSel; m.level = csWater; m.aim = csAim; keepMeta();
   d.lifeK = owns(P, 'life') ? 1 : 0; startRun(d, csSel, csWater, csAim); d.hurtK = csRung().k; d.diffName = csRung().name;
   d.branches = true; d.placesOpen = openPlaces(P, PLACE_START); d.ways = WAYS + (owns(P, 'look') ? 1 : 0); /* round 151 */ d.shut = shutPool(P, MICRO_BOONS) as Set<DeepPart>; d.cards = owns(P, 'more:div') ? 4 : 3;
   /* round 152: the run's whole route, laid out now */ d.map = cellMap(d);
