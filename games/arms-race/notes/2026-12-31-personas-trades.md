@@ -36,3 +36,7 @@ finale targets. Filed each with the crew. No changes to those tests or
 simulation rules. The muted walk captured 138 frames with no page errors,
 60 fps, five deaths in Endless and a counted win without a death. Both
 lines reached generation 23.
+
+**Fixed Jan 1 2027.** The round 12 stalk capture still read "Need 10 more DNA" with 98 DNA in hand. A DNA
+shortfall now goes as soon as the funds or the body change, and on Undo ([after](f12/stalk-fixed.jpg)).
+node tools/pairs.cjs --limbs checks it.

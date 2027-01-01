@@ -73,7 +73,7 @@ export class Editor {
     addEventListener('wheel', (e) => { if (!this.open || (e.target !== cv && !this.drag)) return; const d = -Math.sign(e.deltaY); if (this.drag) { this.resize(this.drag.p, d, -1); return; } if (this.hover >= 0) { this.resize(this.g.parts[this.hover], d, this.hover); return; } const i = this.station(); if (i >= 0) this.fatten(i, this.g.girth[i] + d * 0.06); }, { passive: true });
     ($('ed-hue') as HTMLInputElement).oninput = (e) => { this.g.hue = +(e.target as HTMLInputElement).value; this.paints(this.g.skin ?? this.g.plan); this.recolor(); };
     ($('ed-len') as HTMLInputElement).oninput = (e) => this.stretch(+(e.target as HTMLInputElement).value / 100);
-    $('ed-undo').onclick = () => { this.g = cloneGenome(this.from); this.pick(-1); this.sliders(); this.shapes(); this.skins(); this.recolor(); this.refresh(); sfx.ui(); };
+    $('ed-undo').onclick = () => { this.hush(); this.g = cloneGenome(this.from); this.pick(-1); this.sliders(); this.shapes(); this.skins(); this.recolor(); this.refresh(); sfx.ui(); };
     $('ed-go').onclick = () => { if (this.problem()) return; this.close(); this.done(this.g); };
     const t = (id: string, go: (p: Placed, i: number) => void) => { $(id).onclick = () => { const p = this.g.parts[this.sel]; if (p) go(p, this.sel); }; };
     /* Round 129 (R126b, at a tablet's 1007 x 602 the body's length and segments ran off the panel): a tab can also be closed, by clicking it again (null: neither is open) */
@@ -97,7 +97,7 @@ export class Editor {
         const b = document.createElement('button'), c = document.createElement('canvas'), later = !!o && o.tier > T && o !== now, dear = !!o && o !== now && o.cost - (now?.cost ?? 0) > this.left(); c.width = 108; c.height = 92; drawBody(c.getContext('2d')!, { ...straight({ ...ink, ...(o ? { [l]: o.key } : {}) } as Genome, 54, o?.layer === 'shell' ? 58 : o?.key === 'spike' ? 60 : o?.key === 'lobe' || o?.key === 'leg' ? 38 : 46, o?.key === 'cone' || o?.key === 'branch' ? 66 : 88, 1), amp: 0.01 }, T);
         b.append(c); b.className = (o === now ? 'on' : '') + (later ? ' later' : dear ? ' dear' : ''); b.title = o?.name ?? none; b.setAttribute('aria-label', o ? `${o.name}. ${o.does} ${o.cost} DNA` : none);
         b.onpointerenter = () => { this.info = null; const to = o ? BODY_PLANS.filter((p) => p.need[l]?.includes(o.key)) : []; $('ed-info').innerHTML = o ? `<h4>${o.name} <b>${o.cost} DNA</b></h4>${later ? `<p class="form">Opens in sea ${o.tier + 1}.</p>` : ''}<p>${o.does}</p>${to.length ? `<p class="goes">Part of: ${to.map((p) => p.name.toLowerCase()).join(', ')}.</p>` : ''}<p class="sci">${o.science}</p>` : `<h4>${none}</h4><p>Costs nothing. What was paid for the other comes back.</p>`; };
-        b.onclick = () => { if (later) { this.say(`${o!.name} opens in sea ${o!.tier + 1}.`); return; } const more = (o?.cost ?? 0) - (now?.cost ?? 0); if (o !== now && more > this.left()) { this.say(`${o!.name} costs ${o!.cost} DNA. You have ${Math.floor(this.left() + (now?.cost ?? 0))} for it.`); return; } if (o) this.g[l] = o.key; else delete this.g[l]; sfx.snap(); this.refresh(); }; row.append(b);
+        b.onclick = () => { if (later) { this.say(`${o!.name} opens in sea ${o!.tier + 1}.`); return; } const more = (o?.cost ?? 0) - (now?.cost ?? 0); if (o !== now && more > this.left()) { this.short(`${o!.name} costs ${o!.cost} DNA. You have ${Math.floor(this.left() + (now?.cost ?? 0))} for it.`); return; } if (o) this.g[l] = o.key; else delete this.g[l]; sfx.snap(); this.refresh(); }; row.append(b);
       }
     }
     const is = planOf(this.g), el = $('ed-plan'); el.className = is ? 'is' : ''; el.hidden = false; if (is) { el.innerHTML = `Body plan: <b>${is.name}</b>, as ${BEAST[is.beast].name} had it. ${is.does}`; return; }
@@ -191,7 +191,7 @@ export class Editor {
         const next = tradeTip(this.g, this.sel, k, f, size);
         if (!next) return;
         const missing = Math.ceil(genomeCost(next.g) - genomeCost(this.g) - this.left());
-        if (missing > 0) { this.say('Need ' + missing + ' more DNA.'); return; }
+        if (missing > 0) { this.short('Need ' + missing + ' more DNA.'); return; }
         this.rivalOff(k);
         this.g = next.g;
         this.pick(next.index);
@@ -235,7 +235,7 @@ export class Editor {
   /** One size up or down. i is its place in the body, or -1 while it is in the hand. */
   resize(p: Placed, d: number, i: number) {
     const size = clamp(p.size + d, 1, 4); if (size === p.size) return; const more = costOf(p.k, size) - (i < 0 ? 0 : costOf(p.k, p.size));
-    if (d > 0 && more > this.left()) { this.say(`${SIZES[size]} ${PART[p.k].name.toLowerCase()}: you need ${more} DNA and have ${Math.floor(this.left())}.`); return; }
+    if (d > 0 && more > this.left()) { this.short(`${SIZES[size]} ${PART[p.k].name.toLowerCase()}: you need ${more} DNA and have ${Math.floor(this.left())}.`); return; }
     if (i >= 0) {
       // Its neighbours may shuffle along to make room.
       const t = cloneGenome(this.g); t.parts[i].size = size; if (!fits(t, this.s.tier)) { this.say(`No free socket left ${p.side ? 'on that side' : 'next to it'}. Make something else smaller, or press "+ 2 sockets" at the top to add a body segment.`); return; } settle(t, this.s.tier); this.g = t;
@@ -252,12 +252,12 @@ export class Editor {
   limbAt() { const R = this.geo().U * 0.075; let best: Placed | null = null, bd = R; for (const p of this.g.parts) if (p.k === 'limb') { const t = this.tip(p), d = Math.hypot(t.x - this.mx, t.y - this.my); if (d < bd) { bd = d; best = p; } } return best; }
   off(i: number) { this.g.parts.splice(i, 1); this.pick(-1); this.hover = -1; sfx.snap(); this.refresh(); }
   copy(p: Placed) {
-    const c = costOf(p.k, p.size); if (c > this.left()) { this.say(`Another costs ${c} DNA. You have ${Math.floor(this.left())}.`); return; } const side = p.side || (PART[p.k].belly ? 1 : -1), T = this.s.tier;
+    const c = costOf(p.k, p.size); if (c > this.left()) { this.short(`Another costs ${c} DNA. You have ${Math.floor(this.left())}.`); return; } const side = p.side || (PART[p.k].belly ? 1 : -1), T = this.s.tier;
     if (!addPart(this.g, T, p.k, p.size, p.s, side) && !addPart(this.g, T, p.k, p.size, p.s, (PART[p.k].belly ? 1 : -side) as 1 | -1)) { this.say('No room for another that size.'); return; } Object.assign(this.g.parts[this.g.parts.length - 1], { rot: p.rot, f: p.f }); sfx.snap(); this.refresh();
   }
   /** One body segment more or less: a little length, and a socket on the back and on the belly. */
   segment(d: number) {
-    const n = this.g.segs ?? 0, T = this.s.tier, cost = segCost(n + 1) - segCost(n); if (d > 0 && n >= segCap(T)) { this.say(`${segCap(T)} is as many as a body can have in this sea. Every new sea allows one more.`); return; } if (d < 0 && !n) return; if (d > 0 && cost > this.left()) { this.say(`Another segment costs ${cost} DNA. You have ${Math.floor(this.left())}.`); return; }
+    const n = this.g.segs ?? 0, T = this.s.tier, cost = segCost(n + 1) - segCost(n); if (d > 0 && n >= segCap(T)) { this.say(`${segCap(T)} is as many as a body can have in this sea. Every new sea allows one more.`); return; } if (d < 0 && !n) return; if (d > 0 && cost > this.left()) { this.short(`Another segment costs ${cost} DNA. You have ${Math.floor(this.left())}.`); return; }
     const t = cloneGenome(this.g); t.segs = n + d; t.len = clamp(t.len + 0.06 * d, 0.7, 1.5 + 0.06 * t.segs); if (!fits(t, T)) { this.say('Its sockets are in use. Take something off first.'); return; } settle(t, T); this.g = t; sfx.snap(); this.sliders(); this.refresh();
   }
   fatten(i: number, v: number) { this.g.girth[i] = clamp(v, 0.55, 1.75); this.refresh(); }
@@ -289,7 +289,7 @@ export class Editor {
           }
         };
         b.onpointerenter = () => { if (!this.drag) this.show(p.key, 0, this.last[p.key]); };
-        b.onpointerdown = (e) => { e.preventDefault(); this.at(e); if (!have) return; if (p.cost > this.left()) { this.say(`That costs ${p.cost} DNA. You have ${Math.floor(this.left())}.`); return; } const selected = this.sel; this.pick(-1); this.drag = { selected, p: { k: p.key, s: 0.5, side: -1, rot: 0, size: 1, f: this.last[p.key] ?? 0 }, isNew: true, x: this.mx, y: this.my, moved: false }; this.show(p.key, 1, this.last[p.key]); sfx.ui(); };
+        b.onpointerdown = (e) => { e.preventDefault(); this.at(e); if (!have) return; if (p.cost > this.left()) { this.short(`That costs ${p.cost} DNA. You have ${Math.floor(this.left())}.`); return; } const selected = this.sel; this.pick(-1); this.drag = { selected, p: { k: p.key, s: 0.5, side: -1, rot: 0, size: 1, f: this.last[p.key] ?? 0 }, isNew: true, x: this.mx, y: this.my, moved: false }; this.show(p.key, 1, this.last[p.key]); sfx.ui(); };
       }
     }
   }
@@ -331,8 +331,14 @@ export class Editor {
   }
   /** Takes off what k rules out, and says so. */
   rivalOff(k: PartKey) { const r = rivalsOn(this.g, k); if (!r.length) return; this.g = clearFor(this.g, k); this.say(`${r.map((x) => PART[x.k].name).join(' and ')} came off. ${r[0].why}`); }
-  say(t: string) { $('ed-warn').textContent = t; this.flash = 3.5; /* round 47: read aloud */ readAloud(t); }
+  say(t: string) { this.owed = ''; $('ed-warn').textContent = t; this.flash = 3.5; /* round 47: read aloud */ readAloud(t); }
+  /** The funds and body a DNA shortfall was quoted for. Once either changes the quote is wrong, so refresh() takes it down. */
+  owed = '';
+  quote() { return this.left() + '|' + JSON.stringify([this.g.segs ?? 0, this.g.parts, LAYERS.map(([l]) => this.g[l] ?? null)]); }
+  short(t: string) { this.say(t); this.owed = this.quote(); }
+  hush() { this.owed = ''; this.flash = 0; $('ed-warn').textContent = ''; }
   refresh() {
+    if (this.owed && this.owed !== this.quote()) this.hush();
     this.tips();
     const lit = this.g.parts.map((p) => p.k).sort().join(); if (lit !== this.lit) { const had = kitsOf(this.lit.split(',').filter(Boolean).map((k) => ({ k: k as PartKey, s: 0, side: 0, size: 1, rot: 0 }))), now = kitsOf(this.g.parts); if (this.lit && [...now].some((k) => !had.has(k))) sfx.part(); this.lit = lit; this.kits(); }
     const T = this.s.tier, a = this.s.stat(this.s.me.g), b = this.s.stat(this.g), L = this.left(), r = room(this.g, T); $('ed-dna').textContent = String(Math.floor(L)); $('ed-cap').textContent = `${r.used} of ${r.all} sockets used` /* round 143: what adds more is the button under it */; /* Dec 26 2026 (Collins: "how do we expand the body or get more of those, it's not obvious") */ $('ed-cap').classList.toggle('weak', r.used >= r.all); { const n = this.g.segs ?? 0, c = segCost(n + 1) - segCost(n), full = n >= segCap(T), gb = $('ed-grow') as HTMLButtonElement; gb.hidden = full; gb.textContent = `+ 2 sockets \u00b7 ${c} DNA`; gb.title = `Add a body segment for ${c} DNA: one more ring of the body, with a socket on its back and one on its belly`; gb.disabled = c > L; gb.classList.toggle('call', r.used >= r.all && c <= L); } { /* Round 137 (real time, seas 6 and 7: the line reached the late seas on 2,540 DNA with a growth spurt at 1,050; the spurt was offered only as a key in play, and this screen, where DNA is spent, never named it): what the body cannot use buys a growth spurt here */ const sp = this.s.spurtCost(), e = $('ed-spurt') as HTMLButtonElement; e.hidden = L < sp; if (!e.hidden) { e.innerHTML = `<b>Growth spurt, ${sp.toLocaleString('en-US')} DNA</b><small>${Math.round(this.s.growth / this.s.need * 100)}% of the way to the next sea, then ${Math.round(Math.min(1, this.s.growth / this.s.need + 0.3) * 100)}%</small>`; e.onclick = () => { if (this.s.spurt()) { sfx.snap(); this.refresh(); } }; } } { const c = this.s.clutch(b); $('ed-brood').innerHTML = this.s.m('cannibal') ? `<b>${Math.max(2, c.n)} rivals</b> hatch with you. Eat them first.` : c.n ? `<b>${c.n} young</b> hatch with you: +${c.n * 5}% DNA, and a body to go on in if you die.${c.why.length ? ` <i>3 ${c.why.map(([w, n]) => (n > 0 ? '+ ' : '− ') + Math.abs(n) + ' ' + w).join(' ')}</i>` : ''}` : 'No young hatch with you.'; }
@@ -391,7 +397,7 @@ export class Editor {
   }
   drop() {
     const d = this.drag!; this.drag = null; const p = d.p, T = this.s.tier;
-    if (d.isNew && costOf(p.k, p.size) > this.left()) { this.say(`That costs ${costOf(p.k, p.size)} DNA. You have ${Math.floor(this.left())}.`); this.refresh(); return; }
+    if (d.isNew && costOf(p.k, p.size) > this.left()) { this.short(`That costs ${costOf(p.k, p.size)} DNA. You have ${Math.floor(this.left())}.`); this.refresh(); return; }
     if (d.from && (!d.moved || !this.limbAt())) { if (!d.moved || !holds(p.k)) { d.from.hold = { k: p.k, size: p.size, f: p.f }; this.refresh(); return; } }
     /* Dec 25 2026: dropped on the tip of a jointed limb, a mouth, weapon or sense small or medium is held there (and what it held before goes) */ const lb = d.moved && p.k !== 'limb' ? this.limbAt() : null; if (lb) { if (!holds(p.k)) this.say('A limb holds a mouth, a weapon or a sense.'); else if (p.size > 2) this.say('A limb holds only a small or medium part. Make it smaller first.'); else { lb.hold = { k: p.k, size: p.size, f: p.f }; sfx.snap(); this.refresh(); return; } if (d.from) { d.from.hold = { k: p.k, size: p.size, f: p.f }; this.refresh(); return; } }
     if (!d.moved) {

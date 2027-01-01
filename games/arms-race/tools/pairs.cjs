@@ -79,11 +79,28 @@ const { chromium } = require('playwright'), { pathToFileURL } = require('url'), 
       check.match(await p.locator('.fit-note').innerText(), /Need/);
       await tip('dart').click({force:true});
       check.deepEqual(await body(),swap);
+      const warn = () => p.locator('#ed-warn').textContent();
+      // A refusal stays up while it is true, and goes the moment the funds or the body change.
+      check.match(await warn(), /Need \d+ more DNA/);
+      await p.evaluate(()=>armsrace.editor.refresh());
+      check.match(await warn(), /Need \d+ more DNA/);
       await p.evaluate(funds=>{ armsrace.sim.dna+=funds; armsrace.editor.refresh(); },funds);
+      check.equal(await warn(),'');
+      await p.evaluate(funds=>{ armsrace.sim.dna-=funds; armsrace.editor.refresh(); },funds);
+      await tip('dart').click({force:true});
+      check.match(await warn(), /Need \d+ more DNA/);
+      await p.click('#tb-off');
+      check.equal(await warn(),'');
+      await p.evaluate(({g,funds})=>{ const e=armsrace.editor; e.g=g; armsrace.sim.dna+=funds; e.pick(e.g.parts.findIndex(q=>q.k==='limb')); e.refresh(); },{g:swap,funds});
+      check.deepEqual(await body(),swap);
       await tip('dart').click();
       check.deepEqual(await body(),trial);
       await p.click('#ed-undo');
       check.ok(!(await body()).parts.some(q=>q.k==='limb'));
+      // Undo takes a refusal down too, even when nothing had been changed yet.
+      await p.evaluate(()=>armsrace.editor.short('Need 10 more DNA.'));
+      await p.click('#ed-undo');
+      check.equal(await warn(),'');
       await arm.click();
       await p.locator('#tb-forms button').filter({hasText:'Eye stalk'}).click();
       await p.screenshot({path:'notes/f13/selected.jpg',quality:92});
