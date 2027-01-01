@@ -59,7 +59,11 @@ test('A tip trade credits the full old part and keeps the chosen arm and its nei
   assert.deepEqual(trade.g.parts[0], g.parts[0]);
   assert.deepEqual(trade.g.parts[1], { ...g.parts[1], hold: { k: 'dart', size: 1, f: 2 } });
   assert.equal(genomeCost(trade.g) - genomeCost(g), costOf('dart', 1) - costOf('eye', 2));
-  assert.equal(tradeTip(g, 1, 'eye'), null);
+  assert.equal(tradeTip(g, 1, 'eye', 0, 2), null);
+  const small = tradeTip(g, 1, 'eye')!;
+  assert.deepEqual(small.g.parts[1].hold, { k: 'eye', size: 1, f: 1 });
+  assert.deepEqual(tradeTip(small.g, 1, 'eye', 0, 2)!.g, g);
+  for (const size of [0, 1.5, 3]) assert.equal(tradeTip(g, 1, 'dart', 0, size), null);
   assert.equal(tradeTip(g, 1, 'gill'), null);
   assert.equal(tradeTip(g, -1, 'dart'), null);
 });

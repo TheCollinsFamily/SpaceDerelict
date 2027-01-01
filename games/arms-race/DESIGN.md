@@ -789,3 +789,19 @@ the whole price of the eye before it would let the player drag.
   balance or saves. Existing art. RFab narration used 208 spoken characters,
   668 tokens for wording and 602 for transcription across two passes.
   [Play notes](notes/2026-12-31-personas-trades.md).
+
+## Crew round 13, January 1 2027, size the part on the limb
+
+Round 12 sold only small tips. A medium weapon needed room on the trunk
+to grow before it could move to a limb. A full trunk could rule it out.
+
+- **Compare two sizes.** Select the arm. Each available mouth, weapon
+  and sense shows its small and medium prices after credit for the old
+  part. Wheel along the row. Hover to see the actual size on the moving
+  animal and the DNA left after the exchange.
+- **Buy back room in the budget.** The first offer on an occupied arm
+  changes its tip's size, keeping the form and aim. Shrinking a medium
+  harpoon pays back 23 DNA. Growing it again costs exactly that.
+- Existing cost, strength, artwork and inheritance rules. No new assets
+  or balance changes. [Comparison](notes/f13/index.html) and
+  [play notes](notes/2027-01-01-personas-sizes.md).

@@ -40,13 +40,15 @@ export function fitPart(body: Genome, tier: number, k: PartKey, size = 1, f = 0,
 }
 
 /** The dedicated tip picker is the only click that can trade in an occupied tip. */
-export function tradeTip(body: Genome, index: number, k: PartKey, f = 0) {
+export function tradeTip(body: Genome, index: number, k: PartKey, f = 0, size = 1) {
   const arm = body.parts[index];
-  if (arm?.k !== 'limb' || arm.loan || !holds(k) || arm.hold?.k === k) return null;
+  if (arm?.k !== 'limb' || arm.loan || !holds(k) || (size !== 1 && size !== 2)) return null;
+  const mounted = arm.hold?.k === k ? arm.hold : null;
+  if (mounted?.size === size) return null;
   const rank = body.parts.slice(0, index).filter(p => p.k === 'limb').length;
   const g = clearFor(body, k);
   const next = g.parts.filter(p => p.k === 'limb')[rank];
   if (!next) return null;
-  next.hold = { k, size: 1, f };
+  next.hold = mounted ? { ...mounted, size } : { k, size, f };
   return { g, index: g.parts.indexOf(next) };
 }

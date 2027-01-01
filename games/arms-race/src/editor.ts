@@ -139,56 +139,64 @@ export class Editor {
   /** The cards show parts in the body's own colors. */
   recolor() { clearTimeout(this.paint); this.paint = window.setTimeout(() => { if (this.open) { this.cards(); this.refresh(); this.tool(); } }, 120); }
   paint = 0; laid = '';
-  /** The three forms of the part that is selected, as pictures. */
+  /** Both sizes are direct purchases. Keep the mounted form on a resize. */
   tips() {
     const box = $('tb-tips'), arm = this.g.parts[this.sel];
+    box.onwheel = e => {
+      if (e.ctrlKey || e.deltaX || !e.deltaY || box.scrollWidth <= box.clientWidth) return;
+      e.preventDefault();
+      box.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    };
     box.replaceChildren();
     box.hidden = true;
     if (arm?.k !== 'limb' || arm.loan) return;
     const old = arm.hold;
     box.innerHTML = '<strong>' + (old ? 'Swap tip<br>' + nameOf(old) : 'Fit tip<br>DNA') + '</strong>';
-    for (const k of this.s.parts) {
-      const f = this.last[k] ?? 0;
-      const fit = tradeTip(this.g, this.sel, k, f);
+    const keys = new Set(old ? [old.k, ...this.s.parts] : this.s.parts);
+    for (const k of keys) for (const size of [1, 2]) {
+      const resize = old?.k === k;
+      const f = (resize ? old.f : this.last[k]) ?? 0;
+      const fit = tradeTip(this.g, this.sel, k, f, size);
       if (!fit) continue;
       box.hidden = false;
       const b = document.createElement('button'), c = document.createElement('canvas');
       const delta = genomeCost(fit.g) - genomeCost(this.g);
       const price = delta > 0 ? '−' + delta : delta < 0 ? '+' + -delta : 'Free';
       b.dataset.tip = k;
+      b.dataset.size = String(size);
       b.setAttribute('aria-disabled', String(delta > this.left()));
       b.classList.toggle('refund', delta < 0);
-      b.setAttribute('aria-label', nameOf({ k, f }) + ', ' + price + ' DNA');
+      b.setAttribute('aria-label', SIZES[size] + ' ' + nameOf({ k, f }) + ', ' + price + ' DNA');
       c.width = c.height = 96;
       const x = c.getContext('2d')!;
       x.translate(48, 48);
-      icon(x, k, 80, 0, f, dyeOf(this.g));
+      icon(x, k, size === 1 ? 64 : 88, 0, f, dyeOf(this.g));
       b.append(c);
-      b.insertAdjacentHTML('beforeend', '<small>' + price + '</small>');
+      b.insertAdjacentHTML('beforeend', '<small>' + (size === 1 ? 'S ' : 'M ') + price + '</small>');
       b.onpointerenter = () => {
         if (this.drag) return;
-        this.show(k, 0, f);
+        this.show(k, size, f);
         const left = Math.floor(this.left() - delta);
-        const note = $('ed-info').querySelector('.fit-note');
-        if (note) {
-          note.className = 'fit-note ' + (left < 0 ? 'weak' : 'good');
-          note.textContent = (old ? 'Replace ' + nameOf(old) : 'Fit on ' + nameOf(arm)) +
-            ' · ' + (left < 0 ? 'Need ' + -left + ' more DNA' : left + ' DNA left');
-        }
+        const note = document.createElement('p');
+        note.className = 'fit-note ' + (left < 0 ? 'weak' : 'good');
+        note.textContent = (resize ? (size === 2 ? 'Enlarge' : 'Shrink') : old ? 'Replace ' + nameOf(old) : 'Fit on ' + nameOf(arm)) +
+          ' · ' + (left < 0 ? 'Need ' + -left + ' more DNA' : left + ' DNA left');
+        $('ed-info').firstElementChild?.after(note);
         this.preview = left < 0 ? null : fit.g;
         this.previewTip = fit.index;
       };
       b.onpointerleave = () => this.show(arm.k, arm.size, arm.f);
       b.onclick = () => {
         if (this.drag) return;
-        const next = tradeTip(this.g, this.sel, k, f);
+        const next = tradeTip(this.g, this.sel, k, f, size);
         if (!next) return;
         const missing = Math.ceil(genomeCost(next.g) - genomeCost(this.g) - this.left());
         if (missing > 0) { this.say('Need ' + missing + ' more DNA.'); return; }
         this.rivalOff(k);
         this.g = next.g;
         this.pick(next.index);
-        this.show(k, 1, f);
+        box.scrollLeft = 0; // The mounted part's other size comes first.
+        this.show(k, size, f);
         this.refresh();
         sfx.snap();
       };
@@ -415,7 +423,7 @@ export class Editor {
     const k = this.morph / 2.4, body = this.morph > 0 ? clamp(1.35 - k * 1.7, 0, 1) : 1; if (this.morph > 0) { c.globalAlpha = clamp((k - 0.3) / 0.45, 0, 1); drawBeast(c, PLAN[this.g.plan].beast, cx, cy, U, this.time); c.globalAlpha = body; }
     const q = this.drag?.moved ? this.aim() : null, view = this.drag && q && typeof q === 'object' ? clearFor(this.g, this.drag.p.k) : cloneGenome(this.g); this.warnRival(q); let held = !!this.drag?.moved, lit = this.hover;
     if (this.drag && q && typeof q === 'object') { view.parts.push({ ...this.drag.p, ...q }); lit = view.parts.length - 1; held = false; } else if (this.drag && !this.drag.moved && !this.drag.isNew) { view.parts.push(this.drag.p); lit = view.parts.length - 1; } else if (this.sel >= 0) lit = this.sel;
-    const trial = !this.drag && !this.clean && !this.infoSize && this.info ? this.preview : null;
+    const trial = !this.drag && !this.clean && this.info ? this.preview : null;
     if (trial) lit = this.previewTip >= 0 ? this.previewTip : trial.parts.length - 1;
     const pose = straight(trial ?? view, cx, cy, U, this.time * 2.2); pose.amp = 0.004; drawBody(c, pose, T, lit);
     c.globalAlpha = body; this.dots(c, trial ?? view, q);
