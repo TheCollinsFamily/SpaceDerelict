@@ -6,3 +6,17 @@ dist-test/
 tools/art/raw/film/
 tools/art/raw/voice/
 release/
+
+# Local crew run markers, diagnostics and uncurated browser captures.
+/*.done
+/*.log
+/f[0-9]*-*.jpg
+/pairview.jpg
+/recheck.jpg
+/notes/f[0-9]*-walk/
+/notes/f7-deck/
+/notes/pairs-walk/
+/notes/walk-fix*/
+/notes/f8/postrebase-check.jpg
+/notes/f11/desktop.jpeg
+/notes/f11/proof.jpeg

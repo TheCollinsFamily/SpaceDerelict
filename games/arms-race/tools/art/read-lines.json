@@ -149,6 +149,11 @@
   "from": "pattern",
   "spoken": "It does damage again and again, every few seconds."
  },
+ "* dna left": {
+  "say": "* DNA left",
+  "from": "pattern",
+  "spoken": ""
+ },
  "* dna, and something of it is yours": {
   "say": "* DNA, and something of it is yours.",
   "from": "pattern",
@@ -3704,6 +3709,24 @@
   "from": "src",
   "spoken": "Fit it on your cell when you next divide."
  },
+ "fit on *": {
+  "say": "Fit on *",
+  "from": "pattern",
+  "spoken": "Fit this part on the limb.",
+  "fixed": true
+ },
+ "fit on": {
+  "say": "Fit on",
+  "from": "src",
+  "spoken": "Fit this part on the limb.",
+  "fixed": true
+ },
+ "fit tip": {
+  "say": "Fit tip",
+  "from": "src",
+  "spoken": "Choose a part for the tip of this limb.",
+  "fixed": true
+ },
  "five cells held on, and became one body": {
   "say": "Five cells held on, and became one body.",
   "from": "src",
@@ -5645,9 +5668,10 @@
   "spoken": "More chaperones"
  },
  "more dna": {
-  "say": "more DNA.",
+  "say": "more DNA",
   "from": "src",
-  "spoken": "more DNA."
+  "spoken": "more DNA.",
+  "fixed": true
  },
  "more food from fat": {
   "say": "More food from fat",
@@ -5805,7 +5829,7 @@
   "spoken": ""
  },
  "need * more dna": {
-  "say": "Need * more DNA.",
+  "say": "Need * more DNA",
   "from": "pattern",
   "spoken": "You need more DNA."
  },
@@ -7793,6 +7817,12 @@
   "say": "swan cells",
   "from": "src",
   "spoken": "swan cells"
+ },
+ "swap tip": {
+  "say": "Swap tip",
+  "from": "src",
+  "spoken": "Replace the part at the tip of this limb.",
+  "fixed": true
  },
  "swarms of tiny animals, and few hunters": {
   "say": "Swarms of tiny animals, and few hunters.",

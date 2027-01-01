@@ -12,12 +12,13 @@ const G = path.join(__dirname, '..'), kind = process.argv[2] || 'web', OUT = pat
     const srv = spawn('npm start -- --quiet', { cwd: G, shell: true, windowsHide: true });
     await new Promise((ok, no) => { srv.stdout.on('data', (d) => { if (/127\.0\.0\.1|localhost/.test(String(d))) ok(); }); srv.stderr.on('data', (d) => console.log(String(d))); setTimeout(() => no(new Error('npm start never said where it is serving')), 15000); });
     const b = await chromium.launch({ headless: true, executablePath: process.env.WALK_BROWSER || 'C:/Users/Merry/AppData/Local/ms-playwright/chromium-1243/chrome-win64/chrome.exe', args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist'] });
-    p = await b.newPage({ viewport: { width: 1600, height: 900 } }); await p.goto('http://127.0.0.1:5201/?mute&noblur');
+    p = await b.newPage({ viewport: { width: 1600, height: 900 } }); await p.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', {value:{speak(){}, cancel(){}, getVoices(){return []}}}));
+    await p.goto('http://127.0.0.1:5201/?mute&noblur');
     close = async () => { await b.close(); spawnSync('taskkill', ['/PID', String(srv.pid), '/T', '/F'], { windowsHide: true }); };
   } else {
     const data = fs.mkdtempSync(path.join(os.tmpdir(), 'arms-race-'));
     const app = await _electron.launch({ args: [G], cwd: G, executablePath: path.join(G, 'node_modules/electron/dist/electron.exe'), env: { ...process.env, ARMS_RACE_USER_DATA: data, ARMS_RACE_HIDDEN: '1' } });
-    p = await app.firstWindow(); close = () => app.close();
+    p = await app.firstWindow(); await p.evaluate(() => Object.defineProperty(window, "speechSynthesis", {value:{speak(){}, cancel(){}, getVoices(){return []}}})); close = () => app.close();
   }
   p.on('pageerror', (e) => bad.push(e.message));
   await p.waitForSelector('body.ready', { timeout: 20000 });

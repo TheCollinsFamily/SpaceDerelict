@@ -1,4 +1,4 @@
-import { fitPart } from './tryPart';
+import { fitPart, tradeTip } from './tryPart';
 import { SEA_SYNERGIES } from './families';
 /**
  * The editor, between generations. The body is an oval with sockets along its back and belly and one at each end. Drag a part to a socket, wheel
@@ -140,7 +140,63 @@ export class Editor {
   recolor() { clearTimeout(this.paint); this.paint = window.setTimeout(() => { if (this.open) { this.cards(); this.refresh(); this.tool(); } }, 120); }
   paint = 0; laid = '';
   /** The three forms of the part that is selected, as pictures. */
+  tips() {
+    const box = $('tb-tips'), arm = this.g.parts[this.sel];
+    box.replaceChildren();
+    box.hidden = true;
+    if (arm?.k !== 'limb' || arm.loan) return;
+    const old = arm.hold;
+    box.innerHTML = '<strong>' + (old ? 'Swap tip<br>' + nameOf(old) : 'Fit tip<br>DNA') + '</strong>';
+    for (const k of this.s.parts) {
+      const f = this.last[k] ?? 0;
+      const fit = tradeTip(this.g, this.sel, k, f);
+      if (!fit) continue;
+      box.hidden = false;
+      const b = document.createElement('button'), c = document.createElement('canvas');
+      const delta = genomeCost(fit.g) - genomeCost(this.g);
+      const price = delta > 0 ? '−' + delta : delta < 0 ? '+' + -delta : 'Free';
+      b.dataset.tip = k;
+      b.setAttribute('aria-disabled', String(delta > this.left()));
+      b.classList.toggle('refund', delta < 0);
+      b.setAttribute('aria-label', nameOf({ k, f }) + ', ' + price + ' DNA');
+      c.width = c.height = 96;
+      const x = c.getContext('2d')!;
+      x.translate(48, 48);
+      icon(x, k, 80, 0, f, dyeOf(this.g));
+      b.append(c);
+      b.insertAdjacentHTML('beforeend', '<small>' + price + '</small>');
+      b.onpointerenter = () => {
+        if (this.drag) return;
+        this.show(k, 0, f);
+        const left = Math.floor(this.left() - delta);
+        const note = $('ed-info').querySelector('.fit-note');
+        if (note) {
+          note.className = 'fit-note ' + (left < 0 ? 'weak' : 'good');
+          note.textContent = (old ? 'Replace ' + nameOf(old) : 'Fit on ' + nameOf(arm)) +
+            ' · ' + (left < 0 ? 'Need ' + -left + ' more DNA' : left + ' DNA left');
+        }
+        this.preview = left < 0 ? null : fit.g;
+        this.previewTip = fit.index;
+      };
+      b.onpointerleave = () => this.show(arm.k, arm.size, arm.f);
+      b.onclick = () => {
+        if (this.drag) return;
+        const next = tradeTip(this.g, this.sel, k, f);
+        if (!next) return;
+        const missing = Math.ceil(genomeCost(next.g) - genomeCost(this.g) - this.left());
+        if (missing > 0) { this.say('Need ' + missing + ' more DNA.'); return; }
+        this.rivalOff(k);
+        this.g = next.g;
+        this.pick(next.index);
+        this.show(k, 1, f);
+        this.refresh();
+        sfx.snap();
+      };
+      box.append(b);
+    }
+  }
   tool() {
+    this.tips();
     const p = this.g.parts[this.sel], box = $('tb-forms'); box.innerHTML = ''; if (!p) return; const use = $('tb-use'), up = p.size < 4 ? costOf(p.k, p.size + 1) - costOf(p.k, p.size) : 0; $('tb-more').textContent = up ? `+ ${up} DNA` : '+'; ($('tb-more') as HTMLButtonElement).disabled = !up; ($('tb-less') as HTMLButtonElement).disabled = p.size < 2; use.hidden = !ACTIVE.includes(p.k); if (!use.hidden) use.innerHTML = `Fires: <b>${slotName(binds(this.g)[p.k] ?? 'auto')}</b>`; const F = FORMS[p.k]; box.hidden = !F; if (!F) return; box.style.gridTemplateColumns = `repeat(${F.length + 1}, 1fr)`;
     formsOf(p.k).forEach((n) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 104; const x = c.getContext('2d')!; x.translate(52, 52); icon(x, p.k, 88, 0, n, dyeOf(this.g)); b.append(c); b.insertAdjacentHTML('beforeend', `<span>${nameOf({ k: p.k, f: n })}</span>`); b.className = (p.f ?? 0) === n ? 'on' : ''; b.onpointerenter = () => this.show(p.k, p.size, n); b.onpointerleave = () => this.show(p.k, p.size, p.f); b.onclick = () => { p.f = n; this.last[p.k] = n; sfx.snap(); this.show(p.k, p.size, n); this.tool(); this.refresh(); }; box.append(b); });
   }
@@ -164,7 +220,7 @@ export class Editor {
   sliders() { ($('ed-len') as HTMLInputElement).max = String(150 + 6 * (this.g.segs ?? 0)); ($('ed-hue') as HTMLInputElement).value = String(this.g.hue); ($('ed-len') as HTMLInputElement).value = String(Math.round(this.g.len * 100)); }
   left() { return this.s.dna - genomeCost(this.g) + genomeCost(this.from); }
   /** Round 129: the body is not the one it came in with (a part on or off, a size, a form, a segment). */
-  changed() { const k = (g: Genome) => g.parts.map((p) => p.k + p.size + (p.f ?? 0)).sort().join() + '|' + (g.segs ?? 0); return k(this.g) !== k(this.from); }
+  changed() { const k = (g: Genome) => g.parts.map((p) => p.k + p.size + (p.f ?? 0) + JSON.stringify(p.hold ?? null)).sort().join() + '|' + (g.segs ?? 0); return k(this.g) !== k(this.from); }
   problem() { return live(this.g).some((p) => PART[p.k].group === 'Mouths') ? '' : 'It has no mouth. It would starve.'; }
 
   // ── Changing things ────────────────────────────────────────────────────────
@@ -269,6 +325,7 @@ export class Editor {
   rivalOff(k: PartKey) { const r = rivalsOn(this.g, k); if (!r.length) return; this.g = clearFor(this.g, k); this.say(`${r.map((x) => PART[x.k].name).join(' and ')} came off. ${r[0].why}`); }
   say(t: string) { $('ed-warn').textContent = t; this.flash = 3.5; /* round 47: read aloud */ readAloud(t); }
   refresh() {
+    this.tips();
     const lit = this.g.parts.map((p) => p.k).sort().join(); if (lit !== this.lit) { const had = kitsOf(this.lit.split(',').filter(Boolean).map((k) => ({ k: k as PartKey, s: 0, side: 0, size: 1, rot: 0 }))), now = kitsOf(this.g.parts); if (this.lit && [...now].some((k) => !had.has(k))) sfx.part(); this.lit = lit; this.kits(); }
     const T = this.s.tier, a = this.s.stat(this.s.me.g), b = this.s.stat(this.g), L = this.left(), r = room(this.g, T); $('ed-dna').textContent = String(Math.floor(L)); $('ed-cap').textContent = `${r.used} of ${r.all} sockets used` /* round 143: what adds more is the button under it */; /* Dec 26 2026 (Collins: "how do we expand the body or get more of those, it's not obvious") */ $('ed-cap').classList.toggle('weak', r.used >= r.all); { const n = this.g.segs ?? 0, c = segCost(n + 1) - segCost(n), full = n >= segCap(T), gb = $('ed-grow') as HTMLButtonElement; gb.hidden = full; gb.textContent = `+ 2 sockets \u00b7 ${c} DNA`; gb.title = `Add a body segment for ${c} DNA: one more ring of the body, with a socket on its back and one on its belly`; gb.disabled = c > L; gb.classList.toggle('call', r.used >= r.all && c <= L); } { /* Round 137 (real time, seas 6 and 7: the line reached the late seas on 2,540 DNA with a growth spurt at 1,050; the spurt was offered only as a key in play, and this screen, where DNA is spent, never named it): what the body cannot use buys a growth spurt here */ const sp = this.s.spurtCost(), e = $('ed-spurt') as HTMLButtonElement; e.hidden = L < sp; if (!e.hidden) { e.innerHTML = `<b>Growth spurt, ${sp.toLocaleString('en-US')} DNA</b><small>${Math.round(this.s.growth / this.s.need * 100)}% of the way to the next sea, then ${Math.round(Math.min(1, this.s.growth / this.s.need + 0.3) * 100)}%</small>`; e.onclick = () => { if (this.s.spurt()) { sfx.snap(); this.refresh(); } }; } } { const c = this.s.clutch(b); $('ed-brood').innerHTML = this.s.m('cannibal') ? `<b>${Math.max(2, c.n)} rivals</b> hatch with you. Eat them first.` : c.n ? `<b>${c.n} young</b> hatch with you: +${c.n * 5}% DNA, and a body to go on in if you die.${c.why.length ? ` <i>3 ${c.why.map(([w, n]) => (n > 0 ? '+ ' : '− ') + Math.abs(n) + ' ' + w).join(' ')}</i>` : ''}` : 'No young hatch with you.'; }
     const rows: [string, number, number, number][] = [['Speed', a.speed, b.speed, 330], ['Floor speed', a.speed + a.floor, b.speed + b.floor, 400], ['Turning', a.turn, b.turn, 5], ['Health', a.hp, b.hp, 24], ['Sight', a.sight, b.sight, 900], ['Bite', biteRate(this.s.me.g, T, a), biteRate(this.g, T, b), 16], ['Weapons', armRate(this.s.me.g, a), armRate(this.g, b), 10], ['Spines', a.spines, b.spines, 12], ['Armor', a.plates, b.plates, 9], ['Dodging', a.slip + a.flinch, b.slip + b.flinch, 0.8], ['Breath', a.breathBack, b.breathBack, 0.45], ['Food value', a.food, b.food, 1.7]];

@@ -770,3 +770,22 @@ a long arm meant dragging it onto a small target behind the form picker.
 - The editor uses the existing limb forms, animations, sounds and DNA
   costs. No changes to combat, saves or balance. No art spend.
   [Play notes](notes/2026-12-28-personas-limbs.md).
+
+## Crew round 12, December 31 2026, trade the limb's tip
+
+After fitting a harpoon, a player who wanted better sight had to drag
+an eye onto the moving end of the arm. The parts panel also demanded
+the whole price of the eye before it would let the player drag.
+
+- **Pick a job for this arm.** Select a jointed limb. The [bottom row](notes/f12/selected.jpg)
+  shows the mouths, senses and weapons the lineage knows. Each picture
+  uses the current colors and remembered form. Hover to see the part
+  on the living animal, ringed at the point where it will attach.
+- **Trade up or take DNA back.** The [harpoon pays for an eye](notes/f12/swap.jpg)
+  with ten DNA to spare. The row shows the net change and the card shows
+  the balance after the trade. Click to commit. The arm keeps its length,
+  angle and position. Ordinary body cards still leave an occupied tip alone.
+- Existing small parts, refunds and inherited bodies. No change to swimming,
+  balance or saves. Existing art. RFab narration used 208 spoken characters,
+  668 tokens for wording and 602 for transcription across two passes.
+  [Play notes](notes/2026-12-31-personas-trades.md).

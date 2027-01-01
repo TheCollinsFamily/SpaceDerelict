@@ -2,7 +2,7 @@ import { costOf } from '../src/data';
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newGenome, fits, genomeCost } from '../src/sim';
-import { fitPart, tryPart } from '../src/tryPart';
+import { fitPart, tryPart, tradeTip } from '../src/tryPart';
 
 test('Trying a gland fills only the preview, stops at capacity and responds to a new segment', () => {
   let g = newGenome('arrow');
@@ -46,4 +46,20 @@ test('Selected limb carries the preview without replacing a tip or spending anot
   assert.equal(b.index, 1);
   assert.equal(b.g.parts[0].hold?.k, 'eye');
   assert.equal(fitPart(b.g, 4, 'eye'), null);
+});
+
+test('A tip trade credits the full old part and keeps the chosen arm and its neighbour intact', () => {
+  const g = newGenome('arrow');
+  g.first = false;
+  g.parts = [-1, 1].map(side => ({ k: 'limb', side: side as -1 | 1, s: .5, size: 1, rot: .3,
+    f: 1, hold: { k: 'eye', size: 2, f: 1 } }));
+  const before = JSON.stringify(g);
+  const trade = tradeTip(g, 1, 'dart', 2)!;
+  assert.equal(JSON.stringify(g), before);
+  assert.deepEqual(trade.g.parts[0], g.parts[0]);
+  assert.deepEqual(trade.g.parts[1], { ...g.parts[1], hold: { k: 'dart', size: 1, f: 2 } });
+  assert.equal(genomeCost(trade.g) - genomeCost(g), costOf('dart', 1) - costOf('eye', 2));
+  assert.equal(tradeTip(g, 1, 'eye'), null);
+  assert.equal(tradeTip(g, 1, 'gill'), null);
+  assert.equal(tradeTip(g, -1, 'dart'), null);
 });
