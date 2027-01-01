@@ -230,9 +230,10 @@ His alone: the Steam fee, anything published to Steam, and the name.
   Protohertzina). "Show each next to its original painting and round 63's band in the sea, blind, two readers; add a start to
   PAINTED_TRUNK in src/draw.ts only when it beats the band. The matte prompt says murky green-blue water: an orange or copper animal
   may need the colour words changed so it stays its own colour."
-- [ ] **R64b. terror.test.ts flakes** (round 64: "none in the garden, and at least one in every long stay" failed once, sea 3 met no giant
-  in 160 bot minutes; passed 6 of 6 again). "Find how often (50 runs) and whether a sea can really go 160 minutes with no giant; fix the
-  rule or the test, not by loosening it blind."
+- [x] **R64b. Terror timing** (Jan 1 2027). With rng(STAY0) through rng(STAY49) set before each original garden + sea 3 bot pair,
+  2 of 50 missed in 160 seconds. STAY22 and STAY35 ended with deadT = 9 and 11.67 s and 0.75 s left on the clock respectively.
+  The fixture starts at 40 s because it sets tier directly. Entering via Sim.go rolls 12 to 34 s. Test the empty sea through Sim.step,
+  then check death, apex deferral and the 260 s reset directly. No change to gameplay.
 - [ ] **R62b. The cell stage says what is on screen** (round 75, in part: round 77: a count line that has moved on is dropped, or leaves at once if it is up (DeepView.tell stale); round 76: one line at the bottom at a time (a new one waits for the caption to end and the narrator to stop; the tip goes at once under a caption), and "Click" on a computer for the dash prompt and the fitting screen; a banner that speaks of a counter says the counter's own words ("Purple bacteria eaten: 1 of 3", not "2 to go") and lights it while it is up (the purple count, the food bar, the colony dots); Still open: banners naming a Didinium or Coleps not yet in view, the genes panel's dots not counting down, the division screen's "building stuff" with no dot filling) (round 62's critic): first life's counter "2 of 3" against the banner "2 to go"; banners
   naming a Didinium or Coleps that is not in view; the gene list's dots not counting down after a part is taken; the division screen's
   "building stuff" beside DNA with no dot filling, and "Tap" on a PC. "Take the cell walk's screenshots and fix each line or meter that
