@@ -3,7 +3,7 @@ import { CARD, UP_COST } from './partcards';
 import { KIDS, CELL as KIDS_CELL, SEA as KIDS_SEA } from './kids';
 import { readAloud, cardWords, readLog } from './read'; import { keep as keepTake, playReel, reel, reelClear, playing as reelPlaying, TOLD, reelOld, putTake, readsAsHunt, huntWhy, readsAsBite, facesYou, smallKiller, CUT, REPLAY, TW as SHOT_W, TH as SHOT_H } from './reel'; /* round 174 */ /* the cell stage on the children's tablets (?kids): first, so it runs before the start-up below (src/kids.ts) */
 import { startLine } from './march'; import { lurkBox } from './lurk';
-import { ANSWER, AnswerKey, COUNTER, BEAST, BEASTS, Beast, BEST, Deed, DeedKey, DEEDS, costOf, Diet, DIETS, FIGHTS, KIN, KITS as BODY_KITS, LAST, NEED, PART, PARTS, PartKey, PLAN, RATIO, SHORE, SITES, START, STARTS, STYLE, Tier, TIERS, UNLOCK } from './data';
+import { ANSWER, AnswerKey, ASKS, COUNTER, BEAST, BEASTS, Beast, BEST, Deed, DeedKey, DEEDS, costOf, Diet, DIETS, FIGHTS, KIN, KITS as BODY_KITS, LAST, NEED, PART, PARTS, PartKey, PLAN, RATIO, SHORE, SITES, START, STARTS, STYLE, Tier, TIERS, UNLOCK } from './data';
 import { addPart, began, Bot, clamp, cloneGenome, Difficulty, Ev, Genome, live, newGenome, oval, rivalsOn, room, Save, segCap, segCost, shellBox, Sim } from './sim';
 import { Batch, BATCHES, ICE_BOONS, inBatch, shutParts } from './run';
 import { armOf, BONDS, Slot } from './arms';
@@ -1130,7 +1130,6 @@ let warmed = -1; const warm = () => { if (warmed === sim.tier || sim.growth < si
  *  is full, one more segment. The HUD says it under the count, with what is still to go, so the number always says what it is for. */
 /** Round 82 (R78c): the parts that answer what the sea does back, as each answer's own "beat" line names them (data.ts ANSWERS). Immunity is
  *  answered by any mouth, so it names none. */
-const ASKS: Partial<Record<AnswerKey, PartKey[]>> = { shell: ['mandible', 'gnath', 'cone'], thorn: ['probo'], swift: ['pigment', 'venom', 'shock'], /* round 12: since round 10 armour does not hold against crushing jaws (run or hide), and better aim is beaten by turning late (a quicker turn) */ crack: ['siphon', 'pigment'], aim: ['flaps', 'paddle', 'cilia', 'ribbon'], toxin: ['gut'] };
 /** What this sea asks of your body now, strongest answer first: the cheapest part that answers it, worn or not, found or not. */
 /** Jan 2 2027 (the stand-in, round 12: "the build panel doesn't answer back"): above "build next", the sea's newest unanswered answer in one line, with its own icon, the one
  *  it has at the top left, where the same row is marked; a row you already answer with what you wear shows a tick there instead. */

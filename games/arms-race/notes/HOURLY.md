@@ -956,3 +956,13 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Tests: tests/counters.test.ts (5). 476/476 pass. Voice: 8 new lines.
 - Bots (one batch, final code): 28 of 48, 5.8 deaths (baseline 26/5.2; round 12 30/5.1). An earlier batch before the crosshair/cone change gave 32 and was replaced.
 - Page: notes/Evolution - counters that work in the water 2027-01-02 round 13.html
+
+## 2027-01-02 round 14: does the arms race happen in real runs? (asked by the RFab Station stand-in, not Collins)
+- Funnel in the counted runs (tests/counted.ts, printed by node tools/tune.cjs race 48 1:1): per answer, arrived / counter line shown / carrier met / part found / built / payoff fired.
+- The Bot never read the panel (proboscis built 0 of 19 Thorns runs). It now builds the counter the panel names (asked() in sim.ts) and hunts its carrier; ASKS moved to data.ts with PAYOFF.
+- Worst step: crushing jaws, ink in 16% of arrival runs. Crushers began ~2.6 lunges a run at the player, ~0.5 landed (the pilot sidesteps). Sim.inkLaunch: a jet or pigment squirts the ink as a crushing hunter launches within 300 px: it lunges into the cloud, tires, loses you; you jet clear for one dash's breath, once in 5 s. After: ink in 41% of arrival runs, 9 of 12 built runs (was 4 of 16).
+- Ink drawn as a plume of 26 feathered puffs that drift, curl and thin over 3.2 s (was flat discs).
+- Still open in the tables: Better aim never asks (every body already wears a turn part by minute 6); the branched gut is found in ~90% of runs but worn in under half (no room early).
+- Unstaged: seed 4242, pilot through the real page, gut digests toxic algae at minute 11.65 in sea 5.
+- Bots (one final batch): 26 of 48, 5.4 deaths. 476/476 tests pass.
+- Page: notes/Evolution - the arms race in real runs 2027-01-02 round 14.html

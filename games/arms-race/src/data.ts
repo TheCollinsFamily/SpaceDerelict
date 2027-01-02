@@ -478,6 +478,10 @@ export const ANSWERS: Answer[] = [
   { key: 'toxin', name: 'Toxic algae', icon: 'gut', now: 'The algae is turning toxic', why: 'You grazed the harmless strains away.', beat: 'Leave the red clumps alone, or grow a branched gut and eat them anyway.', gone: 'Toxins cost energy. The green strains are coming back.' },
 ];
 /** Jan 2 2027 (round 12): the one line the DNA panel shows for the sea's answer, with the counter a player can build (main.ts ASKS) */
+/** The parts that beat each answer (round 12, moved here on round 14 so the bot runs count the same counters the DNA panel names). Immunity has none: it is a tactic. */
+export const ASKS: Partial<Record<AnswerKey, PartKey[]>> = { shell: ['mandible', 'gnath', 'cone'], thorn: ['probo'], swift: ['pigment', 'venom', 'shock'], /* round 12: since round 10 armour does not hold against crushing jaws (run or hide), and better aim is beaten by turning late (a quicker turn) */ crack: ['siphon', 'pigment'], aim: ['flaps', 'paddle', 'cilia', 'ribbon'], toxin: ['gut'] };
+/** Round 14: the event that shows a counter paying off in the water, for each answer. */
+export const PAYOFF: Partial<Record<AnswerKey, string>> = { shell: 'split', thorn: 'fold', swift: 'cramp', crack: 'ink', aim: 'overshoot', toxin: 'digest' };
 export const COUNTER: Record<AnswerKey, string> = { shell: 'the sea grew shells: a cracking mouth beats them', thorn: 'the sea grew thorns: a proboscis beats them', swift: 'your prey got faster: pigment, venom or a shock beats it', hardy: 'your prey shrugs off poison: sting, then bite at once', crack: 'hunters grew crushing jaws: a jet to run or pigment to hide', aim: 'hunters learned to aim: fins that turn quicker beat it', toxin: 'the algae turned toxic: a branched gut eats it anyway' };
 export const ANSWER = Object.fromEntries(ANSWERS.map((a) => [a.key, a])) as Record<AnswerKey, Answer>;
 /** Share of animals that carry an answer, by its level. */
