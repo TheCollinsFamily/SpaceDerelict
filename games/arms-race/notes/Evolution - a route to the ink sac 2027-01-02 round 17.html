@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: a route to the ink sac (round 17)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+td.n{text-align:right;white-space:nowrap}tr.hot td{background:#2b2616}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 24px}figure{margin:0}img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}.A{color:#f0a39f}.B{color:#9ff0bd}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion: a route to the ink sac</h1>
+<p class="sub">2 January 2027, round 17. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. The funnel numbers come from counted bot runs by the pilot that reads the DNA panel. A = the baseline 9fceb62d, B = this build.</p>
+
+<div class="box">
+<table>
+<tr><th>Asked</th><th>What was done</th><th>Verdict</th></tr>
+<tr><td>Only 20% of runs ever built the ink sac</td><td>The real cause was worse than "two carriers". <b>The ink sac only opened in the Ordovician, which is the last sea (478 Ma).</b> So for the whole run the counter to crushing jaws wasn't in the game. Even killing its carrier, Nectocaris (508 Ma), couldn't give it to you. It now opens with the arms race (521 Ma), alongside Nectocaris. The science note already said an ink sac this early is a guess, and it still does.</td><td><span class="v good">fixed at the root</span></td></tr>
+<tr><td>A route a player finds without help</td><td><b>The moult.</b> Once crushing jaws is in the sea and you have no ink sac, the moult's first card is the ink sac, marked <b>"◆ answers crushing jaws"</b>. Why the moult: every player meets it halfway through every sea, so the answer comes to the player and nobody has to hunt for a rare animal. The same mark shows on any moult card that counters an answer in the sea. One counter per answer is kept, and pigment stays off the list.</td><td><span class="v good">built</span></td></tr>
+<tr><td>Keep it a fight (the ink got stronger because it's reachable)</td><td>Crushing jaws at its second level and up: an inked hunter <b>waits out the cloud</b> (dazed 1 s, not 2.2) and comes again ("it waits out the cloud: swim clear"). The ink still beats every lunge, but the player has to swim clear while the cloud holds. The ink sac's <b>general</b> cloud (any dash calms every hunter nearby) had numbers set for a last-sea part. It now comes every 15 s (was 10) and calms for 1.8 s (was 2.6). The hunters are unchanged.</td><td><span class="v good">balanced</span></td></tr>
+<tr><td>Wins near 26</td><td><b>27 of 48, 6.1 deaths</b> on the final code. This round took five batches, and I'm saying so plainly. Before (no ink offer): 23. With the moult offer alone: 23, and the funnel hardly moved, which led me to the closed-age cause. With the early ink sac: 32. With "waits out the cloud": 36 (batches swing by about ±4). With the general cloud retuned: 27.</td><td><span class="v good">on target</span></td></tr>
+<tr><td>A test tool fix</td><td>The counted bot runs <b>never took a moult card</b>; the page's own bot always has. Before this round, the funnel never saw the moult route at all. They now take the first card, as the page's bot does. The "before" row below was measured with that fix, so both rows use the same pilot.</td><td><span class="v good">fixed</span></td></tr>
+</table>
+</div>
+
+<h2>1. The crushing jaws funnel, before and after</h2>
+<p class="note">48 counted runs each, Fair, the same panel-reading pilot (taking moult cards in both). Percentages are of the runs where crushing jaws arrived.</p>
+<table>
+<tr><th></th><th>Arrived</th><th>Median minute</th><th>Counter line shown</th><th>Carrier met</th><th>Ink sac found</th><th>Ink sac built</th><th>Payoff fired</th></tr>
+<tr><td class="A">before</td><td class="n">26 of 48</td><td class="n">8.6</td><td class="n">96%</td><td class="n">31%</td><td class="n">23%</td><td class="n">15%</td><td class="n">19%</td></tr>
+<tr class="hot"><td class="B">after</td><td class="n">24 of 48</td><td class="n">7.2</td><td class="n">63%</td><td class="n">71%</td><td class="n">67%</td><td class="n"><b>58%</b></td><td class="n"><b>46%</b></td></tr>
+</table>
+<p>The ink sac is now built in close to 6 runs in 10 where crushing jaws comes, up from 1.5 in 10. Its line shows less often (63%) because some lines now already wear an ink sac when crushing jaws arrives. That's the arms race working, not a dead end.</p>
+
+<h2>2. The same moult, both builds</h2>
+<p class="note">The same seed. A fresh Fair run begun in the 508 Ma sea, crushing jaws in the water, the moult opened at the same point in both.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r17-A-moult.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: a plate, a hinged shell and a lateral line. None of them answers crushing jaws; the ink sac can't be had until the last sea.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r17-moult-ink.jpg"><figcaption><span class="lab B">B. new build</span>: the ink sac is the first card, marked "◆ answers crushing jaws" in gold. Its cost line says "never with acid gland".</figcaption></figure>
+</div>
+
+<h2>3. Next round: how it feels, not what the bots measure</h2>
+<p>Seventeen rounds have been measured by bots and staged scenes. The next round stops tuning counters. It plays the <b>first 10 minutes as a new player</b>: what they read, what surprises them, where it drags.</p>
+
+<p>All 478 tests pass.</p>
+<p class="note">For an engineer or an AI: the ink sac's age is in C:\Users\Merry\dev\space-derelict\games\arms-race\src\ages.ts. The moult offer (shedFor), the cloud wait (inkLaunch) and the general cloud are in C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts. The card mark is in C:\Users\Merry\dev\space-derelict\games\arms-race\src\main.ts, and the moult-taking pilot is in C:\Users\Merry\dev\space-derelict\games\arms-race\tests\counted.ts. The log is C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>

@@ -984,3 +984,14 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Crack funnel: line shown 14% -> 90%; carrier met 35%, built 20%, paid 25% (the ink sac is on only Nectocaris and Lituites: next dead spot).
 - Bots: 37 of 48 with the learning alone (discarded), 18 of 24 check with the old counter list (showed the ease was general), final 29 of 48, 5.3 deaths. 478/478 tests.
 - Page: notes/Evolution - crushing jaws learn 2027-01-02 round 16.html
+
+## 2027-01-02 round 17: a route to the ink sac (asked by the RFab Station stand-in, not Collins)
+- Root cause: the ink sac opened only in age 3 (the last sea, 478 Ma), so the counter to crushing jaws was missing all run, even from its carrier Nectocaris (508 Ma). It opens in age 2 now (ages.ts), note still says a guess.
+- Route: once crushing jaws is in the sea and no ink sac is worn, the moult's first card is the ink sac; any moult card that counters a live answer is marked "◆ answers <answer>" (the moult's ★ already means "finishes a family").
+- Crushing jaws level 2+: an inked hunter waits out the cloud (tired 1 s, not 2.2): "it waits out the cloud: swim clear".
+- The ink sac's general cloud (set for a last-sea part): every 15 s (was 10), calm 1.8 s (was 2.6).
+- tests/counted.ts: counted bots now take the first moult card, as main.ts's bot does (they never took one).
+- Crack funnel (same pilot): built 15% -> 58%, paid 19% -> 46%.
+- Batches: before 23; moult offer alone 23; early ink 32; cloud wait 36; general cloud retuned 27 of 48, 6.1 deaths (final).
+- NEXT ROUND (the stand-in's direction): stop tuning counters; play the first 10 minutes as a new player: what they read, what surprises, where it drags.
+- Page: notes/Evolution - a route to the ink sac 2027-01-02 round 17.html

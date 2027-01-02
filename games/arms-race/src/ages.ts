@@ -74,7 +74,7 @@ export const PART_AGE: Record<PartKey, [Age, string]> = {
   paddle: [3, 'Sea scorpions swam with a back pair of legs flattened into paddles.'],
   shears: [3, 'Conodonts had the oldest known teeth; the toothed kinds spread in the Ordovician.'],
   leech: [3, 'Jawless fish fed with their mouths. Feeding by suction is a guess.'],
-  ink: [3, 'Squid-like hunters spread through the Ordovician. Fossil ink is only known from much later: a guess.'],
+  ink: [2, 'Nectocaris, 508 million years ago, has been read as an early squid relative; fossil ink is only known from much later, so an ink sac this early is a guess. (Round 17: it opened in the Ordovician, the last sea, so the counter to crushing jaws was missing for the whole run.)'],
   maw: [0, ''], greatarm: [0, ''], lenses: [0, ''], sieve: [0, ''], fluke: [0, ''],
 };
 /** Parts that first turn up in this age. */

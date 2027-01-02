@@ -14,6 +14,7 @@ export function trip(o: Order): Trip {
   const run = newRun(o.level, MUTS.map((m) => m.key), o.relict ?? null), s = new Sim(newGenome(o.plan), 'normal', 0, run), bot = Object.assign(new Bot(o.care), { wild: !!o.wild }), from: Record<string, number> = {}, by2: Record<string, number> = {}, tierMin: number[] = [], ups: Record<string, number> = {}, race = { crush: s.crushLand, crushT: 0, crushTry: 0, funnel: {} as Record<string, Funnel>, bites: 0, clinks: 0, behind: 0, shelledKills: 0, kills: 0, answerAt: [] as number[] }; let drafts = 0, last = 0, giants = 0, tick = 0; s.populateFood(true);
   while (s.time < (o.maxMin ?? 90) * 60 && !run.over) {
     if (run.draft) { drafts++; from[run.draft.from] = (from[run.draft.from] ?? 0) + 1; const want = o.only?.find((k) => run.draft!.picks.includes(k)); const was = run.draft.picks; s.take(want ?? bot.choose(s)); assert.ok(was.length <= 4); }
+    /* round 17: the moult, as the page's bot takes it (main.ts: the first card); before, counted runs never took one */ if (s.shed) s.takeShed(s.shed[0] ?? null);
     if (s.fork && !run.draft) s.go(s.fork[Math.floor(Math.random() * s.fork.length)]); s.onward();
     if (bot.wants(s) && !s.mate) s.call(); s.step(1 / 30, bot.input(s)); if (o.free) run.eggs = 3;
     if (tick % 30 === 0) race.crushT += s.npcs.filter((n) => n.crush && n.hp > 0).length; race.crushTry = s.crushTry;
