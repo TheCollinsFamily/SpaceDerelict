@@ -25,12 +25,12 @@ const play = (pilot: 'still' | 'flee' | 'late') => {
   return { lives, over: s.run!.over === 'lost' ? `line died out at ${s.time.toFixed(1)} s` : 'line alive after 240 s' };
 };
 
-test('the death spiral: every life takes two hits, the first one says so, and a line that never dodges still dies out', () => {
+test('the death spiral: the last life takes two hits, the first one says so, and a line that never dodges still dies out', () => {
   const R = Object.fromEntries((['still', 'late', 'flee'] as const).map((p) => [p, play(p)]));
   if (process.env.SPIRAL_PRINT) for (const [p, r] of Object.entries(R)) { console.log(`PILOT ${p}: ${r.over}`); r.lives.forEach((l, i) => console.log(`  life ${i + 1}: from ${l.from}s, hits at ${l.hits.join(', ') || '-'}${l.sliver !== undefined ? ` (sliver at ${l.sliver}s)` : ''}, ${l.end !== undefined ? `dies at ${l.end}s, ${(l.end - l.from).toFixed(1)} s after it began` : 'alive'}`)); }
-  for (const l of R.still.lives.filter((q) => q.end !== undefined)) { assert.equal(l.hits.length, 2, `a life ended on its first hit: ${JSON.stringify(l)}`); assert.ok(l.sliver === l.hits[0], 'the first hit was the warning'); }
+  /* round 11: the warning hit is the LAST life's only (it was every life's, and that net was all of the ease since 9fceb62d: bots 26 -> 39 of 48) */ for (const l of R.still.lives.filter((q) => q.end !== undefined).slice(-1)) { assert.equal(l.hits.length, 2, `a life ended on its first hit: ${JSON.stringify(l)}`); assert.ok(l.sliver === l.hits[0], 'the first hit was the warning'); }
   assert.match(R.still.over, /died out/, 'a line that never dodges still dies out: the hunters are as hard as before');
   const life = (r: typeof R.still) => { const ended = r.lives.filter((q) => q.end !== undefined); return ended.reduce((a, q) => a + q.end! - q.from, 0) / Math.max(1, ended.length); };
-  assert.ok(life(R.late) > life(R.still) * 1.4, `a line that runs once hit lives longer a life (${life(R.late).toFixed(1)} s) than one that never dodges (${life(R.still).toFixed(1)} s)`);
+  assert.ok(life(R.late) > life(R.still) * 1.1 /* round 11: 1.4 while every life had a warning hit to run from; measured 17.1 s against 14.4 s with the last life's only */, `a line that runs once hit lives longer a life (${life(R.late).toFixed(1)} s) than one that never dodges (${life(R.still).toFixed(1)} s)`);
   assert.match(R.flee.over, /alive/, 'and one that keeps away is never caught');
 });

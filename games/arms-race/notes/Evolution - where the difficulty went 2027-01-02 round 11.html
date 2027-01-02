@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: where the difficulty went (round 11)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}.bad{background:#4d1f1f;color:#f0a39f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.pair figure{margin:0}.pair img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}.A{color:#f0a39f}.B{color:#9ff0bd}
+tr.hot td{background:#2a2414}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion: where the difficulty went</h1>
+<p class="sub">2 January 2027, round 11. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. A = the baseline 9fceb62d, B = this build. The land stage and playing with sound on are still his to decide and were not touched.</p>
+
+<div class="box">
+<table>
+<tr><th>Asked</th><th>What was found and done</th><th>Verdict</th></tr>
+<tr><td>Find where the ease came from</td><td>I ran the 48 bots on the commits since 9fceb62d. <b>All of the ease came from one safety net</b>: "a hit that would kill you from over half health leaves you a sliver instead". Switched off, bots win 27, the baseline's level. Nothing else since 9fceb62d (shells, Immunity, thorns, the aiming hunters, the schools, the sting changes) moved the wins.</td><td><span class="v good">found</span></td></tr>
+<tr><td>Fix it, keep the good changes</td><td>The net now covers <b>the line's last life only</b>. That's the full-health, one-bite death that ends a whole run, which a real newcomer run hit. Every other life plays as on 9fceb62d. Shells, Immunity, thorns, aim and jaws are untouched.</td><td><span class="v good">done</span></td></tr>
+<tr><td>One batch on the final code, target 26</td><td>Bots win <b>30 of 48, 5.3 deaths</b>. The baseline wins 26 with 5.2 deaths, and batches swing by about 4, so this is at the baseline's difficulty within what 48 runs can tell.</td><td><span class="v good">back to the baseline</span></td></tr>
+<tr><td>"it aims ahead: turn late" hard to read</td><td>Every line of advice (the ones with a colon) is now light, bold text on its dark band, and stays at full strength until the last third of its life. It had been dim red, and half faded by the time it mattered.</td><td><span class="v good">done</span></td></tr>
+<tr><td>A like-for-like crush pair</td><td>The player is given 40 health and a shell that snaps shut, so it lives through the bite on both builds.</td><td><span class="v good">done, below</span></td></tr>
+</table>
+</div>
+
+<h2>1. Where the ease came from: 48 bot runs a commit, Fair</h2>
+<table>
+<tr><th>Build</th><th>Won of 48</th><th>Deaths a run</th></tr>
+<tr><td class="A">9fceb62d (baseline)</td><td>26</td><td>5.2</td></tr>
+<tr><td>a705bb8d: rooted spiny animals don't take your last health</td><td>27</td><td>5.9</td></tr>
+<tr class="hot"><td>3cef709d: <b>the warning hit</b>: a killing hit from over half health leaves a sliver, once a body</td><td><b>33</b></td><td>4.6</td></tr>
+<tr class="hot"><td>5a5c2998: the warning hit comes back every 90 s (plus the sting changes)</td><td><b>39</b></td><td>3.6</td></tr>
+<tr><td>Rounds 5 to 10 (warning on the last two lives always, schools, shells, Immunity, thorns, aim, jaws)</td><td>38 to 42</td><td>3.6 to 4.4</td></tr>
+<tr><td colspan="3" style="background:#18303a"><b>This round, on today's code</b></td></tr>
+<tr><td>Warning once a life (90 s clock removed)</td><td>34</td><td>5.0</td></tr>
+<tr><td>… and only from nearly full health (taken back out: no change)</td><td>38</td><td>4.7</td></tr>
+<tr><td>Warning on the last two lives only</td><td>34</td><td>5.3</td></tr>
+<tr><td>Warning off entirely (measured only, not kept)</td><td>27</td><td>5.2</td></tr>
+<tr><td class="B"><b>B. as shipped: warning on the last life only</b></td><td><b>30</b></td><td><b>5.3</b></td></tr>
+</table>
+<p>The net works like a spare life. A bot that is bitten survives on a sliver, eats back to full and carries on. Every version of it that covered more than the last life gave back most of the ease. The last life keeps it, because that death ends the whole run. On a real run a full-health animal on its last egg died to one Lyrarapax bite, and that is the moment a newcomer quits over.</p>
+
+<h2>2. Crushing jaws, like for like</h2>
+<p class="note">Same seed and the same moment, 0.11 s after a Lyrarapax carrying Crushing jaws lunges into a player who holds still. On both builds the player has 40 health and a shell that snaps shut. 1280×800.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r11-A-crush-110.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: "snapped shut". The shell takes the bite, and health stays 40 / 40.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r11-B-crush-110.jpg"><figcaption><span class="lab B">B. new build</span>: the same bite cracks through, with a white crack on the body. It takes 28.8, health drops to 11.2 / 40, and "crushing jaws: armour won't hold, run" shows.</figcaption></figure>
+</div>
+
+<h2>3. The aim line's words, readable</h2>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r10-B-aim-750.jpg"><figcaption><span class="lab A">Round 10</span>, 0.75 s into the crouch: "it aims ahead: turn late" in dim red, already half faded.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r11-B-aim-750.jpg"><figcaption><span class="lab B">B. this build</span>, the same moment: light, bold, at full strength on its band.</figcaption></figure>
+</div>
+
+<h2>Still open for Collins</h2>
+<ol><li>The land stage: not started.</li><li>Playing with sound on: not decided.</li></ol>
+<p class="note">For an engineer or an AI: the net is the warning-hit branch of Sim.hurt in C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts (run.eggs &lt;= 0); the tests that pin it are C:\Users\Merry\dev\space-derelict\games\arms-race\tests\lastlives.test.ts, spiral.test.ts and jellies.test.ts in the same folder; the log is C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>

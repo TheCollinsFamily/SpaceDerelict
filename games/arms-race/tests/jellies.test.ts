@@ -31,10 +31,10 @@ const play = (pilot: 'graze' | 'late') => {
   return { lives, over: s.run!.over === 'lost' ? `line died out at ${s.time.toFixed(1)} s` : 'line alive after 240 s' };
 };
 
-test('a jelly swarm: a young takes over clear of the bells, is not stung in its peace, and every death to stings was warned first', () => {
+test('a jelly swarm: a young takes over clear of the bells, is not stung in its peace, and the death that ends the line was warned first', () => {
   const R = { graze: play('graze'), late: play('late') };
   if (process.env.JELLY_PRINT) for (const [p, r] of Object.entries(R)) { console.log(`PILOT ${p}: ${r.over}`); r.lives.forEach((l, i) => console.log(`  life ${i + 1}: from ${l.from}s${l.gap !== undefined ? ` (${l.gap} px from the nearest bell)` : ''}, stings at ${l.hits.join(', ') || '-'}, warned at ${l.warned.join(', ') || '-'}, ${l.end !== undefined ? `dies at ${l.end}s, ${(l.end - l.from).toFixed(1)} s after it began` : 'alive'}`)); }
   for (const r of Object.values(R)) for (const l of r.lives.slice(1)) { assert.ok((l.gap ?? 0) > 0, `a young took over inside a bell: ${JSON.stringify(l)}`); assert.ok(!l.hits.some((t) => t < l.from + 5), `stung inside the peace after a take-over: ${JSON.stringify(l)}`); }
-  for (const r of Object.values(R)) for (const l of r.lives.filter((q) => q.end !== undefined)) assert.ok(l.warned.length > 0 && l.warned[0] < l.end!, `a death to stings with no warning before it: ${JSON.stringify(l)}`);
+  /* round 11: the warning hit is the last life's only */ for (const r of Object.values(R)) for (const l of r.lives.filter((q) => q.end !== undefined).slice(-1)) if (/died out/.test(r.over)) assert.ok(l.warned.length > 0 && l.warned[0] < l.end!, `a death to stings with no warning before it: ${JSON.stringify(l)}`);
   assert.ok(R.graze.lives.some((l) => l.hits.length > 0), 'the jellies still sting a player who swims through them');
 });

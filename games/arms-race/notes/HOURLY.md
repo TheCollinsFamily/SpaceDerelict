@@ -934,3 +934,10 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Crushing jaws carriers skip blocking (only flinch saves), crack drawn on you (Scene.crunch), line "crushing jaws: armour won't hold, run" + hint bar. crushcase: standing 2 bites through every seed (9fceb62d 1, 1-2 blocked); running 0 both. Non-carriers keep round 9's small homing and 0.8 soft.
 - Bots 48 Fair: 38, 39, 42 across three versions (final 42, 3.8 deaths). Same day: round 9's own code 38 (4.0), 9fceb62d 26 (5.2). Round 9's 31 was a lucky batch; batches move 3-4 wins. Level with round 9, not pulled back.
 - Tests: two new in tests/shells.test.ts; 4 narrator lines made; 470/470. Page: notes/Evolution - hunters that learn to hunt you 2027-01-02 round 10.html.
+
+## 2027-01-02 round 11: where the difficulty went
+- Asked by the RFab Station stand-in (not Collins's words): bisect the ease since 9fceb62d and fix it at the source, keeping shells/Immunity/thorns/aim; final batch toward 26; readable "it aims ahead" label; like-for-like crush pair.
+- Bisect, 48 Fair bots a commit: 9fceb62d 26 (5.2); a705bb8d 27; 3cef709d 33 (the warning hit, once a body); 5a5c2998 39 (warning every 90 s); rounds 5-10 38-42. On today's code: once a life 34; +only from 3/4 health 38 (reverted); last two lives 34; net off 27 (measured only).
+- Shipped: the warning hit is the LAST life's only (run.eggs <= 0; WARN_BACK = Infinity). Bots 30 of 48, 5.3 deaths. Tests lastlives/spiral/jellies now pin the last life (spiral's run-after-a-hit margin 1.4 -> 1.1, measured 17.1 vs 14.4 s); crush test player has 40 health. 470/470.
+- Advice words (with ': ') draw light #fff3e0, full strength until their last 30%.
+- Crush pair: 40 health + valve on both: A "snapped shut" 40/40; B crack, -28.8. Page: notes/Evolution - where the difficulty went 2027-01-02 round 11.html.

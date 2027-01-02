@@ -85,7 +85,7 @@ test('better aim: a straight dash away is run down; a late turn to the side gets
  *  snapping shut), and shows a crack on you; only your flinch can still save you, and running away is untouched. */
 test('crushing jaws bite through armour: standing on your defences does not hold', () => {
   seedRun('CR1'); const s = new Sim(oval(newGenome('arrow'), 2), 'normal', 0, newRun(1, opened([]))); s.run!.draft = null; s.run!.owed = []; s.toSea(1); s.run!.draft = null; s.npcs = []; s.answers.crack = 1;
-  const me = s.me; me.st.valve = 1; me.st.flinch = 0;
+  const me = s.me; me.st.valve = 1; me.st.flinch = 0; me.st.hp = me.hp = 40 /* round 11: enough to live through a lunge, now that no warning hit saves a life with eggs to spare */;
   const n = s.spawn('lyrarapax', me.x + 260, me.y); n.len = me.len * 1.3; n.crush = true; n.a = Math.PI; n.state = 'hunt'; n.t = 5; s.lay(n);
   let hits = 0, crunches = 0, blocks = 0; const full = me.st.hp;
   for (let i = 0; i < 60 * 12; i++) {

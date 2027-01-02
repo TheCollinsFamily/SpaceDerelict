@@ -15,8 +15,8 @@ const lunge = (eggs: number, warnedAgo: number) => {
   return { hp: s.me.hp, warned: s.evs.some((e: any) => e.k === 'sliver'), dead: !s.me.alive };
 };
 
-test('a full-health bite on the last two lives is always warned; with eggs to spare the 90 s clock still holds', () => {
-  for (const eggs of [0, 1]) { const r = lunge(eggs, 86); assert.ok(!r.dead && r.hp === SLIVER && r.warned, `eggs ${eggs}, warned 86 s ago: ${JSON.stringify(r)}`); }
-  const spare = lunge(3, 86); assert.ok(spare.dead, `eggs 3, warned 86 s ago: the clock holds and the lunge kills (${JSON.stringify(spare)})`);
-  const later = lunge(3, 95); assert.ok(!later.dead && later.warned, 'eggs 3, the clock run out: warned');
+test('a full-health bite on the last life is always warned; on any other life it kills (round 11: the net was all of the ease since 9fceb62d)', () => {
+  for (const eggs of [0]) { const r = lunge(eggs, 86); assert.ok(!r.dead && r.hp === SLIVER && r.warned, `eggs ${eggs}, warned 86 s ago: ${JSON.stringify(r)}`); }
+  for (const eggs of [1, 3]) { const spare = lunge(eggs, 86); assert.ok(spare.dead, `eggs ${eggs}: no net, the lunge kills (${JSON.stringify(spare)})`); }
+
 });
