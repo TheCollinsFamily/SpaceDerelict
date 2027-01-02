@@ -31,9 +31,10 @@ function keep(s: Sim, L: Lurker[], floor: number) {
 
 export function lurkTick(s: Sim, L: Lurker[], dt: number, floor: number) {
   keep(s, L, floor); const me = s.me; if (!me.alive || s.deadT > 0) return; const h = me.spine[0];
+  /* Jan 1 2027 (a newcomer run in real time: three lives in 22 s in the Substrate War, two to an Ottoia, because round 137's clearing after a take-over calmed sim.npcs and never the floor): while the sea keeps its hunters off a young that took over, the floor starts no attack either */ const calm = s.time < s.clearTo;
   for (const o of L) { o.t += dt;
     if (o.k === 'snap') { const R = o.len * SNAP.reach, top = { x: o.x, y: o.y - o.len }, d = hypot(h.x - top.x, h.y - top.y);
-      if (o.st === 'idle' && d < R && s.time > 3) { o.st = 'rear'; o.t = 0; o.ax = h.x; o.ay = h.y; /* it aims where you are as it warns: the rear-back and the strike are your time to leave that spot */ s.evs.push({ k: 'lurk', what: 'snap', on: 'warn', x: top.x, y: top.y }); }
+      if (o.st === 'idle' && d < R && s.time > 3 && !calm) { o.st = 'rear'; o.t = 0; o.ax = h.x; o.ay = h.y; /* it aims where you are as it warns: the rear-back and the strike are your time to leave that spot */ s.evs.push({ k: 'lurk', what: 'snap', on: 'warn', x: top.x, y: top.y }); }
       else if (o.st === 'rear' && o.t >= SNAP.rear) { o.st = 'strike'; o.t = 0; }
       else if (o.st === 'strike' && o.t >= SNAP.strike) { const hit = hypot(h.x - o.ax, h.y - o.ay) < me.len * SNAP.hit && hypot(o.ax - top.x, o.ay - top.y) < R * 1.1;
         if (hit) { o.st = 'hold'; o.t = 0; s.hurt(me, SNAP.dmg, 'Snapstalk', o.ax, o.ay, true); s.evs.push({ k: 'lurk', what: 'snap', on: 'hit', x: o.ax, y: o.ay }); }
@@ -43,7 +44,7 @@ export function lurkTick(s: Sim, L: Lurker[], dt: number, floor: number) {
       else if (o.st === 'cool' && o.t >= SNAP.cool) { o.st = 'idle'; o.t = 0; }
       continue; }
     /* the worm */ const near = abs(h.x - o.x) < WORM.near * 2.5 && h.y > o.y - WORM.depth - 200;
-    if (o.st === 'hidden') { if (near && s.time > 3) { const dx = h.x - o.x; o.x += Math.sign(dx) * min(abs(dx), WORM.speed * dt); if (random() < dt * 6) o.trail.push({ x: o.x, t: 0 });
+    if (o.st === 'hidden') { if (near && s.time > 3 && !calm) { const dx = h.x - o.x; o.x += Math.sign(dx) * min(abs(dx), WORM.speed * dt); if (random() < dt * 6) o.trail.push({ x: o.x, t: 0 });
         if (abs(dx) < 30 && h.y > o.y - WORM.depth) { o.st = 'rise'; o.t = 0; s.evs.push({ k: 'lurk', what: 'worm', on: 'warn', x: o.x, y: o.y }); } } }
     else if (o.st === 'rise' && o.t >= WORM.rise) { o.st = 'up'; o.t = 0; const top = o.y - o.len * WORM.reach;
       const hit = abs(h.x - o.x) < o.len * WORM.w + me.len * 0.2 && h.y > top - me.len * 0.2; if (hit) { s.hurt(me, WORM.dmg, 'Ottoia', o.x, h.y, true); me.vy += 220; s.evs.push({ k: 'lurk', what: 'worm', on: 'hit', x: o.x, y: h.y }); o.told = true; }

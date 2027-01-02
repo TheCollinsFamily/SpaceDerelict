@@ -38,7 +38,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       return out;
     }, only); learn(s.hint || ""); if (s.mode === "play" && only) s.only = only;
     const t = +T().toFixed(1);
-    if (s.mode !== lastMode) { if (lastMode) log({ t, change: lastMode + ' -> ' + s.mode, held: +(t - modeSince).toFixed(1) }); lastMode = s.mode; modeSince = t; readUntil = Date.now() + ({ draft: 5000, fork: 5000, age: 7000, card: 3000, ask: 2500, edit: 3000, start: 4000, title: 1500, grave: 6000, deep: 5000 }[s.mode] ?? 0); }
+    if (s.mode !== lastMode) { if (lastMode) log({ t, change: lastMode + ' -> ' + s.mode, held: +(t - modeSince).toFixed(1) }); lastMode = s.mode; modeSince = t; readUntil = Date.now() + ({ draft: 5000, fork: 5000, age: 7000, card: 3000, ask: 2500, edit: 3000, start: 4000, title: 1500, grave: 6000, deep: 5000, shed: 6000, event: 5000 }[s.mode] ?? 0); }
     if (Date.now() - shotAt >= 5000) { shotAt = Date.now(); await p.screenshot({ path: path.join(OUT, String(n++).padStart(3, '0') + '.jpg'), type: 'jpeg', quality: 70 }); }
     if (Math.floor(t) !== Math.floor(lines.at(-1)?.t ?? -1)) log({ t, ...s, to: undefined });
     const reading = Date.now() < readUntil;
@@ -54,6 +54,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       else if (s.mode === 'card') await p.keyboard.press('Space');
       else if (s.mode === 'ask') await p.click('#a-go', { timeout: 3000 });
       else if (s.mode === 'pause') await p.keyboard.press('Escape');
+      /* Jan 1 2027: the moult (round 149) and the sea's arrival event held this pilot for the rest of every run, so no newcomer run saw past minute 1.5. A stranger takes the first part that fits, else grows nothing. */
+      else if (s.mode === 'shed') {
+        let grown = false;
+        for (const c of await p.locator('#sh-picks button:enabled').all()) { await c.click({ timeout: 3000 }); await sleep(300); if (!(await p.isDisabled('#sh-go'))) { await p.click('#sh-go', { timeout: 3000 }); grown = true; break; } }
+        if (!grown && (await p.evaluate(() => armsrace.mode === 'shed'))) await p.click('#sh-skip', { timeout: 3000 });
+        log({ t, shed: grown ? 'grew' : 'nothing' });
+      }
+      else if (s.mode === 'event') await p.locator('#ev-box .rpk').first().click({ timeout: 3000 });
+      else if (s.mode === 'bridge') await p.click('#b-go', { timeout: 3000 });
+      else if (s.mode === 'camp') await p.click('#camp-go', { timeout: 3000 });
+      else if (s.mode === 'cellstart') await p.click('#cs-go', { timeout: 3000 });
+      else if (!['play', 'edit', 'grave', 'end'].includes(s.mode) && t - modeSince > 15) log({ t, stuck: s.mode }); /* a screen this pilot does not know yet: say so, never wait in silence */
       else if (s.mode === 'deep') { const bt = p.locator('#deep-ui button:visible').first(); if (await bt.count()) await bt.click({ timeout: 3000 }); else await p.mouse.move(W / 2 + 200 * Math.cos(t), H / 2 + 200 * Math.sin(t)); }
       else if (s.mode === 'edit') {
         const k = await p.evaluate(() => { const s = armsrace.sim; return ['eye', 'spine', 'plate', 'hairs', 'slime', 'gill', 'flaps', 'tail', 'feeler'].find((k) => s.parts.has(k) && document.querySelector(`.card[data-k=${k}]`)); });

@@ -1078,3 +1078,10 @@ body:not(.cine) #hud > #h-gene { transition-delay: 1.05s; } body:not(.cine) #hud
 .tip-pair span { width:100%; text-align:center; font-size:.85em; overflow:hidden; text-overflow:ellipsis; }
 #ed-tool .tip-row > button { color:#90e9de; font-size:1.6em; padding:0 .3em; }
 #tb-tips .tip-pair button:hover { background:#124349; border-color:#83e6cf; }
+
+/* Jan 1 2027: the moult says on each part what it would finish, and folds the half-done lists */
+#shed .bp .combo{margin:4px 0 0;font-size:.82rem;line-height:1.25;color:#ffe9a8}#shed .bp .combo b{color:#ffd84a}#shed .bp .combo em{color:#f4a27a;font-style:normal}
+#shed .bp.finishes{border-color:rgba(255,216,74,.75);box-shadow:0 0 0 1px rgba(255,216,74,.35),0 0 18px rgba(255,216,74,.18)}
+#shed .sh-none{font-size:.86rem;opacity:.75;margin:6px 0}
+#shed .sh-more{margin-top:6px;font-size:.84rem}#shed .sh-more summary{cursor:pointer;opacity:.75;padding:3px 0}#shed .sh-more summary:hover{opacity:1}
+#shed .sh-more[open]{max-height:120px;overflow-y:auto;padding-right:4px}

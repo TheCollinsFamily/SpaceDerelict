@@ -32,3 +32,11 @@ test('a worm that missed hangs out of its hole, spent: biting its throat then le
   const ev = tick(s, L, 4, () => { if (W(L).st === 'rise') warned = true; if (W(L).st === 'hang') place(s, 0, FLOOR - 140 * 0.7); else place(s, 0, warned ? FLOOR - 600 : FLOOR - 120); });
   assert.ok(ev.includes('worm:bitten'), ev.join()); assert.ok(s.food.filter((f) => f.kind === 'meat').length > meat0, 'meat');
 });
+
+test('Jan 1 2027: after a take-over the floor keeps still too (a newcomer lost three lives in 22 s, two to an Ottoia that the clearing never calmed)', () => {
+  const s = sim(), L = [snap(0), worm(5000)]; s.lurkers = L; s.brood = [s.young(0)]; s.brood[0].alive = true; L[0].st = 'rear';
+  s.die('Ottoia'); s.rebirth(); s.deadT = 0 /* the game runs the death's pause down before the young swims */; assert.notEqual(L[0].st, 'rear', 'a floor hunter mid-attack when you died does not finish it');
+  place(s, 120, FLOOR - 250); L[0].st = 'idle'; const during = tick(s, L, 2, () => place(s, 120, FLOOR - 250));
+  assert.ok(!during.includes('snap:warn'), 'no strike during the clearing: ' + during.join());
+  s.time = s.clearTo + 1; const after = tick(s, L, SNAP.rear + SNAP.strike + 0.2, () => place(s, 120, FLOOR - 250)); assert.ok(after.includes('snap:warn'), 'and it hunts again once the clearing ends');
+});

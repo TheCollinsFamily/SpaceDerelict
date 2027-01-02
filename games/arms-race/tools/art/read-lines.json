@@ -1604,6 +1604,11 @@
   "from": "src",
   "spoken": "A wound, a full gut, a near miss."
  },
+ "a ★ on a part says what it would finish": {
+  "say": "A ★ on a part says what it would finish.",
+  "from": "src",
+  "spoken": "A ★ on a part says what it would finish."
+ },
  "above it there is only air, and you cannot breathe that": {
   "say": "Above it there is only air, and you cannot breathe that.",
   "from": "src",
@@ -4217,6 +4222,11 @@
   "from": "src",
   "spoken": "Half damage, and dying costs nothing."
  },
+ "half done: *": {
+  "say": "Half done: *.",
+  "from": "pattern",
+  "spoken": "You're halfway there."
+ },
  "half of everything wears a shell": {
   "say": "Half of everything wears a shell.",
   "from": "src",
@@ -6268,6 +6278,11 @@
   "from": "src",
   "spoken": "Nothing more fits until the food vacuoles are digested."
  },
+ "nothing on you works together yet": {
+  "say": "Nothing on you works together yet.",
+  "from": "src",
+  "spoken": "Nothing on you works together yet."
+ },
  "nothing this big has been found": {
   "say": "Nothing this big has been found.",
   "from": "src",
@@ -7133,6 +7148,11 @@
   "from": "src",
   "spoken": "See big hunters coming"
  },
+ "see what each still needs": {
+  "say": "See what each still needs.",
+  "from": "src",
+  "spoken": "See what each still needs."
+ },
  "seeds from space": {
   "say": "Seeds from space",
   "from": "src",
@@ -7817,12 +7837,6 @@
   "say": "swan cells",
   "from": "src",
   "spoken": "swan cells"
- },
- "swap tip": {
-  "say": "Swap tip",
-  "from": "src",
-  "spoken": "Replace the part at the tip of this limb.",
-  "fixed": true
  },
  "swarms of tiny animals, and few hunters": {
   "say": "Swarms of tiny animals, and few hunters.",
@@ -11723,5 +11737,10 @@
   "say": "Yours trails behind and pushes, as a sperm does.",
   "from": "src",
   "spoken": "Yours trails behind and pushes, as a sperm does."
+ },
+ "★ * with your *: **": {
+  "say": "★ * with your *: **",
+  "from": "pattern",
+  "spoken": ""
  }
 }

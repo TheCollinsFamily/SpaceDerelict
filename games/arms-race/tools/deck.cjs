@@ -30,7 +30,7 @@ fs.mkdirSync(OUT, { recursive: true });
     await p.evaluate(() => { const s = armsrace.sim; s.dna += 200; ['eye', 'spine', 'flaps'].forEach((k) => s.parts.add(k)); });
     await p.evaluate(() => { if (armsrace.mode !== 'play') (document.getElementById('a-no') || document.getElementById('p-go'))?.click(); });
     await p.evaluate(() => { const s = armsrace.sim; s.tier = 4; s.sites[4] = 0; s.growth = s.need - 1; armsrace.step(3); s.gain(3, true); });
-    for (let i = 0; i < 40 && !(await p.evaluate(() => armsrace.mode === 'fork' || armsrace.mode === 'draft')); i++) await p.waitForTimeout(300);
+    for (let i = 0, shed = 0; i < 120 && !(await p.evaluate(() => armsrace.mode === 'fork' || armsrace.mode === 'draft')); i++) { /* Jan 1 2027: the sea's end now passes a moult, dusk and its giant (rounds 149 on), so the bot plays on to the ways out as the full walk does */ const m = await p.evaluate(() => armsrace.mode); if (m === 'shed') { if (!shed++) { await p.waitForTimeout(700); await shot('06b-moult'); } await p.click('#sh-skip'); } else if (m === 'event') await p.locator('#ev-box .rpk').first().click(); else if (m === 'card') await p.keyboard.press('Space'); else if (m === 'play') await p.evaluate(() => { const q = armsrace.sim; q.me.hp = q.me.st.hp; for (let k = 0; k < 20 && armsrace.mode === 'play' && !q.fork; k++) armsrace.step(30, true, true); }); await p.waitForTimeout(200); }
     if (await p.evaluate(() => armsrace.mode === 'draft')) { await p.locator('.pick').first().click(); await p.waitForTimeout(800); }
     if (await p.evaluate(() => armsrace.mode === 'fork')) {
       await p.waitForTimeout(1500); await shot('07-seas');

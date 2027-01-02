@@ -3,7 +3,7 @@ import { CARD, UP_COST } from './partcards';
 import { KIDS, CELL as KIDS_CELL, SEA as KIDS_SEA } from './kids';
 import { readAloud, cardWords, readLog } from './read'; import { keep as keepTake, playReel, reel, reelClear, playing as reelPlaying, TOLD, reelOld, putTake, readsAsHunt, huntWhy, readsAsBite, facesYou, smallKiller, CUT, REPLAY, TW as SHOT_W, TH as SHOT_H } from './reel'; /* round 174 */ /* the cell stage on the children's tablets (?kids): first, so it runs before the start-up below (src/kids.ts) */
 import { startLine } from './march'; import { lurkBox } from './lurk';
-import { ANSWER, AnswerKey, BEAST, BEASTS, Beast, BEST, Deed, DeedKey, DEEDS, costOf, Diet, DIETS, FIGHTS, KIN, LAST, NEED, PART, PARTS, PartKey, PLAN, RATIO, SHORE, SITES, START, STARTS, STYLE, Tier, TIERS, UNLOCK } from './data';
+import { ANSWER, AnswerKey, BEAST, BEASTS, Beast, BEST, Deed, DeedKey, DEEDS, costOf, Diet, DIETS, FIGHTS, KIN, KITS as BODY_KITS, LAST, NEED, PART, PARTS, PartKey, PLAN, RATIO, SHORE, SITES, START, STARTS, STYLE, Tier, TIERS, UNLOCK } from './data';
 import { addPart, began, Bot, clamp, cloneGenome, Difficulty, Ev, Genome, live, newGenome, oval, rivalsOn, room, Save, segCap, segCost, shellBox, Sim } from './sim';
 import { Batch, BATCHES, ICE_BOONS, inBatch, shutParts } from './run';
 import { armOf, BONDS, Slot } from './arms';
@@ -1293,6 +1293,21 @@ type Put = { k: PartKey; slot: SeaSlot; fresh: boolean };
 let shedApi: { pick(k: PartKey): void; to(slot: SeaSlot): void; drop(id: string): void; body(k: string): void; state(): { put: Put[]; moves: string[]; cost: number; slots: Record<SeaSlot, number>; cap: Record<SeaSlot, number> } } | null = null;
 /** Round 157, FOR TESTING ONLY: the body changes the next moult offers (a test's choice), or null for the game's own. */
 let bodyO157: string[] | null = null;
+/**
+ * Jan 1 2027 (a newcomer run: the moult showed three parts beside five pairs and a family, a wall of text, and none of it said which of the three
+ * parts made anything): what growing part k on a body that wears `has` COMPLETES, a pair, a family or an organ synergy, with the worn part that
+ * makes the other half. Only what k finishes, never what it merely begins.
+ */
+export function completes(has: Set<string>, shape: string | undefined, k: string): { kind: 'pair' | 'family' | 'organ'; name: string; does: string; with: string; cost?: string }[] {
+  const w = new Set([...has, k]), nm = (x: string) => (PART as Record<string, { name: string }>)[x]?.name.toLowerCase() ?? x, out: ReturnType<typeof completes> = [];
+  const other = (need: string[][]) => need.filter((n) => !n.includes(k)).map((n) => nm(n.find((x) => has.has(x)) ?? n[0])).join(' and ');
+  const done = (need: string[][], set: Set<string>) => need.every((n) => n.some((x) => set.has(x)));
+  for (const K of BODY_KITS) if ((K.need as string[][]).some((n) => n.includes(k)) && !done(K.need as string[][], has) && done(K.need as string[][], w)) out.push({ kind: "pair", name: K.name, does: K.does, with: other(K.need as string[][]) });
+  for (const F of FAMILIES) if (F.stage === 'sea' && (!F.frame || F.frame === shape) && F.need.some((n) => n.includes(k)) && !done(F.need, has) && done(F.need, w)) out.push({ kind: 'family', name: F.name, does: F.does, with: other(F.need), cost: F.cost });
+  for (const Y of SEA_SYNERGIES) { const need = [[Y.org], Y.part]; if (need.some((n) => n.includes(k)) && !done(need, has) && done(need, w)) out.push({ kind: 'organ', name: Y.name, does: Y.does, with: other(need) }); }
+  return out;
+}
+const comboHtml = (c: ReturnType<typeof completes>) => c.slice(0, 2).map((q) => `<p class="combo"><b>★ ${q.name}</b> with your ${q.with}: ${q.does}${q.cost ? ` <em>Price: ${q.cost}</em>` : ''}</p>`).join('');
 function shedding() {
   css59('sl-css', SLOT_CSS); const o = sim.shed!, tier = sim.tier, g0 = sim.me.g, base = g0.first ? oval(g0, tier) : cloneGenome(g0), before = sim.stat(base);
   /* round 157 (the stand-in: "let the moult change the body itself"): three body changes offered beside the parts; the places follow the body */ const bodyO = bodyO157 ?? bodyOffer(base, tier, Math.random); bodyO157 = null; let moves: string[] = [], view: 'parts' | 'body' = 'parts';
@@ -1314,7 +1329,8 @@ function shedding() {
   const refresh = () => { const { g, bad } = build(); for (const b of bad) put.splice(put.indexOf(b), 1); const c = cost(), poor = c > sim.dna, cap = seaCap(tier, g), full = over(g);
     $('sh-slots').innerHTML = slotBar(SEA_SLOTS, chips(), cap, lit(), hot);
     $('sh-view').querySelectorAll<HTMLElement>('button').forEach((b) => b.classList.toggle('on', b.dataset.t === view)); box.hidden = view !== 'parts'; $('sh-moves').hidden = view !== 'body';
-    $('sh-moves').querySelectorAll<HTMLElement>('.bp').forEach((b) => { const k = b.dataset.m!, on = moves.includes(k); b.classList.toggle('placed', on); b.querySelector('.dna')!.textContent = on ? '' : fresh().length || moves.length ? `${BODY_MOVE[k].cost} DNA` : 'free'; }); $('sh-kits').innerHTML = famHtml(famRows('sea', new Set(live(g).map((p) => p.k)), g.shape, (k) => PART[k as PartKey].name.toLowerCase(), (b) => FRAME_NAME[b] ?? b)) /* round 162 */ + kitList(seaKits(g));
+    $('sh-moves').querySelectorAll<HTMLElement>('.bp').forEach((b) => { const k = b.dataset.m!, on = moves.includes(k); b.classList.toggle('placed', on); b.querySelector('.dna')!.textContent = on ? '' : fresh().length || moves.length ? `${BODY_MOVE[k].cost} DNA` : 'free'; }); { const wear = new Set(live(g).map((p) => p.k)), fr = famRows('sea', wear, g.shape, (k) => PART[k as PartKey].name.toLowerCase(), (b) => FRAME_NAME[b] ?? b), ks = seaKits(g), litF = fr.filter((r) => r.on), litK = ks.filter((q) => q.on), rest = fr.length - litF.length + ks.length - litK.length;
+      /* Jan 1 2027: the side shows what works now; the half-done lists (round 162's families, the pairs) fold under one line, opened on a click */ $('sh-kits').innerHTML = (litF.length || litK.length ? famHtml(litF) + (litK.length ? kitList(litK) : '') : '<p class="sh-none">Nothing on you works together yet. A ★ on a part says what it would finish.</p>') + (rest ? `<details class="sh-more"><summary>Half done: ${rest}. See what each still needs.</summary>${famHtml(fr.filter((r) => !r.on))}${kitList(ks.filter((q) => !q.on))}</details>` : ''); }
     $('sh-dna').innerHTML = `DNA ${Math.floor(sim.dna)}${c ? ` · this build costs <b>${c}</b>` : fresh().length ? ' · the first new part is free' : ''}`;
     box.querySelectorAll<HTMLElement>('.bp').forEach((b) => { const k = b.dataset.k as PartKey, on = put.some((p) => p.fresh && p.k === k); b.classList.toggle('placed', on); b.classList.toggle('on', hand?.k === k); b.querySelector('.dna')!.textContent = on ? '' : fresh().length ? `${PART[k].cost} DNA` : 'free'; });
     const changed = put.length > 0 || moves.length > 0 || keep.length < base.parts.length; go.disabled = !changed || poor || full.length > 0; go.textContent = poor ? 'Not enough DNA' : full.length ? `Too much on the ${full.join(' and ')}` : fresh().length || moves.length ? `Grow ${[...moves.map((k) => BODY_MOVE[k].name.toLowerCase()), ...fresh().map((p) => PART[p.k].name.toLowerCase())].join(' and ')}` : changed ? 'Keep this body' : 'Grow it';
@@ -1352,8 +1368,8 @@ function shedding() {
     const c0 = seaCap(tier, base), c1 = seaCap(tier, gk), dl = SEA_SLOTS.map((q) => c1[q.key] - c0[q.key] ? `${c1[q.key] > c0[q.key] ? '+' : '−'}${Math.abs(c1[q.key] - c0[q.key])} ${q.name.toLowerCase()}` : '').filter(Boolean).join(' · ');
     const x2 = cv2.getContext('2d')!; drawBody(x2, { ...straight(gk, 64, 64, Math.min(108 / gk.len, 100), 0), amp: 0 }, tier);
     b.innerHTML = `<span class="ic"></span><span><small>Body${dl ? ' · ' + dl : ''}</small><span class="dna"></span><h3>${M.name}</h3><p class="gift">${M.does}</p></span>`; b.querySelector('.ic')!.replaceWith(cv2); b.onclick = () => body(k); $('sh-moves').append(b); }
-  box.innerHTML = ''; for (const k of o) { const P = PART[k], c = shedCard(sim, k), b = document.createElement('button'); b.className = 'bp'; b.dataset.k = k;
-    b.innerHTML = `<span class="ic"></span><span><small>${P.group === 'Defense' ? 'Armour' : P.group} · ${seaSlotsFor(k).join(', ')}</small><span class="dna"></span><h3>${P.name}</h3><p class="gift">+ ${c.gain}</p><p class="price">− ${c.cost}</p></span>`; b.querySelector('.ic')!.replaceWith(pics(128, k));
+  box.innerHTML = ''; for (const k of o) { const P = PART[k], c = shedCard(sim, k), b = document.createElement('button'), fin = completes(new Set(live(base).map((p) => p.k)), base.shape, k); b.className = 'bp'; b.dataset.k = k;
+    b.innerHTML = `<span class="ic"></span><span><small>${P.group === 'Defense' ? 'Armour' : P.group} · ${seaSlotsFor(k).join(', ')}</small><span class="dna"></span><h3>${P.name}</h3><p class="gift">+ ${c.gain}</p><p class="price">− ${c.cost}</p>${comboHtml(fin)}</span>`; b.querySelector('.ic')!.replaceWith(pics(128, k)); if (fin.length) b.classList.add('finishes');
     b.onclick = () => pick(k); b.onpointerenter = () => { if (!hand) { sayEl.innerHTML = `<b>${P.name}</b> ${P.does}`; } }; box.append(b); }
   go.onclick = () => { const { g } = build(); au.sfx.grow(); if (!put.length && !moves.length && keep.length === base.parts.length) { sim.takeShed(null); } else sim.takeBuild(g, fresh().map((p) => p.k), cost()); shedApi = null; dashQ = shockQ = false; down.clear(); last = performance.now(); write(); show('play'); };
   $('sh-skip').onclick = () => { sim.takeShed(null); shedApi = null; show('play'); }; said = ''; refresh(); show('shed'); requestAnimationFrame(draw); point(box.firstElementChild);
