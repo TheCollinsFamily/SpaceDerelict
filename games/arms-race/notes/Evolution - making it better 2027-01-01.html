@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion — making it better (Jan 1 2027)</title>
+<style>
+body{margin:0;background:#0d1a20;color:#e4eef0;font:17px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:36px 0 10px;color:#ffe3a0}
+.short{background:#15303a;border-left:4px solid #ffd84a;padding:14px 18px;border-radius:6px}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #2b4852;padding:8px 10px;text-align:left;vertical-align:top}th{background:#17323c}
+.ok{color:#8fe39a;font-weight:600}.part{color:#ffd37a;font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pair figure{margin:0}.pair img,.one img{width:100%;border-radius:6px;border:1px solid #2b4852}
+figcaption{font-size:14px;color:#a9c3c9;margin-top:4px}.lbl{display:inline-block;font-weight:700;padding:1px 8px;border-radius:4px;margin-right:6px}
+.old{background:#5a2a2a}.new{background:#24512c}
+ol.dec li{margin:10px 0}.small{font-size:13px;color:#86a3aa;margin-top:40px}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion — making it better</h1>
+<p>January 1, 2027. I played it fresh as a newcomer (two real-time runs of 7 and 9 minutes), looked at every main screen at desktop and Steam Deck size, and fixed what hurt most.</p>
+<div class="short"><b>Short version.</b> The game is deep and good-looking. Its weak spots are a newcomer dying three times in 22 seconds, and screens with too much text at once. I fixed both of the worst cases. The bigger gains from here are three decisions that are yours (bottom of the page).</div>
+
+<h2>What I fixed today</h2>
+<table>
+<tr><th>Problem found</th><th>What I did</th><th>Verdict</th></tr>
+<tr><td><b>Lives lost back to back.</b> After a death, one of your young takes over and the hunters nearby are supposed to leave it alone for a few seconds. The worms and stalks that ambush from the sea floor were skipped, so one Ottoia worm killed the newcomer, then the young that took over, then the next: 3 lives in 22 seconds.</td><td>Floor ambushers now hold still during that safe window too, and one that was mid-strike when you died calls it off.</td><td class="ok">Works (test added)</td></tr>
+<tr><td><b>The moult screen was a wall of text.</b> Three parts to choose from, beside up to four "families" and five "pairs". None of it said which of the three parts actually did anything with what you already have.</td><td>Each part now says, on its own card, what it would complete with parts you already wear, and glows gold if it completes something. The long half-done lists fold into one line you can open.</td><td class="ok">Works</td></tr>
+<tr><td><b>Our automated newcomer was blind.</b> The robot that plays as a first-timer, and the Steam Deck screenshot tool, both froze at the moult screen. So since that screen was added, no automated newcomer run had seen past minute 1.5.</td><td>Both now get through every screen and report any screen they don't recognise.</td><td class="ok">Works</td></tr>
+</table>
+
+<h2>The moult screen: old vs new</h2>
+<div class="pair">
+<figure><span class="lbl old">OLD</span><img src="Evolution Cambrian Explosion media/2027-01-01/moult-before.jpg" alt="old moult screen"><figcaption>Three parts, then "Families" and five "Pairs" in small grey text. Which part matters? You can't tell.</figcaption></figure>
+<figure><span class="lbl new">NEW</span><img src="Evolution Cambrian Explosion media/2027-01-01/moult-after.jpg" alt="new moult screen"><figcaption>Pigment cells glows gold: "★ Ambush with your grasping hooks: the first bite on an animal that has not noticed you does triple." The rest is folded under "Half done: 7."</figcaption></figure>
+</div>
+
+<h2>How it plays now (what I saw)</h2>
+<div class="one"><img src="Evolution Cambrian Explosion media/2027-01-01/first-sea.jpg" alt="first sea"></div>
+<ul>
+<li><span class="ok">Good:</span> the first minute is quick. You get DNA in 1 second, a mate call by about 20 seconds and a new body by about a minute. The painted seas look like a real product. It ran 9 minutes with no page errors.</li>
+<li><span class="part">Weak:</span> your animal is small on screen (usually under a fifth of the width). And the game has a very large number of systems (60 mutations, 22 mutation pairs, 12 part combinations, families, organ combos, terrors, year types), so each screen tends to explain too much at once.</li>
+<li><span class="part">Weak:</span> for the last ~30 rounds, the automated work was steered by an AI stand-in, not a player. It mostly went into slow-motion replays and the epilogue's still frames, which are polish on moments most players see once.</li>
+</ul>
+
+<h2>Your decisions</h2>
+<ol class="dec">
+<li><b>Build the land stage?</b> The Spore comparison runs out where Spore's cell stage ends: after the Ordovician there is nowhere to go. "Crawling onto land" (about 430 million years ago, the first plants and arthropods ashore) is the obvious next act, and the biggest thing that would make this feel like a whole game rather than one long stage. It roughly doubles the work, so it is your call.</li>
+<li><b>Point the hourly work at newcomers, not polish.</b> My recommendation: for the next stretch, every round starts from a real-time newcomer run (the tool works again). Each round fixes what that run shows, above all any screen that explains too much. No more rounds on replays or epilogue framing.</li>
+<li><b>Listen to it.</b> The music, sound and the 2,400 narrator lines have never been heard by a person: testing here is always muted. Twenty minutes of you playing with sound on is the only way to know if the narrator works.</li>
+</ol>
+
+<p class="small">For an engineer or an AI: technical notes are in C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md (the Jan 1 2027 entry). Commit on main in the space-derelict repo. 460 of 460 tests pass. Desktop build remade.</p>
+</main></body></html>
