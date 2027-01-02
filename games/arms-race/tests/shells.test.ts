@@ -95,3 +95,23 @@ test('crushing jaws bite through armour: standing on your defences does not hold
   }
   assert.ok(hits >= 2, 'its bites land through the shell: ' + hits); assert.equal(blocks, 0, 'none was blocked'); assert.ok(crunches >= hits, 'each showed the crunch');
 });
+
+/** Jan 2 2027, round 12 (the player's counter-move): a cracking mouth splits a shell the sea grew at the first bite (a blow, and the prey reels), and it stays soft.
+ *  Held in place head on for 3 s: Mandibles took 3.0 of 14, hooks 0.2 (they glance). On 9fceb62d it was 1.4 against 1.3: the mouth hardly mattered. */
+const counterBite = (mouth: 'mandible' | 'hooks') => {
+  seedRun('SP1'); const s = new Sim(oval(newGenome('arrow'), 2), 'normal', 0, newRun(1, opened([]))); s.run!.draft = null; s.run!.owed = []; s.toSea(1); s.run!.draft = null; s.npcs = []; s.answers.shell = 1;
+  const g = JSON.parse(JSON.stringify(s.me.g)); g.parts = g.parts.filter((q: { k: string }) => !['hooks', 'mandible', 'gnath', 'cone', 'rasp', 'probo'].includes(q.k)); g.parts.push({ k: mouth, s: 0, side: 0, size: 1, rot: 0 }); s.hatch(g);
+  const me = s.me, n = s.spawn('kunmingella', me.x + 220, me.y); n.len = me.len * 0.7; n.hard = n.wears.shell = true; n.quick = n.spiny = n.wears.thorn = false; n.max = n.hp = 14; n.a = Math.PI; me.a = 0; s.lay(n);
+  let splits = 0; const full = me.st.hp;
+  for (let i = 0; i < 60 * 3; i++) {
+    n.vx = n.vy = 0; n.state = 'calm'; n.a = Math.PI; s.terrorIn = 1e9; s.nextEvent = 1e9; s.fork = null; s.shed = null; s.mate = null; s.lurkers = []; s.npcs = s.npcs.filter((q) => !q.b.hunts);
+    const tx = n.x + Math.cos(n.a) * n.len * 0.45, ty = n.y + Math.sin(n.a) * n.len * 0.45, d = Math.hypot(tx - me.x, ty - me.y) || 1;
+    s.step(1 / 60, { dx: (tx - me.x) / d, dy: (ty - me.y) / d, dash: false, shock: false }); for (const e of s.evs as { k: string }[]) if (e.k === 'split') splits++; s.evs = []; me.hp = full;
+  }
+  return { took: 14 - n.hp, splits, shell: n.wears.shell };
+};
+test('a cracking mouth splits the sea\'s shell for good and out-bites a mouth that glances', () => {
+  const m = counterBite('mandible'), h = counterBite('hooks');
+  assert.equal(m.splits, 1, 'split once'); assert.equal(m.shell, false, 'the shell is gone'); assert.equal(h.splits, 0, 'hooks do not split it');
+  assert.ok(m.took > h.took * 5, 'mandibles out-bite hooks on a shelled front: ' + JSON.stringify({ m, h }));
+});

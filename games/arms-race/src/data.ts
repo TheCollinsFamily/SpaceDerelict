@@ -477,6 +477,8 @@ export const ANSWERS: Answer[] = [
   { key: 'aim', name: 'Better aim', icon: 'eye', now: 'Hunters are learning to aim', why: 'The ones that missed you starved.', beat: 'The ones that carry it lunge at where you are going. Watch the line, and turn late.', gone: 'Easier meals elsewhere. Their aim is slipping.' },
   { key: 'toxin', name: 'Toxic algae', icon: 'gut', now: 'The algae is turning toxic', why: 'You grazed the harmless strains away.', beat: 'Leave the red clumps alone, or grow a branched gut and eat them anyway.', gone: 'Toxins cost energy. The green strains are coming back.' },
 ];
+/** Jan 2 2027 (round 12): the one line the DNA panel shows for the sea's answer, with the counter a player can build (main.ts ASKS) */
+export const COUNTER: Record<AnswerKey, string> = { shell: 'the sea grew shells: a cracking mouth beats them', thorn: 'the sea grew thorns: a proboscis beats them', swift: 'your prey got faster: pigment, venom or a shock beats it', hardy: 'your prey shrugs off poison: sting, then bite at once', crack: 'hunters grew crushing jaws: a jet to run or pigment to hide', aim: 'hunters learned to aim: fins that turn quicker beat it', toxin: 'the algae turned toxic: a branched gut eats it anyway' };
 export const ANSWER = Object.fromEntries(ANSWERS.map((a) => [a.key, a])) as Record<AnswerKey, Answer>;
 /** Share of animals that carry an answer, by its level. */
 export const SPREAD = [0, 0.35, 0.6, 0.85];

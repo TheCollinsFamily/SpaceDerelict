@@ -1096,3 +1096,10 @@ body:not(.cine) #hud > #h-gene { transition-delay: 1.05s; } body:not(.cine) #hud
 /* Jan 2 2027 (the stand-in: "the 'Eaten in this sea' bar fades to nothing under the jellies. Keep that bar readable over anything drawn on top"):
    with something under it, only the panel's backing thins; the bar and its numbers stay whole, edged in dark */
 #h-prog.under { opacity: 1; background-color: rgba(3, 16, 21, .3); } #h-prog.under * { text-shadow: 0 0 6px #000, 0 1px 2px #000; }
+
+/* Jan 2 2027 (round 12): the sea's answer and its counter, above "build next", with the answer's icon; the same row top left is marked */
+#h-why { display: flex; align-items: center; gap: .45em; font-size: .92em; font-weight: 600; color: #ffd9a0; margin: .3em 0 0; max-width: 15.5em; line-height: 1.2; } #h-why[hidden] { display: none; } #h-why canvas { width: 1.9em; flex: none; border-radius: 50%; box-shadow: 0 0 0 2px #f0a060; background: rgba(240,160,96,.15); }
+#h-sea div.asked canvas { border-radius: 50%; box-shadow: 0 0 0 2px #f0a060; background: rgba(240,160,96,.15); } #h-sea div.asked span::after { content: " \25B8 DNA"; color: #f0a060; font-size: .8em; } #h-sea .tick { color: #8fe0a8; font-weight: 800; margin-left: .2em; }
+#h-why em { display: block; font-style: normal; font-weight: 500; font-size: .88em; color: #c9d8d2; margin-top: .1em; }
+body #h-gene.news { opacity: 1; transition-delay: 0s; } /* round 12: a counter just named */
+#h-gene #h-why { color: #ffd9a0; } /* round 12: over #h-gene small's dim */

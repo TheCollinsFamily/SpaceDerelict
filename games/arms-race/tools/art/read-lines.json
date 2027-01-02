@@ -214,6 +214,11 @@
   "from": "pattern",
   "spoken": "It is moulting."
  },
+ "* is yours to build": {
+  "say": "* is yours to build",
+  "from": "pattern",
+  "spoken": "This one is yours to build."
+ },
  "* kinds of part are new here": {
   "say": "* kinds of part are new here.",
   "from": "pattern",
@@ -413,6 +418,11 @@
   "say": "*: not food for you",
   "from": "pattern",
   "spoken": "That's not food for you."
+ },
+ "*: not found yet, eat what has them": {
+  "say": "*: not found yet, eat what has them",
+  "from": "pattern",
+  "spoken": "You haven't found these yet. Eat the creatures that have them."
  },
  "*: the giant of *": {
   "say": "*: the giant of *",
@@ -11692,6 +11702,11 @@
   "say": "Your mouth cannot eat algae or plankton: it bites meat.",
   "from": "src",
   "spoken": "Your mouth cannot eat algae or plankton: it bites meat."
+ },
+ "your mouth cracks shells: one bite splits the shell the sea grew, and that one is soft all round after": {
+  "say": "Your mouth cracks shells: one bite splits the shell the sea grew, and that one is soft all round after.",
+  "from": "src",
+  "spoken": "Your mouth cracks shells: one bite splits the shell the sea grew, and that one is soft all round after."
  },
  "your mouth eats only algae, plankton and mats": {
   "say": "Your mouth eats only algae, plankton and mats.",

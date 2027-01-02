@@ -845,7 +845,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     /* Round 37 (the critic: several copies of you and no way to tell which one you steer): a gold halo and a marker over the one you steer, whenever a mate or a brood is near. */ if (s.deadT <= 0 && this.words /* round 153: not under a menu, where it showed as a stray triangle on the route map */ && (s.mate || s.brood.some((b) => b.alive))) this.you(me);
     /* round 78a: weapons, rings, clouds and sparks first, then your animal on top of them, then the words */ if (!this.clean) { this.war(s, dt); this.particles(dt, L, R, U, D, 'under'); } drawOrgans(c, s, this.now, this.clean); drawLurk(c, s, s.lurkers, this.now) /* round 141: the carried-in organs' moves */;
     if (s.deadT <= 0) { if (this.clean) c.globalAlpha = 1; else if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork && this.words) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; drawBuried(c, s); if (me.shockT > 0) this.arcs(me); }
-    if (!this.clean) this.acting(s, dt, true); /* round 9: thorns bristling at you are drawn over your animal, which covers their roots */ if (!this.clean) for (const n of s.npcs) if ((n.bristle ?? 0) > s.time && n.hp > 0) this.bristled(n, s); if (!this.clean) { for (const n of s.npcs) if (n.aims && n.state === 'coil' && n.strike && n.hp > 0) this.aimLine(n, 0.5 /* sim.ts AIM_LOCK */); this.drawCrunches(dt); } if (this.words && !this.clean) this.particles(dt, L, R, U, D, 'over');
+    if (!this.clean) this.acting(s, dt, true); /* round 9: thorns bristling at you are drawn over your animal, which covers their roots */ if (!this.clean) for (const n of s.npcs) if ((n.bristle ?? 0) > s.time && n.hp > 0) this.bristled(n, s); if (!this.clean) { for (const n of s.npcs) if (n.aims && n.state === 'coil' && n.strike && n.hp > 0) this.aimLine(n, 0.5 /* sim.ts AIM_LOCK */); this.drawCrunches(dt); this.drawSplits(dt); } if (this.words && !this.clean) this.particles(dt, L, R, U, D, 'over');
     this.front(T.props, L, R, D, s);
     if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }
     if (s.anoxia < D) { const g = c.createLinearGradient(0, s.anoxia - 70, 0, s.anoxia + 330); g.addColorStop(0, 'rgba(70,20,60,0)'); g.addColorStop(0.3, 'rgba(66,16,52,.55)'); g.addColorStop(1, 'rgba(18,4,18,.94)'); c.fillStyle = g; c.fillRect(L, s.anoxia - 70, R - L, FLOOR + 400 - s.anoxia); for (let k = floor(L / 170) - 1; k < R / 170 + 1; k++) this.cloud(k * 170 + sin(this.now * 0.3 + k) * 40, s.anoxia + 34 + sin(this.now * 0.5 + k * 2.1) * 22, 150, '#4a123c', 0.5); }
@@ -1032,6 +1032,17 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
   /** Jan 2 2027 (the stand-in, round 10): a crushing bite on your body: a white crack, jagged, out from where it bit, for 0.8 s */
   crunches: { x: number; y: number; t: number; seed: number }[] = [];
   crunch(x: number, y: number) { this.crunches.push({ x, y, t: 0, seed: Math.random() * 100 }); }
+  /** Jan 2 2027 (round 12): a shell the sea grew, split by a mouth that cracks or pierces: a burst of amber shell plates flung out past the mouth, and a bright split line */
+  splits: { x: number; y: number; a: number; t: number }[] = [];
+  split(x: number, y: number, a: number) { this.splits.push({ x, y, a, t: 0 }); }
+  drawSplits(dt: number) {
+    const c = this.c; this.splits = this.splits.filter((k) => (k.t += dt) < 0.9);
+    for (const k of this.splits) { const f = 1 - k.t / 0.9, e = 1 - (1 - min(1, k.t / 0.5)) ** 2; c.save(); c.translate(k.x, k.y); c.rotate(k.a);
+      c.globalAlpha = f; c.strokeStyle = '#fff1c8'; c.lineWidth = 4; c.beginPath(); c.moveTo(-30, 0); c.lineTo(-10, -6); c.lineTo(4, 5); c.lineTo(22, -4); c.lineTo(40, 2); c.stroke();
+      for (let i = 0; i < 7; i++) { const q = (i - 3) * 0.42, r = 18 + 78 * e * (0.7 + (i % 3) * 0.2); c.save(); c.translate(cos(q) * r, sin(q) * r); c.rotate(q + k.t * (i % 2 ? 7 : -6)); c.globalAlpha = f;
+        c.fillStyle = '#e0a052'; c.strokeStyle = 'rgba(40,16,4,.9)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-11, -7); c.quadraticCurveTo(0, -13, 11, -7); c.lineTo(8, 6); c.lineTo(-8, 6); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+      c.globalCompositeOperation = 'lighter'; c.fillStyle = '#ffc070'; c.globalAlpha = f * 0.7; c.beginPath(); c.arc(0, 0, 22 * f + 6, 0, 7); c.fill(); c.restore(); }
+  }
   drawCrunches(dt: number) {
     const c = this.c; this.crunches = this.crunches.filter((k) => (k.t += dt) < 0.8);
     for (const k of this.crunches) { const f = 1 - k.t / 0.8, R = 46 * (0.7 + 0.3 * min(1, k.t / 0.08)); c.save(); c.translate(k.x, k.y); c.globalAlpha = f; c.lineJoin = 'miter';

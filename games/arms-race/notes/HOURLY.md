@@ -941,3 +941,10 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Shipped: the warning hit is the LAST life's only (run.eggs <= 0; WARN_BACK = Infinity). Bots 30 of 48, 5.3 deaths. Tests lastlives/spiral/jellies now pin the last life (spiral's run-after-a-hit margin 1.4 -> 1.1, measured 17.1 vs 14.4 s); crush test player has 40 health. 470/470.
 - Advice words (with ': ') draw light #fff3e0, full strength until their last 30%.
 - Crush pair: 40 health + valve on both: A "snapped shut" 40/40; B crack, -28.8. Page: notes/Evolution - where the difficulty went 2027-01-02 round 11.html.
+
+## 2027-01-02 round 12: your counter-move
+- Asked by the RFab Station stand-in (not Collins's words): the build panel shows the counter to the sea's newest answer, marked like its top-left icon; the counter changes the hunt, shown on the animal; before/after pairs; one bot batch.
+- Panel: #h-why above "build next" (counterLine, COUNTER in data.ts): the answer's icon + "the sea grew shells: a cracking mouth beats them" + found/not found; the top-left row ringed with "▸ DNA", or a green tick once a counter is worn; the panel stays at full strength 8 s for a new counter. ASKS brought up to rounds 10-11: crack -> siphon/pigment, aim -> flaps/paddle/cilia/ribbon.
+- Hunt: a cracking/piercing mouth splits a sea-grown shell (n.wears.shell) at the first bite: x1.6, prey reels 0.8 s, shell gone for good, amber plates (Scene.drawSplits), "cracked: its shell is gone" + hint. Held head on 3 s: mandibles 3.0/14 (9fceb62d 1.4), hooks 0.2 (9fceb62d 1.3). Test in tests/shells.test.ts. 3 narrator lines. 471/471.
+- Bots 48 Fair, one batch: 30 of 48, 5.1 deaths (round 11 30, 5.3; 9fceb62d 26, 5.2).
+- Page: notes/Evolution - your counter-move 2027-01-02 round 12.html.
