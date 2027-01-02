@@ -53,7 +53,7 @@ test('death pauses the clock and a nearby apex defers a due terror until the fir
 });
 test('young are worth having: a share of food each, and no DNA lost while one lives', () => {
   const s = at(2); s.dna = 100; const bare = (() => { const d = s.dna; s.gain(10, true); return s.dna - d; })(); for (let i = 0; i < 4; i++) s.brood.push(s.young(i)); const d = s.dna; s.gain(10, true); assert.ok(Math.abs((s.dna - d) / bare - (1 + 4 * YOUNG)) < 0.01);
-  s.banked = 0; const had = s.dna; s.me.hurt = 0; s.me.slivered = true; s.hurt(s.me, 999, 'a test', 0, 0, false); assert.equal(s.dna, had); const t = at(2); t.dna = 100; t.me.hurt = 0; t.me.slivered = true; t.hurt(t.me, 999, 'a test', 0, 0, false); assert.ok(t.dna < 100); assert.ok(t.clutch().n === 3);
+  s.banked = 0; const had = s.dna; s.me.hurt = 0; s.warnOk = 1e9; s.hurt(s.me, 999, 'a test', 0, 0, false); assert.equal(s.dna, had); const t = at(2); t.dna = 100; t.me.hurt = 0; t.warnOk = 1e9; t.hurt(t.me, 999, 'a test', 0, 0, false); assert.ok(t.dna < 100); assert.ok(t.clutch().n === 3);
 });
 test('each terror can be beaten, and beating it gives what nothing else does', () => {
   const run = (k: TerrorKey, how: (s: Sim) => void) => { const s = at(5, k === 'maw' ? 900 : 100); s.me.g.parts.push({ k: 'spine', size: 2, s: 0.9, side: -1, rot: 0 }, { k: 'shock', size: 2, s: 0.5, side: 1, rot: 0 }); s.me.st = s.stat(s.me.g); s.me.hp = s.me.st.hp; startTerror(s, k); let won = false; for (let t = 0; t < 40 * 60 && s.terror; t++) { s.npcs = []; how(s); s.me.hp = s.me.st.hp; s.step(1 / 60, { dx: 0, dy: 0, dash: false, shock: false }); for (const e of s.evs) if (e.k === 'terror' && e.on === 'gone') won = !!e.won; s.evs = []; } return { won, has: s.parts.has(TROPHY[k]) }; };
