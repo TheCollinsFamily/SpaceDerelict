@@ -140,67 +140,119 @@ export class Editor {
   recolor() { clearTimeout(this.paint); this.paint = window.setTimeout(() => { if (this.open) { this.cards(); this.refresh(); this.tool(); } }, 120); }
   paint = 0; laid = '';
   /** Both sizes are direct purchases. Keep the mounted form on a resize. */
+  tipGroup = '';
+  tipPage = 0;
   tips() {
     const box = $('tb-tips'), arm = this.g.parts[this.sel];
-    box.onwheel = e => {
-      if (e.ctrlKey || e.deltaX || !e.deltaY || box.scrollWidth <= box.clientWidth) return;
-      e.preventDefault();
-      box.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
-    };
     box.replaceChildren();
     box.hidden = true;
+    box.onwheel = null;
     if (arm?.k !== 'limb' || arm.loan) return;
     const old = arm.hold;
-    box.innerHTML = '<strong>' + (old ? 'Swap tip<br>' + nameOf(old) : 'Fit tip<br>DNA') + '</strong>';
-    const keys = new Set(old ? [old.k, ...this.s.parts] : this.s.parts);
-    for (const k of keys) for (const size of [1, 2]) {
-      const resize = old?.k === k;
-      const f = (resize ? old.f : this.last[k]) ?? 0;
-      const fit = tradeTip(this.g, this.sel, k, f, size);
-      if (!fit) continue;
-      box.hidden = false;
-      const b = document.createElement('button'), c = document.createElement('canvas');
-      const delta = genomeCost(fit.g) - genomeCost(this.g);
-      const price = delta > 0 ? '−' + delta : delta < 0 ? '+' + -delta : 'Free';
-      b.dataset.tip = k;
-      b.dataset.size = String(size);
-      b.setAttribute('aria-disabled', String(delta > this.left()));
-      b.classList.toggle('refund', delta < 0);
-      b.setAttribute('aria-label', SIZES[size] + ' ' + nameOf({ k, f }) + ', ' + price + ' DNA');
-      c.width = c.height = 96;
-      const x = c.getContext('2d')!;
-      x.translate(48, 48);
-      icon(x, k, size === 1 ? 64 : 88, 0, f, dyeOf(this.g));
-      b.append(c);
-      b.insertAdjacentHTML('beforeend', '<small>' + (size === 1 ? 'S ' : 'M ') + price + '</small>');
-      b.onpointerenter = () => {
-        if (this.drag) return;
-        this.show(k, size, f);
-        const left = Math.floor(this.left() - delta);
-        const note = document.createElement('p');
-        note.className = 'fit-note ' + (left < 0 ? 'weak' : 'good');
-        note.textContent = (resize ? (size === 2 ? 'Enlarge' : 'Shrink') : old ? 'Replace ' + nameOf(old) : 'Fit on ' + nameOf(arm)) +
-          ' · ' + (left < 0 ? 'Need ' + -left + ' more DNA' : left + ' DNA left');
-        $('ed-info').firstElementChild?.after(note);
-        this.preview = left < 0 ? null : fit.g;
-        this.previewTip = fit.index;
+    const keys = [...new Set(old ? [old.k, ...this.s.parts] : this.s.parts)].filter(holds);
+    if (!keys.length) return;
+    box.hidden = false;
+    const inGroup = (group: string) => keys.filter(k => PART[k].group === group);
+    const groups = GROUPS.filter(g => inGroup(g).length);
+    if (!inGroup(this.tipGroup).length) this.tipGroup = old ? PART[old.k].group : groups[0];
+    const list = inGroup(this.tipGroup), pages = Math.ceil(list.length / 4);
+    this.tipPage = Math.min(this.tipPage, pages - 1);
+    box.innerHTML = '<strong>' + (old ? 'Swap ' + nameOf(old) : 'Fit tip') + '</strong>';
+    const browse = (group: string, page: number) => {
+      if (this.drag || (page === this.tipPage && group === this.tipGroup)) return;
+      this.tipGroup = group;
+      this.tipPage = page;
+      this.show(arm.k, arm.size, arm.f);
+      this.previewTip = -1;
+      this.tips();
+      sfx.ui();
+    };
+    for (const group of groups) {
+      const tab = document.createElement('button');
+      tab.textContent = group + ' · ' + inGroup(group).length;
+      tab.setAttribute('aria-pressed', String(group === this.tipGroup));
+      tab.onclick = () => browse(group, 0);
+      box.append(tab);
+    }
+    const row = document.createElement('div');
+    row.className = 'tip-row';
+    box.append(row);
+    const arrow = (step: number) => {
+      const b = document.createElement('button');
+      b.textContent = step < 0 ? '‹' : '›';
+      b.setAttribute('aria-label', step < 0 ? 'Previous' : 'Next');
+      b.disabled = this.tipPage + step < 0 || this.tipPage + step >= pages;
+      b.onclick = () => browse(this.tipGroup, this.tipPage + step);
+      return b;
+    };
+    if (pages > 1) {
+      box.firstElementChild!.append(' · ' + (this.tipPage + 1) + '/' + pages);
+      row.append(arrow(-1));
+      box.onwheel = e => {
+        if (e.ctrlKey || !(e.deltaY || e.deltaX)) return;
+        e.preventDefault();
+        browse(this.tipGroup, clamp(this.tipPage + Math.sign(e.deltaY || e.deltaX), 0, pages - 1));
       };
-      b.onpointerleave = () => this.show(arm.k, arm.size, arm.f);
-      b.onclick = () => {
-        if (this.drag) return;
-        const next = tradeTip(this.g, this.sel, k, f, size);
-        if (!next) return;
-        const missing = Math.ceil(genomeCost(next.g) - genomeCost(this.g) - this.left());
-        if (missing > 0) { this.short('Need ' + missing + ' more DNA.'); return; }
-        this.rivalOff(k);
-        this.g = next.g;
-        this.pick(next.index);
-        box.scrollLeft = 0; // The mounted part's other size comes first.
-        this.show(k, size, f);
-        this.refresh();
-        sfx.snap();
-      };
-      box.append(b);
+    }
+    const shelf = document.createElement('div');
+    shelf.className = 'tip-shelf';
+    row.append(shelf);
+    if (pages > 1) row.append(arrow(1));
+    for (const k of list.slice(this.tipPage * 4, this.tipPage * 4 + 4)) {
+      const pair = document.createElement('div');
+      pair.className = 'tip-pair';
+      shelf.append(pair);
+      for (const size of [1, 2]) {
+        const resize = old?.k === k;
+        const f = (resize ? old.f : this.last[k]) ?? 0;
+        const fit = tradeTip(this.g, this.sel, k, f, size);
+        if (!fit) continue;
+        box.hidden = false;
+        const b = document.createElement('button'), c = document.createElement('canvas');
+        const delta = genomeCost(fit.g) - genomeCost(this.g);
+        const price = delta > 0 ? '−' + delta : delta < 0 ? '+' + -delta : 'Free';
+        b.dataset.tip = k;
+        b.dataset.size = String(size);
+        b.setAttribute('aria-disabled', String(delta > this.left()));
+        b.classList.toggle('refund', delta < 0);
+        b.setAttribute('aria-label', SIZES[size] + ' ' + nameOf({ k, f }) + ', ' + price + ' DNA');
+        c.width = c.height = 96;
+        const x = c.getContext('2d')!;
+        x.translate(48, 48);
+        icon(x, k, size === 1 ? 64 : 88, 0, f, dyeOf(this.g));
+        b.append(c);
+        b.insertAdjacentHTML('beforeend', '<small>' + (size === 1 ? 'S ' : 'M ') + price + '</small>');
+        b.onpointerenter = () => {
+          if (this.drag) return;
+          this.show(k, size, f);
+          const left = Math.floor(this.left() - delta);
+          const note = document.createElement('p');
+          note.className = 'fit-note ' + (left < 0 ? 'weak' : 'good');
+          note.textContent = (resize ? (size === 2 ? 'Enlarge' : 'Shrink') : old ? 'Replace ' + nameOf(old) : 'Fit on ' + nameOf(arm)) +
+            ' · ' + (left < 0 ? 'Need ' + -left + ' more DNA' : left + ' DNA left');
+          $('ed-info').firstElementChild?.after(note);
+          this.preview = left < 0 ? null : fit.g;
+          this.previewTip = fit.index;
+        };
+        b.onpointerleave = () => this.show(arm.k, arm.size, arm.f);
+        b.onclick = () => {
+          if (this.drag) return;
+          const next = tradeTip(this.g, this.sel, k, f, size);
+          if (!next) return;
+          const missing = Math.ceil(genomeCost(next.g) - genomeCost(this.g) - this.left());
+          if (missing > 0) { this.short('Need ' + missing + ' more DNA.'); return; }
+          this.rivalOff(k);
+          this.g = next.g;
+          this.pick(next.index);
+          this.show(k, size, f);
+          this.refresh();
+          sfx.snap();
+        };
+        pair.append(b);
+      }
+      const label = document.createElement('span');
+      label.textContent = nameOf({ k, f: (old?.k === k ? old.f : this.last[k]) ?? 0 });
+      pair.append(label);
     }
   }
   tool() {
@@ -263,6 +315,8 @@ export class Editor {
   fatten(i: number, v: number) { this.g.girth[i] = clamp(v, 0.55, 1.75); this.refresh(); }
   stretch(v: number) { const t = cloneGenome(this.g); t.len = clamp(v, 0.7, 1.5 + 0.06 * (t.segs ?? 0)); if (!fits(t, this.s.tier)) { this.say('A shorter body has fewer sockets than you are using.'); this.sliders(); return; } const n = sockets(this.g, this.s.tier); if (sockets(t, this.s.tier) !== n) settle(t, this.s.tier); this.g = t; this.sliders(); this.refresh(); }
   pick(i: number) {
+    this.tipGroup = '';
+    this.tipPage = 0;
     this.sel = i;
     const part = this.g.parts[i];
     $('ed-tool').dataset.dock = part?.k === 'limb' ? (part.side > 0 ? 'top' : 'bottom') : '';

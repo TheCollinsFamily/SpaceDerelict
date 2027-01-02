@@ -805,3 +805,20 @@ to grow before it could move to a limb. A full trunk could rule it out.
 - Existing cost, strength, artwork and inheritance rules. No new assets
   or balance changes. [Comparison](notes/f13/index.html) and
   [play notes](notes/2027-01-01-personas-sizes.md).
+
+## Crew round 14, January 2 2027, find the right limb tip
+
+With both sizes on sale a well-equipped lineage could have dozens of
+buttons in a single strip. Scrolling past the heading left no sign of
+how many more parts the arm could take.
+
+- **Pick a job.** Click a limb. Mouths, Weapons and Senses count the
+  different parts you know. The current tip leads its group, with the
+  other size ready to buy. A new arm offers the first available group.
+- **Compare four at a time.** [Page two](notes/f14/page.jpg) puts a
+  lash, quills and two claws side by side. Each name sits under both
+  prices. Click the arrows or wheel between pages. Hover either size
+  to see it move on the arm and check the balance before committing.
+- Existing animal art, UI sounds, prices, saves and combat rules.
+  No art spend. [Comparison](notes/f14/index.html) and
+  [play notes](notes/2027-01-02-personas-tips.md).

@@ -1056,9 +1056,9 @@ body:not(.cine) #hud > #h-gene { transition-delay: 1.05s; } body:not(.cine) #hud
 #editor:has(.card:hover):has(.fit-note.good) #ed-tool { visibility: hidden; }
 
 /* Tip trades show the net change to the purse. */
-#tb-tips { display:flex; align-items:center; gap:.32em; width:100%; min-width:0; overflow-x:auto; border-top:1px solid var(--line); padding-top:.35em; scrollbar-width:thin; }
+#tb-tips { display:flex; align-items:center; gap:.32em; width:100%; min-width:0; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:.35em; scrollbar-width:thin; }
 #tb-tips strong { color:#83e6cf; font-size:.88em; font-weight:600; text-align:center; padding:0 .5em; }
-#ed-tool #tb-tips button { display:flex; flex-direction:column; align-items:center; padding:.12em .4em; min-width:3.7em; font-variant-numeric:tabular-nums; }
+#ed-tool #tb-tips [data-tip] { display:flex; flex-direction:column; align-items:center; padding:.12em .4em; min-width:0; flex:1; padding-inline:0; font-variant-numeric:tabular-nums; }
 #tb-tips canvas { width:2.45em; height:2.45em; }
 #tb-tips small { font-size:.82em; color:#ffdfa0; }
 #tb-tips .refund small { color:#85efce; }
@@ -1068,3 +1068,13 @@ body:not(.cine) #hud > #h-gene { transition-delay: 1.05s; } body:not(.cine) #hud
   #ed-tool[data-dock]:has(#tb-tips:not([hidden])) { max-height:45vh; }
   #tb-tips canvas { width:2em; height:2em; }
 }
+
+#tb-tips strong { margin-right:auto; }
+#tb-tips [aria-pressed=true] { color:#9ff9db; border-color:#64d2bb; background:#104049; }
+.tip-row, .tip-shelf, .tip-pair { display:flex; gap:.32em; min-width:0; }
+.tip-row { width:100%; }
+.tip-shelf { flex:1; justify-content:center; }
+.tip-pair { flex:1; max-width:11em; flex-wrap:wrap; gap:.12em; }
+.tip-pair span { width:100%; text-align:center; font-size:.85em; overflow:hidden; text-overflow:ellipsis; }
+#ed-tool .tip-row > button { color:#90e9de; font-size:1.6em; padding:0 .3em; }
+#tb-tips .tip-pair button:hover { background:#124349; border-color:#83e6cf; }
