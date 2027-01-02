@@ -74,3 +74,23 @@ test('better aim: with swimming flaps a late break leaves the leap, and it overs
   assert.ok(fins.over >= 1, 'an aimed leap overshot: ' + JSON.stringify(fins));
   assert.ok(fins.bitten < bare.bitten || (fins.bitten === 0 && bare.bitten === 0), 'flaps are bitten less over 12 s: ' + JSON.stringify({ fins, bare }));
 });
+
+test('better aim reads a fast turner: on fins, dashing the way you face runs into its crosshair; holding, or a lateral line, escapes (round 15)', () => {
+  /* the player drifts up (facing up) while a hunter to its right crouches; at the lock it dashes on the way it faces, or holds still */
+  const run = (wear: PartKey[], up: boolean) => {
+    const s = sea('AIM2', wear), me = s.me; s.answers.aim = 1; const n = s.spawn('lyrarapax', me.x + 300, me.y); n.len = me.len * 1.3; n.aims = true; n.a = Math.PI; n.state = 'hunt'; n.t = 5; s.lay(n); me.a = -Math.PI / 2;
+    let bitten = 0, over = 0, brk = -1, side = 0; const full = me.st.hp;
+    for (let i = 0; i < 60 * 4 && brk < 0 || (brk >= 0 && i < brk + 60 * 2); i++) {
+      quiet(s, (q) => q === n); n.hp = n.max; let dx = 0, dy = -0.25, dash = false;
+      if (brk < 0 && n.state === 'coil' && n.t <= 0.45) { brk = i; side = up ? -1 : 1; }
+      if (brk >= 0 && i < brk + 33 && side < 0) { dx = 0; dy = -1; dash = true; } else if (brk >= 0) { dy = 0; }
+      s.step(1 / 60, { dx, dy, dash, shock: false }); for (const e of s.evs as { k: string; b?: string; kind?: string }[]) { if (e.k === 'hurt' || e.k === 'die') bitten++; if (e.k === 'pay' && e.kind === 'overshoot') over++; } s.evs = []; me.hp = full;
+    }
+    return { bitten, over, broke: brk >= 0 };
+  };
+  const toward = run(['flaps'], true), away = run(['flaps'], false), hid = run(['flaps', 'lateral'], true);
+  assert.ok(toward.broke && away.broke && hid.broke, 'it crouched and locked each time: ' + JSON.stringify({ toward, away, hid }));
+  assert.ok(toward.bitten >= 1, 'fins breaking the way they face run into the crosshair: ' + JSON.stringify(toward));
+  assert.ok(away.bitten === 0 && away.over >= 1, 'holding still leaves it to its crosshair, and it overshoots: ' + JSON.stringify(away));
+  assert.ok(hid.bitten === 0, 'a lateral line: the same dash is not read: ' + JSON.stringify(hid));
+});

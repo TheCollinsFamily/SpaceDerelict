@@ -419,6 +419,11 @@
   "from": "pattern",
   "spoken": "Another creature carries them."
  },
+ "*: drop your * for it": {
+  "say": "*: drop your * for it",
+  "from": "pattern",
+  "spoken": "You can drop what you have and take this one instead."
+ },
  "*: not food for you": {
   "say": "*: not food for you",
   "from": "pattern",
@@ -5982,6 +5987,11 @@
   "say": "next: find *: kill a *",
   "from": "pattern",
   "spoken": "Next, there's something new to find, and you'll have to kill for it."
+ },
+ "next: swap your * for *, *": {
+  "say": "next: swap your * for *, *",
+  "from": "pattern",
+  "spoken": "Next, swap what you have for something new."
  },
  "next: the cell, # million years ago": {
   "say": "Next: the cell, 1,800 million years ago.",

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: two dead spots fixed (round 15)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+td.n{text-align:right;white-space:nowrap}tr.hot td{background:#2b2616}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 26px}figure{margin:0}img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+.zoom{height:330px;border-radius:8px;border:2px solid #2a3d44;background-repeat:no-repeat;background-size:1280px 800px;background-position:-280px -220px;margin-top:6px}
+figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}.A{color:#f0a39f}.B{color:#9ff0bd}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion: two dead spots fixed</h1>
+<p class="sub">2 January 2027, round 15. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. The funnel numbers come from counted bot runs by the pilot that reads the DNA panel. A = the baseline 9fceb62d, B = this build.</p>
+
+<div class="box">
+<table>
+<tr><th>Asked</th><th>What was done</th><th>Verdict</th></tr>
+<tr><td>Better aim never asked anything</td><td>An aiming hunter now <b>reads a fast turner</b>. On a body with fins or cilia, its crosshair sits to the side you face, where a late dash would carry you. Dashing the way you face runs into it. Two answers: <b>hold, or turn back</b> (the crosshair shows the read), or grow a <b>lateral line</b>, which feels its crouch so it can't read you. Fins alone are no longer enough. The first time, the water says "it reads your turn: don't dash the way you face". Nothing about the hunter was weakened.</td><td><span class="v good">asks again</span></td></tr>
+<tr><td>The branched gut was found but rarely worn</td><td>The cause wasn't room. The gut is the rival of the <b>brood pouch</b>: the belly holds food or young, not both. A line wearing a pouch couldn't take the gut, and nothing said why. Now the DNA panel offers the swap: <b>"Branched gut: drop your brood pouch for it"</b> and "next: swap your brood pouch for Branched gut, 20". The build screen already drops a rival for a part, and the pilot now does what the panel says.</td><td><span class="v good">chosen, not missed</span></td></tr>
+<tr><td>A problem found on the way</td><td>With Better aim answered by pigment, the first batch showed <b>pigment had become a triple counter</b>. As the cheapest answer to quick prey (minute 1.4), it was on nearly every body before Crushing jaws and Better aim arrived, so both came already beaten. Pigment also has no payoff against quick prey at all (only poison and a shock cramp). The counters are untangled: quick prey takes <b>venom or a shock</b>, crushing jaws a <b>jet or pigment</b>, Better aim a <b>lateral line</b>.</td><td><span class="v good">fixed</span></td></tr>
+<tr><td>The ink read as a pillar</td><td>It now comes from the animal's rear at the moment it squirts, pushed back along one line at the hunter. It's flattened wider than tall, and it drifts and thins where it was squirted. Nothing rises. See part 2 for the same-moment pairs on both builds.</td><td><span class="v good">reshaped</span></td></tr>
+<tr><td>One 48-bot batch near 26</td><td><b>26 of 48, 5.6 deaths</b> on the final code. This was the third batch of the round, and I'm saying so plainly. The first (31 of 48) and second (33) ran on the pigment version above. I threw them out because the design was wrong, not to reach the number.</td><td><span class="v good">on target</span></td></tr>
+</table>
+</div>
+
+<h2>1. The funnel for Better aim and the gut, before and after</h2>
+<p class="note">48 counted runs each, Fair. Percentages are of the runs where that answer arrived. "Counter line shown" means the body wasn't already wearing the counter when the answer came, so the answer asked for something. Before = the round 14 final batch.</p>
+<table>
+<tr><th>Answer</th><th></th><th>Arrived</th><th>Median minute</th><th>Counter line shown</th><th>Part found</th><th>Part built</th><th>Payoff fired</th></tr>
+<tr><td rowspan="2"><b>Better aim</b></td><td class="A">before</td><td class="n">39 of 48</td><td class="n">5.7</td><td class="n">0%</td><td class="n">100%</td><td class="n">100%</td><td class="n">38%</td></tr>
+<tr class="hot"><td class="B">after</td><td class="n">41 of 48</td><td class="n">5.1</td><td class="n"><b>34%</b></td><td class="n">93%</td><td class="n">88%</td><td class="n"><b>56%</b></td></tr>
+<tr><td rowspan="2"><b>Toxic algae</b> (branched gut)</td><td class="A">before</td><td class="n">43 of 48</td><td class="n">1.3</td><td class="n">72%</td><td class="n">86%</td><td class="n">47%</td><td class="n">47%</td></tr>
+<tr class="hot"><td class="B">after</td><td class="n">39 of 48</td><td class="n">1.3</td><td class="n">64%</td><td class="n">90%</td><td class="n"><b>90%</b></td><td class="n"><b>77%</b></td></tr>
+</table>
+<p>Before, Better aim was "answered" by fins that every body already had; now a third of runs must change something when it comes. The gut, found in about 9 runs in 10, is now worn in 9 in 10 instead of under half.</p>
+<p class="note">The rest of the after batch, for the record: shells 75% built / 67% paid; thorns 41% / 41%; quick prey's line back to 77% shown (it was 8% while pigment counted), 89% paid; crushing jaws 90% built / 81% paid, but its line showed in only 14% of runs (a jet or pigment was usually already worn when it came, at minute 7.7). That last one is the next dead spot.</p>
+
+<h2>2. The ink: the same launch on both builds</h2>
+<p class="note">The same seed and the same setup. The player wears a jet siphon, and a crushing Lyrarapax crouches 260 px away. The clock starts as the hunter leaves its crouch (1.486 s into the scene on both). One pair per moment, with a close-up under each.</p>
+
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r15-A-ink-120.jpg"><div class="zoom" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r15-A-ink-120.jpg')"></div><figcaption><span class="lab A">A. 9fceb62d, 0.12 s</span>: no ink. The lunge is on the player.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r15-B-ink-120.jpg"><div class="zoom" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r15-B-ink-120.jpg')"></div><figcaption><span class="lab B">B. new build, 0.12 s</span>: a low, wide smear of ink squirts from the player's rear as the hunter launches. "ink: it bit the cloud and lost you".</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r15-A-ink-700.jpg"><div class="zoom" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r15-A-ink-700.jpg')"></div><figcaption><span class="lab A">A. 0.7 s</span>: "Lyrarapax killed you", health 0 of 7.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r15-B-ink-700.jpg"><div class="zoom" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r15-B-ink-700.jpg')"></div><figcaption><span class="lab B">B. 0.7 s</span>: the hunter came out of the cloud off course. The ink has spread sideways into a soft haze round where it was squirted, and the player is clear at 7 of 7.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r15-A-ink-1600.jpg"><div class="zoom" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r15-A-ink-1600.jpg')"></div><figcaption><span class="lab A">A. 1.6 s</span>: the player is dead, and an egg hatches far away.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r15-B-ink-1600.jpg"><div class="zoom" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r15-B-ink-1600.jpg')"></div><figcaption><span class="lab B">B. 1.6 s</span>: the ink has thinned to a faint veil, and the hunter, spent, drifts off to the left.</figcaption></figure>
+</div>
+
+<p>All 477 tests pass. New this round: a test that on fins, dashing the way you face runs into the crosshair, while holding still, or wearing a lateral line, escapes (C:\Users\Merry\dev\space-derelict\games\arms-race\tests\counters.test.ts).</p>
+<p class="note">For an engineer or an AI: the read is in the aimed crouch in C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts (search "reads a fast turner"). The counters are ASKS in C:\Users\Merry\dev\space-derelict\games\arms-race\src\data.ts, and the panel swap is seaAsks / counterLine in C:\Users\Merry\dev\space-derelict\games\arms-race\src\main.ts. The plume is Scene.drawPays in C:\Users\Merry\dev\space-derelict\games\arms-race\src\draw.ts. The log is C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>

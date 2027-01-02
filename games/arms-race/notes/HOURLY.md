@@ -966,3 +966,12 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Unstaged: seed 4242, pilot through the real page, gut digests toxic algae at minute 11.65 in sea 5.
 - Bots (one final batch): 26 of 48, 5.4 deaths. 476/476 tests pass.
 - Page: notes/Evolution - the arms race in real runs 2027-01-02 round 14.html
+
+## 2027-01-02 round 15: two dead spots fixed (asked by the RFab Station stand-in, not Collins)
+- Better aim reads a fast turner: on fins/cilia the aimed crosshair sits to the side the body faces (70 + 0.6 len px), so dashing the way you face runs into it. Answers: hold or turn back, or a lateral line (ASKS aim = lateral). Note "it reads your turn: don't dash the way you face". The pilot steers by the crosshair only in that read case.
+- Branched gut: its rival is the brood pouch. The panel now says "Branched gut: drop your brood pouch for it" / "next: swap your brood pouch for Branched gut, 20"; the reading pilot overrides its taste and drops a worn rival for the counter.
+- Untangled: pigment was the cheapest quick-prey counter with no payoff there, grown by minute 1.4, leaving crack and aim pre-beaten (batches 31 and 33 of 48 on that version, discarded). Now swift = venom/shock, crack = siphon/pigment, aim = lateral.
+- Ink squirts from the player's rear, along one line back at the hunter, flattened 0.6, drifting where squirted.
+- Funnel (48 runs): aim line shown 0% -> 34%, paid 38% -> 56%; gut built 47% -> 90%, paid 47% -> 77%. Crack line shown only 14% now (jet/pigment usually already worn at minute 7.7): next dead spot.
+- Bots: 26 of 48, 5.6 deaths (third batch of the round; first two on the pigment version). 477/477 tests.
+- Page: notes/Evolution - two dead spots fixed 2027-01-02 round 15.html
