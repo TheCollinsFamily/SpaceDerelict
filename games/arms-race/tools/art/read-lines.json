@@ -4042,6 +4042,11 @@
   "from": "src",
   "spoken": "Gentle water"
  },
+ "get away, and eat to mend": {
+  "say": "Get away, and eat to mend.",
+  "from": "src",
+  "spoken": "Get away, and eat to mend."
+ },
  "get out from over it": {
   "say": "Get out from over it.",
   "from": "src",
@@ -6463,6 +6468,11 @@
   "from": "src",
   "spoken": "One long beating flagellum: the fastest a cell can go, but it turns in wide arcs."
  },
+ "one more and this life is over": {
+  "say": "One more and this life is over.",
+  "from": "src",
+  "spoken": "One more and this life is over."
+ },
  "one more bite would end the line": {
   "say": "One more bite would end the line.",
   "from": "src",
@@ -6472,6 +6482,11 @@
   "say": "One more egg: one more life.",
   "from": "src",
   "spoken": "One more egg: one more life."
+ },
+ "one more hit kills you": {
+  "say": "one more hit kills you",
+  "from": "src",
+  "spoken": "one more hit kills you"
  },
  "one more life": {
   "say": "One more life",
@@ -8057,6 +8072,11 @@
   "say": "That costs * DNA.",
   "from": "pattern",
   "spoken": "That costs DNA."
+ },
+ "that hit from * nearly killed you": {
+  "say": "That hit from * nearly killed you.",
+  "from": "pattern",
+  "spoken": "That hit nearly killed you."
  },
  "that is a difference of protons across a wall: exactly what every living cell still makes its energy from": {
   "say": "That is a difference of protons across a wall: exactly what every living cell still makes its energy from.",

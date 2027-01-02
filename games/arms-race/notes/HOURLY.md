@@ -861,3 +861,13 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Next worst from the after run: four deaths in 52 s to hunters in sea three (Haikoucaris, Lyrarapax, Kylinxia) at 8.4 to 9.3 min; the line died out.
 - Moult same case: baseline e217cb87 (detached worktree) and HEAD, one saved genome (hooks, flagellum, eye), 60 DNA, offered pigment/slime/hairs, 1280x800. The baseline cuts its buttons off at that size.
 - Page: `notes/Evolution - first ten minutes 2027-01-01 round 2.html`.
+
+## Jan 1 2027, round 3: the death spiral is one-hit deaths; a once-a-life warning hit
+- Asked by the RFab Station stand-in (not Collins's words): stop four lives going in about a minute; find why each young dies so fast; fix at full strength, not weaker hunters.
+- Cause, read from the after-run of round 2 second by second: health went from a full 8 to -36, -4 and -38 in one sample, three times. From the second sea on Fair, `D0.hurt` is 1.75 x (2.4 + 1.4 x tier) (Collins, Dec 25 2026: "way harder and more punishing"), so a lunge (STRIKE 3.8) does 35 to 45 and a plain bite 9 against 8 health: every hit from full health killed. The take-over clearing worked (the young lived 15 s and the hatched egg 34 s before their one hit).
+- Fix (`hurt`, `src/sim.ts`, `SLIVER`): a hit that would kill you while over half health leaves 0.5, once a life (`Body.slivered`), with 1.2 s untouchable and a shove away, the red words "one more hit kills you" and a hint the first time ("... nearly killed you. One more and this life is over. Get away, and eat to mend."). Not a giant's blow, not outside a run. Hit strength unchanged.
+- Given every time (eating mends back over half) Fair bots won 30 of 32 against 21 of 32; once a life: 48 runs each, 37 of 48 against 34 of 48 before, deaths a run 3.1 against 4.9, lines still ending in seas 3 to 8.
+- `tests/spiral.test.ts` (kept as a guardrail; SPIRAL_PRINT=1 prints each life): Fair, sea three, a Haikoucaris sent straight at you, two young. Never dodging: the line dies out at 56.8 s (61.1 s before), every life now two hits, the first the warning. Running for 8 s once hit: dies out at 114 s (61.1 s before). Keeping away: never caught.
+- Three tests staged a death with one 999 hit from full health (`arms`, `forms`, `terror`): they now mark the life's warning spent first.
+- Real time in the page (`takeover-rt.cjs`, scratch): before, the first bite went 8 to -36; after, 8 to 0.5 with the red words over the animal, death 2 s later. The take-over frame shows the young up and clear and the hunter eating the old body.
+- 4 narrator lines made. Full suite 462/462.
