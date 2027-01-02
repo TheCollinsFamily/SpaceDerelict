@@ -414,15 +414,20 @@
   "from": "pattern",
   "spoken": "So you get some DNA back."
  },
+ "*: a * carries them": {
+  "say": "*: a * carries them",
+  "from": "pattern",
+  "spoken": "Another creature carries them."
+ },
  "*: not food for you": {
   "say": "*: not food for you",
   "from": "pattern",
   "spoken": "That's not food for you."
  },
- "*: not found yet, eat what has them": {
-  "say": "*: not found yet, eat what has them",
+ "*: not found yet": {
+  "say": "*: not found yet",
   "from": "pattern",
-  "spoken": "You haven't found these yet. Eat the creatures that have them."
+  "spoken": "Not found yet."
  },
  "*: the giant of *": {
   "say": "*: the giant of *",
@@ -2889,6 +2894,11 @@
   "from": "pattern",
   "spoken": "Now, dash!"
  },
+ "dashing with a jet or pigment as crushing jaws lunge leaves ink: it bites the cloud and loses you": {
+  "say": "Dashing with a jet or pigment as crushing jaws lunge leaves ink: it bites the cloud and loses you.",
+  "from": "src",
+  "spoken": "Dashing with a jet or pigment as crushing jaws lunge leaves ink: it bites the cloud and loses you."
+ },
  "dead water rises from below": {
   "say": "Dead water rises from below.",
   "from": "src",
@@ -3693,6 +3703,11 @@
   "say": "Finish a run in",
   "from": "src",
   "spoken": "Finish a run in"
+ },
+ "fins or cilia turn you out of an aimed leap at once: break as its line goes solid and it flies past": {
+  "say": "Fins or cilia turn you out of an aimed leap at once: break as its line goes solid and it flies past.",
+  "from": "src",
+  "spoken": "Fins or cilia turn you out of an aimed leap at once: break as its line goes solid and it flies past."
  },
  "fire poison darts": {
   "say": "Fire poison darts",
@@ -5962,6 +5977,11 @@
   "say": "Next wild organelle: Chalk plates.",
   "from": "walk",
   "spoken": "Next wild organelle: Chalk plates."
+ },
+ "next: find *: kill a *": {
+  "say": "next: find *: kill a *",
+  "from": "pattern",
+  "spoken": "Next, there's something new to find, and you'll have to kill for it."
  },
  "next: the cell, # million years ago": {
   "say": "Next: the cell, 1,800 million years ago.",
@@ -9763,6 +9783,11 @@
   "from": "pattern",
   "spoken": ""
  },
+ "venom, a shock or a bite it never saw coming cramps a quick prey: it cannot sprint away again": {
+  "say": "Venom, a shock or a bite it never saw coming cramps a quick prey: it cannot sprint away again.",
+  "from": "src",
+  "spoken": "Venom, a shock or a bite it never saw coming cramps a quick prey: it cannot sprint away again."
+ },
  "vesicles you can collapse": {
   "say": "Vesicles you can collapse",
   "from": "src",
@@ -11538,6 +11563,11 @@
   "from": "src",
   "spoken": "Your body"
  },
+ "your branched gut eats the red algae the sea turned toxic, and they feed you well": {
+  "say": "Your branched gut eats the red algae the sea turned toxic, and they feed you well.",
+  "from": "src",
+  "spoken": "Your branched gut eats the red algae the sea turned toxic, and they feed you well."
+ },
  "your cell comes up into the cambrian": {
   "say": "Your cell comes up into the Cambrian",
   "from": "src",
@@ -11722,6 +11752,11 @@
   "say": "Your own light feeds your lodgers: they pay out even in the dark.",
   "from": "src",
   "spoken": "Your own light feeds your lodgers: they pay out even in the dark."
+ },
+ "your proboscis slips between the thorns: they fold flat for good, and the sting lands harder": {
+  "say": "Your proboscis slips between the thorns: they fold flat for good, and the sting lands harder.",
+  "from": "src",
+  "spoken": "Your proboscis slips between the thorns: they fold flat for good, and the sting lands harder."
  },
  "your road's gift: +* dna": {
   "say": "Your road's gift: +* DNA",

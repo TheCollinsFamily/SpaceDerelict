@@ -948,3 +948,11 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Hunt: a cracking/piercing mouth splits a sea-grown shell (n.wears.shell) at the first bite: x1.6, prey reels 0.8 s, shell gone for good, amber plates (Scene.drawSplits), "cracked: its shell is gone" + hint. Held head on 3 s: mandibles 3.0/14 (9fceb62d 1.4), hooks 0.2 (9fceb62d 1.3). Test in tests/shells.test.ts. 3 narrator lines. 471/471.
 - Bots 48 Fair, one batch: 30 of 48, 5.1 deaths (round 11 30, 5.3; 9fceb62d 26, 5.2).
 - Page: notes/Evolution - your counter-move 2027-01-02 round 12.html.
+
+## 2027-01-02 round 13: counters that work in the water (asked by the RFab Station stand-in, not Collins)
+- Each counter the DNA panel names now has a payoff in the water, with its own look (Scene.drawPays) and a note: jet/pigment dash against a crushing lunge -> ink, the hunter bites the cloud and tires; fins/cilia late break -> the aimed leap's cone shrinks to 0.1 rad while dashing, and the overshoot fires where the hunter passes its crosshair (n.mark), not at the leap's end 1,400 px away; proboscis on a thorned front -> thorns fold for good, sting x1.5; any poison or a shock on quick prey -> cramp (no more sprint); branched gut -> eats toxic algae at x1.8, no harm.
+- Panel: an unfound counter names an unkilled carrier in this sea ("next: find Mandibles: kill a Fallotaspis").
+- The "-4 DNA" was the staging's direct hatch (spends without a check); the staging now restores DNA.
+- Tests: tests/counters.test.ts (5). 476/476 pass. Voice: 8 new lines.
+- Bots (one batch, final code): 28 of 48, 5.8 deaths (baseline 26/5.2; round 12 30/5.1). An earlier batch before the crosshair/cone change gave 32 and was replaced.
+- Page: notes/Evolution - counters that work in the water 2027-01-02 round 13.html

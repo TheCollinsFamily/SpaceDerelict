@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: counters that work in the water (round 13)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.pair figure{margin:0}.pair img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+.zoom{height:300px;border-radius:8px;border:2px solid #2a3d44;background-repeat:no-repeat;background-size:1280px 800px}
+.zp{background-position:-760px -480px;max-width:520px}
+figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}.A{color:#f0a39f}.B{color:#9ff0bd}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion: counters that work in the water</h1>
+<p class="sub">2 January 2027, round 13. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. A = the baseline 9fceb62d, B = this build. Every pair is the same seed and the same moment on both builds.</p>
+
+<div class="box">
+<table>
+<tr><th>The sea's answer</th><th>Its counter now does this in the water</th><th>Measured (B against A or against no counter)</th><th>Verdict</th></tr>
+<tr><td>Crushing jaws</td><td>Dash with a jet siphon or pigment cells as a crushing hunter lunges: it bites into a dark ink cloud, loses you, and tires. "ink: it bit the cloud and lost you".</td><td>Same lunge, same dash: <b>A kills the player, B leaves them unhurt</b>. Sim: jet 0 bites, no jet 1.</td><td><span class="v good">works</span></td></tr>
+<tr><td>Better aim</td><td>With swimming flaps, paddles, cilia or a ribbon, a late dash leaves the leap's cone at once. The hunter flies through its red crosshair, a streak and a red ✕ mark the spot, and "it overshot: your turn beat its aim".</td><td>Sim, 12 s of late breaks: fins 0 bites, none 1. Live page: <b>3 of 3 escapes</b> (1 of 3 before the cone was tightened this round).</td><td><span class="v good">works</span></td></tr>
+<tr><td>Thorns</td><td>A proboscis slips between the thorns: they fold flat for good and the sting is half again as hard. "past the thorns: they fold".</td><td>Sim, 3 s head on: proboscis 1.8 of 14 and no harm to you; jaws 0 of 14 and 1.5 of your health lost to the spines.</td><td><span class="v good">works</span></td></tr>
+<tr><td>Quick prey</td><td>A shock, a venom sting or any poison cramps a quick prey: yellow-green rings, it can no longer sprint. "cramped: it cannot sprint".</td><td>1 s after the same shock: A still quick, <b>B cramped</b>.</td><td><span class="v good">works</span></td></tr>
+<tr><td>Toxic algae</td><td>A branched gut eats the red clumps as food, worth 1.8×, with no harm. "your gut takes the toxin".</td><td>Sim, 2 s: gut 1.8 growth, no harm; without 0.6 growth and 6.6 health lost. Live: A's mouth leaves the clump, B eats it.</td><td><span class="v good">works</span></td></tr>
+<tr><td>Shells</td><td>Round 12: a cracking mouth splits the shell.</td><td>See the round 12 page.</td><td><span class="v good">done before</span></td></tr>
+<tr><td>Immunity</td><td>A tactic, left as is.</td><td></td><td><span class="v part">on purpose</span></td></tr>
+<tr><td>Panel: "build next" said Eyespot under a Mandibles line</td><td>When the counter isn't found yet, the panel now names an animal in this sea that carries it and hasn't been killed yet (a first kill gives a part): <b>"next: find Mandibles: kill a Fallotaspis"</b>. Once you have the part, it says it is yours to build.</td><td>See pair 1.</td><td><span class="v good">fixed</span></td></tr>
+<tr><td>"DNA to spend −4"</td><td>It came from the staging: the test swapped the mouth by hatching directly, which spends DNA without a check. It was not a game bug. The staging now puts the DNA back; every picture below shows 40.</td><td></td><td><span class="v good">fixed (staging)</span></td></tr>
+<tr><td>One bot batch, target 26</td><td colspan="2"><b>28 of 48, 5.8 deaths</b> on the final code (baseline 26 and 5.2, round 12 30 and 5.1). One batch on the finished build. An earlier batch ran before the crosshair change and the tighter cone and came back 32; it was replaced, not added to.</td><td><span class="v good">near target</span></td></tr>
+</table>
+</div>
+
+<h2>1. The panel: a route to the counter</h2>
+<p class="note">The sea has just raised Shells, and the player has no cracking mouth. Below each, the DNA panel zoomed in.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-A-panel.jpg"><div class="zoom zp" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r13-A-panel.jpg')"></div><figcaption><span class="lab A">A. 9fceb62d</span>: "build next: Eyespot, 5". Nothing about shells.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-B-panel.jpg"><div class="zoom zp" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r13-B-panel.jpg')"></div><figcaption><span class="lab B">B. new build</span>: "the sea grew shells: a cracking mouth beats them / Mandibles: a Fallotaspis carries them", and the next step agrees: "next: find Mandibles: kill a Fallotaspis".</figcaption></figure>
+</div>
+
+<h2>2. Crushing jaws against a jet: ink</h2>
+<p class="note">The player wears a jet siphon. A crushing Lyrarapax lunges, and the player dashes. 0.3 s later.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-A-ink.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: the crushing bite lands. "Lyrarapax killed you".</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-B-ink.jpg"><figcaption><span class="lab B">B. new build</span>: it bites a dark ink cloud. "ink: it bit the cloud and lost you". Health 7 of 7, and Crushing jaws gets its green tick.</figcaption></figure>
+</div>
+
+<h2>3. Better aim against fins: the overshoot</h2>
+<p class="note">The player wears swimming flaps. The hunter crouches and locks its aim, and the player breaks sideways late. Top: as the leap starts. Bottom: 0.3 s later.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-A-aim-lock.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: no crosshair. The old hunter homes in right beside you.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-B-aim-lock.jpg"><figcaption><span class="lab B">B. new build</span>: the red line and crosshair show where it will land, just ahead of you.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-A-aim.jpg"><figcaption><span class="lab A">A.</span> It slides under you and nothing shows who won.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-B-aim.jpg"><figcaption><span class="lab B">B.</span> It has flown through its crosshair and on past: a streak and a red ✕ where you were meant to be, and "it overshot: your turn beat its aim".</figcaption></figure>
+</div>
+
+<h2>4. Thorns against a proboscis</h2>
+<p class="note">A thorned prey faces the player, who wears a proboscis. 0.06 s after the first sting.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-A-fold.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: the sting lands (0.9 of 14) and the thorns stay up.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-B-fold.jpg"><figcaption><span class="lab B">B. new build</span>: pale spines fold down and "past the thorns: they fold" shows. The thorns are gone for good, and Thorns gets its tick.</figcaption></figure>
+</div>
+
+<h2>5. Quick prey against a shock</h2>
+<p class="note">The player wears an electric organ and discharges beside a quick prey. 0.08 s later.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-A-cramp.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: it is stunned, but a second later it can sprint again.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-B-cramp.jpg"><figcaption><span class="lab B">B. new build</span>: yellow-green cramp rings, "cramped: it cannot sprint". It stays slow from then on.</figcaption></figure>
+</div>
+
+<h2>6. Toxic algae against a branched gut</h2>
+<p class="note">The player wears a branched gut and mandibles and swims at a red toxic clump. 0.15 s after reaching it.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-A-digest.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: the red clump is left uneaten in front of the mouth.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r13-B-digest.jpg"><figcaption><span class="lab B">B. new build</span>: it is eaten (+1.9) with a green spiral and "your gut takes the toxin". Health stays 7 of 7.</figcaption></figure>
+</div>
+<p>Each of the five is held by a permanent test: C:\Users\Merry\dev\space-derelict\games\arms-race\tests\counters.test.ts. All 476 tests pass.</p>
+
+<h2>Difficulty: one batch of 48 bot runs, Fair</h2>
+<table>
+<tr><th>Build</th><th>Won</th><th>Deaths a run</th></tr>
+<tr><td class="A">A. 9fceb62d</td><td>26 of 48</td><td>5.2</td></tr>
+<tr><td>Round 12</td><td>30 of 48</td><td>5.1</td></tr>
+<tr><td class="B">B. round 13</td><td><b>28 of 48</b></td><td><b>5.8</b></td></tr>
+</table>
+<p class="note">For an engineer or an AI: the payoffs are the 'pay' events in C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts (cramp, the thorn fold in the bite code, the gut branch in eating, the ink branch in the hunter hit, the crosshair mark in the leap) and Scene.drawPays in C:\Users\Merry\dev\space-derelict\games\arms-race\src\draw.ts; the panel route is seaAsks in C:\Users\Merry\dev\space-derelict\games\arms-race\src\main.ts; the log is C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>
