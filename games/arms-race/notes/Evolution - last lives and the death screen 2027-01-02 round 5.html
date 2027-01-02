@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: the last lives and the death screen (round 5)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}.bad{background:#4d1f1f;color:#f0a39f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.pair figure{margin:0}.pair img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+.pair figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}
+.A{color:#f0a39f}.B{color:#9ff0bd}.min{font:600 18px Georgia,serif;margin:22px 0 4px}
+.one img{width:60%;border-radius:8px;border:2px solid #2a3d44}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion — the last lives, and the death screen</h1>
+<p class="sub">2 January 2027, round 5. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. The land stage and playing with sound on are still his to decide and were not touched.</p>
+
+<div class="box">
+<p><b>In short.</b></p>
+<ol>
+<li><b>Why no warning in frame 145:</b> the warning hit had fired 86 seconds earlier, and round 4's clock allows one only every 90. The bite cost the line's second-to-last life. <b>Fixed:</b> when the line is down to its last two lives (one egg or none), the warning ignores the clock. Lines with eggs to spare keep it. Lyrarapax hits exactly as hard.</li>
+<li><b>Does the hunter aim at you more as the sea bar fills?</b> No. Over 7 real-time runs and 31 deaths, the death rate does not climb as the bar fills. Only the giant's fight, after the bar is full, is deadlier, and that is by design. Frame 145 was an ordinary hunter at a bad moment.</li>
+<li><b>The death screen:</b> pop-ups such as "+0.9 eaten" now never sit on the death banner, its second line, the era line or the giant's bar. Any that would are moved just below them.</li>
+<li><b>The baseline pair</b> (e217cb87 against the rebuilt game) is at the end, with screens at 10, 13, 16 and 20 minutes and a minute-by-minute table.</li>
+</ol>
+<p><span class="v good">fixed and tested</span> for 1 and 3. <span class="v part">one sample each</span> for the 20-minute runs.</p>
+</div>
+
+<h2>1. Frame 145: what happened</h2>
+<div class="one"><img src="Evolution Cambrian Explosion media/2027-01-02/r5-frame145.jpg"></div>
+<p>Minute 12.3 of the round 4 run. Full health (9 of 9), 439 of 442 eaten, one egg left. Lyrarapax bit for about 44 and the animal died. The warning hit had fired at minute 10.9, 86 seconds before, and the clock allows one only every 90. Round 4 added that clock so a player who breeds a new child every 20 seconds doesn't get a fresh rescue each time. It was right for a line with eggs to spare, and wrong for one down to its last lives.</p>
+
+<h2>2. The fix, staged in sea three</h2>
+<p class="note">Fair, sea three, full health 9 of 9, the last warning 86 seconds ago, and a Lyrarapax lunge at full strength. Permanent test: C:\Users\Merry\dev\space-derelict\games\arms-race\tests\lastlives.test.ts</p>
+<table>
+<tr><th>Eggs left</th><th class="A">A. BEFORE</th><th class="B">B. AFTER</th></tr>
+<tr><td>0 (the last life)</td><td>9 → −25.6, dead, no warning</td><td>9 → 0.5, "one more hit kills you" <span class="v good">fixed</span></td></tr>
+<tr><td>1 (second-to-last, as in frame 145)</td><td>dead, no warning</td><td>9 → 0.5, warned <span class="v good">fixed</span></td></tr>
+<tr><td>3 (eggs to spare)</td><td>dead</td><td>dead: the clock still holds, so fast breeders don't get a rescue with every child</td></tr>
+<tr><td>3, last warning 95 s ago</td><td>warned</td><td>warned</td></tr>
+</table>
+<p>48 whole bot runs on Fair with this rule: won 36 of 48, 4.1 deaths a run (last round: 41 and 3.9; before the warning existed: 34 and 4.9). It is still as hard.</p>
+
+<h2>3. Does the hunter aim at you more as the bar fills?</h2>
+<p><b>No, it was bad luck.</b> The number of hunters in a sea depends on the sea, the difficulty and your diet, never on the bar, and nothing in how a hunter notices or chases you reads the bar. The bar does two things: the sea's giant arrives once it passes 18% (in frame 145 that was Houcaris, whose bar is at the top of the screen), and the giant's fight starts when it is full. Measured over every real-time run with a log (7 runs, 31 deaths):</p>
+<table><tr><th>How full the sea bar was</th><th>0–25%</th><th>25–50%</th><th>50–75%</th><th>75–99%</th><th>full: the giant's fight</th></tr>
+<tr><td>Deaths a minute</td><td>0.45</td><td>0.86</td><td>0.40</td><td>0.70</td><td>0.95</td></tr></table>
+<p>The last stretch before the bar fills is no deadlier than the rest. What made frame 145 hurt was that the warning was blocked on the second-to-last life, and that is what section 2 fixes.</p>
+
+<h2>4. The death screen: the same moment, before and after</h2>
+<p class="note">Staged like frame 145: sea three, the giant's bar up, a death banner, and "+0.6 eaten" and "+0.9 eaten" landing on the giant's bar and the banner 2.8 s after the death, when the death's quiet moment ends. Same seed and screen size on both builds.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r5-overlap-before.jpg"><figcaption><span class="lab A">A. BEFORE</span>: "+0.6 eaten" covers the giant's name and bar; "+0.9 eaten" sits on "Lyrarapax killed you".</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r5-overlap-after.jpg"><figcaption><span class="lab B">B. AFTER</span>: the giant's bar, "Lyrarapax killed you" and "One of your young takes over" all read clear; both pop-ups sit below them.</figcaption></figure>
+</div>
+<p>It works every frame, not only when a pop-up first appears, so a pop-up rising from below can't drift into the banner either. <span class="v good">fixed</span></p>
+
+<h2>5. The baseline pair: e217cb87 against the rebuilt game, minutes 10 to 20</h2>
+<p class="note">Both played by the same first-time newcomer bot in real time (today's version, which can get past the moult screen; the e217cb87 version of it could not). B is the round 4 build, without this round's two changes. The route through the seas is random, so the two runs did not see the same seas. One sample each.</p>
+<table>
+<tr><th></th><th class="A">A. e217cb87 (start of this work)</th><th class="B">B. rebuilt (round 4)</th></tr>
+<tr><td>Sea two reached</td><td>2.4 min</td><td>2.4 min</td></tr>
+<tr><td>Sea three reached</td><td>19.2 min</td><td>6.7 min</td></tr>
+<tr><td>Line died out</td><td>twice: 6.9 min and 12.7 min, both in sea two</td><td>once: 12.8 min, in sea three</td></tr>
+<tr><td>Furthest sea by minute 20</td><td>3 (just arrived)</td><td>4, The First Reefs</td></tr>
+</table>
+<table>
+<tr><th rowspan="2">Minute</th><th colspan="4" class="A">A. e217cb87</th><th colspan="4" class="B">B. rebuilt</th></tr>
+<tr><th>sea</th><th>deaths</th><th>warnings</th><th>generations</th><th>sea</th><th>deaths</th><th>warnings</th><th>generations</th></tr>
+<tr><td>10</td><td>2</td><td>2</td><td>2*</td><td>1</td><td>3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>11</td><td>2</td><td>0</td><td>0</td><td>2</td><td>3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>12</td><td>2, <b>line ends</b></td><td>1</td><td>0</td><td>2</td><td>3, <b>line ends</b></td><td>2</td><td>1</td><td>1</td></tr>
+<tr><td>13</td><td>new line, 1</td><td>1</td><td>0</td><td>1</td><td>new line, 1</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>14</td><td>→ 2</td><td>0</td><td>0</td><td>1</td><td>→ 2</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>15</td><td>2</td><td>0</td><td>0</td><td>3</td><td>2</td><td>0</td><td>0</td><td>2</td></tr>
+<tr><td>16</td><td>2</td><td>1</td><td>0</td><td>2</td><td>→ 3</td><td>1</td><td>0</td><td>2</td></tr>
+<tr><td>17</td><td>2</td><td>1</td><td>0</td><td>1</td><td>3</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><td>18</td><td>2</td><td>0</td><td>0</td><td>3</td><td>3</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>19</td><td>→ 3</td><td>0</td><td>0</td><td>2</td><td>→ 4</td><td>0</td><td>0</td><td>3</td></tr>
+</table>
+<p class="note">* e217cb87 had no warning hit. Its "warnings" are health read as half a point once a second, which is chance there.</p>
+
+<div class="min">10 minutes</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r5-base-10.jpg"><figcaption><span class="lab A">A. e217cb87</span>: still in sea two (The Phosphate Shallows), 112 of 240 eaten.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/after-10.jpg"><figcaption><span class="lab B">B. rebuilt</span>: sea three (Chengjiang), full health, 234 of 442 eaten.</figcaption></figure>
+</div>
+<div class="min">13 minutes</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r5-base-13.jpg"><figcaption><span class="lab A">A. e217cb87</span>: its second line, back in sea one, killed by Protohertzina.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/after-13.jpg"><figcaption><span class="lab B">B. rebuilt</span>: the first line has ended in sea three; a new line builds generation 2.</figcaption></figure>
+</div>
+<div class="min">16 minutes</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r5-base-16.jpg"><figcaption><span class="lab A">A. e217cb87</span>: sea two again, a wall of comb jellies filling the screen.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/after-16.jpg"><figcaption><span class="lab B">B. rebuilt</span>: the new line facing the giant Timorebestia in sea two.</figcaption></figure>
+</div>
+<div class="min">20 minutes</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r5-base-20.jpg"><figcaption><span class="lab A">A. e217cb87</span>: just crossing into sea three (Qingjiang).</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/after-20.jpg"><figcaption><span class="lab B">B. rebuilt</span>: sea four, The First Reefs, facing its oldest giant.</figcaption></figure>
+</div>
+
+<h2>6. The hit badge</h2>
+<p>Done last round: the badge shows the whole bite (−44.3), not what the warning took off (−7.5). Pictures are on the round 4 page: C:\Users\Merry\dev\space-derelict\games\arms-race\notes\Evolution - minutes 10 to 20 2027-01-02 round 4.html</p>
+
+<h2>7. Still open for Collins</h2>
+<ol><li>The land stage: not started.</li><li>Playing with sound on: not decided.</li></ol>
+<p class="note">For an engineer or an AI: the warning rule is in <code>Sim.hurt</code> and the pop-up rule is <code>Scene.clearBands</code> / <code>scene.keepOut</code> (C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts, C:\Users\Merry\dev\space-derelict\games\arms-race\src\draw.ts, C:\Users\Merry\dev\space-derelict\games\arms-race\src\main.ts); the log entry is in C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>

@@ -881,3 +881,11 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Clock, 48 Fair bot runs each: no warning 34 won / 4.9 deaths; once a body 37 / 3.1; 90 s 37 / 4.4; 150 s 35 / 4.7. Everything this round: 41 / 3.9.
 - Run B (this build), one sample, a different route: first line ended at 12.8 min in Chengjiang (Lyrarapax from full health 86 s after the last warning, then the giant Houcaris); the second line crossed Qingjiang (one death to jellies, warned) into sea four at 19 min. Minutes 10-20: 6 deaths, 4 warnings. The e217cb87 baseline run sat on the moult screen from minute 1 (the round 1 freeze) and shows nothing after minute 10.
 - 463/463 tests. No new sentences, no narrator lines needed. Page: notes/Evolution - minutes 10 to 20 2027-01-02 round 4.html.
+
+## Jan 2 2027, round 5: the last two lives always get the warning; no pop-up on the death banner or the giant's bar
+- Asked by the RFab Station stand-in (not Collins's words): why no warning in frame 145 of round 4's run (9 of 9, 439 of 442, Lyrarapax in one bite); fix it without weakening Lyrarapax; the death screen stacking; does the hunter target you more as the bar fills; the baseline pair.
+- Cause: the warning fired 86 s before and WARN_BACK is 90; the bite cost the second-to-last life (eggs 1). Fix (`Sim.hurt`): `run.eggs <= 1` ignores the clock. `tests/lastlives.test.ts`: eggs 0 and 1 warned (before: 9 to -25.6, dead), eggs 3 with the clock running still dies, 95 s later warned. 48 Fair bot runs: 36 won, 4.1 deaths.
+- The bar: hunter numbers and noticing never read growth; the giant comes at 18% and its bout at 100%. Seven real-time runs, 31 deaths, deaths a minute by bar 0-25/25-50/50-75/75-99/full: 0.45/0.86/0.40/0.70/0.95. Bad luck, not targeting.
+- Death screen (`Scene.clearBands`, `scene.keepOut` in main.ts): every frame a text fx touching the banner's lines, the era line or #h-boss is moved below it. Staged before/after at 1600x900 (tools in the scratchpad: overlap.cjs).
+- Baseline pair, one sample each: e217cb87 (today's stranger tool, which passes the moult) died out at 6.9 and 12.7 min in sea two, reached sea three at 19.2 min; round 4's build reached sea three at 6.7 min and sea four by 19.
+- 464 tests before the pop-up change; page: notes/Evolution - last lives and the death screen 2027-01-02 round 5.html.
