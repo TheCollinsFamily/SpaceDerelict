@@ -897,3 +897,13 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - tests/school.test.ts: 23 on e217cb87 (fails), 12 spaced at least a body length on the new code. 465 tests pass. Fair bots 48: 38 won, 3.3 deaths.
 - Staging tools in the scratchpad: crowd.cjs (phos, qing, reef), text.cjs (answer and death banners at 1280x800). The second site of seas two and three (Phosphate, Qingjiang) needs go({site:1}) by hand; toSea takes site 0.
 - Page: notes/Evolution - crowded screens and readable text 2027-01-02 round 6.html
+
+## Jan 2 2027, round 7: the arms race: a shell turns a front bite and the prey clamps shut
+- Asked by the RFab Station stand-in (not Collins's words): work on the arms race itself; a 20-minute newcomer run; does a shell change the hunt, does each sea differ, does a part change what you do; do not ease difficulty; keep the sea bar readable; pairs against 9fceb62d.
+- Measured (tools/tune.cjs race): 13 answers a run, the first in the first minute; 12-14% of bites met a shell and still did 35%. Quick prey already beat a straight chase (no kill in 10 s on 9fceb62d); a jink was tried and made them easier, so it was removed.
+- Shell now: a front bite on a shelled prey (not a hunter, giant or ghost) does 0.1, throws you back, and the prey clamps shut (n.shut 1.5 s, facing you, sp 0, turn 1.5) during which behind is no way in; it can shut again only after 3.5 s (n.shutOk). Crack/pierce/stun/stone/molting as before. First version (prey shoved off) died sooner than before; second (clamped but soft behind) let rear-aiming bots win 43 of 48; third is this.
+- Sim case (racecase.ts in the scratchpad): head-biter 14 -> 12.1 in 8 s (9fceb62d 4.1); tail-after-first-bite kills in 7.8 s (9fceb62d 3.7 left). tests/shells.test.ts. 466 tests pass.
+- Fair bots 48: 36 and 38 won, 4.0 and 3.8 deaths (last round 38, 3.3; 9fceb62d 26, 5.4).
+- #h-prog.under keeps the bar whole (only the backing thins).
+- Newcomer run on the round 6 build: a "Graze it, and change how you eat" event made the hunter a radula grazer at 5.8 min; 8 minutes of near-zero kills and 783 DNA unspent; line ended at 14. Not changed this round.
+- Page: notes/Evolution - the arms race, shells that change the hunt 2027-01-02 round 7.html

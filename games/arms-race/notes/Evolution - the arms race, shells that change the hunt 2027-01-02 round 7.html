@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: the arms race, shells that change the hunt (round 7)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}.bad{background:#4d1f1f;color:#f0a39f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.pair figure{margin:0}.pair img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+.pair figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}
+.A{color:#f0a39f}.B{color:#9ff0bd}.R{color:#f0de9f}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion: the arms race, shells that change the hunt</h1>
+<p class="sub">2 January 2027, round 7. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. Compared against the baseline 9fceb62d. The land stage and playing with sound on are still his to decide and were not touched.</p>
+
+<div class="box">
+<table>
+<tr><th>Question</th><th>What the play and the numbers showed</th><th>Verdict</th></tr>
+<tr><td>Does "your prey is growing shells" change how you hunt?</td><td>No. A shell cut a bite from the front to 35%. The same hunt, a little slower, with a clink. 12–14% of all bites in bot runs met a shell.</td><td><span class="v good">fixed</span> see section 1</td></tr>
+<tr><td>Does "your prey is getting faster" change how you hunt?</td><td>Yes, already. A straight chase never killed a quick prey in 10 s, in 6 of 6 trials. In the newcomer run, kills stopped dead for three minutes after this answer.</td><td><span class="v good">already works</span> left alone. A sideways dodge I tried made quick prey <i>easier</i> to catch, so it was taken out.</td></tr>
+<tr><td>A new part changing what you do</td><td>In the newcomer run, a sea event ("Graze it, and change how you eat") swapped a hunter's mouth for a grazing radula. Its kills went from 71 to 78 over eight minutes, with 783 DNA sitting unspent. A part changed everything, but nothing told the player their hunting had stopped working.</td><td><span class="v part">found, not changed this round</span></td></tr>
+<tr><td>"Eaten in this sea" bar under the jellies</td><td>It faded to nothing whenever anything was under it.</td><td><span class="v good">fixed</span> see section 2</td></tr>
+<tr><td>Difficulty (48 bot runs each, Fair)</td><td>Baseline 9fceb62d: <b>26 of 48 won, 5.4 deaths</b>. Last round: 38 of 48, 3.3. This round: <b>36 and 38 of 48</b> (two batches), <b>4.0 and 3.8 deaths</b>.</td><td><span class="v good">harder than last round</span> still easier than the baseline, from the death-spiral fixes of rounds 3–5</td></tr>
+</table>
+</div>
+
+<h2>1. Shells: a bite on the front now glances off, and the prey clamps shut</h2>
+<p><b>Before:</b> a shell took a front bite down to 35%. Keep biting the head and the prey still died, just slower. Nothing told you to hunt differently.</p>
+<p><b>Now:</b></p>
+<ul>
+<li>A bite on the front of a shelled prey glances off: a tenth of the damage, a white ring and chips where it struck, and you are thrown back.</li>
+<li>The prey clamps shut. For 1.5 s it holds still with its shell turned to you, turning as you circle. While it is shut, the shell covers it from every side.</li>
+<li>Then it opens and runs, and it can't clamp again for 2 s. That is the moment to bite it from behind.</li>
+<li>A mouth that cracks (mandibles, leg jaws, an oral cone) or pierces still gets through, as the sea's own advice says. Stunned prey are still soft.</li>
+<li>Shelled <i>hunters</i> are unchanged: the clamp is only for prey. Applying it to hunters froze them mid-attack, and the death-spiral test caught that.</li>
+</ul>
+<p class="note">The same moment on both builds: same seed, a shelled Kunmingella swimming at the player, the mouse held on its head the way a newcomer would, 1.6 s in.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r7-shell-A.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: the player chews into the shelled prey's face, and it works.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r7-shell-B.jpg"><figcaption><span class="lab B">B. new build</span>: the bite glanced, the player is thrown back, the prey faces it shut, and the game says "shell: bite it from behind".</figcaption></figure>
+</div>
+<p class="note">Measured in the game's own rules, same seed, 8 seconds, prey at 14 health:</p>
+<table>
+<tr><th>The hunter</th><th class="A">A. 9fceb62d</th><th class="B">B. new build</th></tr>
+<tr><td>Keeps biting the head (a newcomer)</td><td>14 → 4.1: nearly dead</td><td>14 → 12.1, 12 glances: it gets nowhere</td></tr>
+<tr><td>Goes round to the tail after the first bite (a player who read the word)</td><td>14 → 3.7, still alive</td><td><b>killed in 7.8 s</b></td></tr>
+</table>
+<p>That is the change: the same animal now rewards a different hunt and punishes the old one, within a second of the first bite. A permanent test holds it: C:\Users\Merry\dev\space-derelict\games\arms-race\tests\shells.test.ts</p>
+
+<h2>2. The "Eaten in this sea" bar</h2>
+<p class="note">The jelly moment in The Phosphate Shallows, same seed. The panel still thins when an animal is under it, so you can see through it, but the bar and its numbers now stay whole, edged in dark.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r7-bar-A.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: the bar at the bottom has faded to almost nothing (and the old jelly wall).</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r7-bar-B.jpg"><figcaption><span class="lab B">B. new build</span>: "Eaten in this sea 2 / 240" reads over the bells.</figcaption></figure>
+</div>
+
+<h2>3. The 20-minute newcomer run on the current build (before this round's changes)</h2>
+<table>
+<tr><th>Minutes</th><th>What happened</th></tr>
+<tr><td>0–6</td><td>Through The Quiet Garden and The Phosphate Shallows into Chengjiang by minute 6. Quick.</td></tr>
+<tr><td>5.8</td><td>A sea event, "Graze it, and change how you eat", turned the mouth into a grazing radula. The body became a plant-eater.</td></tr>
+<tr><td>6–14</td><td>Eight minutes in Chengjiang with almost no kills (71 → 78), DNA piling up unspent (783), breeding 20 generations. The line ended at minute 14.</td></tr>
+<tr><td>16</td><td>The second line: "your prey is getting faster". Its kills stopped at 26 for the last three minutes; it grew on plants instead.</td></tr>
+</table>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r7-radula.jpg"><figcaption><span class="lab R">REAL RUN, 5.8 min</span>: "Graze it, and change how you eat".</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r7-radula-edit.jpg"><figcaption><span class="lab R">REAL RUN, 8.2 min</span>: the body now "eats only plants", with 783 DNA unspent.</figcaption></figure>
+</div>
+<p class="note">The newcomer here is a bot pilot with a newcomer's habits, one sample. Seas playing differently was not measured in a way I'd stand behind this round, so I make no claim about it.</p>
+
+<h2>Still open for Collins</h2>
+<ol><li>The land stage: not started.</li><li>Playing with sound on: not decided.</li></ol>
+<p class="note">For an engineer or an AI: the shell rule is in the bite loop of C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts (glance, n.shut, n.shutOk) and the animal steering ("clamps shut"); the ring is the 'glance' event in C:\Users\Merry\dev\space-derelict\games\arms-race\src\main.ts; the bar is at the end of C:\Users\Merry\dev\space-derelict\games\arms-race\public\style.css; the answer counter is node tools/tune.cjs race (C:\Users\Merry\dev\space-derelict\games\arms-race\tests\race.ts); the log is C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>
