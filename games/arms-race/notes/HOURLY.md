@@ -916,3 +916,14 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Clamp: Scene.clamp, a shell arc min 30 across on the side facing you, snap 0.12 s, glint, fade 0.3 s. The shell note sits under the animal.
 - Bots 48 Fair: 35 of 48, 4.4 deaths (a first batch, before a fix that kept seeded runs unchanged with no Immunity: 36, 4.0) (9fceb62d 26, 5.4; round 7 36-38, 3.8-4.0).
 - Page: notes/Evolution - the sea's answers, each a new way to hunt 2027-01-02 round 8.html
+
+## Jan 2 2027, round 9: thorns rebuilt; the hunters answer back; advice words on a dark band
+- Asked by the RFab Station stand-in (not Collins's words): thorns at full strength, shown on the animal, one line the first time; labels readable on busy ground; pull bot wins back toward the 9fceb62d baseline (26 of 48, 5.4 deaths).
+- Found: thorns did nothing at full health on 9fceb62d too (hurt 1 x the sea's D.hurt 6.65 >= hp - 0.5, so the round 137 spare returned every time).
+- Thorns now ("thorned" in the bite loop): a front bite (cone cos > 0.35) on thorned prey, not a hunter, giant, ghost, fixed or drifter (jellies keep their sting), not stunned or moulting, and not by a proboscis, does 0, hurts c.st.hp * 0.22 / D.hurt (spared at the last), throws you 240, spines bristle 1 s (Scene.bristled, drawn over the player), note "thorns: come in from the side" once in 10 s. Hunters, giants and drifters keep the old 40% prick.
+- Sim case (thorncase.ts in the scratchpad): head-on 9fceb62d killed in 6 s unhurt -> alive at 10 s, 6.2 health lost; side 3.8 s unhurt both. tests/shells.test.ts.
+- Sim.respond: one prey answer and one hunter answer (aim, crack) a mating; only the raised answer's pressure is spent (was: all wiped). Hunter answers went 0.04 -> aim 1.67, crack 0.71 a run.
+- Tried and removed: SPREAD 0.55/0.8/0.95 (39 of 48, no change; it moved the jelly test's seed path).
+- Advice words (with ': ') sit on a dark band, 700 18px.
+- Bots 48 Fair: 31 of 48, 5.0 deaths (9fceb62d 26, 5.4; round 8 35, 4.4). 468 tests pass.
+- Page: notes/Evolution - thorns that change the hunt, and hunters that answer back 2027-01-02 round 9.html

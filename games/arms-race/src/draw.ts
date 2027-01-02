@@ -845,7 +845,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     /* Round 37 (the critic: several copies of you and no way to tell which one you steer): a gold halo and a marker over the one you steer, whenever a mate or a brood is near. */ if (s.deadT <= 0 && this.words /* round 153: not under a menu, where it showed as a stray triangle on the route map */ && (s.mate || s.brood.some((b) => b.alive))) this.you(me);
     /* round 78a: weapons, rings, clouds and sparks first, then your animal on top of them, then the words */ if (!this.clean) { this.war(s, dt); this.particles(dt, L, R, U, D, 'under'); } drawOrgans(c, s, this.now, this.clean); drawLurk(c, s, s.lurkers, this.now) /* round 141: the carried-in organs' moves */;
     if (s.deadT <= 0) { if (this.clean) c.globalAlpha = 1; else if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork && this.words) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; drawBuried(c, s); if (me.shockT > 0) this.arcs(me); }
-    if (!this.clean) this.acting(s, dt, true); if (this.words && !this.clean) this.particles(dt, L, R, U, D, 'over');
+    if (!this.clean) this.acting(s, dt, true); /* round 9: thorns bristling at you are drawn over your animal, which covers their roots */ if (!this.clean) for (const n of s.npcs) if ((n.bristle ?? 0) > s.time && n.hp > 0) this.bristled(n, s); if (this.words && !this.clean) this.particles(dt, L, R, U, D, 'over');
     this.front(T.props, L, R, D, s);
     if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }
     if (s.anoxia < D) { const g = c.createLinearGradient(0, s.anoxia - 70, 0, s.anoxia + 330); g.addColorStop(0, 'rgba(70,20,60,0)'); g.addColorStop(0.3, 'rgba(66,16,52,.55)'); g.addColorStop(1, 'rgba(18,4,18,.94)'); c.fillStyle = g; c.fillRect(L, s.anoxia - 70, R - L, FLOOR + 400 - s.anoxia); for (let k = floor(L / 170) - 1; k < R / 170 + 1; k++) this.cloud(k * 170 + sin(this.now * 0.3 + k) * 40, s.anoxia + 34 + sin(this.now * 0.5 + k * 2.1) * 22, 150, '#4a123c', 0.5); }
@@ -1019,6 +1019,16 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     if (age < 0.22) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - age / 0.22; c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(R, 0, R * 0.32, 0, 7); c.fill(); }
     c.restore();
   }
+  /** Jan 2 2027 (the stand-in, round 9: thorns "should show on the animal itself: spines that bristle toward you"): a fan of long pale spines out of the thorned
+   *  front, pointed at you, that jab out in 0.1 s and draw back over 0.9 s; each at least 26 long, so they read on a 1 cm animal */
+  bristled(n: Npc, s: Sim) {
+    const c = this.c, left = (n.bristle ?? 0) - s.time, age = 1 - left, h = n.spine[0], me = s.me, a = Math.atan2(me.y - h.y, me.x - h.x), L = max(n.len * 0.9, 44) * (age < 0.1 ? age / 0.1 : 1 - 0.35 * (age - 0.1) / 0.9), fade = clamp(left / 0.25, 0, 1);
+    c.save(); c.translate(h.x, h.y); c.rotate(a); c.globalAlpha = fade; c.lineCap = 'round';
+    /* each spine a thin tapering point, dark-edged, so it reads as a thorn and not a finger */ c.lineJoin = 'miter'; c.lineWidth = max(2, L * 0.05); c.strokeStyle = 'rgba(25,8,4,.85)'; c.fillStyle = '#fff0d6';
+    for (let i = -3; i <= 3; i++) { const q = i * 0.4, r0 = n.len * 0.12, len = L * (1 - abs(i) * 0.1), b = max(4, L * 0.09), px = -sin(q), py = cos(q); c.beginPath(); c.moveTo(cos(q) * r0 + px * b, sin(q) * r0 + py * b); c.lineTo(cos(q) * (r0 + len), sin(q) * (r0 + len)); c.lineTo(cos(q) * r0 - px * b, sin(q) * r0 - py * b); c.closePath(); c.stroke(); c.fill(); }
+    if (age < 0.18) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - age / 0.18; c.fillStyle = '#ff8a6a'; c.beginPath(); c.arc(n.len * 0.12 + L, 0, L * 0.35, 0, 7); c.fill(); }
+    c.restore();
+  }
   /** Jan 2 2027 (round 8, Immunity rebuilt): an immune prey shaking off your sting or shock: a pale green halo, pulsing, round it while it bolts */
   shrugged(n: Npc, s: Sim) {
     const c = this.c, left = (n.shrug ?? 0) - s.time, R = max(n.len * 0.7, 30), k = clamp(left / 1.2, 0, 1);
@@ -1093,7 +1103,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
       else if (f.kind === 'bubble') { c.globalAlpha = 0.85 * (1 - k); const r = f.r * 1.15; c.drawImage(make('bubble', 48, 48, (c) => { const g = c.createRadialGradient(24, 24, 4, 24, 24, 22); g.addColorStop(0, 'rgba(210,245,255,.05)'); g.addColorStop(0.75, 'rgba(190,235,250,.2)'); g.addColorStop(0.94, 'rgba(235,252,255,.9)'); g.addColorStop(1, 'rgba(235,252,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48); c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.ellipse(17, 15, 5, 3, -0.7, 0, 7); c.fill(); }), f.x - r + sin(f.t * 9 + f.r) * 2, f.y - r, r * 2, r * 2); }
       else if (f.kind === 'ring') { c.globalAlpha = 1 - k; c.strokeStyle = f.color; c.lineWidth = 5 * (1 - k) + 1; c.beginPath(); c.arc(f.x, f.y, f.r * (0.2 + 0.8 * k), 0, 7); c.stroke(); }
       else { c.globalAlpha = 1 - k * k; c.font = '600 17px Bahnschrift, "Segoe UI", sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(2,12,16,.75)'; if (f.pic && which === 'over') { this.held.push(f); this.heldT = c.getTransform(); } /* round 127: drawn after the giant's overlay (heldWords) */
-      else { c.strokeText(f.text!, f.x, f.y); c.fillStyle = f.color; c.fillText(f.text!, f.x, f.y); } }
+      else { /* Jan 2 2027 (the stand-in, round 9: "the thin red in-world labels sit on busy sand and sponges"): a word of advice (it has a ': ') sits on a dark band, as the banner does, bolder */ if (f.text!.includes(': ')) { c.font = '700 18px Bahnschrift, "Segoe UI", sans-serif'; const w = c.measureText(f.text!).width + 18, a = c.globalAlpha; c.globalAlpha = a * 0.78; c.fillStyle = '#04121a'; c.beginPath(); c.roundRect(f.x - w / 2, f.y - 16, w, 23, 7); c.fill(); c.globalAlpha = a; } c.strokeText(f.text!, f.x, f.y); c.fillStyle = f.color; c.fillText(f.text!, f.x, f.y); } }
     } c.globalAlpha = 1; if (which === 'under') return; this.fx = this.fx.filter((f) => f.t < f.max); if (this.fx.length > 500) this.fx.splice(0, this.fx.length - 500);
   }
   /** The year this sea is having, as you see it in the water. */

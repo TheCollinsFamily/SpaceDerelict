@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: thorns that change the hunt, and hunters that answer back (round 9)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}.bad{background:#4d1f1f;color:#f0a39f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.pair figure,.one figure{margin:0}.pair img,.one img{width:100%;border-radius:8px;border:2px solid #2a3d44}.one{max-width:820px}
+figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}.A{color:#f0a39f}.B{color:#9ff0bd}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion: thorns that change the hunt, and hunters that answer back</h1>
+<p class="sub">2 January 2027, round 9. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. A = the baseline 9fceb62d, B = this build. The land stage and playing with sound on are still his to decide and were not touched.</p>
+
+<div class="box">
+<table>
+<tr><th>Asked</th><th>What was found and done</th><th>Verdict</th></tr>
+<tr><td>Thorns at full strength</td><td>On the old build, thorns did <b>nothing</b> at full health. A jab of 1, scaled up by the sea's damage (6.65 in the second sea), was more than your whole health, so the "a meal never takes the last of you" rule cancelled every jab. Now a bite on the thorned front stops dead, costs about a fifth of your health, throws you off, and the spines bristle at you. The side and the rear get in, and so does a proboscis.</td><td><span class="v good">changes what you do</span></td></tr>
+<tr><td>Spines on the animal, and one line</td><td>A fan of seven pale thorns jabs out at you, drawn over your own mouth so it is never hidden. The first time, the game says <b>"thorns: come in from the side"</b>.</td><td><span class="v good">done</span></td></tr>
+<tr><td>Labels readable on busy ground</td><td>Every line of advice in the water (it has a colon: "shell: …", "immune: …", "Algae: not food for you") now sits on the banner's dark band, in bolder type.</td><td><span class="v good">done</span></td></tr>
+<tr><td>Pull bot wins back toward the baseline</td><td>Thorns alone did not move it (40 of 48): they come up less than once a run. The hunters answering back did: bots now win <b>31 of 48</b> with <b>5.0 deaths</b> a run, against <b>26 of 48 and 5.4</b> on the baseline and 35 and 4.4 last round.</td><td><span class="v good">pulled back most of the way</span></td></tr>
+</table>
+</div>
+
+<h2>1. Thorns: the thorned front stops your bite and hurts</h2>
+<p class="note">The same moment on both builds: same seed, a thorned Kunmingella swimming at the player, the mouse held on its head the way a newcomer would, 0.12 s after the first bite, 1280×800 (the Steam Deck's screen size).</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r9-thorn-A.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: the player chews into the thorned face. Health stays 7 / 7, and nothing on screen says thorns matter.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r9-thorn-B.jpg"><figcaption><span class="lab B">B. new build</span>: the thorns bristle out at the player's mouth, health drops to 5.5 / 7, and "thorns: come in from the side" sits on a dark band.</figcaption></figure>
+</div>
+<p class="note">How long the hunt takes in the game's own rules: same seeds (6 of them, identical results), prey at 10 health.</p>
+<table>
+<tr><th>How you attack</th><th class="A">A. 9fceb62d</th><th class="B">B. new build</th></tr>
+<tr><td>Keep biting its head</td><td>killed in 6 s, <b>no health lost</b></td><td><b>still alive after 10 s</b>, and the thorns took 6.2 health, nearly a whole life (7)</td></tr>
+<tr><td>Come in from the side</td><td>killed in 3.8 s, unhurt</td><td>killed in 3.8 s, unhurt</td></tr>
+</table>
+<p>The side approach was already the quicker kill; now it is the only way. A permanent test holds it: C:\Users\Merry\dev\space-derelict\games\arms-race\tests\shells.test.ts</p>
+<p class="note">Kept as before, on purpose: thorned hunters and giants still prick 40% of the time, and jellies keep their own sting. The thorn rule is for prey.</p>
+
+<h2>2. The hunters now answer back</h2>
+<p>Bots die to hunters, not to prey. The sea's two hunter answers, <b>better aim</b> (hunters turn inside a lunge) and <b>crushing jaws</b> (their bites get through armour), came up 0.04 and 0 times a run. Each mating could raise one answer, the prey's pressure always won that pick, and every answer wiped out all the other pressure. So a line that dodged and blocked was never answered by its hunters. Now the sea can answer on both sides at each mating, one prey answer and one hunter answer, and only the pressure behind the raised answer is spent.</p>
+<p class="note">I also tried making every prey answer spread faster (more new prey carrying it). It didn't move the bot wins (39 of 48), and it changed what the jelly-swarm test saw, so I took it out.</p>
+
+<h2>3. Labels on a dark band</h2>
+<div class="one"><figure><img src="Evolution Cambrian Explosion media/2027-01-02/r9-label-B.jpg"><figcaption><span class="lab B">B. new build</span>, 1280×800: "Algae: not food for you" and "immune: bite it now" over sand and sponges. In round 8's picture of the same moment, the same words were thin red and pale text with nothing under them (r8-imm-B.jpg). 9fceb62d has no such line to compare.</figcaption></figure></div>
+
+<h2>Difficulty: 48 bot runs each, Fair, against the real baseline</h2>
+<table>
+<tr><th>Build</th><th>Won</th><th>Deaths a run</th><th>Hunters' answers raised a run</th></tr>
+<tr><td class="A">A. 9fceb62d (baseline)</td><td>26 of 48</td><td>5.4</td><td>–</td></tr>
+<tr><td>Round 7 (two batches)</td><td>36 and 38 of 48</td><td>4.0 and 3.8</td><td></td></tr>
+<tr><td>Round 8</td><td>35 of 48</td><td>4.4</td><td>aim 0.06</td></tr>
+<tr><td>Round 9, thorns only</td><td>40 of 48</td><td>4.2</td><td>aim 0.04</td></tr>
+<tr><td>Round 9, thorns + faster spread (taken out)</td><td>39 of 48</td><td>3.6</td><td>aim 0.04</td></tr>
+<tr><td class="B">B. round 9 as shipped (thorns + hunters answer back)</td><td><b>31 of 48</b></td><td><b>5.0</b></td><td>aim 1.67, crushing jaws 0.71</td></tr>
+</table>
+<p>From 35 wins last round to 31 is a real pull back toward the baseline (26); the gap left is 5 wins and 0.4 deaths a run. Batches of 48 move by about 3 wins from run to run, so one batch cannot say more exactly than that.</p>
+
+<h2>Still open for Collins</h2>
+<ol><li>The land stage: not started.</li><li>Playing with sound on: not decided.</li></ol>
+<p class="note">For an engineer or an AI: the thorn rule is "thorned" in the bite loop of C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts and Scene.bristled in C:\Users\Merry\dev\space-derelict\games\arms-race\src\draw.ts; the two-sided answer is Sim.respond; the band is in the word pass of draw.ts; the log is C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>
