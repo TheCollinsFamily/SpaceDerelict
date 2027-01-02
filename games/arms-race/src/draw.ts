@@ -845,7 +845,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     /* Round 37 (the critic: several copies of you and no way to tell which one you steer): a gold halo and a marker over the one you steer, whenever a mate or a brood is near. */ if (s.deadT <= 0 && this.words /* round 153: not under a menu, where it showed as a stray triangle on the route map */ && (s.mate || s.brood.some((b) => b.alive))) this.you(me);
     /* round 78a: weapons, rings, clouds and sparks first, then your animal on top of them, then the words */ if (!this.clean) { this.war(s, dt); this.particles(dt, L, R, U, D, 'under'); } drawOrgans(c, s, this.now, this.clean); drawLurk(c, s, s.lurkers, this.now) /* round 141: the carried-in organs' moves */;
     if (s.deadT <= 0) { if (this.clean) c.globalAlpha = 1; else if (me.hurt > 0 && me.hurt < 10 && floor(me.hurt * 12) % 2) c.globalAlpha = 0.55; else if (s.hidden) c.globalAlpha = 0.4; if (s.fork && this.words) this.grew(s); this.kin(me, s.tier, s.look); c.globalAlpha = 1; drawBuried(c, s); if (me.shockT > 0) this.arcs(me); }
-    if (!this.clean) this.acting(s, dt, true); /* round 9: thorns bristling at you are drawn over your animal, which covers their roots */ if (!this.clean) for (const n of s.npcs) if ((n.bristle ?? 0) > s.time && n.hp > 0) this.bristled(n, s); if (this.words && !this.clean) this.particles(dt, L, R, U, D, 'over');
+    if (!this.clean) this.acting(s, dt, true); /* round 9: thorns bristling at you are drawn over your animal, which covers their roots */ if (!this.clean) for (const n of s.npcs) if ((n.bristle ?? 0) > s.time && n.hp > 0) this.bristled(n, s); if (!this.clean) { for (const n of s.npcs) if (n.aims && n.state === 'coil' && n.strike && n.hp > 0) this.aimLine(n, 0.5 /* sim.ts AIM_LOCK */); this.drawCrunches(dt); } if (this.words && !this.clean) this.particles(dt, L, R, U, D, 'over');
     this.front(T.props, L, R, D, s);
     if (s.slide && s.slide.top < FLOOR) { const g = c.createLinearGradient(0, s.slide.top - 60, 0, s.slide.top + 260); g.addColorStop(0, 'rgba(96,74,48,0)'); g.addColorStop(0.4, 'rgba(96,74,48,.88)'); g.addColorStop(1, 'rgba(56,42,28,.98)'); c.fillStyle = g; c.beginPath(); c.moveTo(L, FLOOR + 300); for (let x = L; x <= R; x += 40) c.lineTo(x, s.slide.top - 40 + sin(x * 0.013 + s.time * 3) * 34 + sin(x * 0.04 - s.time * 5) * 12); c.lineTo(R, FLOOR + 300); c.fill(); }
     if (s.anoxia < D) { const g = c.createLinearGradient(0, s.anoxia - 70, 0, s.anoxia + 330); g.addColorStop(0, 'rgba(70,20,60,0)'); g.addColorStop(0.3, 'rgba(66,16,52,.55)'); g.addColorStop(1, 'rgba(18,4,18,.94)'); c.fillStyle = g; c.fillRect(L, s.anoxia - 70, R - L, FLOOR + 400 - s.anoxia); for (let k = floor(L / 170) - 1; k < R / 170 + 1; k++) this.cloud(k * 170 + sin(this.now * 0.3 + k) * 40, s.anoxia + 34 + sin(this.now * 0.5 + k * 2.1) * 22, 150, '#4a123c', 0.5); }
@@ -1028,6 +1028,22 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     for (let i = -3; i <= 3; i++) { const q = i * 0.4, r0 = n.len * 0.12, len = L * (1 - abs(i) * 0.1), b = max(4, L * 0.09), px = -sin(q), py = cos(q); c.beginPath(); c.moveTo(cos(q) * r0 + px * b, sin(q) * r0 + py * b); c.lineTo(cos(q) * (r0 + len), sin(q) * (r0 + len)); c.lineTo(cos(q) * r0 - px * b, sin(q) * r0 - py * b); c.closePath(); c.stroke(); c.fill(); }
     if (age < 0.18) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - age / 0.18; c.fillStyle = '#ff8a6a'; c.beginPath(); c.arc(n.len * 0.12 + L, 0, L * 0.35, 0, 7); c.fill(); }
     c.restore();
+  }
+  /** Jan 2 2027 (the stand-in, round 10): a crushing bite on your body: a white crack, jagged, out from where it bit, for 0.8 s */
+  crunches: { x: number; y: number; t: number; seed: number }[] = [];
+  crunch(x: number, y: number) { this.crunches.push({ x, y, t: 0, seed: Math.random() * 100 }); }
+  drawCrunches(dt: number) {
+    const c = this.c; this.crunches = this.crunches.filter((k) => (k.t += dt) < 0.8);
+    for (const k of this.crunches) { const f = 1 - k.t / 0.8, R = 46 * (0.7 + 0.3 * min(1, k.t / 0.08)); c.save(); c.translate(k.x, k.y); c.globalAlpha = f; c.lineJoin = 'miter';
+      for (const [w, col] of [[7, 'rgba(30,8,2,.85)'], [3, '#fff3dc']] as const) { c.strokeStyle = col; c.lineWidth = w; for (let i = 0; i < 6; i++) { const a = i * 1.047 + k.seed; c.beginPath(); c.moveTo(0, 0); let px = 0, py = 0; for (let j = 1; j <= 3; j++) { const r = R * j / 3, q = a + sin(k.seed * 7 + i * 3 + j * 5) * 0.35; px = cos(q) * r; py = sin(q) * r; c.lineTo(px, py); } c.stroke(); } }
+      c.globalCompositeOperation = 'lighter'; c.fillStyle = '#ffb070'; c.globalAlpha = f * 0.8; c.beginPath(); c.arc(0, 0, 14 * f + 4, 0, 7); c.fill(); c.restore(); }
+  }
+  /** Jan 2 2027 (round 10): a hunter with Better aim, crouched: a dashed red line from its mouth to where it will strike, and a ring there; it goes solid as it locks */
+  aimLine(n: Npc, lock: number) {
+    const c = this.c, h = n.spine[0], p = n.strike!, locked = n.t <= lock; c.save(); c.lineCap = 'round';
+    c.strokeStyle = 'rgba(20,4,2,.7)'; c.lineWidth = 7; c.setLineDash(locked ? [] : [16, 12]); c.beginPath(); c.moveTo(h.x, h.y); c.lineTo(p.x, p.y); c.stroke();
+    c.strokeStyle = locked ? '#ff5a3c' : 'rgba(255,120,90,.9)'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(h.x, h.y); c.lineTo(p.x, p.y); c.stroke(); c.setLineDash([]);
+    c.lineWidth = 4; c.beginPath(); c.arc(p.x, p.y, 26, 0, 7); c.stroke(); c.beginPath(); c.moveTo(p.x - 36, p.y); c.lineTo(p.x - 16, p.y); c.moveTo(p.x + 16, p.y); c.lineTo(p.x + 36, p.y); c.moveTo(p.x, p.y - 36); c.lineTo(p.x, p.y - 16); c.moveTo(p.x, p.y + 16); c.lineTo(p.x, p.y + 36); c.stroke(); c.restore();
   }
   /** Jan 2 2027 (round 8, Immunity rebuilt): an immune prey shaking off your sting or shock: a pale green halo, pulsing, round it while it bolts */
   shrugged(n: Npc, s: Sim) {

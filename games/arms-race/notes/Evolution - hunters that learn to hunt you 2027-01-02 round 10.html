@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: hunters that learn to hunt you (round 10)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}.bad{background:#4d1f1f;color:#f0a39f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.pair figure{margin:0}.pair img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}.A{color:#f0a39f}.B{color:#9ff0bd}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion: hunters that learn to hunt you</h1>
+<p class="sub">2 January 2027, round 10. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. A = the baseline 9fceb62d, B = this build. The land stage and playing with sound on are still his to decide and were not touched.</p>
+
+<div class="box">
+<table>
+<tr><th>Asked</th><th>What was done</th><th>Verdict</th></tr>
+<tr><td>Better aim changes how you survive</td><td>A hunter carrying it crouches longer and draws a <b>red dashed line to where you are going</b>, ending in a crosshair. The line goes solid when it commits, and then it leaps, fast. While you are in front of it, the leap stays on you. Run straight away and it runs you down, <b>every time, in 2.2 s</b>. Turn hard to the side as the line goes solid and the leap flies past. On the old build nothing caught you whichever way you went. The first time, the water says <b>"it aims ahead: turn late"</b>.</td><td><span class="v good">changes what you do</span></td></tr>
+<tr><td>Crushing jaws beat your defence</td><td>A hunter carrying them bites <b>through</b> plates, guard, helmet and a shell that snaps shut. Only a flinch, a dash or not being there saves you. Each such bite puts a white crack on your body, and the first time the water says <b>"crushing jaws: armour won't hold, run"</b>.</td><td><span class="v good">changes what you do</span></td></tr>
+<tr><td>A newcomer notices without the page</td><td>Both lines also go in the hint bar at the bottom, in full sentences, and the narrator reads them (4 new lines made).</td><td><span class="v good">done</span></td></tr>
+<tr><td>Don't make it easier</td><td>The same day, the round 9 code wins <b>38 of 48</b>, not the 31 it got last round (a lucky batch). This round wins <b>39 and 42</b>, about level with round 9. The 9fceb62d baseline still wins <b>26</b>. So nothing got easier this round, but the game is still well easier than the baseline.</td><td><span class="v part">level with round 9, not pulled back</span></td></tr>
+</table>
+</div>
+
+<h2>1. Better aim: it strikes where you are going</h2>
+<p class="note">The same moment on both builds: same seed, a Lyrarapax carrying Better aim crouching at the player, 0.35 s into its crouch, 1280×800 (the Steam Deck's screen size).</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r10-A-aim-350.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: the hunter crouches. Nothing shows where it will go, and "Better aim" is only a word at the top left.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r10-B-aim-350.jpg"><figcaption><span class="lab B">B. new build</span>: a red dashed line from its jaws to a crosshair ahead of the player, and "it aims ahead: turn late" under the player.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r10-A-aim-750.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>, 0.75 s: still nothing to read.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r10-B-aim-750.jpg"><figcaption><span class="lab B">B. new build</span>, 0.75 s: the line has gone solid. It is committed now, and this is the moment to turn.</figcaption></figure>
+</div>
+<p class="note">How long you last against it, in the game's own rules: six seeds, 12 s each, a Lyrarapax carrying Better aim. Both ways of escaping start when the hunter commits.</p>
+<table>
+<tr><th>What you do</th><th class="A">A. 9fceb62d</th><th class="B">B. new build</th></tr>
+<tr><td>Dash straight away</td><td>never bitten in 12 s (6 of 6)</td><td><b>bitten at 2.2 s, 6 of 6</b></td></tr>
+<tr><td>Turn hard to the side, late</td><td>never bitten in 12 s (6 of 6)</td><td>never bitten in 12 s in 2; first bite at 7.5 s in 2 (it had to crouch three times); 2.2 s in 2. <b>About 7 s on average, against 2.2</b></td></tr>
+</table>
+<p>On the old build how you ran didn't matter. Now it is the difference between 2 seconds and about 7. The late turn isn't a sure escape (2 seeds out of 6 still got bitten at 2.2 s), which keeps this hunter worth fearing. A permanent test holds both: C:\Users\Merry\dev\space-derelict\games\arms-race\tests\shells.test.ts</p>
+
+<h2>2. Crushing jaws: your armour stops being safe</h2>
+<p class="note">Same seed, a Lyrarapax carrying Crushing jaws lunging into a player who holds still, 0.3 s after its bite lands, 1280×800.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r10-A-crush-300.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: the same lunge kills the player outright. Nothing says the jaws were anything special.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r10-B-crush-300.jpg"><figcaption><span class="lab B">B. new build</span>: a white crack bursts on the player's body where the jaws closed (the game's "one more hit kills you" rule left 0.5 health). The first time, "crushing jaws: armour won't hold, run" shows too.</figcaption></figure>
+</div>
+<p class="note">This pair shows what the crunch looks like, not the difference in damage. The staged lunge is strong enough to kill the old build's player at once. The difference is in the numbers below.</p>
+<table>
+<tr><th>12 s beside a crushing-jaws hunter (six seeds), with a shell that snaps shut and a flinch</th><th class="A">A. 9fceb62d</th><th class="B">B. new build</th></tr>
+<tr><td>Stand and let your defences take it</td><td>1 bite gets through; 1 to 2 turned by your armour</td><td><b>2 bites get through, every time</b>; only your flinch saves you (0 to 2); a crack each time</td></tr>
+<tr><td>Run when it lunges</td><td>never bitten</td><td>never bitten</td></tr>
+</table>
+
+<h2>Difficulty: 48 bot runs, Fair</h2>
+<table>
+<tr><th>Build</th><th>Won</th><th>Deaths a run</th><th>Hunters' answers a run</th></tr>
+<tr><td class="A">A. 9fceb62d (baseline), run again today</td><td>26 of 48</td><td>5.2</td><td>–</td></tr>
+<tr><td>Round 9 as reported yesterday</td><td>31 of 48</td><td>5.0</td><td>aim 1.67, jaws 0.71</td></tr>
+<tr><td>Round 9's same code, run again today</td><td><b>38 of 48</b></td><td>4.0</td><td>aim 2.00, jaws 1.15</td></tr>
+<tr><td>Round 10, first finished version</td><td>38 of 48</td><td>3.6</td><td>aim 1.75, jaws 1.02</td></tr>
+<tr><td>Round 10, more hunters carrying the answers</td><td>39 of 48</td><td>4.4</td><td>aim 1.54, jaws 0.83</td></tr>
+<tr><td class="B">B. round 10 as shipped (and the other hunters keep round 9's small edge)</td><td><b>42 of 48</b></td><td>3.8</td><td>aim 2.08, jaws 1.25</td></tr>
+</table>
+<p>The plan was one batch on the finished code. The first batch came out at 38, well over last round's 31, so I checked round 9's own code. It also wins 38 today. The 31 was a lucky batch, and the batches move by about 3 to 4 wins. Round 10 (38, 39, 42) sits with round 9 (38), not under it. So this round doesn't make the game easier, but it doesn't pull it back toward the baseline's 26 either. The ease came in with rounds 7 to 9 and is still there. The bots don't break sideways when a hunter aims, so they don't show what a player will feel against it.</p>
+
+<h2>Still open for Collins</h2>
+<ol><li>The land stage: not started.</li><li>Playing with sound on: not decided.</li></ol>
+<p class="note">For an engineer or an AI: the aimed leap and the crunch are in C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts (the coil and lunge branches, and hurt()); the line and crack are Scene.aimLine and Scene.drawCrunches in C:\Users\Merry\dev\space-derelict\games\arms-race\src\draw.ts; the log is C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>

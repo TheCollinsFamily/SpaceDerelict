@@ -473,13 +473,16 @@ export const ANSWERS: Answer[] = [
   { key: 'thorn', name: 'Thorns', icon: 'spine', now: 'Your prey is growing thorns', why: 'Jaws that crush have to come close. Now that hurts.', beat: 'A bite on the thorned front stops dead and hurts you. Come in from the side or behind, or use a proboscis.', gone: 'Fewer jaws to fear, so fewer thorns.' },
   { key: 'swift', name: 'Quick prey', icon: 'tail', now: 'Your prey is getting faster', why: 'You ran down the slow ones.', beat: 'Do not chase. Come up unseen with pigment, or use venom or a shock.', gone: 'Speed burns food. The sprinters are losing out to the savers.' },
   { key: 'hardy', name: 'Immunity', icon: 'venom', now: 'Your prey is shrugging off your poison', why: 'Stings and shocks left the tough ones alive.', beat: 'The ones that carry it shake off a sting or a shock and bolt: sting, then bite at once.', gone: 'The resistant ones are no longer winning.' },
-  { key: 'crack', name: 'Crushing jaws', icon: 'cone', now: 'Hunters are growing heavier jaws', why: 'Too many bites bounced off you.', beat: 'Armor and slime stop less. Be hard to find, or hard to catch.', gone: 'Heavy jaws are slow jaws. Fewer hunters carry them.' },
-  { key: 'aim', name: 'Better aim', icon: 'eye', now: 'Hunters are learning to aim', why: 'The ones that missed you starved.', beat: 'They see farther and turn inside a lunge. Wear armor, or bite first.', gone: 'Easier meals elsewhere. Their aim is slipping.' },
+  { key: 'crack', name: 'Crushing jaws', icon: 'cone', now: 'Hunters are growing heavier jaws', why: 'Too many bites bounced off you.', beat: 'The ones that carry them bite through armor. Do not stand and block: run, or be hard to find.', gone: 'Heavy jaws are slow jaws. Fewer hunters carry them.' },
+  { key: 'aim', name: 'Better aim', icon: 'eye', now: 'Hunters are learning to aim', why: 'The ones that missed you starved.', beat: 'The ones that carry it lunge at where you are going. Watch the line, and turn late.', gone: 'Easier meals elsewhere. Their aim is slipping.' },
   { key: 'toxin', name: 'Toxic algae', icon: 'gut', now: 'The algae is turning toxic', why: 'You grazed the harmless strains away.', beat: 'Leave the red clumps alone, or grow a branched gut and eat them anyway.', gone: 'Toxins cost energy. The green strains are coming back.' },
 ];
 export const ANSWER = Object.fromEntries(ANSWERS.map((a) => [a.key, a])) as Record<AnswerKey, Answer>;
 /** Share of animals that carry an answer, by its level. */
 export const SPREAD = [0, 0.35, 0.6, 0.85];
+/** Jan 2 2027 (round 10): the share of hunters that carry a hunter answer. Higher than prey's: before this round every hunter got a little of it (homing in mid-lunge,
+ *  a fifth more through armour); now the carriers get all of it and the rest none, and at prey's 35% the sea eased (bots won 38 of 48 against 31). */
+export const HUNTER_SPREAD = [0, 0.6, 0.8, 0.95];
 
 // ── Parts that work together ─────────────────────────────────────────────────
 export type KitKey = 'beacon' | 'drink' | 'crown' | 'snare' | 'sniper' | 'juggler' | 'thunder' | 'bully' | 'field' | 'riot' | 'trail' | 'lantern' | 'ghost' | 'grapple' | 'fortress' | 'ambush' | 'coat' | 'ram' | 'mill' | 'sweep' | 'wire' | 'larder' | 'nerve' | 'low' | 'drive' | 'wound' | 'bell' | 'picture' | 'cradle' | 'compost' | 'lance';

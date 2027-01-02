@@ -57,3 +57,41 @@ test('thorns stop a bite on the front and hurt; coming in from the side kills it
   assert.ok(!front.dead && front.lost >= 3, 'eight seconds on its thorned head: no kill, and the thorns cost you: ' + JSON.stringify(front));
   assert.ok(side.dead && side.lost === 0, 'from the side it dies, and you are not hurt: ' + JSON.stringify(side));
 });
+
+/** Jan 2 2027, round 10 (the hunters' answers change how you survive). Better aim: on 9fceb62d a dash straight away from a crouching hunter was never caught
+ *  (12 s, six seeds), so the answer was only a number. Now a hunter that carries it leads its leap to where you are going and stays on you while you are
+ *  ahead of it: a straight run is caught in about 2 s; a hard turn to the side just as its red line goes solid gets out of its path. */
+const aimed = (pilot: 'straight' | 'late') => {
+  seedRun('AIM1'); const s = new Sim(oval(newGenome('arrow'), 2), 'normal', 0, newRun(1, opened([]))); s.run!.draft = null; s.run!.owed = []; s.toSea(1); s.run!.draft = null; s.npcs = []; s.answers.aim = 1;
+  const me = s.me, n = s.spawn('lyrarapax', me.x + 330, me.y); n.len = me.len * 1.3; n.aims = true; n.a = Math.PI; n.state = 'hunt'; n.t = 5; s.lay(n);
+  let first = -1, breakT = 0, sideA = 0; const t0 = s.time, full = me.st.hp;
+  for (let i = 0; i < 60 * 4; i++) {
+    s.terrorIn = 1e9; s.nextEvent = 1e9; s.fork = null; s.shed = null; s.mate = null; s.lurkers = []; s.npcs = s.npcs.filter((q) => q === n); s.clearTo = -1; n.hp = n.max;
+    const ax = me.x - n.x, ay = me.y - n.y, d = Math.hypot(ax, ay) || 1; let dx = 0, dy = 0, dash = false;
+    if (n.state === 'coil' && n.t <= 0.5 && breakT <= s.time) { breakT = s.time + 0.55; sideA = Math.atan2(ay, ax) + (pilot === 'straight' ? 0 : -1.3); }
+    if (breakT > s.time) { dx = Math.cos(sideA); dy = Math.sin(sideA); dash = true; } else if (n.state !== 'coil' && n.state !== 'lunge') { const k = d > 420 ? -0.3 : 0.18; dx = ax / d * k; dy = ay / d * k; }
+    s.step(1 / 60, { dx, dy, dash, shock: false });
+    for (const e of s.evs as { k: string; b?: string }[]) if (e.k === 'hurt' && e.b === 'lyrarapax' && first < 0) first = s.time - t0; s.evs = []; me.hp = full;
+  }
+  return first;
+};
+test('better aim: a straight dash away is run down; a late turn to the side gets clear', () => {
+  const straight = aimed('straight'), late = aimed('late');
+  assert.ok(straight > 0 && straight < 3, 'dashing straight away is caught within 3 s: ' + straight);
+  assert.equal(late, -1, 'turning hard as the line goes solid is not bitten in 4 s: ' + late);
+});
+
+/** Crushing jaws: on 9fceb62d it only took a fifth off what armour stops. Now a bite from a hunter that carries it cannot be blocked (no glance, no shell
+ *  snapping shut), and shows a crack on you; only your flinch can still save you, and running away is untouched. */
+test('crushing jaws bite through armour: standing on your defences does not hold', () => {
+  seedRun('CR1'); const s = new Sim(oval(newGenome('arrow'), 2), 'normal', 0, newRun(1, opened([]))); s.run!.draft = null; s.run!.owed = []; s.toSea(1); s.run!.draft = null; s.npcs = []; s.answers.crack = 1;
+  const me = s.me; me.st.valve = 1; me.st.flinch = 0;
+  const n = s.spawn('lyrarapax', me.x + 260, me.y); n.len = me.len * 1.3; n.crush = true; n.a = Math.PI; n.state = 'hunt'; n.t = 5; s.lay(n);
+  let hits = 0, crunches = 0, blocks = 0; const full = me.st.hp;
+  for (let i = 0; i < 60 * 12; i++) {
+    s.terrorIn = 1e9; s.nextEvent = 1e9; s.fork = null; s.shed = null; s.mate = null; s.lurkers = []; s.npcs = s.npcs.filter((q) => q === n); s.clearTo = -1; n.hp = n.max;
+    s.step(1 / 60, { dx: 0, dy: 0, dash: false, shock: false });
+    for (const e of s.evs as { k: string; b?: string }[]) { if (e.k === 'hurt' && e.b === 'lyrarapax') hits++; if (e.k === 'crunch') crunches++; if (e.k === 'block') blocks++; } s.evs = []; me.hp = full;
+  }
+  assert.ok(hits >= 2, 'its bites land through the shell: ' + hits); assert.equal(blocks, 0, 'none was blocked'); assert.ok(crunches >= hits, 'each showed the crunch');
+});

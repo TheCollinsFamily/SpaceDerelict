@@ -927,3 +927,10 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Advice words (with ': ') sit on a dark band, 700 18px.
 - Bots 48 Fair: 31 of 48, 5.0 deaths (9fceb62d 26, 5.4; round 8 35, 4.4). 468 tests pass.
 - Page: notes/Evolution - thorns that change the hunt, and hunters that answer back 2027-01-02 round 9.html
+
+## 2027-01-02 round 10: hunters that learn to hunt you
+- Asked by the RFab Station stand-in (not Collins's words): make Better aim and Crushing jaws change how you survive, with a telegraph and first-time lines; one bot batch on finished code, not easier than 31; before/after pairs and straight-vs-late survival numbers.
+- Better aim is carried by single hunters (HUNTER_SPREAD 0.6/0.8/0.95): crouch +0.4 s, red dashed line to a lead point (Scene.aimLine), solid at AIM_LOCK 0.5, then a 1250-1500 leap that homes only inside a 0.6 rad cone ahead. aimcase (scratchpad): straight dash bitten at 2.2 s 6/6 (9fceb62d: never in 12 s); late side turn ~7 s on average (none 2, 7.5 s 2, 2.2 s 2; 9fceb62d never). First line "it aims ahead: turn late" + hint bar.
+- Crushing jaws carriers skip blocking (only flinch saves), crack drawn on you (Scene.crunch), line "crushing jaws: armour won't hold, run" + hint bar. crushcase: standing 2 bites through every seed (9fceb62d 1, 1-2 blocked); running 0 both. Non-carriers keep round 9's small homing and 0.8 soft.
+- Bots 48 Fair: 38, 39, 42 across three versions (final 42, 3.8 deaths). Same day: round 9's own code 38 (4.0), 9fceb62d 26 (5.2). Round 9's 31 was a lucky batch; batches move 3-4 wins. Level with round 9, not pulled back.
+- Tests: two new in tests/shells.test.ts; 4 narrator lines made; 470/470. Page: notes/Evolution - hunters that learn to hunt you 2027-01-02 round 10.html.

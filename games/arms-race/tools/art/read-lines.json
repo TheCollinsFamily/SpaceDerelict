@@ -2784,6 +2784,11 @@
   "from": "src",
   "spoken": "Crowned cell"
  },
+ "crushing jaws: this hunter bites through your armor": {
+  "say": "Crushing jaws: this hunter bites through your armor.",
+  "from": "src",
+  "spoken": "Crushing jaws: this hunter bites through your armor."
+ },
  "curled up": {
   "say": "curled up",
   "from": "src",
@@ -2953,6 +2958,11 @@
   "say": "Do not move.",
   "from": "src",
   "spoken": "Do not move."
+ },
+ "do not stand and block: run, or hide": {
+  "say": "Do not stand and block: run, or hide.",
+  "from": "src",
+  "spoken": "Do not stand and block: run, or hide."
  },
  "does not slow": {
   "say": "does not slow",
@@ -9388,6 +9398,11 @@
   "from": "walk",
   "spoken": "This happened, probably once, perhaps two billion years ago."
  },
+ "this hunter aims where you are going: follow the red line": {
+  "say": "This hunter aims where you are going: follow the red line.",
+  "from": "src",
+  "spoken": "This hunter aims where you are going: follow the red line."
+ },
  "this is one guess, and the game tells you where it guesses": {
   "say": "This is one guess, and the game tells you where it guesses.",
   "from": "src",
@@ -9617,6 +9632,11 @@
   "say": "Tuned to heat, you are stiff in cool water: away from a seep you swim 8% slower.",
   "from": "src",
   "spoken": "Tuned to heat, you are stiff in cool water: away from a seep you swim 8% slower."
+ },
+ "turn hard to the side once it goes solid": {
+  "say": "Turn hard to the side once it goes solid.",
+  "from": "src",
+  "spoken": "Turn hard to the side once it goes solid."
  },
  "turn on the thing that chases you, and meet its mouth at a dash with a weapon or spines in front, three times": {
   "say": "Turn on the thing that chases you, and meet its mouth at a dash with a weapon or spines in front, three times.",
