@@ -1,14 +1,15 @@
 /**
  * Walks the built page in a hidden, muted browser with a real mouse and keyboard, and photographs every screen.
- *   node tools/build.cjs && node tools/walk.cjs [outDir] [parts: run start seas1 seas2 seas3 giants screens fps] [--size=1280x800]
+ *   node tools/build.cjs && node tools/walk.cjs [outDir] [parts: run start seas1 seas2 seas3 giants screens fps] [--size=1280x800] [--frame=200: late frames while the editor's wheel, click and Copy are walked, as on a loaded machine]
  */
-const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { pathToFileURL } = require('url'), { listen, probe } = require('./editprobe.cjs');
 const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'notes', 'screens'); fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   const b = await chromium.launch({ headless: true, executablePath: process.env.WALK_BROWSER || 'C:/Users/Merry/AppData/Local/ms-playwright/chromium-1243/chrome-win64/chrome.exe', args: ['--mute-audio', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const SIZE = (process.argv.find((a) => a.startsWith('--size=')) ?? '--size=1600x900').slice(7).split('x').map(Number) /* round 77 */, bad = [], only = process.argv.slice(3).filter((a) => !a.startsWith('--')), part = async (name, go) => {
     if (only.length && !only.includes(name)) return; const p = await b.newPage({ viewport: { width: SIZE[0], height: SIZE[1] } }); p.on('pageerror', (e) => bad.push(name + ': ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 4).join(' '))); p.on('requestfailed', (r) => { if (!/\/w_|\/e_|\.webm/.test(r.url())) bad.push(name + ': missing ' + r.url().split('/').pop()); }); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FILE_NOT_FOUND/.test(m.text())) bad.push(name + ': ' + m.text()); });
     await p.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', {value:{speak(){}, cancel(){}, getVoices(){return []}}}));
+    await p.addInitScript(listen);
     await p.goto(pathToFileURL(path.join(G, 'dist/index.html')).href + '?mute&noblur'); await p.waitForSelector('body.ready'); await p.waitForTimeout(2500);
     const shot = async (n) => { await p.screenshot({ path: path.join(OUT, n + '.jpg'), quality: 84, type: 'jpeg' }); console.log('shot', n); };
     const state = () => p.evaluate(() => { const s = armsrace.sim; return { mode: armsrace.mode, tier: s.tier, growth: s.growth, dna: s.dna, hp: s.me.hp, x: s.me.x | 0, y: s.me.y | 0, gen: s.gen, deaths: s.deaths, npcs: s.npcs.length, food: s.food.length }; });
@@ -220,8 +221,16 @@ const G = path.join(__dirname, '..'), OUT = process.argv[2] || path.join(G, 'not
   const n = await count(); console.log('parts', n0, '->', n); if (n !== n0 + 3) bad.push('dragging parts on failed: ' + n); await p.waitForTimeout(250); await shot('07-editor-built');
   // Wheel = size, click = the little bar, Copy = another one, the dots = shape.
   const spot = (k) => ed((k) => { const E = armsrace.editor, i = E.g.parts.findIndex((q) => q.k === k), o = E.pos(E.g.parts[i]); return { x: o.x, y: o.y, size: E.g.parts[i].size }; }, k);
-  let q = await spot('eye'); await p.mouse.move(q.x, q.y); await p.mouse.wheel(0, -100); await p.waitForTimeout(120); const big = (await spot('eye')).size; if (big !== 2) bad.push('the wheel does not size a part');
-  q = await spot('spine'); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(200); await p.click('#tb-copy'); await p.waitForTimeout(150); if (await count() !== n + 1) bad.push('Copy did not add one'); await shot('07b-toolbar');
+  /* Jan 2 2027: a wheel reaches the page with a frame, and sizing a part moves its neighbours. On a loaded machine the old fixed 120 ms read the eye too soon and the spine before it moved, then clicked empty water. So each action is seen to land before the next place is read. */
+  const LATE = +(process.argv.find((a) => a.startsWith('--frame=')) ?? '--frame=0').slice(8);
+  if (LATE) await ed((ms) => { const E = armsrace.editor, d = E.draw; E.draw = function (dt) { const t = performance.now(); while (performance.now() - t < ms); return d.call(this, dt); }; }, LATE);
+  const lands = (f, arg) => p.waitForFunction(f, arg, { timeout: 10000 }).then(() => true, () => false), sized = (k, n) => lands(([k, n]) => armsrace.editor.g.parts.find((q) => q.k === k)?.size === n, [k, n]);
+  let q = await spot('eye'); await p.mouse.move(q.x, q.y); await p.mouse.wheel(0, -100); if (!await sized('eye', 2)) { bad.push('the wheel does not size a part'); console.log('MISS wheel', JSON.stringify(await probe(p, 'eye'))); }
+  /* The wheel works on the part just clicked, with the mouse held still: it sized its neighbour in the list. The plate has room to grow. */
+  q = await spot('plate'); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.up(); await lands(() => armsrace.editor.g.parts[armsrace.editor.sel]?.k === 'plate'); await p.mouse.wheel(0, -100);
+  if (await sized('plate', 2)) { await p.click('#tb-less'); await sized('plate', 1); } else { bad.push('the wheel does not size the part just clicked'); console.log('MISS wheel after click', JSON.stringify(await probe(p, 'plate'))); }
+  q = await spot('spine'); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.up(); await lands(() => armsrace.editor.g.parts[armsrace.editor.sel]?.k === 'spine');
+  await p.click('#tb-copy', { timeout: 10000 }).catch(async (e) => { console.log('MISS copy', JSON.stringify(await probe(p, 'spine'))); await shot('07b-miss'); throw e; }); if (!await lands((n) => armsrace.editor.g.parts.length === n, n + 1)) bad.push('Copy did not add one'); if (LATE) await ed(() => { delete armsrace.editor.draw; }); await shot('07b-toolbar');
   const h = await ed(() => { const E = armsrace.editor, { cx, cy, L } = E.geo(); return { x: E.hx(2, cx, L), y: cy }; }); await p.mouse.move(h.x, h.y + 4); await p.mouse.down(); await p.mouse.move(h.x, h.y + 60, { steps: 5 }); await p.mouse.up(); const r = await ed(() => { const r = armsrace.editor.ruler(); return { x: r.b, y: r.y }; }); await p.mouse.move(r.x, r.y); await p.mouse.down(); await p.mouse.move(r.x + 45, r.y, { steps: 5 }); await p.mouse.up();
   const sh = await ed(() => ({ len: armsrace.editor.g.len, girth: armsrace.editor.g.girth })); console.log('shape', JSON.stringify(sh)); if (sh.girth[2] <= 1.1 || sh.len <= 1) bad.push('the shape handles do nothing'); await p.waitForTimeout(150); await shot('07c-shaped');
   q = await spot('plate'); const m = await count(); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.x, 60, { steps: 5 }); await p.mouse.up(); if (await count() !== m - 1) bad.push('pulling a part off failed');

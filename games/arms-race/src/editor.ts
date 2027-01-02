@@ -68,7 +68,7 @@ export class Editor {
       this.g.parts.splice(this.hover, 1); this.drag = { p, isNew: false, x: this.mx, y: this.my, moved: false }; this.show(p.k, p.size, p.f); this.pick(-1); sfx.ui(); this.refresh();
     });
     addEventListener('pointermove', (e) => { if (this.open && (this.drag || this.grip)) this.at(e); });
-    addEventListener('pointerup', () => { if (!this.open) return; this.grip = null; if (this.drag) this.drop(); });
+    addEventListener('pointerup', () => { if (!this.open) return; this.grip = null; if (this.drag) { this.drop(); this.under(); /* a clicked part goes to the end of the list: without this the wheel sized whichever part took its old place */ } });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('wheel', (e) => { if (!this.open || (e.target !== cv && !this.drag)) return; const d = -Math.sign(e.deltaY); if (this.drag) { this.resize(this.drag.p, d, -1); return; } if (this.hover >= 0) { this.resize(this.g.parts[this.hover], d, this.hover); return; } const i = this.station(); if (i >= 0) this.fatten(i, this.g.girth[i] + d * 0.06); }, { passive: true });
     ($('ed-hue') as HTMLInputElement).oninput = (e) => { this.g.hue = +(e.target as HTMLInputElement).value; this.paints(this.g.skin ?? this.g.plan); this.recolor(); };
@@ -432,9 +432,13 @@ export class Editor {
     const r = this.cv.getBoundingClientRect(); this.mx = (e.clientX - r.left) * this.cv.width / r.width; this.my = (e.clientY - r.top) * this.cv.height / r.height; if (!this.open) return;
     if (this.drag) { if (Math.hypot(this.mx - this.drag.x, this.my - this.drag.y) > 7) this.drag.moved = true; return; }
     const { cx, cy, U } = this.geo(); if (this.grip === 'len') { this.stretch(Math.round((this.mx - cx) * 2 / U * 20) / 20); return; } if (this.grip) { const d = (this.my - this.grip.y) * (this.grip.y > cy + 2 ? 1 : -1); this.fatten(this.grip.i, this.grip.was + d / (U * 0.13)); return; }
-    let best = 1e9; this.hover = -1; this.g.parts.forEach((p, i) => { const q = this.pos(p), d = this.reach(p, q); if (d < Math.max(U * 0.028, U * 0.062 * SCALE[p.size]) && d < best) { best = d; this.hover = i; } });
-    const h = this.hover < 0 ? this.handle() : null; if (h !== null) this.hover = -1; if (this.hover >= 0) { const p = this.g.parts[this.hover]; this.show(p.k, p.size, p.f); }
+    const h = this.under(); if (this.hover >= 0) { const p = this.g.parts[this.hover]; this.show(p.k, p.size, p.f); }
     this.cv.style.cursor = this.hover >= 0 ? 'grab' : h === 'len' ? 'ew-resize' : h !== null ? 'ns-resize' : 'default';
+  }
+  /** Finds the part under the pointer, or else the shape handle there. */
+  under() {
+    const { U } = this.geo(); let best = 1e9; this.hover = -1; this.g.parts.forEach((p, i) => { const q = this.pos(p), d = this.reach(p, q); if (d < Math.max(U * 0.028, U * 0.062 * SCALE[p.size]) && d < best) { best = d; this.hover = i; } });
+    return this.hover < 0 ? this.handle() : null;
   }
   ruler() { const { cx, cy, L, U } = this.geo(); return { y: cy + U * 0.52, a: cx - L / 2, b: cx + L / 2 }; }
   /** The shape handle under the pointer: 0 to 4 along the body, 'len' for the end of the ruler. */
