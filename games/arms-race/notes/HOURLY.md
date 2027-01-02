@@ -889,3 +889,11 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Death screen (`Scene.clearBands`, `scene.keepOut` in main.ts): every frame a text fx touching the banner's lines, the era line or #h-boss is moved below it. Staged before/after at 1600x900 (tools in the scratchpad: overlap.cjs).
 - Baseline pair, one sample each: e217cb87 (today's stranger tool, which passes the moult) died out at 6.9 and 12.7 min in sea two, reached sea three at 19.2 min; round 4's build reached sea three at 6.7 min and sea four by 19.
 - 464 tests before the pop-up change; page: notes/Evolution - last lives and the death screen 2027-01-02 round 5.html.
+
+## Jan 2 2027, round 6: a school of huge animals comes as a loose drift; big harmless drifters are see-through; the banner sits on a band
+- Asked by the RFab Station stand-in (not Collins's words): the wall of comb jellies in the real run's screenshot 189 (Phosphate Shallows), two other crowded moments, and the grey narrator and thin death banner at 1280x800.
+- Cause: the "school" happening picks from small + peers that swim or drift; Maotianoascus (7 cm peer, about 5x the player) became 3 leaders + 20 followers packed at their own width.
+- Fix: Sim.event('school'): a school whose leader is over 2.2x the player's length gets 3 followers each (12 in all) spread 1.9x (Sim.shoal spread). Scene.sheer: big non-hunting drifters drawn at 0.66 (0.88 if they sting), 0.34 (0.62) where they lie over the player or over a hunter near the player; other big harmless animals over the player 0.55; eased. #banner: 700 weight, dark text stroke, dark band.
+- tests/school.test.ts: 23 on e217cb87 (fails), 12 spaced at least a body length on the new code. 465 tests pass. Fair bots 48: 38 won, 3.3 deaths.
+- Staging tools in the scratchpad: crowd.cjs (phos, qing, reef), text.cjs (answer and death banners at 1280x800). The second site of seas two and three (Phosphate, Qingjiang) needs go({site:1}) by hand; toSea takes site 0.
+- Page: notes/Evolution - crowded screens and readable text 2027-01-02 round 6.html

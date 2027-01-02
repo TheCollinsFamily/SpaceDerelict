@@ -1085,3 +1085,10 @@ body:not(.cine) #hud > #h-gene { transition-delay: 1.05s; } body:not(.cine) #hud
 #shed .sh-none{font-size:.86rem;opacity:.75;margin:6px 0}
 #shed .sh-more{margin-top:6px;font-size:.84rem}#shed .sh-more summary{cursor:pointer;opacity:.75;padding:3px 0}#shed .sh-more summary:hover{opacity:1}
 #shed .sh-more[open]{max-height:120px;overflow-y:auto;padding-right:4px}
+
+/* Jan 2 2027 (the stand-in, on a real-time run: "The sea answers you: your prey is growing shells" read grey on blue, and the thin serif death banner
+   was as hard to read over a busy reef): the banner sits on a dark band like the sea's title, in heavier letters with a dark edge, so it reads at
+   1280x800 and on a Steam Deck's seven inches over any water */
+#banner { padding: .45em 0 .6em; background: linear-gradient(90deg, transparent, rgba(2, 12, 16, .62) 18%, rgba(2, 12, 16, .62) 82%, transparent); }
+#banner b { font-weight: 700; -webkit-text-stroke: .6px rgba(0, 0, 0, .7); paint-order: stroke fill; }
+#banner span { font-weight: 600; }

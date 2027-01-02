@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: crowded screens and readable text (round 6)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}.bad{background:#4d1f1f;color:#f0a39f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.pair figure{margin:0}.pair img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+.pair figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}
+.A{color:#f0a39f}.B{color:#9ff0bd}.R{color:#f0de9f}
+.one{max-width:620px}.one img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion: crowded screens and readable text</h1>
+<p class="sub">2 January 2027, round 6. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. The land stage and playing with sound on are still his to decide and were not touched.</p>
+
+<div class="box">
+<table>
+<tr><th>What</th><th>Verdict</th></tr>
+<tr><td><b>The wall of comb jellies</b> in The Phosphate Shallows (the real run's screenshot 189)</td><td><span class="v good">fixed</span> still a swarm, now with water, floor, prey and the hunter visible through it</td></tr>
+<tr><td>The stinging jelly swarm in Qingjiang (sea three)</td><td><span class="v good">better</span> the bells over the player thin out; the stingers stay solid enough to read as danger</td></tr>
+<tr><td>The Chengjiang reef (frame 145's sea)</td><td><span class="v part">small change</span> it was already readable; big harmless animals over the player thin a little. Its real problem was the banner (below).</td></tr>
+<tr><td>"The sea answers you …" and the death banner, at 1280×800 (the Steam Deck's screen)</td><td><span class="v good">fixed</span> heavier letters with a dark edge, on a dark band</td></tr>
+</table>
+<p><b>What it was:</b> not a spawn bug and not normal density. The sea's <b>"school" happening</b> (a passing shoal, one of the random events) picks any swimming or drifting animal from the sea's small animals and its <b>peers</b>. In The Phosphate Shallows the peers include <b>Maotianoascus</b>, a 7 cm comb jelly. Drawn as a school, that is 3 leaders with 6 to 8 followers each, <b>23 bells</b>, each about five times the player's length, packed at their own width. Same code in both builds.</p>
+<p><b>The fix:</b></p>
+<ol>
+<li>A school of animals more than twice the player's length comes as a looser drift: <b>12 bells instead of 23, about twice as far apart</b>. Schools of small animals are unchanged (still 23).</li>
+<li>A big drifting jelly that is no threat is drawn <b>see-through</b> (comb jellies are nearly all water). Where one lies over the player, or over a hunter near the player, it thins to a glassy outline. A stinging jelly stays more solid, because it is the danger. Any other big harmless animal lying over the player thins a little. The change is eased over a fraction of a second, so nothing blinks.</li>
+</ol>
+<p class="note">A permanent test holds the rule: the old code makes 23 huge bells and fails it; the new code makes 12 with a body length or more between them and passes. 465 of 465 tests pass. 48 bot runs on Fair: 38 won, 3.3 deaths a run (last round 36 and 4.1; the bots don't see the screen, so this only checks the sim change did no harm).</p>
+</div>
+
+<h2>1. The jelly wall, The Phosphate Shallows</h2>
+<p class="note">What the player saw in the real 20-minute run (e217cb87, minute 16):</p>
+<div class="one"><figure style="margin:0"><img src="Evolution Cambrian Explosion media/2027-01-02/r6-real-189.jpg"><figcaption class="note"><span class="lab R">REAL RUN</span>: screenshot 189. Bells from edge to edge; the player is the small blue shape at the top.</figcaption></figure></div>
+<p class="note">Staged the same on both builds: same seed, the school happening forced to Maotianoascus and centred on the player, a Protohertzina hunter close by, 3 seconds later. 1600×900.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r6-phos-A.jpg"><figcaption><span class="lab A">A. e217cb87</span>: 23 solid bells. The floor is gone, the hunter and most prey are hidden, the player is lost in the middle.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r6-phos-B.jpg"><figcaption><span class="lab B">B. new build</span>: 12 glassy bells with water between them. The floor, the prey, the hunter (the blue worm below the player) and the player all read.</figcaption></figure>
+</div>
+
+<h2>2. The stinging jellies, Qingjiang (sea three)</h2>
+<p class="note">Six Burgessomedusa about the player, as in round 4's real run, with an Ottoia hunter just off screen. Same seed, 2 seconds in.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r6-qing-A.jpg"><figcaption><span class="lab A">A. e217cb87</span>: the player sits on a solid bell.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r6-qing-B.jpg"><figcaption><span class="lab B">B. new build</span>: the bell under the player thins so the player stands out; the others stay nearly solid, because they sting.</figcaption></figure>
+</div>
+
+<h2>3. The reef, Chengjiang (frame 145's sea)</h2>
+<p class="note">Chengjiang with its rooted animals and big neighbours crowded round and a Lyrarapax closing in. Same seed, 2 seconds in. Real frame 145 is on the round 5 page.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r6-reef-A.jpg"><figcaption><span class="lab A">A. e217cb87</span>: busy, but the player and the hunters read.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r6-reef-B.jpg"><figcaption><span class="lab B">B. new build</span>: much the same; the big harmless worm under the player is a little fainter. The animals have moved differently by now, so this is not the same frame.</figcaption></figure>
+</div>
+
+<h2>4. The text, at 1280×800 (the Steam Deck's own screen size)</h2>
+<div class="one"><figure style="margin:0"><img src="Evolution Cambrian Explosion media/2027-01-02/r5-base-20.jpg"><figcaption class="note"><span class="lab R">REAL RUN</span>: the 20-minute end frame, "The sea answers you: your prey is growing shells" grey on blue. It was caught as it faded, during a close-up, but at full strength it was still thin letters straight on the water.</figcaption></figure></div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r6-answer-A.jpg"><figcaption><span class="lab A">A. e217cb87</span>: thin serif straight on the blue.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r6-answer-B.jpg"><figcaption><span class="lab B">B. new build</span>: heavier letters with a dark edge, on a dark band.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r6-death-A.jpg"><figcaption><span class="lab A">A. e217cb87</span>: "Lyrarapax killed you" in thin letters straight on the reef; the second line runs across a trilobite's shell.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r6-death-B.jpg"><figcaption><span class="lab B">B. new build</span>: both lines read over the same reef.</figcaption></figure>
+</div>
+<p class="note">The Steam Deck's screen is 1280×800, so these are the pixels it shows, on a seven-inch screen. No narrator lines changed, so no new voice recordings were needed.</p>
+
+<h2>Still open for Collins</h2>
+<ol><li>The land stage: not started.</li><li>Playing with sound on: not decided.</li></ol>
+<p class="note">For an engineer or an AI: the school rule is in the "school" branch of <code>Sim.event</code> and <code>Sim.shoal</code> (C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts); the see-through rule is <code>Scene.sheer</code> (C:\Users\Merry\dev\space-derelict\games\arms-race\src\draw.ts); the banner is at the end of C:\Users\Merry\dev\space-derelict\games\arms-race\public\style.css; the test is C:\Users\Merry\dev\space-derelict\games\arms-race\tests\school.test.ts; the log is C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>

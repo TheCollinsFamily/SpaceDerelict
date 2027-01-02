@@ -503,8 +503,8 @@ export class Sim {
     want(this.cond === 'away' ? 0 : this.cond === 'two' || (this.run && this.run.level >= 6) ? 2 : 1, count((n) => n.apex), () => { if (this.growth < this.need * 0.18 && this.quiet <= 0) return; if (this.quiet <= 0) this.spawn(this.giant, undefined, undefined, true); });
   }
   /** Gives an animal c followers, each with a place of its own beside it. Returns how many animals that makes. */
-  shoal(n: Npc, c: number) {
-    if (c) n.kin = true; const w = n.len * 0.7 + 10;
+  shoal(n: Npc, c: number, spread = 1) {
+    if (c) n.kin = true; const w = (n.len * 0.7 + 10) * spread;
     for (let i = 0; i < c; i++) { const row = floor(i / 2) + 1, side = i % 2 ? 1 : -1, ox = -row * w * 0.72 + rnd(-0.3, 0.3) * w, oy = side * (0.45 + 0.32 * (row % 3)) * w + rnd(-0.2, 0.2) * w, m = this.spawn(n.b.id, n.x + ox * cos(n.a), clamp(n.y + oy, TOP + 60, FLOOR - 60)); m.kin = true; m.lead = n; m.ox = ox; m.oy = oy; m.a = n.a; m.len *= rnd(0.82, 1); this.lay(m); m.mx = m.x; m.my = m.y; }
     return 1 + c;
   }
@@ -980,7 +980,7 @@ export class Sim {
       if (!n || n.len < 90) { this.event('carcass'); return; } n.soft = this.time + 18; const all = [...new Set([n.b.id, ...t.peers, ...t.hunters].flatMap((i) => BEAST[i]?.parts ?? []))].filter((p) => !this.parts.has(p) && !this.closed(p));
       if (all.length) this.addFood('part', n.x - cos(n.a) * n.len * 0.7, n.y - sin(n.a) * n.len * 0.7, { part: pick(all), vy: 8, life: 60 }); this.evs.push({ k: 'event', what: k, x: n.x, y: n.y, name: n.b.name }); return;
     } else if (k === 'slide') this.slide = { t: 0, top: FLOOR };
-    else if (k === 'school') { const open = [...t.small, ...t.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); const id = pick(open.length ? open : t.small), side = x > me.x ? 1 : -1, y = clamp(me.y, TOP + 300, FLOOR - 400); for (let i = 0; i < 3; i++) { const n = this.spawn(id, me.x + side * (near ? rnd(560, 720) : rnd(760, 1100)), y + (i - 1) * 150 + rnd(-40, 40)); n.a = side > 0 ? PI : 0; n.roll = n.d = -side as 1 | -1; n.len *= 0.85; this.lay(n); n.mx = n.x; n.my = n.y; n.tx = me.x - side * 900; n.ty = n.y; n.t = 9; this.shoal(n, i === 1 ? 8 : 6); if (near) for (const o of this.npcs) if (o === n || o.lead === n) o.first = true; } }
+    else if (k === 'school') { const open = [...t.small, ...t.peers].filter((i) => BEAST[i].life === 'swim' || BEAST[i].life === 'drift'); const id = pick(open.length ? open : t.small), side = x > me.x ? 1 : -1, y = clamp(me.y, TOP + 300, FLOOR - 400); /* Jan 2 2027 (a real-time newcomer run, minute 16 in The Phosphate Shallows: the school was Maotianoascus, a comb jelly five times the player's length, 3 leaders and 20 followers packed at their own width, and the whole screen was bells: no floor, no prey, no hunter, the player a speck among them): a school of animals far bigger than you comes as a looser drift, fewer of them (three with each leader, twelve in all) and about twice as far apart, so there is water between the bells to see and swim through */ let huge = false; for (let i = 0; i < 3; i++) { const n = this.spawn(id, me.x + side * (near ? rnd(560, 720) : rnd(760, 1100)), y + (i - 1) * 150 + rnd(-40, 40)); n.a = side > 0 ? PI : 0; n.roll = n.d = -side as 1 | -1; n.len *= 0.85; if (i === 0) huge = n.len > me.len * 2.2; if (huge) n.y = clamp(y + (i - 1) * n.len * 1.3, TOP + 120, FLOOR - 160); this.lay(n); n.mx = n.x; n.my = n.y; n.tx = me.x - side * 900; n.ty = n.y; n.t = 9; this.shoal(n, huge ? 3 : i === 1 ? 8 : 6, huge ? 1.9 : 1); if (near) for (const o of this.npcs) if (o === n || o.lead === n) o.first = true; } }
     else for (let i = 0; i < 40; i++) this.addFood(i % 3 ? 'plankton' : 'algae', x + rnd(-280, 280), me.y + rnd(-230, 230), { life: 50 });
     this.evs.push({ k: 'event', what: k });
   }

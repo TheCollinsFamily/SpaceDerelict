@@ -976,9 +976,21 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     if (n.g) { const R = n.len * 0.9, g = c.createRadialGradient(n.x, n.y, 10, n.x, n.y, R); g.addColorStop(0, 'rgba(255,120,90,.3)'); g.addColorStop(1, 'rgba(255,80,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.fill(); drawBody(c, { g: n.g, spine: n.spine, len: n.len, roll: n.roll, phase: t * 3, bite: n.state === 'lunge' ? 0.2 : 0, look: n.sib ? undefined : this.ghost }, 0); }
     /* round 115 (R114a, the round 114 critic: "dim grey blobs I couldn't tell were food"): in the first sea, what a biter can catch and eat has a faint warm light behind it, so it stands out from the shoals far behind the play */
     const sea = this.sea; if (sea && sea.tier === 0 && preyOf(sea, n) && hypot(n.x - sea.me.x, n.y - sea.me.y) < 1100) { const R = n.len * 0.85 + 18; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.3 + 0.06 * sin(this.now * 2.2 + n.id); c.drawImage(puff('#ffd39a'), n.x - R, n.y - R * 0.75, R * 2, R * 1.5); c.restore(); }
-    c.save(); if (n.move === 'burst') { c.beginPath(); c.rect(n.x - 2000, TOP - 400, 4000, FLOOR + 10 - TOP + 400); c.clip(); } if (n.move === 'fade') c.globalAlpha = 0.14; if (!n.g) this.animal(n, id, t); c.restore();
+    c.save(); if (n.move === 'burst') { c.beginPath(); c.rect(n.x - 2000, TOP - 400, 4000, FLOOR + 10 - TOP + 400); c.clip(); } c.globalAlpha = (n.move === 'fade' ? 0.14 : 1) * this.sheer(n); if (!n.g) this.animal(n, id, t); c.restore();
     if (n.stun > 0 && !this.clean) { c.strokeStyle = 'rgba(170,230,255,.8)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) zig(c, n.x + (random() - 0.5) * n.len * 0.7, n.y + (random() - 0.5) * n.len * 0.3, 40); }
     if (n.hp < n.max && n.hp > 0 && n.seen > 0 && !n.apex && !this.clean) { const w = clamp(n.len * 0.5, 34, 130), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 16; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(n.x - w / 2, y, w, 4); c.fillStyle = '#e8dcc0'; c.fillRect(n.x - w / 2, y, w * clamp(n.hp / n.max, 0, 1), 4); }
+  }
+  /** Jan 2 2027 (the stand-in, on a real-time run's minute 16 in The Phosphate Shallows: "about twenty huge comb jellies overlap across the whole
+   *  screen. The sea floor, the prey and any hunter are all hidden behind them, and the player's animal is a small shape lost in the middle"):
+   *  how solid a big animal that is no threat is drawn. A drifting jelly much bigger than you is see-through (comb jellies are nearly all water),
+   *  and where one lies over you, or over a hunter near you, it thins to a glassy outline, so you, your prey and what hunts you read through it.
+   *  A stinging jelly stays more solid: it is the danger. Any other big harmless animal lying over you thins too. Eased, so nothing blinks. */
+  private sheers = new WeakMap<Npc, number>();
+  sheer(n: Npc) {
+    const sea = this.sea; if (!sea || this.clean || n.apex || n.g || n.b.hunts) return 1; const me = sea.me, m = me.spine[4] ?? me;
+    let want = 1; if (n.len > me.len * 1.6) { const drift = n.b.life === 'drift', sting = Sim.stinger(n), reach = n.len * 0.6, over = hypot(n.x - m.x, n.y - m.y) < reach + me.len * 0.35 || sea.npcs.some((h) => h.b.hunts && h.hp > 0 && !h.frozen && hypot(h.x - n.x, h.y - n.y) < reach && hypot(h.x - m.x, h.y - m.y) < 1100);
+      want = drift ? (over ? (sting ? 0.62 : 0.34) : sting ? 0.88 : 0.66) : over ? 0.55 : 1; }
+    const was = this.sheers.get(n) ?? want, v = was + (want - was) * min(1, (this.dt || 1 / 60) * 5); this.sheers.set(n, v); return v;
   }
   /** Sand heaving over something under it. */
   digging(n: Npc) { const c = this.c, hot = n.tell > 0, w = clamp(n.len * 0.5, 90, 260); for (let i = 0; i < 9; i++) { const u = (i - 4) / 4, h = (1 - u * u) * (hot ? 46 : 22) * (0.8 + 0.4 * random()); this.cloud(n.x + u * w, FLOOR - h * 0.3, w * 0.2 + h, hot ? '#d6aa6e' : '#968056', 0.75); } if (random() < 0.5) this.bits(n.x + (random() - 0.5) * w, FLOOR - 10, '#c8a86c', hot ? 4 : 1, hot ? 200 : 70); }
