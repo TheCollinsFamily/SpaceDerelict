@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: minutes 10 to 20 (round 4)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}.bad{background:#4d1f1f;color:#f0a39f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.pair figure{margin:0}.pair img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+.pair figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}
+.A{color:#f0a39f}.B{color:#9ff0bd}.min{font:600 18px Georgia,serif;margin:22px 0 4px}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion — minutes 10 to 20</h1>
+<p class="sub">2 January 2027, round 4. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. The land stage and playing with sound on are still his to decide and were not touched.</p>
+
+<div class="box">
+<p><b>In short.</b> The worst thing after minute 10 was the <b>jellyfish swarm in Qingjiang</b>, the third sea. In the first 20-minute run it ended the line at minute 17.6: three lives to Burgessomedusa in about 100 seconds, each young taking over <i>inside</i> the swarm and dying to two stings a second apart, with no warning. It was round 3's spiral again, from an animal the round 3 fix didn't cover: the take-over only looked at hunters, and jellies aren't hunters.</p>
+<p><b>What changed</b> (sting damage and the number of jellies are the same):</p>
+<ol>
+<li>The young that takes over is the one farthest from <i>anything</i> that can hurt it, jellies included.</li>
+<li>The few seconds of peace after a take-over now keep stings off too, not just hunters.</li>
+<li>A jelly's sting throws you clear of its tentacles, so a second sting means you swam back in.</li>
+<li>Any hit that leaves you one more of the same from death shows the red <b style="color:#ff5a4a">one more hit kills you</b>.</li>
+<li>Fast breeding: the "nearly killed you" warning hit used to come with every new child. Now it comes back at most once every 90 seconds, and at once for a young taking over after a death. Hunters unchanged.</li>
+<li>The hit badge now shows the whole bite (−44.3), not what the warning left off (−7.5).</li>
+</ol>
+<p><span class="v good">works</span> in the staged swarm. <span class="v part">one sample each</span> for the two 20-minute runs: the route through the seas is random, so the two runs did not see the same seas.</p>
+</div>
+
+<h2>1. Scoreboard</h2>
+<table>
+<tr><th></th><th class="A">A. BEFORE (round 3's build)</th><th class="B">B. AFTER (this round)</th></tr>
+<tr><td>Staged jelly swarm: where the young took over</td><td>3 of 4 inside a bell (5 to 65 px inside its edge)</td><td>all 4 clear (21 to 182 px outside) <span class="v good">fixed</span></td></tr>
+<tr><td>Staged jelly swarm: shortest life after a take-over</td><td>4.7 s</td><td>14.7 s</td></tr>
+<tr><td>Staged: stung in the peace after a take-over</td><td>yes</td><td>never <span class="v good">fixed</span></td></tr>
+<tr><td>Staged: a death to stings with no warning before it</td><td>yes (first life)</td><td>never <span class="v good">fixed</span></td></tr>
+<tr><td>20-minute newcomer run, minutes 10–20</td><td>4 deaths, 0 warnings seen, line ended at 17.6 min (jellies)</td><td>6 deaths, 4 warnings, first line ended at 12.8 min; the second line crossed the jellies' sea into sea four</td></tr>
+<tr><td>48 bot runs on Fair</td><td>won 37, 4.4 deaths a run (with the 90 s clock alone)</td><td>won 41, 3.9 deaths a run <span class="v part">within what 48 runs can tell apart</span></td></tr>
+</table>
+
+<h2>2. What the first run ran into (before)</h2>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/before-swarm.jpg"><figcaption><span class="lab A">A. BEFORE</span>, minute 17: the young takes over right beside the jellies' tentacles ("One of your young takes over, right here").</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/before-end.jpg"><figcaption><span class="lab A">A. BEFORE</span>, minute 17: the last young, in the middle of the swarm. "No eggs left. This is the last one." It died a second later.</figcaption></figure>
+</div>
+
+<h2>3. The jelly swarm, staged the same way on both builds</h2>
+<p class="note">Fair, sea three, six Burgessomedusa around the player, two young, the 12 health the run's animal had. "Grazer" swims slowly through the swarm; "learner" does the same but swims away from the nearest jelly for 5 s once stung. Lives 2 and 3 are young taking over.</p>
+<table>
+<tr><th>Pilot</th><th>Build</th><th>Young 1: where it took over</th><th>take-over to death</th><th>Young 2: where it took over</th><th>take-over to death</th></tr>
+<tr><td rowspan="2">Grazer</td><td class="A">A. before</td><td>21 px inside a bell</td><td>4.7 s</td><td>65 px inside a bell</td><td>41.2 s</td></tr>
+<tr><td class="B">B. after</td><td>21 px clear</td><td>22.7 s</td><td>182 px clear</td><td>15.3 s</td></tr>
+<tr><td rowspan="2">Learner</td><td class="A">A. before</td><td>5 px inside a bell</td><td>13.4 s</td><td>116 px clear</td><td>11.3 s</td></tr>
+<tr><td class="B">B. after</td><td>83 px clear</td><td>43.2 s</td><td>56 px clear</td><td>14.7 s</td></tr>
+</table>
+<p>After the fix every death in the swarm was warned first, and the jellies still kill a player who keeps swimming into them. That stays in as a guardrail test.</p>
+
+<h2>4. Minutes 10 to 20, minute by minute</h2>
+<p class="note">Counted from health read once a second; a "warning" is health dropping to half a point.</p>
+<table>
+<tr><th rowspan="2">Minute</th><th colspan="4" class="A">A. BEFORE</th><th colspan="4" class="B">B. AFTER</th></tr>
+<tr><th>sea</th><th>deaths</th><th>warnings</th><th>generations bred</th><th>sea</th><th>deaths</th><th>warnings</th><th>generations bred</th></tr>
+<tr><td>10</td><td>2 Phosphate Shallows</td><td>0</td><td>0</td><td>3</td><td>3 Chengjiang</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>11</td><td>2 Phosphate Shallows</td><td>0</td><td>0</td><td>3</td><td>3 Chengjiang</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>12</td><td>→ 3 Qingjiang</td><td>0</td><td>0</td><td>3</td><td>3 Chengjiang, <b>line ends</b></td><td>2</td><td>1</td><td>1</td></tr>
+<tr><td>13</td><td>3 Qingjiang</td><td>0</td><td>0</td><td>2</td><td>new line, 1 Quiet Garden</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>14</td><td>3 Qingjiang</td><td>0</td><td>0</td><td>3</td><td>→ 2 Phosphate Shallows</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>15</td><td>3 Qingjiang</td><td>1</td><td>0</td><td>3</td><td>2 Phosphate Shallows</td><td>0</td><td>0</td><td>2</td></tr>
+<tr><td>16</td><td>3 Qingjiang</td><td>0</td><td>0</td><td>3</td><td>→ 3 Qingjiang</td><td>1</td><td>0</td><td>2</td></tr>
+<tr><td>17</td><td>3 Qingjiang, <b>line ends</b></td><td>3</td><td>0</td><td>1</td><td>3 Qingjiang</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><td>18</td><td>new line, 1 White Sea</td><td>0</td><td>0</td><td>3</td><td>3 Qingjiang</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>19</td><td>→ 2 Substrate War</td><td>0</td><td>0</td><td>2</td><td>→ 4 The First Reefs</td><td>0</td><td>0</td><td>3</td></tr>
+</table>
+<p><b>What the after run says:</b> sea three is not toothless. The first line ended at 12.8 minutes in Chengjiang. Lyrarapax bit it from full health (9 of 9) with no warning, because the last warning had come 86 seconds earlier and the new clock allows one only every 90. The young that took over was warned by the giant Houcaris, then killed a second later. The second line went much faster (sea two at 14 min, sea three at 16), lost four lives in Qingjiang with a warning before three of them, lost only one to the jellies, and reached sea four, The First Reefs, at minute 19.</p>
+
+<h2>5. The screens at 10, 13, 16 and 20 minutes</h2>
+<div class="min">10 minutes</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/before-10.jpg"><figcaption><span class="lab A">A. BEFORE</span>: building generation 26, still in sea two; 384 DNA unspent.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/after-10.jpg"><figcaption><span class="lab B">B. AFTER</span>: sea three (Chengjiang), full health, the bar half full.</figcaption></figure>
+</div>
+<div class="min">13 minutes</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/before-13.jpg"><figcaption><span class="lab A">A. BEFORE</span>: just into sea three; an event card about the babies' colours.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/after-13.jpg"><figcaption><span class="lab B">B. AFTER</span>: the first line has ended; a new line builds generation 2.</figcaption></figure>
+</div>
+<div class="min">16 minutes</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/before-16.jpg"><figcaption><span class="lab A">A. BEFORE</span>: grazing in Qingjiang, a jelly at the bottom edge, 46 of 442 eaten.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/after-16.jpg"><figcaption><span class="lab B">B. AFTER</span>: the new line facing the see-through giant Timorebestia in sea two, health 4 of 7.</figcaption></figure>
+</div>
+<div class="min">20 minutes</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/before-20.jpg"><figcaption><span class="lab A">A. BEFORE</span>: the new line building generation 7, in sea two.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/after-20.jpg"><figcaption><span class="lab B">B. AFTER</span>: sea four, The First Reefs; the card for the sea's oldest giant.</figcaption></figure>
+</div>
+
+<h2>6. The hit badge</h2>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/badge-before.jpg"><figcaption><span class="lab A">A. BEFORE</span>: the badge said −7.5, what the warning hit took off, for a bite of 44.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/badge-after.jpg"><figcaption><span class="lab B">B. AFTER</span>: the badge says −44.3, the whole bite, with health at 0.5 and "one more hit kills you" under it.</figcaption></figure>
+</div>
+
+<h2>7. Other things seen, and what they mean</h2>
+<ul>
+<li><b>The baseline run from e217cb87 shows nothing for minutes 10–20.</b> It sat on the moult screen from minute 1 until it stopped at minute 17, the freeze round 1 fixed. The real before for this round is run A above: the same build without this round's changes.</li>
+<li><b>DNA piled up</b> (600 and more unspent). That comes from the test player, which stops adding parts once its body has six, not from the game.</li>
+<li><b>Fast breeding</b> (a new generation every 20 to 30 seconds in sea three) no longer brings a fresh warning each time. That is the 90-second clock.</li>
+<li>One death in run B came at full health with no warning, because the clock had not run out. That is the price of warnings coming back more slowly, as asked for.</li>
+</ul>
+
+<h2>8. Still open for Collins</h2>
+<ol><li>The land stage: not started.</li><li>Playing with sound on: not decided.</li></ol>
+<p class="note">For an engineer or an AI: the rules are <code>WARN_BACK</code>, <code>Sim.stinger</code> and <code>rebirth</code> in C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts; the guardrails are C:\Users\Merry\dev\space-derelict\games\arms-race\tests\jellies.test.ts and C:\Users\Merry\dev\space-derelict\games\arms-race\tests\spiral.test.ts; the log entry is in C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>
