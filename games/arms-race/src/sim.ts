@@ -229,7 +229,7 @@ export interface Npc { /** Round 156: until when it is caught in your silk threa
   /** Seconds it is still gripped by your tentacles, and seconds a wound goes on bleeding. */
   held: number; bleed: number;
   /** Its own armor: what its kind has, or what its line has grown in answer to the player (wears). */
-  hard: boolean; spiny: boolean; quick: boolean; /** Jan 2 2027: until when a shelled one holds shut after turning a bite */ shut?: number; shutOk?: number; wears: { shell: boolean; thorn: boolean };
+  hard: boolean; spiny: boolean; quick: boolean; /** Jan 2 2027: until when a shelled one holds shut after turning a bite */ shut?: number; shutOk?: number; /** Jan 2 2027 (round 8): it carries the sea's Immunity answer */ immune?: boolean; /** until when it is seen shaking off a sting or shock */ shrug?: number; wears: { shell: boolean; thorn: boolean };
   /** Seconds left of the mark the sea's answer puts on it, when you are shown the answer (round 31). */
   marked?: number;
   /** A giant's fight: which move, how long is left of it, how many strikes are left in it, the pause before the next, and the warning light. */
@@ -242,7 +242,7 @@ export interface Food { id: number; kind: 'algae' | 'plankton' | 'mat' | 'meat' 
 export interface Cloud { x: number; y: number; r: number; t: number; ink?: boolean }
 export type Ev =
   | { k: 'runs'; b: Beast; was: boolean } | { k: 'firstcatch'; x: number; y: number; pieces: number } | { k: 'eat'; x: number; y: number; food: Food['kind']; val: number; row: number; /** round 71: what the bite added to "Eaten in this sea", the number the screen floats */ grew?: number; /** round 127: the animal the meat came from, and bad algae */ beast?: string; bad?: boolean } | { k: 'bite'; x: number; y: number; n: number; by: 'you' | 'other' | 'arm' | 'hold'; clink?: boolean; blood: string; /** round 155: your mouth that bit, and which way */ mouth?: PartKey; a?: number }
-  | { k: 'glance'; x: number; y: number; a: number } | { k: 'syn'; key: string; x: number; y: number } | { k: 'bout'; on: 'come' | 'won' | 'fled'; name: string; x: number; y: number } | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey; from?: string } | { k: 'log'; b: Beast; gift?: PartKey; /** round 127: where it was killed, and the DNA its first kill paid */ x?: number; y?: number; dna?: number }
+  | { k: 'glance'; x: number; y: number; a: number } | { k: 'shrug'; x: number; y: number } | { k: 'syn'; key: string; x: number; y: number } | { k: 'bout'; on: 'come' | 'won' | 'fled'; name: string; x: number; y: number } | { k: 'kill'; x: number; y: number; b: Beast; len: number; a: number; mine: boolean; apex: boolean } | { k: 'part'; part: PartKey; x: number; y: number; lost?: PartKey; from?: string } | { k: 'log'; b: Beast; gift?: PartKey; /** round 127: where it was killed, and the DNA its first kill paid */ x?: number; y?: number; dna?: number }
   | { k: 'hurt'; x: number; y: number; n: number; /** Jan 2 2027: the bite's whole strength when the warning hit (SLIVER) took less; the badge shows this */ full?: number; by: string; /** round 127: the animal that did it */ b?: string; g?: Genome; sib?: boolean } | { k: 'block'; x: number; y: number; why: string; /** round 155: where the bite landed, and whether hard parts took it */ at?: { x: number; y: number }; hard?: boolean } | { k: 'dash' } | { k: 'coil'; b: Beast } | { k: 'dodge'; x: number; y: number } | { k: 'shock'; x: number; y: number; r: number } | { k: 'die'; by: string; lost: number; swap: boolean }
   | { k: 'grow'; tier: number } | { k: 'crown'; left: number } | { k: 'call' } | { k: 'mate' } | { k: 'alarm'; b: Beast } | TerrorEv | { k: 'lost'; x: number; y: number; left: number } | { k: 'event'; what: Happening; x?: number; y?: number; name?: string } | { k: 'shore' } | { k: 'end'; last: boolean } | { k: 'ice'; on: 'wave' | 'calm'; n: number }
   | { k: 'fork' } | { k: 'answer'; up?: AnswerKey; down?: AnswerKey } | { k: 'answered'; key: AnswerKey; at: { x: number; y: number }[] } | { k: 'giant'; b: Beast } | { k: 'note'; x: number; y: number; t: string } | { k: 'lurk'; what: LurkK; on: 'warn' | 'hit' | 'miss' | 'free' | 'bitten'; x: number; y: number } | { k: 'burst'; x: number; y: number }
@@ -274,7 +274,7 @@ export class Sim {
   /** Round 142: the floor's hunters near you (lurk.ts): a snapstalk and an Ottoia worm */ lurkers: Lurker[] = [];
   /** Round 84 (R82a: by the fourth sea the body is full and 1,630 DNA has nothing left to buy): a growth spurt turns DNA into this sea's growth,
    *  30% of it, toward the next sea. It costs 300 + 150 a sea, half as much again for each one already bought in this sea, to the nearest 50. */
-  spurts = 0; spurtTier = -1; /** round 137: until when the sea keeps its hunters off a young that took over */ clearTo = -1; /** Jan 2 2027: from when a hit that would kill you from over half health leaves SLIVER instead (WARN_BACK) */ warnOk = 0; /** round 137: when spines last said where they cut */ prickAt?: number; /** Jan 2 2027: when a bite last glanced off a shell, for its word */ glanceAt?: number;
+  spurts = 0; spurtTier = -1; /** round 137: until when the sea keeps its hunters off a young that took over */ clearTo = -1; /** Jan 2 2027: from when a hit that would kill you from over half health leaves SLIVER instead (WARN_BACK) */ warnOk = 0; /** round 137: when spines last said where they cut */ prickAt?: number; /** Jan 2 2027: when a bite last glanced off a shell, for its word */ glanceAt?: number; shrugAt?: number;
   spurtCost() { if (this.spurtTier !== this.tier) { this.spurtTier = this.tier; this.spurts = 0; } return Math.round((300 + 150 * this.tier) * 1.5 ** this.spurts / 50) * 50; }
   spurt() { const c = this.spurtCost(); if (this.dna < c || this.fork || this.deadT > 0) return false; this.dna -= c; this.banked = Math.min(this.banked, this.dna); this.spurts++; this.growth = Math.min(this.need, this.growth + this.need * 0.3); this.evs.push({ k: 'note', x: this.me.x, y: this.me.y - 50, t: 'growth spurt' }); return true; }
   /** Round 156: your silk thread (points with the time each was laid) and the threat crest's wait. */ thread: { x: number; y: number; t: number }[] = []; threadT = 0; crestT = 0;
@@ -477,7 +477,7 @@ export class Sim {
   /** What its line has grown because of the player. */
   adapt(n: Npc) {
     if (n.b.hunts || n.b.life === 'fixed' || n.b.life === 'drift') return; const has = (k: AnswerKey) => random() < SPREAD[this.has(k)];
-    if (!n.hard && (has('shell') || random() < (this.T.water.shelled ?? 0))) n.hard = n.wears.shell = true; if (!n.spiny && has('thorn')) n.spiny = n.wears.thorn = true; if (has('swift')) n.quick = true;
+    if (!n.hard && (has('shell') || random() < (this.T.water.shelled ?? 0))) n.hard = n.wears.shell = true; if (!n.spiny && has('thorn')) n.spiny = n.wears.thorn = true; if (has('swift')) n.quick = true; if (this.has('hardy') && has('hardy')) n.immune = true; /* round 8: no draw when the sea has no Immunity, so seeded runs stay as they were */
   }
   addFood(kind: Food['kind'], x: number, y: number, o: Partial<Food> = {}) {
     const val = { algae: 1.8, plankton: 1.2, mat: 3.5, meat: 3, part: 0 }[kind];
@@ -639,7 +639,7 @@ export class Sim {
         c.cool[i] = B[1] * st.snap; c.bite = 0.22; if (c === this.me && this.run) { this.t.still = 0; if (n.b.life !== 'fixed') { if (this.m('glue')) { n.slow = max(n.slow, 3); if (this.pair('flytrap') && !n.apex) n.stun = max(n.stun, 0.7); } if (this.m('dirty')) n.bleed = max(n.bleed, 4); if (this.m('toxin') && (this.t.toxin > 0 || this.pair('plague'))) n.poison = max(n.poison, 3); } if (this.m('drink')) c.hp = min(max(c.hp, st.hp), c.hp + min(n.hp, dmg) * 0.25); }
         this.evs.push({ k: 'bite', x, y, n: dmg, by: c === this.me ? 'you' : 'other', clink: !soft && !cracks, blood: n.b.blood, ...(c === this.me ? { mouth: p.k, a: atan2(n.y - y, n.x - x) } : {}) }); if (c === this.me) organBite(this, this.organs, n, x, y);
         if (sneak && n.clean !== this.time + 1.5) this.evs.push({ k: 'note', x, y: y - 26, t: 'unseen' });
-        if (glance) { const a = atan2(n.y - c.y, n.x - c.x); if (!n.apex) { n.vx += cos(a) * 60; n.vy += sin(a) * 60; if ((n.shutOk ?? 0) <= this.time) { n.shut = this.time + 1.5; n.shutOk = this.time + 3.5; } } c.vx -= cos(a) * 170; c.vy -= sin(a) * 170; c.cool[i] = max(c.cool[i] ?? 0, 0.45); this.evs.push({ k: 'glance', x, y, a }); if (this.time - (this.glanceAt ?? -99) > 8) { this.glanceAt = this.time; this.evs.push({ k: 'note', x: n.x, y: n.y - 44, t: 'shell: bite it from behind' }); } }
+        if (glance) { const a = atan2(n.y - c.y, n.x - c.x); if (!n.apex) { n.vx += cos(a) * 60; n.vy += sin(a) * 60; if ((n.shutOk ?? 0) <= this.time) { n.shut = this.time + 1.5; n.shutOk = this.time + 3.5; } } c.vx -= cos(a) * 170; c.vy -= sin(a) * 170; c.cool[i] = max(c.cool[i] ?? 0, 0.45); this.evs.push({ k: 'glance', x, y, a }); if (this.time - (this.glanceAt ?? -99) > 8) { this.glanceAt = this.time; this.evs.push({ k: 'note', x: n.x, y: n.y + n.len * 0.5 + 34, t: 'shell: bite it from behind' }); } }
         this.harm(n, dmg, c === this.me || this.m('pack'), atan2(n.y - y, n.x - x), c.dashT > 0 ? 'swift' : cracks || tag(p, 'pierce') ? 'thorn' : 'shell'); if (c === this.me && n.hp > 0 && !n.g && n.b.life !== 'fixed') scar(n, x, y, this.time);
         if (c === this.me) { this.tell('bite'); if (sneak) this.tell('unseen'); bondFx(this, 'bite', { n, x: n.x, y: n.y, sneak }); if (this.m('puppet') && n.hp > 0 && !n.apex && !n.g && n.b.life === 'swim' && ++this.t.bites % 4 === 0) { n.puppet = 12 + 2.5 * this.bond('puppet'); n.stun = n.poison = n.bleed = 0; this.evs.push({ k: 'note', x, y: y - 34, t: 'yours now' }); } }
         // Biting a spiny animal anywhere but the rear costs something, unless you do it from a distance.
@@ -792,7 +792,8 @@ export class Sim {
     const b = n.b, me = this.me;
     if (abs(n.x - n.mx) + abs(n.y - n.my) > 0.01) { for (const p of n.spine) { p.x += n.x - n.mx; p.y += n.y - n.my; } }
     n.phase += dt * (0.6 + hypot(n.vx, n.vy) / 130); n.hurt = max(0, n.hurt - dt); n.bite = max(0, n.bite - dt); if (n.marked) n.marked = max(0, n.marked - dt); n.stun = max(0, n.stun - dt); n.slow = max(0, n.slow - dt); n.t -= dt; n.seen = max(0, n.seen - dt); n.peace = max(0, n.peace - dt);
-    if (n.poison > 0) { n.poison -= dt; n.hp -= dt * 0.9 * (b.hunts ? 1 : 1 - 0.27 * this.has('hardy')); if (n.hp <= 0) { n.hp = 0.01; this.harm(n, 1, true, 0, 'hardy'); return; } }
+    if (n.poison > 0 && n.immune && !b.hunts) { n.poison = 0; this.shrug(n); }
+    if (n.poison > 0) { n.poison -= dt; n.hp -= dt * 0.9; if (n.hp <= 0) { n.hp = 0.01; this.harm(n, 1, true, 0, 'hardy'); return; } }
     n.held = max(0, n.held - dt); if (n.bleed > 0) { n.bleed -= dt; n.hp -= dt * (n.apex ? 0.5 : 0.75) * (this.m('dirty') ? 1 + this.tier * 0.22 : 1); if (this.pair('thread') && this.deadT <= 0 && this.me.hp < this.me.st.hp) this.me.hp += dt * 0.22; if (random() < dt * 5) this.evs.push({ k: 'bite', x: n.x, y: n.y, n: 0, by: 'other', blood: b.blood }); if (n.hp <= 0) { n.hp = 0.01; this.harm(n, 1, true, 0); return; } }
     if (b.life === 'fixed') { n.mx = n.x; n.my = n.y; return; }
     if (n.stun > 0) { n.vx *= pow(0.1, dt); n.vy *= pow(0.1, dt); n.x += n.vx * dt; n.y += n.vy * dt; for (const p of n.spine) { p.x += n.vx * dt; p.y += n.vy * dt; } n.mx = n.x; n.my = n.y; return; }
@@ -909,7 +910,7 @@ export class Sim {
   spark(power: number, organ = false) {
     const c = this.me; c.shockT = 0.5; const mid = c.spine[6], r = 210 + 50 * power;
     this.evs.push({ k: 'shock', x: mid.x, y: mid.y, r });
-    for (const n of this.npcs) if (n.hp > 0 && hypot(n.x - mid.x, n.y - mid.y) < r + n.len * 0.3) { if (n.frozen) continue; const tough = n.b.hunts ? 1 : 1 - 0.27 * this.has('hardy'); n.stun = (n.apex ? 1.2 : 2.4) * tough; this.tell('stun'); if (organ && n.b.life !== 'fixed') this.count('shock', 1, 12); this.harm(n, (1.2 + power * 0.8) * tough * (organ ? 1 : 1 + this.tier * 0.2), true, atan2(n.y - mid.y, n.x - mid.x), 'hardy'); }
+    for (const n of this.npcs) if (n.hp > 0 && hypot(n.x - mid.x, n.y - mid.y) < r + n.len * 0.3) { if (n.frozen) continue; const tough = n.immune && !n.b.hunts ? 0.2 : 1; n.stun = (n.apex ? 1.2 : 2.4) * tough; if (tough < 1) this.shrug(n); this.tell('stun'); if (organ && n.b.life !== 'fixed') this.count('shock', 1, 12); this.harm(n, (1.2 + power * 0.8) * tough * (organ ? 1 : 1 + this.tier * 0.2), true, atan2(n.y - mid.y, n.x - mid.x), 'hardy'); }
   }
   stepFood(dt: number) {
     for (const f of this.food) {
@@ -1094,11 +1095,18 @@ export class Sim {
     this.growth = this.m('yolk') ? this.need * (this.pair('ready') ? 0.36 : 0.2) : 0; if (this.run) this.run.again = 0; this.zoomLeft = 100 / 150 * 0.72; this.quiet = 25; this.lifeIn = { bit: 0, floor: 0, open: 0, plant: 0, meat: 0 }; this.me.st = this.stat(this.me.g); this.me.hp = this.me.st.hp; for (const b of this.brood) b.st = this.stat(b.g); this.evs.push({ k: 'grow', tier: this.tier }); this.wearCrown(); 
   }
   /** A generation has passed for the sea as well: the strongest habit since the last one is answered, and an answer nobody needs any more fades. */
+  /** Jan 2 2027 (the stand-in, round 8: make each answer "make the player hunt in a different way, at full strength"). Immunity was a number: every prey took
+   *  27% less from poison and from a shock for each level, so a stinger still stung and waited, a little longer. Now the ones that carry it (35/60/85% of new
+   *  prey, as a shell) shake a sting or a shock off: 0.6 s of shaking, then they bolt. A sting no longer kills; it only opens the moment to bite. */
+  shrug(n: Npc) {
+    const fresh = (n.shrug ?? 0) < this.time; n.shrug = this.time + 1.2; if (!fresh) return; n.stun = max(n.stun, 0.6); n.state = 'flee'; n.t = max(n.t, 2.2); this.push('hardy', 0.4);
+    this.evs.push({ k: 'shrug', x: n.x, y: n.y }); if (this.time - (this.shrugAt ?? -99) > 10) { this.shrugAt = this.time; this.evs.push({ k: 'note', x: n.x, y: n.y + n.len * 0.5 + 34, t: 'immune: bite it now' }); }
+  }
   respond() {
     const up = ANSWERS.map((a) => a.key).filter((k) => this.has(k) < 3 && (this.press[k] ?? 0) >= 7 + 5 * this.has(k)).sort((a, b) => (this.press[b] ?? 0) / (7 + 5 * this.has(b)) - (this.press[a] ?? 0) / (7 + 5 * this.has(a)))[0];
     const total = Object.values(this.press).reduce((a, v) => a + v, 0), down = total < 5 ? undefined : (Object.keys(this.answers) as AnswerKey[]).find((k) => k !== up && this.has(k) > 0 && (this.press[k] ?? 0) < 2.5 && !(k === 'aim' && this.has(k) <= 2 && (this.run?.level ?? 0) >= 3));
     if (up) { this.answers[up] = this.has(up) + 1; this.press = {}; if (this.shownAnswer !== this.tier) this.owedAnswer = up; } if (down) { this.answers[down] = this.has(down) - 1; if (!this.answers[down]) delete this.answers[down]; if (!up) this.press = {}; }
-    if (up || down) { this.evs.push({ k: 'answer', up, down }); for (const n of this.npcs) if (hypot(n.x - this.me.x, n.y - this.me.y) > 700) { n.hard = !!n.b.hard; n.spiny = !!n.b.spiny; n.quick = false; n.wears = { shell: false, thorn: false }; this.adapt(n); } }
+    if (up || down) { this.evs.push({ k: 'answer', up, down }); for (const n of this.npcs) if (hypot(n.x - this.me.x, n.y - this.me.y) > 700) { n.hard = !!n.b.hard; n.spiny = !!n.b.spiny; n.quick = false; n.immune = false; n.wears = { shell: false, thorn: false }; this.adapt(n); } }
   }
   /**
    * Round 31: the answer was only a box in the editor, and the animals that grew it were put more than 700 away, so nobody saw the sea change.
@@ -1114,7 +1122,7 @@ export class Sim {
         // Its whole shoal comes with it: a member steers back to its leader, so one moved alone swam straight home, off screen (round 31).
         if (near(n) > 400) { const a = (n.x < me.x ? PI : 0) + (i - 1) * 0.55, R = 290 + 45 * i, dx = me.x + cos(a) * R - n.x, dy = clamp(me.y + sin(a) * R, TOP + 120, FLOOR - 60) - n.y, head = n.lead ?? n;
           for (const o of this.npcs) if (o === head || o.lead === head || o === n) { o.x += dx; o.y += dy; if (o.mx !== undefined) o.mx += dx; if (o.my !== undefined) o.my += dy; for (const p of o.spine) { p.x += dx; p.y += dy; } } }
-        if (k === 'shell') n.hard = n.wears.shell = true; else if (k === 'thorn') n.spiny = n.wears.thorn = true; else if (k === 'swift') n.quick = true;
+        if (k === 'shell') n.hard = n.wears.shell = true; else if (k === 'thorn') n.spiny = n.wears.thorn = true; else if (k === 'swift') n.quick = true; else if (k === 'hardy') n.immune = true;
         n.marked = 9;
       });
       at = pool.map((n) => ({ x: n.x, y: n.y }));

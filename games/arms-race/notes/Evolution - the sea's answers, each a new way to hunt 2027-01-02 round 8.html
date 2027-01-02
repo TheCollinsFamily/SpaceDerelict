@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: the sea's answers, each a new way to hunt (round 8)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}.bad{background:#4d1f1f;color:#f0a39f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.pair figure,.one figure{margin:0}.pair img,.one img{width:100%;border-radius:8px;border:2px solid #2a3d44}.one{max-width:820px}
+figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}.A{color:#f0a39f}.B{color:#9ff0bd}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion: the sea's answers, each a new way to hunt</h1>
+<p class="sub">2 January 2027, round 8. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. A = the baseline 9fceb62d, B = this build. The land stage and playing with sound on are still his to decide and were not touched.</p>
+
+<h2>Every answer the sea can give, and whether it changes what you do</h2>
+<p class="note">The game has seven answers (the "raised a run" column is from 48 bot runs on this build). Spines are "Thorns". Burrowing, schooling and hunters that copy you are not answers in this game: schools and burrowers are fixed per animal and don't change with how you play.</p>
+<table>
+<tr><th>Answer</th><th>Raised a run</th><th>What it did before this round</th><th>Verdict</th></tr>
+<tr><td>Shells</td><td>2.8</td><td>Round 7: a bite on the front glances off, and the prey clamps shut with its shell toward you; you bite it from behind as it opens and runs.</td><td><span class="v good">changes what you do</span> now also seen on the animal (below)</td></tr>
+<tr><td>Quick prey</td><td>0.4</td><td>A straight chase never catches one in 10 s; you have to come up unseen, or use venom or a shock.</td><td><span class="v good">changes what you do</span></td></tr>
+<tr><td><b>Immunity</b></td><td><b>4.6</b> (the most often)</td><td>Every prey took 27% less from poison and from a shock, per level. A venom hunter still stung and waited, just a little longer.</td><td><span class="v bad">was just a number</span> <b>rebuilt this round</b></td></tr>
+<tr><td>Toxic algae</td><td>3.8</td><td>The nearest clumps turn red, and eating one makes you sick. You leave them alone or grow a branched gut.</td><td><span class="v good">changes what you do</span> (what you eat)</td></tr>
+<tr><td>Thorns</td><td>0.6</td><td>A front bite on a thorned prey has a 40% chance to cost you one health, with the word "spines: bite from behind".</td><td><span class="v part">a cost, half a change</span> you can still bite the head and pay. Next candidate.</td></tr>
+<tr><td>Better aim</td><td>0.06</td><td>Hunters turn further during a lunge.</td><td><span class="v part">a number</span> but almost never raised</td></tr>
+<tr><td>Crushing jaws</td><td>0</td><td>Hunters' bites get through your armour 20% more often.</td><td><span class="v part">a number</span> never raised in 48 runs</td></tr>
+</table>
+
+<h2>1. Immunity rebuilt: a sting no longer kills; it opens the moment to bite</h2>
+<p><b>Before:</b> each level of Immunity took 27% off every sting and shock. Sting, wait, and the prey died a second later than it used to.</p>
+<p><b>Now:</b></p>
+<ul>
+<li>Only the prey that carry it (35%, 60% or 85% of new prey, as with shells) have it, and they are fully immune.</li>
+<li>A sting or shock does them no harm. They shake it off for 0.6 s, shown by a dashed green halo, then bolt.</li>
+<li>The first time, the game says <b>"immune: bite it now"</b>. The editor's advice for the answer says the same: "sting, then bite at once".</li>
+</ul>
+<p class="note">The same moment on both builds: same seed, a prey carrying Immunity, the player's first bite also stings it, 0.3 s after the sting, 1280×800.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r8-imm-A.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>: stung, and nothing says the prey is resisting. The poison is doing most of the work.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r8-imm-B.jpg"><figcaption><span class="lab B">B. new build</span>: the dashed green halo shows it shaking the sting off, and "immune: bite it now" sits under it.</figcaption></figure>
+</div>
+<p class="note">How long the hunt takes in the game's own rules: same seeds (6 of them), prey at 8 health, each bite also stings.</p>
+<table>
+<tr><th>How you attack</th><th class="A">A. 9fceb62d</th><th class="B">B. new build</th></tr>
+<tr><td>Sting, back off and wait for the poison (the old venom way)</td><td>killed in 3.3 s, 6 of 6</td><td>killed at 11 s in 1 of 6; <b>still alive after 12 s in 5 of 6</b></td></tr>
+<tr><td>Sting, then keep biting</td><td>killed in 3.4 s</td><td>killed in 5.4–7.8 s</td></tr>
+</table>
+<p>The waiting hunter now fails or takes three times as long; the one that bites through the shake-off still kills. A permanent test holds it: C:\Users\Merry\dev\space-derelict\games\arms-race\tests\shells.test.ts</p>
+
+<h2>2. The shell's clamp, now seen on the animal</h2>
+<p>When a bite glances off, a bright shell arc, as wide as the animal and never under 30 px, snaps shut over the side facing you in 0.12 s, with a flash. A glint runs along it while it holds, and it fades over the last 0.3 s as the prey opens to run. The word "shell: bite it from behind" now sits <i>under</i> the animal, apart from the "not food for you" labels, which sit above.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r8-shell-A.jpg"><figcaption><span class="lab A">A. 9fceb62d</span>, 1280×800 (the Steam Deck's own screen size), 1.6 s in: the player chews on the shelled prey's face.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r8-shell-B.jpg"><figcaption><span class="lab B">B. new build</span>, 1280×800: the clamped shell stands between the mouth and the prey; the word is under it.</figcaption></figure>
+</div>
+<div class="one"><figure><img src="Evolution Cambrian Explosion media/2027-01-02/r8-shell-B-1920.jpg"><figcaption><span class="lab B">B. new build</span>, 1920×1080: the same moment on a large screen.</figcaption></figure></div>
+
+<h2>Difficulty: 48 bot runs each, Fair</h2>
+<table>
+<tr><th>Build</th><th>Won</th><th>Deaths a run</th></tr>
+<tr><td class="A">A. 9fceb62d (baseline)</td><td>26 of 48</td><td>5.4</td></tr>
+<tr><td>Round 6</td><td>38 of 48</td><td>3.3</td></tr>
+<tr><td>Round 7, first clamp (soft from behind while shut)</td><td>43 of 48</td><td>3.1. Too easy, reworked before it shipped</td></tr>
+<tr><td>Round 7, first test of the clamp rule that shipped</td><td>35 of 48</td><td>4.0</td></tr>
+<tr><td>Round 7 as shipped (two batches)</td><td>36 and 38 of 48</td><td>4.0 and 3.8</td></tr>
+<tr><td class="B">B. round 8 (this build)</td><td><b>35 of 48</b></td><td><b>4.4</b></td></tr>
+</table>
+<p>Not easier than last round. Immunity is now raised 4.6 times a run; 14.2% of all bites met a shell.</p>
+
+<h2>Still open for Collins</h2>
+<ol><li>The land stage: not started.</li><li>Playing with sound on: not decided.</li></ol>
+<p class="note">For an engineer or an AI: Immunity is Sim.shrug and n.immune in C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts; the clamp and halo are Scene.clamp and Scene.shrugged in C:\Users\Merry\dev\space-derelict\games\arms-race\src\draw.ts; the advice text is ANSWERS in C:\Users\Merry\dev\space-derelict\games\arms-race\src\data.ts; the log is C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>

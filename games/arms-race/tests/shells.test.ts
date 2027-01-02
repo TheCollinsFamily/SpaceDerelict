@@ -28,3 +28,13 @@ test('a shell turns bites on the head, and going round to the tail is how you ki
   assert.ok(head.hp > 10, `eight seconds of biting its head barely marks it: ${JSON.stringify(head)}`);
   assert.ok(tail.dead > 0, `a pilot that goes round to the tail kills it inside eight seconds: ${JSON.stringify(tail)}`);
 });
+
+/** Jan 2 2027, round 8 (Immunity rebuilt): on 9fceb62d a prey of the Immunity answer took 73% of a sting, so a venom hunter stung and waited (dead in 3.3 s).
+ *  Now one that carries it shakes the sting off: no health lost to it, half a second of shaking, then it bolts. */
+test('an immune prey shakes off a sting: the poison takes nothing, and it bolts', () => {
+  seedRun('IMMUNE'); const s = new Sim(oval(newGenome('arrow'), 2), 'normal', 0, newRun(1, opened([]))); s.run!.draft = null; s.run!.owed = []; s.toSea(1); s.run!.draft = null; s.npcs = []; s.answers.hardy = 1;
+  const me = s.me, n = s.spawn('kunmingella', me.x + 500, me.y); n.hard = n.quick = n.spiny = false; n.immune = true; n.max = n.hp = 8; s.lay(n); n.poison = 3.4;
+  let shrugs = 0, fled = false;
+  for (let i = 0; i < 60 * 3; i++) { s.terrorIn = 1e9; s.nextEvent = 1e9; s.fork = null; s.shed = null; s.mate = null; s.lurkers = []; me.hp = me.st.hp; s.step(1 / 60, { dx: 0, dy: 0, dash: false, shock: false }); for (const e of s.evs as { k: string }[]) if (e.k === 'shrug') shrugs++; s.evs = []; if (n.state === 'flee') fled = true; }
+  assert.equal(n.hp, 8, 'the sting took nothing'); assert.equal(shrugs, 1, 'it was seen shaking it off'); assert.ok(fled, 'it bolted');
+});

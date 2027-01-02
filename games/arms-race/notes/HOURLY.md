@@ -907,3 +907,12 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - #h-prog.under keeps the bar whole (only the backing thins).
 - Newcomer run on the round 6 build: a "Graze it, and change how you eat" event made the hunter a radula grazer at 5.8 min; 8 minutes of near-zero kills and 783 DNA unspent; line ended at 14. Not changed this round.
 - Page: notes/Evolution - the arms race, shells that change the hunt 2027-01-02 round 7.html
+
+## Jan 2 2027, round 8: every sea answer judged; Immunity rebuilt; the clamp seen on the animal
+- Asked by the RFab Station stand-in (not Collins's words): make each sea answer change how you hunt; rebuild the biggest "just a number" one; show the clamp on the animal; keep the shell word off the labels; report the 9fceb62d bot result; do not ease difficulty.
+- Audit of the seven answers (raised a run, 48 bots): shell 3.2 and swift 0.4 change play; toxin 3.7 changes what you eat; hardy 4.2 was a 27%-a-level cut in poison/stun on all prey (just a number); thorn 0.5 is a 40% chance of 1 hurt (half a change, next); aim 0.02 and crack 0 are numbers, rarely raised.
+- Immunity now: carriers only (n.immune, SPREAD like shell), full immunity to poison and 0.2x stun; Sim.shrug: 0.6 s stun, flee, a dashed green halo (Scene.shrugged), the note "immune: bite it now" once in 10 s. Advice text in data.ts.
+- Sim case (immcase.ts in the scratchpad): sting-and-wait 3.3 s on 9fceb62d -> alive at 12 s in 5 of 6; sting-and-bite 3.4 s -> 5.4-7.8 s.
+- Clamp: Scene.clamp, a shell arc min 30 across on the side facing you, snap 0.12 s, glint, fade 0.3 s. The shell note sits under the animal.
+- Bots 48 Fair: 35 of 48, 4.4 deaths (a first batch, before a fix that kept seeded runs unchanged with no Immunity: 36, 4.0) (9fceb62d 26, 5.4; round 7 36-38, 3.8-4.0).
+- Page: notes/Evolution - the sea's answers, each a new way to hunt 2027-01-02 round 8.html

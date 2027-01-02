@@ -976,7 +976,7 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
     if (n.g) { const R = n.len * 0.9, g = c.createRadialGradient(n.x, n.y, 10, n.x, n.y, R); g.addColorStop(0, 'rgba(255,120,90,.3)'); g.addColorStop(1, 'rgba(255,80,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(n.x, n.y, R, 0, 7); c.fill(); drawBody(c, { g: n.g, spine: n.spine, len: n.len, roll: n.roll, phase: t * 3, bite: n.state === 'lunge' ? 0.2 : 0, look: n.sib ? undefined : this.ghost }, 0); }
     /* round 115 (R114a, the round 114 critic: "dim grey blobs I couldn't tell were food"): in the first sea, what a biter can catch and eat has a faint warm light behind it, so it stands out from the shoals far behind the play */
     const sea = this.sea; if (sea && sea.tier === 0 && preyOf(sea, n) && hypot(n.x - sea.me.x, n.y - sea.me.y) < 1100) { const R = n.len * 0.85 + 18; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.3 + 0.06 * sin(this.now * 2.2 + n.id); c.drawImage(puff('#ffd39a'), n.x - R, n.y - R * 0.75, R * 2, R * 1.5); c.restore(); }
-    c.save(); if (n.move === 'burst') { c.beginPath(); c.rect(n.x - 2000, TOP - 400, 4000, FLOOR + 10 - TOP + 400); c.clip(); } c.globalAlpha = (n.move === 'fade' ? 0.14 : 1) * this.sheer(n); if (!n.g) this.animal(n, id, t); c.restore();
+    c.save(); if (n.move === 'burst') { c.beginPath(); c.rect(n.x - 2000, TOP - 400, 4000, FLOOR + 10 - TOP + 400); c.clip(); } c.globalAlpha = (n.move === 'fade' ? 0.14 : 1) * this.sheer(n); if (!n.g) this.animal(n, id, t); c.restore(); if (sea && (n.shut ?? 0) > sea.time) this.clamp(n, sea); if (sea && (n.shrug ?? 0) > sea.time) this.shrugged(n, sea);
     if (n.stun > 0 && !this.clean) { c.strokeStyle = 'rgba(170,230,255,.8)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) zig(c, n.x + (random() - 0.5) * n.len * 0.7, n.y + (random() - 0.5) * n.len * 0.3, 40); }
     if (n.hp < n.max && n.hp > 0 && n.seen > 0 && !n.apex && !this.clean) { const w = clamp(n.len * 0.5, 34, 130), y = n.y - n.len * RATIO[n.b.id] * 0.5 - 16; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(n.x - w / 2, y, w, 4); c.fillStyle = '#e8dcc0'; c.fillRect(n.x - w / 2, y, w * clamp(n.hp / n.max, 0, 1), 4); }
   }
@@ -1006,6 +1006,24 @@ export class Scene { /** round 150: when the dying sea's bloom began to part */ 
   /** The ring on an animal that carries the sea's new answer, while you are shown it. */
   mark(n: Npc) { const c = this.c, k = min(1, n.marked! / 1.5), r = n.len * 0.75 + 18 + sin(this.now * 5) * 5; c.save(); c.globalAlpha = 0.85 * k; c.strokeStyle = '#ffb060'; c.lineWidth = 3; c.setLineDash([10, 8]); c.lineDashOffset = -this.now * 30; c.beginPath(); c.arc(n.x, n.y, r, 0, PI * 2); c.stroke(); c.restore(); }
   /** Shells and thorns its line has grown since you came. */
+  /** Jan 2 2027 (the stand-in, round 8: "the clamped shell is a few pixels on a 1 cm animal, so the clamp only reads through that text label"): a shelled prey
+   *  that turned your bite is drawn clamped: a bright shell, as wide as the animal and never under 30 across, closed over the side that faces you; it snaps
+   *  shut in the first 0.12 s (two halves meeting), and a glint runs along it while it holds. It fades out over its last 0.3 s, as it opens to run. */
+  clamp(n: Npc, s: Sim) {
+    const c = this.c, left = (n.shut ?? 0) - s.time, age = 1.5 - left, me = s.me, a = Math.atan2(me.y - n.y, me.x - n.x), R = max(n.len * 0.62, 30), snap = clamp(age / 0.12, 0, 1), open = (1 - snap) * 0.9, fade = clamp(left / 0.3, 0, 1);
+    c.save(); c.translate(n.x, n.y); c.rotate(a); c.globalAlpha = fade; c.lineCap = 'round';
+    c.strokeStyle = 'rgba(20,12,4,.75)'; c.lineWidth = max(9, R * 0.3); for (const k of [-1, 1]) { c.beginPath(); c.arc(0, 0, R, k < 0 ? -1.25 - open : open * 0.2, k < 0 ? -open * 0.2 : 1.25 + open); c.stroke(); }
+    c.strokeStyle = '#f2dfae'; c.lineWidth = max(5, R * 0.18); for (const k of [-1, 1]) { c.beginPath(); c.arc(0, 0, R, k < 0 ? -1.25 - open : open * 0.2, k < 0 ? -open * 0.2 : 1.25 + open); c.stroke(); }
+    c.strokeStyle = 'rgba(140,100,50,.8)'; c.lineWidth = max(1.5, R * 0.04); for (const q of [-0.8, -0.35, 0.35, 0.8]) { c.beginPath(); c.moveTo(cos(q) * R * 0.88, sin(q) * R * 0.88); c.lineTo(cos(q) * R * 1.12, sin(q) * R * 1.12); c.stroke(); }
+    if (snap >= 1) { const g = -1.2 + ((age - 0.12) * 1.9 % 1) * 2.4; c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,255,240,.95)'; c.lineWidth = max(4, R * 0.14); c.beginPath(); c.arc(0, 0, R, g - 0.16, g + 0.16); c.stroke(); }
+    if (age < 0.22) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - age / 0.22; c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(R, 0, R * 0.32, 0, 7); c.fill(); }
+    c.restore();
+  }
+  /** Jan 2 2027 (round 8, Immunity rebuilt): an immune prey shaking off your sting or shock: a pale green halo, pulsing, round it while it bolts */
+  shrugged(n: Npc, s: Sim) {
+    const c = this.c, left = (n.shrug ?? 0) - s.time, R = max(n.len * 0.7, 30), k = clamp(left / 1.2, 0, 1);
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.85 * k; c.strokeStyle = '#c8ff9a'; c.lineWidth = max(3, R * 0.1); c.setLineDash([R * 0.22, R * 0.16]); c.lineDashOffset = -s.time * R * 2; c.beginPath(); c.arc(n.x, n.y, R * (1.25 - 0.25 * k), 0, 7); c.stroke(); c.restore();
+  }
   grown(n: Npc, L: Pt[]) {
     const c = this.c, H = n.len * RATIO[n.b.id], roll = abs(n.roll) < 0.3 ? 0.3 * (n.roll < 0 ? -1 : 1) : n.roll, plate = tinted('p_plate', '#b9ad8c', 0.6), spine = pic('p_spine');
     for (let i = 0; i < 4; i++) { const s = 0.24 + 0.17 * i, a = on(L, s); c.save(); c.transform(cos(a.a), sin(a.a), -sin(a.a) * roll, cos(a.a) * roll, a.x, a.y); c.translate(0, -H * 0.27); if (n.wears.thorn && spine) { const h = max(n.len * 0.17, H * 0.34, 16); c.drawImage(spine, -h * 0.18, -h * 0.9, h * 0.368, h); } if (n.wears.shell && plate) { const w = max(n.len * 0.27, 22); // at least 22: on a small worm 27% of its length was a speck (round 31)
