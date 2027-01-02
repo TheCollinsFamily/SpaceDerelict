@@ -1,5 +1,6 @@
 /** Every giant, fought by a bot that plays it properly and by one that only charges in. */
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+import { pooled } from './threads';
 import { NEED, SITES, STYLE } from '../src/data';
 import { Bot, Input, newGenome, Sim } from '../src/sim';
 
@@ -38,4 +39,4 @@ function everyGiant(k0: number, n: number): Tally {
 if (!isMainThread && workerData?.share !== undefined) parentPort!.postMessage(everyGiant(workerData.share, workerData.of));
 export const helper = !isMainThread;
 /** All of them, on n threads side by side, added up. */
-export const allGiants = async (n: number): Promise<Tally> => (await Promise.all(Array.from({ length: n }, (_, share) => new Promise<Tally>((ok, no) => { const w = new Worker(__filename, { workerData: { share, of: n } }); w.once('message', ok); w.once('error', no); })))).reduce((a, b) => ({ unfair: [...a.unfair, ...b.unfair], W: a.W + b.W, R: a.R + b.R, N: a.N + b.N }));
+export const allGiants = async (n: number): Promise<Tally> => (await pooled(n, (share) => new Promise<Tally>((ok, no) => { const w = new Worker(__filename, { workerData: { share, of: n } }); w.once('message', ok); w.once('error', no); }))).reduce((a, b) => ({ unfair: [...a.unfair, ...b.unfair], W: a.W + b.W, R: a.R + b.R, N: a.N + b.N }));

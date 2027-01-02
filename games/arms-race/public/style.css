@@ -1092,3 +1092,7 @@ body:not(.cine) #hud > #h-gene { transition-delay: 1.05s; } body:not(.cine) #hud
 #banner { padding: .45em 0 .6em; background: linear-gradient(90deg, transparent, rgba(2, 12, 16, .62) 18%, rgba(2, 12, 16, .62) 82%, transparent); }
 #banner b { font-weight: 700; -webkit-text-stroke: .6px rgba(0, 0, 0, .7); paint-order: stroke fill; }
 #banner span { font-weight: 600; }
+
+/* Jan 2 2027 (the stand-in: "the 'Eaten in this sea' bar fades to nothing under the jellies. Keep that bar readable over anything drawn on top"):
+   with something under it, only the panel's backing thins; the bar and its numbers stay whole, edged in dark */
+#h-prog.under { opacity: 1; background-color: rgba(3, 16, 21, .3); } #h-prog.under * { text-shadow: 0 0 6px #000, 0 1px 2px #000; }

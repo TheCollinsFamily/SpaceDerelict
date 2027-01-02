@@ -1,3 +1,4 @@
+import { share } from './threads';
 /** What makes the game easy: whole runs with one thing taken away. node tools/tune.cjs without 24 [names] */
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { PARTS, PLANS, PartKey } from '../src/data';
@@ -17,6 +18,6 @@ function one(plan: string, w: string) {
 }
 if (!isMainThread) parentPort!.postMessage((workerData as [string, string][]).map(([p, w]) => one(p, w)));
 else void (async () => {
-  const a = process.argv.slice(2), n = +(a.shift() ?? 18), want = a.length ? a : ways, all = want.flatMap((w) => Array.from({ length: n }, (_, i): [string, string] => [PLANS[i % 9].key, w])), T = 14, out = (await Promise.all(Array.from({ length: T }, (_, t) => new Promise<ReturnType<typeof one>[]>((ok, no) => { const w = new Worker(__filename, { workerData: all.filter((_, i) => i % T === t) }); w.once('message', ok); w.once('error', no); })))).flat();
+  const a = process.argv.slice(2), n = +(a.shift() ?? 18), want = a.length ? a : ways, all = want.flatMap((w) => Array.from({ length: n }, (_, i): [string, string] => [PLANS[i % 9].key, w])), T = Math.min(14, share()), out = (await Promise.all(Array.from({ length: T }, (_, t) => new Promise<ReturnType<typeof one>[]>((ok, no) => { const w = new Worker(__filename, { workerData: all.filter((_, i) => i % T === t) }); w.once('message', ok); w.once('error', no); })))).flat();
   for (const w of want) { const q = out.filter((t) => t.w === w), avg = (f: (t: typeof q[0]) => number) => (q.reduce((a, t) => a + f(t), 0) / q.length).toFixed(1); console.log(`${w === 'as it is' ? w : 'without ' + w}: won ${q.filter((t) => t.won).length} of ${n}, ${avg((t) => t.deaths)} deaths, ${avg((t) => t.min)} min, sea ${avg((t) => t.tier)}, health ${avg((t) => t.hp)}`); }
 })();

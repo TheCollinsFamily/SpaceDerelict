@@ -1,3 +1,4 @@
+import { share } from './threads';
 /**
  * Round 169 (the stand-in: "Difficulty from play, not from setting values ... drive the simulation at true game time without drawing. Play 20+
  * bot runs across the cell, the bastion, angler and inherit builds, and the Cambrian. For each sea, log the time to grow, deaths, and giant kills
@@ -60,7 +61,7 @@ if (!isMainThread && workerData?.orders) parentPort!.postMessage((workerData.ord
 if (isMainThread) (async () => {
   const per = +(process.argv[2] || 5), level = +(process.argv[3] || 1), out = process.argv[4], kinds: Kind[] = ['cell', 'sea', 'bastion', 'angler', 'inherit'], at = Date.now();
   const orders: Order[] = kinds.flatMap((kind) => Array.from({ length: per }, (_, i) => ({ kind, plan: PLANS[(i * 2 + kinds.indexOf(kind)) % PLANS.length].key, level, seed: i })));
-  const T = Math.max(2, Math.min(orders.length, +(process.env.TRIP_THREADS ?? 0) || cpus().length - 3));
+  const T = Math.max(2, Math.min(orders.length, share()));
   const all = (await Promise.all(Array.from({ length: T }, (_, t) => new Promise<Result[]>((ok, no) => { const w = new Worker(__filename, { workerData: { orders: orders.filter((_, i) => i % T === t) } }); w.once('message', ok); w.once('error', no); })))).flat();
   if (out) writeFileSync(out, JSON.stringify(all));
   for (const k of kinds) { const rs = all.filter((r) => r.o.kind === k); console.log(`\n${k}: ${rs.length} runs, won ${rs.filter((r) => r.won).length}, mean ${(rs.reduce((a, r) => a + r.min, 0) / rs.length).toFixed(1)} min, deaths ${(rs.reduce((a, r) => a + r.deaths, 0) / rs.length).toFixed(1)}, ended: ${rs.map((r) => r.over).join(', ')}`);
