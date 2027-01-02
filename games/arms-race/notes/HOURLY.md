@@ -871,3 +871,4 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Three tests staged a death with one 999 hit from full health (`arms`, `forms`, `terror`): they now mark the life's warning spent first.
 - Real time in the page (`takeover-rt.cjs`, scratch): before, the first bite went 8 to -36; after, 8 to 0.5 with the red words over the animal, death 2 s later. The take-over frame shows the young up and clear and the hunter eating the old body.
 - 4 narrator lines made. Full suite 462/462.
+- Newcomer run, 10 real minutes on the rebuilt desktop copy (one sample): no deaths; sea two at 2.6 min, sea three at 8.8 min. The warning hit fired 5 times (6:53, 8:09, 9:12, 9:29, 9:56), each in a different generation, and the player got away every time. Round 2's run lost the line at 9.3 min. Page: notes/Evolution - death spiral 2027-01-02 round 3.html.
