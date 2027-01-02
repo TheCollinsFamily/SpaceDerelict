@@ -94,3 +94,22 @@ test('better aim reads a fast turner: on fins, dashing the way you face runs int
   assert.ok(away.bitten === 0 && away.over >= 1, 'holding still leaves it to its crosshair, and it overshoots: ' + JSON.stringify(away));
   assert.ok(hid.bitten === 0, 'a lateral line: the same dash is not read: ' + JSON.stringify(hid));
 });
+
+test('crushing jaws learn: a jet gets you past each one once, an ink sac every time (round 16)', () => {
+  const run = (wear: PartKey[]) => {
+    const s = sea('INK2', wear), me = s.me; s.answers.crack = 1; const n = s.spawn('lyrarapax', me.x + 260, me.y); n.len = me.len * 1.3; n.crush = true; n.a = Math.PI; n.state = 'hunt'; n.t = 5; s.lay(n);
+    let inks = 0, bites = 0, launches = 0, was = ''; const full = me.st.hp; me.st.hp = me.hp = 60;
+    for (let i = 0; i < 60 * 14 && launches < 2; i++) {
+      quiet(s, (q) => q === n); n.hp = n.max; me.breath = 1; const d = Math.hypot(n.x - me.x, n.y - me.y) || 1;
+      s.step(1 / 60, { dx: d > 200 ? (n.x - me.x) / d * 0.3 : 0, dy: d > 200 ? (n.y - me.y) / d * 0.3 : 0, dash: false, shock: false }); me.hp = me.st.hp;
+      for (const e of s.evs as { k: string; kind?: string }[]) { if (e.k === 'pay' && e.kind === 'ink') inks++; if (e.k === 'hurt' || e.k === 'die') bites++; } s.evs = [];
+      if (was === 'coil' && n.state !== 'coil') launches++; was = n.state; if (launches >= 2 && n.state === 'tired') break;
+    }
+    for (let i = 0; i < 60 && launches >= 2; i++) { quiet(s, (q) => q === n); n.hp = n.max; s.step(1 / 60, { dx: 0, dy: 0, dash: false, shock: false }); for (const e of s.evs as { k: string; kind?: string }[]) { if (e.k === 'pay' && e.kind === 'ink') inks++; if (e.k === 'hurt' || e.k === 'die') bites++; } s.evs = []; me.hp = me.st.hp; }
+    me.st.hp = full; return { inks, bites, launches, learned: !!n.learned };
+  };
+  const jet = run(['siphon']), sac = run(['ink']);
+  assert.ok(jet.launches >= 2 && sac.launches >= 2, 'it launched twice each time: ' + JSON.stringify({ jet, sac }));
+  assert.ok(jet.inks === 1 && jet.learned && jet.bites >= 1, 'a jet: inked once, then it learned and the second lunge landed: ' + JSON.stringify(jet));
+  assert.ok(sac.inks >= 2 && sac.bites === 0, 'an ink sac: inked both times, never bitten: ' + JSON.stringify(sac));
+});

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: crushing jaws learn (round 16)</title>
+<style>
+body{margin:0;background:#0d1a1f;color:#e6efe9;font:16px/1.55 Segoe UI,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:38px 0 10px;border-top:1px solid #2a3d44;padding-top:20px}
+.sub{color:#9fb4ad;margin:0 0 18px}.note{color:#9fb4ad;font-size:14px}
+.box{background:#13262d;border:1px solid #2a3d44;border-radius:10px;padding:14px 18px;margin:12px 0}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap}
+.good{background:#1f4d33;color:#9ff0bd}.part{background:#4d431f;color:#f0de9f}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #2a3d44;padding:7px 10px;text-align:left;vertical-align:top}th{background:#18303a}
+td.n{text-align:right;white-space:nowrap}tr.hot td{background:#2b2616}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 24px}figure{margin:0}img{width:100%;border-radius:8px;border:2px solid #2a3d44}
+.zoom{height:330px;border-radius:8px;border:2px solid #2a3d44;background-repeat:no-repeat;background-size:1280px 800px;background-position:-250px -220px;margin-top:6px}
+figcaption{font-size:14px;color:#cfe0d9;margin-top:6px}.lab{font-weight:700;letter-spacing:.04em}.A{color:#f0a39f}.B{color:#9ff0bd}
+</style></head><body><main>
+<h1>Evolution: Cambrian Explosion: crushing jaws learn</h1>
+<p class="sub">2 January 2027, round 16. Asked for by the RFab Station stand-in (Opus 5.5), not by Collins. The funnel numbers come from counted bot runs by the pilot that reads the DNA panel. A = the baseline 9fceb62d, B = this build.</p>
+
+<div class="box">
+<table>
+<tr><th>Asked</th><th>What was done</th><th>Verdict</th></tr>
+<tr><td>Crushing jaws asked nothing in 86% of runs</td><td>A jet or pigment now gets you past <b>each crushing hunter once</b>. That hunter learns the trick ("it learned your trick: it won't fall for it twice"), and its next lunge lands. The one counter is now the <b>ink sac</b>: its cloud hides you from them every time, and it refills in 2.5 s. So a line with a jet must either keep away from a hunter that has already been fooled, or grow an ink sac. Nothing about the hunters was weakened; they got a memory.</td><td><span class="v good">asks again</span></td></tr>
+<tr><td>A route problem this exposed</td><td>The panel said "kill a Nectocaris", but a first kill gives the first part on that animal's list the line lacks, and for Nectocaris that's its jet, not the ink sac. Now the part the panel asks for comes first.</td><td><span class="v good">fixed</span></td></tr>
+<tr><td>Labels during a fight</td><td>"not food for you" now waits while a fight is on: a hunter crouched or lunging within 600 px, a spent one close by, or a counter paying off in the last 1.5 s. The new build's frame at 0.7 s (part 2) has none.</td><td><span class="v good">done</span></td></tr>
+<tr><td>Wins near 26</td><td><b>29 of 48, 5.3 deaths</b> on the final code. This round took two 48-run batches and one 24-run check, and I'm saying so plainly. The first batch, with crushing jaws learning but nothing else, won <b>37</b>. The 24-run check showed that wasn't caused by crushing jaws: runs were easier across the board, because every counter is now worn and paying off. The fix fits the game: <b>an answer you have beaten escalates sooner</b> (its next level needs 4 + 3 × level of pressure instead of 7 + 5 ×), and it no longer fades away. More prey or hunters carry it, so the counter keeps mattering.</td><td><span class="v good">near target</span></td></tr>
+</table>
+</div>
+
+<h2>1. The funnel for crushing jaws, before and after</h2>
+<p class="note">48 counted runs each, Fair, the same panel-reading pilot. Percentages are of the runs where crushing jaws arrived. Before = the round 15 final batch.</p>
+<table>
+<tr><th></th><th>Arrived</th><th>Median minute</th><th>Counter line shown</th><th>Carrier met</th><th>Part found</th><th>Part built</th><th>Payoff fired</th></tr>
+<tr><td class="A">before (a jet or pigment)</td><td class="n">21 of 48</td><td class="n">7.7</td><td class="n">14%</td><td class="n">100%</td><td class="n">95%</td><td class="n">90%</td><td class="n">81%</td></tr>
+<tr class="hot"><td class="B">after (an ink sac)</td><td class="n">20 of 48</td><td class="n">7.8</td><td class="n"><b>90%</b></td><td class="n">35%</td><td class="n">20%</td><td class="n">20%</td><td class="n">25%</td></tr>
+</table>
+<p>Crushing jaws now asks something in 9 runs in 10, not 1 in 7. The other side of the same numbers: the ink sac is hard to get. Only two animals carry one, Nectocaris (508 Ma) and Lituites (465 Ma), and only 35% of runs meet either one after crushing jaws arrives. So the answer now asks, but most lines still can't answer it with the part. They have to use the tactic: keep away from a hunter that has already been fooled. <b>Getting to an ink sac is the next dead spot.</b></p>
+<p class="note">The rest of the final batch: shells 69% built / 63% paid; thorns 76% / 71%; quick prey 57% / 89%; Better aim line shown 33%, 76% built, 33% paid; toxic algae 83% / 76%.</p>
+
+<h2>2. The second launch, both builds, the same moment</h2>
+<p class="note">The same seed and setup. The player wears an <b>ink sac</b> (60 health so it lives through a first lunge on either build), and a crushing Lyrarapax crouches 260 px away. The clock starts as the hunter leaves its crouch for the <b>second</b> time.</p>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r16-A-inksac-150.jpg"><div class="zoom" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r16-A-inksac-150.jpg')"></div><figcaption><span class="lab A">A. 9fceb62d, 0.15 s after the second launch</span>: the ink sac does nothing against it. The second crushing bite lands (−28.8), and the player is at 2.4 of 60.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r16-B-inksac-150.jpg"><div class="zoom" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r16-B-inksac-150.jpg')"></div><figcaption><span class="lab B">B. new build, 0.15 s after the second launch</span>: the ink sac squirts again, and the hunter bites the cloud. 60 of 60: it never landed a bite.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r16-A-inksac-700.jpg"><div class="zoom" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r16-A-inksac-700.jpg')"></div><figcaption><span class="lab A">A. 0.7 s</span>: the player, almost dead, is still under the hunter.</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-02/r16-B-inksac-700.jpg"><div class="zoom" style="background-image:url('Evolution Cambrian Explosion media/2027-01-02/r16-B-inksac-700.jpg')"></div><figcaption><span class="lab B">B. 0.7 s</span>: the hunter has come through the ink, spent, and the player has swum clear. No "not food for you" label over the fight.</figcaption></figure>
+</div>
+<p class="note">For contrast, the same second launch on the new build with a <b>jet</b> instead of an ink sac. The first launch was inked, and the hunter learned:</p>
+<figure style="max-width:760px"><img src="Evolution Cambrian Explosion media/2027-01-02/r16-B-jet2-150.jpg"><figcaption><span class="lab B">B, jet, 0.15 s after the second launch</span>: no ink this time. The crushing bite lands (−28.8, 31.2 of 60 left), and the DNA panel says "hunters grew crushing jaws: a jet fools each one once, an ink sac every time / Ink sac: not found yet".</figcaption></figure>
+
+<p>All 478 tests pass. New: a test that a jet inks a crushing hunter once and then it learns, while an ink sac inks it both times and is never bitten (C:\Users\Merry\dev\space-derelict\games\arms-race\tests\counters.test.ts).</p>
+<p class="note">For an engineer or an AI: Sim.inkLaunch and the hunter-hit ink branch (Npc.learned), respond() (beaten answers escalate), and the first-kill gift order are in C:\Users\Merry\dev\space-derelict\games\arms-race\src\sim.ts. ASKS and COUNTER are in C:\Users\Merry\dev\space-derelict\games\arms-race\src\data.ts, and fightOn() is in C:\Users\Merry\dev\space-derelict\games\arms-race\src\main.ts. The log is C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md.</p>
+</main></body></html>

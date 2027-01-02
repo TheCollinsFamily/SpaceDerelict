@@ -975,3 +975,12 @@ The four fixed starts include that early loss and recovery. To replay a differen
 - Funnel (48 runs): aim line shown 0% -> 34%, paid 38% -> 56%; gut built 47% -> 90%, paid 47% -> 77%. Crack line shown only 14% now (jet/pigment usually already worn at minute 7.7): next dead spot.
 - Bots: 26 of 48, 5.6 deaths (third batch of the round; first two on the pigment version). 477/477 tests.
 - Page: notes/Evolution - two dead spots fixed 2027-01-02 round 15.html
+
+## 2027-01-02 round 16: crushing jaws learn (asked by the RFab Station stand-in, not Collins)
+- A jet or pigment gets you past each crushing hunter once (Npc.learned; note "it learned your trick: it won't fall for it twice"); an ink sac fools it every time and refills in 2.5 s. ASKS crack = ink.
+- First-kill gift puts the part the panel asks for first (Nectocaris gave its jet before its ink sac).
+- "not food for you" waits while a fight is on (fightOn in main.ts).
+- respond(): an answer the line wears the counter for escalates at 4 + 3/level pressure (not 7 + 5) and does not fade.
+- Crack funnel: line shown 14% -> 90%; carrier met 35%, built 20%, paid 25% (the ink sac is on only Nectocaris and Lituites: next dead spot).
+- Bots: 37 of 48 with the learning alone (discarded), 18 of 24 check with the old counter list (showed the ease was general), final 29 of 48, 5.3 deaths. 478/478 tests.
+- Page: notes/Evolution - crushing jaws learn 2027-01-02 round 16.html
