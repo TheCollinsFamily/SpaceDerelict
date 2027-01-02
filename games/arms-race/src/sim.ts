@@ -876,7 +876,7 @@ export class Sim {
       if (!n.b.hunts && !stings && !this.me.st.spines && !this.me.st.helmet && !this.m('ram')) continue;
       for (const c of bodies) {
         if (!c.alive || abs(c.x - n.x) > n.len + c.len || abs(c.y - n.y) > n.len + c.len) continue;
-        if (stings && n.stun <= 0 && n.bite <= 0 && this.touch(n, c.x, c.y, 5)) { n.bite = 1.2; this.hurt(c, 1, n.b.name, n.x, n.y); }
+        if (stings && n.stun <= 0 && n.bite <= 0 && this.touch(n, c.x, c.y, 5)) { n.bite = 1.2; this.hurt(c, 1, n.b.name, n.x, n.y, true, undefined, n.b.life === 'fixed' /* Jan 1 2027 (a newcomer run in real time: the line died out in its second sea, three of its four deaths to Chancelloria and Eccentrotheca, rooted spiny animals it was eating): round 137's rule that a spiny meal never takes the last of you holds for the touch of a rooted one too; a drifting jelly's sting still can */); }
         if (n.b.hunts && n.bite <= 0 && n.stun <= 0 && (n.state === 'lunge' || n.state === 'hunt')) {
           const mx = n.spine[0].x - cos(n.a) * n.len * 0.06, my = n.spine[0].y - sin(n.a) * n.len * 0.06, r = clamp(n.len * RATIO[n.b.id] * 0.36, 12, 70);
           const hit = c.spine.find((p, i) => i % 2 === 0 && hypot(p.x - mx, p.y - my) < r + c.len * 0.06);

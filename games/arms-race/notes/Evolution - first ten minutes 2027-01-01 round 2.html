@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Evolution: Cambrian Explosion — the first ten minutes (Jan 1 2027, round 2)</title>
+<style>
+body{margin:0;background:#0d1a20;color:#e4eef0;font:17px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+h1{font:600 30px Georgia,serif;margin:0 0 6px}h2{font:600 22px Georgia,serif;margin:36px 0 10px;color:#ffe3a0}
+.short{background:#15303a;border-left:4px solid #ffd84a;padding:14px 18px;border-radius:6px}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #2b4852;padding:8px 10px;text-align:left;vertical-align:top}th{background:#17323c}
+.ok{color:#8fe39a;font-weight:600}.part{color:#ffd37a;font-weight:600}.no{color:#ff9a8a;font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+figure{margin:0}img{width:100%;border-radius:6px;border:1px solid #2b4852}
+figcaption{font-size:14px;color:#a9c3c9;margin-top:4px}.lbl{display:inline-block;font-weight:700;padding:1px 8px;border-radius:4px;margin:0 6px 4px 0}
+.old{background:#5a2a2a}.new{background:#24512c}.row{margin:6px 0 2px;font-weight:700}
+.small{font-size:13px;color:#86a3aa;margin-top:40px}
+</style></head><body><main>
+<h1>Evolution: the first ten minutes, before and after</h1>
+<p>January 1, 2027, second round. Two real-time newcomer runs on the rebuilt game (10 minutes each, the way a first-time player starts it), plus the moult screen compared on one identical case.</p>
+<div class="short"><b>Short version.</b> A newcomer is <b>not</b> stuck in the first sea. The earlier 7-minute run never left only because our test robot froze on the moult screen. In every real run, sea two came in under 3 minutes. What actually ended a run early was the line dying out in sea two, mostly to spiny animals fixed to the sea floor. Those now sting but can no longer take your last health. One run each, so the times vary from run to run.</div>
+
+<h2>Newcomer runs, real time</h2>
+<table>
+<tr><th></th><th>Reaches sea two</th><th>At 3 minutes</th><th>At 6 minutes</th><th>At 9 minutes</th><th>How it ended</th></tr>
+<tr><td><span class="lbl old">BEFORE</span> current build, before today's sting fix</td><td>2.8 min</td><td>The film into the new age, just entering sea two</td><td>Body editor, sea two, bar 77 of 240</td><td><span class="no">A fresh game</span>: the line died out at 7.4 min</td><td>4 deaths in 66 s in sea two, 3 of them to Chancelloria and Eccentrotheca (rooted, spiny)</td></tr>
+<tr><td><span class="lbl new">AFTER</span> with the fix</td><td>1.7 min</td><td>Swimming in sea two, bar 121 of 240</td><td>Swimming in sea two, about to leave (sea three at 6.1 min)</td><td>Moult screen in sea three (Chengjiang)</td><td>None to rooted animals. The line died out at 9.3 min: 4 deaths in 52 s to hunters in sea three</td></tr>
+</table>
+<p>An earlier run today (before any fix) reached sea two at 2.5 min. So all three real runs reached it in under 3 minutes.</p>
+<p><span class="part">Partly proven:</span> the AFTER run went through different seas and never met a Chancelloria. So the sting fix is proven by a test (a player held against each animal for 30 seconds loses health but survives), not by this run. The AFTER run's later deaths were to hunters, a different problem. It is next in line.</p>
+
+<div class="row">BEFORE: at 3, 6 and 9 minutes</div>
+<div class="three">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-01/before1-036.jpg"><figcaption>3 min</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-01/before1-072.jpg"><figcaption>6 min</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-01/before1-108.jpg"><figcaption>9 min: starting over after the line died out</figcaption></figure>
+</div>
+<div class="row">AFTER: at 3, 6 and 9 minutes</div>
+<div class="three">
+<figure><img src="Evolution Cambrian Explosion media/2027-01-01/after1-036.jpg"><figcaption>3 min</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-01/after1-072.jpg"><figcaption>6 min</figcaption></figure>
+<figure><img src="Evolution Cambrian Explosion media/2027-01-01/after1-108.jpg"><figcaption>9 min</figcaption></figure>
+</div>
+
+<h2>Does the player know why they go to sea two?</h2>
+<div class="pair"><figure><img src="Evolution Cambrian Explosion media/2027-01-01/after1-seachoice.jpg"><figcaption>AFTER run, 1.6 min. The bar "Eaten in this sea" fills, then this screen opens: "You have outgrown this sea. Where now?"</figcaption></figure>
+<div><p><span class="ok">Yes.</span> Each way on names what is new there, e.g. "A new age: the Cambrian begins. 7 kinds of part are new here", and it shows the parts you lack, its ruler and its danger. Above that, it says what natural selection did to your line in the sea you are leaving. No change was needed here.</p></div></div>
+
+<h2>The moult screen: the same case in both builds</h2>
+<p>The same body (grasping hooks, flagellum, compound eye), 60 DNA, and the same three parts offered (pigment cells, slime glands, touch bristles). Both shot at the Steam Deck's 1280×800. BEFORE is the build from commit e217cb87 (before today), AFTER is today's.</p>
+<div class="pair">
+<figure><span class="lbl old">BEFORE · e217cb87</span><img src="Evolution Cambrian Explosion media/2027-01-01/moult-same-case-before-e217cb87.jpg"><figcaption>Nothing says pigment cells would complete Ambush with your hooks. The families and five pairs fill the column, and the "Your body / Grow nothing / Grow it" buttons are cut off at the bottom edge.</figcaption></figure>
+<figure><span class="lbl new">AFTER · today</span><img src="Evolution Cambrian Explosion media/2027-01-01/moult-same-case-after-HEAD.jpg"><figcaption>Pigment cells glows gold: "★ Ambush with your grasping hooks". The half-done lists fold into one line, and the buttons are on screen.</figcaption></figure>
+</div>
+<p><span class="ok">Proven</span> on this one case.</p>
+
+<h2>Still open (not this page's to settle)</h2>
+<p>The land stage and playing with sound on are waiting on Collins. Nothing was started on either.</p>
+
+<p class="small">For an engineer or an AI: the Jan 1 2027 round 2 entry in C:\Users\Merry\dev\space-derelict\games\arms-race\notes\HOURLY.md. Runs by tools/stranger.cjs (10 min, 1600×900, muted), measured with a pace script (sea two = first frame past the first swim with tier ≥ 1). Sting fix: contacts() in src/sim.ts; test in tests/spines.test.ts.</p>
+</main></body></html>
